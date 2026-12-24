@@ -59,7 +59,8 @@ export function mat(o){
       vW=(modelMatrix*wp4).xyz;vWN=inverseTransformDirection(transformedNormal,viewMatrix);
       vB=uv;`);
     let f=s.fragmentShader;
-    f=f.replace('#include <common>','#include <common>\n'+HEAD+`uniform sampler2D uTR,uMask;uniform float uRo,uMoss,uWk,uWetM,uVar,uS,uGlow,uTr;uniform vec3 uWear,uTint,uTint2;vec2 bu;vec3 hr;float mossK;float foldK=1.;`)
+    f=f.replace('#include <common>','#include <common>\n'+HEAD+`float vh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(vh(i),vh(i+vec2(1.,0.)),f.x),mix(vh(i+vec2(0.,1.)),vh(i+1.),f.x),f.y);}
+uniform sampler2D uTR,uMask;uniform float uRo,uMoss,uWk,uWetM,uVar,uS,uGlow,uTr;uniform vec3 uWear,uTint,uTint2;vec2 bu;vec3 hr;float mossK;float foldK=1.;`)
     .replace('#include <map_fragment>',`
       bu=vB*uS;
       #if !defined(LEAF)&&!defined(SWAY)&&!defined(NOB)
@@ -118,11 +119,11 @@ export function mat(o){
       #endif
       #ifdef FUZZ
         { // 布の大きなしわ：上から下へ流れる溝
-          float a=atan(vP.x-sign(vP.x)*.11,vP.z+.02);vec2 q=vec2(a*.34+vP.y*.10,vP.y*.33+sign(vP.x)*.37);
-          float w=texture2D(uNoise,q+vec2(0.,texture2D(uNoise,q*.6).g*.12)).r,w2=texture2D(uNoise,vec2(q.x*2.3+.3,q.y*1.5)).g;
-          float h=(1.-abs(w*2.-1.))*.020+(1.-abs(w2*2.-1.))*.009;
+          float a=atan(vP.x-sign(vP.x)*.11,vP.z+.02);vec2 q=vec2(a*2.6+vP.y*1.6,vP.y*2.7+sign(vP.x)*7.);
+          vec2 wq=q+vec2(vn(q*.9+3.)*1.3,vn(q*.7+9.)*1.1);float w=vn(wq),w2=vn(vec2(wq.x*2.2+wq.y*.7,wq.y*1.5-wq.x*.4)+17.);
+          float r1_=1.-sqrt((w*2.-1.)*(w*2.-1.)+.012),r2_=1.-sqrt((w2*2.-1.)*(w2*2.-1.)+.02);float h=r1_*r1_*.030+r2_*r2_*.011;
           vec3 px_=dFdx(-vViewPosition),py_=dFdy(-vViewPosition);vec3 r1=cross(py_,normal),r2=cross(normal,px_);float dt_=dot(px_,r1);
-          vec2 dh=clamp(vec2(dFdx(h),dFdy(h)),-.004,.004);vec3 g_=sign(dt_)*(dh.x*r1+dh.y*r2);normal=normalize(abs(dt_)*normal-g_*1.0);foldK=smoothstep(.0,.014,h);}
+          vec2 dh=clamp(vec2(dFdx(h),dFdy(h)),-.006,.006);vec3 g_=sign(dt_)*(dh.x*r1+dh.y*r2);normal=normalize(abs(dt_)*normal-g_*1.0);foldK=smoothstep(-.004,.016,h);}
       #endif`)
     .replace('#include <aomap_fragment>',`{ float ao=vC.r*mix(1.,hr.r,.8)*mix(.55,1.,foldK);ao=mix(ao,1.,uGlow);reflectedLight.indirectDiffuse*=ao;float sN=saturate(dot(geometryNormal,geometryViewDir));reflectedLight.indirectSpecular*=saturate(pow(sN+ao,exp2(-16.*roughnessFactor-1.))-1.+ao)*smoothstep(.0,.5,vC.r);reflectedLight.directDiffuse*=mix(1.,hr.r,.45);reflectedLight.directSpecular*=mix(hr.r,1.,.4); }`)
     .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
@@ -191,7 +192,7 @@ export class Post{
       vec3 agxi(vec3 c){const mat3 B=mat3(1.19687900512017,-.0528968517574562,-.0529716355144438,-.0980208811401368,1.15190312990417,-.0980434501171241,-.0990297440797205,-.0989611768448433,1.15107367264116);return B*c;}
       vec3 g(vec2 u){vec3 c=agx(texture2D(t,u).rgb*ex);
         float l=dot(c,vec3(.2126,.7152,.0722));vec3 sl=vec3(1.05,1.02,1.10),of=vec3(-.004,.0,.006),pw=vec3(1.30,1.28,1.24);c=pow(max(c*sl+of,0.),pw);l=dot(c,vec3(.2126,.7152,.0722));c=l+(c-l)*1.16*sat;
-        c=mix(c*vec3(.90,1.015,1.07),c*vec3(1.045,1.012,.93),smoothstep(.06,.62,l));return clamp(agxi(c),0.,1.);}
+        c=mix(c*vec3(.89,1.035,1.04),c*vec3(1.03,1.035,.90),smoothstep(.06,.62,l));return clamp(agxi(c),0.,1.);}
       float L(vec3 c){return dot(c,vec3(.3,.59,.11));}
       void main(){vec2 e=px;vec3 m=g(v),a=g(v+e*vec2(-.5,-.5)),b=g(v+e*vec2(.5,-.5)),c=g(v+e*vec2(-.5,.5)),d=g(v+e*vec2(.5,.5));float la=L(a),lb=L(b),lc=L(c),ld=L(d),lm=L(m);
         vec2 D=vec2(-((la+lb)-(lc+ld)),((la+lc)-(lb+ld)));float q=1./(min(abs(D.x),abs(D.y))+max((la+lb+lc+ld)*.03,.008));D=clamp(D*q,-6.,6.)*e;float mn=min(lm,min(min(la,lb),min(lc,ld))),mx=max(lm,max(max(la,lb),max(lc,ld)));

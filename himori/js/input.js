@@ -19,7 +19,7 @@ export class Input{
     addEventListener('mousemove',e=>{if(!this.on||this.touching)return;const l=document.pointerLockElement===cv;const x=e.movementX||0,y=e.movementY||0;if(Math.abs(x)>260||Math.abs(y)>260)return;this.look[0]+=x*.0024;this.look[1]+=y*.0024});
     this.touch()}
   setDev(d){if(this.dev!==d){this.dev=d;this.onDev&&this.onDev(d)}}
-  clear(){this.d={};this.tap={};this.look[0]=this.look[1]=0;this.menu.length=0;this.h={};this.block=1;for(const k in this.tk.b)this.tk.b[k]=0;this.tk.mx=this.tk.my=0}
+  clear(){this.d={};this.tap={};this.look[0]=this.look[1]=0;this.menu.length=0;this.h={};this.p={};this.r={};this.block=1;for(const k in this.tk.b)this.tk.b[k]=0;this.tk.mx=this.tk.my=0}
   touch(){const st=this.tk;let lid=null,sx=0,sy=0,rid=null,rx=0,ry=0;const o=document.getElementById('touch'),stick=o.querySelector('.stick'),nub=o.querySelector('.nub');
     addEventListener('touchstart',e=>{this.touching=1;clearTimeout(this.tt);if(this.dev!=='touch')this.setDev('touch')},{passive:true,capture:true});addEventListener('touchend',()=>{clearTimeout(this.tt);this.tt=setTimeout(()=>this.touching=0,700)},{passive:true});
     o.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches){const b=t.target.closest&&t.target.closest('[data-a]');if(b){b._id=t.identifier;st.b[b.dataset.a]=1;(st.tp=st.tp||{})[b.dataset.a]=1;b.classList.add('on');if(b.dataset.a==='pause')this.menu.push('pause');b._x=t.clientX;b._y=t.clientY;continue}

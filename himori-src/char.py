@@ -289,3 +289,10 @@ def build(kind):
     if kind=='brute':head(m);hair_top(m,True,seed=9);menpo(m,True);fur(m)
     if kind=='boss':head(m);menpo(m,True);kabuto(m)
     return m.fin()
+def yumi():
+    """和弓：握りは下から三分の一。+Z が上、+Y が射手の側"""
+    m=M();z=np.linspace(-.74,1.42,60);L=np.where(z<0,.74,1.42);u=np.abs(z)/L;y=.26*u**2.2-.10*np.clip(u-.80,0,1)**1.3*4*.5;P=np.stack([z*0,y,z],1)
+    pr=np.array([[math.cos(a)*.0125,math.sin(a)*.0095] for a in np.linspace(0,6.283,13)[:-1]]);sweep(m,P,pr,'lacq',scale=1-.35*u**2,up=[0,1,0],edge=np.ones(12)*.5)
+    for z0 in list(np.linspace(-.62,-.16,5))+list(np.linspace(.16,1.28,9)):
+        i=np.abs(z-z0)<.022;tube(m,P[i] if i.sum()>1 else P[np.argsort(np.abs(z-z0))[:2]],.0135,'cord',k=10)
+    i=np.abs(z)<.085;tube(m,P[i],.0165,'leather',k=12);return m

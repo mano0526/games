@@ -8,8 +8,9 @@ P={'wood':('rough_wood',(.30,.27,.235),.35,1.05),'beam':('fine_grained_wood',(.1
 def one(k,res):
     n,mc,keep,ct=P[k];o=fetch(n,['Diffuse','nor_gl','arm','Displacement'],'4k');sz={1:1024,2:2048,4:4096}[res];L=lambda p,m:np.asarray(Image.open(p).convert(m).resize((sz,sz),3 if sz<4096 else 0),dtype=np.float32)/255
     d=L(o['Diffuse'],'RGB');m=d.mean((0,1));l=d.mean(-1,keepdims=True);ml=l.mean();hue=d/np.maximum(l,1e-3)/(m/ml);q=np.array(mc)*(np.maximum(1+(l/ml-1)*ct,.05))*(1+(hue-1)*keep)
-    q=np.clip(q,0,1);D=f'../himori/tex{res if res>1 else ""}/';os.makedirs(D,exist_ok=True);sv=lambda a,s,ql:Image.fromarray((np.clip(a,0,1)*255+.5).astype('uint8')).save(D+k+s+'.webp',quality=ql,method=4)
+    q=np.clip(q,0,1);D=os.environ.get('PHO') or f'../himori/tex{res if res>1 else ""}/';os.makedirs(D,exist_ok=True);sv=lambda a,s,ql:Image.fromarray((np.clip(a,0,1)*255+.5).astype('uint8')).save(D+k+s+'.webp',quality=ql,method=4)
     sv(q,'_d',{1:84,2:80,4:74}[res]);
+    if os.environ.get('PHO'):return
     if res==4 and k!='stone' and k!='wood' and k!='thatch':return
     sv(L(o['nor_gl'],'RGB'),'_n',{1:86,2:80,4:72}[res]);
     if res==4:return
@@ -19,5 +20,5 @@ if __name__=='__main__':
     if '--get' in sys.argv:
         with cf.ThreadPoolExecutor(6) as ex:list(ex.map(lambda k:fetch(P[k][0],['Diffuse','nor_gl','arm','Displacement'],'4k'),ks));sys.exit()
     for k in ks:
-        for r in(1,2)+((4,) if k in('wood','stone','thatch') else ()):one(k,r)
+        for r in (4,) if os.environ.get('PHO') else (1,2)+((4,) if k in('wood','stone','thatch') else ()):one(k,r)
         print(k)

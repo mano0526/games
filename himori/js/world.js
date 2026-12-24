@@ -170,7 +170,7 @@ export class World{
 // ---------- 空 ----------
 export function sky(){const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{uT:U.uT,uSun:U.uSun,uNoise:U.uNoise,clr:{value:0},k:{value:1}},vertexShader:`varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`,
   fragmentShader:`varying vec3 d;uniform vec3 uSun;uniform float uT,clr,k;uniform sampler2D uNoise;
-  void main(){vec3 D=normalize(d);float h=max(D.y,0.);float s=max(dot(D,normalize(uSun)),0.);vec2 p=D.xz/(h+.22);float a=texture2D(uNoise,p*.045+uT*.0006).r*.6+texture2D(uNoise,p*.13+uT*.0011).g*.28+texture2D(uNoise,p*.41).b*.12;float cl=smoothstep(.34+.22*clr,.70,a);
-  vec3 up=mix(vec3(.080,.125,.160),vec3(.05,.085,.17),clr),ho=vec3(.36,.41,.42);vec3 c=mix(ho,up,pow(h,.42));c+=vec3(1.,.67,.40)*(pow(s,6.)*.50+pow(s,48.)*1.1)*(1.-h*.4);
+  void main(){vec3 D=normalize(d);float h=max(D.y,0.);float s=max(dot(D,normalize(uSun)),0.);vec2 p=D.xz/(h+.22);float a=texture2D(uNoise,p*.045+uT*.0006).r*.6+texture2D(uNoise,p*.13+uT*.0011).g*.28+texture2D(uNoise,p*.41).b*.12;float cl=smoothstep(.34+.26*clr,.70+.12*clr,a);
+  vec3 up=mix(vec3(.080,.125,.160),vec3(.07,.15,.30),clr),ho=mix(vec3(.36,.42,.41),vec3(.66,.52,.32),clr);vec3 c=mix(ho,up,pow(h,.42));c+=vec3(1.,.67,.40)*(pow(s,6.)*.50+pow(s,48.)*1.1)*(1.-h*.4);
   vec3 cc=mix(vec3(.10,.115,.14),vec3(.44,.42,.42),pow(1.-a,1.4)*(1.-h*.5));cc+=vec3(1.,.62,.38)*pow(s,4.)*(1.-a)*1.0;c=mix(c,cc,cl*.88);c+=vec3(1.,.72,.46)*smoothstep(.9985,.9996,s)*8.*(1.-cl*.8);
   if(D.y<0.)c=mix(c,vec3(.05,.045,.04),smoothstep(0.,-.12,D.y));gl_FragColor=vec4(c*k,1.);}`});const s=new T.Mesh(new T.SphereGeometry(100,32,20),m);s.frustumCulled=false;s.renderOrder=-10;return s}
