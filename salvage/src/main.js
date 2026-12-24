@@ -2,7 +2,7 @@ import * as T from 'three'; import { View, QL } from './render.js'; import { loa
 const $ = q => document.querySelector(q), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; }, qp = new URLSearchParams(location.search), coarse = matchMedia('(pointer:coarse)').matches; const ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
 const Q0 = qp.get('q') || (SET.q !== 'auto' ? SET.q : coarse ? 'low' : 'high'); cfg.maxTex = QL[Q0].tex; cfg.aniso = Q0 === 'low' ? 2 : 8;
 const PICK = Object.assign({ c: 0, w: 0, d: 1 }, ls('sv_pick', {})); const REC = Object.assign({ best: {}, clear: {}, light: 0 }, ls('sv_rec', {}));
-const cv = $('#cv'); let V, IN, INK, SCH, GUL, FX, FLG, STG, SQ = [], FUR, sim, me = 0, state = 'load', auto = true, HU; const G = window.__sv = { get sim() { return sim; }, get V() { return V; }, get state() { return state; }, SET };
+const cv = $('#cv'); let V, IN, INK, SCH, GUL, FX, FLG, STG, SQ = [], FUR, sim, me = 0, state = 'load', auto = true, HU; const G = window.__sv = { get sim() { return sim; }, get V() { return V; }, get INK() { return INK; }, get state() { return state; }, SET };
 // ── 読みこみ ──
 prog.cb = p => { const i = $('#lb i'); if (i) i.style.width = p * 92 + '%'; };
 (async () => {
