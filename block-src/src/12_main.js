@@ -110,6 +110,13 @@ const storage = {
 
 // 世界のルール（世界を作るときと、メニューの「世界のルール」で変えられる）
 const RULES = [{ k: 'keep', name: '力尽きても持ち物を落とさない' }, { k: 'mobs', name: '敵が出る' }, { k: 'day', name: 'ずっと昼' }, { k: 'grief', name: 'ボスがブロックをこわす' }, { k: 'pvp', name: '友だちへの攻撃' }];
+// 手に持った たいまつなどの明かり（まわりを てらす。絵だけの明かりで、敵が出る・出ないには関係しない）
+function handLight() {
+  const h = player.held(); let l = h && h.id && isBlk(h.id) ? LEMIT[h.id] : 0;
+  if (player.dead) l = 0;
+  const f = GFX.held, k = l * 0.8 * (0.94 + 0.06 * Math.sin(R.time * 9.1) * Math.sin(R.time * 5.3)); f[3] += (k - f[3]) * Math.min(1, GFX.dt * 10); if (f[3] < 0.05) f[3] = 0;
+  f[0] = 1; f[1] = 0.62; f[2] = 0.3; R.handGlow = l ? 0.5 : 0;
+}
 const game = {
   state: 'boot', world: null, isDemo: false, worldId: null, name: '', diff: 2, ach: {}, ended: false, boss: null,
   gates: new Map(), limbo: [[], [], []], arrive: null, soraDone: false, soraT: 0,   // 門の一覧／べつの世界に置いてきた落とし物とボス／移動のとちゅう／ソラのはてのボスをたおしたか
@@ -516,7 +523,7 @@ const game = {
       if (g && w.getBlock(g.x, g.y, g.z) !== B.homura_gate) { this.gateDel(g.id); g = null; }   // 前にあった門が こわされていた
       if (!g) { g = buildGate(w, a.tx, a.ty, a.tz); this.gateAdd(w.dim, g.x, g.y, g.z); }
       const ax = w.getMeta(g.x, g.y, g.z) & 1;
-      player.x = g.x + 0.5; player.z = g.z + 0.5; player.y = g.y + 0.01;   // マスのまんなかに立つ（マスのさかい目ちょうどに立つと、面のすき間が線に見える） player.yaw = ax ? Math.PI / 2 : 0; player.pitch = 0;
+      player.x = g.x + 0.5; player.z = g.z + 0.5; player.y = g.y + 0.01; player.yaw = ax ? Math.PI / 2 : 0; player.pitch = 0;   // マスのまんなかに立つ（マスのさかい目ちょうどに立つと、面のすき間が線に見える）
       player.vx = player.vy = player.vz = 0; player.gateWait = true;
     } else if (a.kind === 'home' && a.bed && player.spawn) {
       const sp = player.spawn;
@@ -625,6 +632,7 @@ const game = {
     if (!(dt > 0)) dt = 0.016;
     this.frames++; this.fpsT += Math.min(dt, 2);
     // 重いときは自動で軽くする：2秒ごとに様子を見て、画質→見える距離の順に下げる。軽くなったら少しずつもどす
+    if (this.state === 'playing') gfxAuto(dt); else GFX.dt = Math.min(dt, 0.1);
     if (settings.autoQ && this.state === 'playing') {
       this.aqT = (this.aqT || 0) + Math.min(dt, 2); this.aqN = (this.aqN || 0) + 1;
       if (this.aqT >= 2) {
@@ -703,6 +711,9 @@ const game = {
       if (player.brk && player.brk.p > 0) addLayerBox(dynCrack, x0, y0, z0, x1, y1, z1, TEX['crack_' + clamp(Math.floor(player.brk.p * 8), 0, 7)], 1, 1, 1, 1);
     }
     if (settings.handShow && !settings.view) player.drawHand(w);
+    handLight();
+    // 自分の目線のとき：自分の体は 見えないけれど、影だけは 地面に落とす（ならびの いちばん後ろに足して、影の絵だけに使う）
+    if (GFX.lv > 0 && !settings.view && !player.dead && !this.inBed) { const mk = [dynEnt.n, dynTex.n, dynCol.n]; drawSelf(w, cam); R.ownMark = mk; }
     const skip = R.skip; if (map.open) R.skip = true;   // 大きな地図を開いている間は 3Dの絵を描かない（軽くするため）
     renderFrame(w, cam, vd, player.headIn, !player.dead && !this.inBed);
     R.skip = skip;
@@ -721,5 +732,5 @@ function startApp(data) {
   game.boot();
 }
 try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => { if (game.world && !game.isDemo) { game.save(); return { resume: game.online ? '@' + net.code : game.worldId }; } return {}; }); } catch (e) { }
-window.__kk = { get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
+window.__kk = { GFX, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(startApp); else startApp((window.claude && window.claude.hot && window.claude.hot.data) || {});

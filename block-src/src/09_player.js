@@ -8,7 +8,7 @@ class Player {
     this.x = 0; this.y = 80; this.z = 0; this.vx = 0; this.vy = 0; this.vz = 0; this.yaw = 0; this.pitch = 0;
     this.onGround = false; this.hitH = false; this.mode = 0; this.flying = false;
     this.hp = 20; this.food = 20; this.sat = 5; this.exh = 0; this.air = 300; this.dead = false;
-    this.inv = new Array(36).fill(null); this.armor = [null, null, null, null, null]; this.sel = 0;   // 防具4つ＋盾 this.cursor = null;
+    this.inv = new Array(36).fill(null); this.armor = [null, null, null, null, null]; this.sel = 0; this.cursor = null;   // 防具4つ＋盾
     this.spawn = null; this.brk = null; this.brkDelay = 0; this.swingT = 0; this.cool = 0; this.useCool = 0; this.eating = 0; this.eatSnd = 0; this.equipT = 0;
     this.sneaking = false; this.sprinting = false; this.inWater = false; this.inLava = false; this.headIn = 0;
     this.fallDist = 0; this.hurtT = 0; this.regenT = 0; this.starveT = 0; this.stepAcc = 0; this.bob = 0; this.bobAmp = 0; this.jumpCd = 0;

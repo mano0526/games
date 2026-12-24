@@ -5,7 +5,7 @@ const KEY_DEF = { fwd: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 
   hot1: 'Digit1', hot2: 'Digit2', hot3: 'Digit3', hot4: 'Digit4', hot5: 'Digit5', hot6: 'Digit6', hot7: 'Digit7', hot8: 'Digit8', hot9: 'Digit9' };
 const KEY_ACTS = [['fwd', '前へ進む'], ['back', '後ろへ下がる'], ['left', '左へ'], ['right', '右へ'], ['jump', 'ジャンプ（2回で飛ぶ／おりる）'], ['sneak', 'しゃがむ（飛んでいるときは下がる）'], ['sprint', '走る'], ['inv', '持ち物をひらく'], ['drop', '持っている物を1つ捨てる'],
   ['view', '視点を切りかえる'], ['map', '地図'], ['info', '座標の表示を切りかえる'], ['hot1', '持ち物らん 1'], ['hot2', '持ち物らん 2'], ['hot3', '持ち物らん 3'], ['hot4', '持ち物らん 4'], ['hot5', '持ち物らん 5'], ['hot6', '持ち物らん 6'], ['hot7', '持ち物らん 7'], ['hot8', '持ち物らん 8'], ['hot9', '持ち物らん 9']];
-const SET_DEF = { viewDist: 8, quality: 1, fov: 75, bright: 3, autoQ: false, fpsCap: 0, clouds: true, rainFx: true, fancyLeaves: true, particles: 2, bobbing: true, handShow: true, hudScale: 1, showInfo: true, showFps: false, nameTags: true, view: 0, minimap: true,
+const SET_DEF = { viewDist: 8, gfx: -1, quality: 1, fov: 75, bright: 3, autoQ: false, fpsCap: 0, clouds: true, rainFx: true, fancyLeaves: true, particles: 2, bobbing: true, handShow: true, hudScale: 1, showInfo: true, showFps: false, nameTags: true, view: 0, minimap: true,
   sens: 12, touchSens: 12, invertY: false, autoJump: false, sprintTap: true, sneakToggle: false, swapMouse: false, touchSize: 1, holdMs: 330,
   master: 10, sfx: 7, music: 5, touchInit: false, look: [0, 0, 0, 1, 0] };
 const settings = Object.assign({}, SET_DEF, { look: SET_DEF.look.slice(), keys: Object.assign({}, KEY_DEF) });
@@ -16,6 +16,7 @@ function loadSettings() {
 function saveSettings() { try { localStorage.setItem('kk_settings', JSON.stringify(settings)); } catch (e) { } }
 function applySettings() {
   game.dynScale = 1; game.dynDist = 99;   // 「自動で軽くする」のやり直し
+  if (gl) gfxSet(settings.gfx < 0 ? gfxDefault() : settings.gfx);
   R.scale = settings.quality; R.clouds = settings.clouds; R.minBase = R.minLight = 0.02 + settings.bright * 0.012;
   if (meshOpts.fancyLeaves !== settings.fancyLeaves) { meshOpts.fancyLeaves = settings.fancyLeaves; if (game.world) for (const c of game.world.chunks.values()) c.dirty = 0xFF; }
   const st = document.documentElement.style; st.setProperty('--hud', settings.hudScale); st.setProperty('--tb', settings.touchSize);
@@ -37,7 +38,8 @@ function keyName(c) {
 const SET_TABS = [
   { id: 'video', name: '画面', items: [
     { k: 'viewDist', t: 'range', name: '見える距離', min: 3, max: 12, step: 1, fmt: v => v + '', desc: '1つ上げると16ブロック遠くまで見えます。大きいほど重くなります' },
-    { k: 'quality', t: 'range', name: '画質（細かさ）', min: 0.5, max: 1, step: 0.1, fmt: v => Math.round(v * 100) + '%' },
+    { k: 'gfx', t: 'sel', name: '絵のきれいさ', opts: [[-1, '自動'], [0, 'かるい'], [1, 'きれい'], [2, 'とてもきれい']], desc: '影・水の映りこみ・光の筋など。「自動」は この端末の動きを見て えらびます' },
+    { k: 'quality', t: 'range', name: '細かさ', min: 0.5, max: 1, step: 0.1, fmt: v => Math.round(v * 100) + '%' },
     { k: 'autoQ', t: 'tog', name: '重いときは自動で軽くする', desc: '動きがカクカクするとき、画質と見える距離を自動で下げます' },
     { k: 'fpsCap', t: 'sel', name: '1秒のコマ数の上限', opts: [[0, '制限なし'], [60, '60'], [30, '30']], desc: '下げると、電池と熱にやさしくなります' },
     { k: 'fov', t: 'range', name: '視野の広さ', min: 55, max: 100, step: 1, fmt: v => v + '' },
