@@ -1,2 +1,4 @@
 block-src/dist/
 __pycache__/
+/_view.html
+/_chars.html

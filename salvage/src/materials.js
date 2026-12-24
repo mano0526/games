@@ -1,6 +1,6 @@
 // 材質：実物スキャンの絵＋焼いた光＋ぬれ・さび・インク を まとめて計算する
 import * as T from 'three'; import { NOISE } from './util.js';
-export const U = { uT: { value: 0 }, uWater: { value: .4 }, uWet: { value: .6 }, uInk: { value: null }, uLM: { value: null }, uSun: { value: new T.Vector3() }, uSunC: { value: new T.Color() }, uGust: { value: 0 }, uAmb: { value: 1 }, uLH: { value: 0 }, uFlash: { value: new T.Vector4() }, uFlashC: { value: new T.Color(0, 0, 0) },
+export const U = { uT: { value: 0 }, uWater: { value: .4 }, uWet: { value: .6 }, uInk: { value: null }, uLM: { value: null }, uSun: { value: new T.Vector3() }, uSunC: { value: new T.Color() }, uGust: { value: 0 }, uAmb: { value: 1 }, uLH: { value: 0 }, uFlash: { value: new T.Vector4() }, uFlashC: { value: new T.Color(0, 0, 0) }, uNear: { value: 0 }, uRu: { value: null },
   uInkA: { value: new T.Color(.012, .30, .50) }, uInkB: { value: new T.Color(.085, .020, .012) }, uGlowA: { value: new T.Color(.02, .55, .85) } };
 const VP = /* glsl */`
 varying vec3 vW; varying vec3 vWN; varying vec3 vOP; varying vec2 vUA;
@@ -21,7 +21,7 @@ attribute vec4 iA; attribute vec4 iB; varying vec4 vIA; varying vec4 vIB;
 #endif
 uniform float uT;`;
 const FP = /* glsl */`
-varying vec3 vW; varying vec3 vWN; varying vec3 vOP; varying vec2 vUA; uniform float uT,uWater,uWet,uAmb,uLH; uniform vec3 uInkA,uInkB,uGlowA,uMul,uSun,uSunC; uniform sampler2D uC,uN,uM,uInk,uLM; uniform vec4 uFlash; uniform vec3 uFlashC; uniform vec4 uP;
+varying vec3 vW; varying vec3 vWN; varying vec3 vOP; varying vec2 vUA; uniform float uT,uWater,uWet,uAmb,uLH; uniform vec3 uInkA,uInkB,uGlowA,uMul,uSun,uSunC; uniform sampler2D uC,uN,uM,uInk,uLM; uniform vec4 uFlash; uniform vec3 uFlashC; uniform vec4 uP; uniform float uNear; uniform sampler2D uRu;
 #ifdef TINT
 varying vec3 vTint;
 #endif
@@ -61,6 +61,9 @@ const LIGHT = /* glsl */`
 #endif`;
 // 塗れる面・飾り・小物・道具 の色の決め方
 const SURF = /* glsl */`
+#if defined(LIT)
+ { float cd=length(vViewPosition); if(cd<uNear){ float k=smoothstep(uNear,uNear*.88,cd)*1.02; vec2 bq=mod(floor(gl_FragCoord.xy),4.); float bx=mod(bq.x*2.+bq.y*3.,4.)*4.+mod(bq.x+bq.y*2.,4.); if((bx+.5)/16.<k) discard; } }
+#endif
  vec3 wn=normalize(vWN); vec2 ua=vUA; vec3 alb; vec3 nr; float big=vn(vW*.42+3.);
 #ifdef TEX
  nr=texture2D(uN,ua).rgb; alb=texture2D(uC,ua).rgb;
@@ -77,18 +80,18 @@ const SURF = /* glsl */`
  float mac=vn(vW*.55)*.6+vn(vW*1.3+9.)*.4; alb*=mix(.62,1.16,mac);
  gR=mix(uP.x,uP.y,nr.b); gMt=uP.z; gNm=vec3((nr.xy*2.-1.)*uP.w,1.);
 #ifdef RUST
- { float st=vn(vec3(vW.x*5.5+vW.z*5.5,vW.y*.55,vW.z*3.))*.42+vn(vW*2.1)*.36+vn(vW*7.3)*.24+vn(vW*23.)*.16+(nr.b-.5)*.22; float r=smoothstep(.70,.80,st+(1.-smoothstep(0.,4.,vW.y))*.08); alb=mix(alb,mix(vec3(.17,.066,.026),vec3(.055,.028,.018),smoothstep(.80,.95,st))*(.45+nr.b*1.),r*.92); gR=mix(gR,.88,r*.8); gMt*=1.-r; }
+ { float st=vn(vec3(vW.x*5.5+vW.z*5.5,vW.y*.55,vW.z*3.))*.42+vn(vW*2.1)*.36+vn(vW*7.3)*.24+vn(vW*23.)*.16+(nr.b-.5)*.22; float r=smoothstep(.70,.80,st+(1.-smoothstep(0.,4.,vW.y))*.08); vec3 ru=texture2D(uRu,vUA*.9+.31).rgb; float lip=smoothstep(.60,.70,st)*(1.-r); alb*=1.-lip*.35; ru=mix(vec3(dot(ru,vec3(.35,.5,.15))),ru,.78)*(.62+.5*smoothstep(.95,.74,st)); alb=mix(alb,ru,r*.96); nr.xy=mix(nr.xy,(nr.xy-.5)*1.6+.5,r); gR=mix(gR,.88,r*.8); gMt*=1.-r; }
 #endif
 #if defined(STAGE)||defined(STATIC)
  // 水ぎわ：藻と黒ずみ、潮が引いたあとの ぬれ
  float yy=vW.y+(mac-.5)*1.3; float al=1.-smoothstep(.55,1.55,yy); alb=mix(alb,alb*vec3(.40,.44,.30)+vec3(.004,.008,.002)*al,al*.85);
  float wet=1.-smoothstep(uWet-.05,uWet+.35,vW.y+(mac-.5)*.35); float up=smoothstep(.85,.97,wn.y);
  #ifdef STAGE
- float pn=fb2(vW.xz*.42+1.7)+(nr.b-.5)*.10; float pud=up*smoothstep(.625,.69,pn)*uPud; wet=max(wet,pud); 
+ float pn=fb2(vW.xz*.42+1.7)+(nr.b-.5)*.10; float pud=up*smoothstep(.665,.72,pn)*uPud; wet=max(wet,pud); 
  #endif
  alb*=mix(1.,.52,wet); gR=mix(gR,mix(gR*.45,.13,.6),wet); gNm.xy*=mix(1.,.55,wet);
  #ifdef STAGE
- float pc=up*smoothstep(.665,.70,pn)*uPud; gR=mix(gR,.035,pc); gNm.xy*=1.-pc*.96; alb*=1.-pc*.35; gMt*=1.-pc;
+ float pc=up*smoothstep(.70,.735,pn)*uPud; gR=mix(gR,.035,pc); gNm.xy*=1.-pc*.96; alb*=1.-pc*.35; gMt*=1.-pc;
  #endif
 #endif
 #ifdef LIT
@@ -101,11 +104,11 @@ const SURF = /* glsl */`
   float fw=clamp(fwidth(A)+fwidth(Bk),.01,.4); float ca=smoothstep(.46-fw,.50+fw,A), cb=smoothstep(.46-fw,.50+fw,Bk)*(1.-ca); float c=ca+cb;
   if(c>.002){ float I=max(A,Bk); float age=max(0.,uT-k.b); float wt=exp(-age/16.); float dry=1.-exp(-max(0.,age-3.)/26.);
    float rim=smoothstep(.46,.60,I)*(1.-smoothstep(.62,.92,I)*.35); float rip=vn(vec3(vW.xz*3.2+vW.y*2.,uT*.35*wt))*.5+vn(vec3(vW.xz*7.5-vW.y*5.,uT*.5*wt+4.))*.25;
-   gH=rim*.030+rip*mix(.004,.013,wt)+(1.-c)*0.; gHs=c; 
+   gH=rim*.030+rip*mix(.004,.013,wt)+(1.-c)*0.; gHs=c*smoothstep(17.,5.,length(vViewPosition)); gCav=mix(1.,.40,c); 
    float sw=vn(vW*2.3+k.b*.7); vec3 ia=mix(uInkA*.62,uInkA*1.35+vec3(.0,.05,.03),sw); ia=mix(ia,vec3(.05,.10,.30),smoothstep(.55,.9,vn(vW*1.1+20.))*.35);
    vec3 ib=mix(uInkB*.45,uInkB*1.6,sw); float fz=pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),2.); ib+=vec3(.10,.05,.09)*fz*wt*(.5+.5*sin(sw*22.+vec3(0,2,4)));
    vec3 ic=mix(ib,ia,ca/max(c,1e-3)); ic*=mix(.86,1.,wt)*mix(.8,1.06,rim); float gr=vn(vW*46.); ic*=mix(1.,.80+.36*gr,dry*.8);
-   alb=mix(alb,ic,c*.97); gR=mix(gR,mix(mix(.045,.09,rip),.46+.14*gr,dry),c); gMt*=1.-c; gNm.xy*=1.-c*mix(.93,.55,dry);
+   alb=mix(alb,ic,c*.97); gR=mix(gR,mix(mix(.085,.15,rip),.46+.14*gr,dry),c); gMt*=1.-c; gNm.xy*=1.-c*mix(.93,.55,dry);
    float sp=smoothstep(.80,.90,vn(vW*11.))*smoothstep(.4,.6,vn(vec3(vW.xz*1.3,uT*.5))); gEm+=uGlowA*ca*(.045+.30*exp(-age*1.6)+sp*.42*(1.-dry*.55)+rim*(1.-smoothstep(.5,.66,I))*.10)*uGl; } }
 #endif
 #if defined(XT)
@@ -123,7 +126,7 @@ const SALMON = /* glsl */`
  { float k=smoothstep(.66-vIA.y*.62,.74-vIA.y*.62,vn(vOP*8.+vIB.x*9.)*.7+vn(vOP*19.)*.3); k*=step(.01,vIA.y); alb=mix(alb,uInkA*.75,k*.92); gR=mix(gR,.06,k); gMt*=1.-k; gEm+=uGlowA*k*.07; }
  { vec3 e=vec3(abs(vOP.x)-uEye.x,vOP.yz-uEye.yz); float d=length(e); float rl=smoothstep(uEye.w*1.7,uEye.w*.8,d); gEm+=mix(vec3(1.3,.62,.10),vec3(3.2,.25,.05),vIA.w)*rl*.10; }
  { float th=smoothstep(.70,.50,vOP.z)*smoothstep(.42,.5,vOP.z)*smoothstep(.09,.03,abs(vOP.x))*smoothstep(.0,-.05,vOP.y)*smoothstep(-.13,-.08,vOP.y); gEm+=vec3(1.6,.55,.09)*th*vIB.w*2.; float bl=smoothstep(.0,-.12,vOP.y)*smoothstep(.30,.05,abs(vOP.z-.05)); gEm+=vec3(1.5,.5,.08)*bl*vIB.w*(.55+.45*sin(uT*2.4))*.8; }
- gEm+=vec3(1.,.85,.7)*vIA.z*.8; { float ds=vIB.z; float n=vn(vOP*13.)*.6+vn(vOP*31.)*.4; if(ds>n*1.02+.001) discard; gEm+=uGlowA*smoothstep(.12,.0,n-ds)*step(.001,ds)*2.2; } `;
+ gEm+=vec3(.9,.72,.5)*vIA.z*.20; { float ds=vIB.z; float n=vn(vOP*13.)*.6+vn(vOP*31.)*.4; if(ds>n*1.02+.001) discard; gEm+=uGlowA*smoothstep(.12,.0,n-ds)*step(.001,ds)*2.2; } `;
 export function mk(o) {
   const m = new T.MeshStandardMaterial({ side: o.double ? T.DoubleSide : T.FrontSide, transparent: !!o.transparent, alphaTest: o.alphaTest || 0 }); m.name = o.name || ''; if (o.offset) { m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = o.offset; }
   const D = { ...(o.def || {}) }; if (o.c) D.TEX = 1; const code = o.kind === 'squid' ? SQUID : o.kind === 'salmon' ? SALMON : null; m.defines = { STANDARD: '', ...D };

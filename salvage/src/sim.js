@@ -16,11 +16,11 @@ export class Sim {
   ink(x, y, z, r, team, dx = 0, dz = 0) { if (y < this.water - .02 && team >= 0) return 0; this.e('ink', x, y, z, r, team, dx, dz); return this.paint.add(x, y, z, r, team, dx, dz); }
   step(dt, In) {
     dt = Math.min(dt, .05); this.t += dt; const W = this.W; W.t = this.t; W.water = this.water; W.float(dt); this.flow(dt); this.In = In; for (const s of this.P) { let I = s.com ? think(this, s, dt) : In[s.i]; if (!I) I = Z; s.I = I; this.stepP(s, I, dt); } for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const a = this.P[i], b = this.P[j]; if (a.sub || b.sub) continue; const x = b.p.x - a.p.x, z = b.p.z - a.p.z, d = Math.hypot(x, z); if (d < .5 && d > .001 && Math.abs(a.p.y - b.p.y) < 1) { const k = (.5 - d) * .25 / d; a.p.x -= x * k; a.p.z -= z * k; b.p.x += x * k; b.p.z += z * k; } }
-    if (this.phase !== 'end') { for (const e of this.E) this.stepE(e, dt); this.sep(); } this.E = this.E.filter(e => !e.dead); this.stepB(dt); this.stepS(dt); this.stepR(dt); this.stepG(dt);
+    if (this.phase !== 'end') { for (const e of this.E) this.stepE(e, dt); this.sep(); } if (this.phase === 'play' || this.phase === 'ready') { const g = this.goal, f = (p, r) => { if (Math.abs(p.y - g.y) > 1.1) return; const x = p.x - g.x, z = p.z - g.z, u = 1.06 + r - Math.abs(x), v = .74 + r - Math.abs(z); if (u > 0 && v > 0) u < v ? p.x += Math.sign(x || 1) * u : p.z += Math.sign(z || 1) * v; }; for (const s of this.P) f(s.p, .26); for (const e of this.E) if (e.k !== 3 && e.k !== 5) f(e.p, .3); } this.E = this.E.filter(e => !e.dead); this.stepB(dt); this.stepS(dt); this.stepR(dt); this.stepG(dt);
   }
   // ── 進行 ──
   flow(dt) {
-    const wv = WAVE[this.wave], tg = TIDE[wv.tide]; if (Math.abs(this.water - tg) > .004) { const d = tg - this.water; this.water += clamp(d, -.42 * dt, .42 * dt); }
+    this.nav.goal = this.goal; const wv = WAVE[this.wave], tg = TIDE[wv.tide]; if (Math.abs(this.water - tg) > .004) { const d = tg - this.water; this.water += clamp(d, -.42 * dt, .42 * dt); }
     this.pt -= dt; if (this.phase === 'ready') { if (this.pt <= 0) { this.phase = 'play'; this.pt = wv.time; this.sm = 1.2; this.bg = 5; this.kn = 0; this.bs = wv.boss ? 24 : 1e9; this.e('start', this.wave); } return; }
     if (this.phase === 'play') {
       const D = this.D, el = wv.time - this.pt; this.sm -= dt; this.bg -= dt; this.bs -= dt; const small = this.E.filter(e => e.k === 0).length, big = this.E.filter(e => e.k > 0 && e.k < 5).length;
