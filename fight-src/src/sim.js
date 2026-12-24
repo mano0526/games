@@ -278,7 +278,7 @@ function read(S,i,inp){const p=S.f[i],e=inp&~p.prev,fw=p.f>0?R:L;p.dt=e;p.prev=i
     h.push([d,S.fr]);if(h.length>10)h.shift()}
   // 当たって止まっている間は 先行入力の時間を へらさない
   if(!S.stop){if(p.bt>0&&--p.bt===0)p.buf='';if(p.rq>0)p.rq--}
-  if(p.dd>0&&p.st==='atk'||inp&PA&&inp&fw&&e&(PA|fw))p.rq=8;
+  if(p.dd>0&&p.st==='atk'||inp&PA&&inp&fw&&e&(PA|fw)||e&PA&&p.st==='atk'&&p.conn===2)p.rq=8;   // キャンセルラッシュ：前前／前＋パリィ。当たった時だけは パリィだけでも出る
   if(S.ph!=='fight')return;
   let b='',bk='',sl=1;const dn=!!(inp&D),bw=inp&(p.f>0?L:R);
   if(S.md[i]){const atk=e&(P1|P2|P3);

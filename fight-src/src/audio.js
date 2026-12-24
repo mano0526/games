@@ -1,13 +1,19 @@
 /* 効果音（その場で合成）。当たりは「アタック」を強く、大事な音のとき ほかを下げる */
 /* 保存が使えない所（埋めこみ表示など）でも 止まらないように */
 export const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let ac,master,noise,musG;export const snd={on:LS.get('fg_snd')!=='0'};
-export function unlock(){if(ac){if(ac.state!=='running')ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();const v=parseFloat(LS.get('gm_vol')??'1');master.gain.value=.55*(isNaN(v)?1:v);const c=ac.createDynamicsCompressor();master.connect(c);c.connect(ac.destination);musG=ac.createGain();musG.gain.value=mus.v*.16;musG.connect(c);mkInst();
+let ac,main,master,noise,musG,vocG;export const snd={on:true};
+/* 音量 0〜10（全体・効果音・曲・声）。全体は ほかのゲームと共通の gm_vol（0〜1） */
+const rd=(k,d)=>{const v=parseFloat(LS.get(k)??'');return isNaN(v)?d:v};
+export const VOL={all:Math.round(rd('gm_vol',1)*10),sfx:LS.get('fg_snd')==='0'?0:rd('fg_vsfx',8),mus:rd('fg_vmus',Math.round(rd('fg_mus',.6)*10)),voc:rd('fg_vvoc',8)};
+const cv=v=>(v/10)**1.6;   // 耳には 同じ間かくで 変わって聞こえるように
+const applyVol=()=>{if(!ac)return;const t=ac.currentTime,s=(g,v)=>g.gain.setTargetAtTime(v,t,.02);s(main,cv(VOL.all));s(master,cv(VOL.sfx)*.8);s(musG,cv(VOL.mus)*.24);s(vocG,cv(VOL.voc)*.8)};
+export const setVol=(k,v)=>{VOL[k]=Math.max(0,Math.min(10,v));if(k==='sfx')LS.set('fg_snd',VOL.sfx?'1':'0');LS.set(k==='all'?'gm_vol':'fg_v'+k,k==='all'?VOL.all/10:VOL[k]);applyVol()};
+export function unlock(){if(ac){if(ac.state!=='running')ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)();[main,master,musG,vocG]=[0,0,0,0].map(()=>{const g=ac.createGain();g.gain.value=0;return g});const c=ac.createDynamicsCompressor();for(const g of[master,musG,vocG])g.connect(c);c.connect(main);main.connect(ac.destination);applyVol();mkInst();
   noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){}}
 const N=(t,d,f,q,g,ty='bandpass',f2)=>{const s=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain();s.buffer=noise;s.loop=true;b.type=ty;b.frequency.setValueAtTime(f,t);if(f2)b.frequency.exponentialRampToValueAtTime(f2,t+d);b.Q.value=q;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b);b.connect(a);a.connect(master);s.start(t,Math.random()*.8);s.stop(t+d+.02)};
 const O=(t,d,f,f2,g,ty='sine')=>{const o=ac.createOscillator(),a=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+d);a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a);a.connect(master);o.start(t);o.stop(t+d+.02)};
 /* ── 曲（その場で演奏）：太鼓・締太鼓・三味線ふうの はじく音・低音。都節（みやこぶし）の音階 */
-export const mus={v:parseFloat(LS.get('fg_mus')??'1'),cur:''};export const setMus=v=>{mus.v=v;LS.set('fg_mus',v);if(musG)musG.gain.value=v*.16};
+export const mus={cur:''};
 const inst={};function mkInst(){const sr=ac.sampleRate,buf=(len,f)=>{const b=ac.createBuffer(1,len*sr|0,sr),d=b.getChannelData(0);f(d,sr);return b};
   const pluck=(hz,dec,br,snap)=>buf(1.6,(d,sr)=>{const N=Math.round(sr/hz),r=new Float32Array(N);let lp=0;for(let i=0;i<N;i++){lp+=((Math.random()*2-1)-lp)*br;r[i]=lp}for(let i=0;i<d.length;i++){const j=i%N,v=r[j];r[j]=(v*.5+r[(j+1)%N]*.5)*dec;d[i]=v+(snap?(Math.random()*2-1)*Math.exp(-i/sr*160)*.35:0)}});
   inst.sha=pluck(196,.992,.75,1);inst.bass=pluck(65.4,.9975,.25,0);
@@ -22,10 +28,10 @@ const SC=[0,1,5,7,8,12,13,17,19,20],hz=n=>2**(n/12);
 // 1小節=16こま。[太鼓, 締太鼓, 低音, 三味線(音階の番号)]
 const SONG={fight:{bpm:138,bars:[['x...x.x.x...x.xx','..x...x...x.x.x.',[0,,,0,,,0,,0,,,0,,3,,],[5,,4,5,,,3,,4,,2,,0,,,,]],['x...x.x.x...x.xx','..x...x...x.x.x.',[0,,,0,,,0,,0,,,0,,3,,],[5,,4,5,,,7,,6,,5,,4,,3,,]],['x..x..x.x..x..x.','x.x.x.xxx.x.x.xx',[4,,,4,,,4,,3,,,3,,,3,],[8,,7,,5,,7,,6,,5,,4,,5,,]],['x...x...x.x.xxxx','x.x.x.x.xxxxxxxx',[1,,,1,,,1,,0,,,0,,0,,],[4,,3,,2,,3,,5,,,,5,,5,,]]]},
  menu:{bpm:84,bars:[['x.......x.....x.','................',[0,,,,,,,,3,,,,,,,],[5,,,,4,,3,,,,2,,0,,,]],['x.......x.......','............x.x.',[4,,,,,,,,1,,,,,,,],[7,,,,6,,5,,,,4,,3,,,]]]}};
-let mt=null,mi=0,mtT=0;export function song(k){if(mus.cur===k)return;mus.cur=k;mi=0;mtT=0;if(!mt)mt=setInterval(()=>{const s=SONG[mus.cur];if(!s||!ac||ac.state!=='running'||!snd.on||!mus.v||document.hidden){mtT=0;return}const st=60/s.bpm/4;if(mtT<ac.currentTime)mtT=ac.currentTime+.06;while(mtT<ac.currentTime+.25){const n=s.bars.length,b=s.bars[Math.floor(mi/16)%n],i=mi%16,rd=Math.floor(mi/16/n),t=mtT;
+let mt=null,mi=0,mtT=0;export function song(k){if(mus.cur===k)return;mus.cur=k;mi=0;mtT=0;if(!mt)mt=setInterval(()=>{const s=SONG[mus.cur];if(!s||!ac||ac.state!=='running'||!VOL.mus||document.hidden){mtT=0;return}const st=60/s.bpm/4;if(mtT<ac.currentTime)mtT=ac.currentTime+.06;while(mtT<ac.currentTime+.25){const n=s.bars.length,b=s.bars[Math.floor(mi/16)%n],i=mi%16,rd=Math.floor(mi/16/n),t=mtT;
    if(b[0][i]==='x')smp('odo',t,i%4?.55:.95,1);if(b[1][i]==='x')smp('shi',t,i%4===2?.4:.22);if(i===0&&(mi/16)%2===0)smp('kane',t,.25);if(b[2][i]!=null)smp('bass',t,1.1,hz(SC[b[2][i]]));
    if(b[3][i]!=null&&(rd%4!==3||k==='menu')){smp('sha',t,.7,hz(SC[b[3][i]]-(rd%4===2?0:0)));if(rd%4===2)smp('sha',t+st*.5,.35,hz(SC[b[3][i]]+12))}mi++;mtT+=st}},60)}
-export const voice=(tiger,big)=>{if(!ac||!snd.on||ac.state!=='running')return;const t=ac.currentTime;if(tiger){if(big)smp('growl',t,big>1?1.3:.75,(big>1?.85:1.05)+Math.random()*.12,master)}else smp('breath',t,big?1.5:.8,(big?.85:1.1)+Math.random()*.15,master)};
+export const voice=(tiger,big)=>{if(!ac||!snd.on||ac.state!=='running')return;const t=ac.currentTime;if(tiger){if(big)smp('growl',t,big>1?1.3:.75,(big>1?.85:1.05)+Math.random()*.12,vocG)}else smp('breath',t,big?1.5:.8,(big?.85:1.1)+Math.random()*.15,vocG)};
 const F={
  sw:(t,b)=>N(t,b?.2:.11,b?500:900,1.2,b?.35:.2,'bandpass',b?1500:2400),
  hit1:t=>{N(t,.05,2600,.6,.7);O(t,.1,240,70,.7,'triangle');N(t+.01,.09,700,.8,.4)},
@@ -49,4 +55,3 @@ const F={
  win:t=>[523,659,784,1047,784,1047].forEach((f,i)=>O(t+i*.11,i===5?.6:.16,f,f,.22,'square')),
  ui:t=>O(t,.06,660,880,.2,'square'),ok:t=>{O(t,.07,660,660,.22,'square');O(t+.07,.14,990,990,.22,'square')}};
 let last={};export function play(k,...a){if(!ac||!snd.on||ac.state!=='running')return;const t=ac.currentTime;if(t-(last[k]||0)<.03)return;last[k]=t;F[k](t+.001,...a)}
-export const setSnd=v=>{snd.on=v;LS.set('fg_snd',v?'1':'0')};
