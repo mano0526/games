@@ -174,4 +174,17 @@ s.render.resolution_x=W;s.render.resolution_y=W*9//16
 if os.environ.get('CROP'):s.render.use_border=s.render.use_crop_to_border=True;s.render.border_min_x,s.render.border_max_x,s.render.border_min_y,s.render.border_max_y=map(float,os.environ['CROP'].split(','))
 s.view_settings.view_transform='AgX';s.view_settings.look='AgX - High Contrast';s.view_settings.exposure=float(os.environ.get('EX','.35'));s.render.image_settings.file_format='PNG';s.render.use_persistent_data=True;c.use_light_tree=True;s.render.threads_mode='FIXED';s.render.threads=int(os.environ.get('TH','4'))
 if len(A)>5:bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(A[5]),compress=True)
-s.render.filepath=os.path.abspath(OUT);bpy.ops.render.render(write_still=True)
+NS=int(os.environ.get('STRIPS','0'))
+if not NS:
+    s.render.filepath=os.path.abspath(OUT);bpy.ops.render.render(write_still=True)
+else:  # 横の帯に分けて描く：途中で止まっても、できた帯から続けられる。帯どうしは少し重ねて なじませる
+    H=s.render.resolution_y;ov=24;s.render.use_border=s.render.use_crop_to_border=True;s.render.border_min_x,s.render.border_max_x=0,1;rs=[]
+    for k in range(NS):
+        y0=max(0,H*k//NS-ov);y1=min(H,H*(k+1)//NS+ov);f=os.path.abspath(OUT)[:-4]+f'_{k}.png';rs.append((y0,y1,f))
+        if os.path.exists(f):continue
+        s.render.border_min_y=1-y1/H;s.render.border_max_y=1-y0/H;s.render.filepath=f[:-4]+'_tmp.png';bpy.ops.render.render(write_still=True);os.replace(f[:-4]+'_tmp.png',f);print('帯',k+1,'/',NS,flush=True)
+    from PIL import Image
+    im=np.zeros((H,W,3));ws=np.zeros((H,1,1))
+    for y0,y1,f in rs:
+        a=np.asarray(Image.open(f).convert('RGB').resize((W,y1-y0)) if Image.open(f).size!=(W,y1-y0) else Image.open(f).convert('RGB')).astype(float);n=y1-y0;w=np.minimum(np.arange(n)+1 if y0 else 1e3,(np.arange(n)[::-1]+1) if y1<H else 1e3);w=np.minimum(np.broadcast_to(w,(n,)),ov*2)[:,None,None];im[y0:y1]+=a*w;ws[y0:y1]+=w
+    Image.fromarray(np.uint8(np.clip(im/ws+.5,0,255))).save(OUT)
