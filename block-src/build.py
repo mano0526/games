@@ -12,7 +12,8 @@ assert '</script' not in js
 os.makedirs(out, exist_ok=True)
 open(os.path.join(out, 'game.js'), 'w', encoding='utf8').write(js)
 page = rd('index.template.html') + "\n<script>\n" + js + "</script>\n"
-open(os.path.join(out, 'kakukaku.html'), 'w', encoding='utf8').write(page)
+HEAD = '<!DOCTYPE html>\n<html lang="ja"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n</head><body>\n'   # 1枚で開いても 文字化けしないように
+open(os.path.join(out, 'kakukaku.html'), 'w', encoding='utf8').write(HEAD + page + '\n</body></html>\n')
 # 手元で試すための、枠つきの版
 reset = ':root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}html{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}'
 head = '<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>' + reset + '</style>'

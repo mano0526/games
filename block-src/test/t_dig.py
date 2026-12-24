@@ -24,5 +24,5 @@ async def main():
     check('ほりだしものの割合', 240 < n['gravel'] < 360 and 95 < n['sand'] < 170 and 45 < n['dirt'] < 105 and 26 < n['stone'] < 74, n)
     r = await s.ev("""() => { const k = window.__kk, p = k.player, g = k.game; __put(); for (const e of k.ents) e.dead = true; g.stopT = 0; g.shake = 0; const e = k.spawnMob('shade', p.x, p.y, p.z - 2); p.cool = 0; p.attack(e); const a = [g.stopT, g.shake]; e.hp = 1; e.hurt = 0; p.attack(e); return [a, [g.stopT, g.shake]]; }""")
     check('こうげき：当たると 止まって ゆれる。とどめは もっと', r[0][0] > .02 and r[1][0] > r[0][0] and r[1][1] > r[0][1], r)
-    e = [l for l in s.logs if 'rror' in l]; check('エラーなし', not e, e[:3]); await s.close(); print('ALL OK' if ok_all else 'SOME NG'); raise SystemExit(0 if ok_all else 1)
+    e = [l for l in s.logs if 'rror' in l.lower()]; check('エラーなし', not e, e[:3]); await s.close(); print('ALL OK' if ok_all else 'SOME NG'); raise SystemExit(0 if ok_all else 1)
 asyncio.run(main())

@@ -5,14 +5,15 @@ K = 'window.__kk'; bad = 0
 def ok(n, v, x=''):
     global bad; print('OK ' if v else 'NG ', n, x); bad += 0 if v else 1
 REC = """async (kind) => { const k = window.__kk, A = k.audio, sr = 44100, sec = 50; const save = [A.ctx, A.musG, A.rev, A.noiseBuf, A.pb, A.scene];
+  const real = A.tickMusic.bind(A), NG = ['play', 'ambient', 'bed', 'tickMusic'].filter(n => typeof A[n] === 'function'), own = NG.map(n => [n, Object.prototype.hasOwnProperty.call(A, n), A[n]]); for (const n of NG) A[n] = () => {};   // 録音の間は ゲームのほうから 音を鳴らさせない
   const o = new OfflineAudioContext(2, sr * sec, sr); let now = 0; const mus = o.createGain(); mus.gain.value = 0.56; mus.connect(o.destination);
   const rv = o.createConvolver(); rv.buffer = A.rev.buffer; const rg = o.createGain(); rg.gain.value = 0.42; rv.connect(rg); rg.connect(mus);
   const fake = new Proxy(o, { get: (t, p) => p === 'currentTime' ? now : p === 'state' ? 'running' : typeof t[p] === 'function' ? t[p].bind(t) : t[p] });
   A.ctx = fake; A.musG = mus; A.rev = rv; A.scene = { k: '', b: null, bar: 0, next: 0, loop: 0, th: null }; A.pb = {};
   const need = new Set(); for (const T of k.SONGS[kind]) for (const n of T.used) need.add(Math.round((n - 36) / 3) * 3 + 36); for (const b of need) A.pianoBuf(b);
   for (let i = 0; i < 200 && [...need].some(b => !A.pb[b]); i++) await new Promise(r => setTimeout(r, 50));
-  for (now = 0; now < sec - 2; now += 0.25) A.tickMusic(kind);
-  [A.ctx, A.musG, A.rev, A.noiseBuf, A.pb, A.scene] = save; const buf = await o.startRendering(), d = buf.getChannelData(0); let pk = 0, quiet = 0, q = 0; const W = sr / 10, rms = [];
+  for (now = 0; now < sec - 2; now += 0.25) real(kind);
+  [A.ctx, A.musG, A.rev, A.noiseBuf, A.pb, A.scene] = save; for (const [n, h, f] of own) if (h) A[n] = f; else delete A[n]; const buf = await o.startRendering(), d = buf.getChannelData(0); let pk = 0, quiet = 0, q = 0; const W = sr / 10, rms = [];
   for (let i = 0; i + W < d.length; i += W) { let s = 0; for (let j = 0; j < W; j++) { const v = d[i + j]; s += v * v; if (Math.abs(v) > pk) pk = Math.abs(v); } rms.push(Math.sqrt(s / W)); }
   for (let i = 25; i < rms.length - 30; i++) { if (rms[i] < 0.0012) { q++; quiet = Math.max(quiet, q); } else q = 0; }
   const pcm = new Int16Array(d.length); for (let i = 0; i < d.length; i++) pcm[i] = Math.max(-1, Math.min(1, d[i])) * 32000; let s = ''; const u = new Uint8Array(pcm.buffer); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768));
@@ -34,5 +35,5 @@ async def main():
         if os.environ.get('KK_WAV'):
             import wave; w = wave.open(f'/tmp/kk/music_{kd}.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(44100); w.writeframes(base64.b64decode(r['pcm'])); w.close()
     n = await s.ev(f"""()=>{{const A={K}.audio;let n=0;for(const o of [{{wood:1}},{{night:1,wood:1}},{{cave:1}},{{under:1}},{{high:1,fall:1}},{{dim:1}}])for(let i=0;i<60;i++){{A.ambient(Object.assign({{wood:0,high:0,fall:0}},o));n++}}return n}}"""); ok('まわりの音で 止まらない', n == 360)
-    e = [l for l in s.logs if 'rror' in l]; ok('エラーなし', not e, e[:3]); await s.close(); raise SystemExit(1 if bad else 0)
+    e = [l for l in s.logs if 'rror' in l.lower()]; ok('エラーなし', not e, e[:3]); await s.close(); raise SystemExit(1 if bad else 0)
 asyncio.run(main())

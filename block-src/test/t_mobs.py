@@ -52,5 +52,5 @@ async def main():
       w.setBlock(o[0] - 5, o[1], o[2], B.sapling_oak, 0); let tr = 0; for (; tr < 12 && w.getBlock(o[0] - 5, o[1], o[2]) === B.sapling_oak; tr++) { p.target = T(o[0] - 5, o[1], o[2]); p.use(w); }
       p.target = T(o[0] + 6, o[1] - 1, o[2] + 6); p.use(w); let g = 0; for (let a = 3; a < 10; a++) for (let b = 3; b < 10; b++) if (k.SHAPE[w.getBlock(o[0] + a, o[1], o[2] + b)] === 2) g++; return [u, m, tr, w.getBlock(o[0] - 5, o[1], o[2]) === B.log_oak, g, p.inv[0].n, k.RECIPES.some(q => q.out === k.I.koyashi)]; }""")
     check('こやし：作物が育つ・苗木が木になる・草がはえる・つくれる', r[0] and r[1] >= 1 and r[3] and r[4] >= 3 and r[5] < 19 and r[6], r)
-    e = [l for l in s.logs if 'rror' in l]; check('エラーなし', not e, e[:3]); await s.close(); print('ALL OK' if ok_all else 'SOME NG'); raise SystemExit(0 if ok_all else 1)
+    e = [l for l in s.logs if 'rror' in l.lower()]; check('エラーなし', not e, e[:3]); await s.close(); print('ALL OK' if ok_all else 'SOME NG'); raise SystemExit(0 if ok_all else 1)
 asyncio.run(main())

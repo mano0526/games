@@ -22,5 +22,5 @@ async def main():
         p.damage = pd; T.dmg = +(T.dmg / N).toFixed(1); T.kill = +(T.kill / N).toFixed(1); T.die = +(T.die / N).toFixed(2); T.near = Math.round(T.near / N / 48) + '%'; out.push(T); } return out; }""", [diff, sys.argv[2] if len(sys.argv) > 2 else '', int(sys.argv[3]) if len(sys.argv) > 3 else 5])
     print('難しさ', diff, '（4分あたり）')
     for t in r: print(' ', t['name'], ' けが', t['dmg'], ' たおした', t['kill'], ' 力つきた', t['die'], ' 敵が9マス以内', t['near'], json.dumps(t['by'], ensure_ascii=False))
-    print([l for l in s.logs if 'rror' in l][:3]); await s.close()
+    print([l for l in s.logs if 'rror' in l.lower()][:3]); await s.close()
 asyncio.run(main())

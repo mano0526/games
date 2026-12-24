@@ -383,7 +383,7 @@ void main(){
     if (h12(vec2(k, 3.0)) > 0.45 && f < 0.7) { vec3 a = normalize(vec3(h12(vec2(k, 1.0)) - 0.5, 0.35 + 0.4 * h12(vec2(k, 2.0)), h12(vec2(k, 5.0)) - 0.5)), m = normalize(vec3(h12(vec2(k, 7.0)) - 0.5, -0.35, h12(vec2(k, 8.0)) - 0.5));
       vec3 e = a + m * f * 0.7; float al2 = dot(d - e, m), ds = length(d - e - m * al2); c += vec3(0.9, 0.95, 1.0) * step(al2, 0.0) * exp(al2 * 9.0) * smoothstep(0.004, 0.0015, ds) * (1.0 - f / 0.7) * 1.6 * hor.w * u_dim; }
     // オーロラ
-    if (glow.a > 0.01) { float a = 0.0; for (int i = 0; i < 7; i++) { vec3 z = d * ((9.0 + float(i) * 0.75) / max(d.y, 0.08)); float w = vn2(z.xz * 0.16 + vec2(cam.w * 0.03, 0.0)); float l = pow(1.0 - abs(w - 0.5) * 2.0, 14.0) * vn2(z.xz * 0.9 + cam.w * 0.12); a += l * (1.0 - float(i) / 8.0); }
+    if (glow.a > 0.01) { float a = 0.0, j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); for (int i = 0; i < 12; i++) { float q2 = (float(i) + j) * 0.583; vec3 z = d * ((9.0 + q2 * 0.75) / max(d.y, 0.08)); float w = vn2(z.xz * 0.16 + vec2(cam.w * 0.03, 0.0)); float l = pow(1.0 - abs(w - 0.5) * 2.0, 14.0) * vn2(z.xz * 0.9 + cam.w * 0.12); a += l * (1.0 - q2 / 8.0) * 0.583; }
       c += mix(vec3(0.05, 0.85, 0.42), vec3(0.45, 0.2, 0.9), smoothstep(0.25, 0.8, d.y)) * a * 0.22 * glow.a * smoothstep(0.08, 0.3, d.y) * hor.w * u_dim; }
   }
   float sd = dot(d, S);
