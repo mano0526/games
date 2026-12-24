@@ -77,7 +77,7 @@ const SURF = /* glsl */`
  float mac=vn(vW*.55)*.6+vn(vW*1.3+9.)*.4; alb*=mix(.62,1.16,mac);
  gR=mix(uP.x,uP.y,nr.b); gMt=uP.z; gNm=vec3((nr.xy*2.-1.)*uP.w,1.);
 #ifdef RUST
- { float st=vn(vec3(vW.x*5.5+vW.z*5.5,vW.y*.55,vW.z*3.))*.6+vn(vW*2.1)*.55; float r=smoothstep(.70,.86,st+(1.-smoothstep(0.,4.,vW.y))*.08); alb=mix(alb,vec3(.20,.075,.028)*(.55+nr.b*.9),r*.85); gR=mix(gR,.88,r*.8); gMt*=1.-r; }
+ { float st=vn(vec3(vW.x*5.5+vW.z*5.5,vW.y*.55,vW.z*3.))*.42+vn(vW*2.1)*.36+vn(vW*7.3)*.24+vn(vW*23.)*.16+(nr.b-.5)*.22; float r=smoothstep(.70,.80,st+(1.-smoothstep(0.,4.,vW.y))*.08); alb=mix(alb,mix(vec3(.17,.066,.026),vec3(.055,.028,.018),smoothstep(.80,.95,st))*(.45+nr.b*1.),r*.92); gR=mix(gR,.88,r*.8); gMt*=1.-r; }
 #endif
 #if defined(STAGE)||defined(STATIC)
  // 水ぎわ：藻と黒ずみ、潮が引いたあとの ぬれ
@@ -118,9 +118,9 @@ const SQUID = /* glsl */`
  { float k=1.-smoothstep(uSoak-.12,uSoak+.12,vOP.y+(vn(vW*14.)-.5)*.3); alb=mix(alb,uInkA*1.1,k*.85); gR=mix(gR,.07,k); gEm+=uGlowA*k*.10; }
  alb=mix(alb,uInkB*1.4,uHurt*smoothstep(.62-uHurt*.35,.72-uHurt*.35,vn(vOP*9.+3.))); `;
 const SALMON = /* glsl */`
- alb=texture2D(uC,vUA).rgb; nr=texture2D(uN,vUA).rgb; vec3 mm=texture2D(uM,vUA).rgb; gNm=vec3((nr.xy*2.-1.)*1.25,1.); gR=mix(nr.b*.62,nr.b,uSc)*.9; gMt=mm.b; gSkin=mm.g; gAO=mm.r*mix(.5,1.,smoothstep(-.7,.5,normalize(vWN).y));
+ alb=texture2D(uC,vUA).rgb; nr=texture2D(uN,vUA).rgb; vec3 mm=texture2D(uM,vUA).rgb; gNm=vec3((nr.xy*2.-1.)*1.25,1.); gR=mix(nr.b*.62,nr.b,uSc)*.9; gMt=mm.r; gSkin=mm.g; gAO=mm.b*mix(.5,1.,smoothstep(-.7,.5,normalize(vWN).y));
  alb*=mix(vec3(1.),mix(vec3(.75,.95,1.1),vec3(1.2,.8,.72),vIB.x),.6)*mix(.8,1.12,vIB.y); { float s=smoothstep(.55,.75,vn(vOP*6.+vIB.x*30.)); alb=mix(alb,vec3(.14,.05,.02),s*.4); gR=mix(gR,.7,s*.5); }
- { float k=smoothstep(.66-vIA.y*.62,.74-vIA.y*.62,vn(vOP*8.+vIB.x*9.)*.7+vn(vOP*19.)*.3); k*=step(.01,vIA.y); alb=mix(alb,uInkA,k*.9); gR=mix(gR,.06,k); gMt*=1.-k; gEm+=uGlowA*k*.22; }
+ { float k=smoothstep(.66-vIA.y*.62,.74-vIA.y*.62,vn(vOP*8.+vIB.x*9.)*.7+vn(vOP*19.)*.3); k*=step(.01,vIA.y); alb=mix(alb,uInkA*.75,k*.92); gR=mix(gR,.06,k); gMt*=1.-k; gEm+=uGlowA*k*.07; }
  { vec3 e=vec3(abs(vOP.x)-uEye.x,vOP.yz-uEye.yz); float d=length(e); float rl=smoothstep(uEye.w*1.7,uEye.w*.8,d); gEm+=mix(vec3(1.3,.62,.10),vec3(3.2,.25,.05),vIA.w)*rl*.10; }
  { float th=smoothstep(.70,.50,vOP.z)*smoothstep(.42,.5,vOP.z)*smoothstep(.09,.03,abs(vOP.x))*smoothstep(.0,-.05,vOP.y)*smoothstep(-.13,-.08,vOP.y); gEm+=vec3(1.6,.55,.09)*th*vIB.w*2.; float bl=smoothstep(.0,-.12,vOP.y)*smoothstep(.30,.05,abs(vOP.z-.05)); gEm+=vec3(1.5,.5,.08)*bl*vIB.w*(.55+.45*sin(uT*2.4))*.8; }
  gEm+=vec3(1.,.85,.7)*vIA.z*.8; { float ds=vIB.z; float n=vn(vOP*13.)*.6+vn(vOP*31.)*.4; if(ds>n*1.02+.001) discard; gEm+=uGlowA*smoothstep(.12,.0,n-ds)*step(.001,ds)*2.2; } `;
