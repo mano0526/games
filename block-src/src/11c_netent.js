@@ -42,6 +42,7 @@ function mobTarget(e) {
   return best;
 }
 function hitTarget(T, amount, fx, fz, kb, src) {
+  amount *= game.world && game.world.day <= 1 ? 0.7 : 1;   // 1日目は 少し やさしい
   if (T === player) player.damage(amount, fx, fz, kb, src);
   else net.dm(T.pid, { t: 'dmg', a: r2(amount), x: r2(fx), z: r2(fz), k: kb, s: src });
 }

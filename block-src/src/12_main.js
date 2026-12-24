@@ -133,6 +133,7 @@ const game = {
     this.name = m.name; this.diff = m.diff; this.rules = Object.assign(this.defaultRules(m.diff), m.rules || {}); this.soraDone = !!m.sora;
     if (ui.menu === 'mRules') ui.paintRules();
   },
+  hitStop(t) { this.stopT = Math.max(this.stopT || 0, t); },
   camKick: 0, shake: 0, fps: 0, debug: false, acc: 0, last: 0, frames: 0, fpsT: 0, saveT: 0, pausedAt: 0, saveChain: Promise.resolve(),
   cam: { x: 0, y: 80, z: 0, yaw: 0, pitch: 0, fov: 75, roll: 0 }, worldSpawn: { x: 0.5, y: 70, z: 0.5 }, needSafeSpot: 0, titlePos: null, titleAng: 0, loadT: 0, endT: 0, resumeId: null,
 
@@ -645,6 +646,7 @@ const game = {
       }
     }
     if (dt > 0.1) dt = 0.1;
+    if (this.stopT > 0) { this.stopT -= dt; if (!this.online) dt *= 0.06; }   // ヒットストップ（みんなの世界では 時計が ずれるので しない）
     if (this.fpsT >= 0.5) { this.fps = Math.round(this.frames / this.fpsT); this.frames = 0; this.fpsT = 0; }
     R.time += dt;
     const w = this.world; if (!w || R.lost) return;
@@ -709,6 +711,7 @@ const game = {
       const x0 = t.x + b[0] - e - cam.x, y0 = t.y + b[1] - e - cam.y, z0 = t.z + b[2] - e - cam.z, x1 = t.x + b[3] + e - cam.x, y1 = t.y + b[4] + e - cam.y, z1 = t.z + b[5] + e - cam.z;
       addBoxLines(dynLine, x0, y0, z0, x1, y1, z1, 0, 0, 0, 0.55);
       if (player.brk && player.brk.p > 0) addLayerBox(dynCrack, x0, y0, z0, x1, y1, z1, TEX['crack_' + clamp(Math.floor(player.brk.p * 8), 0, 7)], 1, 1, 1, 1);
+      if (player.brk && player.brk.sp && player.brk.p < 1) digSpotDraw(t, player.brk.sp);
     }
     if (settings.handShow && !settings.view) player.drawHand(w);
     handLight();
@@ -739,6 +742,12 @@ function soundScene(w, dt) {
     audio.ambient({ cave: deep, night: w.isNight(), wood: Math.min(1, wood / 7), high: clamp((player.y - 66) / 36, 0, 1), rain: WX.amt > 0.2 && !WX.dry, dim: w.dim, fall: _snd.fall, under: player.headIn === 1 });
   }
   audio.tickMusic(w.dim === 1 ? 'cave' : w.dim === 2 ? 'night' : _snd.cave ? 'cave' : w.isNight() ? 'night' : 'day', w.dim === 1 ? -3 : w.dim === 2 ? 5 : 0);
+}
+// 急所の光：面の上の 小さな四角（ドットの大きさに そろえる）が またたく
+function digSpotDraw(t, s) {
+  const k = 0.55 + 0.45 * Math.sin((R.time - s.t) * 9), q = Math.min(1, (R.time - s.t) * 6), o = 0.012;
+  const put = (h, r, g, b) => { const a = (Math.floor(s.u * 16) + 0.5) / 16, c = (Math.floor(s.v * 16) + 0.5) / 16, P = (u, v) => { const x = s.nx ? (s.nx > 0 ? 1 + o : -o) : u, y = s.ny ? (s.ny > 0 ? 1 + o : -o) : v, z = s.nz ? (s.nz > 0 ? 1 + o : -o) : s.ny ? v : u; dynGlow.v(t.x + x - game.cam.x, t.y + y - game.cam.y, t.z + z - game.cam.z, 0, 0, 0, r, g, b, 1); }; P(a - h, c - h); P(a + h, c - h); P(a + h, c + h); P(a - h, c + h); P(a - h, c + h); P(a + h, c + h); P(a + h, c - h); P(a - h, c - h); };
+  put(1.5 / 16, 0.5 * k * q, 0.34 * k * q, 0.1 * k * q); put(0.5 / 16, 0.9 * q, 0.75 * q, 0.35 * q);
 }
 function onContextLost() { game.save(); ui.error('3D表示が止まってしまいました。ページを読みこみ直すと、セーブしたところから続けられます。'); }
 

@@ -601,6 +601,8 @@ const MOB_FOOD = { cow: [267], sheep: [267], pig: [346, 347], chicken: [266, 349
 const MEATS = [271, 272, 273, 274, 275, 276, 277, 278];
 // 経験値：次のレベルまでに いる数（本家と同じ式）／鉱石をほった時の数 [少ない, 多い]／かまどから取り出した時の1こあたり
 function xpNeed(lv) { return lv >= 30 ? 112 + (lv - 30) * 9 : lv >= 15 ? 37 + (lv - 15) * 5 : 7 + lv * 2; }
+const ORE_HINT = {}; for (const [k, c] of [['ore_coal', [0.75, 0.75, 0.8]], ['ore_iron', [1, 0.72, 0.52]], ['ore_gold', [1, 0.85, 0.3]], ['ore_diamond', [0.4, 1, 0.95]], ['ore_glow', [1, 0.95, 0.5]]]) if (B[k]) ORE_HINT[B[k]] = c;   // 近くに うまっている時の きらめきの色
+const ITEM_NAME = (id) => isBlk(id) ? BLOCKS[id].name : ITEMS[id].name;
 const XP_ORE = {}; XP_ORE[22] = [0, 2]; XP_ORE[25] = [3, 7]; XP_ORE[26] = [1, 4]; XP_ORE[685] = [2, 5];
 // ---- 力をこめる（エンチャント） ----
 // 持ち物の d：下の16ビット＝すりへり、その上に「力」のわく4つ（3ビットずつ＝レベル0〜7）。

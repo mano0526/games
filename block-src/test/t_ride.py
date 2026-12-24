@@ -80,11 +80,17 @@ async def main():
       p.inv[0] = {{ id: k.I.cart, n: 1, d: 0 }}; p.sel = 0; p.targetMob = null; p.target = {{ x: o[0] + 3, y: Y, z: o[2] + 8, nx: 0, ny: 1, nz: 0, id: k.B.rail, meta: 1, t: 2 }};
       const u = p.use(w), e = k.ents.find(e => e.type === 'cart'); if (!e) return [u]; p.useOnMob(e, k.mobUse(e, null), null); return [u, p.ride && p.ride.t, p.x - o[0], p.z - o[2]]; }}""")
     check('トロッコを レールに置いて 乗る', r[0] and r[1] == 'cart', r)
-    await s.pg.keyboard.down('KeyW'); await s.wait(2200)
+    await s.pg.keyboard.down('KeyW')
+    for _ in range(80):
+        if await s.ev(f"() => {K}.player.x - window.__o[0] > 7"): break
+        await s.wait(50)
     await s.ev(f"() => {{ {K}.settings.view = 1; {K}.R.dbgCam = 1.0; }}"); await s.wait(120); await s.shot('ride_cart'); await s.ev(f"() => {{ {K}.R.dbgCam = 0; }}")
     q1 = await s.ev(f"() => {{ const p = {K}.player, o = window.__o; return [p.x - o[0], p.y - o[1], p.z - o[2], p.ride.rv]; }}")
-    await s.wait(3500); await s.pg.keyboard.up('KeyW')
-    q2 = await s.ev(f"() => {{ const p = {K}.player, o = window.__o; return [p.x - o[0], p.y - o[1], p.z - o[2], p.ride.rv]; }}")
+    for _ in range(80):   # 時間ではなく、まがって 進んだところで 見る（線路の終わりを こえる前に）
+        q2 = await s.ev(f"() => {{ const p = {K}.player, o = window.__o; return [p.x - o[0], p.y - o[1], p.z - o[2], p.ride.rv]; }}")
+        if q2[2] > 9.5: break
+        await s.wait(50)
+    await s.pg.keyboard.up('KeyW')
     check('トロッコが レールに そって 進み、まがる', q1[0] > 6 and abs(q1[1]) < 0.05 and q2[2] > 9.5 and abs(q2[0] - 12.5) < 0.1, (q1, q2))
     r = await s.ev(f"""() => {{ const k = {K}, p = k.player, w = k.world, B = k.B, o = window.__o, Y = o[1]; for (let x = 2; x <= 11; x++) w.setBlock(o[0] + x, Y, o[2] + 8, B.rail_fast, 1);
       p.x = o[0] + 2.5; p.z = o[2] + 8.5; p.y = Y; p.vx = p.vz = 0; p.ride.rv = 0; p.yaw = -Math.PI / 2; return 1; }}""")

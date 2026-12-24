@@ -907,7 +907,7 @@ function trySpawnHostile(world, R) {
   let type = 'shade'; const nk = NIGHT.kind;
   if (under) type = (rr < 0.3 && y < 46 && (below === B.stone || below === B.cobble || below === B.gravel || (below >= B.granite && below <= B.andesite))) ? 'rock' : (rr > 0.94 && y < 34) ? 'wisp' : pickW(SPAWN_CAVE);
   else type = pickW(nk === 1 ? SPAWN_RED : SPAWN_NIGHT);
-  const n = type === 'zombi' ? 2 + rnd(3) : type === 'shade' ? 1 + rnd(2) : type === 'rock' || type === 'itohaki' || type === 'gaikotsu' ? 1 + rnd(2) : 1;
+  const n = type === 'zombi' ? (nk === 1 ? 2 + rnd(3) : world.day <= 2 ? 1 + rnd(2) : 1 + rnd(3)) : type === 'shade' ? 1 + rnd(2) : type === 'rock' || type === 'itohaki' || type === 'gaikotsu' ? 1 + rnd(2) : 1;
   let made = 0;
   for (let k = 0; k < n; k++) {
     const mx = k ? x + rnd(9) - 4 : x, mz = k ? z + rnd(9) - 4 : z, my = k ? findFloor(world, mx, y + 3, mz) : y;

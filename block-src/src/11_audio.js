@@ -1,6 +1,6 @@
 // ===== 11_audio.js : 効果音と音楽（すべてその場で合成） =====
 const audio = {
-  ctx: null, master: null, sfxG: null, musG: null, rev: null, noiseBuf: null, last: {},
+  pit: 1, ctx: null, master: null, sfxG: null, musG: null, rev: null, noiseBuf: null, last: {},
   unlock() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     try {
@@ -58,7 +58,7 @@ const audio = {
     if (this.last[name] && now - this.last[name] < 0.035) return;
     this.last[name] = now;
     const d = this.out(pan), t = now + 0.002, N = (dur, type, f0, f1, q, v, at, dt) => this.noise(t + (dt || 0), dur, type, f0, f1, q, v * vol, d, at), T = (dur, type, f0, f1, v, at, vib, dt) => this.tone(t + (dt || 0), dur, type, f0, f1, v * vol, d, at, vib);
-    const r = 0.92 + Math.random() * 0.16;
+    const r = (0.92 + Math.random() * 0.16) * this.pit;
     const us = name.indexOf('_'), head = us > 0 ? name.slice(0, us) : name, mat = us > 0 ? name.slice(us + 1) : '';
     if (head === 'dig' || head === 'break' || head === 'place' || head === 'step') {
       const k = head === 'break' ? 1.6 : head === 'step' ? 0.5 : 1, L = head === 'break' ? 2.2 : head === 'place' ? 1.3 : 1, p = (head === 'place' ? 0.8 : head === 'break' ? 0.85 : 1) * r;
@@ -126,11 +126,15 @@ const audio = {
       case 'death': T(1.0, 'sawtooth', 380, 70, 0.3, 0.02); T(1.2, 'sine', 190, 40, 0.3, 0.02); break;
       case 'eat': N(0.07, 'bandpass', 1100 * r, 700, 1.5, 0.5); T(0.04, 'square', 140 * r, 100, 0.1); break;
       case 'burp': T(0.28, 'sawtooth', 120, 68, 0.3, 0.02, [18, 14]); break;
-      case 'hit': N(0.08, 'bandpass', 850 * r, 400, 1, 0.6); T(0.07, 'sine', 180, 80, 0.5); break;
+      case 'hit': N(0.09, 'bandpass', 900 * r, 380, 1, 0.65, 0.001); T(0.09, 'sine', 190, 70, 0.65, 0.001); N(0.025, 'highpass', 3500, 5000, 1, 0.25, 0.001); break;
       case 'swing': N(0.13, 'bandpass', 1900, 500, 0.7, 0.2, 0.03); break;
       case 'splash': N(0.4, 'bandpass', 1300, 300, 0.8, 0.5, 0.01); N(0.2, 'highpass', 3000, 5000, 0.7, 0.2, 0.01, 0.05); break;
       case 'swim': N(0.3, 'bandpass', 700 * r, 300, 0.8, 0.35, 0.05); break;
       case 'fizz': N(0.5, 'highpass', 3800, 6000, 0.7, 0.3, 0.01); break;
+      case 'kyusho': T(0.09, 'triangle', 1760 * this.pit, 0, 0.3, 0.001); T(0.22, 'sine', 2637 * this.pit, 0, 0.2, 0.002, null, 0.02); N(0.05, 'highpass', 4200, 6500, 1, 0.3, 0.001); T(0.06, 'sine', 210, 90, 0.5, 0.001); break;
+      case 'kirari': T(0.5, 'sine', 2349, 0, 0.13, 0.004); T(0.6, 'sine', 3136, 0, 0.1, 0.004, null, 0.09); break;
+      case 'orepop': [1175, 1568].forEach((f, i) => { T(0.3, 'triangle', f, 0, 0.2, 0.002, null, i * 0.06); T(0.3, 'sine', f * 2, 0, 0.08, 0.002, null, i * 0.06); }); break;
+      case 'crit': N(0.1, 'bandpass', 1100 * r, 380, 1, 0.75, 0.001); T(0.1, 'sine', 200, 60, 0.75, 0.001); T(0.12, 'square', 1250, 700, 0.12, 0.001); N(0.06, 'highpass', 4500, 6500, 1, 0.3, 0.001); break;
       case 'knock': T(0.13, 'sine', 118 * r, 62, 0.85, 0.002); N(0.08, 'lowpass', 700, 260, 1, 0.6); T(0.1, 'triangle', 240 * r, 140, 0.3, 0.002, null, 0.01); break;
       case 'starfall': T(1.5, 'sine', 2600, 500, 0.14, 0.2); N(1.6, 'bandpass', 5200, 900, 2, 0.3, 0.5); T(0.7, 'sine', 90, 36, 0.8, 0.004, null, 1.45); N(0.8, 'lowpass', 900, 90, 1, 0.7, 0.004, 1.45); [1568, 2093, 2637, 3136].forEach((f, i) => T(0.7, 'sine', f, 0, 0.12, 0.004, null, 1.6 + i * 0.09)); break;
       case 'redmoon': T(3.2, 'sawtooth', 55, 49, 0.2, 0.9, [3, 2]); T(3, 'sine', 82, 73, 0.3, 0.8); T(2.6, 'triangle', 233, 220, 0.1, 1.1, [5, 4]); N(2.8, 'bandpass', 260, 160, 2, 0.2, 1); break;
