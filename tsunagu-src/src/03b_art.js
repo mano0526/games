@@ -16,9 +16,9 @@ const SURF_GL = {
 const SCANGL = `{vec3 ow=abs(normalize(cross(dFdx(q),dFdy(q))));ow=pow(ow,vec3(6.));ow/=ow.x+ow.y+ow.z;float mxc=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),sat=(mxc-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)))/(mxc+.001);float ly=sat>.36?7.:2.;vec3 av=sat>.36?vec3(.117,.072,.041):vec3(.227,.14,.08);float sc=sat>.36?.62:.5;vec2 ux=ly>6.5?q.yz:q.zy,uy=q.xz,uz=ly>6.5?q.yx:q.xy;vec3 tx=texture(gD,vec3(ux*sc,ly)).rgb*ow.x+texture(gD,vec3(uy*sc,ly)).rgb*ow.y+texture(gD,vec3(uz*sc,ly)).rgb*ow.z;float dl=dot(tx,vec3(.33))/dot(av,vec3(.33));vec3 dc=mix(vec3(dl),tx/av,.45);diffuseColor.rgb*=mix(vec3(1.),clamp(dc,.18,1.9),.88);vec4 tn=texture(gN,vec3(ux*sc,ly))*ow.x+texture(gN,vec3(uy*sc,ly))*ow.y+texture(gN,vec3(uz*sc,ly))*ow.z;ro=mix(ro,tn.z,.7);bh=bh*.35+dl*.0022;}`;
 let MATID = 0;
 function rmat(kind, o = {}) {
-  const m = new T.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: 1, metalness: 0 }, o.p)); const u = m.userData.u = { uFl: { value: 0 }, uWet: Art.wet, uMoss: { value: o.moss || 0 }, uWind: Art.wind }; m.customProgramCacheKey = () => 'r' + kind + (o.sway || '') + (o.world ? 'w' : '') + (o.key || '');
-  m.onBeforeCompile = s => { if (kind === 3 || kind === 4) Object.assign(s.uniforms, Land.u); Object.assign(s.uniforms, u); s.vertexShader = 'attribute vec2 aK;varying vec3 vQ;varying vec3 vWN;varying float vGl;uniform float uWind;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-    vQ=position*${(o.scale || 1).toFixed(3)};vGl=${o.noK ? '0.' : 'aK.y'};vec3 wn_=objectNormal;
+  const m = new T.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: 1, metalness: 0 }, o.p)); const u = m.userData.u = { uFl: { value: 0 }, uWet: Art.wet, uMoss: { value: o.moss || 0 }, uWind: Art.wind, uGlow: Art.glow }; m.customProgramCacheKey = () => 'r' + kind + (o.sway || '') + (o.world ? 'w' : '') + (o.bld ? 'b' : '') + (o.key || '');
+  m.onBeforeCompile = s => { if (kind === 3 || kind === 4) Object.assign(s.uniforms, Land.u); Object.assign(s.uniforms, u); s.vertexShader = (o.bld ? 'attribute vec3 aQ;varying float vMt;' : '') + 'attribute vec2 aK;varying vec3 vQ;varying vec3 vWN;varying float vGl;uniform float uWind;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    vQ=${o.bld ? 'aQ' : 'position'}*${(o.scale || 1).toFixed(3)};${o.bld ? 'vMt=aK.x;' : ''}vGl=${o.noK ? '0.' : 'aK.y'};vec3 wn_=objectNormal;
     #ifdef USE_INSTANCING
     wn_=mat3(instanceMatrix)*wn_;vec4 ip=instanceMatrix*vec4(0.,0.,0.,1.);vQ+=ip.xyz*.37;
     #endif
@@ -26,12 +26,12 @@ function rmat(kind, o = {}) {
     #ifdef USE_INSTANCING
     float sw=max(0.,position.y-.8)*${o.sway};transformed.x+=sin(uWind*1.3+ip.x*.4+position.y*.8)*sw;transformed.z+=cos(uWind*1.1+ip.z*.4+position.x)*sw*.7;
     #endif` : ''}`);
-    s.fragmentShader = 'varying vec3 vQ;varying vec3 vWN;varying float vGl;uniform float uFl,uWet,uMoss;' + (kind === 3 || kind === 4 ? 'uniform sampler2DArray gD,gN;' : '') + '\n' + GLN + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      vec3 q=vQ;float k=0.,bh=0.,ro=.8,al=1.;{${SURF_GL[kind]}} if(vGl>.5){bh=0.;ro=.06;al=1.;}
-      diffuseColor.rgb*=al;${o.extra || ''}${kind === 3 || kind === 4 ? SCANGL : ''}vec3 wn=normalize(vWN);float grime=smoothstep(.55,-.4,wn.y)*.28*(1.-vGl);diffuseColor.rgb*=1.-grime;
+    s.fragmentShader = (o.bld ? 'varying float vMt;uniform float uGlow,uWind;' : '') + 'varying vec3 vQ;varying vec3 vWN;varying float vGl;uniform float uFl,uWet,uMoss;' + (kind === 3 || kind === 4 ? 'uniform sampler2DArray gD,gN;' : '') + '\n' + GLN + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      vec3 q=vQ;float k=0.,bh=0.,ro=.8,al=1.;{${SURF_GL[kind]}}${o.bld ? 'int mt=int(vMt*16.+.5);vec3 c0_=diffuseColor.rgb;' + SCANGL + 'if(vMt>.03){diffuseColor.rgb=c0_;' + BLDGL + '}' : ''} if(vGl>.5){bh=0.;ro=.06;al=1.;}
+      diffuseColor.rgb*=al;${o.extra || ''}${!o.bld && (kind === 3 || kind === 4) ? SCANGL : ''}vec3 wn=normalize(vWN);float grime=smoothstep(.55,-.4,wn.y)*.28*(1.-vGl);diffuseColor.rgb*=1.-grime;
       float mo=smoothstep(.48,.62,wn.y*.42+fb3(q*3.1+5.)*.62)*uMoss*(1.-vGl);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.035,.06,.012),vec3(.13,.19,.04),vn(q*60.)),mo);bh+=mo*vn(q*70.)*.02;ro=mix(ro,.97,mo);
       float wt=uWet*(1.-mo)*(1.-vGl);diffuseColor.rgb*=1.-wt*.35;ro=mix(ro,max(.12,ro*.35),wt);`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=ro;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n float fdq=length(fwidth(vQ));normal=bumpN(-vViewPosition,normal,bh*smoothstep(.09,.01,fdq));').replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,vec3(1.6),uFl);\n#include <opaque_fragment>'); };
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=ro;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n float fdq=length(fwidth(vQ));normal=bumpN(-vViewPosition,normal,bh*smoothstep(.09,.01,fdq));').replace('#include <opaque_fragment>', (o.bld ? 'if(mt==8)outgoingLight=diffuseColor.rgb*2.6;else if(mt==9)outgoingLight+=diffuseColor.rgb*(.12+uGlow*.62);' : '') + 'outgoingLight=mix(outgoingLight,vec3(1.6),uFl);\n#include <opaque_fragment>'); };
   return m;
 }
 // 毛：うすい 皮を なん枚も 重ね、粒ごとに 切りぬく（シェル方式）
@@ -58,7 +58,7 @@ const Body = {
   }
 };
 const Art = {
-  wet: { value: 0 }, wind: { value: 0 }, layers: COARSE ? 6 : 14, cache: {}, props: {},
+  wet: { value: 0 }, wind: { value: 0 }, glow: { value: 0 }, layers: COARSE ? 6 : 14, cache: {}, props: {},
   model(k) { let e = this.cache[k]; if (!e) { const b = MODEL[k](); e = this.cache[k] = { m: new Model(b, k), s: SURF[k] || [0] }; } return e; },
   shell(e, n) { const key = 'sh' + n; if (e[key] !== undefined) return e[key]; const g = e.m.geo, A = g.attributes, I = g.index.array, F = A.aK.array, mp = new Map(), vs = [], ix = []; for (let i = 0; i < I.length; i += 3) { if (F[I[i] * 2] < .5 || F[I[i + 1] * 2] < .5 || F[I[i + 2] * 2] < .5) continue; for (let k = 0; k < 3; k++) { const v = I[i + k]; if (!mp.has(v)) { mp.set(v, vs.length); vs.push(v); } ix.push(mp.get(v)); } } if (!ix.length) return e[key] = null;
     const V = vs.length, o = new T.BufferGeometry(), N = V * n; for (const a of ['position', 'normal', 'color', 'skinIndex', 'skinWeight']) { const s = A[a], z = s.itemSize, arr = new s.array.constructor(N * z); for (let l = 0; l < n; l++) for (let i = 0; i < V; i++) for (let c = 0; c < z; c++) arr[(l * V + i) * z + c] = s.array[vs[i] * z + c]; o.setAttribute(a, new T.BufferAttribute(arr, z)); } const aS = new Float32Array(N), aL = new Float32Array(N); for (let l = 0; l < n; l++) for (let i = 0; i < V; i++) { aS[l * V + i] = (l + 1) / n; aL[l * V + i] = 1; } o.setAttribute('aS', new T.BufferAttribute(aS, 1)); o.setAttribute('aL', new T.BufferAttribute(aL, 1)); const id = new Uint32Array(ix.length * n); for (let l = 0; l < n; l++) for (let i = 0; i < ix.length; i++) id[l * ix.length + i] = ix[i] + l * V; o.setIndex(new T.BufferAttribute(id, 1)); return e[key] = o; },
@@ -78,7 +78,7 @@ const Art = {
   weapon(k, t) { const m = new T.Mesh(this.weaponGeo(k, t), t >= 2 ? MAT.metal : MAT.wood); m.castShadow = true; return m; },
   get propMat() { return MAT.wood; },
   // 動く部品つきの 置物（建物・宝箱）
-  thing(key, f, mat) { let m = this.props[key]; if (!m) { const b = new Builder(); f(b); m = this.props[key] = new Model(b); } const a = m.inst(mat || MAT.toon); a.mesh.receiveShadow = true; return a; }
+  thing(key, f, mat) { let m = this.props[key]; if (!m) { const b = new Bld(key.length); f(b); m = this.props[key] = new Model(b); } const a = m.inst(mat || MAT.bld); a.mesh.receiveShadow = true; return a; }
 };
 const MAT = {
   toon: rmat(4, { moss: .25, scale: 1.2 }), lam: rmat(3, { moss: .3 }), wood: rmat(4), metal: rmat(6, { p: { metalness: .55 } }), rock: rmat(3, { moss: .75, scale: .8 }), item: rmat(0),

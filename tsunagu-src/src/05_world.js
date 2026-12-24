@@ -145,7 +145,7 @@ const W = {
   update(dt, P) {
     this.wind.value += dt; this.t += dt / DAYLEN; if (this.t >= 1) { this.t -= 1; this.day++; Game.newDay && Game.newDay(); }
     for (const n of this.nodes) { if (n.shake > 0) { n.shake = Math.max(0, n.shake - dt * 4); this.setNode(n); } if (n.dead) { n.dead -= dt; if (n.dead <= 0) { if (dist2(this.nx(n), this.nz(n), P.x, P.z) < 14 || Base.inside(this.nx(n), this.nz(n))) n.dead = 20; else { n.dead = 0; n.hp = n.max; this.setNode(n); } } } }
-    this.light(P); this.grass(P);
+    this.light(P); this.lamps(P, dt); this.grass(P);
     const L = this.isles[4].lava; if (L) L.material.color.setHSL(.06 + Math.sin(this.wind.value * 1.3) * .012, 1, .58);
   },
   // --- 空と 光 ---
@@ -167,12 +167,19 @@ const W = {
       }` });
     this.sky = new T.Mesh(new T.SphereGeometry(900, 32, 20), this.skyM()); this.skyEnv = this.skyM(1); this.sky.frustumCulled = false; this.sky.renderOrder = -10; s.add(this.sky);
   },
+  // 灯り：近くの 火と ちょうちんが まわりを てらす。数は いつも 同じ（変えると 作り直しで つっかえる）
+  LAMP: { torch: [.62, 1.1, '#ffa24e', 15], lantern: [0, 1.6, '#ffc070', 11], pot: [0, .9, '#ff7a2c', 13], furnace: [0, .8, '#ff6a20', 17], gen: [0, 1.7, '#ffe2a0', 12], hut: [0, 1.3, '#ffb060', 9], minehole: [.95, 1.45, '#ffa24e', 9] },
+  lamps(P, dt) {
+    const L = this._lp || (this._lp = Array.from({ length: COARSE ? 2 : 4 }, () => { const l = new T.PointLight('#ffa24e', 0, 11, 1.6); this.scene.add(l); return { l, b: null, v: 0 }; })); this.lampT = (this.lampT || 0) - dt;
+    if (this.lampT < 0) { this.lampT = .5; const near = this.night > .05 ? Base.list.filter(b => this.LAMP[b.k] && dist2(b.x, b.z, P.x, P.z) < 34).sort((a, b) => dist2(a.x, a.z, P.x, P.z) - dist2(b.x, b.z, P.x, P.z)).slice(0, L.length) : []; for (const q of L) q.on = near.includes(q.b); for (const b of near) if (!L.some(q => q.b === b)) { const q = L.find(o => !o.on && o.v < .02); if (q) { const d = this.LAMP[b.k], c = Math.cos(b.rot), s = Math.sin(b.rot), z = b.k === 'furnace' ? 1.5 : b.k === 'minehole' ? 1.3 : 0; q.b = b; q.on = true; q.l.position.set(b.x + d[0] * c + z * s, b.y + d[1], b.z - d[0] * s + z * c); q.l.color.set(d[2]); q.p = d[3]; } } }
+    for (const q of L) { q.v = damp(q.v, q.on ? 1 : 0, 6, dt); const t = this.wind.value * 7 + (q.b ? q.b.x * 3 : 0); q.l.intensity = q.b ? q.v * q.p * smooth(.05, .7, this.night) * (1 + (Math.sin(t) * .6 + Math.sin(t * 2.3) * .4) * .08) : 0; }
+  },
   light(P) {
     const t = this.t, ang = (t - .25) / .5 * Math.PI; // .25 日の出 → .75 日の入り
-    const el = Math.sin(ang), day = smooth(-.12, .22, el), dusk = smooth(.42, .02, Math.abs(el)); this.night = 1 - day; const sx = Math.cos(ang), sd = this.skyU.sunD.value.set(sx * .8, Math.max(el * .86, -.99), .45).normalize(), N = this.night;
+    const el = Math.sin(ang), day = smooth(-.12, .22, el), dusk = smooth(.42, .02, Math.abs(el)); this.night = 1 - day; Art.glow.value = this.night; const sx = Math.cos(ang), sd = this.skyU.sunD.value.set(sx * .8, Math.max(el * .86, -.99), .45).normalize(), N = this.night;
     const I = this.isleAt(P.x, P.z) || this.isles[0], amb = this._amb || (this._amb = new T.Color(I.d.amb)); amb.lerp(_c.set(I.d.amb), .02);
     const top = this.skyU.top.value.set('#2e6cb4').lerp(_c.set('#060a1a'), N).lerp(_c.set('#46508e'), dusk * .5 * day), bot = this.skyU.bot.value.copy(amb).lerp(_c.set('#c3d3dc'), .5).lerp(_c.set('#1a2440'), N).lerp(_c.set('#e8935c'), dusk * .6 * day); this.skyU.nightA.value = N; this.skyU.sunC.value.set('#fff0d6').lerp(_c.set('#ff8a48'), dusk * .75); this.scene.fog.color.copy(bot).multiplyScalar(.92); this.sky.position.set(P.x, 0, P.z);
-    const up = el > -.05 ? 1 : -1; this.sun.position.set(P.x + sd.x * 80 * up, P.y + Math.max(Math.abs(sd.y), .3) * 80, P.z + sd.z * 80 * up); this.sun.target.position.set(P.x, P.y, P.z); this.sun.intensity = lerp(.55, 4.7, day); this.sun.color.set('#ffedd0').lerp(_c.set('#ff8f4e'), dusk * .7 * day).lerp(_c.set('#7f9ae8'), N); this.hemi.intensity = lerp(.45, .3, day); if (End.on) this.hemi.intensity += End.on.ph < 2 ? .85 + End.on.n * .1 : Math.max(0, 1.45 - End.on.t * .2); this.hemi.color.set('#cfe2f4').lerp(_c.set('#4a5fae'), N); this.hemi.groundColor.set('#7d6d4c').lerp(_c.set('#1c2038'), N);
+    const up = el > -.05 ? 1 : -1; this.sun.position.set(P.x + sd.x * 80 * up, P.y + Math.max(Math.abs(sd.y), .3) * 80, P.z + sd.z * 80 * up); this.sun.target.position.set(P.x, P.y, P.z); this.sun.intensity = lerp(1.7, 4.7, day); this.sun.color.set('#ffedd0').lerp(_c.set('#ff8f4e'), dusk * .7 * day).lerp(_c.set('#7f9ae8'), N); this.hemi.intensity = lerp(1.05, .3, day); if (End.on) this.hemi.intensity += End.on.ph < 2 ? .85 + End.on.n * .1 : Math.max(0, 1.45 - End.on.t * .2); this.hemi.color.set('#cfe2f4').lerp(_c.set('#4a5fae'), N); this.hemi.groundColor.set('#7d6d4c').lerp(_c.set('#1c2038'), N);
     if (Game.cam) { (this._sv = this._sv || new T.Vector3()).copy(this.sun.position).sub(this.sun.target.position).normalize().transformDirection(Game.cam.matrixWorldInverse); Land.sunV.value.copy(this._sv); }
   },
   // 海：浅瀬は すけて 青緑、沖は 深い 青。波の 面で 空と 日の光を うつす
