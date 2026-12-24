@@ -32,9 +32,9 @@ export class Gfx{
   const sm=this.stM=new T.ShaderMaterial({uniforms:this.stU,vertexShader:vtx,side:T.DoubleSide,fragmentShader:`uniform sampler2D map;uniform vec2 glow;uniform float t;varying vec4 q;varying vec3 wp;varying vec3 wn;void main(){vec2 u=q.xy/q.w*.5+.5;vec4 c=texture2D(map,u);if(c.a<.45)discard;vec3 o=c.rgb/max(c.a,.6);
    // 崖ぎわの力：石の すきまが 赤く灯る
    float e=smoothstep(7.6,10.9,abs(wp.x))*smoothstep(-1.05,-.35,wp.y)*(1.-smoothstep(.04,.16,wp.y));float g=(wp.x<0.?glow.x:glow.y);
-   if(e*g>.01){vec3 L=vec3(.33);float l=dot(c.rgb,L),d=.0042,av=(dot(texture2D(map,u+vec2(d,0.)).rgb,L)+dot(texture2D(map,u-vec2(d,0.)).rgb,L)+dot(texture2D(map,u+vec2(0.,d)).rgb,L)+dot(texture2D(map,u-vec2(0.,d)).rgb,L))*.25;
+   if(e*g>.01){vec3 L=vec3(.33);float lo=2.+log2(float(textureSize(map,0).x)/2560.);vec4 cb=textureLod(map,u,lo);float l=dot(cb.rgb,L),d=.0055,av=(dot(textureLod(map,u+vec2(d,0.),lo+1.).rgb,L)+dot(textureLod(map,u-vec2(d,0.),lo+1.).rgb,L)+dot(textureLod(map,u+vec2(0.,d),lo+1.).rgb,L)+dot(textureLod(map,u-vec2(0.,d),lo+1.).rgb,L))*.25;
     // まわりより暗い細い所だけ＝目地。広い影や つたの葉は 光らせない
-    float cr=smoothstep(.25,.75,1.-l/max(av,.004))*smoothstep(.006,.03,av)*(1.-smoothstep(1.02,1.25,c.g/max(c.r,.004)));o+=(vec3(1.9,.42,.06)*cr*cr*(.7+.3*sin(t*5.+wp.x*2.5+wp.z*2.))+vec3(.10,.026,.006)*av*5.)*e*g;}
+    float cr=smoothstep(.32,.8,1.-l/max(av,.004))*smoothstep(.006,.03,av)*(1.-smoothstep(.98,1.12,cb.g/max(cb.r,.004)));o+=(vec3(1.9,.42,.06)*cr*cr*(.7+.3*sin(t*5.+wp.x*2.5+wp.z*2.))+vec3(.10,.026,.006)*av*5.)*e*g;}
    gl_FragColor=vec4(o,1.);}`});
   const st=new T.Mesh(geo,sm);st.frustumCulled=false;s.add(st);
   const sh=new T.ShadowMaterial({opacity:.62,color:0x05070c});sh.onBeforeCompile=x=>{x.vertexShader=x.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.038;');};sh.polygonOffset=true;sh.polygonOffsetFactor=-2;sh.polygonOffsetUnits=-2;const so=new T.Mesh(geo,sh);so.receiveShadow=true;so.frustumCulled=false;so.renderOrder=1;s.add(so);
