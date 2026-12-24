@@ -127,7 +127,7 @@ const SALMON = /* glsl */`
  { float k=smoothstep(.66-vIA.y*.62,.74-vIA.y*.62,vn(vOP*8.+vIB.x*9.)*.7+vn(vOP*19.)*.3); k*=step(.01,vIA.y); alb=mix(alb,uInkA*.75,k*.92); gR=mix(gR,.06,k); gMt*=1.-k; gEm+=uGlowA*k*.07; }
  { vec3 e=vec3(abs(vOP.x)-uEye.x,vOP.yz-uEye.yz); float d=length(e); float rl=smoothstep(uEye.w*1.7,uEye.w*.8,d); gEm+=mix(vec3(1.3,.62,.10),vec3(3.2,.25,.05),vIA.w)*rl*.10; }
  { float th=smoothstep(.70,.50,vOP.z)*smoothstep(.42,.5,vOP.z)*smoothstep(.09,.03,abs(vOP.x))*smoothstep(.0,-.05,vOP.y)*smoothstep(-.13,-.08,vOP.y); gEm+=vec3(1.6,.55,.09)*th*vIB.w*2.; float bl=smoothstep(.0,-.12,vOP.y)*smoothstep(.30,.05,abs(vOP.z-.05)); gEm+=vec3(1.5,.5,.08)*bl*vIB.w*(.55+.45*sin(uT*2.4))*.8; }
- gEm+=vec3(.9,.72,.5)*vIA.z*.20; { float ds=vIB.z; float n=vn(vOP*13.)*.6+vn(vOP*31.)*.4; if(ds>n*1.02+.001) discard; gEm+=uGlowA*smoothstep(.12,.0,n-ds)*step(.001,ds)*2.2; } `;
+ gEm+=vec3(.9,.72,.5)*vIA.z*(.07+.20*pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),2.)); { float ds=vIB.z; float n=vn(vOP*13.)*.6+vn(vOP*31.)*.4; if(ds>n*1.02+.001) discard; gEm+=uGlowA*smoothstep(.12,.0,n-ds)*step(.001,ds)*2.2; } `;
 export function mk(o) {
   const m = new T.MeshStandardMaterial({ side: o.double ? T.DoubleSide : T.FrontSide, transparent: !!o.transparent, alphaTest: o.alphaTest || 0 }); m.name = o.name || ''; if (o.offset) { m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = o.offset; }
   const D = { ...(o.def || {}) }; if (o.c) D.TEX = 1; const code = o.kind === 'squid' ? SQUID : o.kind === 'salmon' ? SALMON : null; m.defines = { STANDARD: '', ...D };
