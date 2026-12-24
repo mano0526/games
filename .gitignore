@@ -1,2 +1,5 @@
 block-src/dist/
 __pycache__/
+himori-src/.cache/
+himori-src/.ph/
+__pycache__/

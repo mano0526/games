@@ -187,4 +187,4 @@ def write(path,meshes,skin=False):
         F=np.concatenate(list(m.FF.values()));t=np.uint16 if len(q)<65536 else np.uint32;e['i']=put(F.astype(t));e['i32']=int(t is np.uint32);s=0
         for k,f in m.FF.items():e['g'].append([k,s,len(f)*3]);s+=len(f)*3
         idx[name]=e
-    open(path+'.bin','wb').write(buf);json.dump(idx,open(path+'.json','w'),separators=(',',':'));print(path,len(buf)//1024,'KB',{k:sum(g[2] for g in v['g'])//3 for k,v in idx.items()})
+    open(path+'.bin','wb').write(buf);import gzip;open(path+'.z','wb').write(gzip.compress(bytes(buf),9,mtime=0));json.dump(idx,open(path+'.json','w'),separators=(',',':'));print(path,len(buf)//1024,'KB',{k:sum(g[2] for g in v['g'])//3 for k,v in idx.items()})

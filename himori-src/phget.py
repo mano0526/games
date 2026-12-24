@@ -1,5 +1,5 @@
 import json,sys,os,urllib.request as u,concurrent.futures as cf
-D=os.environ.get('PHD','/tmp/claude-0/s/384796145996/scratchpad/ph/');H={'User-Agent':'texture-fetch/1.0'}
+D=os.environ.get('PHD',os.path.join(os.path.dirname(os.path.abspath(__file__)),'.ph',''));H={'User-Agent':'texture-fetch/1.0'};os.makedirs(D,exist_ok=True)
 def get(url,p):
     if os.path.exists(p) and os.path.getsize(p)>0:return p
     for i in range(3):

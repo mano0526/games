@@ -1,6 +1,6 @@
 # 使い方: python build.py [名前…]  造形→AO焼き→himori/data/{env,char}.bin
 import sys,os,pickle,subprocess
-C=os.environ.get('HC','/tmp/claude-0/s/384796145996/scratchpad/cache');os.makedirs(C,exist_ok=True)
+C=os.environ.get('HC',os.path.join(os.path.dirname(os.path.abspath(__file__)),'.cache'));os.makedirs(C,exist_ok=True)
 CH=['hero','bandit','spear','brute','boss'];WP=['katana','nodachi','yari','kanabo','yumi']
 ENV={ # 名前:(式, AO距離, 遠景の軽い形)
 'minkaA':("env.minka(seed=1,ruin=.05)",1.4,"D.18"),'minkaB':("env.minka(W=3.6,D=2.7,seed=5,lit=True,ruin=.03)",1.4,"D.18"),'minkaC':("env.minka(W=4.8,D=3.2,seed=9,ruin=.22)",1.4,"D.18"),

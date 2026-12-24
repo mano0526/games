@@ -71,7 +71,7 @@ uniform sampler2D uTR,uMask;uniform float uRo,uMoss,uWk,uWetM,uVar,uS,uGlow,uTr;
       #ifdef USE_MAP
         vec4 td=texture2D(map,bu);
         #if defined(LEAF)
-          float dd=length(vW-cameraPosition);td.a*=1.+min(dd*.018,1.1);
+          float dd=length(vW-cameraPosition);td.a*=1.+min(dd*.013,bu.x>.74&&bu.x<1.01?.34:.62);
         #endif
         diffuseColor*=td;
       #endif
@@ -128,7 +128,7 @@ uniform sampler2D uTR,uMask;uniform float uRo,uMoss,uWk,uWetM,uVar,uS,uGlow,uTr;
     .replace('#include <aomap_fragment>',`{ float ao=vC.r*mix(1.,hr.r,.8)*mix(.55,1.,foldK);ao=mix(ao,1.,uGlow);reflectedLight.indirectDiffuse*=ao;float sN=saturate(dot(geometryNormal,geometryViewDir));reflectedLight.indirectSpecular*=saturate(pow(sN+ao,exp2(-16.*roughnessFactor-1.))-1.+ao)*smoothstep(.0,.5,vC.r);reflectedLight.directDiffuse*=mix(1.,hr.r,.45);reflectedLight.directSpecular*=mix(hr.r,1.,.4); }`)
     .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
       #ifdef LEAF
-        { float bk=pow(saturate(dot(-geometryViewDir,normalize((viewMatrix*vec4(uSun,0.)).xyz))*.5+.5),2.5);reflectedLight.directDiffuse+=diffuseColor.rgb*diffuseColor.rgb*uSunC*(.10+bk*.9)*uTr*smoothstep(.1,.7,vC.r)*vec3(1.6,1.25,.7); }
+        { float bk=pow(saturate(dot(-geometryViewDir,normalize((viewMatrix*vec4(uSun,0.)).xyz))*.5+.5),2.5);reflectedLight.directDiffuse+=diffuseColor.rgb*diffuseColor.rgb*uSunC*(.10+bk*.9)*uTr*smoothstep(.1,.7,vC.r)*vec3(1.6,1.25,.7);float fd=smoothstep(6.,26.,length(vW-cameraPosition));reflectedLight.directSpecular*=1.-.88*fd;reflectedLight.indirectSpecular*=1.-.55*fd; }
       #endif
       #ifdef FUZZ
         reflectedLight.directDiffuse+=diffuseColor.rgb*pow(1.-saturate(dot(geometryNormal,geometryViewDir)),2.5)*.16;reflectedLight.directSpecular*=.25;reflectedLight.indirectSpecular*=.35;
@@ -223,7 +223,9 @@ export class Post{
 }
 export function setAniso(n){aniso=n}
 // 造形データの読み込み
-export async function loadPack(n){const [j,b]=await Promise.all([fetch('himori/data/'+n+'.json').then(r=>r.json()),fetch('himori/data/'+n+'.bin').then(r=>r.arrayBuffer())]);const o={};
+// 造形のデータ：半分の大きさに縮めた .z を先に試し、使えない時は .bin
+async function bin(n){const u='himori/data/'+n;if(self.DecompressionStream)try{const r=await fetch(u+'.z');if(r.ok){const b=new Uint8Array(await r.arrayBuffer());if(b[0]===0x1f&&b[1]===0x8b)return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}}catch(e){}return(await fetch(u+'.bin')).arrayBuffer()}
+export async function loadPack(n){const [j,b]=await Promise.all([fetch('himori/data/'+n+'.json').then(r=>r.json()),bin(n)]);const o={};
   for(const k in j){const e=j[k],v=e.v,g=new T.BufferGeometry(),q=new Int16Array(b,e.p,v*4),p=new Float32Array(v*3);for(let i=0;i<v;i++)for(let a=0;a<3;a++)p[i*3+a]=q[i*4+a]/32767*e.h[a]+e.c[a];
     g.setAttribute('position',new T.BufferAttribute(p,3));const n8=new Int8Array(b,e.n,v*4),n3=new Int8Array(v*4);n3.set(n8);g.setAttribute('normal',new T.BufferAttribute(n3,4,true));
     {const h=new Uint16Array(b,e.uv,v*2),f=new Float32Array(v*2);for(let i=0;i<v*2;i++)f[i]=T.DataUtils.fromHalfFloat(h[i]);g.setAttribute('uv',new T.BufferAttribute(f,2))}g.setAttribute('col',new T.BufferAttribute(new Uint8Array(b,e.col,v*4),4,true));
