@@ -196,7 +196,7 @@ export class Game{
     const comb=this.fight&&!this.over;const L=this.lock&&this.lock.live?this.lock:null;if(this.lock&&!this.lock.live)this.lock=comb?this.target(12,3.2,this.cy):null;const [nr,nd]=this.near();
     // 見すえている相手・いちばん近い敵がいつも画面に入るように、そっと手伝う
     const T1=L||(this.opt.assist&&comb&&(this.li>.7)&&nd<12?(this.tok&&this.tok.live&&this.tok.c.pos.distanceTo(h.pos)<9?this.tok:nr):null);
-    if(T1&&this.mode==='play'){const y=Math.atan2(T1.c.pos.x-h.pos.x,T1.c.pos.z-h.pos.z)+.16,d=angD(this.cy,y),dead=L?.02:.42;if(Math.abs(d)>dead)this.cy+=(d-Math.sign(d)*dead)*(1-Math.exp(-(L?6:2.4)*rdt));this.cp=damp(this.cp,.12,L?3:.8,rdt)}
+    if(T1&&this.mode==='play'){const y=Math.atan2(T1.c.pos.x-h.pos.x,T1.c.pos.z-h.pos.z)+.16,d=angD(this.cy,y),dead=L||this.duel?.02:.42;if(Math.abs(d)>dead)this.cy+=(d-Math.sign(d)*dead)*(1-Math.exp(-(L?6:2.4)*rdt));this.cp=damp(this.cp,.12,L?3:.8,rdt)}
     else if(this.mode==='play'&&this.opt.assist&&this.li>1.0&&h.c.vel.length()>1.5&&!comb){const y=Math.atan2(h.c.vel.x,h.c.vel.z),d=angD(this.cy,y);if(Math.abs(d)<2.4)this.cy+=d*(1-Math.exp(-1.1*rdt));this.cp=damp(this.cp,.09,.7,rdt)}
     if(this.finish&&this.ft>1.8){const q=ss(1.8,4,this.ft);this.cy+=angD(this.cy,-.62)*(1-Math.exp(-1.3*q*rdt));this.cp=damp(this.cp,-.03,1.1*q,rdt)}
     const f=V(Math.sin(this.cy)*Math.cos(this.cp),-Math.sin(this.cp),Math.cos(this.cy)*Math.cos(this.cp)),r=V(-Math.cos(this.cy),0,Math.sin(this.cy));
