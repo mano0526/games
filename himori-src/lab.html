@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"./himori/lib/three.module.min.js"}}</script>
+<script type=module>
+import * as T from 'three';import {Stage} from './himori/js/stage.js';import {U,prog} from './himori/js/gfx.js';import {Char,loadMotion,MV,ST} from './himori/js/char.js';
+const q=new URLSearchParams(location.search);const s=window.S=new Stage(document.getElementById('c'),q.get('q')||'high');await s.load();
+s.size(innerWidth,innerHeight,1);window.T=T;window.U=U;await loadMotion();
+// 動きの確認：同じ人をならべて、動きの途中を1枚に撮る。d=[[kind,opt,{act,t,vel,stance,...}],...]
+let made=[];window.sheet=(d,cam,side)=>{made.forEach(c=>c.remove());made=[];const n=d.length;if(!s.envT)s.envMap();d.forEach(([k,o,a],i)=>{const c=new Char(k,s,o||{});made.push(c);const x=-(i-(n-1)/2)*(side||1.5);c.pos.set(x,s.world.height(x,47),47);c.yaw=a.yaw??Math.PI;c.stance=a.stance||'chudan';if(a.drawn===0){c.drawn=0}c.carry=a.carry||0;c.look=a.look===0?null:new T.Vector3(x,1.5,40);const dt=1/60;const V=a.vel?new T.Vector3(...a.vel):new T.Vector3();const pre=a.pre??50;for(let j=0;j<pre;j++){c.vel.copy(V);const pz=c.pos.clone();c.update(dt,s.world)}
+ if(a.act){c.play(a.act);const m=c.at.m;const T_=a.u<1?a.u*c.at.w:a.u<2?c.at.w+(a.u-1)*c.at.a:c.at.w+c.at.a+(a.u-2)*c.at.r;const st=Math.round(T_/dt);for(let j=0;j<st;j++)c.update(dt,s.world);c.update(T_-st*dt>0?T_-st*dt:0.0001,s.world)}
+ if(a.die!==undefined){c.die(new T.Vector3(...(a.dir||[0,0,1])).normalize(),a.pow||2.5);for(let j=0;j<a.die*60;j++)c.update(dt,s.world)}});
+ U.uT.value=8;s.cam.position.set(...cam[0]);s.cam.position.y+=gy(0,47);s.cam.lookAt(cam[1][0],cam[1][1]+gy(0,47),cam[1][2]);s.cam.fov=cam[2]||37.8;s.cam.updateProjectionMatrix();s.cam.updateMatrixWorld();const f=new T.Vector3(0,0,47);s.world.lightsFrom(9);s.render(1/60,f);s.render(1/60,f);return s.R.info.render};
+
+window.shot=(p,t,time=10,mood)=>{if(!s.envT){s.envMap()}if(mood!==undefined){s.mood(mood);s.envMap()}U.uT.value=time;s.cam.position.set(...p);s.cam.lookAt(...t);s.cam.updateMatrixWorld();const f=new T.Vector3(t[0],0,t[2]).sub(s.cam.position).setY(0).normalize().multiplyScalar(4).add(s.cam.position);s.render(1/60,f);s.render(1/60,f);return s.R.info.render};
+window.gy=(x,z)=>s.world.height(x,z);
+const w=()=>prog.d>=prog.n&&s.world.fall&&s.world.gm?window.ready=1:setTimeout(w,100);w();
+</script>
