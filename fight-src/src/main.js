@@ -52,6 +52,8 @@ class Look{constructor(){this.rig=null;this.key='';this.q=null;this.last='';this
   at(n){const b=this.rig?.by[n];return b?b.getWorldPosition(new V()):new V()}}
 const look=[new Look(),new Look()];
 /* 手足の軌跡：弱＝水色 中＝黄 強＝赤 必殺＝青白 強化＝金 超必殺＝むらさき。どの強さの技が どこへ のびたかを 目で分かるように */
+// 打つ手足の 動きの ぶれ：画面の上で 1/60秒に動いた量を 仕上げの絵へ（止まっている間・構えは なし）
+const mbP=[null,null];const blurOf=(p,i,dt,stop)=>{const m=p.st==='atk'?CH[p.c].mv[p.mv]:null,l=look[i],n=m&&m.box&&!m.beam&&l.rig&&l.lb&&(l.lb[m.base+0]);if(!n||stop||dt<=0){mbP[i]=null;post.blur(i,0,0,0,0);return}const v=l.at(n).project(cam),x=(v.x+1)/2,y=(v.y+1)/2,q=mbP[i],s=1/60/Math.max(dt,1/120);if(q&&p.t<m.su+m.ac+4)post.blur(i,x,y,(x-q[0])*s,(y-q[1])*s);else post.blur(i,0,0,0,0);mbP[i]=[x,y]};
 const trail=(p,i,dt,stop)=>{const t=trails[i],l=look[i],m=p.st==='atk'?CH[p.c].mv[p.mv]:null;let live=0,col=null;if(m?.box&&!m.beam&&l.rig&&l.lb){const g=m.multi?m.multi[1]:99,k=m.multi&&p.t>=m.su?Math.min(m.multi[0]-1,Math.floor((p.t-m.su+3)/g)):0,n=l.lb[m.base+k]||l.lb[m.base+(k%7)]||l.lb[m.base+0];live=p.t>=m.su-5&&p.t<m.su+m.ac+3;
   if(live&&n&&(!stop||t.lt!==p.t)){const a=l.at(n),b=l.at((n[0]==='h'?'fore':'calf')+n.slice(-1)),d=a.clone().sub(b).normalize();a.addScaledVector(d,.13);b.lerp(a,.62);t.lt=p.t;t.push([b.x,b.y,b.z+.06],[a.x,a.y,a.z+.06],p.aid+':'+n)}
   col=m.sa?'#b48cff':m.od?'#ffb020':m.sp?'#58c8ff':m.dmg<=300?'#8fdcff':m.dmg<=700?'#ffdc50':'#ff6a48';if(p.rb)col='#4dff9a';t.claw=p.c===1&&n?.[0]==='h'}t.tick(dt,live,col,t.claw)};
@@ -203,7 +205,7 @@ function draw(dt){clock+=dt;const inG=G&&scene!=='menu',P=inG?G.f:demo,stop=inG&
   P.forEach((p,i)=>{look[i].body(p,dt);trail(p,i,dt,stop)});
   beam.visible=false;beamL.intensity=0;if(inG)G.f.forEach(p=>{const m=CH[p.c].mv[p.mv];if(p.st==='atk'&&m.beam&&p.t>=m.su&&p.t<m.su+m.ac+6){beam.visible=true;const e=Math.max(.05,1-Math.max(0,p.t-m.su-m.ac)/6);beam.position.set(p.x/1000+p.f*.8,1.2,.05);beam.scale.set(p.f*Math.min(1,(p.t-m.su+1)/5),e*(1+Math.sin(clock*60)*.1),e);beam.children.filter(q=>q.isMesh).forEach(c=>c.material.uniforms.t.value=clock);beamL.position.set(p.x/1000+p.f*2,1.4,1);beamL.intensity=4*e}});
   const sup=inG&&G.f.some(p=>p.st==='atk'&&CH[p.c].mv[p.mv].sa);dim+=((sup?1:0)-dim)*Math.min(1,dt*(sup?14:stop?2.5:9));if(dim<.01)dim=0;stage.dark(dim);
-  camera(dt,P[0],P[1],scene==='menu');stage.tick(clock,dt);fxTick(dt);feet();post.tick(dt);if(small||ql>1)stage.noReflect();else stage.reflect(cam);post.render();drawHud(dt)}
+  camera(dt,P[0],P[1],scene==='menu');stage.tick(clock,dt);fxTick(dt);feet();P.forEach((p,i)=>blurOf(p,i,dt,stop));post.tick(dt);if(small||ql>1)stage.noReflect();else stage.reflect(cam);post.render();drawHud(dt)}
 let sl=0,ql=small?1:0;function quality(dt){sl=dt>.021?sl+1:Math.max(0,sl-.6);if(sl<70||ql>3||document.hidden)return;sl=0;ql++;if(ql===1)post.on=false;PR=[PR,1.25,1,.8,.65][ql]<PR?[0,1.25,1,.8,.65][ql]:PR;if(ql>=2)look.forEach(l=>l.shells?.forEach((m,i)=>m.visible=i%2===1));if(ql>=3)gl.shadowMap.autoUpdate=true;size()}
 function frame(now){requestAnimationFrame(frame);if(window.__manual)return;const dt=Math.min(.1,(now-last)/1000);last=now;if(scene==='game')quality(dt);nav();if(msgT>0&&(msgT-=dt)<=0)$('#msg').style.display='none';acc+=dt;let n=0;while(acc>=1/60&&n++<5){acc-=1/60;if(scene==='game')tick();else if(scene==='menu')demoTick()}if(acc>.1)acc=0;draw(dt)}
 /* ───── メニュー（キーボード・コントローラー・さわる） ───── */
