@@ -34,8 +34,8 @@ function mat(shell,tint,skin){const m=new T.MeshStandardMaterial({vertexColors:t
         bump=(sh.r-.5)*.0011+sh.g*.0016*(.45+uFlex)*(1.-hd)+(sh.b-.5)*(.0050+.0040*uFlex)*(1.-hd);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.10,.86,.82),uSweat*.35);
         rg=clamp(rg-.04+(.5-sh.r)*.6,.34,.85);
         // 汗：しめった つや と、つぶ（上から下へ すじ）
-        float wt=uSweat*smoothstep(.30,.62,vn(vR*vec3(17.,9.,17.))+.12*sh.r);rg=mix(rg,.20,wt*.85);
-        vec3 dq=vR*vec3(150.,120.,150.);vec3 di=floor(dq);float dn=h31(di);vec3 dc=fract(dq)-.5-(vec3(h31(di+3.),h31(di+5.),h31(di+8.))-.5)*.5;float dr=smoothstep(.30,.05,length(dc))*step(1.-.30*uSweat,dn);bump+=dr*.0012;rg=mix(rg,.07,dr);
+        float wt=uSweat*smoothstep(.30,.62,vn(vR*vec3(17.,9.,17.))+.12*sh.r);rg=mix(rg,.33,wt*.7);
+        vec3 dq=vR*vec3(150.,120.,150.);vec3 di=floor(dq);float dn=h31(di);vec3 dc=fract(dq)-.5-(vec3(h31(di+3.),h31(di+5.),h31(di+8.))-.5)*.5;float dr=smoothstep(.30,.05,length(dc))*step(1.-.30*uSweat,dn);bump+=dr*.0012;rg=mix(rg,.18,dr);
         #else
         bump=vn(vR*900.)*.00016+vn(vR*260.)*.00022;float v=vn(vR*34.);diffuseColor.rgb*=.94+.12*v;diffuseColor.r*=1.+.05*(vn(vR*90.)-.5);rg=mix(rg,rg*.55,uSweat*smoothstep(.35,.7,vn(vR*26.)));
         #endif

@@ -100,7 +100,7 @@ def body_common(ts,h,bones):
 def hayato():
     M=Mesh();ts=MALE('asian')+[('nose/nose-hump-incr',.25),('chin/chin-width-incr',.45),('chin/chin-bones-incr',.4),(U+'universal-male-young-maxmuscle-averageweight',.35),('torso/torso-muscle-pectoral-incr',1.0),('torso/torso-muscle-dorsi-incr',.9),('torso/torso-vshape-incr',.55),('stomach/stomach-tone-incr',1.0),('neck/neck-scale-horiz-incr',.5),('eyebrows/eyebrows-trans-down',.5),('eyebrows/eyebrows-angle-down',.45)]
     for l in'lr':ts+=[(f'armslegs/{l}-upperarm-shoulder-muscle-incr',1.0),(f'armslegs/{l}-upperarm-muscle-incr',.9),(f'armslegs/{l}-lowerarm-muscle-incr',.8),(f'armslegs/{l}-hand-scale-incr',.25)]
-    P,J,s=body_common(ts,1.78,0);Wv=W;top=.985;hem=.135
+    P,J,s=body_common(ts,1.78,0);Wv=W;top=1.032;hem=.135
     b,bu=tris(['body'],~((P[:,1]<top-.05)&(P[:,1]>hem+.05)&(np.abs(P[:,0])<.34)));V,T,w,ids=compact(P,b,Wv);hf=V[T].mean(1);hh=(hf[:,1]>J[IDX['Head']][1]-.05);V_,T_=V,T;V,T,w=split(V,T,hh,w)
     # 肌の写真の 位置(UV)：細かくする前の 三角の中での 場所から もとめる
     A_,B_,C_=(V_[T_[split.par][:,k]] for k in range(3));e1,e2=B_-A_,C_-A_;d11,d12,d22=(e1*e1).sum(1),(e1*e2).sum(1),(e2*e2).sum(1);dn=d11*d22-d12*d12+1e-18;cuv=[];ub=UV[bu][split.par]
@@ -150,7 +150,7 @@ def hayato():
     ht=np.array(ht);hN=normals(hv,ht);hc=np.array([0,ey+.02,ez[2]+.01]);hd_=hv-hc;hd_/=np.linalg.norm(hd_,axis=1,keepdims=True);hN=hN*np.sign((hN*hd_).sum(1,keepdims=True)+1e-9)*.5+hd_;hN/=np.linalg.norm(hN,axis=1,keepdims=True)
     ky=np.c_[ht.ravel(),np.array(hu).ravel()];uq,ix,iv=np.unique(ky,axis=0,return_index=True,return_inverse=True);vi=uq[:,0];M.huv=q['uvs'].reshape(-1,2)[uq[:,1]];M.add(hv[vi],iv.reshape(-1,3),[.5,.5,.5],.5,0,CARD,one(len(vi),IDX['Head']),hN[vi])
     pv,pt,pw=pants(P,J,Wv,top,hem,1.0,5);n=noise3(pv,5,9);pc=np.tile([.78,.76,.71],(len(pv),1))*(1+.25*(n[:,None]-.5));cv=cavity(pv,pt,normals(pv,pt),4);pc*=(1-.35*sm(.0,.004,cv))[:,None];pc=mixc(pc,[.20,.18,.16],.35*sm(.25,.13,pv[:,1])*noise3(pv,14,4));M.add(pv,pt,lin(pc),.88,0,CLOTH,pw)
-    belt(M,J,pv,pw,.945,.023,[.42,.05,.05],1.);return M.out(),J,[(off(M,M.uv),M.uv),(off(M,M.huv),M.huv)]
+    belt(M,J,pv,pw,.992,.023,[.42,.05,.05],1.);return M.out(),J,[(off(M,M.uv),M.uv),(off(M,M.huv),M.huv)]
 
 def belt(M,J,pv,pw,y,h,col,s,metal=False):
     r,t,at=ring(pv,y,h,.012);n=noise3(r,40,3);c=np.tile(col,(len(r),1))*(1+.25*(n[:,None]-.5));w=nearestW(r,pv,pw);M.add(r,t,lin(c),.35 if metal else .8,0,GLOSS if metal else CLOTH,w)
