@@ -12,15 +12,16 @@ export function ev(e,M){if(!C)return;const now=C.currentTime;if(last[e.k]>now-.0
  case'swing':{const f=M.f[e.f].move;if(!f)break;const h=f.d>13;const wait=Math.max(0,f.st-3)/60;const p=pan(M.f[e.f].x);if(f.shot)break;noise(p,h?420:900,h?1600:3200,h?.26:.14,h?.32:.18,1.4,'bandpass',wait,.03);if(key==='shigure')noise(p,3800,7000,.16,.09,5,'bandpass',wait,.02);break;}
  case'hit':{const k=Math.min(1.7,.5+e.d/18);noise(o,5200*r,900,.05,.55*k,.7,'highpass');tone(o,210*r,46,.16+k*.10,.85*k,'sine');noise(o,900*r,180,.13+k*.07,.7*k,.8);if(key==='shigure'){noise(o,7200,2600,.18,.32,2);metal(o,1900*r,.25,.05);}if(key==='kurogane'){metal(o,330*r,.5,.16);tone(o,95,32,.35,.7,'triangle');}if(e.fx==='fire')noise(o,700,90,.5,.6,.6,'lowpass');if(e.strong){tone(o,120,28,.55,.9);noise(o,1800,120,.45,.5,.5,'lowpass');}if(e.big){tone(o,70,22,1.3,1);noise(o,6000,200,1.0,.4,.4,'lowpass');metal(o,520,1.4,.08);}break;}
  case'guard':metal(o,760*r,.18,.13);noise(o,2400,800,.07,.4);break;case'armor':metal(o,240*r,.55,.22);noise(o,3000,700,.08,.5);break;
+ case'parry':metal(o,1320,1.1,.3);metal(o,1980,.7,.14,.03);noise(o,8000,3000,.10,.6,.7,'highpass');tone(o,180,60,.2,.5);break;
  case'gbreak':metal(o,980,.9,.2);noise(o,6000,500,.6,.6,.5,'highpass');tone(o,300,40,.6,.5,'sawtooth');break;
  case'counter':metal(o,1320,.9,.2);tone(o,660,660,.4,.16);break;case'miss':noise(o,2000,4000,.09,.1);break;
  case'jump':noise(o,500,1100,.11,.18);break;case'djump':noise(o,700,2200,.16,.24);break;case'dash':noise(o,320,140,.09,.25,.7);break;
  case'land':tone(o,120,50,.09,.12+Math.min(.5,e.v*.018));noise(o,480,120,.10,.12+Math.min(.4,e.v*.014),.6);break;case'bounce':case'wall':tone(o,130,36,.25,.6);noise(o,900,140,.25,.5,.5);break;
  case'dodge':noise(o,1400,3600,.15,.16);break;case'ledge':noise(o,900,300,.08,.35);metal(o,420,.1,.04);break;
- case'charge':tone(o,140+e.k_*200||160,320,.18,.12,'triangle');break;case'quake':tone(o,75,24,.7,.9);noise(o,420,60,.6,.8,.5,'lowpass');break;
+ case'charge':tone(o,140+e.v*200,320,.18,.12,'triangle');break;case'quake':tone(o,75,24,.7,.9);noise(o,420,60,.6,.8,.5,'lowpass');break;
  case'burst':if(e.fx==='fire'){noise(o,1200,90,.35,.55,.5,'lowpass');}else noise(o,600,2400,.28,.35,.8);break;
  case'shoot':noise(o,1800,300,.16,.45);tone(o,420,120,.12,.3,'square');break;
- case'boom':tone(o,95,22,.9,1);noise(o,2600,60,.9,.95,.4,'lowpass');noise(o,7000,2000,.12,.4,.6,'highpass');if(e.k==='shell')for(let i=0;i<14;i++)noise(o,5200,2500,.05,.2,2,'bandpass',.25+Math.random()*.7);break;
+ case'boom':tone(o,95,22,.9,1);noise(o,2600,60,.9,.95,.4,'lowpass');noise(o,7000,2000,.12,.4,.6,'highpass');if(e.sk==='shell')for(let i=0;i<14;i++)noise(o,5200,2500,.05,.2,2,'bandpass',.25+Math.random()*.7);break;
  case'launch':if(e.fx==='fire')noise(o,300,1800,.5,.5,.7);break;case'super':tone(o,55,110,.8,.6,'sawtooth');noise(o,200,3000,.6,.4,.8);metal(o,440,1.2,.1);break;
  case'ko':tone(o,160,20,1.5,1);noise(o,4000,60,1.5,.9,.4,'lowpass');metal(o,196,2.2,.12);noise(o,9000,3000,.3,.5,.5,'highpass');break;
  case'over':for(const [i,n] of[[0,196],[1,247],[2,294],[3,392]]){tone(mus,n*2,n*2,2.4,.2,'triangle',i*.13);}break;}}
