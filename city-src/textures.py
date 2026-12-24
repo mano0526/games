@@ -210,6 +210,18 @@ def signs():
     W,H=2048,1024; g=np.linspace(0,1,H)[:,None,None]; a=np.array([.98,.35,.25])*(1-g)+np.array([.35,.08,.45])*g; im=Image.fromarray((np.broadcast_to(a,(H,W,3))*255).astype('u1')); d=ImageDraw.Draw(im); d.ellipse([1250,220,1850,820],fill=(255,205,90))
     for i in range(7): d.rectangle([1200,560+i*42,1900,560+i*42+6+i*3],fill=tuple(int(q) for q in (a[min(H-1,560+i*42),0]*255)))
     d.text((110,330),'SOLANA',font=font(280),fill='white',anchor='lm'); d.text((120,570),'CITRUS SODA',font=font(130),fill=(255,230,150),anchor='lm'); d.text((120,760),'taste the last light',font=font(74),fill='white',anchor='lm'); im.save(GEN+'sign_bill.png')
+def ghost(W=2048,H=1024):
+    """れんが壁に残る昔の手描き広告（店名は創作）。明るさ＝塗料の色分け、アルファ＝残り具合"""
+    im=Image.new('RGB',(W,H),(38,52,66)); d=ImageDraw.Draw(im); cr=(214,196,158); rd=(150,52,38)
+    d.rectangle((26,26,W-26,H-26),outline=cr,width=12); d.rectangle((52,52,W-52,H-52),outline=cr,width=4)
+    def tx(s,y,z,c):
+        f=font(z); w=d.textlength(s,font=f)
+        if w>W-190: f=font(int(z*(W-190)/w)); w=d.textlength(s,font=f)
+        d.text(((W-w)/2,y),s,font=f,fill=c)
+    tx('KESSLER & SONS',110,250,cr); d.rectangle((52,440,W-52,690),fill=rd); tx('HARDWARE',445,220,cr); tx('PAINT  -  TOOLS  -  ROPE',735,120,cr); tx('EST. 1931',875,84,cr)
+    n=fbm(2048,1.7,77)[:H,:W]; m=fbm(2048,1.1,78)[:H,:W]; n=(n-n.mean())/n.std(); m=(m-m.mean())/m.std(); al=np.clip(.52+.20*n+.16*m,0,.9)
+    Image.fromarray(np.dstack([np.asarray(im),(al*255).astype('u1')]).astype('u1'),'RGBA').save(GEN+'ghost.png')
+
 def papers():
     for i in range(3):
         im=Image.new('RGB',(512,680),(226,220,204)); d=ImageDraw.Draw(im); random.seed(i)
@@ -229,6 +241,6 @@ def tread():
     z=(yy*6+np.abs(xx-.5)*2.2)%1; h*=1-(1-ss(.05,.08,np.abs(z-.5)))*((xx<.21)|(xx>.79)|((xx>.42)&(xx<.58)))
     z2=(yy*18+xx*3)%1; h*=1-.5*(1-ss(.04,.09,np.abs(z2-.5))); save('tread',h)
 if __name__=='__main__':
-    find_fonts(); want=sys.argv[1:] or ['asphalt','roadmap','sky','graffiti','signs','papers','leaf','tread']
+    find_fonts(); want=sys.argv[1:] or ['asphalt','roadmap','sky','graffiti','signs','ghost','papers','leaf','tread']
     import time
     for f in want: t=time.time(); globals()[f](); print(f,round(time.time()-t,1),flush=True)

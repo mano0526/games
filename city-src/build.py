@@ -28,6 +28,7 @@ def build(quick=False,cloth=True):
     ped=lambda n,mix,sk,of,sh,ha,p,hd,ph,tint=None,sp=1.2:(lambda a:H.walk(a[0],H.add_ik(a[0],C['人']),p,1,F+4,ground=ground,step=4,heading=hd,phase0=ph,speed=sp))(H.human(n,C['人'],mix,sk,of,sh,ha,tint=tint))
     m2=dict(H.HERO['mix']); m2['macrodetails/height/male-young-averagemuscle-averageweight-maxheight']=.05
     ped('通行人1',m2,'skin_middleage_african_male.jpg','male_casualsuit01','shoes05','short01',(-3.2,9.3),math.pi/2,.2); ped('通行人2',H.HERO['mix'],'skin_middleage_asian_male.jpg','male_elegantsuit01','shoes03','short02',(9.2,14.),math.pi*.98,.6); ped('通行人3',m2,'skin_old_caucasian_male.jpg','male_casualsuit03','shoes01','short03',(-9.,21.),math.pi,.4)
+    ped('通行人4',m2,'skin_young_caucasian_male2.jpg','male_casualsuit05','shoes02','short03',(2.3,9.2),-math.pi/2,.7,(.9,.95,1.3),1.3); ped('通行人5',H.HERO['mix'],'skin_middleage_african_male.jpg','male_worksuit01','shoes02','short01',(5.6,8.5),math.pi/2,.1,None,1.15)
     lap('人'); camera(arm,F,C['カメラと光']); hero_light(C['カメラと光']); sky(s); settings(s); comp(s); lap('設定'); return s,arm,M
 def hero_light(c):
     """街灯とネオンが主人公のふちを拾う光。主人公だけに効かせ、路面や街の明るさは変えない"""
