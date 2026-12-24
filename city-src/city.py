@@ -354,15 +354,22 @@ def buildings(M,c):
     # 右の並び（給油所の奥から）
     y=L+22
     for i,s in enumerate(['brick2','conc','brick','stone','plast','conc','brick']):
-        w=[17,20,15,19,16,22,20][i]; fl=[5,9,6,11,5,12,8][i]; bk(f'R{i}',L,y,L+15,y+w,4.4,fl,s,'SW' if i<5 else 'W',top=i<5); shopfront(M,c,L,y,y+w,-1,4.4,'stone',None,((['HOTEL','CAFE','TATTOO','JAZZ','RAMEN','BANK','SALON'][i],['n_blue','n_yel','n_red','n_pink','n_green','n_blue','n_red'][i],0,3.6,.75),),[None,'redp','awn'][i%3],['bar','shelf'][i%2],40+i) if i<5 else None; y+=w+(0 if i%2 else 1.)
+        w=[17,20,15,19,16,22,20][i]; fl=[5,9,6,11,5,12,8][i]; bk(f'R{i}',L,y,L+15,y+w,4.4,fl,s,'SW' if 0<i<5 else 'W',top=i<5); shopfront(M,c,L,y,y+w,-1,4.4,'stone',None,((['HOTEL','CAFE','TATTOO','JAZZ','RAMEN','BANK','SALON'][i],['n_blue','n_yel','n_red','n_pink','n_green','n_blue','n_red'][i],0,3.6,.75),),[None,'redp','awn'][i%3],['bar','shelf'][i%2],40+i) if i<5 else None; y+=w+(0 if i%2 else 1.)
     bk('E1',L+27,L+2,L+42,L+22,0,7,'brick','W'); bk('SW',-L-20,-L-20,-L,-L,4.4,4,'brick','EN'); shopfront(M,c,-L,-L-20,-L,1,4.4,'brick',None,(('TATTOO','n_red',0,2.1,.6),),'redp','bar',60); bk('SE',L,-L-20,L+18,-L,4.4,5,'plast','WN'); shopfront(M,c,L,-L-20,-L,-1,4.4,'stone',None,(('DINER','n_pink',0,2.1,.7),),'awn','bar',61)
     text('HOTEL',M,'n_pink',(-L-7.,L+33.9+0.,0),(0,0,0),.1,c).hide_render=True
     # 右手前の壁：れんがに染みこんだ昔の手描き広告（窓や柱で自然に途切れる）
     o=c.objects['R0']; i=[k for k,q in enumerate(o.data.materials) if q==M['brick2']][0]; m=M['brick2'].copy(); m.name='brick2_ad'; o.data.materials[i]=m; N=m.node_tree.nodes; K=m.node_tree.links
-    bs=[q for q in N if q.type=='BSDF_PRINCIPLED'][0]; g=N.new('ShaderNodeNewGeometry'); mp=N.new('ShaderNodeMapRange'); mp.data_type='FLOAT_VECTOR'; K.new(g.outputs['Position'],mp.inputs[6]); mp.inputs[7].default_value=(L+.5,0,7.4); mp.inputs[8].default_value=(L+14.5,1,14.4)
+    bs=[q for q in N if q.type=='BSDF_PRINCIPLED'][0]; g=N.new('ShaderNodeNewGeometry'); mp=N.new('ShaderNodeMapRange'); mp.data_type='FLOAT_VECTOR'; K.new(g.outputs['Position'],mp.inputs[6]); mp.inputs[7].default_value=(L+.6,0,8.2); mp.inputs[8].default_value=(L+14.4,1,15.1)
     sp=N.new('ShaderNodeSeparateXYZ'); K.new(mp.outputs[1],sp.inputs[0]); cb=N.new('ShaderNodeCombineXYZ'); K.new(sp.outputs[0],cb.inputs[0]); K.new(sp.outputs[2],cb.inputs[1]); ti=N.new('ShaderNodeTexImage'); ti.image=img(GEN+'ghost.png'); ti.extension='CLIP'; K.new(cb.outputs[0],ti.inputs[0])
     ns=N.new('ShaderNodeSeparateXYZ'); K.new(g.outputs['True Normal'],ns.inputs[0]); lt=N.new('ShaderNodeMath'); lt.operation='LESS_THAN'; lt.inputs[1].default_value=-.7; K.new(ns.outputs[1],lt.inputs[0]); fa=N.new('ShaderNodeMath'); fa.operation='MULTIPLY'; K.new(lt.outputs[0],fa.inputs[0]); K.new(ti.outputs[1],fa.inputs[1])
     mi=N.new('ShaderNodeMix'); mi.data_type='RGBA'; bc=bs.inputs['Base Color']; K.new(bc.links[0].from_socket,mi.inputs[6]); K.new(ti.outputs[0],mi.inputs[7]); K.new(fa.outputs[0],mi.inputs[0]); K.new(mi.outputs[2],bc)
+    b=MB(); wy=L+22.
+    for k in range(4):   # 広告を照らす看板灯
+        x=L+2.2+k*3.5; b.tube([(x,wy,15.7),(x,wy-.7,16.1),(x,wy-1.25,15.95),(x,wy-1.4,15.6)],.028,'iron',8); b.lathe([(.05,.18),(.10,.12),(.24,-.04),(.23,-.05),(.09,.10),(.0,.12)],'iron',24,c=(x,wy-1.4,15.48)); b.tube([(x,wy-1.4,15.44),(x,wy-1.4,15.52)],.06,'e_shopw',10)
+        l=D.lights.new('壁灯','SPOT'); l.energy=520; l.color=(1.,.78,.50); l.spot_size=1.9; l.spot_blend=.9; l.shadow_soft_size=.07; o=link(D.objects.new('壁灯',l),c); o.location=(x,wy-1.4,15.36); o.rotation_euler=(math.radians(24),0,0)
+    b.box((L+7.5,wy-.06,4.75),(15.,.16,.30),'trimw',.03)
+    for x,z in((L+3.2,5.8),(L+11.4,6.3),(L+13.6,5.6)): b.box((x,wy-.10,z),(.45,.22,.6),'galv',.02); b.tube([(x,wy-.06,z+.3),(x,wy-.06,16.5)],.022,'galv',6)
+    b.obj('wall_lamps',M,c)
     # 横道の両側（東西）
     st2=['conc','brick','plast','stone','brick2','clay','brick']
     for sx in(1,-1):

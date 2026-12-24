@@ -50,8 +50,8 @@ def camera(arm,F,c):
             hh=Vector((.006*math.sin(t*2.3)+.003*math.sin(t*5.1+1),0,.005*math.sin(t*2*2*math.pi/1.1)+.003*math.sin(t*1.7))); q=p+hh; o.location=q; o.rotation_quaternion=(look+hh*1.5-q).to_track_quat('-Z','Y'); o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_quaternion',frame=f)
     cam.dof.use_dof=True; cam.dof.aperture_fstop=5.; cam.dof.aperture_blades=9; cam.dof.focus_distance=3.0; cam.clip_end=2000
 def sky(s):
-    w=D.worlds.new('夕空'); s.world=w; t=NT('w',w); mp=t.n('ShaderNodeMapping',{0:t.tc('Generated')}); mp.inputs['Rotation'].default_value=(0,0,-math.pi/2-.10); e=t.n('ShaderNodeTexEnvironment'); e.image=img(GEN+'sky.hdr',True); t.set(e.inputs[0],mp); t.set(t.o.inputs[0],t.n('ShaderNodeBackground',{0:e,1:1.25}))
-    l=D.lights.new('夕日','SUN'); l.energy=1.4; l.color=(1.,.50,.24); l.angle=math.radians(2.5); o=link(D.objects.new('夕日',l)); o.rotation_euler=(math.radians(-84),0,math.radians(-3))
+    w=D.worlds.new('夕空'); s.world=w; t=NT('w',w); mp=t.n('ShaderNodeMapping',{0:t.tc('Generated')}); mp.inputs['Rotation'].default_value=(0,0,-math.pi/2-.10); e=t.n('ShaderNodeTexEnvironment'); e.image=img(GEN+'sky.hdr',True); t.set(e.inputs[0],mp); t.set(t.o.inputs[0],t.n('ShaderNodeBackground',{0:t.mix(1.,e.outputs[0],(1.28,.94,.76),'MULTIPLY'),1:1.25}))
+    l=D.lights.new('夕日','SUN'); l.energy=2.4; l.color=(1.,.50,.24); l.angle=math.radians(2.5); o=link(D.objects.new('夕日',l)); o.rotation_euler=(math.radians(-84),0,math.radians(-3))
 def comp(s):
     s.render.compositor_device = 'CPU'  # 既定のGPUのままだと、GPUの無い環境で描画が止まる
     """仕上げ：光のにじみ・筋・色収差・周辺減光・色調・フィルムの粒"""
