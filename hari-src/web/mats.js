@@ -1,0 +1,72 @@
+// 材質：表面の写し取り素材＋（よごれ・こけ・すれ・ぬれ）の重ね。間接光は Cycles で焼いた絵を使う
+import * as T from 'three';
+const SC=T.ShaderChunk;
+export const U={uWet:{value:0},uTime:{value:0},uTrans:{value:.55},uLmA:{value:null},uLmK:{value:1},uAmb:{value:new T.Color}};
+const noiseGL=`
+float hN(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hN(i),hN(i+vec2(1,0)),f.x),mix(hN(i+vec2(0,1)),hN(i+vec2(1,1)),f.x),f.y);}
+float fN(vec2 p){return vN(p)*.5+vN(p*2.03+7.)*.26+vN(p*4.1+3.)*.14+vN(p*8.3)*.10;}`;
+const LM=SC.lights_fragment_maps
+ .replace('irradiance += getIBLIrradiance( geometryNormal );','')
+ .replace('irradiance += lightMapIrradiance;','\n#ifdef K_floor\nlightMapIrradiance=mix(lightMapIrradiance,max(lightMapIrradiance,uAmb),smoothstep(3.1,2.3,length(vW.xz-vec2(0.,-.8))));\n#endif\nirradiance += lightMapIrradiance; lmL = dot(lightMapIrradiance,vec3(.3,.6,.1));')
+ .replace('radiance += iblRadiance;','radiance += iblRadiance*clamp(lmL*uLmK,.0,1.6);');
+export function barnMat(tx,o){
+  const m=new T.MeshStandardMaterial({map:tx.map,normalMap:tx.n,roughnessMap:tx.r||null,color:o.color||0xffffff,roughness:o.rough??1,metalness:o.metal||0,lightMap:o.lm,lightMapIntensity:1,envMapIntensity:o.env??1,side:o.side||T.FrontSide});
+  if(o.ns)m.normalScale.set(o.ns,o.ns);m.vertexColors=false;m.defines={...m.defines,['K_'+o.kind]:1};
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 color;varying vec3 vK;varying vec3 vW;varying vec3 vWN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=color.rgb;vW=(modelMatrix*vec4(transformed,1.)).xyz;vWN=mat3(modelMatrix)*objectNormal;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vK;varying vec3 vW;varying vec3 vWN;uniform vec3 uAmb;uniform float uWet,uTime,uLmK;float gWet=0.,gMoss=0.,gPud=0.,lmL=1.;'+noiseGL)
+     .replace('#include <map_fragment>',`#include <map_fragment>
+      {vec2 q=abs(vWN.y)>.6?vW.xz:(abs(vWN.x)>.6?vW.zy:vW.xy);float n1=fN(q*1.3+3.),n2=fN(q*6.);
+      #ifdef K_floor
+        float pud=smoothstep(.22,.55,vK.g+(n2-.5)*.22);float damp=smoothstep(.02,.45,vK.g+(n1-.5)*.25);gPud=pud;gWet=max(damp*.75,uWet*(.35+.5*smoothstep(.45,.62,n1)));
+        diffuseColor.rgb*=mix(1.12,.72,smoothstep(.3,.75,n1));float ms=vK.b*smoothstep(.42,.62,n2+n1*.4-.1);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.55,.66,.32),ms*.75);
+        diffuseColor.rgb*=mix(1.,.42,max(gWet,pud));
+      #else
+        diffuseColor.rgb*=vK.r*1.5;diffuseColor.rgb*=mix(.74,1.16,smoothstep(.28,.72,n1));
+        #if defined(K_plank)||defined(K_beam)
+          float dirt=smoothstep(1.15,.15,vW.y+(n1-.5)*.9);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.50,.45,.38),dirt*.8);
+          float wear=vK.g*smoothstep(.52,.75,n2);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.5+vec3(.022,.018,.013),wear*.5);
+          float drip=smoothstep(.62,.8,fN(vec2(q.x*9.,q.y*.5)))*smoothstep(1.,3.5,vW.y);diffuseColor.rgb*=1.-drip*.35;
+          gMoss=smoothstep(.5,.12,vW.y)*smoothstep(.54,.68,n2)*.7;
+        #endif
+        #ifdef K_stone
+          gMoss=vK.b*smoothstep(.40,.62,n1*.6+n2*.5)*smoothstep(-.35,.55,vWN.y+(n2-.4));
+        #endif
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.052,.071,.018)*(.55+1.1*fN(q*38.)),gMoss*.86);
+        gWet=uWet*smoothstep(.45,.7,n1)*.7;diffuseColor.rgb*=1.-gWet*.4;
+      #endif
+      }`)
+     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.95,gMoss);roughnessFactor=mix(roughnessFactor,.34,gWet);roughnessFactor=mix(roughnessFactor,.045,gPud);')
+     .replace('#include <normal_fragment_maps>',`vec3 gN=normal;\n#include <normal_fragment_maps>\nnormal=normalize(mix(normal,gN,max(gPud*.985,gWet*.45)));
+      #ifdef K_floor
+      if(uWet>.5&&gPud>.1){vec2 r=vec2(0.);for(int i=0;i<4;i++){vec2 c=floor(vW.xz*3.+float(i)*.37);vec2 o=vec2(hN(c+float(i)*7.),hN(c+float(i)*3.+9.));float ph=fract(uTime*.9+hN(c+float(i)));vec2 d=fract(vW.xz*3.+float(i)*.37)-.2-.6*o;float l=length(d);r+=d/max(l,.01)*sin((l-ph*.42)*55.)*exp(-abs(l-ph*.42)*28.)*(1.-ph);}normal=normalize(normal+(viewMatrix*vec4(r.x,0.,r.y,0.)).xyz*.22*gPud);}
+      #endif`)
+     .replace('#include <lights_fragment_maps>',LM);};
+  m.customProgramCacheKey=()=>'b'+o.kind;return m}
+const PH=SC.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );',`reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );
+ { float bk = saturate( dot( -geometryNormal, directLight.direction ) ); float vl = pow( saturate( dot( -geometryViewDir, directLight.direction ) ), 3. ); reflectedLight.directDiffuse += directLight.color * diffuseBRDF * vec3(1.05,.86,.52) * ( bk * .62 + vl * .55 ) * uTrans; }`);
+export function hayBase(tx){const m=new T.MeshStandardMaterial({map:tx.map,normalMap:tx.n,roughness:.78,envMapIntensity:1});m.normalScale.set(1.1,1.1);
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float hao;varying float vA;varying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvA=hao;vW=transformed;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vA;varying vec3 vW;uniform float uTrans,uWet;'+noiseGL).replace('#include <lights_physical_pars_fragment>',PH)
+    .replace('#include <map_fragment>',`if(vW.y<.004)discard;
+      vec2 e=vMapUv+vec2(fN(vW.xz*1.7),fN(vW.zx*1.7+5.))*.5;vec4 a=texture2D(map,vMapUv),b=texture2D(map,e.yx*.93+.37);diffuseColor*=mix(a,b,smoothstep(.46,.54,fN(vW.xz*2.3+9.)+(b.g-a.g)*.5));
+      diffuseColor.rgb*=.80*vA*(.75+.5*fN(vW.xz*3.));diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.56,.48),uWet*.7);`)
+    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.5,uWet*.7);')
+    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=pow(vA,1.3);reflectedLight.indirectSpecular*=vA*vA*.6;')};m.customProgramCacheKey=()=>'hb';return m}
+export function strawMat(tx){const m=new T.MeshStandardMaterial({map:tx.map,normalMap:tx.n,roughness:.52,vertexColors:true,side:T.DoubleSide,envMapIntensity:1});m.normalScale.set(.5,.5);
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vA;varying vec3 vT;').replace('#include <color_vertex>',`vColor=vec4(1.);vA=1.;vT=color.rgb;
+      #ifdef USE_INSTANCING_COLOR
+      vA=instanceColor.g;vT*=instanceColor.r/max(instanceColor.g,.05);
+      #endif`);
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vA;varying vec3 vT;uniform float uTrans,uWet;').replace('#include <lights_physical_pars_fragment>',PH)
+    .replace('#include <color_fragment>','diffuseColor.rgb*=vT*1.18*mix(.5,1.,vA);diffuseColor.rgb*=mix(vec3(1.),vec3(.60,.54,.46),uWet*.7);')
+    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.30,uWet*.75);')
+    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=mix(.18,1.,vA)*(.55+.45*vT.g*1.6);reflectedLight.indirectSpecular*=vA*vA;')};m.customProgramCacheKey=()=>'st';return m}
+// 人の服・はだ
+export function bodyMat(tx,o){const m=new (o.cloth?T.MeshPhysicalMaterial:T.MeshStandardMaterial)({map:tx?.map||null,normalMap:tx?.n||null,color:o.color||0xffffff,roughness:o.rough,vertexColors:true,side:o.side||T.FrontSide,envMapIntensity:o.env??1});if(o.cloth){m.sheen=.35;m.sheenRoughness=.7;m.sheenColor=new T.Color(o.color).lerp(new T.Color(1,1,1),.35)}if(o.ns)m.normalScale.set(o.ns,o.ns);
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uTrans;');
+   if(o.fr)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','vec3 K=vColor.rgb;'+o.fr).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+(o.fr2||''));
+   if(o.skin)s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_pars_fragment>',PH.replace('vec3(1.05,.86,.52) * ( bk * .62 + vl * .55 ) * uTrans','vec3(1.,.28,.14) * ( smoothstep(-.35,.25,dot(geometryNormal,directLight.direction))*(1.-smoothstep(-.05,.45,dot(geometryNormal,directLight.direction))) * .09 )'))};
+  m.customProgramCacheKey=()=>'p'+o.key;return m}

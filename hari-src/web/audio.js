@@ -1,0 +1,30 @@
+// 音：すべて その場で作る（藁のこすれ・足音・針の音・鳥・雨・風）
+let A,out,nb,amb=[],vol=.8;export const snd={};
+const now=()=>A.currentTime;
+export function initAudio(v){if(A){A.resume();return}try{A=new(window.AudioContext||window.webkitAudioContext)}catch(e){return}vol=v;out=A.createGain();out.gain.value=vol;const c=A.createDynamicsCompressor();out.connect(c);c.connect(A.destination);nb=A.createBuffer(1,A.sampleRate*3,A.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const L=A.sampleRate*1.6|0,ir=A.createBuffer(2,L,A.sampleRate);for(let k=0;k<2;k++){const q=ir.getChannelData(k);for(let i=0;i<L;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.4)*.5}rv=A.createConvolver();rv.buffer=ir;const g=A.createGain();g.gain.value=.32;rv.connect(g);g.connect(out)}
+let rv;export function setVol(v){vol=v;if(out)out.gain.value=v}
+function noise(t,dur,f,q,g,type='bandpass',pan=0,rate=1){const s=A.createBufferSource();s.buffer=nb;s.playbackRate.value=rate;const b=A.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const v=A.createGain();v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+Math.min(.004,dur*.2));v.gain.exponentialRampToValueAtTime(.0001,t+dur);const p=A.createStereoPanner();p.pan.value=pan;s.connect(b);b.connect(v);v.connect(p);p.connect(out);p.connect(rv);s.start(t,Math.random()*2);s.stop(t+dur+.02);return b}
+function tone(t,f,dur,g,type='sine',pan=0,det=0){const o=A.createOscillator();o.type=type;o.frequency.value=f;o.detune.value=det;const v=A.createGain();v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.004);v.gain.exponentialRampToValueAtTime(.0001,t+dur);const p=A.createStereoPanner();p.pan.value=pan;o.connect(v);v.connect(p);p.connect(out);p.connect(rv);o.start(t);o.stop(t+dur+.05);return o}
+const ok=f=>(...a)=>{if(A&&A.state==='running')f(...a)};
+// 藁は「細かい はじける音」の集まり
+snd.straw=ok((k=1,pan=0)=>{const t=now(),n=14+k*46|0,D=.12+k*.42;for(let i=0;i<n;i++){const u=Math.pow(Math.random(),1.3)*D;noise(t+u,.012+Math.random()*.05,2200+Math.random()*5200,1.2+Math.random()*3,.05+Math.random()*.10*(1-u/D*.6),'bandpass',pan+(Math.random()-.5)*.5)}noise(t,D*1.1,3200,.5,.09+.07*k,'bandpass',pan,.8);noise(t,D*.7,900,.6,.05*k,'bandpass',pan,.6)});
+snd.land=ok((k=1)=>{const t=now();noise(t,.22,700,.5,.12*k,'lowpass');for(let i=0;i<12;i++)noise(t+Math.random()*.2,.03,2600+Math.random()*3000,1.5,.05*k)});
+snd.step=ok((hay,sp)=>{const t=now(),g=.05+.05*sp;noise(t,.09,190,.8,g*2.4,'lowpass');noise(t+.01,.07,1200,.7,g*.5);if(hay)for(let i=0;i<9;i++)noise(t+Math.random()*.12,.03,3000+Math.random()*3000,2,.05)});
+snd.glint=ok((k=1,pan=0)=>{const t=now();tone(t,3136,.5,.018*k,'sine',pan);tone(t+.03,4699,.4,.012*k,'sine',pan)});
+snd.prick=ok(()=>{const t=now();noise(t,.03,5200,2,.5);const o=tone(t,1500,.18,.16,'triangle');o.frequency.exponentialRampToValueAtTime(240,t+.16);tone(t+.02,96,.35,.45);tone(t+.30,72,.3,.3)});
+snd.found=ok(()=>{const t=now();tone(t,95,.5,.4);[2093,3141,4186.6,5588,7040].forEach((f,i)=>tone(t,f,2.8-i*.35,.13/(1+i*.7),'sine',(i%2-.5)*.4));noise(t,.02,8000,1,.3);[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>pluck(t+.42+i*.11,f,.17))});
+snd.item=ok(()=>{const t=now();pluck(t,659.25,.16);pluck(t+.09,987.8,.16);tone(t,2637,.6,.03)});snd.junk=ok(()=>{const t=now();tone(t,820,.12,.09,'triangle');tone(t+.03,611,.16,.08,'triangle');noise(t,.03,3000,2,.12)});
+snd.ui=ok(()=>{const t=now();noise(t,.03,2400,2,.12);tone(t,392,.09,.06,'triangle')});snd.miss=ok(()=>{noise(now(),.06,1700,1,.10)});
+snd.mag=ok(k=>{const t=now();tone(t,150+k*160,.09,.05+.10*k,'sawtooth');noise(t,.03,3400,3,.05*k)});snd.tick=ok(k=>{tone(now(),k?1318:880,.07,.07,'triangle')});snd.over=ok(()=>{const t=now();[392,349.2,311.1,261.6].forEach((f,i)=>pluck(t+i*.2,f,.16))});
+snd.whoosh=ok((k=1)=>{const t=now(),b=noise(t,.30,500,.8,.16*k,'bandpass');b.frequency.linearRampToValueAtTime(1900,t+.13);b.frequency.linearRampToValueAtTime(420,t+.30)});
+function pluck(t,f,g){tone(t,f,1.5,g,'triangle');tone(t,f*2.003,.8,g*.35);tone(t,f*3.01,.35,g*.16);noise(t,.012,f*3,2,g*.6)}
+// 環境音と まばらな曲
+let mode='',next=0,bn=0,rain=null,wind=null;const SC={asa:[[0,4,7,11,14],[5,9,12,16,19],[-3,0,4,7,12],[7,11,14,17,21]],yuu:[[0,3,7,10,14],[-4,0,3,7,12],[-2,2,5,9,14],[-5,-2,2,7,10]],yoru:[[0,3,7,14],[-4,3,8,12],[-7,0,5,8],[-2,2,5,12]],ame:[[0,3,7,12],[-2,3,5,10],[-4,0,3,8],[-5,2,7,11]]};
+export let bgm=true;export function setBgm(v){bgm=v}
+export function ambience(m){mode=m;if(!A)return;for(const x of amb){x.g.gain.linearRampToValueAtTime(0,now()+1);x.s.stop(now()+1.1)}amb=[];const loop=(f,q,g,ty,rate)=>{const s=A.createBufferSource();s.buffer=nb;s.loop=true;s.playbackRate.value=rate;const b=A.createBiquadFilter();b.type=ty;b.frequency.value=f;b.Q.value=q;const v=A.createGain();v.gain.setValueAtTime(0,now());v.gain.linearRampToValueAtTime(g,now()+1.5);s.connect(b);b.connect(v);v.connect(out);s.start();amb.push({s,g:v})};loop(260,.4,.035,'lowpass',.35);if(m==='ame'){loop(2600,.3,.055,'bandpass',1);loop(700,.4,.07,'lowpass',.8)}next=now()+1}
+export function tickAudio(){if(!A||A.state!=='running'||!mode)return;const t=now();
+  if(mode==='asa'&&Math.random()<.006){const p=Math.random()*1.6-.8,f=2600+Math.random()*1800,n=2+Math.random()*4|0;for(let i=0;i<n;i++){const o=tone(t+i*.12,f*(1+.1*Math.random()),.09,.018,'sine',p);o.frequency.linearRampToValueAtTime(f*(1.25-Math.random()*.4),t+i*.12+.08)}}
+  if((mode==='yoru'||mode==='yuu')&&Math.random()<.014){const p=Math.random()*1.6-.8;for(let i=0;i<5;i++)tone(t+i*.045,4300+Math.random()*60,.035,.010,'sine',p)}
+  if(mode==='ame'&&Math.random()<.05)noise(t,.03,900+Math.random()*1600,5,.05,'bandpass',Math.random()*2-1);if(Math.random()<.0009)noise(t,.7,210,12,.10,'bandpass',Math.random()-.5,.5);
+  if(bgm&&t>next){const c=SC[mode][(bn>>3)%4],root=mode==='asa'?261.63:mode==='yuu'?220:196;if(Math.random()<.62||bn%8===0)pluck(t+.02+Math.random()*.02,root*Math.pow(2,c[Math.random()*c.length|0]/12)*(Math.random()<.25?2:1),.035+Math.random()*.03);if(bn%8===0)tone(t,root/2*Math.pow(2,c[0]/12),3.4,.05);bn++;next=t+(mode==='asa'?.36:.46)}}
