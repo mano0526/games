@@ -20,6 +20,10 @@ const inst={};function mkInst(){const sr=ac.sampleRate,buf=(len,f)=>{const b=ac.
   inst.odo=buf(1.1,(d,sr)=>{let ph=0;for(let i=0;i<d.length;i++){const t=i/sr;ph+=(58+70*Math.exp(-t*22))/sr*6.283;d[i]=Math.sin(ph)*Math.exp(-t*4.6)*1.3+(Math.random()*2-1)*Math.exp(-t*70)*.5}});
   inst.shi=buf(.25,(d,sr)=>{let ph=0;for(let i=0;i<d.length;i++){const t=i/sr;ph+=(410+120*Math.exp(-t*60))/sr*6.283;d[i]=(Math.sin(ph)*.6+(Math.random()*2-1)*.5)*Math.exp(-t*30)}});
   inst.kane=buf(.8,(d,sr)=>{for(let i=0;i<d.length;i++){const t=i/sr;d[i]=(Math.sin(t*6.283*2310)+Math.sin(t*6.283*3470)*.7+Math.sin(t*6.283*5180)*.4)*Math.exp(-t*9)*.4}});
+  // 観客の声「おお→わあ」：高さと 出だしの ちがう 11人ぶんの声（ホルマント合成）＋ ざわめき・拍手
+  {const r=22050,L=2.3,b=ac.createBuffer(1,L*r|0,r),d=b.getChannelData(0),n=d.length;for(let v=0;v<11;v++){const f0=v%3===2?250+Math.random()*90:125+Math.random()*75,dl=Math.random()*.22,up=.10+Math.random()*.25,H=v%3===2?6:11,ln=1.1+Math.random()*.9,ph=new Float32Array(H+1),am=new Float32Array(H+1);let f=f0,e=0;for(let i=dl*r|0;i<n;i++){const t=i/r-dl;if(i%64===0){const k=Math.min(1,t/.35);f=f0*(1+up*k-.22*Math.max(0,t-.5)+.012*Math.sin(t*34+v));e=Math.min(1,t*9)*Math.exp(-Math.max(0,t-ln*.55)*3.4);const F1=480+290*k,F2=880+360*k;for(let h=1;h<=H;h++){const q=f*h;am[h]=(Math.exp(-(((q-F1)/170)**2))+.55*Math.exp(-(((q-F2)/210)**2))+.05)*e*.075}}let s=0;for(let h=1;h<=H;h++){ph[h]+=f*h/r*6.283;s+=Math.sin(ph[h])*am[h]}d[i]+=s}}
+   let a=0,c=0;for(let i=0;i<n;i++){const t=i/r,w=Math.random()*2-1;a+=(w-a)*.35;c+=(a-c)*.10;d[i]+=(a-c)*.10*Math.min(1,t*6)*Math.exp(-Math.max(0,t-.8)*2.2)}
+   for(let k=0;k<46;k++){const o=(.25+Math.random()*1.6)*r|0,g=.10+Math.random()*.12;for(let i=0;i<260&&o+i<n;i++)d[o+i]+=(Math.random()*2-1)*Math.exp(-i/45)*g}inst.crowd=b}
   // 息（打つ時の「シュッ」）と トラのうなり
   inst.breath=buf(.2,(d,sr)=>{let a=0,b=0;for(let i=0;i<d.length;i++){const t=i/sr,w=Math.random()*2-1;a+=(w-a)*.6;b+=(a-b)*.18;d[i]=(a-b)*Math.min(1,t*90)*Math.exp(-t*20)}});
   inst.growl=buf(1.0,(d,sr)=>{let p=0,a=0,b=0;for(let i=0;i<d.length;i++){const t=i/sr,f=70+40*Math.sin(Math.min(1,t*1.6)*3.14)+8*Math.sin(t*60);p+=f/sr;const s=(p%1)*2-1,w=(Math.random()*2-1),x=(s*.8+w*.5)*(.55+.45*Math.sin(t*6.283*27));a+=(x-a)*.16;b+=(a-b)*.5;d[i]=b*Math.min(1,t*14)*Math.exp(-Math.max(0,t-.35)*5)*2.4}})}
@@ -32,6 +36,7 @@ let mt=null,mi=0,mtT=0;export function song(k){if(mus.cur===k)return;mus.cur=k;m
    if(b[0][i]==='x')smp('odo',t,i%4?.55:.95,1);if(b[1][i]==='x')smp('shi',t,i%4===2?.4:.22);if(i===0&&(mi/16)%2===0)smp('kane',t,.25);if(b[2][i]!=null)smp('bass',t,1.1,hz(SC[b[2][i]]));
    if(b[3][i]!=null&&(rd%4!==3||k==='menu')){smp('sha',t,.7,hz(SC[b[3][i]]-(rd%4===2?0:0)));if(rd%4===2)smp('sha',t+st*.5,.35,hz(SC[b[3][i]]+12))}mi++;mtT+=st}},60)}
 export const voice=(tiger,big)=>{if(!ac||!snd.on||ac.state!=='running')return;const t=ac.currentTime;if(tiger){if(big)smp('growl',t,big>1?1.3:.75,(big>1?.85:1.05)+Math.random()*.12,vocG)}else smp('breath',t,big?1.5:.8,(big?.85:1.1)+Math.random()*.15,vocG)};
+export const crowdS=(big=0)=>{if(!ac||!snd.on||ac.state!=='running')return;const t=ac.currentTime;if(t-(last.crowd||0)<(big?.5:1.6))return;last.crowd=t;smp('crowd',t+.06,big?.95:.42,.94+Math.random()*.12,master);if(big)smp('crowd',t+.5,.6,1.07,master)};
 const F={
  sw:(t,b)=>N(t,b?.2:.11,b?500:900,1.2,b?.35:.2,'bandpass',b?1500:2400),
  hit1:t=>{N(t,.05,2600,.6,.7);O(t,.1,240,70,.7,'triangle');N(t+.01,.09,700,.8,.4)},

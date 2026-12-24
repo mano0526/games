@@ -11,8 +11,8 @@ def rd(f):
     g=lambda c:next(P[k] for k in(f'Combined.{c}',c) if k in P);return np.stack([g(c) for c in'RGBA'],-1).astype('f4'),P.get('Depth.Z')
 enc=lambda c:(np.clip(c,0,8)/8)**(1/3)*255
 def save(n,a,q=88):Image.fromarray(np.clip(a+.5,0,255).astype('uint8')).save(f'{O}/{n}',quality=q,**({'method':6} if n.endswith('webp') else {'subsampling':0,'optimize':True}));print(n,a.shape,os.path.getsize(f'{O}/{n}')//1024,'KB')
-def haze(c,z,A=np.array([1.05,.56,.34])):
-    k=1-np.exp(-np.clip(np.minimum(z,60)-14.5,0,None)*.026);k=np.where(z>900,.10,k)[...,None];return c*(1-k)+A*k
+def haze(c,z,A=np.array([.84,.43,.25])):
+    k=1-np.exp(-np.clip(np.minimum(z,60)-14.5,0,None)*.021);k=np.where(z>900,.10,k)[...,None];return c*(1-k)+A*k
 b,z=rd('L_back_sky.exr');save('al_back.jpg',enc(haze(b[...,:3],z)),86)
 def un(c):return c[...,:3]/np.maximum(c[...,3:],1e-3)
 def bleed(c,a,it=24):

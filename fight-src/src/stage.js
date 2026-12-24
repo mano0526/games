@@ -24,11 +24,11 @@ export async function makeStage(sc,gl,lights=[],small=false){
   const bk=n=>mat(`uniform sampler2D tB,tN,tF;void main(){vec2 u=prj(vW);vec3 s=dec(texture2D(tB,u).rgb),c=s+dec(texture2D(tN,u).rgb)*uN+dec(texture2D(tF,u).rgb)*uF;c+=spk(s,vec3(${n}));gl_FragColor=vec4(c*uK,1.);`,{tB:{value:tB},tN:{value:tBN},tF:{value:tBF}},{side:T.DoubleSide});
   const WZ=-4.5,wm=bk('0.,0.,1.');quad(14,9,-1.45-7,4.5,WZ,wm);quad(14,9,1.75+7,4.5,WZ,wm);const L=30;quad(L,9.5,-1.45,4.75,WZ-L/2,bk('1.,0.,0.'),Math.PI/2);quad(L,9.5,1.75,4.75,WZ-L/2,bk('-1.,0.,0.'),-Math.PI/2);quad(30,24,0,9,WZ-L,bk('0.,0.,1.'));
   // ── 床：ぬれた所には 人物が映りこむ ──
-  const fm=mat(`uniform sampler2D tB,tN,tF,tM,tR;uniform float uR;uniform vec2 res;void main(){vec2 u=prj(vW);vec3 s=dec(texture2D(tB,u).rgb),c=s+dec(texture2D(tN,u).rgb)*uN+dec(texture2D(tF,u).rgb)*uF;c+=spk(s,vec3(0.,1.,0.));
+  const fm=mat(`uniform sampler2D tB,tN,tF,tM,tR;uniform float uR;uniform vec2 res;void main(){vec2 u=prj(vW.z>1.9?vec3(vW.x,0.,1.9-(vW.z-1.9)*.8):vW);vec3 s=dec(texture2D(tB,u).rgb),c=s+dec(texture2D(tN,u).rgb)*uN+dec(texture2D(tF,u).rgb)*uF;c+=spk(s,vec3(0.,1.,0.));float nr=1.-.8*smoothstep(1.6,4.6,vW.z);c*=nr;
     if(uR>0.){vec2 m=texture2D(tM,u).rg;vec2 q=gl_FragCoord.xy/res;q.x=1.-q.x;vec2 w=vec2(vn2(vW.xz*9.+uT*.35)-.5,vn2(vW.xz*7.-uT*.3)-.5)*.010*(1.+2.*(1.-m.r));vec4 r=texture2D(tR,q+w);if(m.r<.9){r=r*.4;for(int i=0;i<4;i++)r+=.15*texture2D(tR,q+w+vec2(0.,float(i)*.011-.012)*(1.-m.r));}
       float f=mix(.10*m.g,.62,m.r);c=mix(c,c*(1.-.72*r.a)+r.rgb*.85,f*min(1.,r.a+.0));}
     gl_FragColor=vec4(c*uK,1.);`,{tB:{value:tB},tN:{value:tBN},tF:{value:tBF},tM:{value:tM},res:{value:new T.Vector2(1,1)}});
-  const fl=quad(28,L+8,0,0,WZ-L+(L+8)/2,fm,0,-Math.PI/2);
+  const fl=quad(28,L+14,0,0,WZ-L+(L+14)/2,fm,0,-Math.PI/2);
   const sh=new T.Mesh(new T.PlaneGeometry(16,8),new T.ShadowMaterial({opacity:.62,color:0x050308}));sh.rotation.x=-Math.PI/2;sh.position.set(0,.004,0);sh.receiveShadow=true;sh.renderOrder=1;G.add(sh);
   // ── 小物（ドラム缶・屋台・洗濯物…）：風で ゆれる所は 絵を ずらす ──
   const pm=mat(`uniform sampler2D tP,tN,tF;float bx(float a,float b,float x){return smoothstep(a,a+.05,x)*smoothstep(b,b-.05,x);}void main(){vec2 u=prj(vW);vec3 p=vW;float w=sin(uT*1.3+p.x*1.7)+.5*sin(uT*2.9+p.x*4.1+p.y*2.);
