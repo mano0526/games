@@ -17,7 +17,7 @@ function frame(d,r,out){const x=v1.copy(r).addScaledVector(d,-r.dot(d)).normaliz
 const seg={};for(const s of['L','R']){for(const [a,b,rf] of[['arm','fore',V(0,-.35,-1)],['fore','hand',V(0,-.35,-1)],['thigh','shin',V(0,0,1)],['shin','foot',V(0,0,1)]]){const d=RP[BI[b+s]].clone().sub(RP[BI[a+s]]);const l=d.length();d.normalize();seg[a+s]={l,i:frame(d,rf,QT()).clone().invert()}}}
 // ---------- 素材 ----------
 const PAL={ // 着物 / 袴 / 威し糸 / 紐 / 鎧の色
- hero:{c1:0x2c3a55,c2:0x33302d,lace:0x24365f,cord:0x9c2018,lq:0x15161a,sash:0x5c1712,col:0xcfc6b0,sk:0xb98a68},
+ hero:{c1:0x343d4b,c2:0x33302d,lace:0x2b384e,cord:0x9c2018,lq:0x15161a,sash:0x5c1712,col:0xcfc6b0,sk:0xb98a68},
  bandit:{c1:0x4a4336,c2:0x3a342a,lace:0x443322,cord:0x3a2a1c,lq:0x1c1714,sash:0x6b5a42,col:0x7c6e58,sk:0xa87a58},
  spear:{c1:0x3c4738,c2:0x2e2f2a,lace:0x5a3a22,cord:0x2e3b2c,lq:0x241c17,sash:0x4a4a3c,col:0x7d7562,sk:0xa87a58},
  archer:{c1:0x7d6a42,c2:0x453c30,lace:0x5a4a2a,cord:0x7a2a1a,lq:0x241c14,sash:0x2c3a30,col:0x9a8c6c,sk:0xa87a58},
