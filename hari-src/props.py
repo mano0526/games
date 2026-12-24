@@ -8,11 +8,23 @@ bpy.ops.wm.open_mainfile(filepath=f'{OUT}/barn.blend')
 ps=sorted([o for o in bpy.data.objects if o.name.startswith('ph_')],key=lambda o:o.name)
 b0=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{PHM}/Lantern_01/Lantern_01.gltf'); ln=[o for o in bpy.data.objects if o not in b0 and o.type=='MESH']
 bk={m:np.load(f'{OUT}/pv_{m}.npz') for m in('asa','yuu','yoru','ame') if os.path.exists(f'{OUT}/pv_{m}.npz')}
+def calm(o,c):   # 頂点の光の ザラつきを、となりの頂点と 平均して ならす（重なった頂点は 1つと見る）
+    me=o.data; P=np.zeros(len(me.vertices)*3,np.float32); me.vertices.foreach_get('co',P); _,iv=np.unique(np.round(P.reshape(-1,3)*2e4).astype(int),axis=0,return_inverse=True); iv=iv.reshape(-1); n=iv.max()+1
+    E=np.zeros(len(me.edges)*2,int); me.edges.foreach_get('vertices',E); E=iv[E.reshape(-1,2)]; Z=P.reshape(-1,3)[:,2]; bad=((Z-Z.min()<.04)&(Z.min()<.1)).astype(float) if np.ptp(Z)>.1 else np.zeros(len(Z)); bad=np.bincount(iv,bad,n)>0   # 床に うまった点は 使わない
+    w=np.bincount(iv,minlength=n)[:,None]; x=np.stack([np.bincount(iv,c[:,k],n) for k in range(3)],1)/w; x=np.minimum(x,np.percentile(x[~bad],97,axis=0)*1.3); x[bad]=0; g=(~bad).astype(float)
+    for _ in range(40):
+        nb=lambda q:q+np.bincount(E[:,0],q[E[:,1]],n)+np.bincount(E[:,1],q[E[:,0]],n)
+        d=nb(g); y=np.stack([nb(x[:,k]*g) for k in range(3)],1); ok=d>0; x[ok]=y[ok]/d[ok][:,None]
+        if _>=14: x[~bad]=x0[~bad]
+        else: x0=x.copy()
+        g=ok.astype(float)
+    return x[iv]
+bk={m:{o.name:calm(o,z[o.name]) for o in ps if o.name in z.files} for m,z in bk.items()}
 buf=bytearray(); J=dict(objs=[],tex={},bk={}); 
 def put(a):
     while len(buf)%4: buf.append(0)
     o=len(buf); buf.extend(a.tobytes()); return o
-for m,z in bk.items(): J['bk'][m]=float(np.percentile(np.concatenate([z[k].max(-1) for k in z.files]),99.5))*1.2
+for m,z in bk.items(): J['bk'][m]=float(np.percentile(np.concatenate([z[k].max(-1) for k in z]),99.5))*1.2
 GL={}
 def key2(o): return o.name.split('_',2)[2].split('.')[0] if o.name.startswith('ph_') else 'Lantern_01'
 def dump(o,key):
@@ -26,7 +38,7 @@ def dump(o,key):
         mn,mx=p.min(0),p.max(0); s=np.maximum(mx-mn,1e-6); e=dict(k=key,m=mt,n=len(q),i=len(iv),mn=mn.tolist(),s=s.tolist())
         e['P']=put(np.c_[np.round((p-mn)/s*65535),np.zeros(len(p))].astype(np.uint16)); e['N']=put(np.c_[np.round(n*127),np.zeros(len(n))].astype(np.int8)); e['U']=put((np.round(u*8192)).astype(np.int16)); e['I']=put(iv.astype(np.uint32 if len(q)>65535 else np.uint16))
         for m,z in bk.items():
-            if o.name in z.files: e['b_'+m]=put(np.c_[np.round(srgb(np.clip(z[o.name][v]/J['bk'][m],0,1))*255),np.zeros(len(v))].astype(np.uint8))
+            if o.name in z: e['b_'+m]=put(np.c_[np.round(srgb(np.clip(z[o.name][v]/J['bk'][m],0,1))*255),np.zeros(len(v))].astype(np.uint8))
         J['objs'].append(e)
         if mt not in J['tex'] and 'glass' not in mt:
             md=key2(o); G_=GL.setdefault(md,json.load(open(f'{PHM}/{md}/{md}.gltf'))); gm=[q for q in G_['materials'] if q['name']==mt][0]; J['tex'][mt]=1; im_=lambda t:t and f"{PHM}/{md}/"+G_['images'][G_['textures'][t['index']]['source']]['uri']; pb=gm['pbrMetallicRoughness']; F_=dict(diff=im_(pb.get('baseColorTexture')),nor_gl=im_(gm.get('normalTexture')),arm=im_(pb.get('metallicRoughnessTexture'))); f=F_.get

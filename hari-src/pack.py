@@ -14,11 +14,12 @@ if 'tex' in sys.argv:
     for f in('human.bin','human.json'):
         if os.path.exists(f'{OUT}/{f}'): shutil.copy(f'{OUT}/{f}',D)
 import cv2
+from dn import oidn
 for m in('asa','yuu','yoru','ame'):
     p=f'{OUT}/lm_{m}.npy'
     if os.path.exists(p):
-        a=np.load(p); ok=a.sum(-1)>0; M=float(np.percentile(a[ok].max(-1),99.7))*1.25; l=np.clip(a/M,0,1).astype(np.float32); g=(srgb(l)*255).astype(np.float32)
-        d=cv2.bilateralFilter(cv2.medianBlur(g,3),7,14,2.2); im=np.clip(d,0,255).astype(np.uint8)[::-1]; Image.fromarray(im).save(f'{D}/lm_{m}.webp',quality=90,method=6); meta['lm'][m]=M; meta['lmMean'][m]=float(a[ok].mean())
+        a=np.load(p); ok=a.sum(-1)>0; a=oidn(a); M=float(np.percentile(a[ok].max(-1),97))*.8; l=np.clip(a/M,0,1).astype(np.float32); g=(srgb(l)*255).astype(np.float32)
+        im=np.clip(g+np.random.default_rng(1).uniform(-.5,.5,g.shape)+.5,0,255).astype(np.uint8)[::-1]; Image.fromarray(im).save(f'{D}/lm_{m}.webp',quality=95,method=6,use_sharp_yuv=True); meta['lm'][m]=M; meta['lmMean'][m]=float(a[ok].mean())
     p=f'{OUT}/env_{m}.hdr'
     if os.path.exists(p): a=cv2.imread(p,-1); a=np.roll(a,-a.shape[1]//4,1); a=np.minimum(a,60); cv2.imwrite(f'{D}/env_{m}.hdr',a)
     p=f'{OUT}/out_{m}.hdr'
