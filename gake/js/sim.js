@@ -37,7 +37,7 @@ export const FIGHTERS={
    N:M('Palm',12,3,24,8,30,9,4,[[1.9,1.2,1.0]],{name:'突風掌',fx:'wind'}),F:M('flykick',8,16,20,10,46,7.5,10,[.9,.9,.65],{mv:[7,18,2.5],name:'飛び燕脚',keep:1}),Up:M('whirl',5,22,18,8,80,8,8,[[0,1.2,1.0]],{mv:[4,4.2,18.4],free:1,air:1,name:'つむじ舞',fx:'wind'}),B:M('axe',11,12,22,11,-70,7,10,[[.5,.2,.7]],{mv:[8,7,-17],air:1,ang2:65,name:'落とし鷹'})}}
 };
 // 強さの調整：[ひび, ふっとび, 出の速さ, すき]
-const TUNE={kurogane:[.79,.98,1.14,1.18],shigure:[1.15,1.21,.85,.85],hibana:[1.09,1.14,.95,.95],nagi:[1.05,1.20,1,1]};
+const TUNE={kurogane:[.78,.96,1.14,1.18],shigure:[1.19,1.23,.85,.85],hibana:[1.11,1.17,.95,.95],nagi:[1.08,1.21,.97,.97]};
 for(const k in TUNE){const [d,g,st,rc]=TUNE[k];for(const n in FIGHTERS[k].m){const m=FIGHTERS[k].m[n];m.d=Math.round(m.d*d*10)/10;m.g*=g;m.st=Math.max(2,Math.round(m.st*st));m.rec=Math.round(m.rec*rc);if(m.mv)m.mv=[Math.max(1,Math.round(m.mv[0]*st)),m.mv[1],m.mv[2]];}}
 for(const k in FIGHTERS){const f=FIGHTERS[k];f.key=k;f.m.kz=M('shove',10,4,24,4,45,8,4,[.95,1.1,.6],{breakG:1,name:'くずし'});
  f.m.X={kurogane:M('Hover',34,8,46,42,42,19,25,[[1.6,.9,2.1]],{armor:1,strong:1,quake:1,super:1,name:'奥義・大鍛冶'}),shigure:M('iai',30,6,44,38,40,18,25,[[2.2,1.2,1.4],[4.6,1.2,1.2]],{strong:1,super:1,mv:[29,34,0],name:'奥義・驟雨一閃'}),hibana:M('Shootup',28,1,46,36,60,17,23,[0,0,0],{super:1,shot:{k:'shell',v:3,vy:19,life:64,r:3.6,g:20},name:'奥義・三尺玉'}),nagi:M('Palm',22,8,40,34,42,17,25,[[1.6,1.2,1.3],[3.4,1.3,1.4]],{strong:1,super:1,fx:'wind',name:'奥義・凪ぎ払い'})}[k];for(const n in f.m)f.m[n].id=n;}
