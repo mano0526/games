@@ -28,14 +28,18 @@ def lower(v, n, W):   # 腕を おろす
         w = W[:, [ID[f'a{i}'], ID[f'e{i}'], ID['hand2' if i == 0 else 'hand']]].sum(1)[:, None]; a = (A_ - R0) * s; c, q = math.cos(a), math.sin(a); M = np.array([[c, 0, q], [0, 1, 0], [-q, 0, c]]); sh = SH * [s, 1, 1]; dv += w * ((v - sh) @ M.T + sh - v); dn += w * (n @ M.T - n)
     m = n + dn; return v + dv, m / np.linalg.norm(m, axis=1, keepdims=True)
 PART = {}
+def slope(v, d=0):   # なで肩に：肩の 線より 上へ・外へ 出た 布を おさえる
+    v = v.copy(); ax = np.abs(v[:, 0]); lim = 1.462 + d - .30 * np.maximum(0, ax - .05) - 3.2 * np.maximum(0, ax - .15) ** 2; o = v[:, 2] - lim; v[:, 2] = np.where(o > -.02, lim - .02 + .02 * np.tanh((o + .02) / .02) , v[:, 2])
+    xm = .212 + d + np.clip(1.44 - v[:, 2], 0, 1) * .3; g = np.clip((v[:, 2] - 1.12) / .15, 0, 1); q = ax - xm; v[:, 0] = np.where(q > 0, np.sign(v[:, 0]) * (xm + q * (1 - .75 * g)), v[:, 0]); return v
 def put(part, o, col, W, tris=None, gloss=0, fuz=0):
     if tris:
         n = len(o.data.polygons) * 2
         if n > tris: m = o.modifiers.new('d', 'DECIMATE'); m.ratio = tris / n; apply_mods(o)
     m = o.modifiers.new('t', 'TRIANGULATE'); apply_mods(o); v, n, _ = npmesh(o); f = np.empty(len(o.data.polygons) * 3, 'i'); o.data.polygons.foreach_get('vertices', f); arr(part, v, n, f.reshape(-1, 3), col, W, gloss, fuz); print(part, o.name, len(v), len(f) // 3)
 def arr(part, v, n, f, col, W, gloss=0, fuz=0):
-    W = weights(v, W) if isinstance(W, (list, tuple)) else (W(v) if callable(W) else W); c = np.array(col(v, n) if callable(col) else np.tile(col, (len(v), 1)), float); v, n = lower(v, n, W); c = c * (1 + vnoise3(v, 11)[:, :1] * .2); si = np.argsort(-W, 1)[:, :4]; sw = np.take_along_axis(W, si, 1); k = np.tile([fuz, gloss], (len(v), 1)).astype(float)
-    if W[:, [ID['head'], ID['ht']]].sum() > 0: w = W[:, [ID['head'], ID['ht']]].sum(1)[:, None]; v = v + w * (v - [0, .0, 1.5]) * .13
+    W = weights(v, W) if isinstance(W, (list, tuple)) else (W(v) if callable(W) else W); c = np.array(col(v, n) if callable(col) else np.tile(col, (len(v), 1)), float); v, n = lower(v, n, W); c = c * (1 + vnoise3(v, 11)[:, :1] * (.05 if part == 'skin' else .2)); si = np.argsort(-W, 1)[:, :4]; sw = np.take_along_axis(W, si, 1); k = np.tile([fuz, gloss], (len(v), 1)).astype(float)
+    if W[:, [ID['head'], ID['ht']]].sum() > 0: w = W[:, [ID['head'], ID['ht']]].sum(1)[:, None]; v = v + w * ((v - [0, .0, 1.5]) * .2 - [0, 0, .062])
+    if part == 'coat' or (part == 'cloth' and W[:, ID['body']].min() > .99): v = slope(v, 0 if part == 'coat' else -.012)
     G = lambda a: np.stack([a[:, 0], a[:, 2], -a[:, 1]], 1); PART.setdefault(part, []).append((G(v), G(n), c, k, si, sw, f))
 one = lambda b: (lambda v: np.eye(len(BN))[np.full(len(v), ID[b])])
 def tubemesh(P, r, sides=8, strands=3, twist=7.0, amp=.26):   # よった 綱
@@ -106,11 +110,12 @@ for A, sd_, hb in ((AR, 1, 'hand2'), (AL, -1, 'hand')):
     q = w + d * .03 + fw * .03
     for j in range(8): p.append((tuple(q), (.0105 - j * .0003,) * 3)); q = q + (d * .75 + fw * .45 + inn * (.25 + j * .1)) * .0098
     o = blob('hand', p, .0042, 3); put('skin', o, lambda v, n: SK * (.85 + .15 * np.clip(n @ inn, 0, 1))[:, None], ['e0', 'hand2'] if hb == 'hand2' else ['e1', 'hand'], 1100)
+arm = blob('arms2', sum([limb(A[0] + (A[1] - A[0]) * .72, A[1], .044, .042, 3) + limb(A[1], A[1] + (A[2] - A[1]) * .35, .042, .045, 4) + limb(A[1] + (A[2] - A[1]) * .35, A[2], .044, .028) for A in (AR, AL)], []), .009, 4)
 put('skin', arm, lambda v, n: np.tile(SK, (len(v), 1)), ['body', 'a0', 'e0', 'hand2', 'a1', 'e1', 'hand'], 1300)
 # --- 頭 ---
-H = [((0, .014, hz), (.075, .094, .097)), ((0, -.032, hz - .03), (.061, .066, .08)), ((0, -.052, hz - .083), (.036, .036, .028)), ((0, -.074, hz - .098), (.018, .016, .014)), ((0, .012, hz - .12), (.05, .052, .08)), ((0, .008, hz - .19), (.052, .05, .06)), ((0, .0, hz - .235), (.085, .055, .035)), ((0, -.086, hz + .022), (.045, .012, .011))]
+H = [((0, .014, hz), (.075, .094, .097)), ((0, -.032, hz - .03), (.061, .066, .08)), ((0, -.049, hz - .083), (.039, .035, .029)), ((0, -.074, hz - .098), (.018, .016, .014)), ((0, .012, hz - .12), (.05, .052, .08)), ((0, .008, hz - .19), (.052, .05, .06)), ((0, .0, hz - .235), (.085, .055, .035)), ((0, -.086, hz + .022), (.045, .012, .011))]
 for s in (1, -1): H += [((s * .036, -.064, hz - .036), (.026, .024, .024)), ((s * .036, -.034, hz - .072), (.026, .04, .028)), ((s * .0095, -.106, hz - .043), (.0075, .009, .0065))]
-H += [((0, -.092, hz - .012), (.0085, .015, .018)), ((0, -.1, hz - .028), (.0085, .015, .014)), ((0, -.111, hz - .038), (.0095, .0095, .009)), ((0, -.0885, hz - .0665), (.019, .0098, .0045)), ((0, -.0865, hz - .0755), (.0155, .0098, .005))]
+H += [((0, -.092, hz - .012), (.0085, .015, .018)), ((0, -.1, hz - .028), (.0085, .015, .014)), ((0, -.111, hz - .038), (.0095, .0095, .009)), ((0, -.0835, hz - .0665), (.02, .0098, .0042)), ((0, -.0815, hz - .0755), (.0165, .0098, .0048))]
 head = blob('head', H, .0044, 7); bm = bmesh.new(); bm.from_mesh(head.data); bm.verts.ensure_lookup_table()
 for q in bm.verts:   # 目の くぼみ
     for s in (1, -1):
@@ -121,15 +126,15 @@ gg = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1)
 def scalp(p): x, y, z = p.T; line = hz - .07 + gg(y, .05, -.03) * .06 + gg(y, -.03, -.075) * .062; ear = (np.hypot(y - .012, z - hz + .02) < .03) & (np.abs(x) > .065); return (z > line) & ~ear
 HC = np.array([.020, .012, .009])
 def headc(v, n):
-    c = np.tile(SK, (len(v), 1)); bl = np.exp(-((np.abs(v[:, 0]) - .042) / .02) ** 2 - ((v[:, 2] - hz + .04) / .018) ** 2) * (v[:, 1] < -.04); c = c * (1 - .45 * bl[:, None]) + np.array([.52, .14, .085]) * .45 * bl[:, None]; lp = (np.hypot(v[:, 0] / .0215, (v[:, 2] - hz + .0705) / .0098) < 1) & (v[:, 1] < -.085); c[lp] = [.40, .135, .088]; mth = lp & (np.abs(v[:, 2] - hz + .0712) < .0016); c[mth] = [.10, .025, .02]; c[scalp(v)] = HC; return c
+    c = np.tile(SK, (len(v), 1)); bl = np.exp(-((np.abs(v[:, 0]) - .042) / .02) ** 2 - ((v[:, 2] - hz + .04) / .018) ** 2) * (v[:, 1] < -.04); c = c * (1 - .16 * bl[:, None]) + np.array([.52, .17, .11]) * .16 * bl[:, None]; lp = (np.hypot(v[:, 0] / .0215, (v[:, 2] - hz + .0705) / .0098) < 1) & (v[:, 1] < -.078); c[lp] = [.43, .17, .112]; mth = lp & (np.abs(v[:, 2] - hz + .0712) < .0016); c[mth] = [.10, .025, .02]; c[scalp(v)] = HC; return c
 put('skin', head, headc, ['body', 'head'], 4600)
 for s in (1, -1):
     e = blob('ear', [((s * .077, .012, hz - .022), (.009, .019, .029)), ((s * .084, .02, hz - .01), (.0075, .013, .019)), ((s * .076, .002, hz - .044), (.0075, .009, .012))], .003, 3); put('skin', e, SK2, one('head'), 260)
     ec = np.array([s * .031, -.0755, hz - .008])
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=20, location=ec, rotation=(math.pi / 2, 0, 0)); o = bpy.context.object; o.scale = (.0136,) * 3; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=20, location=ec, rotation=(math.pi / 2, 0, 0)); o = bpy.context.object; o.scale = (.0132,) * 3; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     def eyec(v, n): r = np.hypot(v[:, 0] - ec[0] + s * .0006, v[:, 2] - ec[2]); c = np.tile([.62, .57, .52], (len(v), 1)); c[r < .0066] = [.05, .022, .011]; c[r < .0031] = [.003, .003, .003]; return c
     put('skin', o, eyec, one('head'), None, 1)
-    for up_, th in ((1, .43), (-1, -.62)):   # まぶた
+    for up_, th in ((1, .27), (-1, -.4)):   # まぶた
         V, F = [], []; na, nb = 14, 5
         for i in range(na + 1):
             a = -1.25 + 2.5 * i / na; op = th * (1 - (a / 1.32) ** 2 * .72)
