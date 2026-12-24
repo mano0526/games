@@ -349,11 +349,11 @@ if MODE=='crowd':
     r.film_transparent=True;PE=np.load(os.environ['CROWD'],allow_pickle=True);TD=os.environ['CTEX'];obs=[];mats={}
     for o in sc.objects:
         if o.type in('MESH','CURVE','FONT'):o.visible_camera=False
-    def cmat(k,df,nm,al,col):
-        key=(k,df,col)
+    def cmat(k,df,nm,al,col,sh=None):   # sh＝染めなおした上着の絵（shirts.py）
+        key=(k,df,col,sh)
         if key in mats:return mats[key]
         q=M('p_'+k);uv=q.n('TexCoord').outputs['UV'];c=(.05,.035,.03);t=None
-        if df and os.path.exists(f'{TD}/{df}'):t=q.img(f'{TD}/{df}',uv);c=t.outputs[0]
+        if df and os.path.exists(f'{TD}/{df}'):t=q.img(sh or f'{TD}/{df}',uv);c=t.outputs[0]
         sk=k=='skin';hr=k.startswith('hair')
         if len(col)>3 and k.startswith('outfit'):hv=q.n('HueSaturation');q.set(hv,'Saturation',col[3]);q.set(hv,'Color',c);c=hv.outputs[0]
         if not sk:c=q.mix(1,c,(.55,.5,.45) if hr else tuple(x*.8 for x in col[:3]),'MULTIPLY')
@@ -363,9 +363,10 @@ if MODE=='crowd':
         if sk:q.set(q.b,'Subsurface Weight',.12);q.set(q.b,'Subsurface Radius',(.012,.004,.002))
         if t and al!='opaque':q.set(q.b,'Alpha',t.outputs[1])
         mats[key]=q.m;return q.m
+    SH={i:f"{os.environ['SHIRTS']}/p{i}.jpg" for i in(0,2,3,5)} if os.environ.get('SHIRTS') else {}
     for i,p in enumerate(PE):
         d=D.meshes.new('p');F=[tuple(int(z) for z in t) for f in p['f'] for t in f[0]];d.from_pydata(p['v'][0].tolist(),[],F);l=d.uv_layers.new();l.data.foreach_set('uv',np.concatenate([f[1] for f in p['f']]).ravel());o=link(D.objects.new('p',d),None,'props',1);mi=[]
-        for k,f in enumerate(p['f']):o.data.materials.append(cmat(f[2],f[3],f[4],f[5],tuple(p['col'])));mi+=[k]*len(f[0])
+        for k,f in enumerate(p['f']):o.data.materials.append(cmat(f[2],f[3],f[4],f[5],(.8,.8,.8) if f[2].startswith('outfit') and i in SH else tuple(p['col']),SH.get(i) if f[2].startswith('outfit') else None));mi+=[k]*len(f[0])
         d.polygons.foreach_set('material_index',mi);d.shade_smooth();obs.append((o,p['v']))
     for i,(o,v) in enumerate(obs):o.hide_render=(i in(2,4,6))!=(os.environ.get('SET','A')=='B')
     a,b=map(int,os.environ.get('FR','0,24').split(','));r.use_persistent_data=False

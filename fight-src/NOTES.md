@@ -27,7 +27,7 @@
 ## 見た目の作り直し（2026-12-24 夜、ユーザー指示：スト6に着想を得た リアルな2.5D・夕ぐれのスラムの路地）
 - しくみ：Blender（Cycles）で **決まったカメラ**から描いた絵を、ゲームの中の簡単な平面（壁・路地の両わき・床・小物の板・観客の板）に 投影する。カメラの数（`TAN .62／ASP .476／SHY .0766`、位置 (0,1.35,9)）は alley.py・bake.py・stage.js で同じ。**1つ変えたら3つとも変えて、描きなおす**。
 - 絵は sky／neon／fire の3枚に分けてある（ネオンのちらつき・ちょうちん・火花の照り返しを ゲーム側で動かすため）。Cycles 256サンプル・適応サンプリング・OIDN。毎秒60枚の計算は無理なので 焼きこむ。人物・水たまりの映りこみ・霧・ほこり・のれんは ゲームの中で 動く。
-- 作り方（`model/alley/`）：`paint.py`（落書き・はり紙）→ `people.py`（観客10人の体と動き crowd.npy）→ `alley.py`（描く。モード see/back/props/mask/env/crowd、環境変数 PART=sky|neon|fire、観客は CROWD・FR・SET=A|B）→ `bake.py 描いたフォルダ assets`。必要：bpy 5.3・pillow・OpenEXR・scipy。4コアの環境で 本番の絵1枚に 30分〜1時間以上。**重い描画は 同時に2本まで**（メモリ不足で止まった）。
+- 作り方（`model/alley/`）：`paint.py`（落書き・はり紙）→ `people.py`（観客10人の体と動き crowd.npy）→ `shirts.py`（上着を1人ずつ染める。描く時に環境変数 SHIRTS）→ `alley.py`（描く。モード see/back/props/mask/env/crowd、環境変数 PART=sky|neon|fire、観客は CROWD・FR・SET=A|B）→ `bake.py 描いたフォルダ assets`。必要：bpy 5.3・pillow・OpenEXR・scipy。4コアの環境で 本番の絵1枚に 30分〜1時間以上。**重い描画は 同時に2本まで**（メモリ不足で止まった）。
 - 体：`model/skin.py`（肌の写真・血管・筋肉の高さ）、`model/drape.py`（ズボンのしわ＝Blender の布の計算。結果は drape_5.npy／drape_8.npy。**ズボンの高さや形を変えたら npy を消して** `BLPY=bpyの入ったpython python3 chars.py` で計算しなおす。約2分）、髪は MakeHuman の short01。ゲーム側は realbody.js（汗 `sweat`＝体力がへるほど、力こぶ `flex`＝打つ瞬間）。
 - 決めの瞬間：衝撃波のゆがみ `post.shock`、強い当たりで まわりを暗く `dim`、奥義の当たり・決着の一撃だけ 短い ななめの寄り（`fin`）。ふだんのカメラは 動かしすぎない（ユーザーに「きもい」と言われた）。歓声 `crowdS`・観客の もりあがり `stage.cheer`。
 - 目で見る：`test/stage.cjs 出力.jpg 幅 x1,x2,状態1,技1,コマ1,状態2,技2,コマ2,体力の割合`。
