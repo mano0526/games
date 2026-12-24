@@ -239,10 +239,10 @@
 - ユーザーの依頼：「パルワールドみたいなゲーム」→ 見た目は できるだけ リアル（三人称・肩ごし）。「連絡が来るまで無限に改良」「何を変えたか 連絡する前に わかるように」→ 変えたら `tsunagu-log.html`（画像は `tsunagu-log/`）に 画像つきで 足す。
 - 柱は「綱」：綱引きで 仲間にする（投げて捕まえる球は 使わない）→ 拠点で働く → ヌシを しずめる → 大綱で 次の島を 引きよせる。空腹・重さ・死んで物を落とす は なし。
 - **作り方**：`python3 tsunagu-src/build.py` → `tsunagu.html` と `tsunagu-assets/`（どちらも 作った結果。直接いじらない）。three.js は `tsunagu-three.min.js`（0.160＋後処理を 1つにまとめた物、`THREE`）。
-- ソース（番号順に つながる）：04b_land（スキャンの地面・木・草・葉の板）、05_world（島・海・空）、03_models（シマモノの部品）、03b_art（質感・毛・体の読みこみ）、09_player（主人公・足のIK・布のばね・カメラ）、10_catch（綱引き）、11_base、12_boss、12b_quest、12c_gfx（画質）、13_ui、14_main。
+- ソース（番号順に つながる）：04b_land（スキャンの地面・木・草・葉の板）、05_world（島・海・空）、03_models（シマモノの部品）、03b_art（質感・毛・体の読みこみ）、09_player（主人公・足のIK・布のばね・カメラ）、10_catch（綱引き）、11_base、12_boss、12b_quest、12c_gfx（画質）、12d_end（エンディング）、13_ui、14_main。
 - 素材づくりは `tsunagu-src/blender/`（Python の bpy。Poly Haven は CC0）：fetch → ground・cards＋atlas・props → `assets/`。シマモノは `dump.js`（部品を書き出す）→ `sculpt.py`（1つの体にして 骨の重みと色を まぜる）→ `body.bin`。**03_models.js の形を変えたら この2つを やり直す**。主人公は `hero_game.py` → `hero.bin`。見本の絵は scene.py。
 - 島の地形の式 `W.shape` と 木のならび（種 `d.seed`）は 保存データと つながっているので、変えるときは注意。
-- テスト：`node tsunagu-src/test/play.js 出力先 場面 はば 高さ 画質`。場面＝start catch base boss winch dbg（ヌシを綱で仲間に） phone save look lineup hero。この環境は GPU が無いので mid は遅い。流れの試験は low で。
+- テスト：`node tsunagu-src/test/play.js 出力先 場面 はば 高さ 画質`。場面＝start catch base boss winch dbg（ヌシを綱で仲間に） phone save look lineup hero all（ヌシ全部、FROM/TO） end（最後のヌシ→おわり） fin（おわりの場面だけ、SH=1234f）。`NOHUD=1` で 絵だけ .jpg に撮る（ずっと速い。重い場面は これで）。この環境は GPU が無いので mid は遅い。流れの試験は low で。
 
 ## 残っている課題・案（ユーザーの要望順）
 - カートの作り直しは実施済み（2026-11-15）。ユーザーの実機確認待ち。特にオンライン（Firebase 本番）は作業環境から外に通信できないため未確認。
