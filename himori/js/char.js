@@ -24,7 +24,7 @@ const PAL={ // 着物 / 袴 / 威し糸 / 紐 / 鎧の色
  archer:{c1:0x7d6a42,c2:0x453c30,lace:0x5a4a2a,cord:0x7a2a1a,lq:0x241c14,sash:0x2c3a30,col:0x9a8c6c,sk:0xa87a58},
  brute:{c1:0x55302a,c2:0x2b2622,lace:0x5b1e18,cord:0x6d5a3a,lq:0x20140f,sash:0x7c5c2c,col:0x6b5a48,sk:0x9c6c4c},
  boss:{c1:0x2a1717,c2:0x1d1a1a,lace:0x7a130f,cord:0xb8933c,lq:0x2a0f0d,sash:0xb08a3a,col:0x2b2020,sk:0x9c7c66}};
-PAL.ronin={c1:0x99927f,c2:0x5a4436,lace:0x6a5a44,cord:0x8a8474,lq:0x1c1a18,sash:0x8a8068,col:0xb0a68e,sk:0xa87a58};PAL.shinobi={c1:0x1a1c22,c2:0x17181c,lace:0x22242a,cord:0x5a1a14,lq:0x101012,sash:0x5a1a14,col:0x202228,sk:0x9c7050};PAL.kage={c1:0xa39f98,c2:0x1a1a1e,lace:0x26262b,cord:0xb8b4ac,lq:0x0b0b0d,sash:0x2a2a30,col:0x18181b,sk:0x8d8a86};FIT.forEach((f,i)=>{if(i)PAL['hero'+i]={...PAL.hero,...f.p}});
+PAL.ronin={c1:0x8a8460,c2:0x5a4436,lace:0x6a5a44,cord:0x8a8474,lq:0x1c1a18,sash:0x8a8068,col:0xb0a68e,sk:0xa87a58};PAL.shinobi={c1:0x1a1c22,c2:0x17181c,lace:0x22242a,cord:0x5a1a14,lq:0x101012,sash:0x5a1a14,col:0x202228,sk:0x9c7050};PAL.kage={c1:0xa39f98,c2:0x1a1a1e,lace:0x26262b,cord:0xb8b4ac,lq:0x0b0b0d,sash:0x2a2a30,col:0x18181b,sk:0x8d8a86};FIT.forEach((f,i)=>{if(i)PAL['hero'+i]={...PAL.hero,...f.p}});
 const BR={};for(const k in PAL){BR[k]={};for(const c in PAL[k]){const o=new T.Color(PAL[k][c]);const m=c==='sk'?1.25:c==='lq'?2.2:c==='col'?1.1:c==='lace'?1.35:1.8;o.multiplyScalar(m);if(c!=='sk'){const g=o.r*.3+o.g*.5+o.b*.2;o.lerp(new T.Color(g,g,g),c==='cord'?.1:.28)}BR[k][c]=o}}
 const MC={};
 function mats(kind,names){const p=BR[kind];const f=k=>{switch(k){

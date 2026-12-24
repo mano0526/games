@@ -241,6 +241,10 @@
 - 芯：**納刀して待つほど危ないが、相手の刀が光った瞬間に離すと一撃（見切り）**。ほかに 斬る4連・受け/弾き・かわし・灯（回復3つ）。赤い光＝受けられない。5戦（`WAVES`）→ 鬼面の将。戦いごとに灯がともり、最後に晴れる。
 - `js/game.js`：調整の数字は先頭（`LV` 難しさ／`HD` 侍／`EN` 敵／`DM` 技の倍率）。敵 `En`、`tth`＝当たるまでの秒（見切り・弾きの判定はこれ）。弓兵 `archer` は矢 `G.ars`（弾けば射返し、見切れば矢を斬って射手まで詰める）。倒れるほど こっそり楽になる（`guard`、敵の体力も下がる）。
 - 百鬼の夜 `G.night`：`reset(4,1,1)`、波は `genWave(n)`、5つごとに鬼面、2波ごとに護り札 `FUDA`（得る＋失うの組、効果は `G.M`）。最高は localStorage `hm_night`。
+- 中身の表は `js/trials.js`：二の巻「月夜」`WAVES2`、試練 `TRI`（決まり only=iai/par、one 1=両方一太刀・2=自分だけ、名人の時間）、装い `FIT`（見た目だけ、集めた灯で開く）。進行は `G.ch`（0/1）・`G.tri`・`G.night`。保存 `hm_prog`/`hm_prog2`・`hm_clear`・`hm_tri`・`hm_fit`・`hm_note`。
+- 新しい敵：浪人 `ronin`（振りかぶって止まる `hold`）、忍び `shinobi`（`vanish`→`appear` で背後）、影 `kage`（二の巻の大将。`s='wait'` の鞘の構え中に斬ると `G.counter` で斬り返す）。`e.big`＝大将。
+- 一騎討ち：戦いの前に納刀したまま近づく（`duelOn/duelEnd/fumble`）。待ち切れば灯が満ちる、早く抜くと反撃。
+- **`strike` のあとは `c.at` が消えていることがある**（斬り返し）。腕の低い自動試験（bot）で見つかった不具合。上手い bot だけで試さない。
 - `js/char.js`：骨・歩き（実写モーション）・手足のIK・刀の型 `ST`/`MV`（w ため/a 当たる/r もどり）・肩かけの布 `Cape`・倒れ方。弓は左手で持つ（`bow`）。**持ち方を変えたら必ず近くで撮って見る**。
 - `js/gfx.js` 素材 `mat()` と後処理（影・霧・にじみ・AgX）、`js/world.js` 村、`js/stage.js` 光（`mood(k,n)`：k 0雨→1晴れ、n=1 月夜）、`js/input.js`（割りあて `hm_keys`/`hm_pads`）、`js/audio.js`（全部その場で合成）、`js/main.js` 画面。
 - 画質 low/mid/high/ultra（自動 `hm_autoq`、自分で選ぶと `hm_opt.q`）。重いと解像度を自動で下げる `perf`。素材は Poly Haven の実写スキャン（CC0、4K原本から `ph.py`）、動きは CMU のモーション。

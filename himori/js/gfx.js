@@ -128,7 +128,7 @@ uniform sampler2D uTR,uMask;uniform float uRo,uMoss,uWk,uWetM,uVar,uS,uGlow,uTr;
     .replace('#include <aomap_fragment>',`{ float ao=vC.r*mix(1.,hr.r,.8)*mix(.55,1.,foldK);ao=mix(ao,1.,uGlow);reflectedLight.indirectDiffuse*=ao;float sN=saturate(dot(geometryNormal,geometryViewDir));reflectedLight.indirectSpecular*=saturate(pow(sN+ao,exp2(-16.*roughnessFactor-1.))-1.+ao)*smoothstep(.0,.5,vC.r);reflectedLight.directDiffuse*=mix(1.,hr.r,.45);reflectedLight.directSpecular*=mix(hr.r,1.,.4); }`)
     .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
       #ifdef LEAF
-        { float bk=pow(saturate(dot(-geometryViewDir,normalize((viewMatrix*vec4(uSun,0.)).xyz))*.5+.5),2.5);reflectedLight.directDiffuse+=diffuseColor.rgb*diffuseColor.rgb*uSunC*(.10+bk*.9)*uTr*smoothstep(.1,.7,vC.r)*vec3(1.6,1.25,.7);float fd=smoothstep(6.,26.,length(vW-cameraPosition));reflectedLight.directSpecular*=1.-.88*fd;reflectedLight.indirectSpecular*=1.-.55*fd; }
+        { float bk=pow(saturate(dot(-geometryViewDir,normalize((viewMatrix*vec4(uSun,0.)).xyz))*.5+.5),2.5);reflectedLight.directDiffuse+=diffuseColor.rgb*diffuseColor.rgb*uSunC*(.10+bk*.9)*uTr*smoothstep(.1,.7,vC.r)*vec3(1.6,1.25,.7);float fd=smoothstep(6.,26.,length(vW-cameraPosition));reflectedLight.directSpecular*=.34*(1.-.65*fd);reflectedLight.indirectSpecular*=1.-.55*fd; }
       #endif
       #ifdef FUZZ
         reflectedLight.directDiffuse+=diffuseColor.rgb*pow(1.-saturate(dot(geometryNormal,geometryViewDir)),2.5)*.16;reflectedLight.directSpecular*=.25;reflectedLight.indirectSpecular*=.35;
