@@ -1,0 +1,76 @@
+// ===== 質感：毛・うろこ・岩・木目・濡れ。のっぺりした 面を なくす =====
+const GLN = `
+float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fb3(vec3 p){return vn(p)*.5+vn(p*2.03+7.1)*.27+vn(p*4.1+3.7)*.15+vn(p*8.3)*.08;}
+vec3 bumpN(vec3 vp,vec3 N,float h){vec3 sx=dFdx(vp),sy=dFdy(vp);vec3 r1=cross(sy,N),r2=cross(N,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*N-g);}
+`;
+// 面の種類：0 なめらか 1 毛の 地はだ 2 うろこ・皮 3 岩 4 木 5 ぬめり（濡れ） 6 殻・金ぞく 7 布 8 糸
+const SURF_GL = {
+  0: 'k=fb3(q*9.);bh=fb3(q*46.)*.0025;ro=.62+k*.2;al=.9+k*.2;', 1: 'k=fb3(q*7.);bh=vn(q*vec3(90.,30.,90.))*.004;ro=.88;al=.72+k*.4;',
+  2: 'vec3 c=q*30.;vec3 i=floor(c),f=fract(c)-.5;k=length(f);bh=(.5-k)*.012+fb3(q*14.)*.006;ro=.42+k*.3;al=.78+.32*smoothstep(.62,.2,k);', 3: 'k=fb3(q*3.4);float e=abs(vn(q*5.)-.5);bh=k*.09+vn(q*42.)*.009-smoothstep(.05,.0,e)*.03;ro=.86-k*.12;al=.62+k*.75;',
+  4: 'vec3 g=q*vec3(26.,3.,26.);k=fb3(g);bh=k*.018;ro=.78;al=.55+k*.85;', 5: 'k=fb3(q*12.);bh=fb3(q*24.)*.007;ro=.16+k*.2;al=.75+k*.45;', 6: 'k=fb3(q*6.);bh=fb3(q*30.)*.004;ro=.24+k*.28;al=.68+k*.6;', 7: 'k=fb3(q*8.);bh=(sin(q.x*420.)+sin(q.y*420.))*.0009+k*.004;ro=.92;al=.8+k*.35;', 8: 'float tw=sin((q.y*1.6+q.x*.7+q.z*.7)*95.);k=vn(q*vec3(60.));bh=tw*.006+k*.004;ro=.9;al=.74+tw*.13+k*.25;'
+};
+let MATID = 0;
+function rmat(kind, o = {}) {
+  const m = new T.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: 1, metalness: 0 }, o.p)); const u = m.userData.u = { uFl: { value: 0 }, uWet: Art.wet, uMoss: { value: o.moss || 0 }, uWind: Art.wind }; m.customProgramCacheKey = () => 'r' + kind + (o.sway || '') + (o.world ? 'w' : '') + (o.key || '');
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = 'attribute vec2 aK;varying vec3 vQ;varying vec3 vWN;varying float vGl;uniform float uWind;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    vQ=position*${(o.scale || 1).toFixed(3)};vGl=${o.noK ? '0.' : 'aK.y'};vec3 wn_=objectNormal;
+    #ifdef USE_INSTANCING
+    wn_=mat3(instanceMatrix)*wn_;vec4 ip=instanceMatrix*vec4(0.,0.,0.,1.);vQ+=ip.xyz*.37;
+    #endif
+    vWN=mat3(modelMatrix)*wn_;${o.sway ? `
+    #ifdef USE_INSTANCING
+    float sw=max(0.,position.y-.8)*${o.sway};transformed.x+=sin(uWind*1.3+ip.x*.4+position.y*.8)*sw;transformed.z+=cos(uWind*1.1+ip.z*.4+position.x)*sw*.7;
+    #endif` : ''}`);
+    s.fragmentShader = 'varying vec3 vQ;varying vec3 vWN;varying float vGl;uniform float uFl,uWet,uMoss;\n' + GLN + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      vec3 q=vQ;float k=0.,bh=0.,ro=.8,al=1.;{${SURF_GL[kind]}} if(vGl>.5){bh=0.;ro=.06;al=1.;}
+      diffuseColor.rgb*=al;vec3 wn=normalize(vWN);float grime=smoothstep(.55,-.4,wn.y)*.28*(1.-vGl);diffuseColor.rgb*=1.-grime;
+      float mo=smoothstep(.48,.62,wn.y*.42+fb3(q*3.1+5.)*.62)*uMoss*(1.-vGl);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.035,.06,.012),vec3(.13,.19,.04),vn(q*60.)),mo);bh+=mo*vn(q*70.)*.02;ro=mix(ro,.97,mo);
+      float wt=uWet*(1.-mo)*(1.-vGl);diffuseColor.rgb*=1.-wt*.35;ro=mix(ro,max(.12,ro*.35),wt);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=ro;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n float fdq=length(fwidth(vQ));normal=bumpN(-vViewPosition,normal,bh*smoothstep(.09,.01,fdq));').replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,vec3(1.6),uFl);\n#include <opaque_fragment>'); };
+  return m;
+}
+// 毛：うすい 皮を なん枚も 重ね、粒ごとに 切りぬく（シェル方式）
+function furMat(len, o = {}) {
+  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .92 }); const u = m.userData.u = { uFl: { value: 0 }, uLen: { value: len }, uWind: Art.wind, uMv: { value: new T.Vector3() }, uDen: { value: o.den || 52 }, uWet: Art.wet }; m.customProgramCacheKey = () => 'fur1';
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = 'attribute float aS;attribute float aL;varying vec3 vB;varying float vS;varying vec3 vWN;uniform float uLen,uWind;uniform vec3 uMv;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    vB=position;vS=aS;float L=uLen*aL;vec3 lie=vec3(0.,-.55,-.6)+uMv+vec3(sin(uWind*1.9+position.y*5.),0.,cos(uWind*1.5+position.x*5.))*.14;lie-=objectNormal*dot(lie,objectNormal);transformed+=objectNormal*L*aS*.92+lie*L*aS*aS*.75;vWN=mat3(modelMatrix)*objectNormal;`);
+    s.fragmentShader = 'varying vec3 vB;varying float vS;varying vec3 vWN;uniform float uFl,uDen,uWet;\n' + GLN + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      vec3 c=vB*uDen,ci=floor(c),cf=fract(c)-.5;float r0=h31(ci),cl=vn(vB*13.);vec3 of=(vec3(h31(ci+1.7),h31(ci+4.1),h31(ci+9.3))-.5)*.5;float rd=length(cf-of),tip=.45+.55*r0*mix(.75,1.2,cl);if(vS>0.&&(vS>tip||rd>.62*(1.-vS/tip*.78)))discard;
+      float rt=mix(.34,1.22,pow(vS,.75));diffuseColor.rgb*=rt*(.78+.44*r0)*(.72+.5*cl);diffuseColor.rgb*=1.-.25*smoothstep(.3,-.6,normalize(vWN).y);diffuseColor.rgb*=1.-uWet*.35;`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.95,.6,vS)*(1.-uWet*.45);').replace('#include <opaque_fragment>', 'float rim=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);outgoingLight+=diffuseColor.rgb*rim*vS*reflectedLight.directDiffuse*2.;outgoingLight=mix(outgoingLight,vec3(1.6),uFl);\n#include <opaque_fragment>'); };
+  return m;
+}
+// 毛の長さ・面の種類
+const SURF = { itomaru: [8, .05, 60], kokedori: [1, .075, 46], hagama: [1, .07], hibachiri: [1, .05], tarukero: [5], gorota: [3, 0, 0, .55], kakejika: [1, .06, 60], kinobou: [0], hotabi: [6], kumade: [1, .11, 44], fukurowa: [1, .075, 44], nenrin: [4, 0, 0, .45], kasagumo: [1, .05, 60], saborou: [0], sunazame: [2], koburaku: [1, .075], eribiri: [2], tsubodako: [5], kamadori: [1, .06], kamakurau: [2], tsuraragi: [1, .07], kooris: [1, .08], yukiwashi: [1, .085, 42], kenagou: [1, .2, 40], danroton: [1, .045], magumogu: [1, .06], haganeko: [1, .05, 62], raitatsu: [2], yugeushi: [1, .1], sumikoumori: [1, .06], kumokujira: [5], hoshiusagi: [1, .085], nijidori: [1, .075], dotekabuto: [2, 0, 0, .6], morikame: [4, 0, 0, .8], oohasami: [6], yukioroshi: [1, .2, 38], funkazan: [3], tsunagami: [2], motsure: [8, .09, 40] };
+const Art = {
+  wet: { value: 0 }, wind: { value: 0 }, layers: COARSE ? 6 : 14, cache: {}, props: {},
+  model(k) { let e = this.cache[k]; if (!e) { const b = MODEL[k](); e = this.cache[k] = { m: new Model(b), s: SURF[k] || [0] }; } return e; },
+  shell(e, n) { const key = 'sh' + n; if (e[key] !== undefined) return e[key]; const g = e.m.geo, A = g.attributes, I = g.index.array, F = A.aK.array, mp = new Map(), vs = [], ix = []; for (let i = 0; i < I.length; i += 3) { if (F[I[i] * 2] < .5 || F[I[i + 1] * 2] < .5 || F[I[i + 2] * 2] < .5) continue; for (let k = 0; k < 3; k++) { const v = I[i + k]; if (!mp.has(v)) { mp.set(v, vs.length); vs.push(v); } ix.push(mp.get(v)); } } if (!ix.length) return e[key] = null;
+    const V = vs.length, o = new T.BufferGeometry(), N = V * n; for (const a of ['position', 'normal', 'color', 'skinIndex', 'skinWeight']) { const s = A[a], z = s.itemSize, arr = new s.array.constructor(N * z); for (let l = 0; l < n; l++) for (let i = 0; i < V; i++) for (let c = 0; c < z; c++) arr[(l * V + i) * z + c] = s.array[vs[i] * z + c]; o.setAttribute(a, new T.BufferAttribute(arr, z)); } const aS = new Float32Array(N), aL = new Float32Array(N); for (let l = 0; l < n; l++) for (let i = 0; i < V; i++) { aS[l * V + i] = (l + 1) / n; aL[l * V + i] = 1; } o.setAttribute('aS', new T.BufferAttribute(aS, 1)); o.setAttribute('aL', new T.BufferAttribute(aL, 1)); const id = new Uint32Array(ix.length * n); for (let l = 0; l < n; l++) for (let i = 0; i < ix.length; i++) id[l * ix.length + i] = ix[i] + l * V; o.setIndex(new T.BufferAttribute(id, 1)); return e[key] = o; },
+  creature(k, shiny) {
+    const e = this.model(k), s = e.s, mat = rmat(s[0], { moss: s[3] || 0 }), a = e.m.inst(mat), sk = a.mesh.skeleton; let fm = null, near = null, far = null; if (shiny) mat.color.setRGB(1.35, 1.05, .55);
+    if (s[1] && this.layers) { const mk = n => { const g = this.shell(e, n); if (!g) return null; const m = new T.SkinnedMesh(g, fm); m.bind(sk, new T.Matrix4()); m.frustumCulled = false; m.receiveShadow = true; m.userData.shell = 1; a.g.add(m); return m; }; fm = furMat(s[1], { den: s[2] }); if (shiny) fm.color.copy(mat.color); near = mk(this.layers); far = mk(Math.max(3, this.layers >> 2)); }
+    a.mesh.receiveShadow = true; const mv = fm && fm.userData.u.uMv.value; a.flash = v => { mat.userData.u.uFl.value = v ? .75 : 0; if (fm) fm.userData.u.uFl.value = v ? .75 : 0; }; a.lod = q => { if (near) { near.visible = q < 11; far.visible = q >= 11 && q < 34; } a.mesh.castShadow = q < 45; }; a.free = () => { sk.dispose(); mat.dispose(); fm && fm.dispose(); }; a.mv = mv; a.lod(0); return a;
+  },
+  hero() { const c = Game.s.look || {}; const m = new Model(heroModel({ hair: c.hair || '#2a1a14', coat: c.coat || '#1c3550' })), a = m.inst(rmat(7)); a.mesh.receiveShadow = true; a.flash = v => { a.mesh.material.userData.u.uFl.value = v ? .7 : 0; }; return a; },
+  weaponGeo(k, t) { const c = 'w' + k + t; return this.cache[c] || (this.cache[c] = weaponModel(k, t).geo()); },
+  weapon(k, t) { const m = new T.Mesh(this.weaponGeo(k, t), t >= 2 ? MAT.metal : MAT.wood); m.castShadow = true; return m; },
+  get propMat() { return MAT.wood; },
+  // 動く部品つきの 置物（建物・宝箱）
+  thing(key, f, mat) { let m = this.props[key]; if (!m) { const b = new Builder(); f(b); m = this.props[key] = new Model(b); } const a = m.inst(mat || MAT.toon); a.mesh.receiveShadow = true; return a; }
+};
+const MAT = {
+  toon: rmat(4, { moss: .25, scale: 1.2 }), lam: rmat(3, { moss: .3 }), wood: rmat(4), metal: rmat(6, { p: { metalness: .55 } }), rock: rmat(3, { moss: .75, scale: .8 }), item: rmat(0),
+  ghost: new T.MeshBasicMaterial({ color: 0x59d98a, transparent: true, opacity: .5, depthWrite: false })
+};
+class Model { // 骨つきの ひな形。inst() で 1匹ぶん つくる
+  constructor(b) { this.geo = b.geo(true); this.bones = b.bones; this.geo.computeBoundingBox(); this.bb = this.geo.boundingBox; this.h = this.bb.max.y; }
+  inst(mat) {
+    const bs = this.bones.map(o => { const b = new T.Bone(); b.name = o.n; return b; }), map = {}, root = bs[0];
+    this.bones.forEach((o, i) => { const p = this.bones[o.p]; if (i) { bs[o.p].add(bs[i]); bs[i].position.set(o.x - p.x, o.y - p.y, o.z - p.z); } map[o.n] = bs[i]; bs[i].userData.r = bs[i].position.clone(); });
+    const g = new T.Group(); g.add(root); g.updateMatrixWorld(true); const sk = new T.Skeleton(bs), m = new T.SkinnedMesh(this.geo, mat || MAT.toon); m.bind(sk, new T.Matrix4()); m.castShadow = true; m.frustumCulled = false; g.add(m);
+    return { g, b: map, mesh: m, h: this.h, list: bs, free() { sk.dispose(); } };
+  }
+}
