@@ -1,4 +1,5 @@
 // 侍と敵：骨、歩きの混合（実写モーション）、手足のIK、布、倒れ方
+import {FIT} from './trials.js';
 import * as T from 'three';
 import {mat,tex} from './gfx.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),QT=()=>new T.Quaternion();
@@ -23,6 +24,7 @@ const PAL={ // 着物 / 袴 / 威し糸 / 紐 / 鎧の色
  archer:{c1:0x7d6a42,c2:0x453c30,lace:0x5a4a2a,cord:0x7a2a1a,lq:0x241c14,sash:0x2c3a30,col:0x9a8c6c,sk:0xa87a58},
  brute:{c1:0x55302a,c2:0x2b2622,lace:0x5b1e18,cord:0x6d5a3a,lq:0x20140f,sash:0x7c5c2c,col:0x6b5a48,sk:0x9c6c4c},
  boss:{c1:0x2a1717,c2:0x1d1a1a,lace:0x7a130f,cord:0xb8933c,lq:0x2a0f0d,sash:0xb08a3a,col:0x2b2020,sk:0x9c7c66}};
+PAL.ronin={c1:0x99927f,c2:0x5a4436,lace:0x6a5a44,cord:0x8a8474,lq:0x1c1a18,sash:0x8a8068,col:0xb0a68e,sk:0xa87a58};PAL.shinobi={c1:0x1a1c22,c2:0x17181c,lace:0x22242a,cord:0x5a1a14,lq:0x101012,sash:0x5a1a14,col:0x202228,sk:0x9c7050};PAL.kage={c1:0xa39f98,c2:0x1a1a1e,lace:0x26262b,cord:0xb8b4ac,lq:0x0b0b0d,sash:0x2a2a30,col:0x18181b,sk:0x8d8a86};FIT.forEach((f,i)=>{if(i)PAL['hero'+i]={...PAL.hero,...f.p}});
 const BR={};for(const k in PAL){BR[k]={};for(const c in PAL[k]){const o=new T.Color(PAL[k][c]);const m=c==='sk'?1.25:c==='lq'?2.2:c==='col'?1.1:c==='lace'?1.35:1.8;o.multiplyScalar(m);if(c!=='sk'){const g=o.r*.3+o.g*.5+o.b*.2;o.lerp(new T.Color(g,g,g),c==='cord'?.1:.28)}BR[k][c]=o}}
 const MC={};
 function mats(kind,names){const p=BR[kind];const f=k=>{switch(k){
@@ -59,6 +61,7 @@ export const MV={ // 攻撃：w ため, a 当たる時間, r もどり, mv 踏�
  smash:C({w:.95,a:.13,r:1.05,mv:1.5,hit:2.5,arc:.75,heavy:1,red:1,k:[K(0,[-.03,1.68,-.10],[-.08,.10,-.98],[0,.98,.1],[-.15,-.32,0],[0,.03,-.14],2),K(.5,[0,1.36,.46],[0,.45,.9],[0,-.9,.45],[0,.12,0],[0,-.12,.15],1),K(1,[0,.74,.38],[0,-.55,.83],[0,-.83,-.55],[0,.55,0],[0,-.30,.24],1)]}),
  shoot:C({w:1.0,a:.10,r:.75,mv:0,hit:14,arc:.5,k:[K(0,[.10,1.47,.60],[-.05,1,.02],[0,0,1],[-1.12,0,0],[0,-.08,-.02],2),K(1,[.13,1.45,.60],[-.02,1,.22],[0,-.2,1],[-1.16,-.03,0],[0,-.08,-.03],1)]}),
  e1:C({w:.52,a:.12,r:.55,mv:1.35,hit:2.15,arc:.9,of:'s1'}),e2:C({w:.34,a:.12,r:.55,mv:1.0,hit:2.15,arc:.9,of:'s2'}),e3:C({w:.60,a:.13,r:.6,mv:1.2,hit:2.25,arc:1.4,of:'s3'}),e4:C({w:.74,a:.11,r:.8,mv:1.8,hit:2.35,arc:.6,of:'s4'}),
+ n1:C({w:.56,a:.12,r:.62,mv:1.3,hit:2.2,arc:1.5,of:'s3'}),k1:C({w:.72,a:.12,r:.95,mv:3.4,hit:2.7,arc:1.7,one:1,heavy:1,of:'iai'}),
  b1:C({w:.46,a:.12,r:.34,mv:1.5,hit:2.65,arc:1.2,of:'s1'}),b2:C({w:.30,a:.12,r:.34,mv:1.2,hit:2.65,arc:1.2,of:'s2'}),b3:C({w:.72,a:.13,r:.7,mv:1.7,hit:2.8,arc:1.6,of:'s3'}),b4:C({w:1.05,a:.12,r:1.0,mv:2.4,hit:2.7,arc:.7,red:1,heavy:1,of:'s4'}),biai:C({w:.95,a:.12,r:1.05,mv:4.6,hit:2.9,arc:1.7,one:1,heavy:1,of:'iai'})};
 for(const k in MV)if(MV[k].of)MV[k].k=MV[MV[k].of].k;
 const GRIP={R:V(),L:V()},HQ={};for(const s of['L','R']){const x=s==='L'?1:-1;const d=V(x*D,-D,0),i=V(-x*D,-D,0);GRIP[s]=d.clone().multiplyScalar(.088).addScaledVector(i,.020);const z=V(0,0,1),y=d.clone().negate();m1.makeBasis(V().crossVectors(y,z),y,z);HQ[s]=QT().setFromRotationMatrix(m1).invert()}
@@ -66,18 +69,18 @@ const withCol=g=>{g.setAttribute('col',new T.BufferAttribute(new Float32Array(g.
 let AG=null;/** 矢：+Z が矢じり、原点が筈（はず） */
 export function arrowMesh(){if(!AG){const sh=new T.CylinderGeometry(.0042,.0042,.86,6);sh.rotateX(Math.PI/2);sh.translate(0,0,.43);const hd=new T.ConeGeometry(.010,.07,4);hd.rotateX(Math.PI/2);hd.translate(0,0,.89);const ft=new T.PlaneGeometry(.018,.13);ft.rotateX(Math.PI/2);ft.translate(.012,0,.10);AG=[[sh,mat({color:0x9a7d4e,wet:.4})],[hd,mat({tex:'metal',s:4,metal:.85,tint:0x8d8a86})]];const fm=mat({color:0xe6dfd0,double:1,wet:.3});for(let i=0;i<3;i++){const g=ft.clone();g.rotateZ(i*2.094);AG.push([g,fm])}for(const a of AG)if(!a[0].attributes.col)a[0].setAttribute('col',new T.BufferAttribute(new Float32Array(a[0].attributes.position.count*4).fill(.9).map((v,i)=>i%4===0?1:i%4===2?.5:i%4===3?0:.1),4))}const g=new T.Group();for(const [a,m] of AG){const e=new T.Mesh(a,m);e.castShadow=true;e.frustumCulled=false;g.add(e)}return g}
 export class Char{
-  constructor(kind,stage,opt={}){this.kind=kind;this.st=stage;this.scale=opt.scale||1;const g=stage.chars[kind==='archer'?'bandit':kind];this.root=new T.Group();stage.sc.add(this.root);
+  constructor(kind,stage,opt={}){this.kind=kind;this.st=stage;this.scale=opt.scale||1;const pk=kind==='hero'&&opt.fit?'hero'+opt.fit:kind;this.fit=opt.fit||0;const g=stage.chars[{archer:'bandit',ronin:'bandit',shinobi:'bandit',kage:'hero'}[kind]||kind];this.root=new T.Group();stage.sc.add(this.root);
     this.b=BN.map((n,i)=>{const b=new T.Bone();b.position.copy(RL[i]);return b});PA.forEach((p,i)=>{if(p>=0)this.b[p].add(this.b[i])});this.root.add(this.b[0]);this.root.scale.setScalar(this.scale);
-    const inv=RP.map(p=>new T.Matrix4().makeTranslation(-p.x,-p.y,-p.z));this.sk=new T.Skeleton(this.b,inv);const m=this.mesh=new T.SkinnedMesh(g,mats(kind,g.userData.m));m.bind(this.sk,new T.Matrix4());m.frustumCulled=false;m.castShadow=m.receiveShadow=true;this.root.add(m);
+    const inv=RP.map(p=>new T.Matrix4().makeTranslation(-p.x,-p.y,-p.z));this.sk=new T.Skeleton(this.b,inv);const m=this.mesh=new T.SkinnedMesh(g,mats(pk,g.userData.m));m.bind(this.sk,new T.Matrix4());m.frustumCulled=false;m.castShadow=m.receiveShadow=true;this.root.add(m);
     this.gq=BN.map(()=>QT());this.gp=BN.map(()=>V());this.lq=BN.map(()=>QT());
     this.pos=V();this.yaw=0;this.vel=V();this.ph=Math.random();this.ly=0;this.loco=0;this.t=Math.random()*9;this.lean=[0,0];this.pv=V();this.foot={L:this.mkF(1),R:this.mkF(-1)};this.stance='chudan';this.sw={p:CH.p.clone(),q:CH.q.clone(),c:[...CH.c],h:[...CH.h]};this.one=0;this.wep=opt.wep||'katana';
-    const w=stage.weps[this.wep],wm=mats(kind,w.userData.m);this.sword=new T.Group();stage.sc.add(this.sword);this.blade=null;
+    const w=stage.weps[this.wep],wm=mats(pk,w.userData.m);this.sword=new T.Group();stage.sc.add(this.sword);this.blade=null;
     // 刃だけ別にして、鞘に入っている間は隠す
     w.userData.m.forEach((k,i)=>{const gg=w.clone();gg.clearGroups();const G=w.groups[i];gg.setDrawRange(G.start,G.count);const me=new T.Mesh(gg,wm[i]);me.castShadow=true;me.frustumCulled=false;me.receiveShadow=true;this.sword.add(me);if(k==='blade')this.blade=me});
     const bow=this.bow=this.wep==='yumi';this.gripR=bow?0:this.wep==='yari'?-.42:this.wep==='kanabo'?-.10:-.050;this.gripL=bow?0:this.wep==='yari'?.12:this.wep==='kanabo'?-.30:-.185;this.off=bow?0:this.wep==='yari'?-.15:this.wep==='kanabo'?-.2:-.115;
     if(bow)this.mkBow();this.tip=bow?.25:this.wep==='yari'?1.62:this.wep==='kanabo'?1:this.wep==='nodachi'?1.02:.72;this.bs=bow?-.05:this.wep==='yari'?1.35:.12;
     this.drawn=1;this.look=null;this.lk=[0,0];this.rag=null;this.imp=V();this.impV=V();this.sp={};for(const k of['kusF','kusB','kusL','kusR','sodeL','sodeR','saya'])this.sp[k]={p:null,v:V()};this.wp=V();this.wq=QT();this.first=1;this.carry=0;this.crouch=0;
-    if(kind==='hero'||kind==='boss')this.cape=new Cape(this,stage,kind)}
+    if(kind==='hero'||kind==='boss'||kind==='kage')this.cape=new Cape(this,stage,kind)}
   mkBow(){const m=mat({color:0xcfc4a8,wet:.3}),g=new T.CylinderGeometry(.0024,.0024,1,5);g.rotateX(Math.PI/2);g.setAttribute('col',new T.BufferAttribute(new Float32Array(g.attributes.position.count*4).map((v,i)=>i%4===0?1:0),4));this.str=[0,1].map(()=>{const e=new T.Mesh(g,m);e.frustumCulled=false;this.sword.add(e);return e});this.arw=arrowMesh();this.arw.visible=false;this.sword.add(this.arw);this.pull=0;
     // 箙（えびら）：腰の矢入れ
     const q=new T.Group(),bx=new T.Mesh(withCol(new T.CylinderGeometry(.052,.044,.34,10)),mat({tex:'lacq',s:2,tint:0x6a4028,wear:0xa08060,wk:.7}));q.add(bx);for(let i=0;i<7;i++){const a=arrowMesh();a.rotation.x=Math.PI/2;a.position.set(Math.cos(i*2.4)*.026,.58,Math.sin(i*2.4)*.026);a.rotation.z=(i-3)*.03;q.add(a)}q.position.set(-.13,.16,-.20);q.rotation.set(-.35,0,.42);q.traverse(e=>{e.castShadow=true;e.frustumCulled=false});this.b[BI.hips].add(q)}
@@ -228,7 +231,7 @@ class Cape{
     this.fx=(nx-1)*3+1;this.fy=(ny-1)*3+1;const N=this.fx*this.fy;this.P=new Float32Array(N*3);g.setAttribute('position',new T.BufferAttribute(this.P,3));this.Nn=new Float32Array(N*3);g.setAttribute('normal',new T.BufferAttribute(this.Nn,3));const u=new Float32Array(N*2),c=new Uint8Array(N*4);for(let j=0;j<this.fy;j++)for(let i=0;i<this.fx;i++){const k=j*this.fx+i;u[k*2]=i/(this.fx-1)*this.W;u[k*2+1]=1-j/(this.fy-1)*this.H;const e=Math.max(Math.abs(i/(this.fx-1)-.5)*2,j/(this.fy-1));c[k*4]=225;c[k*4+1]=e>.94?200:0;c[k*4+2]=90;c[k*4+3]=j/(this.fy-1)*190}g.setAttribute('uv',new T.BufferAttribute(u,2));g.setAttribute('col',new T.BufferAttribute(c,4,true));const ix=[];
     const rn=(i,j)=>{const s=Math.sin(i*12.9+j*78.2)*43758.5;return s-Math.floor(s)};const tear=i=>{const x=i/3;return .86+.10*Math.sin(x*1.7+1)+.05*Math.sin(x*4.1)-.16*Math.pow(rn(i>>1,3),3)};
     this.te=Array.from({length:this.fx},(_,i)=>Math.min(.995,tear(i)+.05+(rn(i,9)-.5)*.045));for(let j=0;j<this.fy-1;j++)for(let i=0;i<this.fx-1;i++){const a=j*this.fx+i;ix.push(a,a+this.fx,a+1,a+1,a+this.fx,a+this.fx+1)}g.setIndex(ix);
-    const m=mat({tex:'fabric',s:5,tint:kind==='boss'?0x6e1810:0x857860,double:1,vary:.4,wet:.75,fuzz:1,wear:0x6a6458,wk:.4});this.m=new T.Mesh(g,m);this.m.frustumCulled=false;this.m.castShadow=this.m.receiveShadow=true;st.sc.add(this.m);this.t=Math.random()*9;this.init=0;this.kind=kind;
+    const m=mat({tex:'fabric',s:5,tint:kind==='boss'?0x6e1810:kind==='kage'?0x2c2c31:(ch.fit&&FIT[ch.fit].cape)||0x857860,double:1,vary:.4,wet:.75,fuzz:1,wear:0x6a6458,wk:.4});this.m=new T.Mesh(g,m);this.m.frustumCulled=false;this.m.castShadow=this.m.receiveShadow=true;st.sc.add(this.m);this.t=Math.random()*9;this.init=0;this.kind=kind;
     // 留める点：左肩の前 → 背中 → 右の首もと
     this.an=[];for(let i=0;i<nx;i++){const u=i/(nx-1);const a=kind==='boss'?-1.45+2.9*u:-.95+2.75*u;this.an.push(V(Math.sin(a)*(kind==='boss'?.165:.150),1.462-.020*Math.cos(a*1.1)-(Math.abs(a)>1?.02*(Math.abs(a)-1):0)-(kind==='boss'?.02:0),-Math.cos(a)*(.128+.020*Math.sin(i*1.75))-.045))}}
   update(dt,wd){const ch=this.ch,S=ch.scale,nx=this.nx,ny=this.ny,p=this.p,o=this.o,ci=BI.chest,Q=ch.gq[ci],C=ch.gp[ci];const a=this.an.map(v=>v.clone().sub(RP[ci]).multiplyScalar(S).applyQuaternion(Q).add(C));const dx=this.W*S/(nx-1),dy=this.H*S/(ny-1);
