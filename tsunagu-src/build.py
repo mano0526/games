@@ -14,4 +14,9 @@ for f in sorted(glob.glob(R + '/src/*.js')):
             if q[1] in k: print('入れ物の 中で 同じ名前:', m[1], q[1]); bad = 1
             k[q[1]] = 1
 if bad: sys.exit(1)
+import shutil
+os.makedirs(R + '/../tsunagu-assets', exist_ok=True); A = R + '/../tsunagu-assets/'
+for f in glob.glob(R + '/assets/*'):
+    if f.endswith('.bin'): import gzip; open(A + os.path.basename(f)[:-3] + 'gz', 'wb').write(gzip.compress(open(f, 'rb').read(), 9, mtime=0))
+    else: shutil.copy(f, A)
 h = open(R + '/index.template.html', encoding='utf8').read().replace('/*SRC*/', src); open(R + '/../tsunagu.html', 'w', encoding='utf8').write(h); open('/tmp/_ts.js', 'w').write(src); r = subprocess.run(['node', '--check', '/tmp/_ts.js']); print('ok', len(h)); sys.exit(r.returncode)

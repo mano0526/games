@@ -122,7 +122,7 @@ def trunk(r, h, seed, hi=True):
     cx = np.sin(V * 2 + seed) * r * .7; v = np.stack([X * R + cx, Y * R, z - .15], -1).reshape(-1, 3); i = np.arange(nu * nv).reshape(nv, nu); f = np.stack([i[:-1], np.roll(i, -1, 1)[:-1], np.roll(i, -1, 1)[1:], i[1:]], -1).reshape(-1, 4); o = mesh_obj('trunk', v, f); o.data.materials.append(M_bark); return o
 def put(o, x, y, z=0, yaw=0, s=1): o.location = (x, y, float(height(np.array([x]), np.array([y]))[0]) + z); o.rotation_euler = (0, 0, yaw); o.scale = (s,) * 3; return o
 # 近くの 木・岩
-for x, y, r, sd in [(-3.3, -2.5, .36, 1), (2.9, -5.2, .42, 2), (-6.6, -11, .5, 3), (3.9, -1.0, .33, 4)]: put(trunk(r, 9, sd), x, y)
+for x, y, r, sd in [(-4.1, -1.2, .4, 1), (2.9, -5.2, .42, 2), (-6.6, -11, .5, 3), (3.9, -1.0, .33, 4)]: put(trunk(r, 9, sd), x, y)
 rocks = [(1.72, -2.55, .42, 11), (2.15, -1.95, .24, 12), (-1.75, -4.7, .5, 13), (-1.5, -1.35, .2, 14), (1.5, -6.6, .55, 15), (-2.3, -.6, .34, 16), (1.25, -.55, .13, 17), (-1.15, -3.3, .12, 18)]
 if TEX:
     RS = gl('rock_moss_set_01') + gl('rock_moss_set_02'); RS = [o for o in RS if o.dimensions.z > .12] or RS; R_ = []
@@ -144,8 +144,8 @@ if TEX: tr = [o for o in gl('tree_small_02')]; nh = max(o.dimensions.z for o in 
 tp = []
 while len(tp) < 74:
     x, y = rng.uniform(-24, 24), rng.uniform(-42, 5); d = abs(x - float(pathx(y)))
-    sd_ = -(x * .707 + (y + 3) * .707); so_ = abs(x * .707 - (y + 3) * .707)   # 日の 光の 通り道は あける
-    if (0 < sd_ < 14 and so_ < 5) or np.hypot(x - .33, y - 1.95) < 6.5 or d < 3.9 + max(0, -y - 14) * .16 or (y > -2 and d < 5.5) or any((x - q[0]) ** 2 + (y - q[1]) ** 2 < 5 for q in tp): continue
+    sd_ = -(x * .9 + (y + 3) * .43); so_ = abs(x * .43 - (y + 3) * .9)   # 日の 光の 通り道は あける
+    if (0 < sd_ < 13 and so_ < 3.6) or np.hypot(x - .33, y - 1.95) < 6.5 or d < 3.9 + max(0, -y - 14) * .16 or (y > -2 and d < 5.5) or any((x - q[0]) ** 2 + (y - q[1]) ** 2 < 5 for q in tp): continue
     tp.append((x, y))
 tp = np.array(tp); scatter('trees', np.column_stack([tp, height(tp[:, 0], tp[:, 1]) - .1]), np.column_stack([rng.normal(size=(74, 2)) * .04, rng.random(74) * TAU]), rng.uniform(.8, 1.5, 74), tr)
 def bush(seed, r):
@@ -196,10 +196,10 @@ w = NT(scn.world.node_tree); w.n.clear(); wo = w.add('ShaderNodeOutputWorld'); b
 if hd and os.path.exists(hd): i = D.images.load(hd); m = w.add('ShaderNodeMapping', {'Vector': w.add('ShaderNodeTexCoord').outputs['Generated'], 'Rotation': (0, 0, math.radians(float(os.environ.get('SKYROT', '0'))))}); w.set(bg.inputs[0], w.add('ShaderNodeTexEnvironment', {'Vector': m}, image=i).outputs[0]); bg.inputs[1].default_value = 1.0
 else:
     sk = w.add('ShaderNodeTexSky'); tys = [e.identifier for e in sk.bl_rna.properties['sky_type'].enum_items]; print(tys); sk.sky_type = 'MULTIPLE_SCATTERING' if 'MULTIPLE_SCATTERING' in tys else tys[-1]; sk.sun_disc = False; sk.sun_elevation = math.radians(24); sk.sun_rotation = math.radians(205); w.set(bg.inputs[0], sk.outputs[0]); bg.inputs[1].default_value = .2
-l = D.lights.new('sun', 'SUN'); l.energy = 30; l.angle = math.radians(.7); l.color = (1, .82, .6); o = link(D.objects.new('sun', l)); o.rotation_euler = Vector((.66, .5, -.62)).to_track_quat('-Z', 'Y').to_euler()
+l = D.lights.new('sun', 'SUN'); l.energy = 30; l.angle = math.radians(.7); l.color = (1, .82, .6); o = link(D.objects.new('sun', l)); o.rotation_euler = Vector((.70, .33, -.62)).to_track_quat('-Z', 'Y').to_euler()
 if '--nofog' not in sys.argv:
     bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -20, 5)); fg = bpy.context.object; fg.scale = (70, 52, 14); fm = D.materials.new('fog'); fm.use_nodes = True; t = NT(fm.node_tree); t.n.clear(); ou = t.add('ShaderNodeOutputMaterial'); vs = t.add('ShaderNodeVolumeScatter', {'Color': (.86, .92, 1), 'Density': .0062, 'Anisotropy': .62}); t.l.new(vs.outputs[0], ou.inputs['Volume']); fg.data.materials.append(fm); scn.cycles.volume_step_rate = 8
 # --- カメラ：35mm、肩ごし ---
-c = D.cameras.new('cam'); c.lens = 35; c.sensor_width = 36; co = link(D.objects.new('cam', c)); co.location = (.33, 1.95, 1.72); tg = Vector((.16, -3.0, 1.0)); co.rotation_euler = (tg - co.location).to_track_quat('-Z', 'Y').to_euler(); c.dof.use_dof = True; c.dof.focus_distance = 5.4; c.dof.aperture_fstop = 3.2; scn.camera = co
+c = D.cameras.new('cam'); c.lens = 35; c.sensor_width = 36; co = link(D.objects.new('cam', c)); co.location = (.42, 2.75, 1.82); tg = Vector((.24, -3.0, .95)); co.rotation_euler = (tg - co.location).to_track_quat('-Z', 'Y').to_euler(); c.dof.use_dof = True; c.dof.focus_distance = 6.1; c.dof.aperture_fstop = 3.2; scn.camera = co
 co.keyframe_insert('location', frame=1); co.location.x += .012; co.keyframe_insert('location', frame=2); scn.frame_set(1); scn.render.motion_blur_shutter = .35
 render(out, WW, HH, SPP, .04 if FAST else .01, exposure=float(os.environ.get('EXPO', '0.2')), blur=not FAST)
