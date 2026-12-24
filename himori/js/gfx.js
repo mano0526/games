@@ -10,7 +10,7 @@ export const U={ // 全素材で共有する値
   uPrev:{value:null},uPrevD:{value:null},uPrevVP:{value:new T.Matrix4()},uPrevInvP:{value:new T.Matrix4()},uSSR:{value:0},uSun:{value:new T.Vector3(0,1,0)},uSunC:{value:new T.Color()},uHero:{value:new T.Vector3()}};
 const loader=new T.TextureLoader();let aniso=8;
 // 実写スキャンの素材（Poly Haven）は画質で大きさを変える。無ければ一段下を使う
-const PHS=/^(wood|beam|thatch|wall|stone|bark|mud|gravel|litter|moss|fabric)_/,P4=/^((wood|stone|thatch)_[dn])$/;let res=1;export const setRes=r=>{res=r};
+const PHS=/^(wood|beam|thatch|wall|stone|bark|mud|gravel|litter|moss|fabric)_/,P4=/^((wood|stone|thatch)_[dn])$/;let res=1;const SITE=/himori\.html$/.test(location.pathname);export const setRes=r=>{res=SITE?r:Math.min(r,2)}; // 単独のページ（SITE でない）には 4K と .z を置いていない
 export const path=(n,mx=4)=>{const b=n.replace('.webp','');const r=!PHS.test(n)?1:res>=4&&mx>=4&&P4.test(b)?4:res>=2&&mx>=2?2:1;return 'himori/tex'+(r>1?r:'')+'/'+n};
 export const texs={};export const prog={n:0,d:0};
 export function tex(n,srgb,rep=true){if(texs[n])return texs[n];prog.n++;const t=loader.load(path(n),()=>{prog.d++},undefined,()=>{const im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true;prog.d++};im.onerror=()=>{prog.d++;console.warn('絵なし',n)};im.src=path(n,2)});if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=aniso;return texs[n]=t}
@@ -224,7 +224,8 @@ export class Post{
 export function setAniso(n){aniso=n}
 // 造形データの読み込み
 // 造形のデータ：半分の大きさに縮めた .z を先に試し、使えない時は .bin
-async function bin(n){const u='himori/data/'+n;if(self.DecompressionStream)try{const r=await fetch(u+'.z');if(r.ok){const b=new Uint8Array(await r.arrayBuffer());if(b[0]===0x1f&&b[1]===0x8b)return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}}catch(e){}return(await fetch(u+'.bin')).arrayBuffer()}
+async function bin(n){const u='himori/data/'+n;if(SITE&&self.DecompressionStream)try{const r=await fetch(u+'.z');if(r.ok){const b=new Uint8Array(await r.arrayBuffer());if(b[0]===0x1f&&b[1]===0x8b)return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}}catch(e){}
+  const r=await fetch(u+'.bin');if(!r.ok)throw new Error(n+' を読みこめません（'+r.status+'）');return r.arrayBuffer()}
 export async function loadPack(n){const [j,b]=await Promise.all([fetch('himori/data/'+n+'.json').then(r=>r.json()),bin(n)]);const o={};
   for(const k in j){const e=j[k],v=e.v,g=new T.BufferGeometry(),q=new Int16Array(b,e.p,v*4),p=new Float32Array(v*3);for(let i=0;i<v;i++)for(let a=0;a<3;a++)p[i*3+a]=q[i*4+a]/32767*e.h[a]+e.c[a];
     g.setAttribute('position',new T.BufferAttribute(p,3));const n8=new Int8Array(b,e.n,v*4),n3=new Int8Array(v*4);n3.set(n8);g.setAttribute('normal',new T.BufferAttribute(n3,4,true));
