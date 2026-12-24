@@ -54,7 +54,7 @@ const ui={tipK:null,done:{},
   pop(s,k){const e=document.createElement('div');e.className='pop k'+k;e.textContent=s;e.append(document.createElement('i'));$('pops').replaceChildren(e);if(k===2){this.done.saya=1;this.untip('saya')}if(k===1){this.done.grd=1;this.untip('grd')}},
   now(){const n=$('now');n.innerHTML=`${mark('saya')}離せ`;n.style.opacity=1;clearTimeout(this.nt);this.nt=setTimeout(()=>n.style.opacity=0,620)},
   hurt(){G.hu=.85;$('hp').animate([{transform:'translateX(-7px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:190})},heal(){$('hp').animate([{filter:'brightness(2.4)'},{filter:'none'}],{duration:600})},noKi(){$('ki').animate([{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:180})},
-  clear(a){this.pop(['一つめの灯','二つめの灯','三つめの灯','四つめの灯'][a]||'灯',1)},save(a){lsSet(progK(),a)},big(s){const b=$('big');b.textContent=s;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')},
+  clear(a){this.pop(['一つめの灯','二つめの灯','三つめの灯','四つめの灯'][a]||'灯',1)},save(a){lsSet(progK(),a)},big(s,f){const b=$('big');if(f)b.innerHTML=[...s].map(c=>`<span>${c}</span>`).join('');else b.textContent=s;b.classList.toggle('fin',!!f);b.classList.remove('on');void b.offsetWidth;b.classList.add('on')},
   wave(n){this.pop('第'+kan(n)+'波',1)},survived(n){const b=lsGet('hm_night',0)|0;if(n>b){lsSet('hm_night',n);if(b&&!G.night.nw){G.night.nw=1;this.title('新記録','ここから先は はじめて')}}},
   // はじめて会う相手の くせを 一言で
   note(k){this.nd=this.nd||store.get('hm_note',{});const N={ronin:['浪人','動きを見るな　光を見ろ'],shinobi:['忍び','消えたら 後ろ'],wait:['','鞘に納めた影は 斬り返す　待て']}[k];if((this.nd[k]|0)>=(k==='wait'?3:2))return;this.nd[k]=(this.nd[k]|0)+1;store.put('hm_note',this.nd);if(k==='wait'){const t=$('tip');t.innerHTML=`<span>${N[1]}</span>`;t.classList.add('on');this.tipK='wait';clearTimeout(this.wn);this.wn=setTimeout(()=>this.untip('wait'),2600)}else this.title(...N)},
@@ -82,7 +82,7 @@ let lockable=true;function lockP(){if(I.dev!=='kb'||COARSE||!lockable||TEST)retu
 let relT=0;function unlock(){relT=performance.now();try{document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock()}catch(e){}}
 document.addEventListener('pointerlockerror',()=>{lockable=false});document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&performance.now()-relT>400&&G&&G.mode==='play'&&!cur&&!G.finish)pause()});
 function hideAll(){for(const k of['title','dead','res','menu'])$(k).hidden=true;$('dead').classList.remove('on')}
-function playing(){hideAll();setCur(null);I.on=1;G.mode='play';$('hud').classList.remove('off');lockP();dev(I.dev)}
+function playing(){hideAll();$('big').className='';setCur(null);I.on=1;G.mode='play';$('hud').classList.remove('off');lockP();dev(I.dev)}
 function start(a,full){Snd.init();G.reset(a,full);if(a>0)ui.done={...ui.done,fwd:1,atk:1};ui.bd=1;playing();if(a>0)ui.tipK=null}
 function retry(){Snd.init();if(G.night)G.reset(4,1,1);else if(G.tri){goTri(TRI.indexOf(G.tri));return}else G.reset(G.arena);playing()}
 function night(){Snd.init();G.reset(4,1,1);ui.done={fwd:1,atk:1,saya:1,grd:1,dod:1,heal:ui.done.heal};playing();ui.tipK=null;ui.title('百鬼の夜','どこまで 灯を守れるか')}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>灯守 — ひもり</title>
-<meta name="claude:search" content="灯守（ひもり）は、雨の封建時代の村を舞台にした1人用の3D侍アクションゲーム。刀を鞘に納めて待ち、相手の刀が光った瞬間に離して一撃で斬る。5つの戦いで村に灯をともす本編と、終わりなしの「百鬼の夜」がある。霧、雨、提灯、紅葉の三人称視点で、キーボード・マウス・コントローラー・タッチで遊ぶ。">
+<meta name="claude:search" content="灯守（ひもり）は、雨の封建時代の村を舞台にした1人用の3D侍アクションゲーム。刀を鞘に納めて待ち、相手の刀が光った瞬間に離して一撃で斬る。5つの戦いで村に灯をともす「雨の村」、つづきの「月夜」、決まりごとの違う試練が10、終わりなしの「百鬼の夜」がある。集めた灯で装いが増える。霧、雨、提灯、紅葉の三人称視点で、キーボード・マウス・コントローラー・タッチで遊ぶ。">
 <style>
 :root{--w:#ece4d4;--m:#a89f8f;--r:#d2492f;--g:#f0a04a;--k:rgba(12,11,13,.72);--f:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",serif;--u:clamp(12px,1.75vmin,19px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
@@ -32,7 +32,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .pop{position:absolute;left:62%;top:36%;font-weight:700;font-size:clamp(34px,8vmin,92px);letter-spacing:.06em;text-shadow:0 3px 18px rgba(0,0,0,.85);animation:pop .95s cubic-bezier(.1,.9,.2,1) forwards;white-space:nowrap}.pop.k1{font-size:clamp(24px,5vmin,56px)}.pop i{position:absolute;left:-.18em;right:-.18em;bottom:.02em;height:.10em;background:var(--r);transform-origin:0;animation:sl .3s .05s cubic-bezier(.1,.9,.2,1) both;font-style:normal;clip-path:polygon(0 40%,100% 0,100% 60%,0 100%)}
 @keyframes pop{0%{opacity:0;transform:scale(1.9)}14%{opacity:1;transform:scale(1)}70%{opacity:1;transform:scale(1.02)}100%{opacity:0;transform:scale(1.05)}}@keyframes sl{from{transform:scaleX(0)}}
 #ttl{position:absolute;right:13vw;top:15vh;display:flex;flex-direction:row-reverse;gap:1.2em;opacity:0;transition:opacity .5s;text-shadow:0 2px 16px #000}#ttl.on{opacity:1}#ttl b{font-size:clamp(38px,8.5vmin,96px);font-weight:700}#ttl span{font-size:1.3em;margin:3em 0 0;color:#e8c9a0;line-height:1.35}
-#big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(46px,13vmin,150px);font-weight:700;letter-spacing:.12em;text-shadow:0 4px 40px rgba(0,0,0,.8);opacity:0}#big.on{animation:bg 4.6s ease-out forwards}@keyframes bg{0%{opacity:0;letter-spacing:.5em}18%{opacity:1}75%{opacity:1;letter-spacing:.14em}100%{opacity:0;letter-spacing:.12em}}
+#big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(46px,13vmin,150px);font-weight:700;letter-spacing:.12em;text-shadow:0 4px 40px rgba(0,0,0,.8);opacity:0}#big.fin{flex-direction:column;left:auto;right:14vw;line-height:1.16;letter-spacing:0;font-size:clamp(40px,11.5vmin,130px)}#hud:has(#big.fin) .st{opacity:0;transition:opacity .8s}#big.fin.on{animation:bf 4.8s ease-out forwards}@keyframes bf{0%{opacity:0;transform:translateY(-3vh)}20%,78%{opacity:1;transform:none}100%{opacity:0}}#big.on{animation:bg 4.6s ease-out forwards}@keyframes bg{0%{opacity:0;letter-spacing:.5em}18%{opacity:1}75%{opacity:1;letter-spacing:.14em}100%{opacity:0;letter-spacing:.12em}}
 /* 画面 */
 .scr{position:fixed;inset:0;display:flex;pointer-events:auto;padding:max(24px,env(safe-area-inset-top)) max(6vw,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(6vw,env(safe-area-inset-left))}
 #title{align-items:center;justify-content:flex-start;gap:5vw;background:linear-gradient(90deg,rgba(8,8,10,.62),rgba(8,8,10,0) 62%)}

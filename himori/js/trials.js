@@ -8,7 +8,7 @@ export const WAVES2=[[[['ronin',0,1]],[['ronin',-1.6,3],['bandit',1.6,4]]],
 // 試練：w 波, only 決まり(iai 見切りと居合だけ/par 弾きだけ), one 一太刀で決まる, hp 体力の倍率, time 名人の時間(秒)
 export const TRI=[
  {k:'mikiri',n:'一閃',d:'居合の ほかでは 傷つかない相手',a:1,w:[[['bandit',0,3]],[['bandit',-1.8,4],['bandit',1.8,4]]],only:'iai',time:22},
- {k:'hajiki',n:'鉄の音',d:'弾いた時だけ 傷がつく。鞘には 納められない',a:0,w:[[['bandit',0,3]],[['bandit',-1.6,4],['bandit',1.6,4]]],only:'par',time:45},
+ {k:'hajiki',n:'鉄の音',d:'弾いた時だけ 傷がつく。鞘には 納められない',a:0,w:[[['bandit',0,3]],[['bandit',-1.6,4],['bandit',1.6,4]]],only:'par',time:45,hp:.6},
  {k:'ya',n:'矢の雨',d:'弓が 三張り。光った瞬間に 射返すか、斬って詰める',a:4,w:[[['archer',-5,7],['archer',0,9],['archer',5,7]]],time:15},
  {k:'hito',n:'一太刀',d:'どちらも 一太刀で 決まる',a:3,w:[[['bandit',0,3]],[['spear',-1.8,4],['bandit',1.8,4]],[['bandit',-2.2,5],['ronin',0,5],['spear',2.2,5]]],one:1,time:18,after:3},
  {k:'jun',n:'十人斬り',d:'雑兵 十人。休みなし',a:4,w:[[['bandit',-2,3],['bandit',2,3]],[['bandit',-3,4],['bandit',0,5],['bandit',3,4]],[['bandit',-3,4],['bandit',0,5],['bandit',3,4],['bandit',1.5,7]],[['bandit',0,4]]],hp:.55,time:35,after:3},
