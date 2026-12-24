@@ -4,12 +4,12 @@ C=os.environ.get('HC','/tmp/claude-0/s/384796145996/scratchpad/cache');os.makedi
 CH=['hero','bandit','spear','brute','boss'];WP=['katana','nodachi','yari','kanabo']
 ENV={ # 名前:(式, AO距離, 遠景の軽い形)
 'minkaA':("env.minka(seed=1,ruin=.05)",1.4,"D.18"),'minkaB':("env.minka(W=3.6,D=2.7,seed=5,lit=True,ruin=.03)",1.4,"D.18"),'minkaC':("env.minka(W=4.8,D=3.2,seed=9,ruin=.22)",1.4,"D.18"),
-'kura':("env.kura()",1.4,"D.2"),'shed':("env.shed()",1,"D.25"),'shrine':("env.shrine()",1.4,None),'torii':("env.torii()",1.2,None),'toro':("env.toro()",.6,None),'lampost':("env.lampost()",.6,None),'well':("env.well()",.8,None),
+'kura':("env.kura()",1.4,"D.2"),'shed':("env.shed()",1,"D.25"),'shrine':("env.shrine()",1.4,"D.25"),'torii':("env.torii()",1.2,None),'toro':("env.toro()",.6,None),'lampost':("env.lampost()",.6,None),'well':("env.well()",.8,None),
 'barrel':("env.barrel()",.5,None),'cart':("env.cart()",.7,None),'fence':("env.fence()",.7,None),'bfence':("env.bfence()",.4,None),'swall':("env.swall()",.7,"D.25"),'jizo':("env.jizo()",.5,None),'nobori':("env.nobori()",.5,None),'stepst':("env.stepst()",.8,None),
 'rockA':("rk(11,(.9,.62,.7))",.8,None),'rockB':("rk(23,(.6,.5,.8))",.8,None),'rockC':("rk(37,(.35,.22,.3),2)",.5,None),'pebble':("rk(41,(.12,.07,.1),0)",.2,None),
 'slabA':("rk(51,(.46,.10,.36),2)",.3,None),'slabB':("rk(57,(.36,.10,.44),2)",.3,None),'slabC':("rk(63,(.52,.09,.42),2)",.3,None),
 'mapleA':("trees.maple(1)",2.2,"trees.maple(1,cards=260,cs=1.75,lv=4)"),'mapleB':("trees.maple(4,h=1.7,cards=700,r=.15)",2.2,"trees.maple(4,h=1.7,cards=220,r=.15,cs=1.75,lv=4)"),'mapleBig':("trees.maple(7,h=2.9,cards=1900,r=.42)",3,None),
-'cedarA':("trees.cedar(1,16)",2,"trees.cedar(1,16,.45)"),'cedarB':("trees.cedar(2,12.5)",2,"trees.cedar(2,12.5,.45)"),'bambooA':("trees.bamboo(1)",1.5,"trees.bamboo(1,q_=9)"),'bambooB':("trees.bamboo(2,7)",1.5,"trees.bamboo(2,7,q_=9)"),
+'cedarA':("trees.cedar(1,16)",2,"trees.cedar(1,16,.45)"),'cedarB':("trees.cedar(2,12.5)",2,"trees.cedar(2,12.5,.45)"),'bambooA':("trees.bamboo(1)",1.5,"trees.bamboo(1,q_=9,lo=1)"),'bambooB':("trees.bamboo(2,7)",1.5,"trees.bamboo(2,7,q_=9,lo=1)"),
 'shrubA':("trees.shrub(1)",.8,"trees.shrub(1,16,.8)"),'shrubB':("trees.shrub(2,34,.45)",.6,"trees.shrub(2,13,.55)"),'fern':("trees.fern(1)",.4,None),'susuki':("trees.susuki(1)",.5,None),'grassA':("trees.grass(1)",0,None),'grassB':("trees.grass(2,4,.30)",0,None),'log':("trees.log()",.5,None)}
 def job(n):
     import env,trees,char

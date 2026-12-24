@@ -61,6 +61,7 @@ def banner():
     m|=(np.abs(X-.5)<.36)&(((y>1.6)&(y<1.72))|((y>1.86)&(y<1.92)));fade=np.clip(.75+f*.12,0,1);d=np.where(m[...,None],np.array([.30,.045,.035])*(fade+.3)[...,None],d);stain=np.clip((Y-.7)*2+f*.12,0,.75)[...,None];d=d*(1-stain)+np.array([.16,.13,.10])*stain;sv('banner',d,w*.4,.9,6)
 def noise():
     a=np.stack([U(fn(1,1,1.7,1,120,80+i)) for i in range(3)]+[U(fn(1,1,.9,4,200,90))],-1);Image.fromarray((a*255).astype('uint8')).resize((512,512),2).save(O+'noise.png')
+def _x():pass
 if __name__=='__main__':
     os.makedirs(O,exist_ok=True)
     for f in(sys.argv[1:] or ['stand_in','fabric','lace','lacq','metal','straw','rope','tsuka','blade','banner','noise']):globals()[f]()

@@ -40,12 +40,12 @@ def cedar(seed=1,H=15,q_=1):
                 p=b+d*l*q+[0,.12*l*q*q,0];dd=nrm(d+g.normal(0,.35,3)+[0,-.35,0]);s=g.uniform(.75,1.2)*(1 if q_==1 else 1.45);card(m,p-dd*.35,dd,[0,1,0],s,s*1.05,3,[b[0],y-.9,b[2]],bend=.28)
         y+=g.uniform(.2,.36)/q_
     return m
-def bamboo(seed=1,n=9,q_=24):
+def bamboo(seed=1,n=9,q_=24,lo=0):
     g=np.random.default_rng(seed);m=M()
     for k in range(n):
-        x,z=g.normal(0,.75,2);H=g.uniform(6.5,10);r=g.uniform(.032,.055);le=g.normal(0,.55,2);seg=int(H/.36);t=np.linspace(0,1,seg*3+1);P=[];R_=[]
-        for i,u in enumerate(t):P.append([x+le[0]*u**2.4*2.2,H*u-.75*(u**6),z+le[1]*u**2.4*2.2]);R_.append(r*(1-u*.72)*(1.16 if i%3==0 else .97))
-        tube(m,P,R_,'bamboo',k=8,cap=False,moss=.15);P=np.array(P)
+        x,z=g.normal(0,.75,2);H=g.uniform(6.5,10);r=g.uniform(.032,.055);le=g.normal(0,.55,2);seg=int(H/.36);t=np.linspace(0,1,8 if lo else seg*3+1);P=[];R_=[]
+        for i,u in enumerate(t):P.append([x+le[0]*u**2.4*2.2,H*u-.75*(u**6),z+le[1]*u**2.4*2.2]);R_.append(r*(1-u*.72)*(1.16 if i%3==0 and not lo else .97))
+        tube(m,P,R_,"bamboo",k=4 if lo else 6,cap=False,moss=.15);P=np.array(P)
         for u in np.linspace(.38,1,q_):
             p=P[int(u*(len(P)-1))];a=g.uniform(0,6.28);dd=nrm([math.sin(a),g.uniform(-.5,.25),math.cos(a)]);s=g.uniform(.7,1.15)*(24/q_)**.5;card(m,p,dd,[0,1,0],s*.85,s,int(g.choice([2,13])),[x,p[1]-1,z],bend=.35)
     return m

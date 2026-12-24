@@ -1,16 +1,19 @@
 // 描画エンジン：素材（濡れ・苔・摩耗）、霧、接触影、反射、色づくり
 import * as T from 'three';
 export const Q={ // 画質
-  low:{px:.6,shadow:1024,ao:0,vol:0,ssr:0,grass:.35,far:55,msaa:0,lights:3,rain:.4,bloom:1,mb:0,pom:0},
-  mid:{px:.8,shadow:2048,ao:1,vol:12,ssr:14,grass:.65,far:75,msaa:2,lights:4,rain:.7,bloom:1,mb:1,pom:0},
-  high:{px:1,shadow:3072,ao:1,vol:18,ssr:24,grass:1,far:95,msaa:4,lights:6,rain:1,bloom:1,mb:1,pom:8},
-  ultra:{px:1.34,shadow:4096,ao:2,vol:28,ssr:36,grass:1.25,far:120,msaa:4,lights:8,rain:1.3,bloom:1,mb:1,pom:14}};
+  low:{sd:16,px:.6,shadow:1024,ao:0,vol:0,ssr:0,grass:.35,far:55,msaa:0,lights:3,rain:.4,bloom:1,mb:0,pom:0},
+  mid:{sd:20,px:.8,shadow:2048,ao:1,vol:12,ssr:14,grass:.65,far:75,msaa:2,lights:4,rain:.7,bloom:1,mb:1,pom:0},
+  high:{sd:26,px:1,shadow:3072,ao:1,vol:18,ssr:24,grass:1,far:95,msaa:4,lights:6,rain:1,bloom:1,mb:1,pom:8},
+  ultra:{sd:40,px:1.34,shadow:4096,ao:2,vol:28,ssr:36,grass:1.25,far:120,msaa:4,lights:8,rain:1.3,bloom:1,mb:1,pom:14}};
 export const U={ // 全素材で共有する値
   uT:{value:0},uWet:{value:1},uRain:{value:1},uWind:{value:new T.Vector4(.8,0,.6,1)},uNoise:{value:null},uMossD:{value:null},uMossN:{value:null},
   uPrev:{value:null},uPrevD:{value:null},uPrevVP:{value:new T.Matrix4()},uPrevInvP:{value:new T.Matrix4()},uSSR:{value:0},uSun:{value:new T.Vector3(0,1,0)},uSunC:{value:new T.Color()},uHero:{value:new T.Vector3()}};
 const loader=new T.TextureLoader();let aniso=8;
+// 実写スキャンの素材（Poly Haven）は画質で大きさを変える。無ければ一段下を使う
+const PHS=/^(wood|beam|thatch|wall|stone|bark|mud|gravel|litter|moss|fabric)_/,P4=/^((wood|stone|thatch)_[dn])$/;let res=1;export const setRes=r=>{res=r};
+export const path=(n,mx=4)=>{const b=n.replace('.webp','');const r=!PHS.test(n)?1:res>=4&&mx>=4&&P4.test(b)?4:res>=2&&mx>=2?2:1;return 'himori/tex'+(r>1?r:'')+'/'+n};
 export const texs={};export const prog={n:0,d:0};
-export function tex(n,srgb,rep=true){if(texs[n])return texs[n];prog.n++;const t=loader.load('himori/tex/'+n,()=>{prog.d++},undefined,()=>{prog.d++;console.warn('絵なし',n)});if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=aniso;return texs[n]=t}
+export function tex(n,srgb,rep=true){if(texs[n])return texs[n];prog.n++;const t=loader.load(path(n),()=>{prog.d++},undefined,()=>{const im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true;prog.d++};im.onerror=()=>{prog.d++;console.warn('絵なし',n)};im.src=path(n,2)});if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=aniso;return texs[n]=t}
 const pbr=n=>({d:tex(n+'_d.webp',1),n:tex(n+'_n.webp'),r:tex(n+'_r.webp')});
 export const HEAD=`
 uniform float uT,uWet,uRain;uniform sampler2D uNoise,uMossD;uniform vec3 uSun,uSunC;
@@ -102,7 +105,7 @@ export function mat(o){
         roughnessFactor=mix(roughnessFactor,.42,smoothstep(.42,.8,vC.g*(.55+.75*nf.g))*uWk*.4);
       #endif
       roughnessFactor=mix(roughnessFactor,.95,mossK*.7);
-      { float film=smoothstep(.35,.75,wetK-(hr.b-.45)*.55+(nf.b-.5)*.35);roughnessFactor=mix(roughnessFactor*mix(1.,.72,wetK),.13+.10*nf.r,film*.82*(1.-mossK*.6)); }
+      { float film=smoothstep(.35,.75,wetK-(hr.b-.45)*.55+(nf.b-.5)*.35);roughnessFactor=mix(roughnessFactor*mix(1.,.72,wetK),.25+.14*nf.r,film*.78*(1.-mossK*.6)); }
       #ifdef LEAF
         roughnessFactor=mix(.62,.30,wetK);
       #endif
@@ -162,7 +165,7 @@ export class Post{
       for(int i=0;i<VS;i++){float x=(float(i)+j);float t=E*pow(x/float(VS),1.4);float dt=E*1.4*pow(x/float(VS),.4)/float(VS);vec3 q=cam+D*t;
         vec4 s=sM*vec4(q,1.);s.xyz/=s.w;float sh=(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.&&s.z<1.)?texture(tS,vec3(s.xy,s.z-.0015)):1.;
         float n=texture2D(uNoise,q.xz*.021+wind.xz*uT*.006+q.y*.02).r;float dn=den*(exp(-max(q.y,0.)*.34)*(.30+2.1*smoothstep(.38,.78,n))+.10)*(.05+.95*smoothstep(4.,20.,t));
-        a+=tr*dn*dt*(sunC*vec3(.98,.97,1.02)*sh*hg*2.0+fogC*.42);tr*=exp(-dn*dt);}
+        a+=tr*dn*dt*(sunC*vec3(.92,1.0,1.04)*sh*hg*2.0+fogC*.42);tr*=exp(-dn*dt);}
       vec3 g=vec3(0.);for(int i=0;i<8;i++){if(lp[i].w<=0.)continue;vec3 q=cam-lp[i].xyz;float b=dot(D,q),c=dot(q,q),s=1./sqrt(max(c-b*b,.012));float I=s*(atan((L+b)*s)-atan(b*s));g+=vec3(1.,.46,.16)*I*lp[i].w*.0085;}
       gl_FragColor=vec4(a+g,tr);}`,{...this.c,tS:{value:null},sM:{value:new T.Matrix4()},sun:U.uSun,sunC:U.uSunC,fogC:{value:new T.Color()},fr:this.fr,uT:U.uT,den:{value:.03},lp:{value:Array.from({length:8},()=>new T.Vector4())},uNoise:U.uNoise,wind:{value:new T.Vector3(1,0,.6)}},{VS:16});
     this.blur=M(`varying vec2 v;uniform sampler2D t,tD;uniform mat4 iP;uniform vec2 px,dir;float Z(vec2 u){float d=texture2D(tD,u).r*2.-1.;return (iP[2][3]*d+iP[3][3]);}void main(){float z=Z(v);vec4 s=texture2D(t,v)*.26;float w=.26;for(int i=1;i<5;i++)for(int k=-1;k<2;k+=2){vec2 u=v+dir*px*float(i*k);float g=(.21-.04*float(i))*exp(-abs(Z(u)-z)/max(abs(z),1e-4)*9.);s+=texture2D(t,u)*g;w+=g;}gl_FragColor=s/w;}`,{t:{value:null},tD:this.c.tD,iP:this.c.iP,px:{value:new T.Vector2()},dir:{value:new T.Vector2(1,0)}});
@@ -179,7 +182,7 @@ export class Post{
       vec3 D=W-cam;float L=length(D);D/=L;
       // 高さで薄くなる遠くの霧（解析式）
       float hh=.10;float Lf=L;float od=.0125*den*smoothstep(3.,26.,L)*exp(-max(cam.y,0.)*hh)*(1.-exp(-L*D.y*hh))/(D.y*hh+1e-5*sign(D.y+1e-6));od=max(od,0.)+.0012*L*den;if(d>=1.)od*=.42;
-      float f=1.-exp(-od*1.15);float g=pow(max(dot(D,sun),0.),5.);vec3 fc=fogC*(.92+.28*texture2D(uNoise,D.xz*.35+.5).r)+sunC*(.02+.15*g);c=mix(c,fc,f);
+      float f=1.-exp(-od*1.15);float g=pow(max(dot(D,sun),0.),5.);vec3 fc=fogC*(.92+.28*texture2D(uNoise,D.xz*.35+.5).r)+sunC*vec3(.93,1.02,1.03)*(.02+.15*g);c=mix(c,fc,f);
       if(hasV>.5){float z0=-p.z;vec4 o=vec4(0.);float w=0.;vec2 hp=px*2.,b0=(floor(v/hp-.5)+.5)*hp,fr2=(v-b0)/hp;for(int i=0;i<4;i++){vec2 of=vec2(float(i&1),float(i>>1));vec2 u=b0+of*hp;float z=-vp(u,rawD(u)).z;vec2 e=mix(1.-fr2,fr2,of);float g=(e.x*e.y+.02)*(1./(.02+abs(z-z0)/z0));o+=texture2D(tV,u)*g;w+=g;}o/=w;c=c*o.a+o.rgb;}
       vec3 b=texture2D(tB,v).rgb;c=mix(c,b/5.,bl);gl_FragColor=vec4(c,1.);}`,{...this.c,tC:{value:null},tA:{value:null},tV:{value:null},tB:{value:null},mb:{value:.5},bl:{value:.09},den:{value:1},hasA:{value:1},hasV:{value:1},pVP:{value:new T.Matrix4()},fogC:this.vol.uniforms.fogC,sun:U.uSun,sunC:U.uSunC,full:{value:new T.Vector2()},uNoise:U.uNoise},{MB:1});
     // 仕上げ：AgX → 色づくり → 輪かくのなめらか化・粒子
@@ -187,8 +190,8 @@ export class Post{
       vec3 agx(vec3 c){const mat3 A=mat3(.842479062253094,.0423282422610123,.0423756549057051,.0784335999999992,.878468636469772,.0784336,.0792237451477643,.0791661274605434,.879142973793104);c=A*max(c,0.);c=clamp(log2(max(c,1e-10)),-12.47393,4.026069);c=(c+12.47393)/16.5;vec3 x2=c*c,x4=x2*x2;return 15.5*x4*x2-40.14*x4*c+31.96*x4-6.868*x2*c+.4298*x2+.1191*c-.00232;}
       vec3 agxi(vec3 c){const mat3 B=mat3(1.19687900512017,-.0528968517574562,-.0529716355144438,-.0980208811401368,1.15190312990417,-.0980434501171241,-.0990297440797205,-.0989611768448433,1.15107367264116);return B*c;}
       vec3 g(vec2 u){vec3 c=agx(texture2D(t,u).rgb*ex);
-        float l=dot(c,vec3(.2126,.7152,.0722));vec3 sl=vec3(1.05,1.02,1.10),of=vec3(-.004,.0,.006),pw=vec3(1.30,1.28,1.24);c=pow(max(c*sl+of,0.),pw);l=dot(c,vec3(.2126,.7152,.0722));c=l+(c-l)*1.22*sat;
-        c=mix(c*vec3(.90,1.0,1.10),c*vec3(1.07,1.0,.90),smoothstep(.06,.62,l));return clamp(agxi(c),0.,1.);}
+        float l=dot(c,vec3(.2126,.7152,.0722));vec3 sl=vec3(1.05,1.02,1.10),of=vec3(-.004,.0,.006),pw=vec3(1.30,1.28,1.24);c=pow(max(c*sl+of,0.),pw);l=dot(c,vec3(.2126,.7152,.0722));c=l+(c-l)*1.16*sat;
+        c=mix(c*vec3(.90,1.015,1.07),c*vec3(1.045,1.012,.93),smoothstep(.06,.62,l));return clamp(agxi(c),0.,1.);}
       float L(vec3 c){return dot(c,vec3(.3,.59,.11));}
       void main(){vec2 e=px;vec3 m=g(v),a=g(v+e*vec2(-.5,-.5)),b=g(v+e*vec2(.5,-.5)),c=g(v+e*vec2(-.5,.5)),d=g(v+e*vec2(.5,.5));float la=L(a),lb=L(b),lc=L(c),ld=L(d),lm=L(m);
         vec2 D=vec2(-((la+lb)-(lc+ld)),((la+lc)-(lb+ld)));float q=1./(min(abs(D.x),abs(D.y))+max((la+lb+lc+ld)*.03,.008));D=clamp(D*q,-6.,6.)*e;float mn=min(lm,min(min(la,lb),min(lc,ld))),mx=max(lm,max(max(la,lb),max(lc,ld)));

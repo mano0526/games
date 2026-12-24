@@ -8,7 +8,7 @@ import {Snd} from './audio.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),R=()=>Math.random(),RR=(a,b)=>a+(b-a)*Math.random(),PI=Math.PI;
 const damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt)),angD=(a,b)=>{let d=(b-a)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;return d},cl=(x,a,b)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 // ---- 調整の数字（時間=秒、距離=m、速さ=m/秒）----
-export const LV=[{n:'おだやか',dmg:.5,slow:1.28,iai:.40,par:.30,tok:1,gap:1.7,hp:.85},{n:'ふつう',dmg:1,slow:1.06,iai:.30,par:.21,tok:1,gap:.95,hp:1},{n:'きびしい',dmg:1.55,slow:.90,iai:.22,par:.15,tok:2,gap:.55,hp:1.12}];
+export const LV=[{n:'おだやか',dmg:.42,slow:1.28,iai:.40,par:.30,tok:1,gap:1.7,hp:.85},{n:'ふつう',dmg:1,slow:1.06,iai:.30,par:.21,tok:1,gap:.95,hp:1},{n:'きびしい',dmg:1.55,slow:.90,iai:.22,par:.15,tok:2,gap:.55,hp:1.12}];
 const HD={s1:13,s2:13,s3:17,s4:30};                          // 侍の斬り
 const EN={ // 敵：hp 体力, poise ひるむまで, ring 間合い, blk 受ける率, sp 歩き
  bandit:{hp:72,poise:1,ring:3.1,blk:.40,sp:2.1,wep:'katana',st:'hasso',sc:1,dmg:14},
@@ -18,7 +18,7 @@ const EN={ // 敵：hp 体力, poise ひるむまで, ring 間合い, blk 受け
 const DM={e1:1,e2:.9,e3:1.1,e4:1.5,thrust:1,sweep:.9,smash:1.15,b1:1,b2:.9,b3:1.15,b4:1.7,biai:1.8};
 export const WAVES=[[[['bandit',0,1]],[['bandit',-1.6,3],['bandit',1.6,4]]],[[['bandit',-1.6,1],['bandit',1.8,2]],[['spear',0,6],['bandit',2.5,5]]],[[['brute',0,2]],[['bandit',-3,5],['bandit',3,5],['spear',0,7]]],[[['spear',-1.8,1],['bandit',1.5,0],['bandit',0,3]],[['brute',0,6],['spear',2.5,6]]],[[['boss',0,3]]]];
 class En{
-  constructor(G,k,x,z){this.G=G;this.k=k;const d=this.d=EN[k];this.c=new Char(k,G.st,{scale:d.sc*RR(.98,1.03),wep:d.wep});this.max=this.hp=d.hp*G.lv.hp;this.c.stance=d.st;this.c.pos.set(x,G.w.height(x,z),z);this.c.yaw=PI;this.s='idle';this.t=0;this.pd=0;this.side=R()<.5?-1:1;this.cool=RR(.3,1.2);this.tr=G.fx.trail();this.phase=1;this.ai=0;this.kb=V();this.seen=0;this.st0=d.st;
+  constructor(G,k,x,z){this.G=G;this.k=k;const d=this.d=EN[k];this.c=new Char(k,G.st,{scale:d.sc*RR(.98,1.03),wep:d.wep});this.max=this.hp=d.hp*G.lv.hp*(1-.6*(G.guard||0));this.c.stance=d.st;this.c.pos.set(x,G.w.height(x,z),z);this.c.yaw=PI;this.s='idle';this.t=0;this.pd=0;this.side=R()<.5?-1:1;this.cool=RR(.3,1.2);this.tr=G.fx.trail();this.phase=1;this.ai=0;this.kb=V();this.seen=0;this.st0=d.st;
     this.c.onStep=(p,s)=>{const q=p.distanceTo(G.cam.position);if(q<14)Snd.step(s*(k==='brute'?1.7:.8),G.pan(p),1-q/14);if(G.w.gm&&q<9&&U.uRain.value>.3)G.fx.water(p.clone().setY(G.w.height(p.x,p.z)+.03),k==='brute'?7:3,V(),.5)};this.c.onFall=p=>{Snd.fall(G.pan(p));G.fx.water(p,22,V(),1);G.shake(.16)};this.c.onClink=p=>Snd.clang(.18,G.pan(p))}
   get live(){return this.hp>0&&this.s!=='cut'}
   play(n){const m=this.c.play(n,1/(this.G.lv.slow*(this.k==='boss'&&this.phase===2?.92:1)));this.s='atk';this.hitDone=0;this.cue=0;this.red=!!MV[n].red;this.nm=n;if(this.red)Snd.glint(1,this.G.pan(this.c.pos));if(n==='biai'){this.c.drawn=0;this.c.stance='saya'}return m}
@@ -76,7 +76,7 @@ export class Game{
   // ---- はじめ・やりなおし ----
   reset(a,full){this.arena=a;for(const e of this.old||[])e.remove();this.old=[];this.wt=0;if(this.finish||this.fm){this.finish=0;this.fm=undefined;this.fe=0;this.st.mood(0);this.st.envMap();this.w.lm.uniforms.amt.value=.5;Snd.amb(1)}for(const e of this.en)e.remove();this.en=[];this.tok=null;this.gap=.6;this.wave=-1;this.fight=0;this.over=0;if(full){this.stat={t:0,hit:0,mikiri:0,par:0,kill:0,best:0,dead:0};this.deaths=0}
     if(this.h.c.rag)this.newHero();const h=this.h,A=ARENA[a],z=a===0?1.5:A.z-A.r-(a===4?5.5:6);h.pos.set(pathX(z),0,z);h.pos.y=this.w.height(h.pos.x,z);Object.assign(h,{hp:100,ki:1,s:'move',t:0,inv:0,ch:0,chain:0,cn:0,combo:0,buf:{},gt:9});h.kb.set(0,0,0);h.c.at=null;h.c.vel.set(0,0,0);h.c.yaw=0;h.c.drawn=0;h.dr=0;h.hitF=null;h.c.carry=1;h.c.crouch=0;h.c.stance='chudan';h.c.first=1;h.c.gs=undefined;if(h.c.cape)h.c.cape.init=0;this.cy=0;this.cp=.09;this.lock=null;this.ts=1;this.slowT=0;this.stop=0;this.snapCam=1;
-    this.w.lightsFrom(a);this.guard=Math.min(.45,Math.max(0,(this.deaths||0)-1)*.18);this.spawnWave(0,true);this.ui.boss(null);this.ui.guard(this.guard>0)}
+    this.w.lightsFrom(a);this.guard=Math.min(.6,Math.max(0,(this.deaths||0)-1)*.2);this.spawnWave(0,true);this.ui.boss(null);this.ui.guard(this.guard>0)}
   spawnWave(i,idle){this.wave=i;const A=ARENA[this.arena],W=WAVES[this.arena][i];const cx=pathX(A.z);W.forEach(([k,x,z])=>{let px=cx+x,pz=A.z+z;const e=new En(this,k,px,pz);if(!idle){const s=x<0?-1:x>0?1:R()<.5?-1:1;pz=A.z+Math.min(A.r-1,z);e.c.pos.set(cx+x*1.4,0,pz);e.s='fight';e.cool=RR(1.4,2.2);this.fx.water(V(px,this.w.height(px,pz)+.1,pz),10)}else e.c.yaw=PI+RR(-.5,.5);this.en.push(e)})}
   alert(e){if(this.fight)return;this.fight=1;this.gap=this.arena===0?1.1:.5;for(const o of this.en)if(o.s==='idle'){o.s='fight';o.cool=RR(.2,1)}const h=this.h;if(h.c.drawn<.5&&h.s==='move')this.draw();Snd.taiko(1);Snd.taiko(.7,.16);if(this.en[0].k==='boss'){this.ui.boss(this.en[0]);this.ui.title('鬼面の将','灯を奪った者');this.slow(.35,1.0)}else this.ui.tip('atk')}
   bossTurn(e){Snd.taiko(1.2);Snd.flute(311,2,.12,.1);this.slow(.3,.8);this.ui.title('抜刀','鬼も 鞘に納める');this.fx.leaves(e.c.bone('chest'),40,V(),1.4)}
@@ -119,7 +119,7 @@ export class Game{
     if(P.lock){if(this.lock)this.lock=null;else{this.lock=this.target(16,1.2,this.cy)||this.near()[0];if(!this.lock)Snd.ui()}}
     const [nr,nd]=this.near();const comb=this.fight&&!this.over;const v=V();let turn=0,ya=c.yaw;const tg=this.lock||(comb&&nd<7?this.target(7,3.2,ml>.3?Math.atan2(wd.x,wd.z):this.cy):null);
     if(h.dr===1&&c.drawn<1)c.drawn=Math.min(1,c.drawn+dt*6);else if(h.dr===0&&c.drawn>0&&h.s!=='iai')c.drawn=Math.max(0,c.drawn-dt*7);
-    const free=h.s==='move'||h.s==='guard'||h.s==='saya';const a=c.at;const can=free||(h.s==='atk'&&a&&a.t>a.w+a.a+.05)||(h.s==='iai'&&a&&a.t>a.w+a.a+.10);
+    const free=h.s==='move'||h.s==='guard'||h.s==='saya';let a=c.at;const can=free||(h.s==='atk'&&a&&a.t>a.w+a.a+.05)||(h.s==='iai'&&a&&a.t>a.w+a.a+.10);
     // かわす：いちばん優先
     if(h.buf.dod&&(can||(h.s==='atk'&&a&&a.t<a.w*.7))&&h.s!=='dodge'){delete h.buf.dod;h.s='dodge';h.t=.40;h.inv=Math.max(h.inv,.30);c.at=null;h.ch=0;h.dir=ml>.2?wd.clone().normalize():V(-Math.sin(c.yaw),0,-Math.cos(c.yaw));Snd.dodge();this.fx.water(V(h.pos.x,h.pos.y+.05,h.pos.z),14,h.dir.clone().multiplyScalar(-1),.8);if(ml<=.2)h.back=1;else h.back=0}
     else if(can&&(P.saya||h.buf.saya||(H.saya&&h.s==='move'))&&h.s!=='saya'&&!(h.s==='move'&&!H.saya)){delete h.buf.saya;h.s='saya';c.at=null;h.ch=h.chain>0?1:0;h.sh=0;h.rd=h.ch>=1;if(c.drawn>.5||h.dr===1)Snd.sheath();h.dr=0;if(h.chain>0)c.drawn=0;this.ui.used('saya')}
@@ -127,6 +127,7 @@ export class Game{
     else if(can&&H.grd&&h.s!=='saya'&&h.s!=='guard'){h.s='guard';c.at=null;this.draw();c.drawn=1;h.gt=this.lg>.32?0:9;this.lg=0;this.ui.used('grd')}
     this.lg=(this.lg||0)+dt;if(H.grd)this.lg=0;
     if(h.buf.heal&&h.ki>=1&&h.hp<100&&can){delete h.buf.heal;h.ki-=1;h.hp=Math.min(100,h.hp+35);Snd.heal();this.ui.heal();this.fx.flash(c.bone('chest'),.5,0xffb060);this.ui.used('heal')}else if(P.heal&&h.ki<1){Snd.count();this.ui.noKi()}
+    a=c.at; // ここで始まった攻撃を見る（古い状態のままだと、その場で取り消されてしまう）
     // それぞれの動き
     if(h.s==='move'){h.combo=0;const run=H.run&&ml>.4;const sp=run?5.3:comb&&nd<6?2.7+.5*ml:3.7;v.copy(wd).multiplyScalar(sp);if(tg&&!run&&nd<7){ya=Math.atan2(tg.c.pos.x-h.pos.x,tg.c.pos.z-h.pos.z);turn=11}else if(ml>.1){ya=Math.atan2(wd.x,wd.z);turn=10}
       const near=nr&&nd<9&&this.fight;if(near){if(h.dr!==1)this.draw();h.nd=0}else if((h.nd=(h.nd||0)+dt)>2.2&&h.dr===1){h.dr=0;Snd.sheath()}
@@ -149,7 +150,7 @@ export class Game{
   bound(p,pad){const A=ARENA[this.arena];if(this.fight&&!this.over){const cx=pathX(A.z),R_=A.r+2.6-pad;const x=p.x-cx,z=p.z-A.z,l=Math.hypot(x,z);if(l>R_){p.x=cx+x/l*R_;p.z=A.z+z/l*R_}}
     const px=pathX(p.z),w=p.z>110&&p.z<STAIR+3?2.3:p.z>STAIR?12:7.2;if(Math.abs(p.x-px)>w)p.x=px+Math.sign(p.x-px)*w;p.z=cl(p.z,-1.5,149)}
   camera(dt,rdt){const h=this.h,I=this.inp,c=this.cam;
-    if(this.mode==='title'){this.tt+=rdt;I.takeLook();const t=this.tt,k=c.aspect<1.35?1.5:1;const p=h.pos;c.position.set(p.x+1.55+Math.sin(t*.11)*.35,p.y+1.28+Math.sin(t*.17)*.08,p.z-3.4*k);c.lookAt(p.x-1.15*(c.aspect>1.3?1:.2),p.y+1.62,p.z+9);c.fov=37.8;c.updateProjectionMatrix();c.updateMatrixWorld();this.snapCam=1;return}const [lx,ly]=I.takeLook();if(this.mode==='play'){const s=this.opt.sens;this.cy-=lx*s;this.cp=cl(this.cp+ly*s*(this.opt.inv?-1:1),-.32,.72);if(Math.abs(lx)+Math.abs(ly)>.0004)this.li=0;else this.li=(this.li||0)+rdt}
+    if(this.mode==='title'){this.tt+=rdt;I.takeLook();const t=this.tt,k=c.aspect<1.35?1.5:1;const p=h.pos;c.position.set(p.x+(c.aspect>1.3?.55:.9)+Math.sin(t*.11)*.35,p.y+1.28+Math.sin(t*.17)*.08,p.z-3.4*k);c.lookAt(p.x+1.25*(c.aspect>1.3?1:.2),p.y+1.62,p.z+9);c.fov=37.8;c.updateProjectionMatrix();c.updateMatrixWorld();this.snapCam=1;return}const [lx,ly]=I.takeLook();if(this.mode==='play'){const s=this.opt.sens;this.cy-=lx*s;this.cp=cl(this.cp+ly*s*(this.opt.inv?-1:1),-.32,.72);if(Math.abs(lx)+Math.abs(ly)>.0004)this.li=0;else this.li=(this.li||0)+rdt}
     const comb=this.fight&&!this.over;const L=this.lock&&this.lock.live?this.lock:null;if(this.lock&&!this.lock.live)this.lock=comb?this.target(12,3.2,this.cy):null;const [nr,nd]=this.near();
     // 見すえている相手・いちばん近い敵がいつも画面に入るように、そっと手伝う
     const T1=L||(this.opt.assist&&comb&&(this.li>.7)&&nd<12?(this.tok&&this.tok.live&&this.tok.c.pos.distanceTo(h.pos)<9?this.tok:nr):null);
