@@ -6,4 +6,8 @@ n,f,p,sm=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]); bpy.ops
 if sm<100: s.cycles.adaptive_threshold=.05; s.cycles.adaptive_min_samples=8
 if len(sys.argv)>5:
     q=[float(x) for x in sys.argv[5].split(',')]; c=bpy.data.cameras.new('x'); c.lens=q[6]; o=bpy.data.objects.new('x',c); s.collection.objects.link(o); o.location=q[:3]; o.rotation_euler=(Vector(q[3:6])-Vector(q[:3])).to_track_quat('-Z','Y').to_euler(); s.camera=o
+import os
+for h in os.environ.get('HIDE','').split(','):
+    for o in bpy.data.objects:
+        if h and o.name.startswith(h): o.hide_render=True
 s.render.filepath=OUT+n+'.png'; t=time.time(); bpy.ops.render.render(write_still=True); print('描画',round(time.time()-t),'秒')

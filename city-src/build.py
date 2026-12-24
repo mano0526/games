@@ -6,7 +6,7 @@ def build(quick=False,cloth=True):
     C={k:coll(k) for k in('街','店と看板','小物','木','車','人','天気','カメラと光')}; M=city.mats(); T0=time.time(); lap=lambda n:print(f'[{time.time()-T0:6.1f}s] {n}',flush=True)
     city.roads(M,C['街']); city.buildings(M,C['街']); lap('建物'); city.signals(M,C['小物']); city.lamps(M,C['小物']); city.furniture(M,C['小物']); lap('小物')
     for i,(x,y) in enumerate([(-9.4,17.5),(-9.4,27),(-9.4,38),(-9.4,50),(9.3,36),(9.3,47),(9.3,58),(-9.4,64),(9.3,72),(9.6,-13),(-9.4,-15),(20,9.4),(31,9.4),(-20,9.4),(-31,9.4),(19,-9.4),(30,-9.4),(-21,-9.4),(-33,-9.4)]): city.tree(M,C['木'],x,y,30+i,rnd_h(i),5200 if i<6 else 3200)
-    lap('木'); city.debris(M,C['小物'],F); city.rain(M,C['天気']); city.fog(M,C['天気']); city.trails(M,C['天気']); lap('天気')
+    lap('木'); city.debris(M,C['小物'],F); city.rain(M,C['天気']); city.fog(M,C['天気']); city.trails(M,C['天気']); city.steam(M,C['天気'],-1.9,2.6); city.neon_spill(C['カメラと光']); lap('天気')
     # ---- 車
     P=K.carpaint; cc=C['車']
     hero_car=K.car('dominus','muscle',P('paint_red',(.26,.010,.010),.22,.45),cc,style='five',plate='plate1',lights=True,brake=False)
@@ -45,6 +45,7 @@ def sky(s):
     w=D.worlds.new('夕空'); s.world=w; t=NT('w',w); mp=t.n('ShaderNodeMapping',{0:t.tc('Generated')}); mp.inputs['Rotation'].default_value=(0,0,-math.pi/2-.10); e=t.n('ShaderNodeTexEnvironment'); e.image=img(GEN+'sky.hdr',True); t.set(e.inputs[0],mp); t.set(t.o.inputs[0],t.n('ShaderNodeBackground',{0:e,1:1.25}))
     l=D.lights.new('夕日','SUN'); l.energy=1.4; l.color=(1.,.50,.24); l.angle=math.radians(2.5); o=link(D.objects.new('夕日',l)); o.rotation_euler=(math.radians(-84),0,math.radians(-3))
 def comp(s):
+    s.render.compositor_device = 'CPU'  # 既定のGPUのままだと、GPUの無い環境で描画が止まる
     """仕上げ：光のにじみ・筋・色収差・周辺減光・色調・フィルムの粒"""
     g=D.node_groups.new('仕上げ','CompositorNodeTree'); s.compositing_node_group=g; g.interface.new_socket('Image',in_out='OUTPUT',socket_type='NodeSocketColor'); N=g.nodes.new; L=g.links.new
     rl=N('CompositorNodeRLayers'); o=N('NodeGroupOutput'); cur=rl.outputs['Image']
@@ -59,7 +60,16 @@ def comp(s):
     glare('Bloom',Quality='High',Threshold=1.1,Smoothness=.5,Strength=.26,Size=.62,Saturation=1.)
     glare('Streaks',Quality='High',Threshold=9.,Strength=.05,Streaks=2,Streaks_Angle=0.,Iterations=4,Fade=.93)
     ld=N('CompositorNodeLensdist'); L(cur,ld.inputs['Image']); ld.inputs['Distortion'].default_value=.006; ld.inputs['Dispersion'].default_value=.008; cur=ld.outputs[0]
-    cb=N('CompositorNodeColorBalance'); L(cur,cb.inputs['Image']); print('CB',[(q.name,q.type) for q in cb.inputs]); 
+    cb=N('CompositorNodeColorBalance'); L(cur,cb.inputs['Image'])     # 影を青緑へ、明るい所をわずかに暖かく
+    for q in cb.inputs:
+        if q.type=='RGBA' and q.name in('Lift','Gamma','Gain'): q.default_value={'Lift':(.985,1.0,1.03,1),'Gamma':(.995,1.,1.01,1),'Gain':(1.045,1.0,.955,1)}[q.name]
+    cur=cb.outputs[0]
+    m=N('CompositorNodeEllipseMask'); m.inputs['Size'].default_value=(.92,.80); bl=N('CompositorNodeBlur'); L(m.outputs[0],bl.inputs['Image']); bl.inputs['Size'].default_value=(520,520); mr=N('ShaderNodeMapRange'); L(bl.outputs[0],mr.inputs['Value']); mr.inputs['To Min'].default_value=.62; mr.inputs['To Max'].default_value=1.
+    mx=N('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=1.; L(cur,mx.inputs[6]); L(mr.outputs[0],mx.inputs[7]); cur=mx.outputs[2]
+    ic=N('CompositorNodeImageCoordinates'); L(rl.outputs['Image'],ic.inputs[0]); tm=N('CompositorNodeSceneTime') if hasattr(bpy.types,'CompositorNodeSceneTime') else None
+    wn=N('ShaderNodeTexWhiteNoise'); wn.noise_dimensions='4D'; L(ic.outputs['Pixel'],wn.inputs['Vector']); L(tm.outputs['Frame'],wn.inputs['W'])
+    gr=N('ShaderNodeMapRange'); L(wn.outputs['Value'],gr.inputs['Value']); gr.inputs['To Min'].default_value=.955; gr.inputs['To Max'].default_value=1.045
+    m2=N('ShaderNodeMix'); m2.data_type='RGBA'; m2.blend_type='MULTIPLY'; m2.inputs[0].default_value=1.; L(cur,m2.inputs[6]); L(gr.outputs[0],m2.inputs[7]); cur=m2.outputs[2]
     L(cur,o.inputs[0]); return g
 def settings(s):
     r=s.render; r.engine='CYCLES'; r.resolution_x,r.resolution_y=2560,1440; r.use_motion_blur=True; r.motion_blur_shutter=.35; y=s.cycles; y.samples=256; y.use_adaptive_sampling=True; y.adaptive_threshold=.015; y.adaptive_min_samples=32; y.use_denoising=True; y.denoiser='OPENIMAGEDENOISE'; y.denoising_input_passes='RGB_ALBEDO_NORMAL'; y.max_bounces=10; y.diffuse_bounces=4; y.glossy_bounces=5; y.transmission_bounces=8; y.transparent_max_bounces=24; y.volume_bounces=1; y.sample_clamp_indirect=8.; y.caustics_reflective=False; y.caustics_refractive=False; y.blur_glossy=.6; y.use_light_tree=True

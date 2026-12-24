@@ -125,6 +125,18 @@ def block(M,c,name,x0,y0,x1,y1,z0,floors,style,sides='SEWN',top=True,shop=None):
         if k in sides.upper() and k in sides: facade(M,c,b,p,a,w,z0,floors,wall=st['wall'],ac=.10 if style in('brick','brick2','plast','clay') else 0,**{q:st[q] for q in('fh','bay','ww','wh','kind')})
         else:
             ca,sa=math.cos(a),math.sin(a); b.quad([(p[0],p[1],z0),(p[0]+ca*w,p[1]+sa*w,z0),(p[0]+ca*w,p[1]+sa*w,Z),(p[0],p[1],Z)],st['wall'])
+    dr=random.Random(name)
+    for k,(p,a,w) in S.items():
+        if k not in sides: continue
+        ca,sa=math.cos(a),math.sin(a); n=max(1,int(w/st['bay'])); m=(w-n*st['bay'])/2; T=lambda u,o,z:(p[0]+ca*u+sa*o,p[1]+sa*u-ca*o,z)
+        if style in('brick2','stone','conc','clay'):       # 柱型：2〜3窓ごと
+            for i in range(0,n+1,2 if style!='conc' else 1): x,y,_=T(m+i*st['bay'],.07,0); b.box((x,y,(z0+Z)/2),(.42 if style!='conc' else .26,.24,Z-z0),st['wall'] if style!='brick2' else 'stone',0,a)
+        for f in range(1,floors):                          # 階の帯
+            if style in('stone','conc') or f in(1,floors-1): x,y,_=T(w/2,.05,0); b.box((x,y,z0+f*st['fh']+.12),(w,.20,.26),'trimw' if style!='conc' else 'conc',.02,a)
+        for i in range(int(w*floors/26)):                  # 換気口・配管・アンテナ
+            u,z=dr.uniform(.6,w-.6),z0+dr.randrange(floors)*st['fh']+.38; x,y,_=T(u,.05,0); b.box((x,y,z),(.34,.10,.26),'galv',.01,a)
+        for u in((.55,w-.55) if w>12 else (.55,)): x,y,_=T(u,.12,0); b.tube([(x,y,z0),(x,y,Z)],.05,'galv',8); [b.box((x,y,z0+q*st['fh']+1.4),(.16,.16,.06),'iron',0,a) for q in range(floors)]
+        if dr.random()<.6: u=dr.uniform(2,w-2); P=[T(u,.05,z0+.3),T(u,.05,z0+st['fh']*1.1),T(min(u+2.2,w-.3),.05,z0+st['fh']*1.12),T(min(u+2.2,w-.3),.05,Z-.4)]; b.tube(P,.014,'rubb',5)
     if z0>0: b.box(((x0+x1)/2,(y0+y1)/2,z0-.02),(x1-x0+.36,y1-y0+.36,.34),'stone' if 'brick' in style or style=='stone' else 'trimw',.04)
     cx,cy,w,d=(x0+x1)/2,(y0+y1)/2,x1-x0,y1-y0
     for (px,py,lx,ly) in((cx,y0,w,0),(cx,y1,w,0),(x0,cy,0,d),(x1,cy,0,d)):
@@ -282,7 +294,7 @@ def furniture(M,c):
     for i in range(8): meter(HW+.45,15.5+i*6.2+20); meter(-HW-.45,15.+i*6.2)
     for i,(m) in enumerate(('redp','blue','yel')):  # 新聞の自販機
         x,y=-HW-1.,10.8+i*.55; b.box((x,y,.75),(.42,.48,.72),m,.02); b.box((x+.215,y,.86),(.01,.36,.36),'gwin'); b.box((x+.20,y,.86),(.01,.36,.36),'paper%d'%i); b.cyl((x,y,.15),.05,.3,'black',10); b.box((x,y,.16),(.4,.4,.03),'black')
-    b.box((HW+3.6,8.6,.95),(.75,1.3,1.55),'green',.02); b.box((HW+3.6,8.6,1.74),(.82,1.36,.06),'green',.01)          # 信号の制御盤
+    b.box((HW+12.6,8.2,.95),(1.3,.75,1.55),'green',.02); b.box((HW+12.6,8.2,1.74),(1.36,.82,.06),'green',.01)          # 信号の制御盤
     for sx,y in((HW+.6,-13.6),(-HW-.6,13.6)): b.cyl((sx,y,.14),.03,2.9,'galv',10); b.quad([(sx-.45,y-.04,2.55),(sx+.45,y-.04,2.55),(sx+.45,y-.04,2.85),(sx-.45,y-.04,2.85)],'s_oneway')
     # 電柱と電線
     ps=[(-HW-SW+.5,y) for y in(-30,13.4,44,76,110)]
@@ -392,6 +404,16 @@ def debris(M,c,f1=240):
     n=1500; g=np.random.default_rng(5); side=g.random(n); x=np.where(side<.42,-HW+abs(g.normal(0,.35,n)),np.where(side<.84,HW-abs(g.normal(0,.35,n)),g.uniform(-7,11,n))); y=g.uniform(-14,60,n); z=np.where((abs(x)>HW)&(abs(y)>HW),.156,.008)+g.uniform(0,.006,n); a=g.uniform(0,6.28,n); s=g.uniform(.03,.055,n); ca,sa=np.cos(a)*s,np.sin(a)*s; V=np.stack([np.stack([x-ca-sa,y-sa+ca,z],1),np.stack([x+ca-sa,y+sa+ca,z+.004],1),np.stack([x+ca+sa,y+sa-ca,z+.010],1),np.stack([x-ca+sa,y-sa-ca,z+.002],1)],1).reshape(-1,3); me=D.meshes.new('fallen'); me.from_pydata(V.tolist(),[],np.arange(n*4).reshape(-1,4).tolist()); uv=me.uv_layers.new(name='UV').data; uv.foreach_set('uv',np.tile(np.array([[0,0],[1,0],[1,1],[0,1]],'f4'),(n,1)).ravel()); me.materials.append(M['leaf']); link(D.objects.new('fallen_leaves',me),c)
 def fog(M,c,dens=.0021):
     t=NT('fogm'); P=t.pos(); s=t.sep(P); d=t.mul(dens,t.math('EXPONENT',t.mul(s[2],-.022))); v=t.n('ShaderNodeVolumeScatter',{'Color':(.88,.90,.95),'Density':dens,'Anisotropy':.45}); t.set(t.o.inputs['Volume'],v); b=MB(); b.box((0,150,75),(420,520,152),'f'); o=b.obj('fog',{'f':t.m},c); o.display_type='WIRE'; return o
+def steam(M,c,x,y,h=4.2,seed=0,dens=.55):
+    """マンホールから上がる湯気：ノイズの濃さが時間で流れる"""
+    t=NT('steam'); co=t.tc('Object'); s=t.sep(co); fr=t.n('ShaderNodeValue'); fr.outputs[0].driver_add('default_value').driver.expression='frame/60'; z=t.math('DIVIDE',s[2],h)
+    ox=t.add(s[0],t.mul(t.mul(z,z),.95)); r=t.math('SQRT',t.add(t.mul(ox,ox),t.mul(s[1],s[1]))); wd=t.add(.22,t.mul(z,.95)); n=t.noise(t.comb(t.mul(s[0],1.),t.mul(s[1],1.),t.sub(t.mul(s[2],.62),t.mul(fr.outputs[0],.75))),2.3,5,.62,.6)
+    d=t.mul(t.ss(1.,.15,t.add(t.math('DIVIDE',r,wd),t.mul(t.sub(n,.5),1.9))),t.mul(t.ss(0.,.06,z),t.ss(1.,.25,z))); d=t.mul(d,t.mul(t.ss(.38,.68,n),dens)); v=t.n('ShaderNodeVolumePrincipled',{'Color':(.93,.94,.96),'Density':d,'Anisotropy':.35}); t.set(t.o.inputs['Volume'],v); t.m.cycles.volume_step_rate=2.5 if hasattr(t.m.cycles,'volume_step_rate') else 0
+    b=MB(); b.box((-.55,0,h/2),(3.4,2.6,h),'s'); o=b.obj('steam',{'s':t.m},c); o.location=(x,y,.02); o.display_type='WIRE'; return o
+def neon_spill(c):
+    """手前の店のネオンが人の背中を染める"""
+    for (x,y,z,col,e,rz) in((LOT-.4,-15.,2.6,(1.,.16,.42),130,math.pi/2),(-LOT+.6,-15.5,2.6,(1.,.42,.20),110,-math.pi/2)):
+        l=D.lights.new('neon_spill','AREA'); l.energy=e; l.color=col; l.shape='RECTANGLE'; l.size=5.; l.size_y=1.; o=link(D.objects.new('neon_spill',l),c); o.location=(x,y,z); o.rotation_euler=(math.pi/2,0,rz)
 def trails(M,c):
     """遠くを流れる車の光跡（うすく）"""
     t=NT('trail'); g=t.sep(t.tc('UV')); 
