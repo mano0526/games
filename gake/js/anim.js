@@ -129,7 +129,11 @@ export class Animator{
   case'ledge':p=P({hip:[0,-.05,-.04],hr:[4,0,0],sp:[-6,0,0],hd:[-26,0,0],L:[.18,.50,.24],R:[-.18,.50,.24],le:[1,0,-.4],re:[-1,0,-.4],lf:[.1,.12+.02*br,-.02],rf:[-.1,.03,-.08],lp:50,rp:60,w:[-.1,-.6,-.8]},B);bl=.06;break;
   case'climb':case'getup':p=crouch(.42-.3*clamp(f.t/18,0,1),{R:[-.16,-.4,.24],L:[.16,-.42,.28]});bl=.07;break;
   case'down':p=P({hip:[0,-.83,-.1],hr:[-86,8,0],sp:[-4,0,0],hd:[10,0,0],L:[.42,-.02,-.12],R:[-.42,-.02,-.10],lf:[.18,.10,.68],rf:[-.16,.10,.72],lp:-50,rp:-40,lk:[.2,1,.2],rk:[-.2,1,.2],w:[-.7,-.2,.6]},B);bl=.06;break;
-  case'hit':{const s=Math.hypot(f.kx,f.ky);if(s>12&&f.stun>5){const sp=t*9;p=P({hip:[0,0,0],hr:[-62+Math.sin(sp)*12,20,Math.cos(sp)*10],sp:[-26,Math.sin(sp)*14,0],hd:[-28,0,0],L:[.44,.22,.12+Math.sin(sp)*.1],R:[-.44,.26,.10],lf:[.18,.36,.34+Math.sin(sp)*.1],rf:[-.16,.22,.24-Math.sin(sp)*.1],lp:30,rp:40,w:[-.6,.6,-.4]},B);key='fly';bl=.05;}
+  case'hit':{const s=Math.hypot(f.kx,f.ky);
+    // 止まっている間：1コマ目から 痛そうに。横へ飛ぶ＝くの字、上へ飛ぶ＝のけぞる（bl=0 で すぐ切りかえる）
+    if(f.hs&&s>9){const up=f.ky>Math.abs(f.kx)*1.25,z=clamp(s/30,.55,1);p=up?P({hip:[0,.05,-.04],hr:[-14*z,14,0],sp:[-36*z,10,0],hd:[-46*z,12,0],L:[.46,-.04,-.22],R:[-.44,.02,-.26],lf:[.15,.12,.14],rf:[-.16,.20,-.24],lp:46,rp:58,w:[-.6,.5,-.5]},B)
+      :P({hip:[0,-.10,-.30*z],hr:[10*z,10,0],sp:[46*z,8,0],hd:[34*z,-8,0],L:[.24,.06,.60],R:[-.26,.02,.58],lf:[.17,.13,.30],rf:[-.17,.10,.20],lp:-18,rp:-12,w:[-.4,.3,.9]},B);key='ouch';bl=0;break;}
+    if(s>12&&f.stun>5){const sp=t*9;p=P({hip:[0,0,0],hr:[-62+Math.sin(sp)*12,20,Math.cos(sp)*10],sp:[-26,Math.sin(sp)*14,0],hd:[-28,0,0],L:[.44,.22,.12+Math.sin(sp)*.1],R:[-.44,.26,.10],lf:[.18,.36,.34+Math.sin(sp)*.1],rf:[-.16,.22,.24-Math.sin(sp)*.1],lp:30,rp:40,w:[-.6,.6,-.4]},B);key='fly';bl=.05;}
     else{p=P({hip:[0,-.08,-.12],hr:[-16,18,6],sp:[f.kpow>7?-22:26,16,0],hd:[-30,20,0],L:[.36,.06,.16],R:[-.34,.0,.06],lf:[.14,.09,.16],rf:[-.16,.09,-.32],w:[-.5,.5,.3]},B);bl=0;}break;}
   case'attack':{const m=f.move,c=this.C[m.anim]||this.C.jab;const ws=m.st*.72;key='a'+m.id;if(f.t<=ws){const q=ease(clamp(f.t/ws,0,1));p=c.w;if(f.charging&&f.chg)p=P({hip:[c.w.hip[0]+Math.sin(t*70)*.006,c.w.hip[1]-.03,c.w.hip[2]-.03]},c.w);bl=ws*dt*.7;}
     else if(f.t<=m.st+Math.min(2,m.ac)){const q=inn(clamp((f.t-ws)/(m.st-ws+1),0,1));p=mix(c.w,c.h,q);bl=0;}
