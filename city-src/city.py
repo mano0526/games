@@ -175,7 +175,7 @@ def shopfront(M,c,x,y0,y1,sgn,h=4.2,wall='brick',sign=None,neon=(),awning=None,i
     for i in range(n+1): yy=y0+.5+(L-1.)*i/n; b.box((X(-.06),yy,(dz+.56)/2),(.09,.07,dz-.56+.6),'trimd',.008)
     b.box((X(-.06),cy,2.42),(.08,L-1,.06),'trimd',.008); b.quad([(X(-.06),y0+.5,.56),(X(-.06),y1-.5,.56),(X(-.06),y1-.5,dz),(X(-.06),y0+.5,dz)],'glass')
     b.box((X(.03),dy,1.12),(.05,.95,2.2),'glass'); [b.box((X(.04),dy+s*.47,1.12),(.07,.08,2.24),'steel',.01) for s in(1,-1)]; b.box((X(.04),dy,.10),(.07,.95,.2),'steel',.01); b.box((X(.04),dy,2.2),(.07,.95,.09),'steel',.01); b.tube([(X(.12),dy+.33,.8),(X(.12),dy+.33,1.35)],.016,'steel',8)
-    Dp=7.; b.quad([(X(-.2),y0+.2,.16),(X(-Dp),y0+.2,.16),(X(-Dp),y1-.2,.16),(X(-.2),y1-.2,.16)],'tile'); b.quad([(X(-.2),y0+.2,dz+.1),(X(-Dp),y0+.2,dz+.1),(X(-Dp),y1-.2,dz+.1),(X(-.2),y1-.2,dz+.1)],'whitep'); b.quad([(X(-Dp),y0+.2,.1),(X(-Dp),y1-.2,.1),(X(-Dp),y1-.2,dz+.1),(X(-Dp),y0+.2,dz+.1)],'plast'); [b.quad([(X(-.2),yy,.1),(X(-Dp),yy,.1),(X(-Dp),yy,dz+.1),(X(-.2),yy,dz+.1)],'plast') for yy in(y0+.21,y1-.21)]
+    Dp=7.; b.quad([(X(-.2),y0+.2,.16),(X(-Dp),y0+.2,.16),(X(-Dp),y1-.2,.16),(X(-.2),y1-.2,.16)],'tile'); b.quad([(X(-.2),y0+.2,dz+.1),(X(-Dp),y0+.2,dz+.1),(X(-Dp),y1-.2,dz+.1),(X(-.2),y1-.2,dz+.1)],'whitep'); b.quad([(X(-Dp),y0+.2,.1),(X(-Dp),y1-.2,.1),(X(-Dp),y1-.2,dz+.1),(X(-Dp),y0+.2,dz+.1)],'plast'); [b.quad([(X(-.2),yy,.1),(X(-Dp),yy,.1),(X(-Dp),yy,dz+.1),(X(-.2),yy,dz+.1)],'plast') for yy in((y0+.21,y1-.21) if seed!=3 else (y1-.21,))]
     for i in range(int(L/2.6)):
         for k in(1.6,4.2): b.box((X(-k),y0+1.3+i*2.6,dz+.06),(.22,1.4,.05),'e_cool' if interior!='bar' else 'e_white')
     def shelf(sx,ya,yb,zt=1.75):
@@ -203,6 +203,19 @@ def mart(M,c):
     for i in range(8): b.box((x0+i*15/7,y+.06,1.7),(.08,.09,2.6),'trimd')
     b.quad([(x0,y+.06,.56),(x1,y+.06,.56),(x1,y+.06,2.95),(x0,y+.06,2.95)],'glass'); b.box(((x0+x1)/2,y+8.5,4.75),(15.4,17.4,.35),'trimw',.04); [b.box((x0+2+i*3.4,y+4+(i%2)*6,5.4),(1.8,1.4,1.1),'galv',.04) for i in range(4)]; b.quad([(x0,y+17,0),(x0,y,0),(x0,y,4.6),(x0,y+17,4.6)],'brick2')
     b.box((x0+3,y-.75,1.02),(1.6,.8,1.75),'whitep',.04); b.box((x0+3,y-1.16,1.1),(1.4,.02,1.3),'blue')   # 氷の箱
+    # 横道側の店内：天井灯・棚・ガラスの貼り紙
+    r=random.Random(77)
+    for i in range(4):
+        for k in(2.2,5.): b.box((x0+2.2+i*3.4,y+k,3.02),(1.5,.24,.05),'e_cool')
+    for k in(2.4,4.6):
+        b.box((x0+4.,y+k,.95),(6.6,.08,1.7),'whitep')
+        for z in np.arange(.3,1.8,.36):
+            b.box((x0+4.,y+k,z),(6.6,.62,.03),'whitep'); X=x0+.8
+            while X<x0+7.1: w=r.uniform(.07,.18); hh=r.uniform(.13,.30); b.box((X+w/2,y+k-.2,z+.02+hh/2),(w*.92,r.uniform(.1,.18),hh),'goods'); X+=w
+    for i,(px,pz,w,h) in enumerate(((x1-1.1,1.75,.62,.84),(x1-1.95,1.55,.50,.70),(x1-4.9,1.9,.62,.84),(x1-9.,1.6,.62,.84))): b.quad([(px-w/2,y+.045,pz-h/2),(px+w/2,y+.045,pz-h/2),(px+w/2,y+.045,pz+h/2),(px-w/2,y+.045,pz+h/2)],f'paper{i%3}')
+    b.box((x1-.25,y-.10,2.4),(.42,.16,.55),'galv',.02); b.tube([(x1-.25,y-.10,2.68),(x1-.25,y-.10,4.6)],.022,'galv',6)
+    text('OPEN 24 HRS',M,'n_red',(x1-3.2,y+.02,2.55),(math.pi/2,0,0),.34,c)
+    for xx in(x0+4,x1-4): l=D.lights.new('shop_in','AREA'); l.energy=80; l.color=(.92,.96,1.); l.shape='RECTANGLE'; l.size=6; l.size_y=4; o=link(D.objects.new('shop_in',l),c); o.location=(xx,y+3.2,2.9)
     b.obj('mart2',M,c)
 def gas(M,c):
     x0,y0=LOT+1,LOT+1.; cx,cy=LOT+11.5,LOT+9.; b=MB(); W,Dp=15.,9.5

@@ -30,8 +30,8 @@ def carpaint(name,col,flake=.35,dirt=.5,old=0.):
     c=t.mix(d,c,(.055,.046,.038)); r=t.mixf(d,.34,.8)
     if old: o=t.mul(t.ss(.56,.64,t.noise(co,3.2,8,.7)),old); c=t.mix(o,c,(.12,.055,.03)); r=t.mixf(o,r,.85)
     # 水滴：小さな粒の凹凸
-    v=t.n('ShaderNodeTexVoronoi',{'Vector':co,'Scale':62,'Randomness':1.},feature='F1'); rr=t.rgb(v.outputs['Color'])[0]
-    drop=t.mul(t.ss(t.add(t.mul(rr,.34),.02),.0,v.outputs['Distance']),t.ss(.40,.55,rr)); cn=t.bump(drop,.75,.0035,peel)
+    v=t.n('ShaderNodeTexVoronoi',{'Vector':co,'Scale':44,'Randomness':1.},feature='F1'); rr=t.rgb(v.outputs['Color'])[0]
+    drop=t.mul(t.ss(t.add(t.mul(rr,.34),.02),.0,v.outputs['Distance']),t.ss(.40,.55,rr)); cn=t.bump(drop,1.,.0055,peel)
     return t.out(t.bsdf(col=c,rough=r,metal=t.mixf(d,flake,0.),nor=peel,coat=t.sub(1.,t.mul(d,.85)),cr=t.add(.025,t.mul(d,.3)),cn=cn))
 def shared():
     if 'c_tire' in D.materials: return {k[2:]:D.materials[k] for k in D.materials.keys() if k.startswith('c_')}
@@ -94,7 +94,8 @@ def car(name,kind,paint,col=None,loc=(0,0),rot=0.,plate='plate1',style='sport',l
         s=np.linspace(0,1,nv)
         # 断面：下端→側面（ふくらみ＋キャラクターライン）→肩→上面中央
         a=np.clip(s/.62,0,1); z=arch+(T-.045-arch)*a; h=(z-B)/(T-B)
-        bul=.955+.045*np.sin(np.clip(h,0,1)*np.pi*.92)-.05*np.clip(h-.62,0,1)**1.3*2.2+.020*np.exp(-((h-.70)/.040)**2)-.026*np.exp(-((h-.32)/.11)**2)+.012*np.exp(-((h-.10)/.05)**2)-.10*np.clip(.16-h,0,1)*2
+        km=1.9 if kind=='muscle' else 1.   # 側面の折れ線の深さ
+        bul=.955+.045*np.sin(np.clip(h,0,1)*np.pi*.92)-.05*np.clip(h-.62,0,1)**1.3*2.2+.020*km*np.exp(-((h-.70)/.040)**2)-.026*km*np.exp(-((h-.32)/.11)**2)+.012*np.exp(-((h-.10)/.05)**2)-.10*np.clip(.16-h,0,1)*2
         flare=sum(np.exp(-((math.hypot(y-A,1e-6)-0)/(.52))**4) for A in ay)*.016*np.exp(-np.clip(z-(r+ar),0,None)/.10)
         x=Wd*(bul)+flare
         c=np.clip((s-.62)/.38,0,1); e=x[np.searchsorted(s,.62)-1]; th=np.clip(c/.30,0,1)*np.pi/2
@@ -198,6 +199,7 @@ def car(name,kind,paint,col=None,loc=(0,0),rot=0.,plate='plate1',style='sport',l
     if kind=='muscle':
         for sg in(1,-1): [b.box((sg*(side(y,.60)+.001),y,.60),(.012,.022,.13),'gap',.003) for y in(ay[0]-ar-.10,ay[0]-ar-.15,ay[0]-ar-.20)]
         patch(lambda v:(cc(v)-.01,y1-.05),.0,.030,'chrome',.012,48,2)
+        curve_line([(-H+.30+(2*H-.62)*q/60,.735) for q in range(61)],.012,'stripe',.0022); curve_line([(ay[1]+ar+.05+(ay[0]-ar-.05-ay[1]-ar-.05)*q/30,.385) for q in range(31)],.055,'stripe',.0022)
         def stripe(ya,yb,zf):
             for sg in(1,-1):
                 x0,x1=.09,.30; P=[];n_=40
