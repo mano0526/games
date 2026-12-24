@@ -5,7 +5,7 @@ import {prog} from './gfx.js';
 import {loadMotion,Char} from './char.js';
 import {Input,store,ACT,kn,PN} from './input.js';
 import {Game,LV} from './game.js';
-import {TRI,FIT} from './trials.js';
+import {TRI,FIT,DOJO} from './trials.js';
 import {pathX} from './world.js';
 import {Snd} from './audio.js';
 const $=i=>document.getElementById(i),qs=new URLSearchParams(location.search),TEST=qs.has('test');
@@ -33,10 +33,10 @@ const cleared=()=>+lsGet('hm_clear',0)||0,progK=()=>G.ch?'hm_prog2':'hm_prog';
 const CHN=['一の巻　雨の村','二の巻　月夜'],PLN=['村の入口','井戸の前','蔵の前','鳥居の下','社の庭'];
 function begin(ch,a){G.ch=ch;G.tri=null;if(ch){ui.done={fwd:1,atk:1,saya:1,grd:1,dod:1,heal:ui.done.heal}}start(a,1);if(ch&&!a)ui.title('月夜','影が のこった')}
 function chapters(back){$('title').hidden=true;const p=[+lsGet('hm_prog',0)||0,+lsGet('hm_prog2',0)||0],op=cleared()>0;panel('章をえらぶ',op?'':'<p>二の巻は、一の巻を おえると ひらきます。</p>',[...[0,1].filter(c=>!c||op).flatMap(c=>[{n:CHN[c],val:()=>'はじめから',plain:1,go:()=>begin(c,0)},{n:'　つづき',hide:()=>!p[c],val:()=>PLN[p[c]],plain:1,go:()=>begin(c,p[c])}]),{n:'もどる',go:back}],back)}
-function trials(back,at){$('title').hidden=true;const t=tri(),L=lit(),lock=x=>L<(x.after||0);const m=panel('試練',`<p>灯 ${L} ／ ${TRI.length*3}　　灯が ふえると、試練と 装いが ひらきます。</p>`,[...TRI.map((x,i)=>({n:lock(x)?'？':x.n,html:()=>lock(x)?`あと ${x.after-L} 灯`:flames(t[x.k]|0),val:()=>'',plain:1,go:()=>lock(x)?Snd.block(0):trial(i,back)})),{n:'もどる',go:back}],back);if(at){m.i=at;m.foc()}}
+function trials(back,at){$('title').hidden=true;const t=tri(),L=lit(),lock=x=>L<(x.after||0);const m=panel('試練',`<p>灯 ${L} ／ ${TRI.length*3}　　灯が ふえると、試練と 装いが ひらきます。</p>`,[{n:'稽古場',val:()=>{const b=lsGet('hm_dojo')|0;return b?`続けて ${b}回`:'倒れずに 見切りを 覚える'},plain:1,go:()=>goTri(-1)},...TRI.map((x,i)=>({n:lock(x)?'？':x.n,html:()=>lock(x)?`あと ${x.after-L} 灯`:flames(t[x.k]|0),val:()=>'',plain:1,go:()=>lock(x)?Snd.block(0):trial(i,back)})),{n:'もどる',go:back}],back);if(at!==undefined){m.i=at+1;m.foc()}}
 function trial(i,back){const x=TRI[i],b=tri()[x.k]|0;panel(x.n,`<p class="td">${x.d}</p><div class="tg">${goals(x).map((g,j)=>`<div>${flames(b>>j&1).slice(0,flames(1).indexOf('</svg>')+6)}<span>${g}</span></div>`).join('')}</div>`,[{n:'挑む',go:()=>goTri(i)},{n:'試練を えらぶ',go:()=>trials(back,i)}],()=>trials(back,i))}
 const goals=x=>['やりとげる',`${x.time}秒より 早く`,'一度も 斬られない'];
-function goTri(i){Snd.init();G.ch=0;G.tri=TRI[i];G.reset(TRI[i].a,1);ui.done={fwd:1,atk:1,saya:1,grd:1,dod:1,heal:ui.done.heal};playing();ui.tipK=null;ui.untip();ui.title(TRI[i].n,'')}
+function goTri(i){const T=TRI[i]||DOJO;Snd.init();G.ch=0;G.tri=T;G.reset(T.a,1);ui.done={fwd:1,atk:1,saya:1,grd:1,dod:1,heal:ui.done.heal};playing();ui.tipK=null;ui.untip();ui.title(T.n,T.dojo?'倒れない。光った瞬間に 離す':'')}
 const fitN=()=>{const L=lit();let n=0;FIT.forEach((f,i)=>{if(L>=f.need)n=i});return n};
 function setFit(d){const n=fitN()+1;G.fit=((G.fit+d)%n+n)%n;lsSet('hm_fit',G.fit);const h=G.h,p=h.pos.clone(),y=h.c.yaw;G.newHero();G.h.pos.copy(p);G.h.c.yaw=y;G.h.mx=100;G.h.c.drawn=0;G.h.dr=0;G.h.c.stance='saya';G.h.c.carry=1;G.fx.leaves(p.clone().setY(p.y+1.2),22,V3(),.9)}
 const home='index.html',noHome=()=>!/himori\.html$/.test(location.pathname); // 単独のページとして置いた時は 一覧が無い
@@ -59,6 +59,7 @@ const ui={tipK:null,done:{},
   // はじめて会う相手の くせを 一言で
   note(k){this.nd=this.nd||store.get('hm_note',{});const N={ronin:['浪人','動きを見るな　光を見ろ'],shinobi:['忍び','消えたら 後ろ'],wait:['','鞘に納めた影は 斬り返す　待て']}[k];if((this.nd[k]|0)>=(k==='wait'?3:2))return;this.nd[k]=(this.nd[k]|0)+1;store.put('hm_note',this.nd);if(k==='wait'){const t=$('tip');t.innerHTML=`<span>${N[1]}</span>`;t.classList.add('on');this.tipK='wait';clearTimeout(this.wn);this.wn=setTimeout(()=>this.untip('wait'),2600)}else this.title(...N)},
   // 試練のおわり：灯が ひとつずつ ともる
+  tim(k,t,w,n){const b=$('tim'),R=.9,x=q=>Math.max(0,Math.min(100,100-q/R*100));b.className='on '+(k?'ng':'ok');b.innerHTML=`<b>${k<0?'早い':k?'遅い':'ぴったり'}${k<0?`<small>あと ${Math.max(.01,t-w).toFixed(2)}秒 待つ</small>`:!k&&n>1?`<small>続けて ${n}</small>`:''}</b><div><i style="left:${x(w)}%"></i><u style="left:${x(t)}%"></u></div>`;void b.offsetWidth;b.classList.add('go');clearTimeout(this.tmT);this.tmT=setTimeout(()=>b.className='',1700);if(n>(lsGet('hm_dojo')|0))lsSet('hm_dojo',n)},
   triDone(x,s){this.untip();unlock();$('touch').classList.remove('on');const t=tri(),old=t[x.k]|0,L0=lit(),f0=fitN(),i=TRI.indexOf(x),got=1|(s.t<=x.time?2:0)|(s.hit===0?4:0);t[x.k]=old|got;store.put('hm_tri',t);const L=lit(),f1=fitN(),op=TRI.filter(q=>(q.after||0)>L0&&(q.after||0)<=L);const nx=TRI[i+1]&&L>=(TRI[i+1].after||0);
     const m=panel(x.n,`<div class="tg big">${goals(x).map((g,j)=>`<div>${flames(0).slice(0,flames(0).indexOf('</svg>')+6)}<span>${g}${j===1?`<small>${s.t.toFixed(1)}秒</small>`:j===2&&s.hit?`<small>${s.hit}回</small>`:''}</span></div>`).join('')}</div><p class="nw"></p>`,[{n:'次の試練',hide:()=>!nx,go:()=>goTri(i+1)},{n:'もういちど',go:()=>goTri(i)},{n:'試練を えらぶ',go:()=>{leave();trials(toMenu,i)}},{n:'題字へ もどる',go:toTitle}],null);m.wait=performance.now()+450;
     [...$('mb').querySelectorAll('.tg>div')].forEach((e,j)=>setTimeout(()=>{if($('menu').hidden||!e.isConnected)return;if(got>>j&1){e.querySelector('.fm').classList.add('on');e.classList.add('on');Snd.koto([440,587,880][j],.14);Snd.taiko(.7+.25*j)}else Snd.count()},380+j*430));
@@ -82,7 +83,7 @@ let lockable=true;function lockP(){if(I.dev!=='kb'||COARSE||!lockable||TEST)retu
 let relT=0;function unlock(){relT=performance.now();try{document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock()}catch(e){}}
 document.addEventListener('pointerlockerror',()=>{lockable=false});document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&performance.now()-relT>400&&G&&G.mode==='play'&&!cur&&!G.finish)pause()});
 function hideAll(){for(const k of['title','dead','res','menu'])$(k).hidden=true;$('dead').classList.remove('on')}
-function playing(){hideAll();$('big').className='';setCur(null);I.on=1;G.mode='play';$('hud').classList.remove('off');lockP();dev(I.dev)}
+function playing(){hideAll();$('tim').className='';$('big').className='';setCur(null);I.on=1;G.mode='play';$('hud').classList.remove('off');lockP();dev(I.dev)}
 function start(a,full){Snd.init();G.reset(a,full);if(a>0)ui.done={...ui.done,fwd:1,atk:1};ui.bd=1;playing();if(a>0)ui.tipK=null}
 function retry(){Snd.init();if(G.night)G.reset(4,1,1);else if(G.tri){goTri(TRI.indexOf(G.tri));return}else G.reset(G.arena);playing()}
 function night(){Snd.init();G.reset(4,1,1);ui.done={fwd:1,atk:1,saya:1,grd:1,dod:1,heal:ui.done.heal};playing();ui.tipK=null;ui.title('百鬼の夜','どこまで 灯を守れるか')}

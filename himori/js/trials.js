@@ -17,6 +17,8 @@ export const TRI=[
  {k:'yami',n:'闇討ち',d:'消えたら 後ろ',a:3,night:1,w:[[['shinobi',0,3]],[['shinobi',-2.4,4],['shinobi',2.4,4]],[['shinobi',-2.4,4],['shinobi',2.4,4],['shinobi',0,6]]],time:36,after:10},
  {k:'menn',n:'鬼面 ふたたび',d:'鬼面の将と 居合だけで',a:4,w:[[['boss',0,3]]],only:'iai',hp:.7,time:30,after:14},
  {k:'kage',n:'影 ふたたび',d:'斬られたら 終わり。影は 居合でしか 斬れない',a:4,night:1,w:[[['kage',0,3]]],only:'iai',one:2,hp:.55,time:35,after:18}];
+// 稽古場：倒れない。ひとりずつ 出てきて、離した時の 早い・遅いが 目盛りに出る（main.js の ui.tim）
+export const DOJO={k:'dojo',n:'稽古場',dojo:1,a:1,w:[[['bandit',0,3]],[['spear',0,3]],[['ronin',0,3]],[['shinobi',0,3]],[['brute',0,3]]]};
 // 装い（見た目だけ。強さは変わらない）。need＝集めた灯の数
 export const FIT=[{n:'藍',need:0},
  {n:'朱',need:3,p:{c1:0x7a2a1e,c2:0x2b2826,lace:0x7d2a1c,cord:0xc9b27a,sash:0x26221f},cape:0xa89c80,tr:[1.2,.92,.75]},
