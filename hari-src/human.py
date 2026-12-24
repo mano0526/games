@@ -59,9 +59,11 @@ def getm(o,uv=None,col=None):
             if gi[e.group]>=0: w[q.index,gi[e.group]]=e.weight
     return V.reshape(-1,3),N.reshape(-1,3),T.reshape(-1,3),w
 OUTP={}; blob=[]
+def w255(ww):   # 重みの合計を ぴったり255に
+    q=(ww*255).round().astype(int); q[:,0]+=255-q.sum(1); return q.astype('u1')
 def out(name,V,N,T,w,uv,col):
     ix=np.argsort(-w,1)[:,:4]; ww=np.take_along_axis(w,ix,1); ww/=np.maximum(ww.sum(1,keepdims=True),1e-9); n=len(V); d=dict(n=n,t=len(T)*3)
-    for k,a in(('p',V.astype('<f4')),('nr',N.astype('<f4')),('u',np.asarray(uv).astype('<f4')),('c',(np.clip(col,0,1)*255).round().astype('u1')),('si',ix.astype('u1')),('sw',(ww*255).round().astype('u1')),('i',T.astype('<u4'))):
+    for k,a in(('p',V.astype('<f4')),('nr',N.astype('<f4')),('u',np.asarray(uv).astype('<f4')),('c',(np.clip(col,0,1)*255).round().astype('u1')),('si',ix.astype('u1')),('sw',w255(ww)),('i',T.astype('<u4'))):
         if k=='c': a=np.c_[a,np.full(n,255,'u1')]
         b=a.tobytes(); b+=b'\0'*(-len(b)%4); d[k]=sum(map(len,blob)); blob.append(b)
     OUTP[name]=d; print(name,n,len(T))

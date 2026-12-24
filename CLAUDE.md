@@ -250,6 +250,8 @@
   5. `hari-src/build.sh node_modulesのある場所`（three・esbuild・@gltf-transform/cli）
 - **barn.py を動かしたら 焼きこみの絵の ならびも変わる**ので、lm を4つとも焼き直して pack するまで barn.glb を入れかえない（光が まだらになる）。
 - テスト：`python3 -m http.server 8777 --bind 127.0.0.1` ＋ `test/shot.js 出力.png 幅 高さ 画質 "JS"`（?test=1 で手動コマ送り、`window.__h`）。`test/logic.js.txt`＝全部の面を通す、`test/naive.py 面 種 tap|big`＝針の場所を知らない人の まねで かかる時間を測る（2026-12-25：大きく掘る人で 約30秒／70秒／2分／1分40秒／3分）。
+- 手元の藁：`Hay.nearAt`（狙っている所の まわり だけの 細かい藁。画質0では出ない）。針が見えたら `hay.clear` に入れ、目の方へ細長く藁を沈める（`capD`）。**藁を足したら、見えた針が隠れていないかを 必ず絵で確かめる。束を小さく縮めると ぼけて見えるので、縮めずに沈める。**
+- 直した不具合：骨の重み（0〜255）の合計が255になっていないと、点が数mm とび出て 手や服がギザギザになる。human.py の `w255` と human.js の読みこみで 必ず255にそろえる。
 - 素材の出どころ：Poly Haven（CC0。板・石・土・布・さび・道具・ランプ）、MakeHuman/MPFB の素体（CC0）、three.js（MIT）。`@zaisma/materials-realistic` は 使用条件が合わないので使わない。
 - できていないこと：本物の GPU での速さは未確認（この環境に GPU がない）。人や実機での確認も まだ。
 
