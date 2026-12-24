@@ -556,13 +556,13 @@ const game = {
     const w = this.world; let gv;
     if (w.net) gv = w.gv0 >= 3 ? 3 : w.isLoaded(V.x, V.z) ? w.genVer(V.x >> 4, V.z >> 4) : 0;
     else if (!w.rgv) gv = w.gv0;
-    else gv = w.rgv.get(w.pre + (V.x >> 6) + ',' + (V.z >> 6)) || GEN_CUR;
+    else gv = w.rgv.get(w.pre + (V.x >> 6) + ',' + (V.z >> 6)) || genNew(w.gv0);
     return gv >= 3;
   },
   // いちばん近い村（まだ行っていない所も ふくむ）
   villageNear(x, z) {
     const w = this.world; if (!w || w.dim) return null;
-    const g = w.genOf(3, 0), vx = Math.floor(x / VIL_CELL), vz = Math.floor(z / VIL_CELL); let best = null, bd = 1e18;
+    const g = w.genOf(w.vilGv, 0), vx = Math.floor(x / VIL_CELL), vz = Math.floor(z / VIL_CELL); let best = null, bd = 1e18;
     for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {   // 昔の世界では 近くの村が「ない」ことがあるので、その先の村も さがす
       const V = g.village(vx + dx, vz + dz); if (!V || !this.vilOK(V)) continue;
       const d = (V.x - x) * (V.x - x) + (V.z - z) * (V.z - z); if (d < bd) { bd = d; best = V; }
@@ -732,5 +732,5 @@ function startApp(data) {
   game.boot();
 }
 try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => { if (game.world && !game.isDemo) { game.save(); return { resume: game.online ? '@' + net.code : game.worldId }; } return {}; }); } catch (e) { }
-window.__kk = { GFX, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
+window.__kk = { SHAPE, GFX, FAR, farUpdate, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(startApp); else startApp((window.claude && window.claude.hot && window.claude.hot.data) || {});

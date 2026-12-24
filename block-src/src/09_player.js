@@ -373,6 +373,7 @@ class Player {
         if (def.heal) this.hp = Math.min(20, this.hp + def.heal);
         if (def.drink) this.burnT = 0;
         if (def.potion) this.applyPotion(def.potion);
+        if (def.eatFx) this.fx[def.eatFx[0]] = Math.max(this.fx[def.eatFx[0]] || 0, def.eatFx[1]);
         const id = it.id; this.useHeldOne();
         if (def.leftover && this.mode === 0) { if (!this.inv[this.sel]) this.inv[this.sel] = { id: def.leftover, n: 1, d: 0 }; else if (this.give(def.leftover, 1, 0)) spawnDrop(this.x, this.y + 1, this.z, def.leftover, 1, 0); }
         sfx(def.drink ? 'gulp' : 'burp'); ui.bumpFood(); this.stat('eat', id); this.invDirty = true;

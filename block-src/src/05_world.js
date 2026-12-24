@@ -203,6 +203,7 @@ class World {
     this.gv0 = 1; this.rgv = null; this.gens = {}; this.gens[1] = this.gen;
     this.stashes = [new Map(), new Map(), new Map()]; this.stash = this.stashes[0];   // しまってある動物（世界ごと・チャンクごと）
   }
+  get vilGv() { return this.gv0 >= 4 ? 4 : 3; }   // 村の場所を しらべるときの版
   setGen(gv0, rgv) { this.gv0 = gv0 || 1; this.gen = this.genOf(this.gv0); this.rgv = rgv || null; }
   genOf(gv, dim) { if (dim === undefined) dim = this.dim; const k = dim ? dim + ':' + gv : gv; let g = this.gens[k]; if (!g) { g = this.gens[k] = new (dimGenClass(gv, dim))(this.seed); } return g; }
   // べつの世界へ切りかえる（読みこんであるチャンクは保存して片づける。動く物の片づけは呼ぶ側で）
@@ -218,7 +219,7 @@ class World {
     if (this.net) return this.net.genVer(this.dim, cx >> 2, cz >> 2);
     if (!this.rgv) return this.gv0;
     const k = this.pre + (cx >> 2) + ',' + (cz >> 2); let v = this.rgv.get(k);
-    if (!v) { v = GEN_CUR; this.rgv.set(k, v); }
+    if (!v) { v = genNew(this.gv0); this.rgv.set(k, v); }
     return v;
   }
   key(cx, cz) { return (cx + 32768) * 65536 + (cz + 32768); }
@@ -485,6 +486,9 @@ class World {
     }
     if (SHAPE[id] === S_LANTERN) return (meta & 1) ? SOLID[this.getBlock(x, y + 1, z)] === 1 : SOLID[below] === 1;   // つるすか、置くか
     switch (b.support) {
+      case 'hang': { const up = this.getBlock(x, y + 1, z); return up === id || OPAQUE[up] === 1; }        // 天井から さがる
+      case 'stack': return below === id || OPAQUE[below] === 1;                                              // 重ねられる
+      case 'cling': for (let d = 0; d < 6; d++) if (OPAQUE[this.getBlock(x + DX6[d], y + DY6[d], z + DZ6[d])]) return true; return false;   // どこかの面に くっつく
       case 'floor': return SOLID[below] === 1 && SHAPE[below] !== S_LANTERN;
       case 'soil': return SOIL[below] === 1;
       case 'sandy': return below === B.sand || below === B.red_sand || SOIL[below] === 1 || (below >= B.terracotta && below <= B.terracotta_brown);
@@ -982,7 +986,7 @@ function startGenWorkers(seed) {
     const url = URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' }));
     for (let i = 0; i < n; i++) {
       const w = new Worker(url);
-      w.onmessage = (e) => { const m = e.data; if (_activeWorld && m.id === _activeWorld.token) _activeWorld.onGenResult(m); };
+      w.onmessage = (e) => { const m = e.data; if (m.t === 'far') { farGot(m); return; } if (_activeWorld && m.id === _activeWorld.token) _activeWorld.onGenResult(m); };
       w.onerror = () => { failGenWorkers(); };
       w.postMessage({ t: 'init', seed });
       genWorkers.push(w);

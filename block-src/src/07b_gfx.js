@@ -15,7 +15,7 @@ function buildMat() {
   for (const k in TEX) {
     let gl = 0.04, em = 0, bp = 0.5, ty = 0;
     if (/^leaves/.test(k)) { ty = 1; bp = 0.55; gl = 0.1; }
-    else if (/^(tallgrass|flower|fern|deadbush|sapling|mushroom_|wheat|carrot|potato|stem_|vine|aobi_sprout)/.test(k)) { ty = 2; bp = 0; }
+    else if (/^(tallgrass|flower|fern|deadbush|sapling|mushroom_|umikusa|konbu|wheat|carrot|potato|stem_|vine|aobi_sprout)/.test(k)) { ty = 2; bp = 0; }
     else if (/^water/.test(k)) { ty = 3; }
     else if (/^lava/.test(k)) { ty = 6; em = 1; bp = 0; }
     else if (/^(ice|glass|glass_tint)$/.test(k)) { ty = 4; gl = 0.95; bp = 0.1; }
@@ -28,6 +28,8 @@ function buildMat() {
     else if (/^(sand|red_sand|snow)$/.test(k)) { gl = 0.12; bp = 0.35; }
     else if (/^wool|carpet/.test(k)) { gl = 0; bp = 0.6; }
     if (/^(torch|glow_block|chochin_side|crystal_lamp|fire_|gate_|magma|aobi_lamp|hoshi_crystal|furnace_front_lit|ench_top|crown)/.test(k)) em = /^(fire_|glow_block|chochin|crystal_lamp)/.test(k) ? 1 : 0.8;
+    if (/^(kessho|hikari_)/.test(k)) { em = k === 'kessho_block' ? 0.3 : 0.55; gl = 0.8; if (k !== 'kessho_block') bp = 0; }
+    if (/^hikari_tsuru/.test(k)) ty = 2;
     if (/^ore_(glow)/.test(k)) em = 0.45;
     if (/^ore_/.test(k)) gl = 0.55;
     const i = TEX[k] * 4; d[i] = gl * 255; d[i + 1] = em * 255; d[i + 2] = bp * 255; d[i + 3] = ty * 16;
@@ -131,7 +133,7 @@ vec3 fogMix(vec3 c, vec3 p, float s){   // s＝その場所に 空の光がと�
   float d = length(p); vec3 v = p / max(d, 0.001);
   if (fog.z > 0.5) { float f = 1.0 - exp(-d / fog.y * (fog.z > 1.5 ? 5.0 : 2.6)); return mix(c, fogC.rgb, clamp(f, 0.0, 1.0)); }
   float f = clamp((d - fog.x) / (fog.y - fog.x), 0.0, 1.0); f = f * f * (3.0 - 2.0 * f);
-  float hz = 1.0 - exp(-d * d * 0.0000085 * (1.0 + ambD.w * 3.0));   // 遠くほど 空の色に なじむ
+  float hz = 1.0 - exp(-d * d * 0.0000062 * (1.0 + ambD.w * 3.0));   // 遠くほど 空の色に なじむ
   return mix(c, skyCol(v) * max(ext.x, s), max(f, fog.w > 0.5 ? 0.0 : hz * 0.75));
 }`;
 const VS_G_TERRAIN = (shadow) => `#version 300 es
@@ -251,8 +253,10 @@ vec3 waterCol(vec3 ng, float sh){
     float fm = step(1.02 - edge * 0.62, nz) * step(0.02, edge);
     c = mix(c, vec3(0.8, 0.9, 0.95) * (skyLight(s, vec3(0, 1, 0)) + sunC.rgb * sunD.w * 0.35 * sh + blockLight(v_l.y, v_p, n) * 0.3), fm * 0.55);
   } else {
-    vec2 g = floor(vec2(wp.x + wp.z, wp.y + cam.w * 3.0) * vec2(16.0, 8.0)); float fm = step(0.9, h12(g));
-    c += fm * 0.12 * (ambU.rgb * skyF + sunC.rgb * sunD.w * 0.3 * sh);
+    // 落ちる水：白い すじが 流れおちる
+    vec2 g = vec2(floor((wp.x + wp.z) * 16.0) / 16.0, floor((wp.y + cam.w * 5.0) * 8.0) / 8.0);
+    float nz = vn2(vec2(g.x * 5.5, g.y * 0.55)) * 0.7 + vn2(vec2(g.x * 13.0, g.y * 1.6)) * 0.45, fm = smoothstep(0.42, 0.82, nz);
+    c = mix(c, vec3(0.8, 0.92, 0.98) * (skyLight(s, vec3(0, 1, 0)) + sunC.rgb * sunD.w * 0.4 * sh + blockLight(v_l.y, v_p, n) * 0.3), fm * 0.72);
   }
   return fogMix(c, v_p, smoothstep(0.0, 0.7, s));
 }` : ''}
@@ -638,7 +642,7 @@ const FULL = () => { gl.bindVertexArray(R.fsVao); gl.drawArrays(gl.TRIANGLES, 0,
 const bindT = (unit, t) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); };
 function gfxFrame(world, cam, viewR, under, drawHand) {
   const lv = GFX.lv, P = GFX.prog, V = gfxSkyVals(world), wa = R.wx || 0, U = GFX.ub;
-  gfxTargets(R.w, R.h); GFX.frame++;
+  gfxTargets(R.w, R.h); GFX.frame++; farUpdate(world, cam);
   // 目のなれ：暗い所では 少し明るく見える
   { const L = world.getLightRaw(Math.floor(cam.x), clamp(Math.floor(cam.y), 0, CH - 1), Math.floor(cam.z)), s = Math.pow(0.8, 15 - (L >> 4)), out = s * (0.12 + 0.88 * V.day), b = Math.pow(0.8, 15 - (L & 15)) * 0.5, want = world.dim ? 1.25 : lerp(1.7, 0.86, Math.min(1, Math.max(out, b) * 1.15)); GFX.expo += (want - GFX.expo) * Math.min(1, (GFX.dt || 0.016) * (want < GFX.expo ? 2.2 : 0.7)); if (GFX.frame < 3 || GFX.snap) { GFX.expo = want; GFX.snap = false; } }
   { let m = 0; for (const [a, b] of [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]]) { const y = clamp(Math.floor(cam.y), 0, CH - 1); m = Math.max(m, world.getLightRaw(Math.floor(cam.x) + a, y, Math.floor(cam.z) + b) >> 4); } const w = world.dim ? 1 : smoothstep(0, 9, m); GFX.eyeS = GFX.eyeS === undefined || GFX.frame < 3 ? w : GFX.eyeS + (w - GFX.eyeS) * Math.min(1, (GFX.dt || 0.016) * 2.5); }
@@ -661,7 +665,7 @@ function gfxFrame(world, cam, viewR, under, drawHand) {
   U.set(R.vp, 0); U.set(R.invVP, 16); U.set(m0, 32); U.set(m1, 48);
   const S4 = (o, a, b, c, d) => { U[o] = a; U[o + 1] = b; U[o + 2] = c; U[o + 3] = d; };
   S4(64, md(cam.x, 1536), cam.y, md(cam.z, 1536), R.time % 7200); S4(68, dir[0], dir[1], dir[2], sunOn ? V.sunK : 0); S4(72, V.sunC[0], V.sunC[1], V.sunC[2], GFX.shN);
-  S4(76, V.ambU[0], V.ambU[1], V.ambU[2], lv > 1 ? V.haze * (under === 1 ? 6 : 1) : 0); S4(80, V.ambD[0], V.ambD[1], V.ambD[2], WX.snowy ? 0 : wa); S4(84, V.zen[0], V.zen[1], V.zen[2], V.day); S4(88, V.hor[0], V.hor[1], V.hor[2], V.night);
+  S4(76, V.ambU[0], V.ambU[1], V.ambU[2], lv > 1 ? V.haze * (under === 1 ? 6 : world.dim ? 1 : GFX.eyeS * GFX.eyeS) : 0); S4(80, V.ambD[0], V.ambD[1], V.ambD[2], WX.snowy ? 0 : wa); S4(84, V.zen[0], V.zen[1], V.zen[2], V.day); S4(88, V.hor[0], V.hor[1], V.hor[2], V.night);
   S4(92, V.glow[0], V.glow[1], V.glow[2], V.aur); S4(96, V.disc[0], V.disc[1], V.disc[2], V.phase); S4(100, f0, f1, under, world.dim); S4(104, fogC[0], fogC[1], fogC[2], minL); S4(108, ...GFX.held); S4(112, R.w, R.h, 0.06, 900); S4(116, GFX.eyeS, R.moonRed || 0, 0, 0);
   gl.bindBuffer(gl.UNIFORM_BUFFER, GFX.ubo); gl.bufferSubData(gl.UNIFORM_BUFFER, 0, U); gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, GFX.ubo);
   if (!R.tintArr) { R.tintArr = new Float32Array(96).fill(1); TINT_RGB.forEach((c, i) => { R.tintArr[i * 3] = c[0]; R.tintArr[i * 3 + 1] = c[1]; R.tintArr[i * 3 + 2] = c[2]; }); }
@@ -699,7 +703,7 @@ function gfxFrame(world, cam, viewR, under, drawHand) {
   for (let i = 0; i < list.length; i++) { const e = list[i]; if (!e.m.nC) continue; gl.uniform3f(pr.u.u_off, e.ox, e.oy, e.oz); gl.bindVertexArray(e.m.vao); gl.drawElements(gl.TRIANGLES, (e.m.nC >> 2) * 6, gl.UNSIGNED_INT, (e.m.nO >> 2) * 24); }
   gl.disable(gl.CULL_FACE);
   for (let i = 0; i < list.length; i++) { const e = list[i]; if (!e.m.nD) continue; gl.uniform3f(pr.u.u_off, e.ox, e.oy, e.oz); gl.bindVertexArray(e.m.vao); gl.drawElements(gl.TRIANGLES, (e.m.nD >> 2) * 6, gl.UNSIGNED_INT, ((e.m.nO + e.m.nC) >> 2) * 24); }
-  if (typeof farDraw === 'function' && !under && !world.dim) farDraw(world, cam, viewR);
+  if (!under && !world.dim) farDraw(world, cam, viewR);
   const sL = R.sky.light, inv = sL.map(v => 1 / Math.max(1e-3, lin(v)));
   const dyn = (vp, mode, glowK, hand, fog) => { const q = P['dyn_' + lv]; gl.useProgram(q.p); gl.uniformMatrix4fv(q.u.u_vp, false, vp); gl.uniform1i(q.u.u_mode, mode); gl.uniform4f(q.u.u_opt, glowK, hand, 0, fog); gl.uniform3fv(q.u.u_inv, inv); };
   const own = R.ownMark;   // 自分の目線のとき、自分の体は 影だけに使う

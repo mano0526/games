@@ -5,7 +5,7 @@ const KEY_DEF = { fwd: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 
   hot1: 'Digit1', hot2: 'Digit2', hot3: 'Digit3', hot4: 'Digit4', hot5: 'Digit5', hot6: 'Digit6', hot7: 'Digit7', hot8: 'Digit8', hot9: 'Digit9' };
 const KEY_ACTS = [['fwd', '前へ進む'], ['back', '後ろへ下がる'], ['left', '左へ'], ['right', '右へ'], ['jump', 'ジャンプ（2回で飛ぶ／おりる）'], ['sneak', 'しゃがむ（飛んでいるときは下がる）'], ['sprint', '走る'], ['inv', '持ち物をひらく'], ['drop', '持っている物を1つ捨てる'],
   ['view', '視点を切りかえる'], ['map', '地図'], ['info', '座標の表示を切りかえる'], ['hot1', '持ち物らん 1'], ['hot2', '持ち物らん 2'], ['hot3', '持ち物らん 3'], ['hot4', '持ち物らん 4'], ['hot5', '持ち物らん 5'], ['hot6', '持ち物らん 6'], ['hot7', '持ち物らん 7'], ['hot8', '持ち物らん 8'], ['hot9', '持ち物らん 9']];
-const SET_DEF = { viewDist: 8, gfx: -1, quality: 1, fov: 75, bright: 3, autoQ: false, fpsCap: 0, clouds: true, rainFx: true, fancyLeaves: true, particles: 2, bobbing: true, handShow: true, hudScale: 1, showInfo: true, showFps: false, nameTags: true, view: 0, minimap: true,
+const SET_DEF = { viewDist: 8, gfx: -1, quality: 1, fov: 75, bright: 3, autoQ: false, fpsCap: 0, clouds: true, farView: true, rainFx: true, fancyLeaves: true, particles: 2, bobbing: true, handShow: true, hudScale: 1, showInfo: true, showFps: false, nameTags: true, view: 0, minimap: true,
   sens: 12, touchSens: 12, invertY: false, autoJump: false, sprintTap: true, sneakToggle: false, swapMouse: false, touchSize: 1, holdMs: 330,
   master: 10, sfx: 7, music: 5, touchInit: false, look: [0, 0, 0, 1, 0] };
 const settings = Object.assign({}, SET_DEF, { look: SET_DEF.look.slice(), keys: Object.assign({}, KEY_DEF) });
@@ -44,6 +44,7 @@ const SET_TABS = [
     { k: 'fpsCap', t: 'sel', name: '1秒のコマ数の上限', opts: [[0, '制限なし'], [60, '60'], [30, '30']], desc: '下げると、電池と熱にやさしくなります' },
     { k: 'fov', t: 'range', name: '視野の広さ', min: 55, max: 100, step: 1, fmt: v => v + '' },
     { k: 'bright', t: 'range', name: '明るさ', min: 0, max: 10, step: 1, fmt: v => v + '' },
+    { k: 'farView', t: 'tog', name: '遠くの けしき', desc: '見える距離より ずっと先の 山や森も えがきます（絵のきれいさが「きれい」以上のとき）' },
     { k: 'clouds', t: 'tog', name: '雲' },
     { k: 'rainFx', t: 'tog', name: '雨つぶ・雪を えがく' },
     { k: 'fancyLeaves', t: 'tog', name: '葉のすき間' },

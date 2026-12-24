@@ -265,6 +265,13 @@ defBlock(721, 'rail', 'レール', { shape: S_RAIL, tex: { top: 'rail', bottom: 
 defBlock(722, 'rail_fast', 'はやレール', { shape: S_RAIL, tex: { top: 'rail_fast', bottom: 'rail_fast', side: 'rail_fast' }, cutout: true, hard: 0.5, tool: 'pick', sound: 'metal', support: 'floor', sprite: 'rail_fast', light: 3 });
 // 村人のしるし：地形づくりが 家の中に置く ござ。近くの人の端末が見つけると、村人に かわって消える（持ち物にはならない）
 defBlock(720, 'vmark', 'ござ', { shape: S_LAYER, lh: 1, tex: 'hay_top', hard: 0.1, sound: 'grass', drop: () => [] });
+// 洞窟の景色（版4の地形から）
+defBlock(723, 'tsurara', 'つらら石', { shape: S_CROSS, tex: 'tsurara', hard: 0.6, tool: 'pick', sound: 'stone', support: 'hang', sprite: 'tsurara' });
+defBlock(724, 'takenoko_ishi', 'たけのこ石', { shape: S_CROSS, tex: 'takenoko_ishi', hard: 0.6, tool: 'pick', sound: 'stone', support: 'stack', sprite: 'takenoko_ishi', drop: 'tsurara' });
+defBlock(725, 'kessho', '水晶', { shape: S_CROSS, tex: 'kessho', hard: 0.5, tool: 'pick', level: 1, needTool: true, sound: 'glass', light: 7, support: 'cling', sprite: 'kessho', drop: (rng) => [[I.kessho_kakera, 2 + Math.floor(rng() * 3)]] });
+defBlock(726, 'kessho_block', '水晶の岩', { tex: 'kessho_block', hard: 1.5, tool: 'pick', level: 1, needTool: true, sound: 'glass', light: 5 });
+defBlock(727, 'hikari_tsuru', 'ひかりづた', { shape: S_CROSS, tex: 'hikari_tsuru', hard: 0, sound: 'grass', light: 10, support: 'hang', sprite: 'hikari_tsuru', drop: (rng) => [[I.hikari_mi, 1 + (rng() < 0.4 ? 1 : 0)]] });
+defBlock(728, 'hikari_kinoko', 'ひかりキノコ', { shape: S_CROSS, tex: 'hikari_kinoko', hard: 0, sound: 'grass', light: 8, support: 'solid', sprite: 'hikari_kinoko' });
 for (let i = 0; i < NB; i++) if (BLOCKS[i] && typeof BLOCKS[i].drop === 'string') BLOCKS[i].drop = B[BLOCKS[i].drop];
 
 // ブロックをそのままアイテムとしても登録（持てないものは除く）
@@ -359,6 +366,10 @@ defItem(375, 'cart', 'トロッコ', { stack: 1, vehicle: 'cart' });      // レ
 defItem(376, 'saddle', 'くら', { stack: 1 });                          // なついた ウマに つけると、思いどおりに 走れる
 defItem(377, 'glider', 'ソラの羽', { stack: 1, armor: { slot: 1, def: 0, dur: 432, mat: 'glider' }, glide: true });   // よろいのマスに入れる。落ちている時に ジャンプで 滑空
 defItem(378, 'star_feather', 'ほしの羽根', {});                        // ソラのはての ホシカゲが ときどき落とす   // 村人との こうかんに使う 緑の石
+
+// 洞窟で とれる物（379〜）
+defItem(379, 'kessho_kakera', '水晶のかけら', {});
+defItem(380, 'hikari_mi', 'ひかりの実', { food: [2, 1.2], place: 727, eatFx: ['night', 500] });   // 食べると 25秒 暗い所が見える。天井に植えると 明かりになる
 
 const TOOL_MATS = [
   { k: 'wood', n: '木', tier: 1, speed: 2, dur: 60, mat: '#planks' },
@@ -521,6 +532,9 @@ shapeless(B.jack_lantern, 1, [B.pumpkin, B.torch], 'block');
 shapeless(I.pumpkin_pie, 1, [B.pumpkin, I.egg, I.wheat], 'food');
 // ---- 弓矢と盾 ----
 shaped(I.bow, 1, [' SI', 'S I', ' SI'], { S: I.stick, I: I.string }, 'tool');
+shaped(I.arrow, 4, ['F', 'S', 'E'], { F: B.tsurara, S: I.stick, E: I.feather }, 'tool');
+shaped(B.crystal_lamp, 2, [' K ', 'KTK', ' K '], { K: I.kessho_kakera, T: B.torch }, 'block');
+shaped(B.kessho_block, 1, ['KK', 'KK'], { K: I.kessho_kakera }, 'block');
 shaped(I.arrow, 4, ['F', 'S', 'E'], { F: I.flint, S: I.stick, E: I.feather }, 'tool');
 shaped(I.shield, 1, ['PIP', 'PPP', ' P '], { P: '#planks', I: I.iron_ingot }, 'tool');
 shaped(I.boat, 1, ['P P', 'PPP'], { P: '#planks' }, 'tool');
