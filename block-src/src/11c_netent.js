@@ -151,7 +151,7 @@ function updPuppet(e, r) {
     if (hp < e.hp) { e.hurt = 10; sfxAt((hp <= 0 ? 'die_' : 'hurt_') + d.voice, e.x, e.y, e.z); if (hp <= 0 && !e.death) e.death = 1; }
     e.hp = hp; e.awake = !!(b & 1); e.onGround = !!(b & 8);
     if ((b & 2) && !e._sw) e.swing = d.boss ? 20 : e.type === 'yumikage' ? 16 : 8; e._sw = !!(b & 2);
-    e.fuseOn = e.type === 'bakudake' && !!(b & 4); e.burnT = (b & 1024) ? 1 : 0;
+    e.fuseOn = !!(b & 4) && (e.type === 'bakudake' || e.type === 'gaikotsu' || e.type === 'zombi'); e.burnT = (b & 1024) ? 1 : 0;
     if ((b & 4) && !e._sl) e.slam = 20; e._sl = !!(b & 4);
     e.breath = !!(b & 16); e.land = (b & 32) ? 1 : 0; puppetLook(e, r);
   } else if (e.kind === 'item') { e.n = r[3]; e.tx = r[5]; e.ty = r[6]; e.tz = r[7]; }
@@ -172,7 +172,10 @@ function puppetTick(world, e) {
     if (e.swing > 0) e.swing--;
     if (e.slam > 0) { e.slam--; if (e.slam === 6 && MOBS[e.type].boss) kingSlamFx(e); }
     if (e.burnT > 0 && e.age % 2 === 0) fxPuff(e.x + (Math.random() - 0.5) * e.hw * 2, e.y + Math.random() * e.h, e.z + (Math.random() - 0.5) * e.hw * 2, 1, 1, 0.55 + Math.random() * 0.3, 0.15, { glow: true, speed: 0.3, life: 0.5, size: 0.08, up: 1.2, grav: 0 });   // もえている（動かしているのは ほかの人）
-    if (e.type === 'bakudake') e.fuse = e.fuseOn ? Math.min(30, (e.fuse || 0) + 1) : Math.max(0, (e.fuse || 0) - 1);
+    if (e.type === 'gaikotsu') e.fuse = e.fuseOn ? Math.min(80, (e.fuse || 0) + 1) : 0;
+    else if (e.type === 'zombi') { e.fuse = e.fuseOn ? Math.max(1, (e.fuse || 40) - 1) : 0; if (e.fuse) riseFx(world, e); }
+    else if (e.type === 'oogumo') e.climb += ((e.y - e.py > 0.12 && !e.onGround && Math.hypot(e.x - ox, e.z - oz) < 0.06 ? 1 : 0) - e.climb) * 0.3;
+    else if (e.type === 'bakudake') e.fuse = e.fuseOn ? Math.min(30, (e.fuse || 0) + 1) : Math.max(0, (e.fuse || 0) - 1);
     if (e.hp <= 0) { e.death++; if (e.type === 'hoshikui' && e.segs && e.death % 2 === 0) { const s = e.segs[rnd(e.segs.length)]; fxPuff(s.x, s.y + 0.8, s.z, 8, 1, 0.9, 1, { glow: true, speed: 6, life: 1.1, size: 0.16, spread: 1 }); } }
     e.yaw = lerpAngle(e.yaw, e.tyaw, 0.45);
     const moved = Math.hypot(e.x - ox, e.z - oz);

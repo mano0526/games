@@ -19,7 +19,7 @@ async def main():
     r = await s.ev(f"""() => {{ const k = {K}, w = k.world, p = k.player; let n = 0, bad = 0;
       const cx0 = Math.floor(p.x) >> 4, cz0 = Math.floor(p.z) >> 4;
       for (let dz = -5; dz <= 5; dz++) for (let dx = -5; dx <= 5; dx++) {{ const c = w.getChunk(cx0 + dx, cz0 + dz); if (!c || c.stage < 2 || c.modified) continue;
-        const g = w.genOf(2).genChunk(c.cx, c.cz); n++; let same = true;
+        const g = w.genOf(w.genVer(c.cx, c.cz)).genChunk(c.cx, c.cz); n++; let same = true;
         // 草⇔土は 時間がたつと自然に変わるので数えない。それ以外（葉が枯れる など）は ちがいとして数える
         for (let i = 0; i < g.blocks.length; i++) if ((g.blocks[i] !== c.blocks[i] && !((g.blocks[i] === 2 || g.blocks[i] === 3) && (c.blocks[i] === 2 || c.blocks[i] === 3))) || g.meta[i] !== c.meta[i]) {{ same = false; break; }}
         for (let i = 0; i < 256; i++) if (g.biome[i] !== c.biome[i]) same = false; if (!same) bad++; }}

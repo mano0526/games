@@ -501,6 +501,7 @@ class Player {
     if (def.tool && def.tool.type === 'lighter') return t ? this.useLighter(world, t) : false;
     if (def.vehicle) return this.useVehicle(world, it, def);
     if (def.bucket) return this.useBucket(world, it, def);
+    if (def.fert) return t ? this.useFert(world, t) : false;
     if (def.bottle) return this.useBottle(world, it);
     if (def.tool && def.tool.type === 'shovel' && t && t.id === B.grass && t.ny === 1) {   // スコップで 草を たたくと 道になる
       const ab = world.getBlock(t.x, t.y + 1, t.z);
@@ -522,6 +523,19 @@ class Player {
     const pid = def.block || def.place;
     if (!pid) return false;
     return this.placeBlock(world, t, pid);
+  }
+  // こやし：作物は 1〜2だんかい、苗木は 2回に1回 育つ。草ブロックなら まわりに 草花が はえる
+  useFert(world, t) {
+    let { x, y, z } = t, id = world.getBlock(x, y, z), done = false;
+    if (id === B.farmland || (id === B.grass && SHAPE[world.getBlock(x, y + 1, z)] === S_CROP)) { y++; id = world.getBlock(x, y, z); }
+    if (SHAPE[id] === S_CROP) { const m = world.getMeta(x, y, z); if (m < 3) { world.setBlock(x, y, z, id, Math.min(3, m + 1 + rnd(2))); done = true; } }
+    else if (SAP_TYPE[id] !== undefined) { done = true; if (Math.random() < 0.5 && world.areaLoaded(x, z, 7)) world.growTree(x, y, z, SAP_TYPE[id]); }
+    else if (id === B.grass) {
+      const L = [B.tallgrass, B.tallgrass, B.tallgrass, B.flower_red, B.flower_yellow, B.flower_blue, B.flower_white].filter(v => v);
+      for (let i = 0; i < 26; i++) { const a = x + rnd(7) - 3, c = z + rnd(7) - 3; for (let b = y + 2; b >= y - 2; b--) if (world.getBlock(a, b, c) === B.grass) { if (world.getBlock(a, b + 1, c) === 0) { world.setBlock(a, b + 1, c, L[rnd(L.length)], 0); done = true; } break; } }
+    }
+    if (!done) return false;
+    fxPuff(x + 0.5, y + 0.5, z + 0.5, 14, 0.45, 1, 0.35, { glow: true, speed: 1, life: 0.9, size: 0.06, up: 1, grav: 0, spread: 1 }); sfxAt('xp', x, y, z); sfxAt('dig_grass', x, y, z); this.useHeldOne(); this.swing(); return true;
   }
   placeBlock(world, t, id) {
     let px = t.x + t.nx, py = t.y + t.ny, pz = t.z + t.nz;

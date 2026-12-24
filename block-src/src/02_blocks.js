@@ -370,6 +370,8 @@ defItem(378, 'star_feather', 'ほしの羽根', {});                        // �
 // 洞窟で とれる物（379〜）
 defItem(379, 'kessho_kakera', '水晶のかけら', {});
 defItem(380, 'hikari_mi', 'ひかりの実', { food: [2, 1.2], place: 727, eatFx: ['night', 500] });   // 食べると 25秒 暗い所が見える。天井に植えると 明かりになる
+defItem(381, 'hone', '骨', {});   // ガイコツが落とす。くだくと こやしになる
+defItem(382, 'koyashi', 'こやし', { fert: true });   // 作物・苗木・草に使うと 育つ
 
 const TOOL_MATS = [
   { k: 'wood', n: '木', tier: 1, speed: 2, dur: 60, mat: '#planks' },
@@ -454,6 +456,7 @@ shaped(B.glow_block, 1, ['GG', 'GG'], { G: I.glow_dust }, 'block');
 shaped(B.iron_block, 1, ['III', 'III', 'III'], { I: I.iron_ingot }, 'block');
 shaped(B.gold_block, 1, ['III', 'III', 'III'], { I: I.gold_ingot }, 'block');
 shaped(B.diamond_block, 1, ['III', 'III', 'III'], { I: I.diamond }, 'block');
+shapeless(I.koyashi, 3, [I.hone], 'misc');
 shapeless(I.iron_ingot, 9, [B.iron_block], 'misc');
 shapeless(I.gold_ingot, 9, [B.gold_block], 'misc');
 shapeless(I.diamond, 9, [B.diamond_block], 'misc');

@@ -126,6 +126,12 @@ const MOBS = {
   yumikage: { name: 'ユミカゲ', hw: 0.3, h: 1.95, hp: 18, speed: 2.2, model: 'yumikage', voice: 'yumi', hostile: true, dmg: 4, burns: true, drops: () => [[I.arrow, rnd(3)], [I.shadow_shard, rnd(2)], [I.bow, Math.random() < 0.06 ? 1 : 0]] },
   bakudake: { name: 'バクダケ', hw: 0.42, h: 1.2, hp: 18, speed: 2.1, model: 'bakudake', voice: 'dake', hostile: true, dmg: 26, drops: () => [[I.pop_powder, 1 + rnd(2)]] },
   itohaki: { name: 'イトハキ', hw: 0.4, h: 0.75, hp: 14, speed: 2.7, model: 'itohaki', voice: 'ito', hostile: true, dmg: 3, drops: () => [[I.string, 1 + rnd(2)]] },
+  // ゾンビ：地面から はい出てくる。のろいが、1体をたたくと まわりの なかまが おこって走ってくる
+  zombi: { name: 'ゾンビ', hw: 0.32, h: 1.9, hp: 22, speed: 1.75, model: 'zombi', voice: 'zombi', hostile: true, dmg: 4, burns: true, drops: () => { const o = [[I.string, rnd(2)]], r = Math.random(); if (r < 0.09) o.push([I.carrot, 1]); else if (r < 0.18) o.push([I.potato, 1]); else if (r < 0.26) o.push([I.iron_ingot, 1]); return o; } },
+  // ガイコツ：1回たおすと ばらばらに くずれるだけ。くずれている間に もう1回たたくと 本当にたおせる（ほうっておくと 組みなおして 立ち上がる）
+  gaikotsu: { name: 'ガイコツ', hw: 0.3, h: 1.9, hp: 14, speed: 2.75, model: 'gaikotsu', voice: 'gai', hostile: true, dmg: 3, burns: true, drops: () => [[I.hone, 1 + rnd(2)]] },
+  // オオグモ：かべをのぼり、高くとびかかる。明るい所では こちらから 手を出さなければ おとなしい
+  oogumo: { name: 'オオグモ', hw: 0.6, h: 0.75, hp: 16, speed: 3.1, model: 'oogumo', voice: 'kumo', hostile: true, dmg: 3, drops: () => [[I.string, 1 + rnd(3)]] },
   sato: { name: 'サトビト', hw: 0.25, h: 1.8, hp: 20, speed: 1.25, model: 'sato', voice: 'sato', drops: () => [] },   // 村人。物を こうかんしてくれる
   horse: { name: 'ウマ', hw: 0.5, h: 1.6, hp: 22, speed: 1.6, model: 'horse', voice: 'horse', drops: (e) => e && e.saddle ? [[I.saddle, 1]] : [] },   // なつかせて くらを つけると 乗って走れる
   boat: { name: 'ボート', hw: 0.55, h: 0.5, hp: 3, speed: 0, model: 'boat', voice: 'boat', vehicle: true, drops: () => [[I.boat, 1]] },
@@ -162,7 +168,18 @@ function buildModels() {
     part('leg0', -2.5, 0, -0.5, -1.5, 4, 0.5, -2, 4, 0), part('leg1', 1.5, 0, -0.5, 2.5, 4, 0.5, 2, 4, 0), part('wing0', -4, 5, -3, -3, 9, 3, -3, 9, 0), part('wing1', 3, 5, -3, 4, 9, 3, 3, 9, 0)];
   const shade = () => [part('body', -4, 11, -2, 4, 22, 2, 0, 16, 0), part('head', -4, 22, -4, 4, 30, 4, 0, 22, 0),
     part('arm0', -7, 8, -1.5, -4, 22, 1.5, -5.5, 21, 0), part('arm1', 4, 8, -1.5, 7, 22, 1.5, 5.5, 21, 0), part('leg0', -4, 0, -2, 0, 11, 2, -2, 11, 0), part('leg1', 0, 0, -2, 4, 11, 2, 2, 11, 0)];
-  MODELS.shade = shade();
+  const eyes = (m, x, y, z, w, h, pv) => { m.push(part('glow0', -x - w, y, z - 0.12, -x, y + h, z, 0, pv, 0), part('glow1', x, y, z - 0.12, x + w, y + h, z, 0, pv, 0)); return m; };   // 暗い所でも 光って見える目
+  MODELS.shade = eyes(shade(), 1, 26, -4, 2, 1, 22);
+  MODELS.zombi = eyes([part('leg0', -4, 0, -2, 0, 11, 2, -2, 11, 0), part('leg1', 0, 0, -2, 4, 10, 2, 2, 11, 0), part('body', -4.5, 10, -2.5, 4.5, 22, 2.5, 0, 11, 0), part('hem', -4.8, 9, -2.8, 4.8, 13, 2.8, 0, 11, 0),
+    part('head', -4, 22, -5, 4, 30, 3, 0, 22, -1), part('jaw', -3, 20.6, -5.6, 3, 22.6, -1, 0, 22, -1), part('sodA', -4.4, 29.4, -4, 3, 31, 3.4, 0, 22, -1), part('sprout', -1, 31, -1, 1, 35, 1, 0, 22, -1),
+    part('arm0', -7.5, 8, -1.5, -4.5, 22, 1.5, -6, 20.5, 0), part('arm1', 4.5, 10, -1.5, 7.5, 22, 1.5, 6, 20.5, 0)], 1, 25, -5, 2, 2, 22);
+  MODELS.gaikotsu = eyes([part('leg0', -3, 0, -1, -1.4, 11, 0.6, -2.2, 11, 0), part('leg1', 1.4, 0, -1, 3, 11, 0.6, 2.2, 11, 0), part('hip', -3.4, 10.4, -1.4, 3.4, 12.6, 1.2, 0, 11, 0), part('spine', -0.8, 12, -0.4, 0.8, 22, 1.2, 0, 12, 0),
+    part('rib0', -3.8, 19, -2, 3.8, 20.6, 2, 0, 12, 0), part('rib1', -3.4, 16.6, -2, 3.4, 18, 2, 0, 12, 0), part('rib2', -2.8, 14.4, -1.6, 2.8, 15.6, 1.8, 0, 12, 0), part('neck', -4.8, 21, -0.8, 4.8, 22.4, 1, 0, 12, 0),
+    part('head', -3.6, 23.4, -3.8, 3.6, 30, 3.6, 0, 23, 0), part('jaw', -2.6, 22, -3.6, 2.6, 23.6, 0, 0, 23, 1), part('arm0', -6, 11, -0.8, -4.4, 22, 0.8, -5.2, 21, 0), part('arm1', 4.4, 11, -0.8, 6, 22, 0.8, 5.2, 21, 0),
+    part('club', -6.2, 10, -10, -4.2, 12, 1, -5.2, 21, 0), part('clubE', -6.8, 9.4, -12.4, -3.6, 12.6, -9.6, -5.2, 21, 0)], 1.1, 26.2, -3.8, 1.4, 1.4, 23);
+  MODELS.oogumo = [part('body', -3.5, 5, -4, 3.5, 10, 3, 0, 7, 0), part('abd', -6, 5, 2.5, 6, 14, 15, 0, 8, 3), part('head', -3.5, 5, -9, 3.5, 10.5, -4, 0, 7, -4), part('fang0', -2.4, 2.6, -9.8, -0.8, 6, -8.4, 0, 7, -4), part('fang1', 0.8, 2.6, -9.8, 2.4, 6, -8.4, 0, 7, -4),
+    part('glow0', -2.8, 7.4, -9.12, -1, 9.2, -9, 0, 7, -4), part('glow1', 1, 7.4, -9.12, 2.8, 9.2, -9, 0, 7, -4), part('glow2', -3.2, 9.5, -9.12, -2.4, 10.3, -9, 0, 7, -4), part('glow3', 2.4, 9.5, -9.12, 3.2, 10.3, -9, 0, 7, -4), part('glow4', -0.4, 9.3, -9.12, 0.4, 10.1, -9, 0, 7, -4)];
+  for (let i = 0; i < 8; i++) { const s = i & 1 ? 1 : -1, z = -3 + (i >> 1) * 1.8; MODELS.oogumo.push(part('leg' + i + 'a', s > 0 ? 3 : -11, 9, z - 0.7, s > 0 ? 11 : -3, 10.6, z + 0.7, s * 3, 8, z), part('leg' + i + 'b', s > 0 ? 10 : -11.4, 0, z - 0.6, s > 0 ? 11.4 : -10, 10, z + 0.6, s * 3, 8, z)); }
   MODELS.king = shade();
   MODELS.king.push(part('crown', -4.5, 30, -4.5, 4.5, 32, 4.5, 0, 22, 0), part('spike0', -4.5, 32, -4.5, -2.5, 34, -2.5, 0, 22, 0), part('spike1', 2.5, 32, -4.5, 4.5, 34, -2.5, 0, 22, 0), part('spike2', -1, 32, -4.5, 1, 35, -2.5, 0, 22, 0));
   MODELS.rock = [part('body', -6, 1, -6, 6, 12, 6, 0, 6, 0), part('foot0', -5, 0, -3, -1, 2, 3, -3, 2, 0), part('foot1', 1, 0, -3, 5, 2, 3, 3, 2, 0), part('eye0', -4, 7, -7, -2, 9, -6, 0, 6, 0), part('eye1', 2, 7, -7, 4, 9, -6, 0, 6, 0)];
@@ -242,6 +259,7 @@ function buildMobAtlas() {
 let MOB_USED = 0;
 function paintMob(m, id, f, g) {
   if (m.length === 3 && m.startsWith('pl')) { paintHuman(id, f, g, [0, +m[2] % 6, 0, +m[2], 0]); return; }
+  if (id.startsWith('glow')) { const q = m === 'oogumo' ? ['#ff5a3c', '#ff7a52'] : m === 'gaikotsu' ? ['#7fd6ff', '#a6e6ff'] : m === 'zombi' ? ['#ffb347', '#ffc870'] : ['#fff2a8', '#fff8d0']; g.fill(CP(q)); return; }
   const front = f === 5, top = f === 2, isLeg = id.startsWith('leg') || id.startsWith('foot');
   if (m === 'sheep') {
     const wool = CP(['#efe9dc', '#e6dfd0', '#f6f1e6', '#ebe4d6']), skin = CP(['#6b5a4e', '#62524a', '#74635a']);
@@ -288,6 +306,32 @@ function paintMob(m, id, f, g) {
       if (king) { g.rect(2, 6, 4, 1, C('#ff4a3a')); g.px(2, 5, C('#ff4a3a')); g.px(5, 5, C('#ff4a3a')); }
     }
     if (id.startsWith('arm') && f !== 2 && f !== 3) g.rect(0, g.h - 2, g.w, 2, hi);
+  } else if (m === 'zombi') {
+    const skin = CP(['#6f8f6a', '#66855f', '#789a72', '#5d7b58']), cloth = CP(['#5b4f6d', '#534764', '#645777', '#4a3f5a']), rag = CP(['#6d4b36', '#62432f', '#78543d']), dirt = CP(['#6b4a2f', '#5e4029', '#775438']);
+    if (id === 'sodA') { g.fill(top ? CP(['#6aa04a', '#5f9241', '#76ac54']) : dirt); if (!top && f !== 3) for (let x = 0; x < g.w; x++) if (g.rng() < 0.6) g.px(x, 0, C('#5f9241')); return; }
+    if (id === 'sprout') { g.fill(CP(['#7fc25a', '#6fb04c'])); if (!top) g.rect(0, g.h - 2, g.w, 2, C('#4f8a38')); return; }
+    if (id === 'jaw') { g.fill(skin); if (front) { g.rect(0, 0, g.w, 1, C('#2a1d1f')); g.px(1, 0, C('#e6dfc8')); g.px(4, 0, C('#e6dfc8')); } return; }
+    if (id === 'head') { g.fill(skin); for (let i = 0; i < g.w * g.h / 10; i++) g.px(Math.floor(g.rng() * g.w), Math.floor(g.rng() * g.h), C('#4c6a4a')); if (front) { g.rect(1, 2, 2, 3, C('#26332a')); g.rect(5, 2, 2, 3, C('#26332a')); g.rect(3, 4, 2, 2, C('#4c6a4a')); g.rect(6, 6, 2, 1, C('#8c4a44')); } return; }
+    if (id === 'hem') { if (f === 2 || f === 3) { g.fill(cloth); return; } for (let x = 0; x < g.w; x++) { const l = 2 + Math.floor(g.rng() * 3); for (let y = 0; y < g.h; y++) g.px(x, y, cloth[y & 3], y < l ? 255 : 0); } return; }
+    if (id === 'body') { g.fill(cloth); if (front) { g.rect(3, 2, 3, 4, skin[1]); g.rect(3, 3, 3, 1, C('#4c6a4a')); g.px(2, 2, cloth[3]); } for (let i = 0; i < 6; i++) g.px(Math.floor(g.rng() * g.w), Math.floor(g.rng() * g.h), dirt[0]); return; }
+    if (isLeg) { g.fill(rag); if (f !== 2 && f !== 3) { g.rect(0, g.h - 3, g.w, 3, skin[3]); for (let x = 0; x < g.w; x++) if (g.rng() < 0.5) g.px(x, g.h - 3, rag[0]); g.rect(0, g.h - 1, g.w, 1, dirt[1]); } return; }
+    g.fill(skin); if (f !== 2 && f !== 3) { g.rect(0, 0, g.w, 4, cloth[0]); for (let x = 0; x < g.w; x++) if (g.rng() < 0.6) g.px(x, 4, cloth[2]); g.rect(0, g.h - 1, g.w, 1, dirt[0]); }
+  } else if (m === 'gaikotsu') {
+    const bone = CP(['#e9e3d0', '#ddd6c0', '#f3eedd', '#d2cab2']), dk = C('#a39a80');
+    g.fill(bone); for (let i = 0; i < g.w * g.h / 12; i++) g.px(Math.floor(g.rng() * g.w), Math.floor(g.rng() * g.h), dk);
+    if (id === 'head') { if (front) { g.rect(1, 2, 2, 3, C('#1d1a22')); g.rect(5, 2, 2, 3, C('#1d1a22')); g.rect(3, 4, 2, 1, C('#1d1a22')); for (let x = 1; x < g.w - 1; x += 2) g.px(x, 6, C('#6a6350')); } else if (top) { g.px(4, 2, dk); g.px(4, 3, dk); g.px(5, 4, dk); } }
+    else if (id === 'jaw' && front) for (let x = 0; x < g.w; x += 2) g.px(x, 0, C('#6a6350'));
+    else if (id === 'spine') for (let y = 1; y < g.h; y += 2) g.rect(0, y, g.w, 1, dk);
+    else if (id.startsWith('rib') && front) g.rect(Math.floor(g.w / 2) - 1, 0, 2, g.h, C('#5a5344'));
+    else if (isLeg || id.startsWith('arm')) { if (f !== 2 && f !== 3) { g.rect(0, Math.floor(g.h / 2), g.w, 1, dk); g.rect(0, g.h - 1, g.w, 1, dk); } }
+  } else if (m === 'oogumo') {
+    const fur = CP(['#3b2f3f', '#332837', '#453749', '#2c222f']), band = C('#c9783a'), lt = C('#e8b46a');
+    g.fill(fur);
+    if (id.startsWith('leg')) { for (let x = 0; x < g.w; x += 3) if (id.endsWith('a')) g.rect(x, 0, 1, g.h, band); if (id.endsWith('b') && f !== 2 && f !== 3) for (let y = 1; y < g.h; y += 4) g.rect(0, y, g.w, 1, band); return; }
+    if (id.startsWith('fang')) { g.fill(CP(['#1f1722', '#2a1f2d'])); if (f !== 2 && f !== 3) g.rect(0, g.h - 1, g.w, 1, C('#e8dcc0')); return; }
+    for (let i = 0; i < g.w * g.h / 9; i++) g.px(Math.floor(g.rng() * g.w), Math.floor(g.rng() * g.h), C('#5a4a5e'));
+    if (id === 'abd' && (top || f === 4)) { const cx = (g.w - 1) / 2; for (let k = 0; k < 3; k++) { const cy = 2 + k * 4, r = 2.6 - k * 0.6; for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) { const q = Math.abs(x - cx) + Math.abs(y - cy); if (q <= r) g.px(x, y, q <= r - 1.4 ? lt : band); } } }
+    if (id === 'head' && front) g.rect(1, g.h - 1, g.w - 2, 1, C('#1f1722'));
   } else if (m === 'rock') {
     if (id.startsWith('eye')) { g.fill(CP(['#ffb02e', '#ffd75a'])); if (front) g.px(1, 1, C('#5a2a00')); return; }
     g.fill(CP(['#8f9195', '#7e8085', '#9c9ea2', '#74767b', '#85878c']));
@@ -433,7 +477,7 @@ function paintMob(m, id, f, g) {
 function mkMob(type, x, y, z) {
   const d = MOBS[type];
   const e = { kind: 'mob', type, x, y, z, px: x, py: y, pz: z, vx: 0, vy: 0, vz: 0, hw: d.hw, h: d.h, hp: d.hp, maxHp: d.hp, yaw: Math.random() * 6.28, pyaw: 0, headPitch: 0,
-    age: 0, hurt: 0, death: 0, atkCd: 0, walk: 0, walkAmp: 0, state: 0, timer: 0, moveYaw: 0, moving: false, panic: 0, kb: 0, dead: false, onGround: false, hitH: false, awake: type !== 'rock', swing: 0, burst: 0, love: 0, breedCd: 0, baby: 0, sheared: false, color: 0, owner: null, tamer: null, fuse: 0, see: false, sit: false, eggT: 6000 + rnd(6000), shotCd: 60, summonCd: 200, slam: 0, voiceCd: 100 + rnd(300), fire: 0, vs: 0, home: null, vst: 2, vt: 0, vin: 0, wt: 0, busy: 0, stk: 0, det: 0, path: null, pi: 0, saddle: false, tameN: 0, spinOff0: Math.random() * 6.28, spinSeed0: Math.random() * 6.28 };
+    age: 0, hurt: 0, death: 0, atkCd: 0, walk: 0, walkAmp: 0, state: 0, timer: 0, moveYaw: 0, moving: false, panic: 0, kb: 0, dead: false, onGround: false, hitH: false, awake: type !== 'rock', swing: 0, burst: 0, love: 0, breedCd: 0, baby: 0, sheared: false, color: 0, owner: null, tamer: null, broke: false, mad: 0, climb: 0, fuse: 0, see: false, sit: false, eggT: 6000 + rnd(6000), shotCd: 60, summonCd: 200, slam: 0, voiceCd: 100 + rnd(300), fire: 0, vs: 0, home: null, vst: 2, vt: 0, vin: 0, wt: 0, busy: 0, stk: 0, det: 0, path: null, pi: 0, saddle: false, tameN: 0, spinOff0: Math.random() * 6.28, spinSeed0: Math.random() * 6.28 };
   e.pyaw = e.yaw;
   if (type === 'horse') e.color = 1 + rnd(5);
   return e;
@@ -455,9 +499,21 @@ function hurtMob(e, dmg, fromX, fromZ, kb) {
   if (!MOBS[e.type].hostile) e.panic = 80 + rnd(40);
   sfxAt('hurt_' + MOBS[e.type].voice, e.x, e.y, e.z);
   fxPuff(e.x, e.y + e.h * 0.6, e.z, 5, 0.75, 0.1, 0.1, { speed: 2, life: 0.4, size: 0.05, grav: 10 });
+  if (e.type === 'gaikotsu' && e.hp <= 0 && !e.broke && kb !== 0) {   // 1回目は くずれるだけ
+    e.broke = true; e.hp = 1; e.fuse = 1; e.vx *= 0.3; e.vz *= 0.3; sfxAt('die_gai', e.x, e.y, e.z); fxPuff(e.x, e.y + 0.8, e.z, 10, 0.9, 0.87, 0.78, { speed: 2.4, life: 0.6, size: 0.07, grav: 12 });
+    return true;
+  }
+  if (e.type === 'zombi' && e.hp > 0) callPack(e);
+  if (e.type === 'oogumo') e.mad = 400;
   if (e.hp <= 0) { e.death = 1; sfxAt('die_' + MOBS[e.type].voice, e.x, e.y, e.z); }
   return true;
 }
+// ゾンビの なかま呼び：16マス以内の ゾンビが おこって 走ってくる
+function callPack(e) {
+  let n = 0; for (const o of ents) if (o.kind === 'mob' && o.type === 'zombi' && !o.remote && o !== e && !o.dead && o.hp > 0 && Math.hypot(o.x - e.x, o.y - e.y, o.z - e.z) < 16) { if (o.mad <= 0) n++; o.mad = 240; }
+  e.mad = 240; if (n) sfxAt('say_zombi', e.x, e.y, e.z);
+}
+function riseFx(world, e) { const b = world.getBlock(Math.floor(e.x), Math.floor(e.y - 0.5), Math.floor(e.z)); if (b && e.age % 2 === 0) fxBlockBits(e.x, e.y + 0.1, e.z, b, 2, 0.8); if (e.age % 9 === 0) sfxAt('dig_' + (b && BLOCKS[b] ? BLOCKS[b].sound : 'dirt'), e.x, e.y, e.z); }
 function mobTick(world, e) {
   const d = MOBS[e.type];
   e.age++;
@@ -471,12 +527,19 @@ function mobTick(world, e) {
       e.dead = true;
       if (e.type === 'hoshikui') hoshiReward(world, e);
       if (!(e.baby > 0)) for (const [id, n] of d.drops(e)) if (n > 0) spawnDrop(e.x, e.y + 0.4, e.z, id, n + (e.loot ? rnd(e.loot + 1) : 0), 0);
-      if (e.pk && !(e.baby > 0) && !d.vehicle) spawnXp(e.x, e.y + 0.4, e.z, e.type === 'hoshikui' ? 300 : d.boss ? 80 : d.hostile ? 5 : 1 + rnd(3));   // 人が たおした時だけ 経験値
+      if (e.pk && !(e.baby > 0) && !d.vehicle) spawnXp(e.x, e.y + 0.4, e.z, e.type === 'hoshikui' ? 300 : d.boss ? 80 : d.hostile ? (NIGHT.kind === 1 ? 10 : 5) : 1 + rnd(3));   // 人が たおした時だけ 経験値
       fxPuff(e.x, e.y + e.h * 0.5, e.z, d.boss ? 60 : 10, 0.85, 0.85, 0.85, { speed: d.boss ? 5 : 1.5, life: 0.9, size: 0.1, spread: e.hw * 2 });
       if (e.lastBy && net.on && e.lastBy !== net.pid) net.dm(e.lastBy, { t: 'kill', ty: e.type }); else if (!e.noCredit) player.onKill(e);
     }
     return;
   }
+  if (e.mad > 0) e.mad--;
+  if (e.type === 'gaikotsu' && e.fuse > 0) {   // ばらばら：4秒で 組みなおす
+    if (++e.fuse > 80) { e.fuse = 0; e.broke = false; e.hp = 9; e.hurt = 6; sfxAt('say_gai', e.x, e.y, e.z); }
+    else if (e.fuse > 62 && e.fuse % 5 === 0) sfxAt('hurt_gai', e.x, e.y, e.z);
+    e.vy -= 1.4; e.vx *= 0.7; e.vz *= 0.7; moveStep(world, e, e.vx * 0.05, e.vy * 0.05, e.vz * 0.05, 0); if (e.y < -20) e.dead = true; return;
+  }
+  if (e.type === 'zombi' && e.fuse > 0) { e.fuse--; riseFx(world, e); e.vx = e.vz = 0; return; }   // 地面から はい出ている間
   if (d.vehicle) {   // ボート・トロッコ：考えない。水に うく・落ちる・すべって止まる だけ
     const fw = fluidAt(world, e.x, e.y + 0.14, e.z);   // 底が 水面の高さに 来るように うく（中に 水が 見えないように）
     if (fw === 1) e.vy = Math.min(e.vy * 0.8 + 0.6, 1.6); else if (fluidAt(world, e.x, e.y - 0.02, e.z) === 1) e.vy *= 0.5; else e.vy -= 1.4;
@@ -544,16 +607,29 @@ function mobTick(world, e) {
           spawnShot(sx, sy, sz, ax / al * 15, ay / al * 15, az / al * 15, 1, 7); sfxAt('spit', e.x, e.y, e.z);
         }
       } else wander(world, e, d);
-    } else if (canTarget && pd3 < 22) {
+    } else if (e.type === 'oogumo') {
+      const lit = world.lightLevel(Math.floor(e.x), Math.floor(e.y + 0.4), Math.floor(e.z)) > 11;   // 明るい所では おとなしい
+      if (canTarget && pd3 < 18 && (e.mad > 0 || !lit)) {
+        chasing = true; wantYaw = Math.atan2(-pdx, -pdz); wantSpeed = d.speed;
+        if (pdist < 1.5 && Math.abs(pdy) < 1.5) { wantSpeed = 0; if (e.atkCd === 0) { e.atkCd = 22; e.swing = 8; hitTarget(T, d.dmg * DIFF_DMG[game.diff], e.x, e.z, 5, d.name); } }
+        else if (e.onGround && pdist > 2.2 && pdist < 5.5 && --e.timer <= 0) { e.timer = 40 + rnd(40); e.vy = 7.6; e.vx = pdx / pdist * 7; e.vz = pdz / pdist * 7; e.kb = 8; sfxAt('hop', e.x, e.y, e.z); }
+      } else wander(world, e, d);
+    } else if (canTarget && pd3 < (e.mad > 0 ? 40 : 22)) {
       chasing = true;
-      wantYaw = Math.atan2(-pdx, -pdz); wantSpeed = d.speed;
+      wantYaw = Math.atan2(-pdx, -pdz); wantSpeed = d.speed * (e.type === 'zombi' && e.mad > 0 ? 1.65 : 1);
+      if (e.type === 'zombi' && e.hitH && e.age % 28 === 0) {   // とびらの前では どんどん たたく（こわれない）
+        for (const q of [0, 0.8]) {   // 戸の板は マスのはしに あるので、足もとのマスと その先を見る
+          const fx = Math.floor(e.x - Math.sin(e.yaw) * q), fz = Math.floor(e.z - Math.cos(e.yaw) * q), b = world.getBlock(fx, Math.floor(e.y + 0.5), fz); if (SHAPE[b] !== S_DOOR) continue;
+          e.swing = 8; sfxAt('knock', fx, e.y, fz); fxBlockBits(fx + 0.5, e.y + 1.2, fz + 0.5, b, 3, 0.4); break;
+        }
+      }
       if (pdist < 1.25 && Math.abs(pdy) < 1.8) {
         wantSpeed = 0;
         if (e.atkCd === 0) { e.atkCd = 20; e.swing = 8; hitTarget(T, d.dmg * DIFF_DMG[game.diff], e.x, e.z, 6, d.name); }
       }
     } else wander(world, e, d);
     if (d.burns && e.age % 20 === 0 && !world.wx && world.dayFactor() > 0.75 && (world.getLightRaw(Math.floor(e.x), Math.floor(e.y + e.h), Math.floor(e.z)) >> 4) === 15 && fl !== 1) {
-      e.fire = 25; hurtMob(e, 3, e.x, e.z, 0); fxPuff(e.x, e.y + 1, e.z, 12, 0.25, 0.2, 0.45, { speed: 1.2, life: 1.1, size: 0.1, up: 1.4 });
+      e.fire = 25; hurtMob(e, 3, e.x, e.z, 0); fxPuff(e.x, e.y + 1, e.z, 12, e.type === 'shade' ? 0.25 : 1, e.type === 'shade' ? 0.2 : 0.5, e.type === 'shade' ? 0.45 : 0.15, { glow: e.type !== 'shade', speed: 1.2, life: 1.1, size: 0.1, up: 1.4 });
     }
   } else {
     passiveLife(world, e, d);
@@ -573,7 +649,8 @@ function mobTick(world, e) {
       const tx = -Math.sin(e.yaw) * wantSpeed, tz = -Math.cos(e.yaw) * wantSpeed, acc = e.onGround || fl ? 0.4 : 0.08;
       e.vx += (tx - e.vx) * acc; e.vz += (tz - e.vz) * acc;
     }
-    if (wantSpeed > 0 && e.hitH && e.onGround) e.vy = 8.3;
+    if (e.type === 'oogumo') { const up = wantSpeed > 0 && e.hitH && chasing; if (up) e.vy = 4.6; e.climb += ((up ? 1 : 0) - e.climb) * 0.35; }   // かべを のぼる
+    else if (wantSpeed > 0 && e.hitH && e.onGround) e.vy = 8.3;
     if (wantSpeed > 0 && e.onGround && !d.hostile) {   // 崖に近づいたら向きを変える
       const ax = Math.floor(e.x - Math.sin(e.yaw) * 0.9), az = Math.floor(e.z - Math.cos(e.yaw) * 0.9), ay = Math.floor(e.y);
       if (!SOLID[world.getBlock(ax, ay - 1, az)] && !SOLID[world.getBlock(ax, ay - 2, az)] && !SOLID[world.getBlock(ax, ay - 3, az)]) { e.moveYaw += 2 + Math.random() * 2; e.vx *= 0.2; e.vz *= 0.2; }
@@ -811,6 +888,11 @@ function spawnSpot(world, x, y, z) {   // 下が固いブロックで、体の�
   const below = world.getBlock(x, y - 1, z), a = world.getBlock(x, y, z), b = world.getBlock(x, y + 1, z);
   return OPAQUE[below] === 1 && below !== B.bedrock && !SOLID[a] && !SOLID[b] && !FLUID[a] && !FLUID[b];
 }
+// 出る割合（重み）。夜の地上・赤い月の夜・洞窟
+const SPAWN_NIGHT = [['zombi', 27], ['shade', 18], ['gaikotsu', 14], ['oogumo', 13], ['yumikage', 11], ['bakudake', 8], ['itohaki', 5], ['wisp', 4]];
+const SPAWN_RED = [['zombi', 48], ['gaikotsu', 18], ['oogumo', 14], ['shade', 10], ['yumikage', 6], ['wisp', 4]];
+const SPAWN_CAVE = [['gaikotsu', 24], ['oogumo', 20], ['zombi', 18], ['shade', 14], ['itohaki', 9], ['yumikage', 8], ['bakudake', 7]];
+function pickW(L) { let s = 0; for (const q of L) s += q[1]; let r = Math.random() * s; for (const q of L) { r -= q[1]; if (r < 0) return q[0]; } return L[0][0]; }
 function trySpawnHostile(world, R) {
   if (world.dim === 1) return trySpawnHomura(world, R);
   if (world.dim === 2) return trySpawnSora(world, R);
@@ -822,16 +904,19 @@ function trySpawnHostile(world, R) {
   const ws = game.worldSpawn; if (Math.hypot(ws.x - x, ws.y - y, ws.z - z) < 24) return false;
   if (world.biomeAt(x, z) === BIOME.MUSHROOM) return false;   // キノコの島には敵が出ない
   const under = (world.getLightRaw(x, y, z) >> 4) < 4, below = world.getBlock(x, y - 1, z), rr = Math.random();
-  let type = 'shade';
-  if (under) type = (rr < 0.3 && y < 46 && (below === B.stone || below === B.cobble || below === B.gravel || (below >= B.granite && below <= B.andesite))) ? 'rock' : (rr > 0.9 && y < 34) ? 'wisp' : rr > 0.78 ? 'itohaki' : rr > 0.66 ? 'yumikage' : rr > 0.56 ? 'bakudake' : 'shade';
-  else type = rr > 0.93 ? 'wisp' : rr > 0.83 ? 'itohaki' : rr > 0.67 ? 'yumikage' : rr > 0.53 ? 'bakudake' : 'shade';
-  const n = type === 'shade' ? 1 + rnd(3) : type === 'rock' || type === 'itohaki' ? 1 + rnd(2) : 1;
+  let type = 'shade'; const nk = NIGHT.kind;
+  if (under) type = (rr < 0.3 && y < 46 && (below === B.stone || below === B.cobble || below === B.gravel || (below >= B.granite && below <= B.andesite))) ? 'rock' : (rr > 0.94 && y < 34) ? 'wisp' : pickW(SPAWN_CAVE);
+  else type = pickW(nk === 1 ? SPAWN_RED : SPAWN_NIGHT);
+  const n = type === 'zombi' ? 2 + rnd(3) : type === 'shade' ? 1 + rnd(2) : type === 'rock' || type === 'itohaki' || type === 'gaikotsu' ? 1 + rnd(2) : 1;
   let made = 0;
   for (let k = 0; k < n; k++) {
     const mx = k ? x + rnd(9) - 4 : x, mz = k ? z + rnd(9) - 4 : z, my = k ? findFloor(world, mx, y + 3, mz) : y;
     if (my === null || !world.isLoaded(mx, mz) || !spawnSpot(world, mx, my, mz) || (world.getLightRaw(mx, my, mz) & 15) > 0) continue;
+    if (type === 'oogumo') { let ok = true; for (let q = 0; q < 9; q++) if (SOLID[world.getBlock(mx - 1 + q % 3, my, mz - 1 + (q / 3 | 0))]) ok = false; if (!ok) continue; }   // からだが 大きいので 広い所だけ
     const e = spawnMob(type, mx + 0.5, type === 'wisp' ? my + 1.5 : my, mz + 0.5); made++;
     if (type === 'wisp') e.spinOff0 = Math.random() * 6.28;
+    if (type === 'zombi') e.fuse = 40 + rnd(20);
+    if (nk === 1 && !under) e.loot = 1;   // 赤い月の夜は 落とし物が多い
   }
   return made > 0;
 }
@@ -882,7 +967,7 @@ function spawnCycle(world) {
   if (player.dead) return;
   const R = Math.max(40, Math.min(128, (Math.min(settings.viewDist, world.dim === 1 ? 6 : 99) - 1) * 16));   // ホムラの底は 読みこむ広さが6チャンクまで
   // 上限は、読みこんでいる広さに合わせる（見える距離が短い端末で、まわりが敵だらけにならないように）
-  const hcap = Math.max(4, Math.round(HOSTILE_CAP[game.diff] * (R / 128) * (R / 128))), pcap = R >= 96 ? 10 : 6;
+  const hcap = Math.max(4, Math.round(HOSTILE_CAP[game.diff] * NIGHT.cap(world) * (R / 128) * (R / 128))), pcap = R >= 96 ? 10 : 6;
   if (hostileOn && hostile < hcap) for (let t = 0; t < 10; t++) if (trySpawnHostile(world, R)) break;
   if (world.dim === 1 && hostileOn) fortSpawn(world);
   const every = (passive === 0 || game.sessionT < 1200) ? 60 : 400;
@@ -933,7 +1018,7 @@ function drawArrow(world, e, x, y, z) {
 }
 function drawMob(world, e, x, y, z, alpha) {
   if (e.type === 'hoshikui') { drawHoshi(world, e, x, y, z, alpha); return; }
-  const d = MOBS[e.type], model = MODELS[d.model], sc = (d.scale || 1) / 16 * (e.baby > 0 ? 0.55 : 1) * (e.fuse > 0 ? 1 + e.fuse / 30 * 0.28 : 1);
+  const d = MOBS[e.type], model = MODELS[d.model], sc = (d.scale || 1) / 16 * (e.baby > 0 ? 0.55 : 1) * (e.fuse > 0 && e.type === 'bakudake' ? 1 + e.fuse / 30 * 0.28 : 1);
   if (d.glow) { _lcE[0] = _lcE[1] = _lcE[2] = 1; _dynSky = 0; } else lightRGB(world.getLightRaw(Math.floor(e.x), Math.floor(e.y + e.h * 0.6), Math.floor(e.z)), _lcE);
   let r = _lcE[0], g = _lcE[1], b = _lcE[2];
   if (e.hurt > 0 || e.hp <= 0) { r = Math.min(1.2, r * 1.6 + 0.2); g *= 0.45; b *= 0.45; }
@@ -941,12 +1026,15 @@ function drawMob(world, e, x, y, z, alpha) {
   m4Translate(_mm, x, y, z); m4RotY(_mr, yaw); m4Mul(_mm, _mm, _mr);
   if (e.hp <= 0 && !d.boss) { m4RotZ(_mr, Math.min(1, e.death / 10) * 1.5708); m4Mul(_mm, _mm, _mr); }
   if (d.boss && e.hp <= 0) { const k = 1 - Math.min(1, e.death / 50) * 0.5; m4Scale(_mr, k, 1 - e.death / 60, k); m4Mul(_mm, _mm, _mr); }
+  if (e.climb > 0.02) { m4Translate(_mr, 0, 0.35 * e.climb, -0.2 * e.climb); m4Mul(_mm, _mm, _mr); m4RotX(_mr, 1.25 * e.climb); m4Mul(_mm, _mm, _mr); }   // かべをのぼる すがた
   m4Scale(_mr, sc, sc, sc); m4Mul(_mm, _mm, _mr);
+  const pile = e.type === 'gaikotsu' && e.fuse > 0 ? Math.min(1, e.fuse / 5, (81 - e.fuse) / 14) : 0, rise = e.type === 'zombi' && e.fuse > 0 ? Math.min(1, e.fuse / 45) : 0, dsky = _dynSky;
   const sw = Math.sin(e.walk) * e.walkAmp;
   const sheep = d.model === 'sheep', wc = sheep ? (e.sheared ? SHEARED_RGB : e.color ? TINT_RGB[e.color + 1] : null) : null;
   for (const p of model) {
     let rx = 0, ry = 0, rz = 0, ox = 0, oy = 0, oz = 0, pr = r, pg = g, pb = b;
-    const id = p.id;
+    const id = p.id, gl_ = id.charCodeAt(0) === 103 && id.startsWith('glow');
+    if (gl_) { pr = pg = pb = pile > 0.5 ? 0.5 : 2.2; _dynSky = 0; } else _dynSky = dsky;
     if (wc && id === 'body') { pr = r * wc[0]; pg = g * wc[1]; pb = b * wc[2]; }   // 毛の色（かられた後は はだの色）
     if (d.vehicle) { /* 動かない */ } else
     if (d.model === 'horse') {
@@ -973,6 +1061,27 @@ function drawMob(world, e, x, y, z, alpha) {
       else if (id === 'leg1' || id === 'leg2') rx = e.sit ? (id === 'leg2' ? -1.35 : 0) : -sw * 0.9;
       else if (id === 'body') { if (e.sit) { rx = -0.42; oy = -1.2; } }
       else { rx = e.headPitch + Math.sin(t * 0.05 + e.spinSeed0) * 0.06 - (e.swing > 0 ? 0.4 : 0); if (e.sit) oy = 1.4; }
+    } else
+    if (d.model === 'zombi') {
+      const lunge = e.swing > 0 ? Math.sin(e.swing / 8 * Math.PI) : 0, w2 = Math.sin(t * 0.07 + e.spinSeed0);
+      if (id === 'leg0') rx = sw * 0.75; else if (id === 'leg1') rx = -sw * 0.5;   // 片足を ひきずる
+      else if (id === 'arm0') { rx = -1.35 + w2 * 0.12 - sw * 0.12 - lunge * 0.9; ry = 0.1; } else if (id === 'arm1') { rx = (e.mad > 0 ? -1.5 : -0.95) - w2 * 0.12 + sw * 0.12 - lunge * 0.9; ry = -0.12; }
+      else if (id === 'body' || id === 'hem') { rx = -0.1; rz = sw * 0.05; }
+      else { rz = 0.14 + w2 * 0.09; rx = 0.06; oz = -1; if (id === 'jaw') oy = -0.4 - lunge * 1.2 - (e.mad > 0 ? 0.6 : 0); }
+      if (rise > 0) { oy -= rise * 31; if (id.startsWith('arm')) { rx = -2.7 + Math.sin(t * 0.5) * 0.25; oy += rise * 9; } }
+    } else if (d.model === 'gaikotsu') {
+      if (id === 'leg0') rx = sw * 1.0; else if (id === 'leg1') rx = -sw * 1.0;
+      else if (id === 'arm0' || id.startsWith('club')) { rx = 0.5 - sw * 0.4 + (e.swing > 0 ? 2.3 * Math.sin(Math.min(1, e.swing / 8) * Math.PI) : 0); rz = -0.05; }
+      else if (id === 'arm1') { rx = sw * 0.6; rz = 0.08; }
+      else if (id === 'head' || gl_) { rx = 0.04 + Math.sin(e.walk * 2) * 0.05 * e.walkAmp; ry = Math.sin(t * 0.05 + e.spinSeed0) * 0.2; }
+      else if (id === 'jaw') { rx = 0.04; ry = Math.sin(t * 0.05 + e.spinSeed0) * 0.2; oy = -Math.abs(Math.sin(t * 0.45)) * 0.5; }
+      if (pile > 0) {   // ばらばらに 地面へ
+        const h = id.startsWith('glow') || id === 'jaw' ? 7 : id.length * 3 + id.charCodeAt(id.length - 1), a = h * 2.4, q = pile * pile, sh = e.fuse > 62 ? Math.sin(t * 2.2 + h) * 0.4 : 0;
+        ox = ox * (1 - q) + (Math.cos(a) * 5 + sh) * q; oz = oz * (1 - q) + Math.sin(a) * 5 * q; oy = oy * (1 - q) - (p.pv[1] - 1.6) * q; ry = ry * (1 - q) + a * q; rx = rx * (1 - q) + (id.startsWith('leg') || id.startsWith('arm') || id === 'spine' ? 1.5 : 0.15) * q;
+      }
+    } else if (d.model === 'oogumo') {
+      if (id.startsWith('leg')) { const i = id.charCodeAt(3) - 48, s = i & 1 ? 1 : -1, k = i >> 1, ph = e.walk * 1.7 + (k & 1 ? Math.PI : 0) + (s > 0 ? Math.PI : 0); ry = s * (0.62 - k * 0.42) + Math.sin(ph) * 0.32 * e.walkAmp; oy = Math.max(0, Math.cos(ph)) * 1.6 * e.walkAmp + (e.onGround || e.climb > 0.3 ? 0 : 2); }
+      else { oy = Math.sin(t * 0.09) * 0.35; if (id === 'abd') rx = 0.12 + Math.sin(t * 0.07) * 0.05; else if (id !== 'body') rx = e.swing > 0 ? 0.4 : 0; if (id.startsWith('fang')) rx += Math.sin(t * 0.3) * 0.12; }
     } else
     if (d.model === 'yumikage') {
       const aim = e.swing > 0 ? Math.min(1, (17 - e.swing) / 6) : 0;   // 弓をかまえる
@@ -1014,7 +1123,7 @@ function drawMob(world, e, x, y, z, alpha) {
         rx = -sw * 0.5 * side + Math.sin(t * 0.07 + side) * 0.08; rz = side * (0.08 + Math.sin(t * 0.05) * 0.04);
         if (e.swing > 0) rx = -1.9 * Math.sin(Math.min(1, e.swing / (d.boss ? 20 : 8)) * Math.PI);
         if (d.boss && e.slam > 6) rx = -2.6;
-      } else if (id === 'head' || id === 'crown' || id.startsWith('spike')) { rz = Math.sin(t * 0.04) * 0.12; rx = 0.1; }
+      } else if (id === 'head' || gl_ || id === 'crown' || id.startsWith('spike')) { rz = Math.sin(t * 0.04) * 0.12; rx = 0.1; }
     } else if (d.model === 'chicken') {
       if (id === 'leg0') rx = sw * 1.1; else if (id === 'leg1') rx = -sw * 1.1;
       else if (id.startsWith('wing')) rz = (id === 'wing0' ? 1 : -1) * (e.onGround ? 0 : (0.9 + Math.sin(t * 1.6) * 0.7));
