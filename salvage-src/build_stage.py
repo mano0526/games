@@ -1,0 +1,1 @@
+import sys; sys.argv = ['stage.py']; exec(compile(open('stage.py').read(), 'stage.py', 'exec')); exec(compile(open('props.py').read(), 'props.py', 'exec')); bpy.ops.wm.save_as_mainfile(filepath=S + '/work/stage.blend')
