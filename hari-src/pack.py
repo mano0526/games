@@ -5,9 +5,14 @@ from PIL import Image
 import shutil, imageio.v3 as iio
 D=sys.argv[1]; os.makedirs(D,exist_ok=True); mp=f'{D}/meta.json'; meta=json.load(open(mp)) if os.path.exists(mp) else dict(lm={},lmMean={},sky={})
 if 'tex' in sys.argv:
-    for n,q,sz in(('plank_c',82,2048),('plank_n',78,2048),('plank_r',60,1024),('beam_c',82,2048),('beam_n',76,2048),('beam_r',60,1024),('stone_c',80,1024),('stone_n',80,1024),('cloth_c',80,1024),('cloth_n',82,1024),('metal_c',80,1024),('metal_n',80,1024),('metal_rm',70,1024),('straw_c',84,512),('straw_n',82,512),('hay_c',86,2048),('hay_n',82,2048),('floor_c',84,2048),('floor_n',80,2048)):
-        im=Image.open(f'{OUT}/{n}.png').convert('RGB'); im=im.resize((sz,sz),Image.LANCZOS) if im.size[0]!=sz else im; im.save(f'{D}/{n}.webp',quality=q,method=6)
-    for f in('human.bin','human.json'): shutil.copy(f'{OUT}/{f}',D)
+    J=[('plank_c',84,2048),('plank_n',80,2048),('plank_r',62,1024),('beam_c',84,2048),('beam_n',78,2048),('beam_r',62,1024),('stone_c',82,1024),('stone_n',82,1024),('stone_r',62,512),('cloth_c',80,1024),('cloth_n',82,1024),('sack_c',84,1024),('sack_n',82,1024),('wool_c',84,1024),('wool_n',82,1024),('linen_c',84,1024),('linen_n',82,1024),('denim_c',84,1024),('denim_n',82,1024),('metal_c',82,1024),('metal_n',80,1024),('metal_rm',70,1024),('straw_c',84,512),('straw_n',82,512),('hay_c',86,2048),('hay_n',82,2048),('floor_c',85,2048),('floor_n',80,2048)]
+    J+=[(n,q,4096) for n,q in(('plank_c',82),('plank_n',78),('beam_c',82),('beam_n',76),('floor_c',84),('floor_n',78))]
+    def one(j):
+        n,q,sz=j; im=Image.open(f'{OUT}/{n}.png').convert('RGB'); im=im.resize((sz,sz),Image.LANCZOS) if im.size[0]!=sz else im; im.save(f'{D}/{n}{"_4k" if sz==4096 else ""}.webp',quality=q,method=4)
+    from concurrent.futures import ThreadPoolExecutor
+    list(ThreadPoolExecutor(3).map(one,J))
+    for f in('human.bin','human.json'):
+        if os.path.exists(f'{OUT}/{f}'): shutil.copy(f'{OUT}/{f}',D)
 import cv2
 for m in('asa','yuu','yoru','ame'):
     p=f'{OUT}/lm_{m}.npy'

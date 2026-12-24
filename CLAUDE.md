@@ -18,6 +18,9 @@
 | netplay.js | パーティ・キッチン用のオンライン部品（リモートプレイ方式）。カートとワナワナは使っていない |
 | block.html | block（マイクラ風の3D箱庭、1〜4人）。**ソースは block-src/**（下の「block」の章）。block.html は作った結果なので直接いじらない |
 | block-src/ | block のソース一式（src/*.js・index.template.html・build.py・test/）と作業メモ NOTES.md |
+| hari.html ／ hari/ | わらの中の針（1人用、3D）。**hari/ の中は作った結果**。ソースは hari-src/（下の「わらの中の針」の章） |
+| hari-log.html ／ hari/log/ | わらの中の針の 更新記録（log.js に 新しい順で足す。絵も ここ） |
+| hari-src/ | わらの中の針のソース（web/*.js と、素材・形・光の焼きこみを作る Python） |
 | netdb.js | 共通部品：各自の端末で動かす方式のDB（`NetDB.open(game)`／`NetDB.mem()`）、全ゲーム共通の部屋一覧 `NetDB.lobby`（np/lobby/）、共通の名前 `NetDB.name` と音量 `NetDB.vol`。カート・ワナワナ・一覧ページ・netplay.js が使う |
 
 ## オンラインの仕組み
@@ -234,6 +237,20 @@
 - **天気（2026-11-18、`block-src/src/10c_weather.js`）**：天気は「種」と「時計」だけで決まる（`weatherAt(seed, こま)`、1こま4分。時計 `WX.clock()` は 1人用＝`world.tick`、みんなの世界＝サーバーの時計。**通信は いらない**）。`WX.tick`／`WX.frame`／`WX.draw`、`world.wx`（0 晴れ／1 雨／2 かみなり）、`R.wx`（空の色・きり）。寒い所は雪（つもる）、砂漠は ふらない（`WX_COLD`）。試験用 `WX.force`。**入れ物の名前は `WX`（`wx` は「世界の x」で使われている）**。テスト `test/t_weather.py`、`test/mp21.py`。
 - できたもの：マルチ、設定の作り直し（4画面・キー設定）、バイオームの作り直し（gv2）、地図、ブロックの大量追加、べつの世界とボス、軽量化、動物を飼う・ふやす＋作物、弓矢と盾＋敵の種類、持ち方と持ち物画面の作り直し、経験値・力をこめる・くすり、村と村人＋見はり塔、乗り物（ボート・ウマ・トロッコ）と ソラの羽、天気。
 - ユーザーが 2026-11-18 に確定した予定は 全部できた（次は ユーザーの指摘・希望を待つ）。くわしくは block-src/NOTES.md。
+
+## わらの中の針（hari.html、2026-12-25 新規）
+- 遊び：わらの山から針をさがす。軽くクリック＝小さく安全に掘る／長おし＝大きく どける（速いが、その中に針があると 刺さって＋10秒・針は近くへ とんで きらっと光る。＝罰と手がかりが いっしょ）。磁石3回・灯り・のぞきこみ。宝もの −8秒、くぎ ＋3秒。時間切れでも「灯りをともして続ける」。時間がたつほど針の光が わらのすき間から もれる（`hp`）。面は `LV`（5つ）＋日がわり。
+- しくみ：three.js（esbuild で hari/game.js に まとめる）。わらは高さの表 `Hay`（どかした分は必ず どこかに積もる）＋本物の形のわらの束。間接光は Blender の Cycles で焼いた絵（`lm_{時間帯}.webp`・空気の色 `env_*.hdr`・道具は頂点ごと `props.bin`）、太陽と灯りの直接の光・影は その場で計算。時間帯は asa/yuu/yoru/ame。main.js の `MODES` と bake.py の `P` は 太陽の向き・色を 必ずそろえる。
+- 作り方（順番）：`HARI_OUT=作業場所`、Python は `pip install bpy numpy pillow opencv-python-headless OpenEXR`。
+  1. 素材：`scan.py -- hay|floor`（わらと土を形から撮る）→ `tex.py`（わら1本・布など）→ Poly Haven の 4K を `PH=` に入れて `tex_ph.py`（板・はり・石・土・さび・布。同じ名前で上書き）
+  2. 形：`PHM=モデル置き場 barn.py`（納屋。道具は `ph(名前,x,y,…)`）、`human.py`（人。MPFB の素体と 布の計算）
+  3. 焼きこみ：`bake.py -- 時間帯 lm|env|out|pv`（lm は RES=2048 SPP=24 で 1つ 約6〜10分）
+  4. 書き出し：`pack.py hari [tex]`、`props.py hari`、barn_raw.glb は `npx gltf-transform meshopt … --level medium --quantize-texcoord 14`
+  5. `hari-src/build.sh node_modulesのある場所`（three・esbuild・@gltf-transform/cli）
+- **barn.py を動かしたら 焼きこみの絵の ならびも変わる**ので、lm を4つとも焼き直して pack するまで barn.glb を入れかえない（光が まだらになる）。
+- テスト：`python3 -m http.server 8777 --bind 127.0.0.1` ＋ `test/shot.js 出力.png 幅 高さ 画質 "JS"`（?test=1 で手動コマ送り、`window.__h`）。`test/logic.js.txt`＝全部の面を通す、`test/naive.py 面 種 tap|big`＝針の場所を知らない人の まねで かかる時間を測る（2026-12-25：大きく掘る人で 約30秒／70秒／2分／1分40秒／3分）。
+- 素材の出どころ：Poly Haven（CC0。板・石・土・布・さび・道具・ランプ）、MakeHuman/MPFB の素体（CC0）、three.js（MIT）。`@zaisma/materials-realistic` は 使用条件が合わないので使わない。
+- できていないこと：本物の GPU での速さは未確認（この環境に GPU がない）。人や実機での確認も まだ。
 
 ## 残っている課題・案（ユーザーの要望順）
 - カートの作り直しは実施済み（2026-11-15）。ユーザーの実機確認待ち。特にオンライン（Firebase 本番）は作業環境から外に通信できないため未確認。

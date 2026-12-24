@@ -1,0 +1,10 @@
+const out=[];const sum=()=>g.hay.ht.reduce((a,b)=>a+b,0);
+const W2=ms=>new Promise(r=>setTimeout(r,ms));
+const look=p=>{const c=g.cam.position,dx=p.x-c.x,dy=p.y-c.y,dz=p.z-c.z;g.yaw=Math.atan2(dx,dz);g.pitch=-Math.atan2(dy,Math.hypot(dx,dz))};
+const goNear=it=>{let a=Math.atan2(it.p.z+.8,it.p.x)+(g.__t=(g.__t||0)+1)%5*.5-1;g.hu.place(it.p.x+Math.cos(a)*1.0,it.p.z+Math.sin(a)*1.0,0);look(it.o.position);S(30);for(let q=0;q<9;q++){look({x:it.p.x,y:g.hay.H(it.p.x,it.p.z),z:it.p.z});S(3)}};
+for(const lv of [0,1,2,3,4,'day']){await g.start(lv,11+(lv|0));g.intro=0;S(3);const v0=sum();let n=0,mg=0,reach=0;
+ while(g.left>0&&n<60&&g.st==='play'){const it=g.items.find(i=>i.role==='needle'&&!i.got);if(g.win){S(5);continue}goNear(it);reach=Math.max(reach,g.hd);if(it.ex){look(it.o.position);S(14);mg=Math.max(mg,it.g);look(it.o.position);S(2);g.digDown();S(2);g.digUp();S(4)}else{look({x:it.p.x,y:g.hay.H(it.p.x,it.p.z),z:it.p.z});S(2);g.digDown();S(2);g.digUp();S(14);await W2(20)}n++}
+ await W2(450);S(90);out.push([lv,g.st,'loops',n,'digs',g.digs,'pr',g.prick,'glint',+mg.toFixed(2),'t',+g.time.toFixed(1),'vol',+(sum()/v0).toFixed(3),'reach',+reach.toFixed(2)].join(' '))}
+await g.start(1,33);g.intro=0;S(3);let it=g.items.find(i=>i.role==='needle');it.p.y=g.hay.H(it.p.x,it.p.z)-.05;goNear(it);const p0=it.p.clone();g.digDown();S(34);g.digUp();S(20);out.push('prick '+g.prick+' moved '+p0.distanceTo(it.p).toFixed(2)+' depth '+(g.hay.H(it.p.x,it.p.z)-it.p.y).toFixed(3));
+g.IN.ev.push('mag');S(30);out.push('mag '+g.mag+' '+g.magT.toFixed(1));g.time=1e4;S(2);out.push('over '+g.st);document.querySelector('[data-g=more]').click();S(3);out.push('more '+g.st+' hint '+!!it.hint);
+g.toTitle();S(3);for(const m of['levels','box','set','keys','main']){}out.push('title '+g.st);return out.join('\n')

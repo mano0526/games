@@ -15,7 +15,7 @@ snd.glint=ok((k=1,pan=0)=>{const t=now();tone(t,3136,.5,.018*k,'sine',pan);tone(
 snd.prick=ok(()=>{const t=now();noise(t,.03,5200,2,.5);const o=tone(t,1500,.18,.16,'triangle');o.frequency.exponentialRampToValueAtTime(240,t+.16);tone(t+.02,96,.35,.45);tone(t+.30,72,.3,.3)});
 snd.found=ok(()=>{const t=now();tone(t,95,.5,.4);[2093,3141,4186.6,5588,7040].forEach((f,i)=>tone(t,f,2.8-i*.35,.13/(1+i*.7),'sine',(i%2-.5)*.4));noise(t,.02,8000,1,.3);[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>pluck(t+.42+i*.11,f,.17))});
 snd.item=ok(()=>{const t=now();pluck(t,659.25,.16);pluck(t+.09,987.8,.16);tone(t,2637,.6,.03)});snd.junk=ok(()=>{const t=now();tone(t,820,.12,.09,'triangle');tone(t+.03,611,.16,.08,'triangle');noise(t,.03,3000,2,.12)});
-snd.ui=ok(()=>{const t=now();noise(t,.03,2400,2,.12);tone(t,392,.09,.06,'triangle')});snd.miss=ok(()=>{noise(now(),.06,1700,1,.10)});
+snd.ui=ok(()=>{const t=now();noise(t,.03,2400,2,.12);tone(t,392,.09,.06,'triangle')});snd.drip=ok((g,pan)=>{const t=now(),f=620+Math.random()*420,o=tone(t,f,.13,.10*g,'sine',pan);o.frequency.exponentialRampToValueAtTime(f*2.1,t+.07);noise(t,.02,2600,3,.05*g,'bandpass',pan)});snd.miss=ok(()=>{noise(now(),.06,1700,1,.10)});
 snd.mag=ok(k=>{const t=now();tone(t,150+k*160,.09,.05+.10*k,'sawtooth');noise(t,.03,3400,3,.05*k)});snd.tick=ok(k=>{tone(now(),k?1318:880,.07,.07,'triangle')});snd.over=ok(()=>{const t=now();[392,349.2,311.1,261.6].forEach((f,i)=>pluck(t+i*.2,f,.16))});
 snd.whoosh=ok((k=1)=>{const t=now(),b=noise(t,.30,500,.8,.16*k,'bandpass');b.frequency.linearRampToValueAtTime(1900,t+.13);b.frequency.linearRampToValueAtTime(420,t+.30)});
 function pluck(t,f,g){tone(t,f,1.5,g,'triangle');tone(t,f*2.003,.8,g*.35);tone(t,f*3.01,.35,g*.16);noise(t,.012,f*3,2,g*.6)}

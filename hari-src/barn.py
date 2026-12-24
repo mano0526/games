@@ -10,7 +10,7 @@ def rot_to(d,up=(0,0,1)):
     d=np.asarray(d,float); d/=np.linalg.norm(d); u=np.asarray(up,float); a=np.cross(u,d)
     if np.linalg.norm(a)<1e-4: a=np.cross([1,0,0],d)
     a/=np.linalg.norm(a); return a,np.cross(d,a),d
-def box(mat,p0,p1,w,t,up=(0,0,1),inner=None,bev=.006,warp=.006,sag=0,seg=None,tone=None,us=1.2,vs=2.4,wear=1,rough=0,lw=1.):
+def box(mat,p0,p1,w,t,up=(0,0,1),inner=None,bev=.006,warp=.006,sag=0,seg=None,tone=None,us=1.0,vs=2.0,wear=1,rough=0,lw=1.):
     """p0→p1 の角材・板。w=よこはば（up×向き）, t=あつみ（up側）。inner=内がわの向き（外がわの面は 焼きこみを小さく）"""
     p0=np.asarray(p0,float); p1=np.asarray(p1,float); L=np.linalg.norm(p1-p0); a,b,d=rot_to(p1-p0,up)
     seg=seg or max(2,int(L/.32)); hw,ht=w/2,t/2; e=min(bev,hw*.6,ht*.6)
@@ -29,6 +29,13 @@ def box(mat,p0,p1,w,t,up=(0,0,1),inner=None,bev=.006,warp=.006,sag=0,seg=None,to
     P=np.r_[0,np.cumsum(el)]; Q=np.r_[0,np.cumsum(el*wt)]; ou,ov=rng.random(2); flip=rng.choice([-1,1])
     jj=np.tile(np.arange(n),seg); ii=np.repeat(np.arange(seg),n)
     uv=np.stack([np.c_[(P[jj+a_])/us+ou,flip*s[ii+b_]/vs+ov] for a_,b_ in((0,0),(1,0),(1,1),(0,1))],1); l=np.stack([np.c_[Q[jj+a_],s[ii+b_]] for a_,b_ in((0,0),(1,0),(1,1),(0,1))],1)*lw
+    if mat=='plank':   # 絵には 板が8枚ならんでいる。1枚をえらび、広い面を その中におさめる（つぎ目を またがない）
+        A_=1 if hw<ht else 0; hh=max(hw,ht); X_=cs[:,A_]; th=2*min(hw,ht); sc=min(1/2.0,.115/max(hh,1e-6)); un=np.zeros((n,2))
+        for q in range(n):
+            q2=(q+1)%n; un[q]=X_[q],X_[q2]
+            if abs(X_[q2]-X_[q])<hh*.6: m_=np.sign(X_[q]+X_[q2]); un[q]=m_*(hh-th*(.5+.5*cs[q,1-A_]/min(hw,ht))),m_*(hh-th*(.5+.5*cs[q2,1-A_]/min(hw,ht)))
+        k_=(int(ou*8)+.5)/8; uu=k_+flip*un*sc
+        uv[:,0,0]=uu[jj,0]; uv[:,1,0]=uu[jj,1]; uv[:,2,0]=uu[jj,1]; uv[:,3,0]=uu[jj,0]
     tn=rng.uniform(.72,1.12) if tone is None else tone
     col=np.zeros((len(V),3)); col[:,0]=tn/1.5; col[:,1]=np.clip(rng.normal(.45,.25,len(V)),0,1)*wear
     add(mat,V,F,uv,l,col)
@@ -36,7 +43,7 @@ def box(mat,p0,p1,w,t,up=(0,0,1),inner=None,bev=.006,warp=.006,sag=0,seg=None,to
     for k,sg in((0,-1),(seg,1)):
         vv=V[k*n:k*n+n]; f=np.arange(n) if sg>0 else np.arange(n)[::-1]; u2=cs[f]
         F2=np.array([[f[0],f[1],f[2],f[3]],[f[0],f[3],f[4],f[7]],[f[4],f[5],f[6],f[7]]]); 
-        add(mat,vv,F2,(cs[F2]/us*[1,.5]+[ou+.3,ov]),(cs[F2]-cs.min(0))*.4*lw+[0,0],np.c_[np.full(n,tn*.62/1.5),np.full(n,.2),np.zeros(n)])
+        add(mat,vv,F2,(cs[F2]*([.5,.5] if mat=='plank' else [1/us,.5/us])*(min(1,.2/max(w,t)) if mat=='plank' else 1)+[(int(ou*8)+.5)/8 if mat=='plank' else ou+.3,ov]),(cs[F2]-cs.min(0))*.4*lw+[0,0],np.c_[np.full(n,tn*.62/1.5),np.full(n,.2),np.zeros(n)])
 def bpy_obj(mat,o,uscale,tone=1.,moss=0,wear=.3,lw=1.,uvmode='smart'):
     """Blender で作った形を 取りこむ"""
     bpy.context.view_layer.objects.active=o; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True)
@@ -164,14 +171,12 @@ def barrel(c,h=.86,r=.27,tone=.85):
             for da,dr in((-w/2,0),(-w/2*.93,.004),(0,.006),(w/2*.93,.004),(w/2,0),(w/2,-.02),(-w/2,-.02)): V.append([ (q+dr)*math.cos(a+da),(q+dr)*math.sin(a+da),zz])
         V=np.array(V)+rng.normal(0,.0005,(len(V),3)); m=7; ii=np.arange(seg)[:,None]*m; j=np.arange(m)[None]; F=np.stack([ii+j,ii+(j+1)%m,ii+m+(j+1)%m,ii+m+j],-1).reshape(-1,4); V=V+np.array(c)
         us=np.linspace(0,w*r*1.1,m); jj=np.tile(np.arange(m),seg); kk=np.repeat(np.arange(seg),m); per=np.r_[0,.02,.05,.08,.10,.12,.22,.24]
-        uv=np.stack([np.c_[per[jj+p]/1.2+rng.random()*0+i*.137,z[kk+q]/2.4+i*.31] for p,q in((0,0),(1,0),(1,1),(0,1))],1); l=np.stack([np.c_[per[jj+p],z[kk+q]] for p,q in((0,0),(1,0),(1,1),(0,1))],1)
+        uv=np.stack([np.c_[per[jj+p]+i*.137,z[kk+q]/2.0+i*.31] for p,q in((0,0),(1,0),(1,1),(0,1))],1); l=np.stack([np.c_[per[jj+p],z[kk+q]] for p,q in((0,0),(1,0),(1,1),(0,1))],1)
         add('beam',V,F,uv,l,np.c_[np.full(len(V),rng.uniform(.8,1.1)*tone/1.5),np.full(len(V),.5),np.zeros(len(V))])
     for z in(.07,.25,h-.25,h-.07): rz=r*(1+.17*math.sin(math.pi*z/h))+.0075; V,F=lathe([(rz-.002,-.02),(rz+.002,-.02),(rz+.002,.02),(rz-.002,.02)],36); bpy_obj('metal',mk(V+[0,0,z],F,c),.6)
     V,F=lathe([(0,h-.03),(r*.99,h-.03)],24); bpy_obj('beam',mk(V,F,c),1.2,tone=.7)
-barrel((-4.35,1.75,0)); barrel((-4.3,1.05,0),.80,.25,.95)
-# バケツ
-V,F=lathe([(0,.012),(.105,.012),(.112,0),(.118,.01),(.150,.27),(.156,.274),(.156,.284),(.150,.284),(.146,.27),(.113,.016),(0,.018)],40); bpy_obj('metal',mk(V,F,(2.95,-3.6,.01),(0,0,0)),.6)
-t=np.linspace(0,np.pi,24); V,F=tube(np.c_[.153*np.cos(t),-.13*np.sin(t),.255-.03*np.sin(t)],.0035); bpy_obj('metal',mk(V,F,(2.95,-3.6,.01)),.6)
+# あかりを つるす 釘
+V,F=tube([(1.7,3.25,1.893),(1.7,3.19,1.890),(1.7,3.14,1.886),(1.7,3.118,1.892),(1.7,3.108,1.905)],.004); bpy_obj('metal',mk(V,F),.5)
 # フォーク（干し草用）
 def fork(loc,rot):
     pts=np.array([[0,0,z] for z in np.linspace(.28,1.62,16)])+np.c_[.006*np.sin(np.linspace(0,5,16)),.004*np.cos(np.linspace(0,6,16)),np.zeros(16)]; V,F=tube(pts,np.linspace(.0155,.0175,16),10); bpy_obj('beam',mk(V,F,loc,rot),1.2,tone=1.35,wear=.8)
@@ -293,9 +298,39 @@ def material(name,tex,tint=(1,1,1),rough=.85,scale=1.,nrm=1.,metal=0):
         if nrm: j=nt.nodes.new('ShaderNodeTexImage'); j.image=bpy.data.images.load(f'{OUT}/{tex}_n.png',check_existing=True); j.image.colorspace_settings.name='Non-Color'; nt.links.new(uv.outputs[0],j.inputs[0]); nm=nt.nodes.new('ShaderNodeNormalMap'); nm.uv_map='UVMap'; nm.inputs[0].default_value=nrm; nt.links.new(j.outputs[0],nm.inputs[1]); nt.links.new(nm.outputs[0],b.inputs['Normal'])
     else: t2.inputs[0].default_value=(1,1,1)
     nt.links.new(t2.outputs[0],vm.inputs[0]); nt.links.new(vm.outputs[0],b.inputs['Base Color']); return m
-MT=dict(plank=('plank',),beam=('beam',),stone=('stone',),metal=('metal',(1,1,1),.55,1,1,.7),rope=('cloth',(.62,.47,.29)),hay=('hay',),straw=('straw',(.80,.62,.33)),cloth_red=('cloth',(.42,.055,.045)),cloth_sack=('cloth',(.60,.46,.29)),floor=('floor',),grass=(None,(.16,.17,.05)))
+MT=dict(plank=('plank',),beam=('beam',),stone=('stone',),metal=('metal',(1,1,1),.55,1,1,.7),rope=('cloth',(.62,.47,.29)),hay=('hay',),straw=('straw',(.80,.62,.33)),cloth_red=('wool',(.55,.075,.06)),cloth_sack=('sack',),floor=('floor',),grass=(None,(.16,.17,.05)))
 for o in objs: o.data.materials.append(material(o.name,*MT[o.name]))
+# ---- Poly Haven の道具（写し取りモデル, CC0）を置く。名前は ph_番号_モデル名
+PHM=os.environ.get('PHM')
+from mathutils import Matrix
+def ph(name,x,y,z=None,yaw=0,scale=1.,pre=None,post=None):
+    b=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{PHM}/{name}/{name}.gltf'); n=[o for o in bpy.data.objects if o not in b]; bpy.context.view_layer.update(); ms=[o for o in n if o.type=='MESH']
+    for o in ms: M=o.matrix_world.copy(); o.parent=None; o.data=o.data.copy(); o.data.transform(M); o.matrix_world=Matrix()
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in ms: o.select_set(True)
+    bpy.context.view_layer.objects.active=ms[0]
+    if len(ms)>1: bpy.ops.object.join()
+    o=bpy.context.view_layer.objects.active; me=o.data; me.transform(Matrix.Scale(scale,4))
+    if pre: me.transform(pre)
+    V=np.zeros(len(me.vertices)*3); me.vertices.foreach_get('co',V); V=V.reshape(-1,3); c=(V.min(0)+V.max(0))/2; me.transform(Matrix.Translation((-c[0],-c[1],-V[:,2].min())))
+    if post: me.transform(post)
+    if z is None: z=float(gheight(np.array(x),np.array(y))[0])-.004
+    me.transform(Matrix.Translation((x,y,z))@Matrix.Rotation(yaw,4,'Z')); me.update(); o.name=f'ph_{len([q for q in bpy.data.objects if q.name.startswith("ph_")]):02d}_{name}'
+    for q in n:
+        try:
+            if q!=o: bpy.data.objects.remove(q)
+        except ReferenceError: pass
+    print(o.name,len(me.vertices),flush=True); return o
+RX=lambda a:Matrix.Rotation(a,4,'X'); RY=lambda a:Matrix.Rotation(a,4,'Y'); RZ=lambda a:Matrix.Rotation(a,4,'Z')
+if PHM:
+    ph('wine_barrel_01',-4.36,1.80,yaw=.4); ph('wine_barrel_01',-4.40,.92,yaw=2.3); ph('wine_barrel_01',4.35,5.75,yaw=1.2)
+    ph('metal_jug',-3.72,1.55,yaw=.6,scale=1.75); ph('metal_jug',-3.80,1.12,yaw=2.4,scale=1.75)
+    ph('wooden_bucket_01',2.45,-3.05,yaw=.7); ph('wooden_bucket_02',-4.30,2.72,yaw=.3); ph('watering_can_metal_01',-4.25,-.35,yaw=2.2,scale=1.25)
+    ph('wicker_basket_01',3.92,-.72,.805,yaw=.35,scale=1.1); ph('wicker_basket_02',4.42,-3.05,.886,yaw=1.1); ph('hand_plane_no4',4.28,-4.15,.886,yaw=1.2); ph('cross_pein_hammer',4.20,-3.95,.886,yaw=.5,pre=RX(math.pi/2)); ph('handsaw_wood',4.52,-4.50,.886,yaw=.15,pre=RY(math.pi/2))
+    ph('rusted_spade_01',-4.70,-1.02,yaw=-math.pi/2,scale=1.12,post=RX(.13)); ph('wooden_broom',-4.62,-2.35,yaw=math.pi/2,post=RX(.12)); ph('wooden_stool_01',2.95,3.02,yaw=.8); ph('jug_01',4.30,-4.72,.886,yaw=2.4,scale=.8)
 bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/barn.blend')
 bpy.ops.object.select_all(action='SELECT')
+for o in bpy.data.objects:
+    if o.name.startswith('ph_'): o.select_set(False)
 bpy.ops.export_scene.gltf(filepath=f'{OUT}/barn_raw.glb',export_format='GLB',use_selection=True,export_apply=True,export_materials='NONE',export_vertex_color='ACTIVE',export_all_vertex_colors=True,export_normals=True,export_yup=True)
 print('barn done',os.path.getsize(f'{OUT}/barn_raw.glb')/1e6)

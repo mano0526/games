@@ -6,7 +6,7 @@ from mathutils import Vector
 MODE=sys.argv[sys.argv.index('--')+1]; WHAT=sys.argv[sys.argv.index('--')+2]
 RES=int(os.environ.get('RES',2048)); SPP=int(os.environ.get('SPP',256))
 bpy.ops.wm.open_mainfile(filepath=f'{OUT}/barn.blend'); sc=bpy.context.scene
-objs=[o for o in bpy.data.objects if o.type=='MESH']
+objs=[o for o in bpy.data.objects if o.type=='MESH' and not o.name.startswith('ph_')]
 # 真ん中の わらの山（影と はね返りのため）
 g=np.linspace(-3,3,90); X,Y=np.meshgrid(g,g); R=np.hypot(X,Y); H=1.18*np.clip(1-(R/2.35)**2,0,1)**.85-.02-.4*(R>2.33); V=np.c_[X.ravel(),Y.ravel()+.8,H.ravel()]; i=(np.arange(89)[:,None]*90+np.arange(89)[None]).ravel(); me=bpy.data.meshes.new('mound'); me.from_pydata(V.tolist(),[],np.c_[i,i+1,i+91,i+90].tolist()); me.update(); mo=bpy.data.objects.new('mound',me); bpy.context.collection.objects.link(mo); uv=me.uv_layers.new(name='UVMap'); vi=np.zeros(len(me.loops),int); me.loops.foreach_get('vertex_index',vi); uv.data.foreach_set('uv',(V[vi,:2]/1.2).astype(np.float32).ravel()); m=bpy.data.materials.new('mound'); m.use_nodes=True; nt=m.node_tree; t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(f'{OUT}/hay_c.png'); nt.links.new(t.outputs[0],nt.nodes['Principled BSDF'].inputs['Base Color']); nt.nodes['Principled BSDF'].inputs['Roughness'].default_value=.8; me.materials.append(m)
 # 太陽の向き（光の進む向き）・色・強さ、空
@@ -21,7 +21,7 @@ if P['e']>0:
 def lamp(loc,e,c=(1,.52,.20)):
     L=bpy.data.lights.new('l','POINT'); L.energy=e; L.color=c; L.shadow_soft_size=.05; o=bpy.data.objects.new('l',L); o.location=loc; bpy.context.collection.objects.link(o); return o
 lamps=[]
-if MODE in('yoru','ame'): lamps=[lamp((1.72,3.02,1.95),34 if MODE=='yoru' else 16),lamp((4.35,-3.6,1.12),12 if MODE=='yoru' else 0)]
+if MODE in('yoru','ame'): lamps=[lamp((1.7,3.108,1.735),34 if MODE=='yoru' else 16),lamp((4.35,-3.6,1.022),12 if MODE=='yoru' else 0)]
 sc.render.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.max_bounces=8; c.diffuse_bounces=6; c.glossy_bounces=2; c.sample_clamp_indirect=8; c.use_adaptive_sampling=True; c.adaptive_threshold=.02; c.caustics_reflective=False; c.caustics_refractive=False
 sc.view_settings.view_transform='AgX'
 if WHAT=='lm':
@@ -37,6 +37,19 @@ if WHAT=='lm':
     ind=bake({'INDIRECT'})
     if sun: sun.hide_render=True
     dr=bake({'DIRECT'}); a=ind+dr; np.save(f'{OUT}/lm_{MODE}.npy',a); print('lm',MODE,a.mean(),np.percentile(a,[50,90,99]))
+if WHAT=='pv':   # 写し取りモデルは 頂点ごとに 回りこみの光を焼く
+    c.samples=SPP; ps=[o for o in bpy.data.objects if o.name.startswith('ph_')]; res={}
+    for o in ps:
+        a=o.data.color_attributes.new('bk','FLOAT_COLOR','POINT'); o.data.color_attributes.active_color=a; o.hide_render=False
+    def bk(f):
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in ps: o.select_set(True)
+        bpy.context.view_layer.objects.active=ps[0]; bpy.ops.object.bake(type='DIFFUSE',pass_filter=f,target='VERTEX_COLORS'); r={}
+        for o in ps: a=o.data.color_attributes['bk']; q=np.zeros(len(a.data)*4,np.float32); a.data.foreach_get('color',q); r[o.name]=q.reshape(-1,4)[:,:3]
+        return r
+    A=bk({'INDIRECT'})
+    if sun: sun.hide_render=True
+    B=bk({'DIRECT'}); np.savez(f'{OUT}/pv_{MODE}.npz',**{k:A[k]+B[k] for k in A}); print('pv',MODE,{k:float((A[k]+B[k]).mean()) for k in A})
 if WHAT in('env','out'):
     cam=bpy.data.objects.new('c',bpy.data.cameras.new('c')); bpy.context.collection.objects.link(cam); sc.camera=cam; cam.data.type='PANO'
     cam.data.panorama_type='EQUIRECTANGULAR'; cam.location=(0,.3,1.75) if WHAT=='env' else (0,-7.2,1.7); cam.rotation_euler=(math.pi/2,0,0); c.samples=SPP; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'

@@ -1,7 +1,7 @@
 // 材質：表面の写し取り素材＋（よごれ・こけ・すれ・ぬれ）の重ね。間接光は Cycles で焼いた絵を使う
 import * as T from 'three';
 const SC=T.ShaderChunk;
-export const U={uWet:{value:0},uTime:{value:0},uTrans:{value:.55},uLmA:{value:null},uLmK:{value:1},uAmb:{value:new T.Color}};
+export const U={uWet:{value:0},uTime:{value:0},uTrans:{value:.55},uLmA:{value:null},uLmK:{value:1},uBk:{value:1},uAmb:{value:new T.Color}};
 const noiseGL=`
 float hN(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hN(i),hN(i+vec2(1,0)),f.x),mix(hN(i+vec2(0,1)),hN(i+vec2(1,1)),f.x),f.y);}
@@ -44,6 +44,13 @@ export function barnMat(tx,o){
       #endif`)
      .replace('#include <lights_fragment_maps>',LM);};
   m.customProgramCacheKey=()=>'b'+o.kind;return m}
+// 写し取りモデル：頂点に焼いた 回りこみの光を使う
+export function propMat(t,b){const m=new T.MeshStandardMaterial({map:t.c,normalMap:t.n,roughnessMap:t.r,metalnessMap:t.r,aoMap:t.r,roughness:1,metalness:1,envMapIntensity:b?1.1:1.3,side:T.DoubleSide});
+  if(b)m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 bk;varying vec3 vB;varying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvB=pow(bk.rgb,vec3(2.2));vW=(modelMatrix*vec4(transformed,1.)).xyz;');
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vB;varying vec3 vW;uniform float uBk,uLmK,uWet;'+noiseGL)
+    .replace('#include <map_fragment>',`#include <map_fragment>\n{float n=fN(vW.xz*7.+vW.y*5.);float du=smoothstep(.42,.75,n);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.090,.066),du*.38*smoothstep(1.1,.0,vW.y)+.05);}`)
+    .replace('#include <lights_fragment_maps>',SC.lights_fragment_maps.replace('irradiance += getIBLIrradiance( geometryNormal );','vec3 bI=vB*uBk;irradiance+=bI;float bL=dot(bI,vec3(.3,.6,.1));').replace('radiance += iblRadiance;','radiance += iblRadiance*clamp(bL*uLmK,0.,1.6);'))};
+  m.customProgramCacheKey=()=>'ph'+b;return m}
 const PH=SC.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );',`reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );
  { float bk = saturate( dot( -geometryNormal, directLight.direction ) ); float vl = pow( saturate( dot( -geometryViewDir, directLight.direction ) ), 3. ); reflectedLight.directDiffuse += directLight.color * diffuseBRDF * vec3(1.05,.86,.52) * ( bk * .62 + vl * .55 ) * uTrans; }`);
 export function hayBase(tx){const m=new T.MeshStandardMaterial({map:tx.map,normalMap:tx.n,roughness:.78,envMapIntensity:1});m.normalScale.set(1.1,1.1);
