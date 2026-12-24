@@ -16,7 +16,7 @@ function mat(shell,tint){const m=new T.MeshStandardMaterial({vertexColors:true,r
     s.fragmentShader='varying vec3 vR;varying vec3 vMt;varying vec3 vRn;uniform float uSh;uniform float uSweat;\n'+NOISE+'\n'+s.fragmentShader
       .replace('#include <color_fragment>',`#include <color_fragment>
       float kd=floor(vMt.z+.5);float bump=0.;float rg=vMt.x;
-      if(uSh>0.){if(vMt.y<.0008)discard;float den=kd>3.5?620.:430.;vec3 q=vR*den+vec3(vn(vR*160.),vn(vR*160.+5.),vn(vR*160.+9.))*2.6;vec3 id=floor(q);float hh=h31(id+7.);float r=length(fract(q)-.5-(vec3(h31(id),h31(id+1.7),h31(id+4.1))-.5)*.4);float clump=.55+.45*vn(vR*70.);if(hh*clump*1.25+.12<uSh||r>.62*(1.-uSh*.75))discard;diffuseColor.rgb*=(.42+.78*uSh)*(.82+.36*h31(id+3.));}
+      if(uSh>0.){if(vMt.y<.0008)discard;float den=kd>3.5?620.:430.;vec3 q=vR*den+vec3(vn(vR*160.),vn(vR*160.+5.),vn(vR*160.+9.))*2.6;vec3 id=floor(q);float hh=h31(id+7.);float r=length(fract(q)-.5-(vec3(h31(id),h31(id+1.7),h31(id+4.1))-.5)*.4);float clump=.55+.45*vn(vR*70.);if(hh*clump*1.25+.12<uSh||r>.62*(1.-uSh*.75))discard;diffuseColor.rgb*=(.50+.62*uSh)*mix(1.,.84+.32*h31(id+3.),clamp(1.5-length(fwidth(vR))*260.,.25,1.));}
       else if(kd>3.5&&kd<4.5){if(vMt.y<.0020*vn(vR*520.)+.0004)discard;diffuseColor.rgb*=.6;}else if(vMt.y>.0008)diffuseColor.rgb*=.5;
       if(kd<.5){bump=vn(vR*900.)*.00016+vn(vR*260.)*.00022;float v=vn(vR*34.);diffuseColor.rgb*=.94+.12*v;diffuseColor.r*=1.+.05*(vn(vR*90.)-.5);rg=mix(rg,rg*.55,uSweat*smoothstep(.35,.7,vn(vR*26.)));}
       else if(kd<1.5){vec2 w=vec2(vR.x+vR.z*.8,vR.y)*1500.;bump=(sin(w.x+w.y)*.5+.5)*.00018+vn(vR*55.)*.0012;diffuseColor.rgb*=.86+.2*vn(vR*vec3(700.,240.,700.));}

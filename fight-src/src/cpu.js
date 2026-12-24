@@ -18,7 +18,7 @@ export function cpu(S,i,m,rnd=Math.random){const p=S.f[i],o=S.f[1-i];if(S.ph!=='
         if(S.sg[i]>=SLV&&S.sg[i]<2*SLV&&hit(.3))return run(SP|P3);return run(bars>3.5&&hit(.35)?AS|SP|F:SP|F)}}}}
   if(p.st==='atk'&&p.conn===1&&mv[p.mv].c&&m.hot!==p.aid){m.hot=p.aid;if(z&&hit(.25*lv))return run(SP)}
   if(p.st==='rush'){if(p.t>7&&(d<1700||p.t>20)&&!m.q.length)return run(hit(.55)?P2:hit(.5)?D|P2:hit(.5)?TH:P3);if(m.q.length)return fx(m.q.shift());return 0}
-  if(p.st==='jump'){if(!m.air&&p.vy<-60&&d<1500){m.air=1;m.q=[];return P3}return m.q.length?fx(m.q.shift()):0}m.air=0;
+  if(p.st==='jump'){if(!m.air&&p.vy<-40&&d<1500){m.air=1;m.q=[];return P3}return m.q.length?fx(m.q.shift()):0}m.air=0;
   // 守り：相手の攻撃が見えてから（強さで 遅れと 正かく さが変わる）
   const shot=S.pr.find(s=>s.o!==i&&Math.abs(s.x-p.x)<1500&&Math.sign(p.x-s.x)===Math.sign(s.vx)),delay=[15,9,5][lv];
   const near=om&&om.box&&o.t<om.su+om.ac&&d<Math.min(om.box[1],3000)+(om.mv?om.mv[2]*12:0)+500,id=near?o.aid:shot?-shot.aid:0;
@@ -29,7 +29,7 @@ export function cpu(S,i,m,rnd=Math.random){const p=S.f[i],o=S.f[1-i];if(S.ph!=='
       if(lv&&bars>2.5&&hit(.14*lv))return run([PA,16]);m.keep=g;m.t=14+rnd()*10|0;return run([g,(om?Math.max(4,om.su+om.ac-o.t):18)+6])}}
   if(p.st==='block'){if(!m.q.length&&lv===2&&bars>3.5&&hit(.01))return IM|fx(F);return m.q.length?fx(m.q.shift()):fx(m.keep&(B|D)||(hit([.5,.8,.95][lv])?B|D:0))}
   // 対空・スキへの反撃
-  if(free&&o.y>500&&(o.st==='jump'||om?.air)&&d<1300&&o.vy<60&&hit([.02,.09,.3][lv]))return run(SP|D);
+  if(free&&o.y>330&&(o.st==='jump'||om?.air)&&d<1300&&o.vy<40&&hit([.02,.09,.3][lv]))return run(SP|D);
   if(free&&om&&!om.air&&o.t>om.su+om.ac+2&&om.re-(o.t-om.su-om.ac)>6&&hit([.05,.18,.45][lv])){if(d<1450)return run(P2);if(d<2100)return run(SP|F)}
   if(m.q.length)return fx(m.q.shift());
   if(!free)return 0;

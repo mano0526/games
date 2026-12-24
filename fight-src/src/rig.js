@@ -23,7 +23,7 @@ export function findBones(root){const by={spine:[],fingers:{L:[],R:[]}},all=[];r
   const miss=[];const JP={hips:'腰',head:'頭',upperL:'左の二の腕',upperR:'右の二の腕',foreL:'左の前腕',foreR:'右の前腕',handL:'左手',handR:'右手',thighL:'左もも',thighR:'右もも',calfL:'左すね',calfR:'右すね',footL:'左足',footR:'右足'};
   for(const k in JP)if(!by[k])miss.push(JP[k]);return{by,miss,names:all.map(b=>b.name)}}
 
-const EU=(a)=>new Q().setFromEuler(new T.Euler(a[0],a[1],a[2]||0,'YXZ'));
+const EU=(a)=>a.length===4?new Q(a[0],a[1],a[2],a[3]).normalize():new Q().setFromEuler(new T.Euler(a[0],a[1],a[2]||0,'YXZ'));
 export class Rig{
   /* obj：モデル。height：そろえる身長(m)。group に入れて返す（足もとが原点、前が +Z） */
   constructor(obj,height){this.group=new T.Group();this.fix=new T.Group();this.group.add(this.fix);this.fix.add(obj);
@@ -61,14 +61,14 @@ export class Rig{
     const Dh=EU(q.hr),Dt=EU(q.t),hp=R.get(by.hips).p.clone().add(new V(q.h[2]*Lg,q.h[1]*Lg,q.h[0]*Lg));this.W.set(by.hips,hp);this.D.set(by.hips,Dh);
     const n=by.spine.length;by.spine.forEach((b,i)=>this.put(b,Dh.clone().slerp(Dt,(i+1)/n)));
     const Dd=EU(q.hd);if(by.neck)this.put(by.neck,Dt.clone().slerp(Dd,.5));this.put(by.head,Dd);
-    for(const s of['L','R']){const sg=s==='L'?1:-1,U=by['upper'+s],F=by['fore'+s],H=by['hand'+s],h=s==='L'?q.l:q.r;if(by['clav'+s])this.put(by['clav'+s],Dt.clone());
-      const A=this.pos(U),t=A.clone().add(new V(h[2]*Ar,h[1]*Ar,h[0]*Ar));this.limb(U,F,H,t,new V(sg*.75,-1,-.35));this.put(H,this.D.get(F).clone());
+    for(const s of['L','R']){const sg=s==='L'?1:-1,U=by['upper'+s],F=by['fore'+s],H=by['hand'+s],h=s==='L'?q.l:q.r;const cv=s==='L'?q.cL:q.cR,ep=s==='L'?q.el:q.er,kp=s==='L'?q.ka:q.kb;if(by['clav'+s])this.put(by['clav'+s],cv?Dt.clone().slerp(EU(cv),.8):Dt.clone());
+      const A=this.pos(U),t=A.clone().add(new V(h[2]*Ar,h[1]*Ar,h[0]*Ar));this.limb(U,F,H,t,ep?new V(ep[2],ep[1],ep[0]):new V(sg*.75,-1,-.35));this.put(H,this.D.get(F).clone());
       // 指をにぎる
       const ad=R.get(H).p.clone().sub(R.get(F).p).normalize(),fz=new V(0,0,1),nrm=s==='L'?new V().crossVectors(ad,fz):new V().crossVectors(fz,ad),ax=new V().crossVectors(ad,nrm).normalize();
       for(const b of by.fingers[s])this.W.set(b,this.pos(b)),this.D.set(b,this.D.get(this.chainPar(b)).clone().multiply(new Q().setFromAxisAngle(ax,(/thumb/i.test(b.name)?.45:1.35)*q.cl)));
       const Th=by['thigh'+s],Ca=by['calf'+s],Fo=by['foot'+s],f=s==='L'?q.a:q.b,fr=s==='L'?q.fa:q.fb,hx=R.get(Th).p.x;
       const ft=new V(hx+f[2]*Lg*.6,R.get(Fo).p.y+f[1]*Lg,f[0]*Lg);
-      this.limb(Th,Ca,Fo,ft,new V(Math.sin(fr[1])*.8+sg*.12,.25,1));this.put(Fo,EU([fr[0],fr[1],0]));if(by['toe'+s])this.put(by['toe'+s],EU([fr[0]>0?fr[0]*.35:fr[0],fr[1],0]))}
+      this.limb(Th,Ca,Fo,ft,kp?new V(kp[2],kp[1],kp[0]):new V(Math.sin(fr[1])*.8+sg*.12,.25,1));const Fq=EU(fr.length===4?fr:[fr[0],fr[1],0]);this.put(Fo,Fq);if(by['toe'+s]){if(fr.length===4){const d=new V(0,0,1).applyQuaternion(Fq),k=d.y<0?.65*Math.max(0,1-Math.max(0,f[1]-.12)*4):0;this.put(by['toe'+s],Fq.clone().slerp(EU([0,Math.atan2(d.x,d.z),0]),k))}else this.put(by['toe'+s],EU([fr[0]>0?fr[0]*.35:fr[0],fr[1],0]))}}
     // 親から順に 書きこむ（group の回転・位置は あとで つける）
     const g=this.group,sp=g.position.clone(),sq=g.quaternion.clone(),ss=g.scale.clone();g.position.set(0,0,0);g.quaternion.identity();g.scale.set(1,1,1);g.updateMatrixWorld(true);
     const pq=new Q();for(const b of this.order){const D=this.D.get(b);if(!D)continue;b.parent.updateWorldMatrix(true,false);b.parent.getWorldQuaternion(pq).invert();b.quaternion.copy(pq.multiply(D.clone().multiply(R.get(b).q)));

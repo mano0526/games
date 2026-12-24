@@ -124,7 +124,7 @@ def hayato():
     C=mixc(C,[.10,.08,.075],sm(-.004,.010,sc)*H*.9);fade=sm(ey-.03,ey+.075,y)
     tt=T[scalp[T].all(1)];hv,ht,hw,hn,hs,_=compact(V,tt,w,N,sc);hv,ht,hw,hn,hs=subdiv(hv,ht,hw,hn,hs)
     top_=sm(ey+.02,ey+.09,hv[:,1]);ln=(.003+.024*top_)*sm(-.004,.016,hs);hv=hv+hn*.0008;M.add(hv,ht,lin([.055,.045,.042]),.62,ln,HAIR,hw,hn)
-    pv,pt,pw=pants(P,J,Wv,top,hem,1.0,5);n=noise3(pv,5,9);pc=np.tile([.085,.095,.12],(len(pv),1))*(1+.25*(n[:,None]-.5));cv=cavity(pv,pt,normals(pv,pt),4);pc*=(1-.35*sm(.0,.004,cv))[:,None];pc=mixc(pc,[.20,.18,.16],.35*sm(.25,.13,pv[:,1])*noise3(pv,14,4));M.add(pv,pt,lin(pc),.88,0,CLOTH,pw)
+    pv,pt,pw=pants(P,J,Wv,top,hem,1.0,5);n=noise3(pv,5,9);pc=np.tile([.78,.76,.71],(len(pv),1))*(1+.25*(n[:,None]-.5));cv=cavity(pv,pt,normals(pv,pt),4);pc*=(1-.35*sm(.0,.004,cv))[:,None];pc=mixc(pc,[.20,.18,.16],.35*sm(.25,.13,pv[:,1])*noise3(pv,14,4));M.add(pv,pt,lin(pc),.88,0,CLOTH,pw)
     belt(M,J,pv,pw,.945,.023,[.42,.05,.05],1.);return M.out(),J,[E.mean(0)]
 
 def belt(M,J,pv,pw,y,h,col,s,metal=False):
@@ -218,7 +218,7 @@ def tiger():
         for i in range(4):v,t=tube([[g*(.006+i*.0048),-.062,.190-i*.002],[g*(.006+i*.0048),-.070,.190-i*.002]],[.0024,.001],6);M.add(v*k+O,t,lin([.80,.74,.60]),.3,0,GLOSS,one(len(v),Hd))
         for i in range(7):
             a=.35-.13*i;p0=np.array([g*.040,-.022-.006*(i%3),.158-.006*(i//3)]);dd=np.array([g*.95,a*.55,-.28]);v,t=tube([p0,p0+dd*.06,p0+dd*.12+[0,-.006,0]],[.0008,.0006,.0002],4);M.add(v*k+O,t,lin([.85,.82,.76]),.4,0,GLOSS,one(len(v),Hd))
-    pv,pt,pw=pants(P,J,Wv,top,hem,1.15,8);n=noise3(pv,5,9);pc=np.tile([.17,.055,.05],(len(pv),1))*(1+.3*(n[:,None]-.5));cv=cavity(pv,pt,normals(pv,pt),4);pc*=(1-.35*sm(0,.004,cv))[:,None];pc=mixc(pc,[.24,.17,.11],.4*sm(.45,.30,pv[:,1])*noise3(pv,14,4));M.add(pv,pt,lin(pc),.9,0,CLOTH,pw)
+    pv,pt,pw=pants(P,J,Wv,top,hem,1.15,8);n=noise3(pv,5,9);pc=np.tile([.07,.13,.27],(len(pv),1))*(1+.3*(n[:,None]-.5));cv=cavity(pv,pt,normals(pv,pt),4);pc*=(1-.35*sm(0,.004,cv))[:,None];pc=mixc(pc,[.24,.17,.11],.4*sm(.45,.30,pv[:,1])*noise3(pv,14,4));M.add(pv,pt,lin(pc),.9,0,CLOTH,pw)
     belt(M,J,pv,pw,.955,.034,[.13,.085,.055],1.,metal=True)
     # しっぽ（ゆれる骨 Tail0〜5）
     pts=[];m=25;b0=np.array([0,.93,pv[(np.abs(pv[:,0])<.03)&(np.abs(pv[:,1]-.93)<.03),2].min()+.02])
