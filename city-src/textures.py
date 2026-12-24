@@ -112,20 +112,20 @@ def sky(w=4096):
     x,y,z=dirs()
     r=np.random.default_rng(5); sv=np.array([math.cos(.02),0,math.sin(.02)]); cs=np.clip(x*sv[0]+z*sv[2],-1,1)
     up=np.clip(z,0,1)
-    top=np.array([.030,.048,.105]); mid=np.array([.20,.17,.30]); hor=np.array([1.35,.46,.16]); hor2=np.array([.20,.21,.32])
-    warm=np.clip((x+.35)/1.35,0,1)**1.7
-    H=hor2+(hor-hor2)*warm[...,None]; a=np.exp(-up*7)[...,None]; b=np.exp(-up*2.4)[...,None]
+    # 日没直後：上は深い青、地平は橙〜紫。雲は低く、底だけ夕日で燃える
+    top=np.array([.016,.034,.095]); mid=np.array([.085,.10,.215]); hor=np.array([1.25,.36,.10]); hor2=np.array([.24,.13,.20])
+    warm=np.clip((x+.55)/1.55,0,1)**1.5
+    H=hor2+(hor-hor2)*warm[...,None]; a=np.exp(-up*8.5)[...,None]; b=np.exp(-up*2.6)[...,None]
     c=top+(mid-top)*b+(H-mid*.6)*a
-    c+=np.array([2.6,1.05,.36])*np.exp(-(1-cs)*26)[...,None]*.7+np.array([5,2.4,1.0])*np.exp(-(1-cs)*420)[...,None]
-    # 雲：平らな層に投影
-    N=4096; f1=fbm(N,2.0,41); f2=fbm(N,1.6,42)
+    c+=np.array([3.0,1.0,.26])*np.exp(-(1-cs)*22)[...,None]*.75+np.array([7,2.6,.8])*np.exp(-(1-cs)*380)[...,None]
+    N=4096; f1=fbm(N,2.1,41); f2=fbm(N,1.6,42)
     def lay(f,sc,ox=0.):
         zz=np.maximum(z,.0)+.09; return map_coordinates(f,[((y/zz*sc)*N/8+N/2),((x/zz*sc+ox)*N/8)],order=1,mode='wrap')
-    d=lay(f1,.55)+.35*lay(f2,1.7); dl=lay(f1,.55,.06)+.35*lay(f2,1.7,.06)
-    cov=ss(-.35,1.3,d); lit=np.clip(.5+(d-dl)*.9,0,1.4)
-    under=np.array([.075,.085,.125]); glow=np.array([1.9,.52,.22])
-    prox=(np.clip((x+.1)/1.1,0,1)**2*np.exp(-up*2.2))[...,None]
-    cc=under*(1.1+.6*b)+glow*prox*lit[...,None]*.85+np.array([.10,.07,.10])*lit[...,None]*.5
+    d=lay(f1,.55)+.30*lay(f2,1.7); dl=lay(f1,.55,.06)+.30*lay(f2,1.7,.06)
+    cov=ss(-.15,1.25,d); lit=np.clip(.45+(d-dl)*1.2,0,1.5)
+    under=np.array([.032,.040,.078]); glow=np.array([2.3,.50,.20])
+    prox=(np.clip((x+.25)/1.25,0,1)**1.8*np.exp(-up*2.0))[...,None]
+    cc=under*(1.1+.5*b)+glow*prox*lit[...,None]*.9+np.array([.16,.055,.10])*lit[...,None]*np.exp(-up*1.5)[...,None]*.55
     k=(cov*ss(-.01,.06,z))[...,None]*.88; c=c*(1-k)+cc*k
     c=np.where((z<0)[...,None],np.array([.03,.03,.035]),c).astype('f4')
     im=bpy.data.images.new('sky',w,h,float_buffer=True,alpha=False); px=np.ones((h,w,4),'f4'); px[...,:3]=c[::-1]

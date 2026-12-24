@@ -13,7 +13,7 @@ def mats():
     c=t.mix(f,t.tex(GEN+'asphalt_col.png',a1)[0],t.tex(GEN+'asphalt_col.png',a2)[0]); h=t.mixf(f,t.tex(GEN+'asphalt_h.png',a1,True)[0],t.tex(GEN+'asphalt_h.png',a2,True)[0])
     c=t.mix(1.,c,t.mix(t.noise(P,.21,6,.62),(.55,.55,.57),(1.35,1.3,1.22)),'MULTIPLY'); c=t.mix(t.mul(st[2],.55),c,(.018,.018,.019)); c=t.mix(t.mul(oil,.6),c,(.009,.009,.010))
     c=t.mix(mk[2],c,(.006,.006,.007)); c=t.mix(st[1],c,(.004,.004,.004))
-    pw=t.mul(t.ss(.12,.55,h),.95); c=t.mix(t.mul(mk[0],pw),c,(.62,.61,.57)); c=t.mix(t.mul(mk[1],pw),c,(.62,.36,.045))
+    pw=t.mul(t.ss(.12,.55,h),.95); c=t.mix(t.mul(mk[0],pw),c,(.95,.93,.88)); c=t.mix(t.mul(mk[1],pw),c,(.85,.46,.05))
     n=t.noise(P,2.3,6,.62); lvl=t.add(t.add(st[0],t.mul(t.sub(n,.5),.16)),t.mul(t.sub(t.noise(P,.13,3),.5),.22)); film=t.ss(.40,.56,lvl); wat=t.ss(.575,.60,t.sub(lvl,t.mul(h,.035)))
     c=t.mix(film,c,t.mix(1.,c,(.52,.52,.55),'MULTIPLY')); r=t.mixf(film,.46,.17); r=t.add(r,t.mul(t.sub(h,.5),.12)); r=t.mixf(t.mx(mk[2],t.mul(mk[0],.5)),r,.16); r=t.mixf(wat,r,.018)
     hh=t.mul(t.add(h,t.mul(st[1],-1.2)),t.mixf(wat,1.,0.)); nb=t.bump(hh,t.mixf(film,.75,.42),.006); nb=t.bump(n,.12,.03,nb)
@@ -47,7 +47,7 @@ def mats():
         tilt=t.n('ShaderNodeBump',{'Height':t.mul(q[2],1.),'Strength':.02,'Distance':.05}).outputs[0]; wv=t.bump(t.noise(t.tc(),.35,2),.05,.35,tilt)
         M[nm]=t.out(t.bsdf(col=tint,rough=gl,metal=.55,nor=wv,emit=warm,es=t.mul(e,.95),spec=.9)); M[nm].cycles.emission_sampling='NONE'
     # ---- 光るもの
-    for k,c,e in(('e_white',(1,.96,.90),9.),('e_cool',(.86,.94,1),11.),('e_lamp',(1.,.70,.38),70.),('e_red',(1,.02,.01),45.),('e_green',(.05,1.,.42),30.),('e_amber',(1.,.38,.02),30.),('e_hand',(1.,.22,.03),16.),('e_off',(.02,.02,.02),.1),('n_pink',(1.,.10,.35),26.),('n_blue',(.10,.38,1.),30.),('n_red',(1.,.05,.03),28.),('n_green',(.08,1.,.35),20.),('n_yel',(1.,.62,.12),22.)): M[k]=emis(k,c,e)
+    for k,c,e in(('e_white',(1,.96,.90),9.),('e_cool',(.86,.94,1),11.),('e_shopw',(1.,.72,.42),1.6),('e_shopc',(.85,.94,1.),1.5),('e_lamp',(1.,.70,.38),70.),('e_red',(1,.02,.01),45.),('e_green',(.05,1.,.42),30.),('e_amber',(1.,.38,.02),30.),('e_hand',(1.,.22,.03),16.),('e_off',(.02,.02,.02),.1),('n_pink',(1.,.10,.35),26.),('n_blue',(.10,.38,1.),30.),('n_red',(1.,.05,.03),28.),('n_green',(.08,1.,.35),20.),('n_yel',(1.,.62,.12),22.)): M[k]=emis(k,c,e)
     for n,e in(('mart',3.4),('mart2',2.6),('gas',3.6),('price',2.6),('bill',1.5),('laundry',2.4),('pawn',1.8),('street1',.10),('street2',.10),('oneway',.05)): M['s_'+n]=emis('s_'+n,None,e,GEN+f'sign_{n}.png')
     for i in range(3):
         t=NT(f'paper{i}'); c=t.tex(GEN+f'paper{i}.png',t.tc('UV'))[0]; M[f'paper{i}']=t.out(t.n('ShaderNodeAddShader',{0:t.bsdf(col=c,rough=.65,nor=t.bump(t.noise(t.tc(),25,4),.6,.01)),1:t.n('ShaderNodeBsdfTranslucent',{0:t.mix(1.,c,(.18,.17,.15),'MULTIPLY')}).outputs[0]}).outputs[0])
@@ -234,6 +234,7 @@ def signals(M,c):
         b.tube([(px,py,7.5),(px-dx*0+dx*2.4,py+dy*2.4,8.9)],[.07,.045],'galv',10); b.box((px+dx*2.8,py+dy*2.8,8.92),(.75,.28,.11),'galv',.03,math.atan2(dy,dx)); b.box((px+dx*2.85,py+dy*2.85,8.86),(.52,.2,.02),'e_lamp',0,math.atan2(dy,dx)); lamp(c,(px+dx*2.85,py+dy*2.85,8.8))
     e=HW+1.35
     mast(e,e,-1,0,7.2,0,'r','s_street2'); mast(-e,-e,1,0,7.2,math.pi,'r','s_street2'); mast(-e,e,0,-1,7.2,math.pi/2,'g','s_street1'); mast(e,-e,0,1,7.2,-math.pi/2,'g','s_street1')
+    lamp(c,(4.6,-18.5,8.6),300)
     b.obj('signals',M,c)
 def lamp(c,p,e=420):
     l=D.lights.new('street','SPOT'); l.energy=e*3.2; l.color=(1.,.66,.36); l.spot_size=math.radians(140); l.spot_blend=.6; l.shadow_soft_size=.16; o=link(D.objects.new('street',l),c); o.location=p
@@ -243,6 +244,11 @@ def lamps(M,c):
         for s in(1,-1):
             x=s*(HW+.75); yy=y+(6 if s>0 else 0); b.cyl((x,yy,.14),.17,.5,'black',16); b.tube([(x,yy,.1),(x,yy,8.2),(x-s*.5,yy,8.9),(x-s*2.2,yy,9.1)],[.10,.07,.05,.04],'black',12); b.box((x-s*2.5,yy,9.08),(.8,.28,.12),'black',.03); b.box((x-s*2.55,yy,9.01),(.56,.2,.02),'e_lamp')
             if y<160: lamp(c,(x-s*2.55,yy,8.95))
+    for x in range(26,190,28):
+        for sx in(1,-1):
+            for sy in(1,-1):
+                X=sx*(x+(7 if sy>0 else 0)); Y=sy*(HW+.75); b.cyl((X,Y,.14),.17,.5,'black',16); b.tube([(X,Y,.1),(X,Y,8.2),(X,Y-sy*.5,8.9),(X,Y-sy*2.2,9.1)],[.10,.07,.05,.04],'black',12); b.box((X,Y-sy*2.5,9.08),(.28,.8,.12),'black',.03); b.box((X,Y-sy*2.55,9.01),(.2,.56,.02),'e_lamp')
+                if x<90: lamp(c,(X,Y-sy*2.55,8.95))
     b.obj('lamps',M,c)
 def hydrant(M,c,x,y,rz=0.):
     b=MB(); b.lathe([(.0,.0),(.17,.0),(.17,.03),(.115,.045),(.105,.09),(.105,.46),(.125,.47),(.125,.50),(.14,.505),(.14,.535),(.12,.54),(.115,.60),(.085,.67),(.035,.705),(.03,.75),(.0,.75)],'hyd',40)
@@ -339,6 +345,18 @@ def buildings(M,c):
         w=[17,20,15,19,16,22,20][i]; fl=[5,9,6,11,5,12,8][i]; bk(f'R{i}',L,y,L+15,y+w,4.4,fl,s,'SW' if i<5 else 'W',top=i<5); shopfront(M,c,L,y,y+w,-1,4.4,'stone',None,((['HOTEL','CAFE','TATTOO','JAZZ','RAMEN','BANK','SALON'][i],['n_blue','n_yel','n_red','n_pink','n_green','n_blue','n_red'][i],0,3.6,.75),),[None,'redp','awn'][i%3],['bar','shelf'][i%2],40+i) if i<5 else None; y+=w+(0 if i%2 else 1.)
     bk('E1',L+27,L+2,L+42,L+22,0,7,'brick','W'); bk('SW',-L-20,-L-20,-L,-L,4.4,4,'brick','EN'); shopfront(M,c,-L,-L-20,-L,1,4.4,'brick',None,(('TATTOO','n_red',0,2.1,.6),),'redp','bar',60); bk('SE',L,-L-20,L+18,-L,4.4,5,'plast','WN'); shopfront(M,c,L,-L-20,-L,-1,4.4,'stone',None,(('DINER','n_pink',0,2.1,.7),),'awn','bar',61)
     text('HOTEL',M,'n_pink',(-L-7.,L+33.9+0.,0),(0,0,0),.1,c).hide_render=True
+    # 横道の両側（東西）
+    st2=['conc','brick','plast','stone','brick2','clay','brick']
+    for sx in(1,-1):
+        for north in(1,0):
+            x=(L+43 if sx>0 else L+17) if north else (L+19 if sx>0 else L+21)
+            for i in range(6):
+                w=[16,19,14,22,17,20][(i+2*north+(sx>0))%6]; fl=[5,8,4,11,6,9][(i+north*3+(sx>0)*2)%6]; a,e=sorted((sx*x,sx*(x+w))); y0,y1=(L,L+15) if north else (-L-15,-L); bk(f'X{sx}{north}{i}',a,y0,e,y1,0 if i%2 else 4.0,fl,st2[(i+3*north+(sx>0))%7],('S' if north else 'N')+('W' if sx>0 else 'E'),top=i<4)
+                if not i%2:
+                    yy=y0 if north else y1; q=MB(); s_=-1 if north else 1; q.box(((a+e)/2,yy-s_*.3,2.),(w,.3,4.),'stone'); n=int(w/3.2)
+                    for j in range(n): cx=a+w*(j+.5)/n; q.box((cx,yy-s_*.12,1.75),(2.5,.06,2.5),['e_shopw','e_shopc','black','e_shopw'][(i+j)%4]); q.box((cx,yy-s_*.06,1.75),(2.6,.03,2.6),'gwin'); q.box((cx,yy,.35),(2.7,.2,.5),'trimd',.02); q.box((cx,yy,3.15),(2.7,.3,.35),'trimd',.02); q.box((a+w*j/n+.1,yy,2),(.28,.3,4),'stone',.02)
+                    q.box(((a+e)/2,yy+s_*.4,3.6),(w*.92,1.1,.12),['awn','redp','blue'][i%3],.02); q.obj('xshop',M,c)
+                x+=w+(0 if i%2 else 1.)
     # 縦看板（大通りに突き出す）
     for (x,y,z,s,m,sg) in((-L+.75,L+31.,11.,'HOTEL','n_pink',1),(L-.75,L+30.,10.5,'JAZZ','n_blue',-1),(-L+.7,L+58,12.,'THEATRE','n_yel',1)):
         b=MB(); H_=len(s)*.82; b.box((x,y,z),(1.0,.22,H_+.3),'black',.03); b.tube([(x-sg*.8,y,z+H_*.4),(x,y,z+H_*.4)],.03,'black',6); b.tube([(x-sg*.8,y,z-H_*.4),(x,y,z-H_*.4)],.03,'black',6); b.tube([(x+a*.46,y-.13,z+e*(H_/2+.1)) for a,e in((-1,-1),(1,-1),(1,1),(-1,1),(-1,-1))],.012,m,6); b.obj('vsign',M,c)

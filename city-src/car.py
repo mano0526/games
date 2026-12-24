@@ -9,11 +9,11 @@ SPEC={
    wid=[(-2.43,.60),(-2.38,.76),(-2.2,.865),(-1.6,.915),(-.6,.925),(.6,.925),(1.6,.915),(2.1,.845),(2.32,.72),(2.43,.52)],
    bot=[(-2.43,.40),(-2.25,.26),(-1.9,.20),(1.9,.17),(2.25,.20),(2.43,.30)],
    roof=[(-1.98,1.045),(-1.62,1.185),(-1.15,1.36),(-.55,1.452),(.0,1.462),(.38,1.40),(.80,1.20),(1.26,.952)],rw=.56,pil=[-.33],hood=1.24,kind='sedan'),
- 'muscle':dict(L=4.80,wb=2.72,fa=1.50,r=.355,tw=.275,W=.955,
-   top=[(-2.40,.74),(-2.37,.98),(-2.2,1.06),(-1.7,1.065),(-1.0,1.03),(.0,.985),(.75,.985),(1.2,.975),(1.9,.915),(2.25,.835),(2.36,.70),(2.40,.55)],
-   wid=[(-2.40,.66),(-2.34,.83),(-2.15,.92),(-1.4,.965),(-.5,.93),(.6,.925),(1.5,.955),(2.1,.90),(2.33,.79),(2.40,.62)],
-   bot=[(-2.40,.42),(-2.2,.27),(-1.9,.20),(1.9,.15),(2.25,.16),(2.40,.24)],
-   roof=[(-1.98,1.05),(-1.5,1.175),(-1.0,1.30),(-.5,1.365),(-.1,1.37),(.22,1.315),(.55,1.17),(.92,.985)],rw=.54,pil=[],hood=.90,kind='muscle'),
+ 'muscle':dict(L=4.82,wb=2.74,fa=1.52,r=.362,tw=.285,W=.955,
+   top=[(-2.41,.70),(-2.395,.93),(-2.30,1.045),(-1.9,1.065),(-1.3,1.055),(-.8,1.015),(.0,.985),(.75,.985),(1.2,.98),(1.8,.95),(2.15,.915),(2.30,.865),(2.375,.76),(2.41,.56)],
+   wid=[(-2.41,.80),(-2.385,.865),(-2.2,.925),(-1.4,.972),(-.6,.930),(.5,.922),(1.5,.962),(2.05,.930),(2.28,.880),(2.375,.82),(2.41,.74)],
+   bot=[(-2.41,.38),(-2.2,.27),(-1.9,.19),(1.9,.14),(2.25,.15),(2.41,.20)],
+   roof=[(-2.02,1.06),(-1.5,1.195),(-1.05,1.305),(-.6,1.36),(-.2,1.372),(.12,1.335),(.48,1.18),(.90,.988)],rw=.55,pil=[],hood=.90,kind='muscle'),
  'suv':dict(L=4.95,wb=2.95,fa=1.50,r=.40,tw=.255,W=.99,
    top=[(-2.47,.75),(-2.44,1.02),(-2.3,1.13),(-1.7,1.16),(-1.0,1.14),(.0,1.11),(.9,1.10),(1.4,1.09),(2.0,1.045),(2.32,.96),(2.44,.78),(2.47,.62)],
    wid=[(-2.47,.72),(-2.40,.87),(-2.2,.95),(-1.4,.985),(.6,.985),(1.6,.98),(2.15,.91),(2.38,.79),(2.47,.62)],
@@ -43,13 +43,14 @@ def shared():
     M['glass']=glass('c_glass',(.42,.47,.46),dirt=.16); M['lens']=glass('c_lens',(.93,.95,.97),dirt=.12)
     t=NT('c_lensred'); g=t.bsdf(col=(.55,.01,.008),rough=.05,trans=.55,emit=(1,.03,.015),es=1.2,coat=1.); M['lensred']=t.out(g)
     M['brake']=emis('c_brake',(1.,.035,.012),26.); M['drl']=emis('c_drl',(1.,.94,.84),60.); M['amber']=emis('c_amber',(1.,.30,.02),2.5); M['bulb']=emis('c_bulb',(1.,.93,.80),260.)
+    M['gap']=emis('c_gap',(.001,.001,.001),.1); M['stripe']=simple('c_stripe',(.62,.60,.56),.30,0,.5,.3,.6,3.,coat=.8,ao=False)
     M['mesh']=simple('c_mesh',(.02,.02,.02),.4,.3,.3,0,.3,6.)
     return M
 _wheel={}
 def wheel(r,tw,style,M):
     k=(r,tw,style)
     if k in _wheel: return _wheel[k]
-    b=MB(); w=tw/2; rr=r*.66 if style!='steel' else r*.62; n=96; R=r
+    b=MB(); w=tw/2; rr=r*.70 if style!='steel' else r*.62; n=96; R=r
     prof=[(rr*1.0,-w*.86),(rr*1.05,-w*.98),(rr+(R-rr)*.5,-w*1.05),(R*.945,-w*.95),(R*.985,-w*.80),(R,-w*.55),(R*1.003,0),(R,w*.55),(R*.985,w*.80),(R*.945,w*.95),(rr+(R-rr)*.5,w*1.05),(rr*1.05,w*.98),(rr,w*.86)]
     v=[];f=[];u=[];m=len(prof)
     for q in range(n+1):
@@ -93,7 +94,7 @@ def car(name,kind,paint,col=None,loc=(0,0),rot=0.,plate='plate1',style='sport',l
         s=np.linspace(0,1,nv)
         # 断面：下端→側面（ふくらみ＋キャラクターライン）→肩→上面中央
         a=np.clip(s/.62,0,1); z=arch+(T-.045-arch)*a; h=(z-B)/(T-B)
-        bul=.955+.045*np.sin(np.clip(h,0,1)*np.pi*.92)-.05*np.clip(h-.62,0,1)**1.3*2.2+.012*np.exp(-((h-.70)/.035)**2)-.018*np.exp(-((h-.30)/.10)**2)-.10*np.clip(.16-h,0,1)*2
+        bul=.955+.045*np.sin(np.clip(h,0,1)*np.pi*.92)-.05*np.clip(h-.62,0,1)**1.3*2.2+.020*np.exp(-((h-.70)/.040)**2)-.026*np.exp(-((h-.32)/.11)**2)+.012*np.exp(-((h-.10)/.05)**2)-.10*np.clip(.16-h,0,1)*2
         flare=sum(np.exp(-((math.hypot(y-A,1e-6)-0)/(.52))**4) for A in ay)*.016*np.exp(-np.clip(z-(r+ar),0,None)/.10)
         x=Wd*(bul)+flare
         c=np.clip((s-.62)/.38,0,1); e=x[np.searchsorted(s,.62)-1]; th=np.clip(c/.30,0,1)*np.pi/2
@@ -181,9 +182,29 @@ def car(name,kind,paint,col=None,loc=(0,0),rot=0.,plate='plate1',style='sport',l
         zt=belt(y)-.035; last=i==len(doors)-1 and kind!='muscle'
         P=[(y+(.0 if not last else -.30*max(0,(q/16-.25))**1.0*(1.2)),zb+(zt-zb)*q/16) for q in range(17)]
         if last: P=[(max(p[0],-9) if abs(p[0]-ay[1])>ar+.03 or p[1]>r+ar+.05 else ay[1]+math.sqrt(max((ar+.05)**2-(p[1]-r)**2,0)),p[1]) for p in P]
-        curve_line(P,.007,'under')
-    curve_line([(doors[-1]+(doors[0]-doors[-1])*q/30,zb) for q in range(31)],.007,'under')
+        curve_line(P,.0095,'gap')
+    curve_line([(doors[-1]+(doors[0]-doors[-1])*q/30,zb) for q in range(31)],.0095,'gap')
     curve_line([(ay[1]+ar+.03+(ay[0]-ar-.03-ay[1]-ar-.03)*q/30,float(bot(0))+.045) for q in range(31)],.075,'trim',.004)
+    for a in ay:       # タイヤまわりのふち
+        for sg in(1,-1):
+            P=[]
+            for q in np.linspace(.02,math.pi-.02,40):
+                y=a+ar*math.cos(q); z=r+ar*math.sin(q)
+                if z>float(bot(y))+.02: P.append((sg*(side(y,z+.012)+.001),y,z+.004))
+            if len(P)>4: b.tube(P,.0085,'paint',8)
+    for sg in(1,-1):   # 横の小さな灯り・エンブレム・給油口
+        for y,m in((H-.42,'amber'),(-H+.34,'lensred')): z=.62 if kind!='suv' else .74; b.box((sg*(side(y,z)+.002),y,z),(.010,.11,.030),m,.004)
+        y=(ay[0]-ar-.17); z=.70 if kind!='suv' else .84; b.box((sg*(side(y,z)+.002),y,z),(.006,.13,.022),'chrome',.002)
+    if kind=='muscle':
+        for sg in(1,-1): [b.box((sg*(side(y,.60)+.001),y,.60),(.012,.022,.13),'gap',.003) for y in(ay[0]-ar-.10,ay[0]-ar-.15,ay[0]-ar-.20)]
+        patch(lambda v:(cc(v)-.01,y1-.05),.0,.030,'chrome',.012,48,2)
+        def stripe(ya,yb,zf):
+            for sg in(1,-1):
+                x0,x1=.09,.30; P=[];n_=40
+                for i in range(n_+1):
+                    y=ya+(yb-ya)*i/n_
+                    for j in range(6): x=x0+(x1-x0)*j/5; P.append((sg*x,y,zf(x,y)+.0065))
+                F=[(i*6+j,i*6+j+1,(i+1)*6+j+1,(i+1)*6+j) for i in range(n_) for j in range(5)]; b.add(P,F if (sg>0)==(yb>ya) else [q[::-1] for q in F],'stripe',smooth=True)
     for i,y in enumerate(doors[:-1]):       # ドアの取っ手
         hy=(doors[i+1]+.17); hz=belt(hy)-.135
         for sg in(1,-1): x=side(hy,hz); b.box((sg*(x+.016),hy,hz),(.018,.19,.026),'chrome' if kind=='suv' else 'paint',.007); b.box((sg*(x+.001),hy,hz-.004),(.008,.12,.05),'under',.003)
@@ -238,9 +259,10 @@ def car(name,kind,paint,col=None,loc=(0,0),rot=0.,plate='plate1',style='sport',l
     face(True); face(False)
     # ボンネットとトランクの継ぎ目（上面）
     def topz(x,y): i=int(np.argmin(np.abs(ys-y))); q=V[i,30:]; return float(np.interp(abs(x),q[::-1,0],q[::-1,2]))
-    def tl(P): b.tube([(x,y,topz(x,y)+.0005) for x,y in P],.0030,'under',5)
+    def tl(P): b.tube([(x,y,topz(x,y)+.0005) for x,y in P],.0042,'gap',5)
     hb=S['hood']; L=np.linspace
     for s_ in(1,-1): tl([(s_*(float(wid(y))*.80),y) for y in L(hb+.05,H-.20,20)]); 
+    if kind=='muscle': stripe(hb+.06,H-.13,topz); stripe(-H+.10,y0-.03,topz)
     tl([(x,H-.20) for x in L(-wid(H-.2)*.80,wid(H-.2)*.80,20)])
     if kind!='suv': [tl([(s_*(float(wid(y))*.78),y) for y in L(y0-.02,-H+.10,8)]) for s_ in(1,-1)]
     for s_ in(.50,-.12): # ワイパー
@@ -285,9 +307,9 @@ def drive(root,path,f0,f1,step=2):
             sg=1 if b.z<1 else -1; w.rotation_euler.x=b.x-sg*dist/root['wheel_radius']; w.rotation_euler.z=(0 if sg>0 else math.pi)+(st if '_wheel_F' in w.name else 0); w.keyframe_insert('rotation_euler',frame=f)
 if __name__=='__main__':
     import sys
-    bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.samples=24; s.render.resolution_x=1500; s.render.resolution_y=760
-    w=D.worlds.new('w'); s.world=w; t=NT('w',w); mp=t.n('ShaderNodeMapping',{0:t.tc('Generated')}); mp.inputs['Rotation'].default_value=(0,0,-math.pi/2); e=t.n('ShaderNodeTexEnvironment'); e.image=img(GEN+'sky.hdr',True); t.set(e.inputs[0],mp); t.set(t.o.inputs[0],t.n('ShaderNodeBackground',{0:e,1:2.}))
+    bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.samples=16; s.render.resolution_x=1300; s.render.resolution_y=620
+    w=D.worlds.new('w'); s.world=w; t=NT('w',w); mp=t.n('ShaderNodeMapping',{0:t.tc('Generated')}); mp.inputs['Rotation'].default_value=(0,0,-math.pi/2); e=t.n('ShaderNodeTexEnvironment'); e.image=img(GEN+'sky.hdr',True); t.set(e.inputs[0],mp); t.set(t.o.inputs[0],t.n('ShaderNodeBackground',{0:e,1:3.}))
     b=MB(); b.quad([(-30,-30,0),(30,-30,0),(30,30,0),(-30,30,0)],'g'); b.obj('g',{'g':simple('g',(.05,.05,.05))})
-    v=sys.argv[1] if len(sys.argv)>1 else 'F'; a=math.radians(35) if v=='B' else math.radians(180+35)
-    car('sedan','sedan',carpaint('p1',(.42,.43,.45),.6),loc=(-3.4,0),rot=a,style='sport'); car('muscle','muscle',carpaint('p2',(.30,.012,.010),.25),loc=(0,.0),rot=a,style='five'); car('suv','suv',carpaint('p3',(.02,.035,.05),.4),loc=(3.6,.0),rot=a,style='steel',taxi=False)
-    c=D.cameras.new('c'); c.lens=42; co=link(D.objects.new('c',c)); co.location=(0,-10.5,1.9); co.rotation_euler=(math.pi/2-.10,0,0); s.camera=co; s.render.filepath=OUT+f'car{v}.png'; bpy.ops.render.render(write_still=True)
+    v=sys.argv[1] if len(sys.argv)>1 else 'F'; a=math.radians({'B':35,'F':215,'S':-88}[v])
+    car('sedan','sedan',carpaint('p1',(.42,.43,.45),.6),loc=(-5.2 if v=='S' else -3.4,0),rot=a,style='sport'); car('muscle','muscle',carpaint('p2',(.30,.012,.010),.25),loc=(0,.0),rot=a,style='five'); car('suv','suv',carpaint('p3',(.02,.035,.05),.4),loc=(5.2 if v=='S' else 3.6,.0),rot=a,style='steel',taxi=False)
+    c=D.cameras.new('c'); c.lens=26 if v=='S' else 42; co=link(D.objects.new('c',c)); co.location=(0,-10.5,1.9); co.rotation_euler=(math.pi/2-.10,0,0); s.camera=co; s.render.filepath=OUT+f'car{v}.png'; bpy.ops.render.render(write_still=True)

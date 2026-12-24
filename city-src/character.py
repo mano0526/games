@@ -59,7 +59,7 @@ def m_skin(tex,wet=.5):
     c=t.mix(.35,c,t.mix(t.noise(co,34,4),(.80,.62,.55),(1.05,1.0,.97)),'MULTIPLY')
     r=t.sub(.50,t.mul(t.ss(.46,.62,t.noise(co,22,5)),.28*wet)); 
     return t.out(t.bsdf(col=c,rough=r,nor=n,sss=.18,ssr=(1.,.32,.16),sscale=.006,coat=t.mul(t.ss(.52,.6,t.noise(co,60,3)),.5*wet),cr=.05))
-def m_cloth(tex,nor=None,rough=.85,tint=None,weave=900,wet=.6,leather=False,name='cloth'):
+def m_cloth(tex,nor=None,rough=.85,tint=None,weave=900,wet=.6,leather=False,name='cloth',folds=.30):
     t=NT(name); uv=t.tc('UV'); c=t.tex(TX+tex,uv)[0]; co=t.tc()
     if tint: c=t.mix(1.,c,tint,'MULTIPLY')
     w=t.ss(.40,.68,t.add(t.noise(co,5,5,.6),t.mul(t.ss(1.15,1.62,t.sep(co)[2]),.20))) # 肩から濡れる
@@ -67,7 +67,9 @@ def m_cloth(tex,nor=None,rough=.85,tint=None,weave=900,wet=.6,leather=False,name
     b=None
     if nor: b=t.n('ShaderNodeNormalMap',{'Strength':1.2,'Color':t.tex(TX+nor,uv,True)[0]}).outputs[0]
     P=t.sep(t.scale(uv,(weave,weave,1))); tw=t.math('SINE',t.mul(t.add(P[0],P[1]),6.283)); h=t.add(t.mul(tw,.5),t.noise(co,700,2)) if not leather else t.noise(co,260,5,.7)
-    b=t.bump(h,.30,.0009,b); b=t.bump(t.noise(co,16,4,.55),.32,.010,b)
+    b=t.bump(h,.30,.0009,b); fo=t.n('ShaderNodeTexNoise',{'Vector':t.scale(co,(1.,1.,.55)),'Scale':4.6,'Detail':2.,'Roughness':.45,'Distortion':.55}).outputs[0]; rg=t.math('POWER',t.sub(1.,t.math('ABSOLUTE',t.sub(t.mul(fo,2.),1.))),1.7)
+    b=t.bump(t.noise(co,16,4,.55),.32,.010,b)
+    if folds: b=t.bump(rg,folds,.022,b)
     return t.out(t.bsdf(col=c,rough=r,nor=b,sheen=.0 if leather else .25,shr=.4,coat=.15 if leather else 0.))
 def m_hair(tex,tint=(1,1,1)):
     t=NT('hair'); uv=t.tc('UV'); x=t.tex(TX+tex,uv); c=t.mix(1.,x[0],tint,'MULTIPLY'); s=t.noise(t.scale(uv,(60,900,1)),1.,3)
@@ -87,7 +89,7 @@ def human(name,col,mix,skin_tex,outfit,shoes,hair,hair_tint=(1,1,1),tint=None,su
         ww=np.einsum('vk,vkj->vj',np.clip(w,0,None),W[r]); ww/=np.maximum(ww.sum(1,keepdims=True),1e-6); skin(o,ww[us],arm); parts[nm]=o; return o
     o,us=mesh(name+'_body',U(P),np.full(len(a['faceVerts'])//4,4),a['faceVerts'],a['faceUVs'],a['uvs'],m_skin(skin_tex,wet),col,keep=lambda f:not all(int(q) in dele for q in f)); skin(o,W[us],arm); parts['body']=o
     M=oe['material']; part('outfit',op,m_cloth(M['diffuse'],M.get('normal'),tint=tint,name=name+'_cloth'))
-    M=se['material']; part('shoes',sp,m_cloth(M['diffuse'],M.get('normal'),rough=.42,leather=True,name=name+'_shoes'))
+    M=se['material']; part('shoes',sp,m_cloth(M['diffuse'],M.get('normal'),rough=.42,leather=True,folds=0,name=name+'_shoes'))
     if hair: he,hp=item('hair',hair); part('hair',hp,m_hair(he['material']['diffuse'],hair_tint))
     ee=[x for x in catalog()['eyes'] if x['id'] in('brown','brownlight')][0]; part('eyes',mhpack.load(ARA+catalog()['eyeMesh']),m_eye(ee['material']['diffuse']))
     be,bp=item('eyebrows','eyebrow006'); part('brows',bp,m_hair(be['material']['diffuse'],(.5,.45,.4))); le,lp=item('eyelashes','eyelashes02'); part('lashes',lp,m_hair(le['material']['diffuse']))
@@ -116,6 +118,14 @@ def add_ik(arm,col):
     return T
 def arm_down(arm,s):
     b=arm.data.bones['upperarm01.'+s]; d=b.tail_local-b.head_local; return math.degrees(math.atan2(abs(d.x),-d.z))-5
+PRON=12
+SPREAD=-7.
+@functools.lru_cache(None)
+def _palm(name,s):
+    arm=D.objects[name]; h=lambda n:arm.data.bones[n+'.'+s].head_local; a=(h('finger3-1')-h('wrist')).normalized(); w=(h('finger5-1')-h('finger2-1')).normalized(); n=a.cross(w).normalized(); return n,w
+def PALM(arm,s):
+    """(手の甲の向き, 指を曲げる軸)"""
+    n,w=_palm(arm.name,s); return n,(-w if s=='L' else -w)
 def smooth(t): t=min(max(t,0),1); return t*t*(3-2*t)
 def walk(arm,T,start,f0,f1,fps=60,speed=1.24,period=1.10,ground=lambda x,y:0.,phase0=0.,step=2,head=(0,0),heading=0.,arms=1.,lean=2.):
     """自然な歩き。着地した足は世界に固定し、地面の高さを読む。heading=0 で +Y へ"""
@@ -140,17 +150,35 @@ def walk(arm,T,start,f0,f1,fps=60,speed=1.24,period=1.10,ground=lambda x,y:0.,ph
             rel=Vector((0,-piv,ank)); rr=R('x',p)@rel; loc=Vector((0,piv,0))+rr
             P=P+(face@Vector((0,h.y+loc.y+.02,0))); e.location=(P.x,P.y,gg+l+loc.z); e.rotation_quaternion=face@R('x',p)@Quaternion(e['rest']); e.keyframe_insert('location',frame=f); e.keyframe_insert('rotation_quaternion',frame=f)
             for k in range(1,6): setrot(arm,f'toe{k}-1.{s}',R('x',-max(0,p-6)*.8),f)
-        tw=math.sin(w-.25); setrot(arm,'root',R('z',5*tw)@R('y',2.2*math.sin(w-.6))@R('x',-lean*.4),f)
+        tw=-math.cos(w-.1); setrot(arm,'root',R('z',5*tw)@R('y',2.2*math.sin(w-.6))@R('x',-lean*.4),f)
         setrot(arm,'spine04',R('z',-2.5*tw)@R('x',-lean*.5),f); setrot(arm,'spine02',R('z',-5*tw)@R('y',-2.4*math.sin(w-.6))@R('x',-lean*.6),f); setrot(arm,'spine01',R('z',-3.5*tw)@R('x',-1.),f)
         setrot(arm,'neck02',R('z',3*tw+head[0]*.4)@R('x',head[1]*.4+1.2*math.cos(2*w)),f); setrot(arm,'head',R('z',3*tw+head[0]*.6)@R('x',head[1]*.6),f)
         for s,sg in(('L',1),('R',-1)):
-            sw=math.sin(w+(math.pi if s=='L' else 0)-.15)*arms*(1. if s=='L' else .82)   # 腕は反対の脚と同時に
+            sw=math.cos(w+(math.pi if s=='L' else 0)-.12)*arms*(1. if s=='L' else .82)   # 腕は反対の脚と同時に
             setrot(arm,'clavicle.'+s,R('z',sg*0-3*sw*0)@R('y',sg*-1.5),f)
-            setrot(arm,'upperarm01.'+s,R('x',-19*sw+5)@R('y',sg*(arm_down(arm,s))),f)
-            setrot(arm,'lowerarm01.'+s,R(axis(arm,'lowerarm01.'+s),14+15*max(0,sw)),f); setrot(arm,'lowerarm02.'+s,R(axis(arm,'lowerarm02.'+s,False),sg*-38),f); setrot(arm,'wrist.'+s,R('x',-4-5*sw)@R('y',sg*4),f)
+            th=math.radians(3+19*sw); el=th+math.radians(11+15*max(0,sw)+3*(1-abs(sw))); d=lambda A,out:Vector((sg*out,-math.sin(A),-math.cos(A))).normalized(); rd=lambda n:(arm.data.bones[n].tail_local-arm.data.bones[n].head_local).normalized()
+            qu=rd('upperarm01.'+s).rotation_difference(d(th,.13)); setrot(arm,'upperarm01.'+s,qu,f); qf=(qu@rd('lowerarm01.'+s)).rotation_difference(d(el,-.03)); setrot(arm,'lowerarm01.'+s,qu.inverted()@qf@qu,f); setrot(arm,'lowerarm02.'+s,R(axis(arm,'lowerarm02.'+s,False),sg*PRON),f)
+            setrot(arm,'wrist.'+s,R('x',-4-5*sw)@R('y',sg*4),f)
             for k in range(1,6):
-                c=(14,16,20,24,28)[k-1]+3*sw
-                for j in(1,2,3): setrot(arm,f'finger{k}-{j}.{s}',(R('y',sg*c*(1.0 if j<3 else .7)) if k>1 else R('y',sg*8)@R('z',sg*-6)),f)
+                c=(10,20,25,30,34)[k-1]+3*sw
+                for j in(1,2,3):
+                    bn=f'finger{k}-{j}.{s}'
+                    if k==1: q=R(PALM(arm,s)[0],sg*0)@R(PALM(arm,s)[1],(16 if j==1 else 8)); setrot(arm,bn,q,f); continue
+                    q=R(PALM(arm,s)[1],c*(.75 if j==1 else 1.1 if j==2 else .7))
+                    if j==1: q=q@R(PALM(arm,s)[0],sg*(k-3)*SPREAD)
+                    setrot(arm,bn,q,f)
+def strands(arm,parts,N=52000,length=.026,col=.93,seed=3):
+    """髪の毛を1本ずつ生やす（頭の骨に固定）。下地は元の髪の面"""
+    o=parts['hair']; me=o.data; me.calc_loop_triangles(); g=np.random.default_rng(seed); co=np.array([v.co for v in me.vertices]); no=np.array([v.normal for v in me.vertices]); uv=np.empty(len(me.loops)*2,'f4'); me.uv_layers[0].data.foreach_get('uv',uv); uv=uv.reshape(-1,2)
+    im=me.materials[0].node_tree.nodes; im=[x for x in im if x.type=='TEX_IMAGE'][0].image; w,h=im.size; px=np.empty(w*h*4,'f4'); im.pixels.foreach_get(px); al=px.reshape(h,w,4)[...,3]
+    tv=np.array([t.vertices for t in me.loop_triangles]); tl=np.array([t.loops for t in me.loop_triangles]); a,b,c=co[tv[:,0]],co[tv[:,1]],co[tv[:,2]]; ar=np.linalg.norm(np.cross(b-a,c-a),axis=1); i=g.choice(len(tv),int(N*1.6),p=ar/ar.sum()); r1,r2=np.sqrt(g.random(len(i))),g.random(len(i)); W=np.stack([1-r1,r1*(1-r2),r1*r2],1)[...,None]
+    P=(co[tv[i]]*W).sum(1); Nn=(no[tv[i]]*W).sum(1); Nn/=np.linalg.norm(Nn,axis=1)[:,None]; q=(uv[tl[i]]*W).sum(1)%1; ok=al[(q[:,1]*(h-1)).astype(int),(q[:,0]*(w-1)).astype(int)]>.55; cen=np.array(arm.data.bones['head'].head_local)+[0,0,.09]; Nn*=np.sign(((P-cen)*Nn).sum(1))[:,None]; P,Nn=P[ok][:N],Nn[ok][:N]; n=len(P)
+    fl=np.array([0,.55,-1.])+g.normal(size=(n,3))*.22; fl[:,1]+=np.clip(Nn[:,2],0,1)*1.6; fl[:,2]+=np.clip(Nn[:,2],0,1)*.8; fl-=Nn*(fl*Nn).sum(1)[:,None]; fl/=np.linalg.norm(fl,axis=1)[:,None]
+    clump=np.sin(P@np.array([210.,60.,35.]))*.5+np.sin(P@np.array([-90.,170.,120.]))*.5; L=length*g.uniform(.55,1.15,n)*(1-.45*np.clip((cen[2]-.045-P[:,2])/.05,0,1)); K=6; pts=np.zeros((n,K,3))
+    for k in range(K): t=k/(K-1); pts[:,k]=P-Nn*.003+fl*(L*t)[:,None]+Nn*((.0045+.0025*clump)*np.sin(t*2.2)*1.)[:,None]+g.normal(size=(n,3))*.0009*t
+    cu=D.hair_curves.new('髪'); cu.add_curves([K]*n); cu.attributes['position'].data.foreach_set('vector',pts.reshape(-1,3).astype('f4').ravel()); rd=cu.attributes.get('radius') or cu.attributes.new('radius','FLOAT','POINT'); rd.data.foreach_set('value',np.tile(np.linspace(.000055,.000022,K),n).astype('f4'))
+    t=NT('hair_strand'); R=t.n('ShaderNodeHairInfo').outputs['Random']; hb=t.n('ShaderNodeBsdfHairPrincipled',parametrization='MELANIN'); hb.inputs['Melanin'].default_value=col; hb.inputs['Melanin Redness'].default_value=.55; hb.inputs['Roughness'].default_value=.22; hb.inputs['Radial Roughness'].default_value=.32; hb.inputs['Random Color'].default_value=.25; hb.inputs['Random Roughness'].default_value=.3; t.set(hb.inputs['Random'],R); cu.materials.append(t.out(hb.outputs[0]))
+    x=D.objects.new(arm.name+'_髪の毛',cu); o.users_collection[0].objects.link(x); bn=arm.data.bones['head']; x.parent=arm; x.parent_type='BONE'; x.parent_bone='head'; x.matrix_parent_inverse=(bn.matrix_local@Matrix.Translation((0,bn.length,0))).inverted(); return x
 def jacket(arm,parts,F):
     """上着だけを切り離して本物の布計算。肩・袖は体に固定、すそはゆれる"""
     import bmesh
