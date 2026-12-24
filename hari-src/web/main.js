@@ -8,7 +8,7 @@ const COARSE=matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)
 // ---- 時間帯（光の向き・色は 焼きこみと同じ値）
 const MODES={
   asa:{sun:[-.62,-.66,-.42],c:[1,.87,.70],e:7,ex:2.5,dens:.030,lift:[.010,.012,.022],gain:[1.03,1.0,.955],sat:1.06,name:'朝'},
-  yuu:{sun:[-.925,-.26,.33],c:[1,.52,.22],e:8,ex:2.8,dens:.022,lift:[.016,.008,.022],gain:[1.05,.985,.93],sat:1.05,name:'夕'},
+  yuu:{sun:[-.925,-.26,.33],c:[1,.62,.34],e:8.5,ex:4.4,dens:.022,lift:[.016,.008,.022],gain:[1.05,.985,.93],sat:1.05,name:'夕'},
   yoru:{sun:[-.60,-.68,-.42],c:[.50,.67,1],e:.42,ex:4.6,dens:.030,lift:[.004,.010,.024],gain:[1.0,1.0,1.0],sat:.98,name:'夜'},
   ame:{sun:null,c:[1,1,1],e:0,ex:3.0,dens:0,lift:[.008,.014,.018],gain:[.97,1.0,1.015],sat:.92,name:'雨'}};
 const LV=[
