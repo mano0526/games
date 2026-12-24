@@ -143,5 +143,11 @@ function* genWorld(seed) {
   for (const [gx, gy] of glades) for (let q = 0; q < 500; q++) { const x = gx + ri(-26, 26), y = gy + ri(-10, 14); if (freeBox(x, y, 3, 4) && floor(x + 1, y + 4, 1) && t[at(x + 1, y + 4)] === T.moss) { addObj('bigshroom', x, y, { v: ri(0, 1) }); markOcc(x, y, 3, 4); } }
   for (const o of objs) { const d = OD[o.k]; for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) if (inb(o.x + i, o.y + j)) { deco[at(o.x + i, o.y + j)] = 0; if (o.k !== 'altar') liq[at(o.x + i, o.y + j)] = 0; } }
   yield ['できあがり', 1];
+  // 最初の 洞窟は 古い坑道：ふたのように 足場を かけて 落ちないように、中も 上り下り できるように
+  { const m = mouths[0], sl = (x, y) => TD[t[at(x, y)]].solid; const gy = x => { let y = 4; while (y < WH - 5 && !sl(x, y)) y++; return y; }; const xl = m - 16, xr = m + 16; let L = 0, Rr = 0;
+    const lv = Math.round((topY(m - 8) + topY(m + 8)) / 2); let c0 = m; for (let x = m - 9; x <= m + 9; x++) if (gy(x) > gy(c0)) c0 = x; let a = c0; while (a > xl && gy(a) > lv + 2) a--; let b = c0; while (b < xr && gy(b) > lv + 2) b++; L = a; Rr = b;
+    if (Rr - L > 1) { const y0 = Math.max(gy(L), gy(Rr)); for (let x = L + 1; x < Rr; x++) if (!sl(x, y0)) { t[at(x, y0)] = T.platform; deco[at(x, y0)] = 0; }
+      let pl = L + 1, pr = Rr - 1; for (let k = 1; k <= 9; k++) { const y = y0 + k * 4; let c = -1; for (let x = pl - 5; x <= pr + 5; x++) if (!sl(x, y) && !sl(x, y - 1) && liq[at(x, y)] === 0) { let u = 0; for (let q = 1; q < 4; q++) if (!sl(x, y - q)) u++; if (u === 3 && (c < 0 || Math.abs(x - (pl + pr) / 2) < Math.abs(c - (pl + pr) / 2))) c = x; } if (c < 0) break; let u = c, v = c; while (!sl(u - 1, y) && c - u < 5) u--; while (!sl(v + 1, y) && v - c < 5) v++; for (let x = u; x <= v; x++) if (liq[at(x, y)] === 0 && !t[at(x, y)]) { t[at(x, y)] = T.platform; deco[at(x, y)] = 0; if (deco[at(x, y - 1)] >= 20) deco[at(x, y - 1)] = 0; } pl = u; pr = v; }
+      for (const x of [L - 1, Rr + 1]) { const y = gy(x) - 1; if (!objs.some(o => o.x <= x && o.x + (OD[o.k].w || 1) > x && Math.abs(o.y - y) < 4) && !trees.some(q => q.x === x)) { deco[at(x, y)] = 0; objs.push({ k: 'torch', x, y, nat: 1 }); } } } }
   return { seed, t, w, liq, lt, deco, bio, surf, objs, trees, spawn, glades, ruins, isles, mouths, side };
 }
