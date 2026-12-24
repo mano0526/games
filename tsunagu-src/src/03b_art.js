@@ -12,10 +12,12 @@ const SURF_GL = {
   2: 'vec2 wo=wor(q*24.);float ed=wo.y-wo.x;k=wo.x;bh=smoothstep(0.,.28,ed)*.010+fb3(q*11.)*.012;ro=.40+.35*fb3(q*8.);al=(.62+.42*smoothstep(0.,.22,ed))*(.75+.5*fb3(q*4.));', 3: 'k=fb3(q*3.4);float e=abs(vn(q*5.)-.5);bh=k*.09+vn(q*42.)*.009-smoothstep(.05,.0,e)*.03;ro=.86-k*.12;al=.62+k*.75;',
   4: 'vec3 g=q*vec3(26.,3.,26.);k=fb3(g);bh=k*.018;ro=.78;al=.55+k*.85;', 5: 'k=fb3(q*12.);bh=fb3(q*24.)*.007;ro=.16+k*.2;al=.75+k*.45;', 6: 'k=fb3(q*6.);bh=fb3(q*30.)*.004;ro=.24+k*.28;al=.68+k*.6;', 7: 'k=fb3(q*8.);float fo=vn(vec3(q.x*9.+q.y*3.,q.y*4.,q.z*9.));bh=fo*.02+vn(q*vec3(300.,70.,300.))*.0011+vn(q*vec3(70.,300.,70.))*.0011;ro=.93;al=.74+k*.35+fo*.18;', 8: 'float tw=sin((q.y*1.6+q.x*.7+q.z*.7)*95.);k=vn(q*vec3(60.));bh=tw*.006+k*.004;ro=.9;al=.74+tw*.13+k*.25;'
 };
+// 木と 石の スキャンを 3方向から はる。色の あざやかさで 板か 石かを えらぶ
+const SCANGL = `{vec3 ow=abs(normalize(cross(dFdx(q),dFdy(q))));ow=pow(ow,vec3(6.));ow/=ow.x+ow.y+ow.z;float mxc=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),sat=(mxc-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)))/(mxc+.001);float ly=sat>.36?7.:2.;vec3 av=sat>.36?vec3(.117,.072,.041):vec3(.227,.14,.08);float sc=sat>.36?.62:.5;vec2 ux=ly>6.5?q.yz:q.zy,uy=q.xz,uz=ly>6.5?q.yx:q.xy;vec3 tx=texture(gD,vec3(ux*sc,ly)).rgb*ow.x+texture(gD,vec3(uy*sc,ly)).rgb*ow.y+texture(gD,vec3(uz*sc,ly)).rgb*ow.z;float dl=dot(tx,vec3(.33))/dot(av,vec3(.33));vec3 dc=mix(vec3(dl),tx/av,.45);diffuseColor.rgb*=mix(vec3(1.),clamp(dc,.18,1.9),.88);vec4 tn=texture(gN,vec3(ux*sc,ly))*ow.x+texture(gN,vec3(uy*sc,ly))*ow.y+texture(gN,vec3(uz*sc,ly))*ow.z;ro=mix(ro,tn.z,.7);bh=bh*.35+dl*.012;}`;
 let MATID = 0;
 function rmat(kind, o = {}) {
   const m = new T.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: 1, metalness: 0 }, o.p)); const u = m.userData.u = { uFl: { value: 0 }, uWet: Art.wet, uMoss: { value: o.moss || 0 }, uWind: Art.wind }; m.customProgramCacheKey = () => 'r' + kind + (o.sway || '') + (o.world ? 'w' : '') + (o.key || '');
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = 'attribute vec2 aK;varying vec3 vQ;varying vec3 vWN;varying float vGl;uniform float uWind;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  m.onBeforeCompile = s => { if (kind === 3 || kind === 4) Object.assign(s.uniforms, Land.u); Object.assign(s.uniforms, u); s.vertexShader = 'attribute vec2 aK;varying vec3 vQ;varying vec3 vWN;varying float vGl;uniform float uWind;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
     vQ=position*${(o.scale || 1).toFixed(3)};vGl=${o.noK ? '0.' : 'aK.y'};vec3 wn_=objectNormal;
     #ifdef USE_INSTANCING
     wn_=mat3(instanceMatrix)*wn_;vec4 ip=instanceMatrix*vec4(0.,0.,0.,1.);vQ+=ip.xyz*.37;
@@ -24,9 +26,9 @@ function rmat(kind, o = {}) {
     #ifdef USE_INSTANCING
     float sw=max(0.,position.y-.8)*${o.sway};transformed.x+=sin(uWind*1.3+ip.x*.4+position.y*.8)*sw;transformed.z+=cos(uWind*1.1+ip.z*.4+position.x)*sw*.7;
     #endif` : ''}`);
-    s.fragmentShader = 'varying vec3 vQ;varying vec3 vWN;varying float vGl;uniform float uFl,uWet,uMoss;\n' + GLN + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    s.fragmentShader = 'varying vec3 vQ;varying vec3 vWN;varying float vGl;uniform float uFl,uWet,uMoss;' + (kind === 3 || kind === 4 ? 'uniform sampler2DArray gD,gN;' : '') + '\n' + GLN + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       vec3 q=vQ;float k=0.,bh=0.,ro=.8,al=1.;{${SURF_GL[kind]}} if(vGl>.5){bh=0.;ro=.06;al=1.;}
-      diffuseColor.rgb*=al;${o.extra || ''}vec3 wn=normalize(vWN);float grime=smoothstep(.55,-.4,wn.y)*.28*(1.-vGl);diffuseColor.rgb*=1.-grime;
+      diffuseColor.rgb*=al;${o.extra || ''}${kind === 3 || kind === 4 ? SCANGL : ''}vec3 wn=normalize(vWN);float grime=smoothstep(.55,-.4,wn.y)*.28*(1.-vGl);diffuseColor.rgb*=1.-grime;
       float mo=smoothstep(.48,.62,wn.y*.42+fb3(q*3.1+5.)*.62)*uMoss*(1.-vGl);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.035,.06,.012),vec3(.13,.19,.04),vn(q*60.)),mo);bh+=mo*vn(q*70.)*.02;ro=mix(ro,.97,mo);
       float wt=uWet*(1.-mo)*(1.-vGl);diffuseColor.rgb*=1.-wt*.35;ro=mix(ro,max(.12,ro*.35),wt);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=ro;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n float fdq=length(fwidth(vQ));normal=bumpN(-vViewPosition,normal,bh*smoothstep(.09,.01,fdq));').replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,vec3(1.6),uFl);\n#include <opaque_fragment>'); };
