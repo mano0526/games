@@ -1,0 +1,52 @@
+"""全体を組み立てる： python build.py [出力.blend]"""
+import bpy, sys, math, os, time
+from core import *; import city, car as K, character as H
+def build(quick=False,cloth=True):
+    bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; s.name='交差点'; F=240; s.frame_start=1; s.frame_end=F; s.render.fps=60
+    C={k:coll(k) for k in('街','店と看板','小物','木','車','人','天気','カメラと光')}; M=city.mats(); T0=time.time(); lap=lambda n:print(f'[{time.time()-T0:6.1f}s] {n}',flush=True)
+    city.roads(M,C['街']); city.buildings(M,C['街']); lap('建物'); city.signals(M,C['小物']); city.lamps(M,C['小物']); city.furniture(M,C['小物']); lap('小物')
+    for i,(x,y) in enumerate([(-9.4,17.5),(-9.4,27),(-9.4,38),(-9.4,50),(9.3,36),(9.3,47),(9.3,58),(-9.4,64),(9.3,72),(9.6,-13),(-9.4,-15)]): city.tree(M,C['木'],x,y,30+i,rnd_h(i),5200 if i<6 else 3200)
+    lap('木'); city.debris(M,C['小物'],F); city.rain(M,C['天気']); city.fog(M,C['天気']); city.trails(M,C['天気']); lap('天気')
+    # ---- 車
+    P=K.carpaint; cc=C['車']
+    hero_car=K.car('dominus','muscle',P('paint_red',(.26,.010,.010),.22,.45),cc,style='five',plate='plate1',lights=True,brake=False)
+    def path(f): t=(f-1)/60; return (-4.6+5.2*t,-1.9+.02*math.sin(t),-math.pi/2,0.)
+    K.drive(hero_car,path,1,F)
+    K.car('taxi','sedan',P('paint_taxi',(.72,.36,.02),.05,.6),cc,(-1.75,15.6),math.pi,style='steel',plate='plate2',brake=False,taxi=True)
+    K.car('suv','suv',P('paint_black',(.012,.014,.018),.3,.55),cc,(-5.15,15.9),math.pi,style='sport',plate='plate3',brake=False)
+    K.car('silver','sedan',P('paint_silver',(.36,.37,.39),.6,.5),cc,(5.2,22.),0,style='sport',plate='plate3',brake=True,lights=True)
+    K.car('parkL1','sedan',P('paint_blue',(.03,.07,.16),.4,.7,.2),cc,(-5.9,27.5),math.pi,style='steel',lights=False,brake=False); K.car('parkL2','suv',P('paint_white',(.55,.55,.53),.1,.75),cc,(-5.9,34.2),math.pi,style='steel',lights=False,brake=False)
+    K.car('parkR1','sedan',P('paint_beige',(.30,.25,.18),.3,.85,.35),cc,(5.95,38.),0.,style='steel',lights=False,brake=False); K.car('gas1','suv',P('paint_green',(.02,.06,.04),.3,.6),cc,(LOTX()+5.9,LOTX()+9.2),.03,style='sport',lights=False,brake=False)
+    for i,(x,y) in enumerate(((-1.8,58),(-5.2,72),(1.8,52),(5.2,66),(-1.8,92))): K.car(f'far{i}','sedan' if i%2 else 'suv',D.materials[('paint_silver','paint_black','paint_white')[i%3]],cc,(x,y),math.pi if x<0 else 0,style='steel',lights=x<0,brake=x>0)
+    lap('車')
+    # ---- 主人公
+    ground=lambda x,y:0. if (abs(x)<7 or abs(y)<7) else .15
+    arm,parts=H.human('主人公',C['人'],H.HERO['mix'],'skin_young_caucasian_male2.jpg','male_casualsuit05','shoes02','short04',(1.,.9,.8),tint=(1.15,1.12,1.0)); T=H.add_ik(arm,C['人']); H.walk(arm,T,(1.15,-15.2),1,F+4,ground=ground,step=2 if not quick else 4,head=(8,3))
+    if cloth: H.jacket(arm,parts,F)
+    ped=lambda n,mix,sk,of,sh,ha,p,hd,ph,tint=None,sp=1.2:(lambda a:H.walk(a[0],H.add_ik(a[0],C['人']),p,1,F+4,ground=ground,step=4,heading=hd,phase0=ph,speed=sp))(H.human(n,C['人'],mix,sk,of,sh,ha,tint=tint))
+    m2=dict(H.HERO['mix']); m2['macrodetails/height/male-young-averagemuscle-averageweight-maxheight']=.05
+    ped('通行人1',m2,'skin_middleage_african_male.jpg','male_casualsuit01','shoes05','short01',(-3.2,9.3),math.pi/2,.2); ped('通行人2',H.HERO['mix'],'skin_middleage_asian_male.jpg','male_elegantsuit01','shoes03','short02',(9.2,14.),math.pi*.98,.6); ped('通行人3',m2,'skin_old_caucasian_male.jpg','male_casualsuit03','shoes01','short03',(-9.,21.),math.pi,.4)
+    lap('人'); camera(arm,F,C['カメラと光']); sky(s); settings(s); lap('設定'); return s,arm,M
+def LOTX(): return city.LOT
+def rnd_h(i): return [6.6,7.4,6.2,7.8,6.9,7.3,6.4,7.,7.5,6.8,6.5][i]
+def camera(arm,F,c):
+    """肩越し35mm。主人公をばね（臨界減衰に近い）で追い、わずかに遅れて付いてくる"""
+    s=bpy.context.scene; cam=D.cameras.new('肩越し35mm'); cam.lens=35; cam.sensor_width=36; o=link(D.objects.new('肩越しカメラ',cam),c); s.camera=o; o.rotation_mode='QUATERNION'; dt=1/60; p=v=None; look=lv=None
+    for f in range(-60,F+3):
+        t=(max(f,1)-1)/60 if f>=1 else (f-1)/60; root=Vector((1.15,-15.2+1.24*t,0)); tgt=root+Vector((.80,-2.75,1.66)); lk=root+Vector((.30,9.,1.30))
+        if p is None: p,v,look,lv=tgt.copy(),Vector((0,1.24,0)),lk.copy(),Vector((0,1.24,0))
+        w=7.; v+=((tgt-p)*w*w-v*2*w*.85)*dt; p+=v*dt; lv+=((lk-look)*25-lv*8.5)*dt; look+=lv*dt
+        if f>=1:
+            hh=Vector((.006*math.sin(t*2.3)+.003*math.sin(t*5.1+1),0,.005*math.sin(t*2*2*math.pi/1.1)+.003*math.sin(t*1.7))); q=p+hh; o.location=q; o.rotation_quaternion=(look+hh*1.5-q).to_track_quat('-Z','Y'); o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_quaternion',frame=f)
+    cam.dof.use_dof=True; cam.dof.aperture_fstop=4.; cam.dof.aperture_blades=9; cam.dof.focus_distance=5.2; cam.clip_end=2000
+def sky(s):
+    w=D.worlds.new('夕空'); s.world=w; t=NT('w',w); mp=t.n('ShaderNodeMapping',{0:t.tc('Generated')}); mp.inputs['Rotation'].default_value=(0,0,-math.pi/2-.10); e=t.n('ShaderNodeTexEnvironment'); e.image=img(GEN+'sky.hdr',True); t.set(e.inputs[0],mp); t.set(t.o.inputs[0],t.n('ShaderNodeBackground',{0:e,1:1.55}))
+    l=D.lights.new('夕日','SUN'); l.energy=1.4; l.color=(1.,.50,.24); l.angle=math.radians(2.5); o=link(D.objects.new('夕日',l)); o.rotation_euler=(math.radians(-84),0,math.radians(-3))
+def settings(s):
+    r=s.render; r.engine='CYCLES'; r.resolution_x,r.resolution_y=2560,1440; r.use_motion_blur=True; r.motion_blur_shutter=.35; y=s.cycles; y.samples=256; y.use_adaptive_sampling=True; y.adaptive_threshold=.015; y.adaptive_min_samples=32; y.use_denoising=True; y.denoiser='OPENIMAGEDENOISE'; y.denoising_input_passes='RGB_ALBEDO_NORMAL'; y.max_bounces=10; y.diffuse_bounces=4; y.glossy_bounces=5; y.transmission_bounces=8; y.transparent_max_bounces=24; y.volume_bounces=1; y.sample_clamp_indirect=8.; y.caustics_reflective=False; y.caustics_refractive=False; y.blur_glossy=.6; y.use_light_tree=True
+    s.view_settings.view_transform='AgX'
+    try: s.view_settings.look='AgX - Medium High Contrast'
+    except Exception as e: print('look',e)
+    s.view_settings.exposure=.25; r.image_settings.file_format='PNG'; r.use_persistent_data=True
+if __name__=='__main__':
+    q='quick' in sys.argv; s,a,M=build(q,cloth='nocloth' not in sys.argv); p=OUT+'city.blend'; bpy.ops.wm.save_as_mainfile(filepath=p); print('保存',p,os.path.getsize(p)//1000000,'MB')
