@@ -4,7 +4,7 @@ from core import *; import city, car as K, character as H
 def build(quick=False,cloth=True):
     bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; s.name='交差点'; F=240; s.frame_start=1; s.frame_end=F; s.render.fps=60
     C={k:coll(k) for k in('街','店と看板','小物','木','車','人','天気','カメラと光')}; M=city.mats(); T0=time.time(); lap=lambda n:print(f'[{time.time()-T0:6.1f}s] {n}',flush=True)
-    city.roads(M,C['街']); city.buildings(M,C['街']); lap('建物'); city.signals(M,C['小物']); city.lamps(M,C['小物']); city.furniture(M,C['小物']); lap('小物')
+    city.roads(M,C['街']); city.buildings(M,C['街']); city.far_view(M,C['街']); lap('建物'); city.signals(M,C['小物']); city.lamps(M,C['小物']); city.furniture(M,C['小物']); lap('小物')
     for i,(x,y) in enumerate([(-9.4,17.5),(-9.4,27),(-9.4,38),(-9.4,50),(9.3,36),(9.3,47),(9.3,58),(-9.4,64),(9.3,72),(9.6,-13),(-9.4,-15),(20,9.4),(31,9.4),(-20,9.4),(-31,9.4),(19,-9.4),(30,-9.4),(-21,-9.4),(-33,-9.4)]): city.tree(M,C['木'],x,y,30+i,rnd_h(i),5200 if i<6 else 3200)
     lap('木'); city.debris(M,C['小物'],F); city.rain(M,C['天気']); city.fog(M,C['天気']); city.trails(M,C['天気']); city.steam(M,C['天気'],-1.9,2.6); city.neon_spill(C['カメラと光']); lap('天気')
     # ---- 車
@@ -28,7 +28,14 @@ def build(quick=False,cloth=True):
     ped=lambda n,mix,sk,of,sh,ha,p,hd,ph,tint=None,sp=1.2:(lambda a:H.walk(a[0],H.add_ik(a[0],C['人']),p,1,F+4,ground=ground,step=4,heading=hd,phase0=ph,speed=sp))(H.human(n,C['人'],mix,sk,of,sh,ha,tint=tint))
     m2=dict(H.HERO['mix']); m2['macrodetails/height/male-young-averagemuscle-averageweight-maxheight']=.05
     ped('通行人1',m2,'skin_middleage_african_male.jpg','male_casualsuit01','shoes05','short01',(-3.2,9.3),math.pi/2,.2); ped('通行人2',H.HERO['mix'],'skin_middleage_asian_male.jpg','male_elegantsuit01','shoes03','short02',(9.2,14.),math.pi*.98,.6); ped('通行人3',m2,'skin_old_caucasian_male.jpg','male_casualsuit03','shoes01','short03',(-9.,21.),math.pi,.4)
-    lap('人'); camera(arm,F,C['カメラと光']); sky(s); settings(s); comp(s); lap('設定'); return s,arm,M
+    lap('人'); camera(arm,F,C['カメラと光']); hero_light(C['カメラと光']); sky(s); settings(s); comp(s); lap('設定'); return s,arm,M
+def hero_light(c):
+    """街灯とネオンが主人公のふちを拾う光。主人公だけに効かせ、路面や街の明るさは変えない"""
+    L=coll('主人公の光の対象')
+    for o in D.objects:
+        if o.name.startswith('主人公') and o.type in('MESH','CURVES'): link(o,L)
+    for n,p,e,co,sz in(('街灯の縁光',(4.3,-12.1,3.7),210,(1.,.66,.36),.5),('ネオンの縁光',(-2.3,-12.5,2.7),190,(1.,.24,.52),.8),('後ろの街灯',(-3.4,-17.6,4.6),14,(1.,.80,.58),.35)):
+        l=D.lights.new(n,'AREA'); l.energy=e; l.color=co; l.size=sz; o=link(D.objects.new(n,l),c); o.location=p; o.rotation_euler=(Vector((1.15,-13.6,1.35))-Vector(p)).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False; o.light_linking.receiver_collection=L
 def LOTX(): return city.LOT
 def rnd_h(i): return [6.6,7.4,6.2,7.8,6.9,7.3,6.4,7.,7.5,6.8,6.5][i%11]
 def camera(arm,F,c):
@@ -40,7 +47,7 @@ def camera(arm,F,c):
         w=7.; v+=((tgt-p)*w*w-v*2*w*.85)*dt; p+=v*dt; lv+=((lk-look)*25-lv*8.5)*dt; look+=lv*dt
         if f>=1:
             hh=Vector((.006*math.sin(t*2.3)+.003*math.sin(t*5.1+1),0,.005*math.sin(t*2*2*math.pi/1.1)+.003*math.sin(t*1.7))); q=p+hh; o.location=q; o.rotation_quaternion=(look+hh*1.5-q).to_track_quat('-Z','Y'); o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_quaternion',frame=f)
-    cam.dof.use_dof=True; cam.dof.aperture_fstop=4.; cam.dof.aperture_blades=9; cam.dof.focus_distance=5.2; cam.clip_end=2000
+    cam.dof.use_dof=True; cam.dof.aperture_fstop=5.; cam.dof.aperture_blades=9; cam.dof.focus_distance=3.0; cam.clip_end=2000
 def sky(s):
     w=D.worlds.new('夕空'); s.world=w; t=NT('w',w); mp=t.n('ShaderNodeMapping',{0:t.tc('Generated')}); mp.inputs['Rotation'].default_value=(0,0,-math.pi/2-.10); e=t.n('ShaderNodeTexEnvironment'); e.image=img(GEN+'sky.hdr',True); t.set(e.inputs[0],mp); t.set(t.o.inputs[0],t.n('ShaderNodeBackground',{0:e,1:1.25}))
     l=D.lights.new('夕日','SUN'); l.energy=1.4; l.color=(1.,.50,.24); l.angle=math.radians(2.5); o=link(D.objects.new('夕日',l)); o.rotation_euler=(math.radians(-84),0,math.radians(-3))
@@ -59,7 +66,7 @@ def comp(s):
         L(cur,x.inputs['Image']); cur=x.outputs['Image']
     glare('Bloom',Quality='High',Threshold=1.1,Smoothness=.5,Strength=.26,Size=.62,Saturation=1.)
     glare('Streaks',Quality='High',Threshold=9.,Strength=.05,Streaks=2,Streaks_Angle=0.,Iterations=4,Fade=.93)
-    ld=N('CompositorNodeLensdist'); L(cur,ld.inputs['Image']); ld.inputs['Distortion'].default_value=.006; ld.inputs['Dispersion'].default_value=.008; cur=ld.outputs[0]
+    ld=N('CompositorNodeLensdist'); L(cur,ld.inputs['Image']); ld.inputs['Distortion'].default_value=.006; ld.inputs['Dispersion'].default_value=.008; ld.inputs['Fit'].default_value=True; cur=ld.outputs[0]
     cb=N('CompositorNodeColorBalance'); L(cur,cb.inputs['Image'])     # 影を青緑へ、明るい所をわずかに暖かく
     for q in cb.inputs:
         if q.type=='RGBA' and q.name in('Lift','Gamma','Gain'): q.default_value={'Lift':(.985,1.0,1.03,1),'Gamma':(.995,1.,1.01,1),'Gain':(1.045,1.0,.955,1)}[q.name]

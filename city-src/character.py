@@ -70,6 +70,8 @@ def m_cloth(tex,nor=None,rough=.85,tint=None,weave=900,wet=.6,leather=False,name
     b=t.bump(h,.30,.0009,b); fo=t.n('ShaderNodeTexNoise',{'Vector':t.scale(co,(1.,1.,.55)),'Scale':4.6,'Detail':2.,'Roughness':.45,'Distortion':.55}).outputs[0]; rg=t.math('POWER',t.sub(1.,t.math('ABSOLUTE',t.sub(t.mul(fo,2.),1.))),1.7)
     b=t.bump(t.noise(co,16,4,.55),.32,.010,b)
     if folds: b=t.bump(rg,folds,.022,b)
+    if leather or wet>.55:   # 雨粒（肩と腕に多い）
+        vo=t.n('ShaderNodeTexVoronoi',{'Vector':co,'Scale':150.}); dr=t.mul(t.ss(.36,.20,vo.outputs['Distance']),t.math('GREATER_THAN',t.rgb(vo.outputs['Color'])[0],.72)); dr=t.mul(dr,w); b=t.bump(dr,.8,.0014,b); r=t.mixf(dr,r,.06)
     return t.out(t.bsdf(col=c,rough=r,nor=b,sheen=.0 if leather else .25,shr=.4,coat=.15 if leather else 0.))
 def m_hair(tex,tint=(1,1,1)):
     t=NT('hair'); uv=t.tc('UV'); x=t.tex(TX+tex,uv); c=t.mix(1.,x[0],tint,'MULTIPLY'); s=t.noise(t.scale(uv,(60,900,1)),1.,3)
@@ -167,17 +169,17 @@ def walk(arm,T,start,f0,f1,fps=60,speed=1.24,period=1.10,ground=lambda x,y:0.,ph
                     q=R(PALM(arm,s)[1],c*(.75 if j==1 else 1.1 if j==2 else .7))
                     if j==1: q=q@R(PALM(arm,s)[0],sg*(k-3)*SPREAD)
                     setrot(arm,bn,q,f)
-def strands(arm,parts,N=52000,length=.026,col=.93,seed=3):
+def strands(arm,parts,N=52000,length=.030,col=.87,seed=3):
     """髪の毛を1本ずつ生やす（頭の骨に固定）。下地は元の髪の面"""
     o=parts['hair']; me=o.data; me.calc_loop_triangles(); g=np.random.default_rng(seed); co=np.array([v.co for v in me.vertices]); no=np.array([v.normal for v in me.vertices]); uv=np.empty(len(me.loops)*2,'f4'); me.uv_layers[0].data.foreach_get('uv',uv); uv=uv.reshape(-1,2)
     im=me.materials[0].node_tree.nodes; im=[x for x in im if x.type=='TEX_IMAGE'][0].image; w,h=im.size; px=np.empty(w*h*4,'f4'); im.pixels.foreach_get(px); al=px.reshape(h,w,4)[...,3]
     tv=np.array([t.vertices for t in me.loop_triangles]); tl=np.array([t.loops for t in me.loop_triangles]); a,b,c=co[tv[:,0]],co[tv[:,1]],co[tv[:,2]]; ar=np.linalg.norm(np.cross(b-a,c-a),axis=1); i=g.choice(len(tv),int(N*1.6),p=ar/ar.sum()); r1,r2=np.sqrt(g.random(len(i))),g.random(len(i)); W=np.stack([1-r1,r1*(1-r2),r1*r2],1)[...,None]
     P=(co[tv[i]]*W).sum(1); Nn=(no[tv[i]]*W).sum(1); Nn/=np.linalg.norm(Nn,axis=1)[:,None]; q=(uv[tl[i]]*W).sum(1)%1; ok=al[(q[:,1]*(h-1)).astype(int),(q[:,0]*(w-1)).astype(int)]>.55; cen=np.array(arm.data.bones['head'].head_local)+[0,0,.09]; Nn*=np.sign(((P-cen)*Nn).sum(1))[:,None]; P,Nn=P[ok][:N],Nn[ok][:N]; n=len(P)
     fl=np.array([0,.55,-1.])+g.normal(size=(n,3))*.22; fl[:,1]+=np.clip(Nn[:,2],0,1)*1.6; fl[:,2]+=np.clip(Nn[:,2],0,1)*.8; fl-=Nn*(fl*Nn).sum(1)[:,None]; fl/=np.linalg.norm(fl,axis=1)[:,None]
-    clump=np.sin(P@np.array([210.,60.,35.]))*.5+np.sin(P@np.array([-90.,170.,120.]))*.5; L=length*g.uniform(.55,1.15,n)*(1-.45*np.clip((cen[2]-.045-P[:,2])/.05,0,1)); K=6; pts=np.zeros((n,K,3))
-    for k in range(K): t=k/(K-1); pts[:,k]=P-Nn*.003+fl*(L*t)[:,None]+Nn*((.0045+.0025*clump)*np.sin(t*2.2)*1.)[:,None]+g.normal(size=(n,3))*.0009*t
+    clump=np.sin(P@np.array([210.,60.,35.]))*.5+np.sin(P@np.array([-90.,170.,120.]))*.5; rs=np.random.default_rng(9); gc=P[rs.choice(n,900)]; from scipy.spatial import cKDTree; dc,ic=cKDTree(gc).query(P); tl_=rs.normal(size=(900,3))*.24; lc=rs.uniform(.65,1.2,900)[ic]; fl=fl+tl_[ic]; fl-=Nn*(fl*Nn).sum(1)[:,None]; fl/=np.linalg.norm(fl,axis=1)[:,None]; pull=(gc[ic]-P)*np.clip(1.6-dc/.006,0,1)[:,None]; pull-=Nn*(pull*Nn).sum(1)[:,None]; L=length*lc*g.uniform(.75,1.1,n)*(1-.45*np.clip((cen[2]-.045-P[:,2])/.05,0,1)); K=6; pts=np.zeros((n,K,3))
+    for k in range(K): t=k/(K-1); pts[:,k]=P-Nn*.003+fl*(L*t)[:,None]+Nn*((.0045+.0025*clump)*np.sin(t*2.2)*1.)[:,None]+pull*(.62*t**1.4)+g.normal(size=(n,3))*.0008*t
     cu=D.hair_curves.new('髪'); cu.add_curves([K]*n); cu.attributes['position'].data.foreach_set('vector',pts.reshape(-1,3).astype('f4').ravel()); rd=cu.attributes.get('radius') or cu.attributes.new('radius','FLOAT','POINT'); rd.data.foreach_set('value',np.tile(np.linspace(.000055,.000022,K),n).astype('f4'))
-    t=NT('hair_strand'); R=t.n('ShaderNodeHairInfo').outputs['Random']; hb=t.n('ShaderNodeBsdfHairPrincipled',parametrization='MELANIN'); hb.inputs['Melanin'].default_value=col; hb.inputs['Melanin Redness'].default_value=.55; hb.inputs['Roughness'].default_value=.22; hb.inputs['Radial Roughness'].default_value=.32; hb.inputs['Random Color'].default_value=.25; hb.inputs['Random Roughness'].default_value=.3; t.set(hb.inputs['Random'],R); cu.materials.append(t.out(hb.outputs[0]))
+    t=NT('hair_strand'); R=t.n('ShaderNodeHairInfo').outputs['Random']; hb=t.n('ShaderNodeBsdfHairPrincipled',parametrization='MELANIN'); hb.inputs['Melanin'].default_value=col; hb.inputs['Melanin Redness'].default_value=.55; hb.inputs['Roughness'].default_value=.26; hb.inputs['Radial Roughness'].default_value=.32; hb.inputs['Random Color'].default_value=.25; hb.inputs['Random Roughness'].default_value=.3; t.set(hb.inputs['Random'],R); cu.materials.append(t.out(hb.outputs[0]))
     x=D.objects.new(arm.name+'_髪の毛',cu); o.users_collection[0].objects.link(x); bn=arm.data.bones['head']; x.parent=arm; x.parent_type='BONE'; x.parent_bone='head'; x.matrix_parent_inverse=(bn.matrix_local@Matrix.Translation((0,bn.length,0))).inverted(); return x
 def jacket(arm,parts,F):
     """上着だけを切り離して本物の布計算。肩・袖は体に固定、すそはゆれる"""
@@ -198,12 +200,14 @@ def jacket(arm,parts,F):
         bm=bmesh.new(); bm.from_mesh(ob.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[v for v in bm.verts if (v.index in keep)!=inv],context='VERTS'); bm.to_mesh(ob.data); bm.free()
     g=jk.vertex_groups.new(name='固定'); q=np.array([v.co for v in jk.data.vertices]); zt=arm.data.bones['spine04'].head_local.z; 
     for i,p in enumerate(q):
-        sleeve=min(max((abs(p[0])-.20)/.05,0),1); h=min(max((p[2]-(zt-.02))/.16,0),1); g.add([i],max(h*h*(3-2*h),sleeve,.02),'REPLACE')
+        sleeve=min(max((abs(p[0])-.20)/.05,0),1); h=min(max((p[2]-(zt-.02))/.13,0),1); g.add([i],max(h*h*(3-2*h),sleeve*.62,.02),'REPLACE')
     for m in list(jk.modifiers):
         if m.type=='SUBSURF': jk.modifiers.remove(m)
-    c=jk.modifiers.new('布','CLOTH'); t=c.settings; t.quality=7; t.mass=.42; t.tension_stiffness=t.compression_stiffness=28; t.shear_stiffness=12; t.bending_stiffness=1.6; t.tension_damping=t.compression_damping=12; t.air_damping=1.6; t.vertex_group_mass='固定'; t.pin_stiffness=1.
+    sd=jk.modifiers.new('布目','SUBSURF'); sd.levels=sd.render_levels=1
+    c=jk.modifiers.new('布','CLOTH'); t=c.settings; t.quality=7; t.mass=.42; t.tension_stiffness=26; t.compression_stiffness=9; t.shear_stiffness=7; t.bending_stiffness=.55; t.shrink_min=t.shrink_max=-.045;  # 布を4.5%余らせて本物のしわを出す
+    t.tension_damping=t.compression_damping=12; t.air_damping=1.6; t.vertex_group_mass='固定'; t.pin_stiffness=1.
     c.collision_settings.use_collision=True; c.collision_settings.distance_min=.006; c.collision_settings.collision_quality=3; c.collision_settings.use_self_collision=False; c.point_cache.frame_start=1; c.point_cache.frame_end=F
-    sb=jk.modifiers.new('Sub','SUBSURF'); sb.levels=0; sb.render_levels=2; th=jk.modifiers.new('厚み','SOLIDIFY'); th.thickness=.0035; th.offset=-1
+    sb=jk.modifiers.new('Sub','SUBSURF'); sb.levels=0; sb.render_levels=1; th=jk.modifiers.new('厚み','SOLIDIFY'); th.thickness=.0035; th.offset=-1
     for k in('outfit','body'): m=parts[k].modifiers.new('当たり','COLLISION'); parts[k].collision.thickness_outer=.006; parts[k].collision.cloth_friction=6
     bpy.ops.object.effector_add(type='WIND'); w=bpy.context.object; w.name='風の力'; w.field.strength=140; w.field.noise=3.; w.rotation_euler=(math.radians(82),0,math.radians(75)); w.location=(8,-10,1)
     with bpy.context.temp_override(point_cache=c.point_cache,scene=bpy.context.scene): bpy.ops.ptcache.bake_all(bake=True)

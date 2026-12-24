@@ -50,7 +50,7 @@ def mats():
     for k,c,e in(('e_white',(1,.96,.90),9.),('e_cool',(.86,.94,1),11.),('e_shopw',(1.,.72,.42),1.6),('e_shopc',(.85,.94,1.),1.5),('e_lamp',(1.,.70,.38),70.),('e_red',(1,.02,.01),45.),('e_green',(.05,1.,.42),30.),('e_amber',(1.,.38,.02),30.),('e_hand',(1.,.22,.03),16.),('e_off',(.02,.02,.02),.1),('n_pink',(1.,.10,.35),26.),('n_blue',(.10,.38,1.),30.),('n_red',(1.,.05,.03),28.),('n_green',(.08,1.,.35),20.),('n_yel',(1.,.62,.12),22.)): M[k]=emis(k,c,e)
     for n,e in(('mart',3.4),('mart2',2.6),('gas',3.6),('price',2.6),('bill',1.5),('laundry',2.4),('pawn',1.8),('street1',.10),('street2',.10),('oneway',.05)): M['s_'+n]=emis('s_'+n,None,e,GEN+f'sign_{n}.png')
     for i in range(3):
-        t=NT(f'paper{i}'); c=t.tex(GEN+f'paper{i}.png',t.tc('UV'))[0]; M[f'paper{i}']=t.out(t.n('ShaderNodeAddShader',{0:t.bsdf(col=c,rough=.65,nor=t.bump(t.noise(t.tc(),25,4),.6,.01)),1:t.n('ShaderNodeBsdfTranslucent',{0:t.mix(1.,c,(.18,.17,.15),'MULTIPLY')}).outputs[0]}).outputs[0])
+        t=NT(f'paper{i}'); c=t.mix(1.,t.tex(GEN+f'paper{i}.png',t.tc('UV'))[0],(.50,.48,.44),'MULTIPLY'); M[f'paper{i}']=t.out(t.n('ShaderNodeAddShader',{0:t.bsdf(col=c,rough=.65,nor=t.bump(t.noise(t.tc(),25,4),.6,.01)),1:t.n('ShaderNodeBsdfTranslucent',{0:t.mix(1.,c,(.18,.17,.15),'MULTIPLY')}).outputs[0]}).outputs[0])
     t=NT('leafm'); x=t.tex(GEN+'leaf.png',t.tc('UV')); R=t.n('ShaderNodeObjectInfo').outputs['Random']; g=t.geo().outputs['Random Per Island']; c=t.mix(1.,x[0],t.mix(g,(.55,.75,.45),(1.5,1.0,.45)),'MULTIPLY'); sh=t.n('ShaderNodeAddShader',{0:t.bsdf(col=c,rough=.28,spec=.6),1:t.n('ShaderNodeBsdfTranslucent',{0:t.mix(1.,c,(.7,.8,.4),'MULTIPLY')}).outputs[0]}).outputs[0]; M['leaf']=t.out(t.n('ShaderNodeMixShader',{0:t.math('GREATER_THAN',x[1],.5),1:t.n('ShaderNodeBsdfTransparent').outputs[0],2:sh}).outputs[0])
     t=NT('bark'); co=t.tc(); n=t.noise(t.scale(co,(9,9,1.7)),2.,7,.68); M['bark']=t.out(t.bsdf(col=t.mix(n,(.018,.014,.011),(.17,.13,.10)),rough=t.mixf(t.noise(co,2,3),.35,.85),nor=t.bump(n,1.,.03)))
     t=NT('graf'); x=t.tex(GEN+'graffiti.png',t.tc('UV')); co=t.tc(); M['graf']=t.out(t.n('ShaderNodeMixShader',{0:t.mul(x[1],t.ss(.22,.40,t.noise(co,7,7,.7))),1:t.n('ShaderNodeBsdfTransparent').outputs[0],2:t.bsdf(col=x[0],rough=.42,nor=t.bump(t.noise(co,60,4),.4,.004))}).outputs[0])
@@ -387,6 +387,30 @@ def rain(M,c,cam=(2,-18),n=9000):
         d=1.5+16*r.random()**1.2; a=r.uniform(-.6,.6); x,y=cam[0]+d*math.sin(a),cam[1]+d*math.cos(a)
         for k in range(r.randint(3,7)): q=r.uniform(0,6.28); s=r.uniform(.005,.03); z=r.uniform(.004,.05); e=r.uniform(.0012,.0032); p=(x+s*math.cos(q),y+s*math.sin(q),z+(.15 if abs(x)>HW and abs(y)>HW else 0)); b.add([(p[0]-e,p[1],p[2]),(p[0]+e,p[1],p[2]),(p[0],p[1]-e,p[2]),(p[0],p[1]+e,p[2]),(p[0],p[1],p[2]-e),(p[0],p[1],p[2]+e*1.6)],[(0,2,5),(2,1,5),(1,3,5),(3,0,5),(2,0,4),(1,2,4),(3,1,4),(0,3,4)],'drop',smooth=True)
     b.obj('splashes',M,c)
+def far_view(M,c):
+    """道の奥：高架鉄道と、霧に沈む遠くのビル群（空が四角く切れて見えないように）"""
+    y=118.; b=MB(); X=LOT+1
+    for s in(-1,1): b.box((0,y+s*2.5,7.3),(2*X,.35,1.25),'trimd'); b.box((0,y+s*2.5,6.72),(2*X,.62,.07),'trimd'); b.box((0,y+s*2.5,7.93),(2*X,.62,.07),'trimd')
+    n=int(X/1.1)
+    for i in range(-n,n+1):
+        for s in(-1,1): b.box((i*1.1,y+s*2.70,7.3),(.09,.12,1.2),'trimd')
+        b.box((i*1.1,y,8.05),(.22,6.2,.18),'trimd'); b.box((i*1.1,y-3.1,8.7),(.05,.05,1.2),'galv')
+    for z in(8.75,9.28): b.tube([(-X,y-3.1,z),(X,y-3.1,z)],.028,'galv',6)
+    for s in(-1,1): b.box((0,y+s*.75,8.22),(2*X,.08,.16),'galv')
+    for x in(-HW-.7,HW+.7):
+        for s in(-1,1): b.box((x,y+s*2.5,3.4),(.42,.42,6.7),'trimd',.03); b.box((x,y+s*2.5,.3),(.8,.8,.6),'conc',.04)
+        b.box((x,y,6.3),(.35,5.4,.5),'trimd')
+    # 通過中の電車
+    for k in range(3):
+        cx=-15.+k*15.2-6; b.box((cx,y+.2,10.1),(14.6,2.8,3.1),'galv',.18); b.box((cx,y-1.215,10.55),(13.4,.05,1.0),'black')
+        for j in range(9): b.box((cx-6.2+j*1.55,y-1.245,10.55),(1.15,.03,.86),'e_shopc')
+        b.box((cx,y-1.225,9.45),(14.4,.03,.22),'blue')
+    b.obj('elevated_rail',M,c)
+    def stepped(x,y,w,d,h,m,k=3):
+        z=0.
+        for i in range(k): hh=h*[.58,.27,.15][i]; f=[1.,.74,.48][i]; o=MB(); o.box((0,0,hh/2),(w*f,d*f,hh),m); o.box((0,0,hh+.6),(w*f+.5,d*f+.5,1.2),'trimd'); q=o.obj('far_tower',M,c); q.location=(x,y,z); z+=hh
+        o=MB(); o.tube([(x,y,z),(x,y,z+h*.16)],[.5,.08],'galv',8); o.box((x,y,z+h*.16),(.8,.8,.8),'e_red'); o.obj('far_mast',M,c)
+    stepped(-9.,455,19,24,74,'tower1'); stepped(12.,560,17,24,112,'tower3'); stepped(2.,760,20,24,100,'tower2')  # 夕空を隠さない高さ; stepped(-24,640,20,24,150,'tower3'); stepped(27,820,24,24,190,'tower1')
 def debris(M,c,f1=240):
     r=random.Random(21)
     def sheet(name,mat,w,h,crump,wrap=0.):
@@ -398,8 +422,8 @@ def debris(M,c,f1=240):
         b=MB(); b.add(P,F,mat,U,True); return b.obj(name,M,c)
     for i in range(46):  # 濡れて張りついた紙・落ち葉まわり
         x,y=r.choice([(r.uniform(-6.9,-5.6),r.uniform(-10,40)),(r.uniform(5.6,6.9),r.uniform(-12,40)),(r.uniform(-6,6),r.uniform(-9,14)),(r.uniform(7.4,11),r.uniform(8,16))]); o=sheet('litter',f'paper{i%3}',.21,.28,.012) if i%3 else sheet('litter',r.choice(['goods','whitep']),.09,.13,.02,.05); o.location=(x,y,(.165 if abs(x)>HW and abs(y)>HW else .012)); o.rotation_euler=(r.gauss(0,.05),r.gauss(0,.05),r.random()*6)
-    for i in range(9):   # 風に舞う紙
-        o=sheet('flying',f'paper{i%3}',.21,.28,.045,.07); x0,y0=r.uniform(1,9),r.uniform(-10,4); z0=r.uniform(.25,2.6); vx,vy=r.uniform(-1.6,-.7),r.uniform(.1,.9); s=[r.uniform(0,6) for _ in range(6)]; w=[r.uniform(1.5,4) for _ in range(3)]
+    for i in range(7):   # 風に舞う紙（濡れて暗く、くしゃっと。カメラの近くには置かない）
+        o=sheet('flying',f'paper{i%3}',.20,.27,.075,.10); x0,y0=r.uniform(2,10),r.uniform(-6,9); z0=r.uniform(.25,2.6); vx,vy=r.uniform(-1.6,-.7),r.uniform(.1,.9); s=[r.uniform(0,6) for _ in range(6)]; w=[r.uniform(1.5,4) for _ in range(3)]
         for f in range(1,f1+1,4): t=f/60; o.location=(x0+vx*t+.25*math.sin(t*2.1+s[0]),y0+vy*t+.2*math.sin(t*1.7+s[1]),max(.05,z0+.35*math.sin(t*1.9+s[2])+.12*math.sin(t*4.3+s[3]))); o.rotation_euler=(s[3]+w[0]*t,s[4]+w[1]*t,s[5]+w[2]*t*.6); o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_euler',frame=f)
     n=1500; g=np.random.default_rng(5); side=g.random(n); x=np.where(side<.42,-HW+abs(g.normal(0,.35,n)),np.where(side<.84,HW-abs(g.normal(0,.35,n)),g.uniform(-7,11,n))); y=g.uniform(-14,60,n); z=np.where((abs(x)>HW)&(abs(y)>HW),.156,.008)+g.uniform(0,.006,n); a=g.uniform(0,6.28,n); s=g.uniform(.03,.055,n); ca,sa=np.cos(a)*s,np.sin(a)*s; V=np.stack([np.stack([x-ca-sa,y-sa+ca,z],1),np.stack([x+ca-sa,y+sa+ca,z+.004],1),np.stack([x+ca+sa,y+sa-ca,z+.010],1),np.stack([x-ca+sa,y-sa-ca,z+.002],1)],1).reshape(-1,3); me=D.meshes.new('fallen'); me.from_pydata(V.tolist(),[],np.arange(n*4).reshape(-1,4).tolist()); uv=me.uv_layers.new(name='UV').data; uv.foreach_set('uv',np.tile(np.array([[0,0],[1,0],[1,1],[0,1]],'f4'),(n,1)).ravel()); me.materials.append(M['leaf']); link(D.objects.new('fallen_leaves',me),c)
 def fog(M,c,dens=.0021):

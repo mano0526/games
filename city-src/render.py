@@ -10,4 +10,6 @@ import os
 for h in os.environ.get('HIDE','').split(','):
     for o in bpy.data.objects:
         if h and o.name.startswith(h): o.hide_render=True
+if os.environ.get('BORDER'): s.render.use_border=s.render.use_crop_to_border=True; s.render.border_min_x,s.render.border_min_y,s.render.border_max_x,s.render.border_max_y=[float(q) for q in os.environ['BORDER'].split(',')]; s.use_nodes=True; s.render.use_compositing=False  # 一部だけ描く（左,下,右,上 0〜1）
+if os.environ.get('LIMIT'): s.cycles.time_limit=float(os.environ['LIMIT'])  # 秒。ここまでの出来で保存
 s.render.filepath=OUT+n+'.png'; t=time.time(); bpy.ops.render.render(write_still=True); print('描画',round(time.time()-t),'秒')
