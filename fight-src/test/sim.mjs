@@ -1,4 +1,5 @@
-import{newMatch,step,cpu,newCpu,CH,L,R,U,D,P1,P2,P3,SP,TH,IM,PA,AS,WALL,SMAX}from'../src/sim.js';
+import{newMatch,step,CH,L,R,U,D,P1,P2,P3,SP,TH,IM,PA,AS,WALL,SMAX}from'../src/sim.js';
+import{cpu,newCpu}from'../src/cpu.js';
 let s=1;const rnd=()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff;const ok=(c,m,x='')=>{console.log(c?'OK ':'NG ',m,x);if(!c)process.exitCode=1};const J=JSON.stringify;
 {const a=newMatch(0,1),log=[],m=[newCpu(2),newCpu(2)];let snap;for(let k=0;k<4000;k++){const i0=cpu(a,0,m[0],rnd),i1=cpu(a,1,m[1],rnd);log.push([i0,i1]);step(a,i0,i1);if(k===1500)snap=J(a)}
  const b=newMatch(0,1);log.forEach(l=>step(b,...l));const c=JSON.parse(snap);log.slice(1501).forEach(l=>step(c,...l));ok(J(a)===J(b),'同じ入力で同じ結果');ok(J(a)===J(c),'巻きもどしても同じ結果')}

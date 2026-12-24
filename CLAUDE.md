@@ -18,7 +18,7 @@
 | netplay.js | パーティ・キッチン用のオンライン部品（リモートプレイ方式）。カートとワナワナは使っていない |
 | block.html | block（マイクラ風の3D箱庭、1〜4人）。**ソースは block-src/**（下の「block」の章）。block.html は作った結果なので直接いじらない |
 | block-src/ | block のソース一式（src/*.js・index.template.html・build.py・test/）と作業メモ NOTES.md |
-| fight.html／fight-src/ | 3D格闘ゲーム（試作、1対1、スト6型のしくみ。一覧には未掲載）。**ソースは fight-src/**、fight.html は作った結果。モデルは ユーザーが Tripo（有料プラン）で作る。くわしくは fight-src/NOTES.md |
+| fight.html／fight-src/ | 3D格闘ゲーム（試作、1対1、スト6型のしくみ。一覧には未掲載）。**ソースは fight-src/**、fight.html は作った結果。絵は リアル調（2026-12-24 ユーザー指示）。いまの体は MakeHuman（CC0）から計算で作った物、Tripo（有料プラン）のモデルに差しかえもできる。くわしくは fight-src/NOTES.md |
 | netdb.js | 共通部品：各自の端末で動かす方式のDB（`NetDB.open(game)`／`NetDB.mem()`）、全ゲーム共通の部屋一覧 `NetDB.lobby`（np/lobby/）、共通の名前 `NetDB.name` と音量 `NetDB.vol`。カート・ワナワナ・一覧ページ・netplay.js が使う |
 
 ## オンラインの仕組み
