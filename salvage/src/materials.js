@@ -1,6 +1,6 @@
 // 材質：実物スキャンの絵＋焼いた光＋ぬれ・さび・インク を まとめて計算する
 import * as T from 'three'; import { NOISE } from './util.js';
-export const U = { uT: { value: 0 }, uWater: { value: .4 }, uWet: { value: .6 }, uInk: { value: null }, uLM: { value: null }, uSun: { value: new T.Vector3() }, uSunC: { value: new T.Color() }, uGust: { value: 0 }, uAmb: { value: 1 }, uLH: { value: 0 }, uFlash: { value: new T.Vector4() }, uFlashC: { value: new T.Color(0, 0, 0) }, uNear: { value: 0 }, uRu: { value: null },
+export const U = { uT: { value: 0 }, uWater: { value: .4 }, uWet: { value: .6 }, uInk: { value: null }, uLM: { value: null }, uSun: { value: new T.Vector3() }, uSunC: { value: new T.Color() }, uGust: { value: 0 }, uAmb: { value: 1 }, uLH: { value: 0 }, uFlash: { value: new T.Vector4() }, uFlashC: { value: new T.Color(0, 0, 0) }, uNear: { value: 0 }, uNr: { value: 1 }, uRu: { value: null },
   uInkA: { value: new T.Color(.012, .30, .50) }, uInkB: { value: new T.Color(.085, .020, .012) }, uGlowA: { value: new T.Color(.02, .55, .85) } };
 const VP = /* glsl */`
 varying vec3 vW; varying vec3 vWN; varying vec3 vOP; varying vec2 vUA;
@@ -21,7 +21,7 @@ attribute vec4 iA; attribute vec4 iB; varying vec4 vIA; varying vec4 vIB;
 #endif
 uniform float uT;`;
 const FP = /* glsl */`
-varying vec3 vW; varying vec3 vWN; varying vec3 vOP; varying vec2 vUA; uniform float uT,uWater,uWet,uAmb,uLH; uniform vec3 uInkA,uInkB,uGlowA,uMul,uSun,uSunC; uniform sampler2D uC,uN,uM,uInk,uLM; uniform vec4 uFlash; uniform vec3 uFlashC; uniform vec4 uP; uniform float uNear; uniform sampler2D uRu;
+varying vec3 vW; varying vec3 vWN; varying vec3 vOP; varying vec2 vUA; uniform float uT,uWater,uWet,uAmb,uLH; uniform vec3 uInkA,uInkB,uGlowA,uMul,uSun,uSunC; uniform sampler2D uC,uN,uM,uInk,uLM; uniform vec4 uFlash; uniform vec3 uFlashC; uniform vec4 uP; uniform float uNear,uNr; uniform sampler2D uRu;
 #ifdef TINT
 varying vec3 vTint;
 #endif
@@ -116,8 +116,9 @@ const SURF = /* glsl */`
 #endif
  diffuseColor.rgb=alb;`;
 const SQUID = /* glsl */`
+ { float k=smoothstep(1.7,1.15,length(vViewPosition))*1.02; vec2 bq=mod(floor(gl_FragCoord.xy),4.); float bx=mod(bq.x*2.+bq.y*3.,4.)*4.+mod(bq.x+bq.y*2.,4.); if((bx+.5)/16.<k*uNr) discard; }
  alb=texture2D(uC,vUA).rgb; nr=texture2D(uN,vUA).rgb; vec3 mm=texture2D(uM,vUA).rgb; gNm=vec3(nr.xy*2.-1.,1.); gR=nr.b; gMt=mm.b*0.; alb=mix(alb,alb*uCoat,mm.g); gSkin=vX.g;
- float gw=mm.g*0.; { float bl=.55+.45*sin(uT*2.1+vW.y*9.); float ph=smoothstep(.18,.5,alb.b-alb.r)*vX.g; gEm+=uGlowA*ph*(1.1+1.6*uPow)*bl; } gR=mix(gR,gR*.62,gSkin); gAO=mix(.55,1.,smoothstep(-.6,.6,normalize(vWN).y));
+ float gw=mm.g*0.; { float bl=.55+.45*sin(uT*2.1+vW.y*9.); float ph=smoothstep(.18,.5,alb.b-alb.r)*vX.g; gEm+=uGlowA*ph*(1.1+1.6*uPow)*bl; } gNm.xy*=mix(1.,.38,gSkin); gR=mix(gR,gR*.55,gSkin); gAO=mix(.55,1.,smoothstep(-.6,.6,normalize(vWN).y));
  { float k=1.-smoothstep(uSoak-.12,uSoak+.12,vOP.y+(vn(vW*14.)-.5)*.3); alb=mix(alb,uInkA*1.1,k*.85); gR=mix(gR,.07,k); gEm+=uGlowA*k*.10; }
  alb=mix(alb,uInkB*1.4,uHurt*smoothstep(.62-uHurt*.35,.72-uHurt*.35,vn(vOP*9.+3.))); `;
 const SALMON = /* glsl */`
@@ -168,7 +169,10 @@ export function mk(o) {
  { // うすい所を 光が抜ける・ふちの光
   vec3 V=normalize(vViewPosition); vec3 Ls=normalize((viewMatrix*vec4(uSun,0.)).xyz); float bk=pow(max(0.,dot(V,-Ls)),3.)*.6+max(0.,dot(normal,-Ls))*.35; outgoingLight+=alb*alb*uSunC*bk*gSkin*.32; }
 #endif
-#include <opaque_fragment>`);
+#include <opaque_fragment>
+#ifdef DYN
+ gl_FragColor.a*=.0;
+#endif`);
     if (o.fx) o.fx(s); m.userData.s = s;
   };
   m.customProgramCacheKey = () => (o.kind || 'surf') + JSON.stringify(D) + (o.key || '') + (o.al ? 'a' : '') + (o.skin ? 'k' : ''); return m;

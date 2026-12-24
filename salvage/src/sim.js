@@ -27,7 +27,7 @@ export class Sim {
       if (this.sm <= 0 && this.pt > 6 && small < 11 + this.o.diff * 3) { this.sm = (8.2 - this.wave * .6) / D.rate * (this.boss ? 1.35 : 1); const s = this.sp(), n = 3 + (this.wave > 0) + (Math.random() * D.rate * 1.4 | 0); for (let i = 0; i < n; i++) this.spawn(0, s[0] + (Math.random() - .5) * 3, s[1] + (Math.random() - .5) * 3); this.e('horde', s[0], s[1], n); }
       if (this.bg <= 0 && this.pt > 14 && big < 3 + this.o.diff) { this.bg = wv.gap / D.rate * (this.boss ? 1.4 : 1); const s = this.sp(), k = wv.kinds[this.kn++ % wv.kinds.length]; this.spawn(k, s[0], s[1]); this.e('big', k, s[0], s[1]); }
       if (this.bs <= 0) { this.bs = 1e9; this.boss = this.spawn(5, -2, 17.5); this.e('boss'); }
-      if (this.P.every(s => s.down)) { this.wipe = (this.wipe || 0) + dt; if (this.wipe > (this.o.diff ? 2.2 : 30)) return this.fin(false, 'wipe'); } else this.wipe = 0;
+      if (this.P.every(s => s.down)) { this.wipe = (this.wipe || 0) + dt; if (this.wipe > 2.2) { if (this.o.diff < 2 && this.rope !== this.wave) { this.rope = this.wave; this.wipe = 0; this.e('rope'); for (const s of this.P) { this.revive(s, -1); s.inv = 3.5; } for (const e of this.E) if (e.k !== 5 && Math.min(...this.P.map(s => Math.hypot(s.p.x - e.p.x, s.p.z - e.p.z))) < 5) e.cd = Math.max(e.cd || 0, 3); } else return this.fin(false, 'wipe'); } } else this.wipe = 0;
       if (this.pt <= 0) { const ok = this.got >= this.need; this.res.push({ got: this.got, need: this.need, ok }); if (!ok) return this.fin(false, 'quota'); if (this.wave === 2) return this.fin(true, 'clear'); this.phase = 'rest'; this.pt = 9; this.clr(); this.e('clear', this.wave); }
       return;
     }

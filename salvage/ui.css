@@ -38,3 +38,7 @@ button.b,.row{font:inherit;color:inherit}.b{display:inline-flex;align-items:cent
 @media (orientation:portrait){:root{--s:calc(min(1.75vw,1.05vh))}.ti{background:linear-gradient(#17110d70,#17110dd8 45%)}.tl{width:100%;padding:calc(6*var(--s)) 4vw}#rot{display:flex}}
 
 body.cine #hint,body.cine #crew,body.cine #top{opacity:0}body.cine #ban{top:auto;bottom:9%}
+
+#low{text-shadow:0 0 .4em #17110d,0 .08em 0 #17110d,0 0 .9em #17110d}
+@media (pointer:coarse){#crew{bottom:auto;top:calc(1.6*var(--s) + env(safe-area-inset-top))}#hint{bottom:calc(2*var(--s))}:root{--s:max(min(1vw,1.78vh),6.9px)}}
+@media (max-height:480px) and (orientation:landscape){.tl{padding:6px 0 6px max(20px,env(safe-area-inset-left));width:56%}.pk .o small{font-size:9.5px;white-space:normal}.pk .o{font-size:12px}.pk .o svg{height:20px}.lb{margin:4px 0 2px}.ft{margin-top:7px}.tl .logo small{display:none}}

@@ -5,8 +5,8 @@ class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s, *a): pass
 ROOT = '/home/user/games'; srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT)); threading.Thread(target=srv.serve_forever, daemon=True).start()
 ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required']
-def open_page(p, page, w, h):
-    b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium', args=ARGS); g = b.new_page(viewport=dict(width=w, height=h)); errs = []; g.on('console', lambda m: errs.append(m.text[:1500]) if m.type in ('error', 'warning') and 'GPU stall' not in m.text else None); g.on('pageerror', lambda e: errs.append('PE ' + str(e)[:800])); g.goto(f'http://127.0.0.1:{srv.server_port}/{page}'); return b, g, errs
+def open_page(p, page, w, h, ph=False):
+    b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium', args=ARGS); g = b.new_page(viewport=dict(width=w, height=h), **(dict(has_touch=True, is_mobile=True) if ph else {})); errs = []; g.on('console', lambda m: errs.append(m.text[:1500]) if m.type in ('error', 'warning') and 'GPU stall' not in m.text else None); g.on('pageerror', lambda e: errs.append('PE ' + str(e)[:800])); g.goto(f'http://127.0.0.1:{srv.server_port}/{page}'); return b, g, errs
 if __name__ == '__main__':
     out, page, w, h = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); t = time.time()
     with sync_playwright() as p:
