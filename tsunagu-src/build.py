@@ -19,4 +19,6 @@ os.makedirs(R + '/../tsunagu-assets', exist_ok=True); A = R + '/../tsunagu-asset
 for f in glob.glob(R + '/assets/*'):
     if f.endswith('.bin'): import gzip; open(A + os.path.basename(f)[:-3] + 'gz', 'wb').write(gzip.compress(open(f, 'rb').read(), 9, mtime=0))
     else: shutil.copy(f, A)
-h = open(R + '/index.template.html', encoding='utf8').read().replace('/*SRC*/', src); open(R + '/../tsunagu.html', 'w', encoding='utf8').write(h); open('/tmp/_ts.js', 'w').write(src); r = subprocess.run(['node', '--check', '/tmp/_ts.js']); print('ok', len(h)); sys.exit(r.returncode)
+h = open(R + '/index.template.html', encoding='utf8').read().replace('/*SRC*/', src); open('/tmp/_ts.js', 'w').write(src); r = subprocess.run(['node', '--check', '/tmp/_ts.js'])
+if r.returncode: sys.exit('文法の あやまり：tsunagu.html は 変えていない')
+open(R + '/../tsunagu.html', 'w', encoding='utf8').write(h); print('ok', len(h))

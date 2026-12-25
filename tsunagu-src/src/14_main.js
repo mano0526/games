@@ -48,4 +48,4 @@ const Game = {
   },
   draw(dt) { Art.wind.value += dt; if (this.on) UI.hud(dt); if (W.seaU.eye) W.seaU.eye.value.copy(this.cam.position); Gfx.env(W.t); Gfx.render(dt); }
 };
-Object.assign(window, { __ts: { BLD, TIER_LV, TIER_MAT, CLOTH, BIGROPE, BM, CROPM, CHESTB, TOWERB, Land, End, Game, P, W, Cr, Catch, Base, Boss, UI, In, Quest, Gfx, Fx, Art, newMon, SPL, SP, T } });
+Object.assign(window, { __ts: { BLD, PROP, TIER_LV, TIER_MAT, CLOTH, BIGROPE, BM, CROPM, CHESTB, TOWERB, Land, End, Game, P, W, Cr, Catch, Base, Boss, UI, In, Quest, Gfx, Fx, Art, newMon, SPL, SP, T } });
