@@ -22,7 +22,7 @@ let NT = null; const net = () => NT && NT.sim, nm = i => (net() && NT.o.names[i]
 // 場所を かえる。まだ 読みこんでいなければ 読みこむ（そのあいだ 前の場所の まま）
 let want = -1; function setPlace(S) { if (STG === S) return; STG = S; V.usePlace(S); if (!S.ink) { S.ink = new Ink(V.r, S.st, V.Q.ink); S.ink.thin = Q0 === 'low'; S.flg = new Flags(S.root, S.place.fl); if (S.lay.load) S.crane = new Crane(S.root, S.lay.crane); if (S.lay.belt) S.belt = new Belts(S.root, S.lay.belt); } INK = S.ink; U.uInk.value = INK.rt.texture; FLG = S.flg; lampM.position.set(...S.place.lamp); }
 async function toPlace(id) { want = id; const S = await loadStage(V, id); if (want !== id) return false; setPlace(S); return true; }
-const put = (i, k, h) => { const q = SQ[i], n = k + ',' + h; if (q.wk !== n) { q.wk = n; wear(q, k, h); } }; G.wk = i => SQ[i].wk; // 上着と かぶりもの
+const put = (i, k, h) => { const q = SQ[i], n = k + ',' + h; if (q.wk !== n) { q.wk = n; wear(q, k, h); } }; G.wk = i => SQ[i].wk; G.put = put; // 上着と かぶりもの
 function newSim(o) { if (NT) NT.sim = null; sim = new (o.net || Sim)(STG.lay, o); G.sim_ = sim; me = o.human && o.human.length ? o.human[0] : 0; sim.me = me; INK.clear(); BODY.length = 0; sim.P.forEach((s, i) => { SQ[i].setW(s.w); SQ[i].first = true; SQ[i].swing = 0; put(i, ...(o.wr ? o.wr[i] || [0, 0] : i === PICK.c ? [PICK.k, PICK.h] : [0, 0])); }); for (const s of sim.P) sim.ink(s.p.x, s.p.y, s.p.z, 1.5, 1); furY = 9; FX.d.length = FX.q.length = 0; tscale = 1; cut = null; if (o.net) { sim.out = []; NT.sim = sim; } }
 function attract() { auto = true; newSim({ diff: 4, human: [], wpn: [0, 1, 2, 3], start: 0 }); }
 // ── カメラ ──
