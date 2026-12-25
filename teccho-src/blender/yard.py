@@ -3,7 +3,7 @@ from map import *
 import lib
 from dock import flat
 XB=44.; Y0,Y1=-26.8,27.; TR=(-8.,-3.,2.,7.); FL=1.05; PT=1.0
-OLD=(.17,.052,.034); BLKW=(.075,.075,.08); GRNW=(.075,.135,.09); CRM=(.72,.62,.42); VER=(.50,.13,.05); SIL=(.55,.56,.55); WOOD=(.52,.46,.40)
+OLD=(.105,.032,.019); BLKW=(.075,.075,.08); GRNW=(.075,.135,.09); CRM=(.72,.62,.42); VER=(.50,.13,.05); SIL=(.55,.56,.55); WOOD=(.52,.46,.40)
 def lathe(c,ax,pr,mat,tint,n=28):   # 回した形：pr=(軸の位置, 半径)
     ax=nrm(np.array(ax,float)); u=nrm(np.cross(ax,z3 if abs(ax[2])<.9 else np.array([1.,0,0]))); v=np.cross(ax,u); t=np.linspace(0,2*np.pi,n+1); V=[];N=[];U=[];F=[]; b=0; c=np.asarray(c,float)
     for (h0,r0),(h1,r1) in zip(pr,pr[1:]):
@@ -200,7 +200,7 @@ def platform():
             for s in(-1,1): ibeam((x,yc,3.95),(x,yc+s*2.5,4.32),.11,.14,'steel',(.17,.215,.20)); bar((x,yc,3.1),(x,yc+s*1.2,4.08),.07,.07,'steel',(.17,.215,.20))
         for s in(-1,1):
             for q in(.3,1.35,2.4): ibeam((x0,yc+s*q,4.10+q*.148),(x1,yc+s*q,4.10+q*.148),.07,.09,'steel',(.17,.215,.20))
-            v=nrm(np.array([0,s*2.6,.385])); corr((x0,yc,4.17) if s>0 else (x1,yc,4.17),(s,0,0),v,x1-x0,2.65,'corr',(.44,.47,.46),depth=.028,pitch=.12,flat=.022,nv=3); corr((x1,yc,4.14) if s>0 else (x0,yc,4.14),(-s,0,0),v,x1-x0,2.65,'corr',(.62,.62,.58),depth=.028,pitch=.12,flat=.022,nv=3)
+            v=nrm(np.array([0,s*2.6,.385])); corr((x0,yc,4.17) if s>0 else (x1,yc,4.17),(s,0,0),v,x1-x0,2.65,'corr',(.25,.275,.265),depth=.028,pitch=.12,flat=.022,nv=3); corr((x1,yc,4.14) if s>0 else (x0,yc,4.14),(-s,0,0),v,x1-x0,2.65,'corr',(.62,.62,.58),depth=.028,pitch=.12,flat=.022,nv=3)
         solid(((x0+x1)/2,yc,4.4),(x1-x0,5.2,.25))
     for x in(-18.6,16.6):   # 駅名標
         for s in(-1,1): seg((x+s*.8,-14.6,z),(x+s*.8,-14.6,z+2.15),.035,'steel',STL,8)
@@ -255,11 +255,11 @@ def shed():
             if np.cross(u,v)[2]<0: q=q+u*LL; u=-u
             if k in(1,4):   # すける 板：昼の 光が 入る
                 P=np.array([[q+u*LL*a+v*l*b for a in np.linspace(0,1,5)] for b in np.linspace(0,1,7)]); [mesh('glass',P.reshape(-1,3),F_[:,::o],P.reshape(-1,3)[:,:2],(.75,.78,.74)) for o in(1,-1) for i_ in(((np.arange(6)[:,None]*5+np.arange(4)[None]).ravel()),) for F_ in(np.concatenate([np.c_[i_,i_+1,i_+6],np.c_[i_,i_+6,i_+5]]),)]; [bar(q+u*LL*a,q+u*LL*a+v*l,.05,.05,'steel',DK) for a in(0,.25,.5,.75,1)]; continue
-            corr(q,u,v,LL,l,'corr',(.50,.46,.43),depth=.028,pitch=.12,flat=.022,nv=5); q2=q+u*LL-np.array([0,0,.035]); corr(q2,-u,v,LL,l,'corr',(.56,.54,.52),depth=.028,pitch=.12,flat=.022,nv=5)
+            corr(q,u,v,LL,l,'corr',(.25,.225,.21),depth=.028,pitch=.12,flat=.022,nv=5); q2=q+u*LL-np.array([0,0,.035]); corr(q2,-u,v,LL,l,'corr',(.56,.54,.52),depth=.028,pitch=.12,flat=.022,nv=5)
         # 明かり取りの 小屋根
         v2=nrm(np.array([0,s*1.,-.30])); q=np.array([X0+1.,ym,hr+1.25]); u=np.array([1.,0,0])
         if np.cross(u,v2)[2]<0: q=q+u*(L-2); u=-u
-        corr(q,u,v2,L-2,1.75,'corr',(.50,.46,.43),depth=.028,pitch=.12,flat=.022,nv=2); q2=q+u*(L-2)-np.array([0,0,.035]); corr(q2,-u,v2,L-2,1.75,'corr',(.56,.54,.52),depth=.028,pitch=.12,flat=.022,nv=2)
+        corr(q,u,v2,L-2,1.75,'corr',(.25,.225,.21),depth=.028,pitch=.12,flat=.022,nv=2); q2=q+u*(L-2)-np.array([0,0,.035]); corr(q2,-u,v2,L-2,1.75,'corr',(.56,.54,.52),depth=.028,pitch=.12,flat=.022,nv=2)
         for x in np.linspace(X0+1.2,X1-1.2,14): bar((x,ym+s*gap,hr-.35),(x,ym+s*gap,hr+.88),.07,.07,'steel',DK)
         for z in(hr-.18,hr+.86): bar((X0+1,ym+s*gap,z),(X1-1,ym+s*gap,z),.07,.09,'steel',DK)
         solid((0,ym+s*3.8,H+1.7),(L,5.2,.25))
@@ -308,7 +308,7 @@ def stationh():   # 駅舎：板ばり。床は ホームと 同じ高さ
             LL=(X1-X0+1.8)/4; q=np.array([X0-.9+LL*k,ym,hr+.16+.012*(k%2)]); u=np.array([1.,0,0])
             if np.cross(u,v)[2]<0: q=q+u*LL; u=-u
             corr(q,u,v,LL,Ls,'corr',(.17,.066,.045),depth=.028,pitch=.12,flat=.022,nv=5)
-        q=np.array([X0-.9,ym,hr+.11]); P=np.array([[q+np.array([1.,0,0])*(X1-X0+1.8)*a+v*Ls*b for a in np.linspace(0,1,15)] for b in np.linspace(0,1,6)]); patch('plank',P,np.stack([P[...,1],P[...,0]],-1),(1.,.93,.82),0,None,(25,6),flip=s<0)
+        q=np.array([X0-.9,ym,hr+.11]); P=np.array([[q+np.array([1.,0,0])*(X1-X0+1.8)*a+v*Ls*b for a in np.linspace(0,1,15)] for b in np.linspace(0,1,6)]); patch('plank',P,np.stack([P[...,1],P[...,0]],-1),(1.,.93,.82),0,None,(25,6),flip=s>0)
         for x in np.linspace(X0-.8,X1+.8,22): e=np.array([x,ym+s*(ym-A-.3),z+H+.02]); bar(e+v*.0,e+v*1.7,.06,.09,'plank',(.66,.58,.50))
         solid((0,ym+s*2.9,z+H+1.3),(X1-X0,5.2,.3))
     tube([(X0-.95,ym,hr+.18),(X1+.95,ym,hr+.18)],.13,'corr',(.16,.065,.045),10)
@@ -475,4 +475,4 @@ B0=12.8-.21
 G_=lambda x,y,z:[x,z,-y]
 CFG=dict(map='yard',light='noon',b=[-43.9,43.9,-26.9,26.5],sea=[900,900,901,901,-30],pz=[.4,1.7,3.8,6.3],grid=[-45.,37,-27.5,23,2.5],nh=5.2,q=0,top=10.5,rain=0,wet=0,fog=.0030,sq=0,shed=[-20,20,-25.8,-12.8,-1,9.4],env=[[-11,3.2,.5],[0,2.2,-19.4]],
  sp=[[[-42.8,-35.2,-23,23,0]],[[35.2,42.8,-23,23,0]]],sp1=[[[-32,-22.5,-9,12,0],[-32,-22,17.5,25,0]],[[22.5,32,-9,12,0],[22,32,17.5,25,0]]],spm=[[-33,-21,-26,26,0],[21,33,-26,26,0]],
- zone=[['A',-3.4,PT,21.4,3.8],['B',-1.4,0,-4.4,3.6],['C',-.2,.03,-19.4,3.8]],nb=[-43.5,43.5,-26.5,26.],gr=[[-44,-10,44,11.2,'g',0],[-12,17,12,25.8,'w',1.]],site=[['A',12.8,.03,-19.4],['B',7.4,PT,20.2]],flag=[[-43.4,9.5,25.9,0],[43.4,9.5,-26.2,1]],water=[(900,900,901,901,-30)])
+ zone=[['A',-3.4,PT,21.4,3.8],['B',-1.4,0,-4.4,3.6],['C',-.2,.03,-19.4,3.8]],nb=[-43.5,43.5,-26.5,26.],gr=[[-44,-10,44,11.2,'g',0],[-12,17,12,25.8,'w',1.]],site=[['A',12.8,.03,-19.4],['B',7.4,PT,20.2]],flag=[[-43.4,9.5,25.9,0],[43.4,9.5,-26.2,1]],lift=[[-11.88,11.88,17.12,25.7,1.0,6.5,2.8,.0],[-31.3,-27.3,-15.5,-11.3,-.2,5.4,1.8,.004],[-13.25,-5.95,-17.45,-14.95,1.03,3.6,2.,.022],[-12.05,-4.75,1.745,4.255,1.03,3.6,2.,.022],[10.95,18.25,-3.255,-.745,1.03,3.6,2.,.022],[-19.8,19.8,-25.6,-13.0,-.2,6.4,1.8,.007]],water=[(900,900,901,901,-30)])
