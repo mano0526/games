@@ -1,0 +1,12 @@
+localStorage.removeItem('hari_biz1');const o=[];const ck=(n,v)=>o.push((v?'OK ':'NG ')+n);const key=c=>{dispatchEvent(new KeyboardEvent('keydown',{code:c}));dispatchEvent(new KeyboardEvent('keyup',{code:c}))};
+await g.start('biz');g.intro=0;S(3);const Z=g.bz;let B=Z.B;ck('始まる',g.st==='play'&&Z.on);
+// 掘って売る
+g.hu.place(-.1,2.3,Math.PI);g.yaw=Math.PI;g.pitch=.6;S(10);g.doDig(0);S(12);ck('軽く掘ると かごに入る '+B.load.toFixed(1),B.load>1&&B.load<6);g.doDig(1);S(30);const L=B.load;ck('大きく '+L.toFixed(1),L>10);const y0=B.yen;g.hu.place(1.0,2.3,0);S(20);ck('売れる '+B.yen.toFixed(1),B.load===0&&Math.abs(B.yen-y0-L)<.1);
+// 店
+B.yen=5000;key('KeyB');S(2);ck('Bで 店が開く',g.shop&&document.querySelector('#shop').classList.contains('on'));const n0=B.yen;document.activeElement.click();ck('決定で買える',B.yen<n0&&B.lv.tool===1);key('ArrowDown');key('ArrowDown');document.activeElement.click();ck('下へ動いて買える '+JSON.stringify(B.lv),Object.keys(B.lv).length>1);key('KeyB');S(2);ck('Bで 閉じる',!g.shop&&!g.hold&&g.st==='play');
+// 刺さる
+g.hu.place(-.1,2.3,Math.PI);g.yaw=Math.PI;g.pitch=.6;S(10);B.load=20;const nd=g.items.find(i=>i.no===1);nd.p.set(g.aim.x,g.hay.H(g.aim.x,g.aim.z)-.03,g.aim.z);const t0=g.time;g.doDig(1);S(14);ck('大きく掘って刺さる→藁を半分こぼす '+B.load.toFixed(1)+' 刺='+g.prick,g.prick===1&&!nd.got&&!nd.bent);S(20);
+// 無傷の針 → 力えらび → 保存 → つづきから
+g.pick(nd);S(60);ck('力えらび',g.card&&document.querySelectorAll('#cards.on button').length===3);key('Digit2');S(2);ck('数字で えらべる '+JSON.stringify(B.pk),!g.card&&B.n===1&&B.ok===1&&Object.keys(B.pk).length===1);await W(50);
+B.load=0;Z.save();const snap={yen:B.yen,out:B.out,h:g.hay.H(0,-.8),n:nd.got,lv:JSON.stringify(B.lv)};const pk0=JSON.stringify(B.pk);g.toTitle();S(2);ck('題の画面に つづきから',/つづきから/.test(document.querySelector('#menu').textContent));await g.start('biz');g.intro=0;S(3);B=Z.B;ck('つづき：お金・道具・力・山・針',Math.abs(B.yen-snap.yen)<.01&&JSON.stringify(B.lv)===snap.lv&&JSON.stringify(B.pk)===pk0&&Math.abs(g.hay.H(0,-.8)-snap.h)<.001&&g.items.find(i=>i.no===1).got);
+o.push(JSON.stringify([B.yen,snap.yen,B.lv,snap.lv,B.pk,pk0,g.hay.H(0,-.8),snap.h,g.items.find(i=>i.no===1).got]));return o.join('\n')
