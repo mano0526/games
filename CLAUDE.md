@@ -24,6 +24,7 @@
 | hari.html ／ hari/ | わらの中の針（1人用、3D）。**hari/ の中は作った結果**。ソースは hari-src/（下の「わらの中の針」の章） |
 | hari-log.html ／ hari/log/ | わらの中の針の 更新記録（log.js に 新しい順で足す。絵も ここ） |
 | hari-src/ | わらの中の針のソース（web/*.js と、素材・形・光の焼きこみを作る Python） |
+| teccho.html ＋ teccho/ | 鉄潮（一人称の対戦、3D、1人用。相手はCOM）。**teccho/ は作った結果**。ソースは teccho-src/（下の「鉄潮」の章） |
 | netdb.js | 共通部品：各自の端末で動かす方式のDB（`NetDB.open(game)`／`NetDB.mem()`）、全ゲーム共通の部屋一覧 `NetDB.lobby`（np/lobby/）、共通の名前 `NetDB.name` と音量 `NetDB.vol`。カート・ワナワナ・一覧ページ・netplay.js が使う |
 
 ## オンラインの仕組み
@@ -255,6 +256,11 @@
 - 主人公の 体・服を いじったら `hero`（顔・正面・走り）と `tug2`（綱引き）を 必ず 撮って見る（ひじの 肌を 消した時、首元まで 消えたことがある）。髪は `locks()`、まゆは `brows()`（hero_mh.py）。
 - 見本の絵（scene.py）は `STRIPS=20` で 帯に分けて描き、`strips.py` で つなぐ（この環境は 手が空くと 機械ごと 止まるため。もう一度 動かせば 続きから）。
 - 主人公の骨：root body chest neck head／s a e hand（0＝左手 `hand2`、1＝右手 `hand`）／指 `g{手}{指1〜5}{関節1〜3}`／l k f t（足）／目 y・まぶた u w／布 cb cf c0 c1 ht。指は `a.grip(手, 0〜1)`、まばたき・目線は `a.face()`。綱は `Fx.mkRope`／`setRope`（より目は シェーダー）、両手を通すのは `Catch.grip`。綱引き中の 腕は `P.tugArms`（綱の線 → 手 → ひじ・肩の順に 逆算）。
+- **綱の洞**（12e_cave.js `Cave`・画面は 13b_caveui.js。`UI.〜` を 足す物は 13_ui.js より後の番号の ファイルへ）：世界の x=1500 に 1部屋ずつ 作る（`room(階, 種類, ごほうび)`）。`W.h`・`W.collide` は x>1200 なら 洞に まわす（拠点の 仲間は 島で 働き続けるので、**`Cave.on` で 切りかえない**）。拾った物は `Game.give` でなく `Cave.got`（袋）。部屋の種類 `CAVE_KIND`、結び目 `CAVE_KNOT`、見た目 `CAVE_TH`。地面の穴は `Land.ground` の `userData.ho`（2つまで）で 切りぬく。入口の場所 `Cave.spot` は 計算で決まる（保存しない）。
+- 直した不具合：`Ent.help`（なかまを よぶ）が 倒れた仲間まで 起こしていて、経験値が 何度も入っていた。**`e.state` を 書きかえる時は faint／caught／tug を 必ず のぞく。**
+- 洞の試験：`F=階 LV=レベル QUIET=1 LOOP=7 CARG="… --disable-gpu-compositing" … cave`（7部屋 約45秒。CARG は play.js の元の値に 足す。付けないと 文字の重ね合わせの 計算で 何分も 止まる）。`VIEW=1 NOHUD=1` で 絵。**画面の試験は 1つずつ。見本の絵（scene.py）と 重ねると 記憶が 足りずに 落ちる。**
+- **釣り**（12f_fish.js `Fish`・`FISH` 15種）：釣り場は `Fish.find`（計算で決まる）。流れ cast→come→bite→tug→`show`（見せる）。引く所は `Catch` を そのまま使い、にせの相手 `e.fish` を わたす（`drag`／`won`／`lost`）。**`Catch.on` を 使う所を 足す時は `e.fish`（`mon.sp` が null）を 考える。** 魚の影は 水面の 上に かく（海の 半透明は 深いと 中を かくす）。両手で 持つ姿は `P.tugArms` の `Fish.hold`。保存 `s.fish`・`s.fspot`。試験 `fishlogic`（しくみ 1秒）・`fish`（GO=見おくる回数 IS=島 ONE=1）・`fishes`（絵を ファイルに）・`fishdex`。
+- 毛（03b_art.js の `furMat`）を いじったら：絵は `SP=名前,… NOHUD=1 … fur`、重さは `furperf`（毛あり・なしを 2回ずつ、約5秒）。**catch などの 流れの試験の 所要時間は 28〜73秒と ぶれるので、重さの 比べに 使わない。** 頂点の計算で `objectNormal` は もう 骨で 回っている。毛を のばす向きは `normal` を 使う。
 - 島の地形の式 `W.shape` と 木のならび（種 `d.seed`）は 保存データと つながっているので、変えるときは注意。
 - テスト：`node tsunagu-src/test/play.js 出力先 場面 はば 高さ 画質`。場面＝first（始めてから 最初の仲間まで。HOLD=1 で おしっぱなしの 下手な人） start catch base boss winch dbg（ヌシを綱で仲間に） phone save look lineup hero all（ヌシ全部、FROM/TO） end（最後のヌシ→おわり） fin（おわりの場面だけ、SH=1234f） bld（建物を4つずつ、KS=hut,farm1+berry TM=時刻） menu（建てる画面） tug（綱引きの 構えを 横から） tug2（近い・遠い・高い 相手で 手と綱の 折れを 測る。0〜10度なら よい）。base は `VIEWS=1`昼・`VIEWS=2`夜。lineup（SP=名前,… を ならべて撮る） run（`test/bot.js` が 最初から 最後まで 遊ぶ。MIN=分、MISS=.6 で 6割よけそこねる 下手な腕前） perf（岩の前で 1コマの時間） cam（カメラが 物の中に 入る回数） retry（ヌシに 負けて 再挑戦） probe（橋の往復） ride count（島に 出る 種類を数える） pad（にせの コントローラーだけで 操作）。`NOHUD=1` で 絵だけ .jpg に撮る（ずっと速い。重い場面は これで）。描画は `--in-process-gpu`（付けないと 何倍も 待たされる）。この環境は GPU が無いので mid は遅い。流れの試験は low で。
 
@@ -268,6 +274,11 @@
   - 「ちょうど」`S.perfect`（輪が満ちる少し前から 約0.4秒）→ 風 `B.gu`（`GM`でいっぱい）→ 大風 `S.gust`（はやさがしの「はじめから」と 同じキー R）。大物は `finds.js`（写し取りモデルを 使い回す）。藁の層は `hay.strata`・`layer()`・`LP`（値段）、かごの中身は `B.ly`（層ごと）と `B.load`（合計）を **いつも いっしょに 変える**。買い手 `S.od` は おまけだけ（強化に 鍵をかけない）。
   - 2周目からの決まり `TWS`（`B.tw`。五つの山の間 持ちこす）、力 `PERK`／上限 `PMAX`、金のわら `goldStep`／`goldHit`（`S.gd`）、山ごとの印 `S.goals`（保存は `SV.sl`、時間は `PAR`）。風の量は 決め打ちの `GM` ではなく `gm()`、藁の層は `lay()`、店で使えない物は `noCl(u)` を通す。試験 `biz4.js.txt`（始め直す時は `Z.stop()` のあとに 保存を消す。逆だと 前の保存が書きもどる）。
   - 山ごとの しかけ：灯りを けした夜 `W.dk`・稲光 `W.bl`（`S.sky`。稲光は `hemi`）→ 藁ごしに見える強さは `S.see(it,深さ,距離)` に まとめてある（ねずみの お礼は `it.sn`）。ねずみ `S.rat`（`ratStep`／`ratHit`）の ふくらみは `hay.bp`＝**見た目の高さ h にだけ足す**（量の表 ht は さわらない）。山のおわりは `finStep`（`W.fin`。`B.n>=nn()` を見て 自分で始まる。約4秒のあと `S.end`。時間の記録は `B.te`）。試験 `biz5.js.txt`。試験で さいごの針を取ったら `S(150)` 進めてから 結果を見る。
+  - 青わらの山の むれ所（2026-12-25、`mure.js`、`S.MU`。山2だけ）：湯気 11秒で 掘りどき `RIPE`、18秒で さめる `END`。早い＝かご0.5杯、ちょうど＝2.2杯＋風3＋近くの物が光る。この山は 表面から 青い藁：`hay.dm=.62`（藁の層の 深さの 下かぎり）・`lay()`・買い手も 青い藁から。試験 `biz8.js.txt`。
+  - 試験・撮影の前に `source hari-src/test/pre.sh 作業場所`（配信が 止まっていれば 起こす。前の絵 v*.png を 消すので、撮れていない時に 古い絵を 見まちがえない）。
+  - 果てなしの山（2026-12-25）：`start('end')` → `BZ.prepare(again,true)`、印は `B.en`、`MTN[5]`（**山の一覧を出す所は `MTN.slice(0,5)`**）。残り時間 `B.tl`・見つけた数 `B.tn`・何つ目の山か `B.wa`。針3本ごとに `refill`、終わりは `endStep`、記録 `SV.best.end`。本編の保存には 書かない。のびる秒は `S.needle` の式（ロボット2とおりで 約6分・12〜15本）。出すのは `S.open2()`（1つ目の山を おえてから）。試験 `biz6.js.txt`。
+  - 大物は 焼きこみの明るさを `F.light`（finds.js）で 山の上の明るさに 置きかえる（元のままだと 納屋のすみの暗さで まっ黒）。**物を 焼いた場所から 動かして使う時は 明るさも 直す。** 力の札は `perks()` が 空になることがある（長く遊んだ時）。
+  - **ぬしの針（2026-12-25、`nushi.js`。大山の さいご）**：針6本のあと `nuStep` が `NU.start` → 状態 wake→swim（もぐる。ふくらみは `hay.bp`）⇄leap（とぶ）→up→stand→pull。`NU.hit`（掘る・大風）、`NU.pin`（つり手）、磁石は `pick()`。体力9＝3つずつ 縫い方が 変わる（`ph()`・`nx()`）。のこりは `B.nh`、すんだら `B.nu=2`（これが 出ないと `finStep` は 始まらない）、数は `SV.nu`（1以上で 2周目から 力を1つ えらべる）。前の版の 針8本の保存には 出ない。検索で「掘るゲームの 最後だけ 掘らない」のが 不満だったので、掘ることで 倒す。手ごたえは `test/nu_bot.js.txt`（前に `const LAG=.45,ERR=.35,TOOL=4,SDS=[1];` を つける。1〜2種ずつ）、流れは `biz7.js.txt`。
   - 店の札の絵は `node test/icons.js` で 本物の形から作る（hari/ic/）。道具の形を変えたら 作り直す。
   - 試験：`biz1`〜`biz3.js.txt`、`real_biz.js`（本物のマウスとキー。この環境は 毎秒3コマしか出ないので 絵を消して 試す）、`biz_bot.js 秒 種 machine|hand`（五つ通しで 約10分）。
   - 直した原因の記録：刺さった針の高さが 0より下になり 二度と出なかった（**物の高さを書く所は 必ず 0.012以上**。まだ落ちてきていない物だけ -9）／床だけを見ている時 `G.hd=9` のままで つまむ印が出なかった／手袋の境目を 体の横幅で切っていて 腕の向きと合わず、色も肌と同じだった（**見た目を足したら 買う前・買った後を 絵で ならべて見る**）。
@@ -359,6 +370,15 @@
   - 闘士を足す時に 触る所：chars.py（SCALE・BK・BH・WPN・形）→ MODE=bake → pack.py の一覧／anim.js（STY・base・CLIPS・STK・taunt・win）／gfx.js（FC2・COLS・arts・mark・clothDefs・残光の長さ）／sim.js（FIGHTERS・TUNE・硬直の表・THROW・X・LV1・COM）／main.js の flourish／combos.mjs／feats.js の人数／thumbs.js face。
   - シェーダーに 1行足す時は 必ず改行 `\n` で終える（次の行が #define だと 全体が こわれて その物だけ 見えなくなる）。
 - Poly Haven は 以前は通信できなかったが、2026-12-25 の環境の案内では `api.polyhaven.com`・`dl.polyhaven.org` が 許可されている（ガケップチでは まだ使っていない）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
+
+## 鉄潮（teccho.html、2026-12-25 新規）
+- ユーザーの依頼は「Unreal Engine で 超リアルな一人称の対戦」。**Unreal は この環境で手に入らなかった**（公式サイトは通信不可、GitHub の元データは権限なし、GPU なし）ので、素材・間接光は Blender（Cycles）、遊ぶ部分は three.js で作った。Unreal製とは 絶対に書かない。オンラインは なし。
+- 遊び：1〜3対3、撃破数／陣地。3つの銃を持ちかえ（ar 万能・sg 7m以内・sn 頭で1発）。核は **時雨**（約1分ごと15秒。足音が消え 見通しが落ちる＝攻めこむ好機で 危険）。
+- 作り方：`bash teccho-src/build.sh node_modulesのある所`（three・esbuild・three-mesh-bvh・meshoptimizer）→ `teccho/game.js`。素材は blender/（TS=作業場所 MH=MakeHumanの素体）：get → texprep → scene（map.py）→ bake.py → dn.py → soldier.py・guns.py・sniper.py → packtex.py・sky.py → pack.py → pack.mjs。
+- web/：glsl（材質の式）・post（後処理）・gfx（描く順番）・phys（当たり・道さがし）・rig（兵士の骨・足のIK・倒れ方）・vm（自分の腕と銃。リロードの動き）・fx（火花・薬莢・旗・海鳥・壊れる物）・audio（全部 合成音）・game（ルールとCOM。画面なしでも動く）・main（入力・カメラ・HUD・メニュー）。
+- テスト：`node teccho-src/test/shot.js 出力の頭 はば 高さ 画質 "JS" [1=文字も写す] [1=スマホ]`（先に `python3 -m http.server`、PORT=番号。`?test=1`＝手動コマ送り、`window.__t`）。瞬間移動させた直後は `settle(5)`。
+- 気をつけること（ここで まちがえた）：①**材質の uniforms に `cameraPosition` を入れない**（three が渡す本物の値が 0 で上書きされ、全部の反射が くるっていた）②映りこみ用の絵には 作業灯の物を写さない（光が二重になり 白く飛ぶ）③HOLD と `O.lp/O.rp` は 手首の位置（指先ではない）④メニューの待ち時間は 実時間で数える（コマの時間だと 重い時に 入力が消える）。
+- 未確認：本物の GPU での速さ（1440p・60コマは 目標で、測れていない。画質「高い」で 1コマ 約550回・346万三角）、実機、耳で聞いた音。
 
 ## 残っている課題・案（ユーザーの要望順）
 - ホリアカシは ユーザー未確認（2026-12-24 作成）。

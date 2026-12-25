@@ -117,7 +117,7 @@ const REC = [
   { id: 'rope2', out: 2, c: { thread: 3, fiber: 5 }, lv: 8, at: 'bench', t: 8, w: 'hand' },
   { id: 'rope3', out: 2, c: { steel: 1, thread: 5 }, lv: 18, at: 'bench', t: 12, w: 'hand' },
   { id: 'rope4', out: 2, c: { star: 2, thread: 8 }, lv: 36, at: 'bench', t: 16, w: 'hand' },
-  { id: 'baked', out: 1, c: { berry: 2 }, lv: 2, at: 'pot', t: 4, w: 'fire' }, { id: 'bread', out: 1, c: { wheat: 3 }, lv: 9, at: 'pot', t: 8, w: 'fire' }, { id: 'omelet', out: 1, c: { egg: 2, berry: 1 }, lv: 6, at: 'pot', t: 8, w: 'fire' }, { id: 'stew', out: 1, c: { veg: 3, milk: 1 }, lv: 24, at: 'pot', t: 12, w: 'fire' }, { id: 'cake', out: 1, c: { wheat: 4, egg: 3, berry: 5 }, lv: 12, at: 'pot', t: 14, w: 'fire' },
+  { id: 'baked', out: 1, c: { berry: 2 }, lv: 2, at: 'pot', t: 4, w: 'fire' }, { id: 'yakizakana', out: 1, c: { sakana: 2 }, lv: 3, at: 'pot', t: 6, w: 'fire' }, { id: 'ushio', out: 1, c: { sakana: 4, veg: 2 }, lv: 14, at: 'pot', t: 10, w: 'fire' }, { id: 'bread', out: 1, c: { wheat: 3 }, lv: 9, at: 'pot', t: 8, w: 'fire' }, { id: 'omelet', out: 1, c: { egg: 2, berry: 1 }, lv: 6, at: 'pot', t: 8, w: 'fire' }, { id: 'stew', out: 1, c: { veg: 3, milk: 1 }, lv: 24, at: 'pot', t: 12, w: 'fire' }, { id: 'cake', out: 1, c: { wheat: 4, egg: 3, berry: 5 }, lv: 12, at: 'pot', t: 14, w: 'fire' },
   { id: 'iron', out: 1, c: { ore: 2 }, lv: 9, at: 'furnace', t: 5, w: 'fire' }, { id: 'glass', out: 1, c: { sand: 3 }, lv: 15, at: 'furnace', t: 6, w: 'fire' }, { id: 'steel', out: 1, c: { iron: 1, coal: 2 }, lv: 17, at: 'furnace', t: 8, w: 'fire' }
 ];
 const BIGROPE = [ // 島を 引きよせる 大綱（次の 島の 番号 −1）

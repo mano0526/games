@@ -13,6 +13,7 @@ let ls=0,lt=0;while(performance.now()-T0<${sec}*1000&&g.time<9000){if(g.st==='re
  if(g.hold){if(!g.card&&!g.shop)S(2);await new Promise(r=>setTimeout(r,30));continue}
  if(g.win){S(4);continue}
  if(B.n!==ln){ln=B.n;log('針'+B.n+' のこり'+(Z.left()/1e4|0)+'万本 '+(B.yen|0)+'文')}
+ if(Z.NU.on){const q=Z.NU,o=q.o.position;lt=g.time;if(q.st==='stand'){const a=Math.atan2(g.hu.pos.z-o.z,g.hu.pos.x-o.x);walk(o.x+Math.cos(a)*1.4,o.z+Math.sin(a)*1.4,.5);look(o.x,o.y,o.z);S(2);if(q.ready()){g.digDown();S(1);g.digUp();log('ぬしの針を ぬいた')}S(4);continue}if(!/swim|leap|pin/.test(q.st)){S(4);continue}const x=q.p.x+(Math.random()-.5)*.6,z=q.p.z+(Math.random()-.5)*.6,a=Math.atan2(g.hu.pos.z-z,g.hu.pos.x-x);walk(x+Math.cos(a)*1.1,z+Math.sin(a)*1.1,.45);look(x,hay.H(x,z),z);S(1);g.digDown();S(20);look(q.p.x+(Math.random()-.5)*.6,hay.H(q.p.x,q.p.z),q.p.z+(Math.random()-.5)*.6);S(1);const h=q.hp;g.digUp();S(12);if(q.hp<h)log('ぬし のこり'+q.hp);continue}
  // 買い物（いちばん安い物から。考える時間 2秒）
  const u=Z.UP.filter(u=>Z.cost(u)!=null&&(!u.need||B.lv[u.need])&&!(${mode==='hand'}&&/^c/.test(u.k))).sort((a,b)=>Z.cost(a)-Z.cost(b))[0];if(u&&Z.can(u)){Z.buy(u.k);log('買 '+u.k+B.lv[u.k]);S(40)}
  const ex=g.items.filter(i=>!i.got&&(i.bent||i.ex));let t=ex.find(i=>Math.random()<(i.bent?1:.35));

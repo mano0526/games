@@ -1,0 +1,10 @@
+// 果てなしの山
+const out=[],ck=(n,v)=>out.push((v?'OK ':'NG ')+n);const Z=g.bz,SV=g.SV;Z.stop();localStorage.removeItem('hari_biz1');SV.tier=0;SV.mc=0;SV.sl={};delete SV.best.end;
+await g.start('biz');Z.save();const main=localStorage.hari_biz1;g.toTitle();const keep=localStorage.hari_biz1;ck('はじめは 開いていない',!!document.querySelector('#menu .lk'));SV.mc=1;g.toTitle();ck('山を おえると 開く',!!document.querySelector('#menu [data-g=end]'));
+await g.start('end');g.intro=0;S(3);let B=Z.B;ck('始まる 針'+g.items.filter(i=>i.role==='needle').length,B.en&&B.tl>115&&B.lv.tool===2);
+const t0=B.tl;S(60);ck('時間が へる '+(t0-B.tl).toFixed(1),t0-B.tl>1.5);
+const modes=[];for(let w=0;w<5;w++){modes.push(g.mode);for(let k=0;k<3;k++){const q=g.items.find(i=>i.role==='needle'&&!i.got);if(!q){ck('針が ある 山'+w,false);break}const a=B.tl;g.pick(q);S(60);if(g.card)document.querySelector('#cards button').click();let m=0;await new Promise(r=>setTimeout(r,60));while(g.hold&&m++<100)await new Promise(r=>setTimeout(r,50));if(w===0)ck('時間が ふえる +'+(B.tl-a).toFixed(0),B.tl>a+20)}S(70);const L=g.items.filter(i=>i.role==='needle'&&!i.got);ck('山'+(w+2)+' 針'+L.length+' 高さ'+L.map(i=>(i.p.y/g.hay.H(i.p.x,i.p.z)).toFixed(2)),L.length===3&&L.every(i=>i.p.y>=.012&&i.p.y<g.hay.H(i.p.x,i.p.z)&&i.o.scale.x===1))}
+ck('時間帯 '+modes,new Set(modes).size===4);ck('15本',B.tn===15);
+{const pk=B.pk;B.pk=Object.fromEntries(['bag','fast','price','luck','nose','reach','oil','treat','twin','call','spin','ring','gale','gold'].map(k=>[k,9]));const q=g.items.find(i=>i.role==='needle'&&!i.got),y=B.yen;g.pick(q);S(60);ck('力を 取りつくしても 止まらない',!g.card&&!g.hold&&B.yen>y);B.pk=pk}B.tl=.2;S(12);ck('おわる',g.st==='result');ck('記録',SV.best.end===16);out.push(document.querySelector('#res').innerText.replace(/\n+/g,' / '));ck('本編の 保存は そのまま',localStorage.hari_biz1===keep);
+document.querySelector('#res [data-g=end]').click();await new Promise(r=>setTimeout(r,600));ck('すぐ もういちど',g.st==='play'&&Z.B.en&&Z.B.tn===0&&Z.B.tl>110);g.toTitle();await g.start('biz');ck('本編に もどれる',!Z.B.en&&Z.B.mt===0);
+return out.join('\n')
