@@ -32,6 +32,7 @@ export class Audio_{
   case'coin':for(let i=0;i<4;i++)this.modes(p,3300+R()*1500,[[1,.4,.13],[1.53,.3,.1],[2.4,.2,.06]],.14,i*.055+R()*.02);break;
   case'kaching':this.play('coin',p);this.modes(p,1760,[[1,.5,.5],[2.7,.25,.3]],.14,.16);break;
   case'ticket':this.tone({f:1980,d:.09,v:.315,w:'square',p});this.tone({f:2640,d:.16,v:.273,w:'square',dl:.1,p});for(let i=0;i<9;i++)this.noise({f:3000+R()*600,d:.025,v:.483,dl:.32+i*.035,p,q:3});break;
+  case'fridge':this.noise({f:900,d:.07,v:.7,p,q:.6});this.noise({f:190,d:.12,v:1.3,p,ft:'lowpass'});this.modes(p,2100,[[1,.18,.16],[1.62,.12,.1],[2.7,.1,.08]],.05,.09);break;
   case'door':for(let i=0;i<7;i++){this.noise({f:420+R()*260,d:.10,v:.95,dl:i*.055,p,q:.5,pink:1});this.noise({f:2400+R()*900,d:.03,v:.20,dl:i*.055+.02,p,q:2})}this.noise({f:320,d:.14,v:2.2,dl:.40,p,ft:'lowpass',pink:1});this.modes(p,2900,[[1,.35,.35],[1.41,.25,.3]],.10,.05);break;
   case'thud':this.noise({f:120,d:.22,v:1.5,p,ft:'lowpass'});this.modes(p,150,[[1,.5,.35],[2.3,.35,.25],[4.1,.18,.4]],.30);this.modes(p,900,[[1,.2,.3],[1.6,.12,.2]],.10,.03);break;
   case'put':this.noise({f:240,d:.08,v:.7,p,ft:'lowpass'});this.modes(p,1300,[[1,.4,.12],[2.4,.2,.08]],.16);break;

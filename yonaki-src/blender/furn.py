@@ -97,20 +97,46 @@ for n_, (U, V, W) in {1: ((1, 0, 0), (0, 1, 0), (0, 0, 1)), 6: ((0, 1, 0), (1, 0
         c = U * a_ * .0036 + V * b_ * .0036 + W * h_; ring = lambda r, z: [tuple(c + W * z + r * (math.cos(t) * U + math.sin(t) * V)) for t in np.arange(m_) / m_ * TAU]
         add('n', ring(r_, .00006) + ring(r_ * .7, .00009) + [tuple(c + W * .0001)], [[i, (i + 1) % m_, m_ + (i + 1) % m_, m_ + i] for i in range(m_)] + [[m_ + i, m_ + (i + 1) % m_, 2 * m_] for i in range(m_)], 'dpipr' if n_ == 1 else 'dpip', None)
 item('dice')
+# ---- 模様がえの 設備（2026-12-25）：ドリンクの 冷蔵庫（本体・とびら・びん3種）と 注文の 大画面
+from equip import art; art(S)
+for n_, k_ in (('dl_cola', .10), ('dl_ram', .08), ('dl_tea', .08), ('dr_sign', .95), ('dr_side', 0), ('moni_s', .62)): mat(n_, ct=n_, ro=(1, .34), dirt=0, em=k_, coat=.3)
+mat('dr_in', tint=(.80, .84, .85), ro=(1, .35), dirt=0, em=.26); mat('dr_led', tint=(.95, .98, 1), ro=(1, .5), dirt=0, em=2.6); mat('dr_cola', tint=(.045, .014, .008), ro=(1, .07), dirt=0, coat=.8); mat('dr_ram', tint=(.34, .60, .62), ro=(1, .07), dirt=0, coat=.8, em=.03); mat('dr_tea', tint=(.40, .20, .05), ro=(1, .25), dirt=0, coat=.4, em=.05); mat('f_pane', tint=(.92, .97, 1), ro=(0, .02), alpha=2, dirt=0)
+def fridge():
+    w, d, h = .30, .27, 1.74
+    box('f_white', -w, d - .03, .10, w, d, h, bev=.004); [box('f_white', s * (w - .0175) - .0175, -d, .10, s * (w - .0175) + .0175, d, h, bev=.004) for s in (-1, 1)]; box('f_white', -w, -d, h - .20, w, d, h, bev=.005); box('f_white', -w, -d, .10, w, d, .24, bev=.005)
+    box('dr_in', -w + .035, d - .05, .24, w - .035, d - .029, h - .20, bev=0); [box('dr_in', s * (w - .0385) - .0035, -d + .01, .24, s * (w - .0385) + .0035, d - .03, h - .20, bev=0) for s in (-1, 1)]; box('dr_in', -w + .035, -d + .01, .238, w - .035, d - .03, .245, bev=0); box('dr_in', -w + .035, -d + .01, h - .206, w - .035, d - .03, h - .199, bev=0)
+    [box('dr_led', s * (w - .052) - .006, -d + .035, .27, s * (w - .052) + .006, -d + .047, h - .23, bev=.002) for s in (-1, 1)]
+    for i in range(4):   # 針金の たな と 値札
+        z = .285 + i * .318; [tube('f_chrome', [(x, -d + .06, z), (x, d - .055, z)], .0022, 6) for x in np.linspace(-w + .055, w - .055, 17)]; [tube('f_chrome', [(-w + .04, y, z - .003), (w - .04, y, z - .003)], .0032, 6) for y in (-d + .06, 0, d - .06)]; box('f_red', -w + .045, -d + .050, z - .016, w - .045, -d + .054, z + .010, bev=.001); [box('f_white', x - .026, -d + .0485, z - .012, x + .026, -d + .0502, z + .006, bev=0) for x in np.linspace(-.18, .18, 3)]
+    for i in range(7): box('f_black', -w + .05, -d - .002, .118 + i * .015, w - .05, -d + .002, .126 + i * .015, bev=.001)
+    [box('f_black', sx * (w - .05) - .02, sy * (d - .05) - .02, 0, sx * (w - .05) + .02, sy * (d - .05) + .02, .10, bev=.003) for sx in (-1, 1) for sy in (-1, 1)]
+    sheet('dr_sign', .56, .16, (0, -d - .0015, h - .10)); [sheet('dr_side', .50, 1.10, (s * (w + .0012), 0, 1.02), rz=s * math.pi / 2) for s in (-1, 1)]
+fridge(); item('drf')
+def door():   # 左の ちょうつがいを もとに
+    w, z0, z1 = .592, .245, 1.535
+    for b in ((0, z0, .040, z1), (w - .040, z0, w, z1), (0, z0, w, z0 + .045), (0, z1 - .040, w, z1)): box('f_steel', b[0], -.030, b[1], b[2], 0, b[3], bev=.003)
+    box('f_pane', .038, -.018, z0 + .043, w - .038, -.012, z1 - .038, bev=0); tube('f_black', curve([(w - .020, -.030, .78), (w - .020, -.058, .80), (w - .020, -.060, .95), (w - .020, -.058, 1.10), (w - .020, -.030, 1.12)], 20), .0085, 10); [box('f_chrome', -.004, -.034, z - .02, .012, .002, z + .02, bev=.002) for z in (.33, 1.45)]
+door(); item('drd')
+def bottle(m, lab, P, l0, l1, r, capm, cz):
+    lathe(m, P, (0, 0, 0), 28); lathe(lab, [(r + .0004, l0), (r + .0004, l1)], (0, 0, 0), 28, uv01=True); lathe(capm, [(.0135, cz - .010), (.0145, cz - .006), (.0140, cz), (.011, cz + .003), (0, cz + .003)], (0, 0, 0), 24)
+bottle('dr_cola', 'dl_cola', [(0, .002), (.022, 0), (.0265, .006), (.0275, .05), (.0255, .075), (.0275, .105), (.0235, .135), (.0145, .165), (.0125, .185), (.0125, .198)], .078 - .018, .108, .0276, 'f_red', .199); item('drk0')
+lathe('dr_ram', [(0, .002), (.022, 0), (.0265, .006), (.0265, .112), (.0235, .122), (.0190, .130), (.0200, .140), (.0235, .150), (.0200, .165), (.0150, .180), (.0150, .192)], (0, 0, 0), 28); lathe('dl_ram', [(.0269, .035), (.0269, .098)], (0, 0, 0), 28, uv01=True); lathe('f_blue', [(.0165, .186), (.0175, .190), (.0175, .206), (.014, .210), (0, .210)], (0, 0, 0), 24); item('drk1')
+lathe('f_steel', [(0, .003), (.024, 0), (.027, .003), (.0325, .012), (.0325, .108), (.027, .119), (.0275, .122), (.026, .122), (.025, .119), (0, .118)], (0, 0, 0), 32); lathe('dl_tea', [(.0329, .012), (.0329, .108)], (0, 0, 0), 32, uv01=True); box('f_steel', -.006, -.012, .1185, .006, .010, .1205, bev=.001); item('drk2')
+box('f_black', -.49, -.050, -.285, .49, -.012, .285, bev=.006, seg=3); box('f_black', -.30, -.014, -.18, .30, -.003, .18, bev=.004); box('f_iron', -.10, -.006, -.10, .10, .0, .10, bev=.002); sheet('moni_s', .944, .531, (0, -.0508, .004)); box('f_white', .455, -.0512, -.279, .462, -.0498, -.276, bev=0); item('moni')
 OUT = {}; g_ = np.random.default_rng(2)
 for n, L in IT.items():
     bpy.ops.object.select_all(action='DESELECT')
     for o in L:
         o.select_set(True); k = MAT[o['mat']]
         if o.data.users > 1: o.data = o.data.copy()
-        u = o.data.uv_layers['UVMap'].data; a = np.zeros(len(u) * 2, 'f4'); u.foreach_get('uv', a); u.foreach_set('uv', a if k['ct'] in ('gyb', 'donb', 'beer') else a / k['sc']); 'col' in o.data.color_attributes or o.data.color_attributes.new('col', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', np.ones(len(o.data.vertices) * 4, 'f4'))
+        u = o.data.uv_layers['UVMap'].data; a = np.zeros(len(u) * 2, 'f4'); u.foreach_get('uv', a); u.foreach_set('uv', a if k['ct'] in ('gyb', 'donb', 'beer') or (k['ct'] or '')[:3] in ('dl_', 'dr_', 'mon') else a / k['sc']); 'col' in o.data.color_attributes or o.data.color_attributes.new('col', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', np.ones(len(o.data.vertices) * 4, 'f4'))
     bpy.context.view_layer.objects.active = L[0]
     if len(L) > 1: bpy.ops.object.join()
     o = bpy.context.view_layer.objects.active; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.name = o.data.name = n; OUT[n] = o
 sc.render.engine = 'CYCLES'; sc.cycles.samples = 48; w = bpy.data.worlds.new('w'); sc.world = w; w.light_settings.distance = .16; sc.render.bake.use_clear = False
-SMALL = ('shuri', 'dice', 'gy6', 'gyp', 'donb', 'nd_rice', 'nd_ricel', 'tap', 'taph', 'gyd', 'gylid')
+SMALL = ('shuri', 'dice', 'gy6', 'gyp', 'donb', 'nd_rice', 'nd_ricel', 'tap', 'taph', 'gyd', 'gylid', 'drk0', 'drk1', 'drk2', 'moni')
 for n, o in OUT.items():
-    if n in ('mug', 'beerl', 'foams', 'foamt'): continue
+    if n in ('mug', 'beerl', 'foams', 'foamt', 'drd'): continue
     w.light_settings.distance = .02 if n in ('gy6', 'nd_rice', 'nd_ricel') else .05 if n in SMALL else .16
     for q in OUT.values(): q.hide_render = q is not o
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; a = o.data.color_attributes.new('ao', 'FLOAT_COLOR', 'POINT'); o.data.color_attributes.active_color = a; bpy.ops.object.bake(type='AO', target='VERTEX_COLORS'); m = len(o.data.vertices) * 4; v = np.zeros(m, 'f4'); a.data.foreach_get('color', v); v = v.reshape(-1, 4); X = np.zeros(m // 4 * 3); o.data.vertices.foreach_get('co', X); X = X.reshape(-1, 3)
