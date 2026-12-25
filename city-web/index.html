@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>雨夜便</title>
+<meta name="claude:search" content="雨の夜の街を歩いて車に乗り、荷物を時間内に届ける3Dアクションゲーム。スレスレで車をかわすほど稼ぎが増え、ぶつけると減る。濡れた路面とネオンの写実的な見た目。キーボード、マウス、コントローラー、スマホのタッチで遊べる。オープンワールド、ドライブ、運び屋。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#0a0f14"><link rel="stylesheet" href="css/ui.css"></head>
+<body>
+<canvas id="gl"></canvas>
+<div id="hud"><div id="tl"><div id="time" hidden><b>0</b><span><i></i></span></div><div id="pot" hidden><small>届けるまで仮</small><b>$0</b></div></div>
+<div id="tr"><b id="cash">$0</b><div id="jobs"></div></div><div id="pops"></div><div id="combo"></div>
+<div id="bl"><canvas id="map" width="180" height="180"></canvas><span id="dist"></span></div>
+<div id="car" hidden><div id="spd"><b id="kmh">0</b><small>km/h</small></div><div id="nit" class="g"><svg viewBox="0 0 24 24"><path d="M14 2 5 14h6l-1 8 9-12h-6z"/></svg><span><i></i></span></div><div id="hp" class="g"><svg viewBox="0 0 24 24"><path d="M21 7a5 5 0 0 1-6.6 4.7L7 19.1a2.1 2.1 0 0 1-3-3l7.400-7.400A5 5 0 0 1 17 3l-2.800 2.800 1.500 2.500 2.500 1.500z"/></svg><span><i></i></span></div></div>
+<div id="prompt" hidden><kbd>E</kbd><span></span></div><div id="toast"></div><div id="tag"></div><div id="card"></div></div>
+<div id="stick"><i id="knob"></i></div>
+<div id="pad"><button data-b="pause" id="tpause" aria-label="メニュー"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button data-b="use" id="tuse" aria-label="のる・おりる"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 7v11H5zM7 5v5h9.200L13 5zM8 13h3v2H8z"/></svg></button><button data-b="boost" id="tboost" aria-label="はやく"><svg viewBox="0 0 24 24"><path d="M14 2 5 14h6l-1 8 9-12h-6z"/></svg></button><button data-b="drift" id="tdrift" aria-label="すべる"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-3a6 6 0 1 1-6-6v4l6-5-6-5z"/></svg></button><button data-b="brake" id="tbrake" aria-label="ブレーキ"><svg viewBox="0 0 24 24"><path d="M12 20 3 7h18z"/></svg></button><button data-b="gas" id="tgas" aria-label="アクセル"><svg viewBox="0 0 24 24"><path d="M12 4 3 17h18z"/></svg></button></div>
+<div id="title" hidden><div class="t"><h1>雨夜便</h1><p>夜明けまでに5つ、荷物を届ける。</p><p class="r">車にスレスレで抜くほど稼ぎがふくらみ、<br>ぶつけると減る。</p><ul class="k"><li><kbd id="k1">W A S D</kbd>歩く・運転</li><li><kbd id="k2">E</kbd>のる・おりる</li><li><kbd id="k3">左シフト</kbd>走る・ブースト</li><li><kbd id="k4">スペース</kbd>すべる</li></ul><p class="go">何かキーを押すと はじまる</p><p id="tbest"></p></div></div>
+<section id="pause" class="panel" hidden><h2>ひと休み</h2><button data-m="resume">つづける</button><button data-m="opts">設定</button><button data-m="keys">キーを変える</button><button data-m="restart">新しい夜（最初から）</button><button data-m="full">全画面</button></section>
+<section id="opts" class="panel" hidden><h2>設定</h2><button data-m="q" data-v="1"><span>絵の細かさ</span><b></b></button><button data-m="easy" data-v="1"><span>時間制限</span><b></b></button><button data-m="vol" data-v="1"><span>音量</span><b></b></button><button data-m="music" data-v="1"><span>音楽</span><b></b></button><button data-m="shake" data-v="1"><span>画面のゆれ</span><b></b></button><button data-m="sens" data-v="1"><span>視点の速さ</span><b></b></button><button data-m="invert" data-v="1"><span>視点の上下</span><b></b></button><button data-m="back">もどる</button></section>
+<section id="keys" class="panel" hidden><h2>キーを変える</h2><div id="keylist"></div><button data-m="keyreset">はじめの設定にもどす</button><button data-m="back">もどる</button></section>
+<section id="result" class="panel wide" hidden><p class="s">今夜の稼ぎ</p><strong id="rsum">$0</strong><p id="rbest"></p><h2 id="rank"></h2><div id="rlog"></div><p class="s2">スレスレ <b id="rnear"></b>　最高の連続 <b id="rcombo"></b></p><button data-m="again">もう一晩</button><button data-m="free">このまま街を走る</button></section>
+<div id="fail" hidden><h2>時間ぎれ</h2><p></p><button data-m="retry">もう一度</button><button data-m="giveup">別の荷物にする</button></div>
+<div id="fade"></div>
+<div id="load"><h1>雨夜便</h1><div id="bar"><i></i></div><p>街を読みこみ中（約13MB）</p></div>
+<script>addEventListener('error',e=>{ const l=document.querySelector('#load'); if(!l.classList.contains('gone')&&!l.classList.contains('err')){ l.classList.add('err'); l.querySelector('p').textContent='読みこみに失敗しました。ページを開き直してください（'+(e.message||'ファイルが読めません')+'）'; } },true);</script>
+<script type="module" src="js/game.js"></script></body></html>

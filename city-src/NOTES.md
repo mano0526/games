@@ -13,3 +13,9 @@
 - 動画：`python anim.py v1 40 12 1 239 2`（1コマ約68秒、続きから描ける）→ ffmpeg で shots/ に mp4 → videos.json に書くとページに載る。長い描画の前に `anim.py pv 22 2 1 240 21` で動きを粗く確認する。
 - 縁どりの光（hero_light）は歩きに合わせて動く。止めると後半で背中が平らになる。
 - 2枚目の構図（車）：`python render.py c12 60 50 32 7.5,-8.5,.75,0,-1.5,.9,40`。主人公の正面の点検：`-1.6,-10.6,1.55,1.15,-13.9,1.45,35`。
+
+## ブラウザ版「雨夜便」（city-web/、2026-12-25）
+- 歩く・車を運転する配達ゲーム。`web_tex.py`→`web_world.py`→`web_bake.py vert|ground`→`web_fin.py`→もう一度 `web_world.py`、人と車は `web_models.py cars|people`。出力は city-web/data/（ghost.png・road_m.jpg・road_w.jpg は使わないので消す）。
+- js/game.js＝遊び（数値は `CAR` の表と `M`）、gfx.js・shaders.js＝描画、input.js、audio.js。単位は m・秒、x東 y北 z上。試すときは `index.html?manual=1`＋`window.__ny`。
+- 失敗の記録：加算の光は `premultipliedAlpha:true` が要る（ないと透明度0で消える）。1行のコードの途中に `//` を入れない。直したら必ず `node --check`。
+- 直した読みこみ量に合わせて gfx.js の `total` と index.html の表示を変える。
