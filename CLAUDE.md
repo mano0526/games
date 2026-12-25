@@ -315,7 +315,17 @@
 - **試練（第11版）**：`gake/js/trial.js`（画面なし。`TRIALS` の表＋`Trial`）。main.js は `run.mode='trial'`・`T`・画面 trial／tres。記録は localStorage `gk_trial`（{k:秒}）、★12で 5色目「黄金」（`ncol()`）。**足したら 全闘士で クリアできるかを 決まった操作のロボットで確かめる**（連続4回は クロガネで 確かめられず 3回にした）。
 - 挑発：守り中に上 → 状態 taunt、40コマ目で 覚悟 +6〜30（崖ぎわ）。出来事 `taunt`（ok 0＝始め／1＝やりきった）。
 - `for(const s of this.shots)` の中で shots に足すと 無限に回ることがある（花火玉で起きた）。足したら すぐ止める条件を入れる。
-- Poly Haven は この環境から通信できない（許可が必要）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
+- **第12版（コンボ・練習場・記録・組手・5人目・3つ目の場所）**：
+  - コンボ：sim.js の `CAN`（当てた時だけ `f.conn` ジャンプ／必殺で打ち消し）、`launch` の `cn/cdm/cl`（つながった数・合計・技の順）、同じ技の くり返しは 硬直×.84。弱い攻撃（kpow<6.5）では 転ばず よろける。技の `hs`＝硬直の上乗せ。
+  - 練習場：`train.js` の `Lab`（相手の入力・ひびの固定・コマの帯・有利不利・録画・コンボ練習）と `drawLab`。設定は localStorage `gk_lab`、近道キー 1〜7（main.js の `labDo`）。
+  - コンボの課題とお手本 `combos.js` は **`node gake/tools/combos.mjs` で自動で作る。技の数字（出・硬直・ふっとび）を変えたら 必ず作り直す**（つながらなくなった課題は NG と出る）。一枚岩・シグレ相手で作ってあるので、練習を始めると そこへ移る。達成は `gk_combo`。
+  - 記録：`replay.js`（種＋全員の入力。`Player` が 計算し直す。5秒ごとの控えから 巻きもどす）。localStorage `gk_reps`（8試合。版が変わると見られない）。**試合の計算に `Math.random` や 時刻を 使わない。COMの考えは `M.crng`、試合は `M.rng`**（まぜると 記録が ずれる）。
+  - `Match.snap()/load()`：試合まるごとの 控え・もどす。**Match や 闘士に 新しい状態（配列・Set）を足したら ここにも足す。**
+  - 六十秒組手：trial.js の `Rush`、`run.mode='rush'`、記録 `gk_rush`。
+  - ミサキ（misaki）：銛＝shots の k `mori`（`stepMori`。手をはなれている間 `f.bare`＝素手で 力0.55倍）。近いと柄（0.72倍）。絵は gfx.js の `moris`（銛と縄）。
+  - 3つ目の場所 `mesa`（朝焼けの一枚岩）：`desert.py`（空・砂岩）・`stage3.py`・`far3.py`。
+  - 強さの確かめは 闘士5人×COMの強さ1〜5で（各 おおむね4〜6割）。
+- Poly Haven は 以前は通信できなかったが、2026-12-25 の環境の案内では `api.polyhaven.com`・`dl.polyhaven.org` が 許可されている（ガケップチでは まだ使っていない）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
 
 ## 残っている課題・案（ユーザーの要望順）
 - ホリアカシは ユーザー未確認（2026-12-24 作成）。
