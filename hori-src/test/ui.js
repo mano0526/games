@@ -1,0 +1,43 @@
+// 画面と 操作の 試験：本物の クリック・キー・ホイール・つかんで動かす を 送る（時間は 手で 進める）
+const L=require('./lib');(async()=>{const t=await L.open({vp:{width:1280,height:720}}),p=t.p,E=(f,a)=>p.evaluate(f,a),ok=(n,v)=>console.log(v?'○':'×',n);p.setDefaultTimeout(3000);await t.start(5);
+const st=async n=>{await p.waitForTimeout(12);await E(n=>{const h=__h;for(let i=0;i<n;i++){if(h.G.paused||h.G.mode!=='play'||i===n-1)h.tickFrame(.0167);else{h.step();h.UI.hud()}}},n)};await st(20);
+// 短い 押し（1こまの 間に 押して はなす）
+await E(()=>{__h.P.useT=0});await p.keyboard.press('Space');await st(2);ok('短く 押しても ジャンプ',await E(()=>__h.P.vy<0));await st(60);
+await E(()=>{const h=__h;h.P.sel=0;h.P.useT=0});await p.mouse.move(900,300);await p.mouse.down();await p.mouse.up();await st(2);ok('短い クリックでも ふる',await E(()=>__h.P.useT>0));
+await E(()=>{__h.P.useT=6});await p.mouse.down();await p.mouse.up();await st(9);ok('ふり終わる 少し前の クリックも きく',await E(()=>__h.P.useT>4));await st(40);
+await E(()=>{__h.G.stopT=5});await p.keyboard.press('Space');await st(8);ok('止めの間の ジャンプも きく',await E(()=>__h.P.vy<0));await st(60);
+await E(()=>{const P=__h.P;P.ds=0;P.dcd=5;P.stat.dash=0});await p.keyboard.press('v');await st(9);ok('身かわしの 先行入力',await E(()=>__h.P.stat.dash===1));await st(60);
+// 天井の角
+const nd=await E(()=>{const h=__h,P=h.P,X=(P.x>>4)-6,Y=(P.y>>4)-30;for(let y=Y-12;y<Y+8;y++)for(let x=X-6;x<X+9;x++){h.setTile(x,y,0);h.S.w[h.idx(x,y)]=0}for(let x=X-6;x<X+9;x++)h.setTile(x,Y+4,h.T.stone);for(let x=X-6;x<X+9;x++)if(x!==X&&x!==X+1)h.setTile(x,Y-1,h.T.stone);const r=[];for(const dx of[-5,0,6,17]){P.x=P.px=X*16+dx;P.y=P.py=(Y+4)*16-42;P.vx=P.vy=0;P.gr=true;P.ct=7;P.jt=0;h.IN.q.Space=1;h.IN.k.Space=1;let top=1e9;for(let i=0;i<30;i++){h.step();top=Math.min(top,P.y)}h.IN.k.Space=0;r.push(top<Y*16-20);for(let i=0;i<50;i++)h.step()}return r});ok('たて穴の 角を よけて 上がる '+nd.join(),nd.every(v=>v));
+// ホイール
+const wh=await E(()=>{const h=__h,P=h.P;const out=[];const go=(a,dt)=>{let n=0,t=(go.t=(go.t||1000)+1000);for(const d of a){t+=dt;n+=h.wheelStep({deltaY:d,deltaMode:0},t)}return n};out.push(go([100,100,100],20),go([-120,-120],15),go(Array(40).fill(4),16),go(Array(30).fill(37),16),go([0,0],16));return out});ok('ホイール：3目もり=3／トラックパッドの ひとなで '+wh.join(),wh[0]===3&&wh[1]===-2&&wh[2]>=1&&wh[2]<=4&&wh[3]<=7&&wh[4]===0);
+await E(()=>{__h.P.sel=0});await p.mouse.wheel(0,100);await p.waitForTimeout(60);ok('ホイールで 道具',await E(()=>__h.P.sel===1));
+// 持ち物
+const total=()=>E(()=>{const m={};for(const s of __h.P.inv)if(s)m[s.k]=(m[s.k]||0)+s.n;return JSON.stringify(Object.entries(m).sort())});
+await E(()=>{const P=__h.P;for(let i=0;i<40;i++)P.inv[i]=null;P.inv[0]={k:'pick_wood',n:1};P.inv[2]={k:'wood',n:30};P.inv[12]={k:'wood',n:20};P.inv[13]={k:'stone',n:50};P.inv[14]={k:'head_copper',n:1};P.inv[15]={k:'gel',n:9}});
+await p.keyboard.press('e');await st(12);const at=async f=>{const b=await p.locator(`[data-f="${f}"]`).boundingBox();return[b.x+b.width/2,b.y+b.height/2]};const drag=async(a,b)=>{const q=await at(a),r=Array.isArray(b)?b:await at(b);await p.mouse.move(...q);await p.mouse.down();await p.mouse.move(q[0]+12,q[1]+3);await st(3);await p.mouse.move(...r,{steps:4});await st(2);await p.mouse.up();await p.waitForTimeout(30);await st(3)};const slot=i=>E(i=>{const s=__h.P.inv[i];return s?s.k+s.n:''},i);
+{const B=()=>p.locator('#inv .pn').evaluateAll(L=>L.map(e=>[Math.round(e.getBoundingClientRect().x),Math.round(e.getBoundingClientRect().width)].join()).join(' '));const w=new Set();for(const f of['p0','p2','p14','p15','p30'])  {await p.mouse.move(...await at(f));await st(2);w.add(await B())}ok('さわっても 枠が ずれない '+[...w].join(' | '),w.size===1)}
+const T0=await total();await drag('p13','p20');ok('つかんで 動かす',await slot(20)==='stone50'&&!await slot(13));await drag('p12','p2');ok('同じ物に かさねる',await slot(2)==='wood50'&&!await slot(12));await drag('p2','p20');ok('入れかえ',await slot(20)==='wood50'&&await slot(2)==='stone50');await drag('p2','p2');ok('同じ所で はなす＝もとのまま',await slot(2)==='stone50'&&await E(()=>!__h.UI.grab));ok('数は 変わらない',await total()===T0);
+await drag('p14','ehead');ok('かぶとを 着る',await E(()=>__h.P.eq.head==='head_copper'));
+// 押している 間に 物が ふえても、クリックが 消えない
+{const q=await at('p20');await p.mouse.move(...q);await p.mouse.down();await E(()=>{__h.addItem('dirt',3)});await st(3);await p.mouse.up();await p.waitForTimeout(30);await st(3);ok('押している間に 物を 拾っても クリックが きく',await E(()=>__h.UI.grab&&__h.UI.grab.i===20));await E(()=>{__h.UI.grab=null;__h.UI.dirty=true});await st(2)}
+{const q=await at('p20');await p.mouse.move(q[0]+1,q[1]);await p.keyboard.press('7');await st(3);ok('数字キーで 下の 場所へ',await slot(6)==='wood50')}
+const n0=await E(()=>__h.DROP.length);await drag('p2',[640,700]);ok('外へ 出すと すてる',!await slot(2)&&await E(()=>__h.DROP.filter(d=>d.k==='stone').reduce((a,d)=>a+d.n,0))===50);await p.keyboard.press('Escape');await st(3);ok('とじても 休まない',await E(()=>!__h.UI.open&&!__h.G.paused));
+// 作る
+await E(()=>{const P=__h.P;for(let i=0;i<40;i++)P.inv[i]=null;P.inv[0]={k:'wood',n:60};P.inv[1]={k:'gel',n:7}});await p.keyboard.press('e');await st(12);await E(()=>{__h.UI.rec=__h.RECIPES.find(r=>r.k==='torch');__h.UI.dirty=true});await st(2);const mx=await E(()=>__h.UI.max(__h.UI.rec));await p.click('#mka');await st(3);ok('できるだけ 作る '+mx,await E(mx=>__h.count('torch')===mx*4,mx));
+// WASD・矢印・スペースで えらぶ
+await E(()=>{document.activeElement.blur()});await p.keyboard.press('d');await p.keyboard.press('ArrowLeft');ok('矢印と WASD で えらべる',await E(()=>document.activeElement.tagName==='BUTTON'));await p.keyboard.press('e');await st(8);
+// 店
+await E(()=>{const h=__h;h.P.inv[5]={k:'iron_bar',n:40};h.P.coins=0;h.G.want='stone';h.G.stock=[];h.UI.openShop({npc:1,x:h.P.x,y:h.P.y})});await st(12);await p.click('[data-f="p5"]');await st(3);await p.click('[data-f="s1"]');await st(3);const pr=await E(()=>__h.UI.price('iron_bar'));ok('1こだけ 売る',await slot(5)==='iron_bar39'&&await E(()=>__h.P.coins)===pr);await p.click('[data-f="sa"]');await st(3);ok('ぜんぶ 売る',!await slot(5)&&await E(()=>__h.P.coins)===pr*40);await p.click('#bb');await st(3);ok('買いもどす',await E(()=>__h.count('iron_bar'))===39&&await E(()=>__h.P.coins)===pr);await p.keyboard.press('Escape');await st(8);
+// 地図
+await p.keyboard.press('m');await st(3);const z0=await E(()=>({...__h.UI.mv,im:0,go:0}));await p.mouse.move(640,350);await p.mouse.wheel(0,-300);await p.waitForTimeout(50);const z1=await E(()=>({...__h.UI.mv,im:0,go:0}));ok('地図を 大きく',z1.z>z0.z);await p.mouse.down();await p.mouse.move(740,350,{steps:3});await p.mouse.up();const z2=await E(()=>({...__h.UI.mv,im:0,go:0}));ok('地図を つかんで 動かす',z2.x<z1.x-1);await p.click('#mal');ok('ぜんたい',await E(()=>__h.UI.mv.z===__h.UI.mv.min));await p.click('#mme');await p.keyboard.press('m');await st(8);ok('地図を とじる',await E(()=>!__h.UI.open));
+// 休む → 設定 → Esc は 1つ前へ。割り当ての とちゅうで やめても、あとで 設定が 開かない
+const tx=q=>p.locator('#menu button',{hasText:q}).first().click();await p.keyboard.press('Escape');await tx('設定');await p.keyboard.press('Escape');ok('設定から Esc で 1つ前へ',await E(()=>__h.G.paused&&document.querySelector('#m1')));await tx('設定');await p.click('[data-k="hook"]');await tx('もどる');await tx('つづける');await st(12);await p.keyboard.press('t');await st(2);ok('割り当てを やめたら 何も おきない',await E(()=>!__h.G.paused&&__h.KEYS.hook[0]==='KeyQ'));
+await p.keyboard.press('Escape');await tx('設定');await p.click('[data-k="hook"]');await p.keyboard.press('f');ok('重なったら 入れかわる',await E(()=>__h.KEYS.hook[0]==='KeyF'&&__h.KEYS.act[0]==='KeyQ'));await p.click('[data-k="hook"]');await p.keyboard.press('3');ok('数字キーは ことわる',await E(()=>__h.KEYS.hook[0]==='KeyF'&&document.querySelector('#km')));await p.screenshot({path:(process.argv[2]||'/tmp')+'/uiset.png'});await p.click('#kd');await tx('もどる');await tx('つづける');await st(12);
+// 結末で Esc を 押しても、画面が のこらない
+await E(()=>{__h.S.flags.f3=1;__h.ending()});await p.keyboard.press('Escape');await st(2);ok('結末の Esc',await E(()=>document.querySelector('#end').classList.contains('hide')&&!__h.G.paused));
+// あとで の 時計：休んでいる間は 進まない、世界を 出たら 消える
+await E(()=>{window.__l=0;__h.LT.length=0;__h.later(()=>window.__l++,200);__h.G.paused=true});await st(20);const l1=await E(()=>window.__l);await E(()=>{__h.G.paused=false});await st(40);ok('あとで の 時計',l1===0&&await E(()=>window.__l)===1);await E(()=>{__h.later(()=>window.__l++,500)});await p.keyboard.press('Escape');await tx('タイトルへ');await p.waitForSelector('text=つづきから',{timeout:20000});ok('出たら 消える',await E(()=>__h.LT.length===0&&window.__l===1));
+// タイトルの 設定から Esc
+await p.click('#t1');await p.keyboard.press('Escape');ok('タイトルへ もどる',await E(()=>!document.querySelector('#title').classList.contains('hide')&&document.querySelector('#menu').classList.contains('hide')));
+console.log('エラー',t.err.length);await t.b.close()})();
