@@ -1,5 +1,5 @@
 // ===== 音 =====
-const SET = Object.assign({ gfx: 1, zoom: 1, bgm: .7, sfx: .9, shake: 1, diff: 1, smart: 1, goal: 1, keys: null, dmgnum: 1 }, (() => { try { return JSON.parse(localStorage.getItem('hori_set')) || {}; } catch (e) { return {}; } })());
+const SET = Object.assign({ gfx: 1, zoom: 1, bgm: .7, sfx: .9, shake: 1, diff: 1, smart: 1, goal: 1, keys: null, dmgnum: 1, ui: 1 }, (() => { try { return JSON.parse(localStorage.getItem('hori_set')) || {}; } catch (e) { return {}; } })());
 const saveSet = () => { try { localStorage.setItem('hori_set', JSON.stringify(SET)); } catch (e) { } };
 const AU = { ctx: null, last: {} };
 function initAudio() {
