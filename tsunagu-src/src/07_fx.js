@@ -4,12 +4,30 @@ const Fx = {
   init(scene) {
     this.scene = scene; const g = new T.IcosahedronGeometry(1, 0); this.im = new T.InstancedMesh(g, new T.MeshBasicMaterial({ color: '#fff' }), this.N); this.im.frustumCulled = false; this.im.instanceColor = new T.InstancedBufferAttribute(new Float32Array(this.N * 3), 3); scene.add(this.im); this.o = new T.Object3D(); for (let i = 0; i < this.N; i++) this.ps.push({ l: 0 });
     this.ringG = new T.RingGeometry(.88, 1, 40); this.ringG.rotateX(-Math.PI / 2); this.discG = new T.CircleGeometry(1, 36); this.discG.rotateX(-Math.PI / 2); this.ballG = new T.SphereGeometry(1, 10, 8);
-    const rg = new T.CylinderGeometry(.045, .045, 1, 6, 24, true); rg.translate(0, .5, 0); this.rope = this.mkRope(); this.rope.visible = false; scene.add(this.rope);
+    this.rope = this.mkRope(); this.rope.visible = false; scene.add(this.rope); this.ropeB = [0, 1].map(() => { const m = this.mkRope(); m.visible = false; scene.add(m); return m; });
   },
-  mkRope(r = .05) { const n = 20, g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array((n + 1) * 6 * 3), 3)); g.setAttribute('color', new T.BufferAttribute(new Float32Array((n + 1) * 6 * 3), 3)); const ix = []; for (let i = 0; i < n; i++) for (let j = 0; j < 6; j++) { const a = i * 6 + j, b = i * 6 + (j + 1) % 6; ix.push(a, b, a + 6, b, b + 6, a + 6); } g.setIndex(ix); const m = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true })); m.frustumCulled = false; m.userData = { n, r }; return m; },
+  // 綱：3本よりの 筋を 面の 計算で 出す（長くても よりの 細かさが 変わらない）
+  ropeMat() {
+    const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .92 }), u = m.userData.u = { uR: { value: .05 } }; m.customProgramCacheKey = () => 'rope2';
+    m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = 'attribute vec2 aR;varying vec2 vR;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=aR;');
+      s.fragmentShader = 'varying vec2 vR;uniform float uR;\n' + GLN + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        float ra=vR.x*1.5+vR.y*.62,st=abs(sin(ra)),fz=fwidth(ra),far=smoothstep(.5,1.6,fz);st=mix(st,.75,far);float fi=mix(sin(ra*9.+vR.y*2.1)*.5+.5,.5,smoothstep(.06,.25,fz));float nn=vn(vec3(vR.y*.5,vR.x*2.,1.));
+        diffuseColor.rgb*=mix(.3,1.12,pow(st,.7))*(.78+.3*fi)*(.8+.4*nn);`).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=bumpN(-vViewPosition,normal,(sqrt(st)*.55+fi*.05)*uR*(1.-far));'); };
+    return m;
+  },
+  mkRope(r = .021, n = 40) {
+    const k = 10, g = new T.BufferGeometry(), N = (n + 1) * (k + 1); for (const [a, z] of [['position', 3], ['normal', 3], ['color', 3], ['aR', 2]]) g.setAttribute(a, new T.BufferAttribute(new Float32Array(N * z), z)); const ix = []; for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const a = i * (k + 1) + j, b = a + 1, c = a + k + 1; ix.push(a, b, c, b, c + 1, c); } g.setIndex(ix);
+    const m = new T.Mesh(g, this.ropeMat()); m.castShadow = true; m.frustumCulled = false; m.userData = { n, r, k, P: Array.from({ length: n + 1 }, () => new T.Vector3()) }; return m;
+  },
   setRope(m, a, b, sag, tens, c1 = '#f0d8a0') { // a→b へ たれる 綱。tens 0〜1 で 赤く ふるえる
-    const { n, r: r0, r1 = 0 } = m.userData, p = m.geometry.attributes.position, c = m.geometry.attributes.color, dx = b.x - a.x, dz = b.z - a.z, q = Math.hypot(dx, dz) || 1, sx = -dz / q, sz = dx / q, t0 = performance.now() * .001; _c.set(c1).lerp(_c2.set('#ff3a22'), tens * tens);
-    for (let i = 0; i <= n; i++) { const t = i / n, r = r0 + r1 * t, w = Math.sin(t * Math.PI), jit = Math.sin(t0 * 70 + i * 1.7) * tens * .06 * w; const x = lerp(a.x, b.x, t) + sx * jit, y = lerp(a.y, b.y, t) - w * sag + jit, z = lerp(a.z, b.z, t) + sz * jit; for (let j = 0; j < 6; j++) { const an = j / 6 * TAU + i * .8, k = i * 6 + j; p.setXYZ(k, x + sx * Math.cos(an) * r, y + Math.sin(an) * r, z + sz * Math.cos(an) * r); const s = (j + i) % 3 === 0 ? .62 : 1; c.setXYZ(k, _c.r * s, _c.g * s, _c.b * s); } } p.needsUpdate = c.needsUpdate = true; },
+    const { n, r: r0, r1 = 0, k, P: Q } = m.userData, A = m.geometry.attributes, p = A.position.array, nr = A.normal.array, c = A.color.array, u = A.aR.array, dx = b.x - a.x, dz = b.z - a.z, q = Math.hypot(dx, dz) || 1, sx = -dz / q, sz = dx / q, t0 = performance.now() * .001; _c.set(c1).lerp(_c2.set('#ff3a22'), tens * tens);
+    for (let i = 0; i <= n; i++) { const t = i / n, w = Math.sin(t * Math.PI), jit = Math.sin(t0 * 70 + i * 1.7) * tens * .05 * w; Q[i].set(lerp(a.x, b.x, t) + sx * jit, lerp(a.y, b.y, t) - w * sag + jit, lerp(a.z, b.z, t) + sz * jit); }
+    let L = 0; for (let i = 0; i <= n; i++) {
+      const e = Q[Math.min(n, i + 1)], f = Q[Math.max(0, i - 1)], r = r0 + r1 * i / n; if (i) L += Q[i].distanceTo(Q[i - 1]); let tx = e.x - f.x, ty = e.y - f.y, tz = e.z - f.z; const l = Math.hypot(tx, ty, tz) || 1; tx /= l; ty /= l; tz /= l; const ux = ty * sz, uy = tz * sx - tx * sz, uz = -ty * sx;
+      for (let j = 0; j <= k; j++) { const an = j / k * TAU, C = Math.cos(an), S = Math.sin(an), v = i * (k + 1) + j, X = sx * C + ux * S, Y = uy * S, Z = sz * C + uz * S; p[v * 3] = Q[i].x + X * r; p[v * 3 + 1] = Q[i].y + Y * r; p[v * 3 + 2] = Q[i].z + Z * r; nr[v * 3] = X; nr[v * 3 + 1] = Y; nr[v * 3 + 2] = Z; c[v * 3] = _c.r; c[v * 3 + 1] = _c.g; c[v * 3 + 2] = _c.b; u[v * 2] = an; u[v * 2 + 1] = L / r0; }
+    }
+    m.material.userData.u.uR.value = r0; m.material.emissive.copy(_c).multiplyScalar((m.userData.glow || .03) + tens * tens * .35); for (const z of ['position', 'normal', 'color', 'aR']) A[z].needsUpdate = true;
+  },
   p(x, y, z, o) { const q = this.ps[this.k = (this.k + 1) % this.N]; q.x = x; q.y = y; q.z = z; q.vx = o.vx || 0; q.vy = o.vy || 0; q.vz = o.vz || 0; q.l = q.L = o.l || .6; q.s = o.s || .1; q.g = o.g === undefined ? 9 : o.g; q.gr = o.gr || 0; q.f = o.floor; _c.set(o.c || '#fff'); this.im.setColorAt(this.k, _c); this.im.instanceColor.needsUpdate = true; },
   burst(x, y, z, c, n = 10, sp = 4, o = {}) { if (UI.set.lowfx) n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = rand(TAU), u = rand(-.2, 1); this.p(x, y, z, Object.assign({ c: Array.isArray(c) ? pick(c) : c, vx: Math.cos(a) * sp * rand(.4, 1), vz: Math.sin(a) * sp * rand(.4, 1), vy: u * sp, s: rand(.05, .13), l: rand(.3, .7) }, o)); } },
   num(pos, t, c = '#fff', big = 1, up = 1.4) { this.nums.push({ x: pos.x + rand(-.3, .3), y: pos.y + up, z: pos.z + rand(-.3, .3), t: String(t), c, big, l: 0 }); if (this.nums.length > 40) this.nums.shift(); },

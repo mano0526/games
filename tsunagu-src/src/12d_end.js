@@ -9,7 +9,7 @@ const End = {
     const seen = new Set(), L = []; for (const m of [...s.team.map(id => Game.mon(id)), ...s.mons]) if (m && !seen.has(m.sp) && L.length < 14) { seen.add(m.sp); L.push(m); } L.sort((p, q) => SP[p.sp].size - SP[q.sp].size); const back = [1.5, 2.1], fr = L.map((m, i) => { const e = Cr.add(m, bx, bz, 'wild'), k = i % 2, sd = k ? 1 : -1, r = Math.max(.5, e.r); back[k] += r; const lat = sd * (r + .5 + i * .16), x = bx - fx * back[k] - fz * lat, z = bz - fz * back[k] + fx * lat; back[k] += r + .15; e.state = 'caught'; e.pos.set(x, W.h(x, z, 99), z); e.yaw = P.yaw; e.pop = .01; e.gt = .5 + i * .16; return e; });
     this.on = { t: 0, ph: 0, n: 0, idle: 0, kick: 0, fx, fz, bx, bz, len: Math.max(...back), fr, ropes: [], hid, cam: 0, q: 0 }; W.scene.add(this.on.tail = this.rope(.045, 0)); UI.end(true); Au.play('warn'); this.say('みんなで さいごの 綱を 引こう', '');
   },
-  rope(r, r1) { const m = Fx.mkRope(r); m.userData.r1 = r1; m.material.color.setRGB(2.4, 1.9, 1.1); return m; },
+  rope(r, r1) { const m = Fx.mkRope(r); m.userData.r1 = r1; m.userData.glow = .45; return m; },
   say(a, b) { UI.endSay(a, b); },
   pull(o) {
     o.idle = 0; o.kick = 1; o.n++; Au.play('yoi', 1 + o.n * .06); Fx.hitStop(.07); Fx.quake(.35 + o.n * .06); for (const e of o.fr) e.sq = -.2; Fx.burst(P.pos.x, P.pos.y + .2, P.pos.z, ['#d8c49a', '#fff'], 12, 4);
