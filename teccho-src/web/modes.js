@@ -32,11 +32,14 @@ export class Tags{
  best(m){const G=this.G;let b=null,bs=-26;for(const g of this.L){const d=Math.hypot(g.x-m.x,g.z-m.z)+Math.abs(g.y-m.y)*3;if(g.team===m.team&&d>8)continue;let s=-d*(g.by===m?.6:1)+(g.team===m.team?-7:3)-(28-g.t<d/4?30:0);for(const o of G.men)if(o!==m&&o.alive&&o.team===m.team&&Math.hypot(o.x-g.x,o.z-g.z)<d&&(!o.cpu||o.ai.tgo===g.id))s-=14;if(s>bs){bs=s;b=g}}return b}
 }
 // 旗取り：相手の 旗を 自分の 陣へ 持ち帰ると 1点。旗を 持つと 足が おそくなり、場所が 全員に 見える（欲ばるほど あぶない）
-export const FLT=20;
+export const FLT=20,FLK=globalThis.FLK_??.22,FLR=globalThis.FLR_??1;   // 落ちた旗が 帰る秒・旗を 前へ 出す 割合・自分の旗を もどすのに 立つ秒
 export class Flags{
- constructor(G){this.G=G;this.F=[];this.kT=0}
+ constructor(G){this.G=G;this.F=[];this.kT=0;this.tk=[0,0]}
  // 陣：出る場所の まん中に いちばん 近い、広い 所
- init(){const G=this.G;this.F=[0,1].map(t=>{const L=G.S0[t];let x=0,z=0;for(const n of L){x+=n.x;z+=n.z}x/=L.length;z/=L.length;let b=L[0],bs=1e9;for(const n of L){let s=Math.hypot(n.x-x,n.z-z);for(let k=0;k<8;k++){const a=k*Math.PI/4;s+=(1-G.ph.ray(n.x,n.y+.7,n.z,n.x+Math.cos(a)*1.6,n.y+.7,n.z+Math.sin(a)*1.6))*3}if(s<bs){bs=s;b=n}}return {i:t,team:t,hx:b.x,hy:b.y,hz:b.z,x:b.x,y:b.y,z:b.z,by:null,st:0,t:0}})}
+ init(){const G=this.G,nav=G.nav,mid=L=>{let x=0,y=0,z=0;for(const n of L){x+=n.x;y+=n.y;z+=n.z}return [x/L.length,y/L.length,z/L.length]},C=[mid(G.S0[0]),mid(G.S0[1])],pit=G.C.blast?G.C.blast.p:[];
+  // 復活する 所の まん中に 置くと、取っても すぐ 囲まれて 点が 入らない。相手の方へ FLK だけ 前に 出す
+  this.F=[0,1].map(t=>{const c=C[t],e=C[1-t],x=c[0]+(e[0]-c[0])*FLK,z=c[2]+(e[2]-c[2])*FLK;const Q=[];for(const n of nav.N){if(n.out||n.lad||Math.hypot(n.x-x,n.z-z)>8||Math.abs(n.y-c[1])>1.2||G.C.train&&n.y<.5||pit.some(q=>Math.hypot(n.x-q[0],n.z-q[1])<G.C.blast.r+1))continue;let s=Math.hypot(n.x-x,n.z-z);for(let k=0;k<8;k++){const a=k*Math.PI/4;s+=(1-G.ph.ray(n.x,n.y+.7,n.z,n.x+Math.cos(a)*1.6,n.y+.7,n.z+Math.sin(a)*1.6))*3}Q.push([s,n])}
+   Q.sort((a,b)=>a[0]-b[0]);const b=(Q.find(q=>nav.path(G.S0[t][0],q[1]))||[0,G.S0[t][0]])[1];return {i:t,team:t,hx:b.x,hy:b.y,hz:b.z,x:b.x,y:b.y,z:b.z,by:null,st:0,t:0}})}
  home(f){f.st=0;f.by=null;f.t=0;f.x=f.hx;f.y=f.hy;f.z=f.hz}
  has(m){return this.F.find(f=>f.by===m)}
  // 参加者の 端末でも 毎コマ：持っている人に ついて いく
@@ -45,7 +48,7 @@ export class Flags{
    if(f.by){const m=f.by,h=this.F[m.team];if(Math.hypot(m.x-h.hx,m.z-h.hz)<1.9&&Math.abs(m.y-h.hy)<1.5){G.sc[m.team]++;m.cap++;G.sup.add(m,'cap');G.sup.add(m,'kill');this.home(f);G.ev('flag',{q:'cap',m,t:f.team});if(G.o.lim&&G.sc[m.team]>=G.o.lim){G.end();return}}continue}
    if(f.st===2&&(f.t+=dt)>FLT){this.home(f);G.ev('flag',{q:'home',m:null,t:f.team});continue}
    let b=null,bd=1.35;for(const m of G.men){if(!m.alive||Math.abs(m.y-f.y)>1.5||m.team===f.team&&f.st===0)continue;const d=Math.hypot(m.x-f.x,m.z-f.z);if(d<bd){bd=d;b=m}}
-   if(b){if(b.team===f.team){this.home(f);b.cap++;G.sup.add(b,'as');G.ev('flag',{q:'ret',m:b,t:f.team})}else{f.by=b;f.st=1;G.ev('flag',{q:'take',m:b,t:f.team});b.ai&&(b.ai.path=null);for(const m of G.men)if(m.cpu&&m.alive&&m.ai.mode==='flag')m.ai.path=null}}}
+   if(!b||b.team!==f.team)f.r=0;if(b){if(b.team===f.team){if((f.r=(f.r||0)+dt)<FLR)continue;f.r=0;this.home(f);b.cap++;G.sup.add(b,'as');G.ev('flag',{q:'ret',m:b,t:f.team})}else{f.by=b;f.st=1;this.tk[b.team]++;G.ev('flag',{q:'take',m:b,t:f.team});b.ai&&(b.ai.path=null);for(const m of G.men)if(m.cpu&&m.alive&&m.ai.mode==='flag')m.ai.path=null}}}
   this.follow();if((this.kT-=dt)<=0){this.kT=.6;for(const f of this.F)if(f.by)G.know(f.team,f.by,.9)}}
  // COM：持っていたら 帰る。取られたら 追う。あとは 攻めと 守りに 分かれる
  aim(m){const G=this.G,me=this.F[m.team],en=this.F[1-m.team];if(this.has(m))return {x:me.hx,y:me.hy,z:me.hz,run:2};const mt=G.men.filter(o=>o.alive&&o.team===m.team&&!this.has(o)),i=mt.indexOf(m);

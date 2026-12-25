@@ -35,6 +35,8 @@ export class Audio_{
   case'fridge':this.noise({f:900,d:.07,v:.7,p,q:.6});this.noise({f:190,d:.12,v:1.3,p,ft:'lowpass'});this.modes(p,2100,[[1,.18,.16],[1.62,.12,.1],[2.7,.1,.08]],.05,.09);break;
   case'door':for(let i=0;i<7;i++){this.noise({f:420+R()*260,d:.10,v:.95,dl:i*.055,p,q:.5,pink:1});this.noise({f:2400+R()*900,d:.03,v:.20,dl:i*.055+.02,p,q:2})}this.noise({f:320,d:.14,v:2.2,dl:.40,p,ft:'lowpass',pink:1});this.modes(p,2900,[[1,.35,.35],[1.41,.25,.3]],.10,.05);break;
   case'thud':this.noise({f:120,d:.22,v:1.5,p,ft:'lowpass'});this.modes(p,150,[[1,.5,.35],[2.3,.35,.25],[4.1,.18,.4]],.30);this.modes(p,900,[[1,.2,.3],[1.6,.12,.2]],.10,.03);break;
+  case'swd':this.noise({f:3200,d:.03,v:.4,p,q:3});this.modes(p,2100,[[1,.25,.05]],.08);break;
+  case'shut':this.noise({f:900+R()*500,d:.09,v:.55,p,q:1.2});this.modes(p,430+R()*90,[[1,.35,.10],[2.76,.3,.07],[5.4,.2,.05]],.10);break;
   case'put':this.noise({f:240,d:.08,v:.7,p,ft:'lowpass'});this.modes(p,1300,[[1,.4,.12],[2.4,.2,.08]],.16);break;
   case'dish':this.play('bowl',p,1);this.modes(p,1700,[[1,.4,.2],[2.2,.2,.1]],.12,.07);break;
   case'wash':this.noise({f:2300,d:.28,v:.24,p,q:.5,a:.05});this.play('bowl',p,.5);break;

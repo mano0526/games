@@ -134,3 +134,17 @@ def light(kind, loc, e, c, r=.03, d=(0, 0, -1), ang=2.4, blend=.6, rt=0, size=No
     elif kind == 'AREA': L.shape = 'RECTANGLE'; L.size, L.size_y = size
     else: L.shadow_soft_size = r
     o = bpy.data.objects.new('L', L); o.location = p; o.rotation_euler = Vector(d).to_track_quat('-Z', 'Y').to_euler(); bpy.context.scene.collection.objects.link(o); LIGHT.append(dict(k=kind, p=list(p), d=list(d), e=e, c=list(c), ang=ang, blend=blend, rt=rt, r=r, size=size)); o['rt'] = rt; o.visible_camera = False; return o
+# 花（花屋の 中と 店先で 使う）
+R = np.random.default_rng(7)
+def bloom(p, m, r, n=11, up=.5):   # 花：花びらを 2重に
+    V, F = [], []
+    for ring, (nn, rr, el) in enumerate(((n, r, up), (n - 3, r * .72, up + .45))):
+        for i in range(nn):
+            a = TAU * i / nn + ring * .3 + R.uniform(-.08, .08); w = rr * 2.6 / nn; k = len(V); e = el + R.uniform(-.12, .12); d = np.array([math.cos(a), math.sin(a), 0]); t = np.array([-math.sin(a), math.cos(a), 0]); z = np.array([0, 0, 1.])
+            for u, ww, h in ((.08, .35, 0), (.45, 1., .02), (.8, 1.05, .10), (1., .55, .10)): c = d * rr * u * math.cos(e) + z * rr * (u * math.sin(e) - h); V += [c - t * w * ww * .5, c + z * -rr * .06, c + t * w * ww * .5]
+            for q in range(3): F += [(k + q * 3, k + q * 3 + 1, k + q * 3 + 4, k + q * 3 + 3), (k + q * 3 + 1, k + q * 3 + 2, k + q * 3 + 5, k + q * 3 + 4)]
+    with at(p, R.uniform(0, 6), rx=R.uniform(-.5, .1)): add('fl', V, F, m); lathe('yl', [(0, 0), (r * .16, .0), (r * .14, r * .10), (0, r * .14)], (0, 0, 0), 10)
+def bunch(x, y, z, m, n=17, r=.060, h=.36):
+    for i in range(n):
+        a = R.uniform(0, TAU); q = math.sqrt(R.random()) * .17; e = (x + math.cos(a) * q, y + math.sin(a) * q * .8, z + h + R.uniform(-.05, .06) - q * .35); tube('sg', curve([(x + math.cos(a) * .03, y + math.sin(a) * .03, z + .1), (x + math.cos(a) * q * .6, y + math.sin(a) * q * .5, z + h * .6), e], 6), .0035, 5); bloom(e, m, r * R.uniform(.85, 1.2))
+        if i % 2: b = np.array(e) * .5 + np.array((x, y, z + .1)) * .5; V = [b, b + (.05 * math.cos(a), .05 * math.sin(a), .05), b + (.12 * math.cos(a), .12 * math.sin(a), .04), b + (.05 * math.cos(a + .5), .05 * math.sin(a + .5), .06)]; add('lf', V, [(0, 1, 2, 3)], 'sg')

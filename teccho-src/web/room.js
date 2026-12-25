@@ -1,5 +1,5 @@
 // オンラインの 部屋：人の出入り・組分け・きまり・開始。通信は net.js、試合の中は netgame.js
-import {Net} from './net.js';import {ORD} from './game.js';import {NetGame,clean} from './netgame.js';
+import {FLD} from './fields.js';import {Net} from './net.js';import {ORD} from './game.js';import {NetGame,clean} from './netgame.js';
 export const MAXN=6,RGN='みんなで 訓練場',OM=['kill','zone','hill','flag','bomb','duel','tag','ffa','arms'];const BOTN=['クロダ','ミナト','セト','ヴォルク','シュタール','ガイスト'];
 export class Room{
  // c：{S,place(場所,空),begin(o,men,pid,NetGame),ng(),paint,to(画面),msg,end(わけ),kit(),pick(rule)}
@@ -39,6 +39,6 @@ export class Room{
  // 訓練場から 部屋へ：部屋主なら 全員、ほかの人は 自分だけ
  back(){if(this.host){this.st='lobby';this.wait=null;this.late.clear();clearTimeout(this.wt);this.rl=this.c.rule();for(const p of this.pl){p.in=0;if(p.id!=='H')p.ok=0}this.share()}else this.net.send('H',['B']);this.c.toRoom()}
  enter(){this.net.send('H',['R',2])}
- async begin(o,men){this.load=[];const me=this.net.me;if(!o||!Array.isArray(men)||!men.some(m=>m.pid===me))return;for(const m of men)m.name=clean(m.name)||'？';try{this.stop=0;await this.c.place([1,2,3].includes(o.map)?o.map:0,o.tod?1:0)}catch(e){this.leave();this.c.end('場所を 読みこめなかった');return}if(!this.on||this.stop){this.load=null;this.c.toRoom();return}this.c.begin(o,men,me);const L=this.load;this.load=null;for(const m of L)this.c.ng().got('H',m);this.net.send('H',['N'])}
+ async begin(o,men){this.load=[];const me=this.net.me;if(!o||!Array.isArray(men)||!men.some(m=>m.pid===me))return;for(const m of men)m.name=clean(m.name)||'？';try{this.stop=0;await this.c.place((FLD[o.map]||o.map===2)?o.map:0,o.tod?1:0)}catch(e){this.leave();this.c.end('場所を 読みこめなかった');return}if(!this.on||this.stop){this.load=null;this.c.toRoom();return}this.c.begin(o,men,me);const L=this.load;this.load=null;for(const m of L)this.c.ng().got('H',m);this.net.send('H',['N'])}
  over(){if(this.host&&this.st==='play'){this.st='lobby';for(const p of this.pl)if(p.id!=='H')p.ok=0;this.share()}}
 }

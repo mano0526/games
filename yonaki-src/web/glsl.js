@@ -15,10 +15,18 @@ float sq(float x){return x*x;} float lum(vec3 c){return dot(c,vec3(.2126,.7152,.
 vec3 g6(highp sampler3D t,vec2 g,float lz,float nz,vec2 gn,vec3 n){vec2 u=(clamp(g,vec2(0.),gn-1.)+.5)/gn;vec3 n2=n*n;ivec3 s=ivec3(n.x<0.?1:0,n.y<0.?3:2,n.z<0.?5:4);float d=1./(6.*nz);
  return n2.x*texture(t,vec3(u,(float(s.x)*nz+lz+.5)*d)).rgb+n2.y*texture(t,vec3(u,(float(s.y)*nz+lz+.5)*d)).rgb+n2.z*texture(t,vec3(u,(float(s.z)*nz+lz+.5)*d)).rgb;}
 float outside(vec3 P){return smoothstep(4.42,4.62,P.z);}
+// 商店街の 灯り：0〜4 向かい、5〜8 ならび（rgb＝色と強さ、w＝シャッターの 開きぐあい）、9＝提灯の列。uMo＝どれか 開いている
+uniform vec4 uMs[10];uniform float uMo;
+const float MX[9]=float[9](-9.,-4.4,.2,4.8,9.4,-9.85,-5.25,5.25,9.85);
+float mw(int i,float x){float t=clamp(1.-abs(x-MX[i])/4.6,0.,1.);return t*t*(3.-2.*t);}
+vec3 mfar(float x){vec3 c=vec3(0.);for(int i=0;i<5;i++)c+=uMs[i].rgb*mw(i,x);return c;}
+vec3 mnear(float x){vec3 c=vec3(0.);for(int i=5;i<9;i++)c+=uMs[i].rgb*mw(i,x);return c;}
+vec3 machi(vec3 P,vec3 N){vec3 c=vec3(0.);for(int i=0;i<9;i++){if(uMs[i].r+uMs[i].g<.001)continue;float f=i<5?9.38:4.64;vec3 l=vec3(clamp(P.x,MX[i]-1.6,MX[i]+1.6),clamp(P.y,.4,2.1),f)-P;float d2=dot(l,l),d=sqrt(d2)+1e-3;l/=d;c+=uMs[i].rgb*7.1*max(i<5?l.z:-l.z,0.)*max(dot(N,l)*.8+.2,0.)/(d2+2.7);}
+ vec3 l=vec3(0.,3.75-P.y,7.1-P.z);float d=length(l)+.05;return c+uMs[9].rgb*.55*max(dot(N,l/d)*.75+.25,0.)/(d+.2);}
 // 昼の雨：日ざしを くもり空の 光に ならす（明るい所だけ おさえて、青灰色に 寄せる）
 vec3 ovc(vec3 c,float t,float h){float l=lum(c),e=max(l-t,0.);float m=min(l,t)+e/(1.+e/h);return mix(c*(m/max(l,1e-4)),vec3(.90,1.,1.10)*m,clamp(e/h,0.,1.)*.75);}
 vec3 probe0(vec3 P,vec3 N);
-vec3 probe(vec3 P,vec3 N){vec3 c=probe0(P,N);if(uDay*uRain>0.){float k=outside(P);c=mix(c,ovc(c,mix(.45,.35,k),mix(.25,.95,k)),uRain);}return c;}
+vec3 probe(vec3 P,vec3 N){vec3 c=probe0(P,N);if(uDay*uRain>0.){float k=outside(P);c=mix(c,ovc(c,mix(.45,.35,k),mix(.25,.95,k)),uRain);}if(uMo>0.){float k=outside(P);if(k>0.)c+=machi(P,N)*k;}return c;}
 vec3 probe0(vec3 P,vec3 N){vec3 n=vec3(N.x,-N.z,N.y);float k=outside(P);vec3 r=vec3(0.);
  if(k<1.){float z=0.;for(int i=0;i<4;i++)z+=clamp((P.y-uZi[i])/(uZi[i+1]-uZi[i]),0.,1.);r=g6(tPi,vec2((P.x-uGi.x)/uGi.y,(-P.z-uGi.z)/uGi.w),z,5.,uGn.xy,n);}
  if(k>0.){float z=0.;for(int i=0;i<2;i++)z+=clamp((P.y-uZo[i])/(uZo[i+1]-uZo[i]),0.,1.);r=mix(r,g6(tPo,vec2((P.x-uGo.x)/uGo.y,(-P.z-uGo.z)/uGo.w),z,3.,uGm.xy,n),k);}return r;}
@@ -87,6 +95,12 @@ uniform sampler2D tW;uniform vec4 uWv;/* 1mあたりの くり返し,織りの �
 #endif
 #ifdef LMAP
 in vec2 vLm;
+#ifdef STL
+uniform sampler2D tLo;uniform float uLo;
+#endif
+#endif
+#ifdef SGN
+uniform float uSg;
 #endif
 #ifdef VCOL
 in vec3 vCol;
@@ -94,6 +108,10 @@ in vec3 vCol;
 void main(){
 #ifdef CUT
  if(vL.y>uCut)discard;
+#endif
+ float shb=1.;
+#ifdef SHUT
+ if(uMo>0.)for(int i=0;i<9;i++)if(uMs[i].w>0.&&abs(vP.x-MX[i])<2.02&&(i<5?vP.z>9.2:vP.z<4.9)){float h=vP.y+.06-2.38*uMs[i].w;if(h<0.)discard;shb=h<.055?.35:1.;}
 #endif
  vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec3 V=normalize(cameraPosition-vP);vec2 uv=vUv/uSc;vec3 alb=vec3(1.);float al=1.;
 #ifdef TEXC
@@ -122,7 +140,10 @@ void main(){
  emt*=texture(tEm,uv).rgb;
 #endif
 #endif
- alb*=uTint;
+ alb*=uTint*shb;
+#ifdef SGN
+ emt+=alb*uSg;
+#endif
 #ifdef SKN
  alb=mix(vec3(lum(alb)),alb,.80);
 #endif
@@ -147,8 +168,11 @@ void main(){
 #if defined(LMAP)||defined(PV)
 #ifdef LMAP
  ind=texture(tLm,vLm).rgb;ind=ind*ind*ind*uLx;if(uDay>0.){vec3 d=texture(tLd,vLm).rgb;d=d*d*d*uLy;if(uRain>0.){float k=outside(vP);vec3 e=max(d-ind,0.);d=mix(d,min(ind,d)+ovc(e,mix(.02,.25,k),mix(.09,.95,k)),uRain);}ind=mix(ind,d,uDay);}
+#ifdef STL
+ if(uMo>0.){vec3 m=texture(tLo,vLm).rgb;m=m*m*m*uLo;ind+=mfar(vP.x)*m.r+mnear(vP.x)*m.g+uMs[9].rgb*m.b;}
+#endif
 #else
- ind=vCol*vCol*vCol*mix(uLx,uLy,uDay);if(uDay*uRain>0.){float k=outside(vP);ind=mix(ind,ovc(ind,mix(.35,.35,k),mix(.2,.95,k)),uRain);}
+ ind=vCol*vCol*vCol*mix(uLx,uLy,uDay);if(uDay*uRain>0.){float k=outside(vP);ind=mix(ind,ovc(ind,mix(.35,.35,k),mix(.2,.95,k)),uRain);}if(uMo>0.&&vP.z>4.5)ind+=machi(vP,Ng);
 #endif
 vec3 i0=ind;
 #ifdef TEXN
@@ -242,7 +266,11 @@ void main(){if(fragZ()>sceneZ()+.004)discard;vec3 N=normalize(vN);vec3 V=normali
  // 結露と 手あか：下と すみが くもる
  float g=0.;vec3 add=vec3(0.);
 #ifdef PANE
- float y=clamp((1.55-vP.y)/1.1,0.,1.);float n=fbm(vP.xy*3.1+vP.zz*2.);g=smoothstep(.25,1.05,y*.8+n*.55)*.34+.03;float dr=smoothstep(.75,.98,vn(vec2(vP.x*46.+vP.z*46.,vP.y*1.6+floor(vP.x*46.)*3.7)))*smoothstep(.2,.8,y);g*=1.-dr*.6;if(uRain>0.){float cx=floor(vP.x*30.),h=h12(vec2(cx,3.));vec2 q=vec2(fract(vP.x*30.)-.5+.22*sin(vP.y*21.+h*40.),0.);float ph=fract(vP.y*.7+uT*(.05+.11*h)+h*7.);float ln=step(.45,h)*smoothstep(.17,.04,abs(q.x))*smoothstep(.0,.03,ph)*exp(-ph*7.);vec2 dq=vP.xy*vec2(66.,58.);dq.x+=h12(vec2(floor(dq.y),9.))*17.;vec2 di=floor(dq);vec2 dh=h22(di);float dp=smoothstep(.20,.10,length(fract(dq)-.5-(dh-.5)*.62))*step(.60,h12(di+5.))*(.5+dh.y);g=clamp(g+(ln*.5+dp*.26)*uRain,0.,1.);}add=(probe(vP-vec3(0.,0.,.25),vec3(0.,0.,-1.))+probe(vP+vec3(0.,0.,.5),vec3(0.,0.,1.)))*(.45+uDay*.75)*g;
+ float y=clamp((1.55-vP.y)/1.1,0.,1.);float n=fbm(vP.xy*3.1+vP.zz*2.);g=smoothstep(.25,1.05,y*.8+n*.55)*.34+.03;float dr=smoothstep(.75,.98,vn(vec2(vP.x*46.+vP.z*46.,vP.y*1.6+floor(vP.x*46.)*3.7)))*smoothstep(.2,.8,y);g*=1.-dr*.6;if(uRain>0.){float cx=floor(vP.x*30.),h=h12(vec2(cx,3.));vec2 q=vec2(fract(vP.x*30.)-.5+.22*sin(vP.y*21.+h*40.),0.);float ph=fract(vP.y*.7+uT*(.05+.11*h)+h*7.);float ln=step(.45,h)*smoothstep(.17,.04,abs(q.x))*smoothstep(.0,.03,ph)*exp(-ph*7.);vec2 dq=vP.xy*vec2(66.,58.);dq.x+=h12(vec2(floor(dq.y),9.))*17.;vec2 di=floor(dq);vec2 dh=h22(di);float dp=smoothstep(.20,.10,length(fract(dq)-.5-(dh-.5)*.62))*step(.60,h12(di+5.))*(.5+dh.y);g=clamp(g+(ln*.5+dp*.26)*uRain,0.,1.);}
+#ifdef CLR
+ g*=.22;
+#endif
+ add=(probe(vP-vec3(0.,0.,.25),vec3(0.,0.,-1.))+probe(vP+vec3(0.,0.,.5),vec3(0.,0.,1.)))*(.45+uDay*.75)*g;
 #endif
  vec3 R=reflect(-V,N);vec3 c=env(R,.03,vP)*f;vec3 L;for(int i=0;i<NL;i++){float a=att(i,vP,L);c+=uLC[i]*a*spec(N,V,L,.10,vec3(.04))*.5;}
 #ifdef THICK
@@ -282,3 +310,7 @@ void main(){vec2 s=v*2.-1.;vec3 d=uF==0?vec3(1.,-s.y,-s.x):uF==1?vec3(-1.,-s.y,s
  if(uRo<.02){o0=vec4(smp(d,0.),1.);return;}vec3 u=abs(d.y)<.99?vec3(0,1,0):vec3(1,0,0);vec3 t=normalize(cross(u,d)),b=cross(d,t);float a=uRo*uRo;vec3 S=vec3(0.);float W=0.;const int N=48;
  for(int i=0;i<N;i++){float x=(float(i)+.5)/float(N),ph=float(i)*2.39996;float c=sqrt((1.-x)/(1.+(a*a-1.)*x)),q=sqrt(1.-c*c);vec3 h=t*q*cos(ph)+b*q*sin(ph)+d*c;vec3 l=normalize(2.*dot(d,h)*h-d);float n=dot(d,l);if(n>0.){S+=smp(l,1.5+uRo*4.)*n;W+=n;}}o0=vec4(S/W,1.);}`;
 export const FS_SKY = /*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vL;in vec2 vUv;`+COMMON+/*glsl*/`void main(){vec3 d=normalize(vP-cameraPosition);vec3 n=mix(vec3(.010,.013,.024),vec3(.030,.026,.030),pow(1.-clamp(d.y,0.,1.),4.));float s=step(.9986,h13(floor(d*260.)))*h13(floor(d*260.)+7.)*.12;n+=s*smoothstep(.1,.5,d.y);vec3 y=mix(vec3(1.5,2.3,4.2),vec3(3.4,3.6,3.8),pow(1.-clamp(d.y,0.,1.),3.))*1.1;float c=smoothstep(.45,.8,fbm(d.xz/max(d.y,.08)*.9+uT*.004));y=mix(y,vec3(5.),c*.75);y=mix(y,vec3(1.75,1.9,2.05)*(.8+.35*fbm(d.xz/max(d.y,.12)*.7+uT*.01)),uRain);o0=vec4(mix(n,y,uDay),1.);o1=vec4(.5,1.,1.,0.);}`;
+
+// 商店街の 店の中：描いた絵を 箱の 内がわに 投影する（uC＝口の まん中x・奥行きの もと・向き）
+export const FS_RM = /*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vL;in vec2 vUv;uniform sampler2D tR;uniform vec3 uC;uniform float uG;void main(){float lx=(vP.x-uC.x)*uC.z,ly=max((uC.y-vP.z)*uC.z,0.),t=3.6/(3.6+ly);vec2 q=vec2(lx*t/4.+.5,1.-(1.45+(vP.y-1.45)*t+.02)/2.42);vec3 c=pow(texture(tR,clamp(q,.002,.998)).rgb,vec3(2.2));o0=vec4(c*uG,1.);o1=vec4(.5,.5,1.,0.);}`;
+export const FS_FAR = /*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vL;in vec2 vUv;uniform sampler2D tA,tB;`+COMMON+/*glsl*/`void main(){vec3 a=pow(texture(tA,vUv).rgb,vec3(2.2)),b=pow(texture(tB,vUv).rgb,vec3(2.2));a=a*(1.+a*2.2)*.62;b=b*(1.+b*1.5)*1.5*mix(1.,.62,uRain);o0=vec4(mix(a,b,uDay),1.);o1=vec4(.5,.5,1.,0.);}`;
