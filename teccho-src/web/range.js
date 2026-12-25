@@ -8,23 +8,25 @@ export const part=(u,v)=>(u/.13)**2+((v-.97)/.155)**2<1?'h':Math.abs(u)<.225-(v>
 // 目から そこまで、見えて しかも 弾が 通るか（手すりや 金網は 見えても 弾が 止まる）
 const open_=(G,o,p)=>{const d=[p[0]-o[0],p[1]-o[1],p[2]-o[2]],l=Math.hypot(...d);if(!G.ph.los(o,p))return 0;const h=G.nd.ray(o,d.map(v=>v/l),l);return !h||h.d>l-.05};
 const LB=[[7,-1.5],[14,-.6],[22,.55],[30,1.6]];
-export function findLane(G){const C=G.C||G;if(C.lane_)return C.lane_;const ph=G.ph;let b=null;const D=[31,23,15];
+export function findLane(G){const C=G.C||G;if(C.lane_)return C.lane_;if(C.lane){const l=C.lane;return C.lane_={x:l.x,y:0,z:l.z,d:[1,0],s:[0,1],L:l.L,b:l.b}}const ph=G.ph;let b=null;const D=[31,23,15];
  const cl_=(o,p)=>open_(G,o,p);const flat=(x,z,y)=>Math.abs(ph.ground(x,z,y+.6,.2,.4)-y)<.08;
  // 点：長さ × 戦場の まん中を 通る × 立つ所の まわりが 開けている（はしの 路地を えらばない）
  for(let i=0;i<G.all.length;i+=2){const n=G.all[i];if(Math.min(...[[1,0],[-1,0],[0,1],[0,-1]].map(q=>ph.ray(n.x,n.y+1.3,n.z,n.x+q[0]*3,n.y+1.3,n.z+q[1]*3)))<.45)continue;for(let a=0;a<16;a++){const d=[Math.sin(a*Math.PI/8),Math.cos(a*Math.PI/8)];for(const L of D){const mx=n.x+d[0]*L*.55,mz=n.z+d[1]*L*.55,sc=L*2-Math.abs(mx)*.7-Math.abs(mz)*1.6-(ph.ray(n.x,n.y+2,n.z,n.x+.01,n.y+9,n.z)<1?14:0);if(b&&sc<=b.sc)continue;if(!ph.los([n.x,n.y+1.6,n.z],[n.x+d[0]*L,n.y+1.2,n.z+d[1]*L]))continue;let hit=0;for(const g of[1,-1]){const s=[d[1]*g,-d[0]*g];let ok=1;for(let q=0;q<=6&&ok;q+=1.5)if(!flat(n.x+d[0]*q,n.z+d[1]*q,n.y))ok=0;if(ok)ok=LB.every(([d2,o])=>{if(d2>L)return 1;const x=n.x+d[0]*d2+s[0]*o,z=n.z+d[1]*d2+s[1]*o;if(!flat(x,z,n.y)||!flat(x+d[0]*.3,z+d[1]*.3,n.y))return 0;return [[0,.5],[0,.97],[0,.15],[.24,.5],[-.24,.5],[.25,1.1],[-.25,1.1]].every(([u,v])=>[1.64,1.15].every(e=>cl_([n.x,n.y+e,n.z],[x+s[0]*u,n.y+BY+v,z+s[1]*u])))});if(ok){b={x:n.x,y:n.y,z:n.z,d,s,L,sc};hit=1;break}}if(hit)break}}}
  return C.lane_=b||{x:G.all[0].x,y:G.all[0].y,z:G.all[0].z,d:[0,-1],s:[-1,0],L:8}}
 export class Lane{
- constructor(G){this.G=G;this.kind='lane';this.done={};this.ver=0;this.B=[];this.last=null;this.sh=this.on=0;this.ai=0}
+ constructor(G){this.G=G;this.kind='lane';this.done={};this.ver=0;this.B=[];this.last=null;this.sh=this.on=0;this.ai=0;this.mv=0;this.tm=0}
  did(){}
- place(me){const l=findLane(this.G);me.reset([l.x,l.y,l.z,Math.atan2(-l.d[0],-l.d[1])]);this.B=LB.filter(q=>q[0]<=l.L).map(([d,o],i)=>({i,d,x:l.x+l.d[0]*d+l.s[0]*o,y:l.y,z:l.z+l.d[1]*d+l.s[1]*o,n:[-l.d[0],-l.d[1]],t:[-l.d[1],l.d[0]],H:[]}));return []}
+ place(me){const l=findLane(this.G);me.reset([l.x,l.y,l.z,Math.atan2(-l.d[0],-l.d[1])]);this.B=(l.b||LB.filter(q=>q[0]<=l.L)).map(([d,o],i)=>({i,d,up:1,kn:0,x:l.x+l.d[0]*d+l.s[0]*o,y:l.y,z:l.z+l.d[1]*d+l.s[1]*o,n:[-l.d[0],-l.d[1]],t:[-l.d[1],l.d[0]],H:[]}));for(const b of this.B){b.x0=b.x;b.z0=b.z}return []}
  // 弾の線と 的の 面
- ray(o,d,mx){let r=null;for(const b of this.B){const k=d[0]*b.n[0]+d[2]*b.n[1];if(k>-.05)continue;const t=((b.x-o[0])*b.n[0]+(b.z-o[2])*b.n[1])/k;if(t<=0||t>=(r?r.d:mx))continue;const X=o[0]+d[0]*t-b.x,Z=o[2]+d[2]*t-b.z,u=X*b.t[0]+Z*b.t[1],v=o[1]+d[1]*t-b.y-BY;if(Math.abs(u)<BW/2&&v>0&&v<BH)r={d:t,b,u,v}}return r}
- fired(m,W,hits){this.sh++;let q=null,dm=0,hd=0;for(const h of hits){const b=h.w&&h.w.bd;if(!b)continue;const p=h.w.part=part(h.w.u,h.w.v),F=W.fall;const k=mix(1,F[2],cl((h.d-F[0])/(F[1]-F[0])));b.H.push([h.w.u,h.w.v]);if(!q||b===q.b)q={b,d:h.d,k,p:q&&q.p==='h'?'h':p||q&&q.p||''};if(p){dm+=W.dmg*k*(p==='h'?W.head:1);if(p==='h')hd=1}}this.ver++;if(!q)return;if(dm)this.on++;const n1=Math.ceil(100/(W.dmg*q.k*W.pel)-1e-6),nh=Math.ceil(100/(W.dmg*q.k*W.head*W.pel)-1e-6);this.last={b:q.b,d:q.d,dm:Math.min(999,dm),p:hd?'h':q.p,n:n1,nh,ms:Math.round((n1-1)*60000/W.rpm),w:m.w,g:this.group(q.b,W.pel>1?W.pel:10),pel:W.pel}}
+ ray(o,d,mx){let r=null;for(const b of this.B){if(b.up<.75)continue;const k=d[0]*b.n[0]+d[2]*b.n[1];if(k>-.05)continue;const t=((b.x-o[0])*b.n[0]+(b.z-o[2])*b.n[1])/k;if(t<=0||t>=(r?r.d:mx))continue;const X=o[0]+d[0]*t-b.x,Z=o[2]+d[2]*t-b.z,u=X*b.t[0]+Z*b.t[1],v=o[1]+d[1]*t-b.y-BY;if(Math.abs(u)<BW/2&&v>0&&v<BH)r={d:t,b,u,v}}return r}
+ fired(m,W,hits){this.sh++;let q=null,dm=0,hd=0;for(const h of hits){const b=h.w&&h.w.bd;if(!b)continue;const p=h.w.part=part(h.w.u,h.w.v),F=W.fall;const k=mix(1,F[2],cl((h.d-F[0])/(F[1]-F[0])));if(b.H.length>=60)b.H=[];b.H.push([h.w.u,h.w.v]);b.kn=1;if(!q||b===q.b)q={b,d:h.d,k,p:q&&q.p==='h'?'h':p||q&&q.p||''};if(p){dm+=W.dmg*k*(p==='h'?W.head:1);if(p==='h')hd=1}}this.ver++;if(!q)return;if(dm)this.on++;const n1=Math.ceil(100/(W.dmg*q.k*W.pel)-1e-6),nh=Math.ceil(100/(W.dmg*q.k*W.head*W.pel)-1e-6);this.last={b:q.b,d:q.d,dm:Math.min(999,dm),p:hd?'h':q.p,n:n1,nh,ms:Math.round((n1-1)*60000/W.rpm),w:m.w,g:this.group(q.b,W.pel>1?W.pel:10),pel:W.pel}}
  // まとまり：最後の n発の いちばん はなれた 2つの 間（cm）
  group(b,n){const L=b.H.slice(-n);let g=0;for(let i=0;i<L.length;i++)for(let j=0;j<i;j++)g=Math.max(g,Math.hypot(L[i][0]-L[j][0],L[i][1]-L[j][1]));return {n:L.length,cm:g*100}}
- sk(){for(const b of this.B)b.H=[];this.last=null;this.sh=this.on=0;this.ver++;this.G.ev('lnew',{})}
+ // 紙を 新しくして、的の 動きを かえる：0 止まる／1 左右に 動く／2 出たり 消えたり
+ sk(){this.mv=(this.mv+1)%3;this.tm=0;this.fresh()}
+ fresh(){for(const b of this.B)b.H=[];this.last=null;this.sh=this.on=0;this.ver++;this.G.ev('lnew',{mv:this.mv})}
  li(m){const A=['','su','ex','he'].filter(a=>!(m.w==='sm'&&a==='su'));const c=m.att[m.w]||'';m.att={...m.att,[m.w]:A[(A.indexOf(c)+1)%A.length]};const W=this.G.wp(m);m.am[m.w].m=Math.min(W.mag,m.am[m.w].m);if(!m.rl)m.am[m.w].m=W.mag;this.ver++;this.G.ev('latt',{m,a:m.att[m.w]})}
- step(){fill(this.G)}}
+ step(dt=1/60){fill(this.G);this.tm+=dt;for(const b of this.B){b.kn=Math.max(0,b.kn-dt*5);const o=this.mv===1?Math.sin(this.tm*1.9+b.i*1.7)*.6*Math.min(1,this.tm*2):0;b.x=b.x0+b.t[0]*o;b.z=b.z0+b.t[1]*o;const c=(this.tm+b.i*1.3)%3.4,w=this.mv===2&&c>2?0:1;b.up+=Math.max(-dt*6,Math.min(dt*6,w-b.up))}}}
 const fill=G=>{G.left=0;const m=G.me;if(!m||!m.alive)return;for(const w of m.kit)m.am[w].r=Math.max(m.am[w].r,G.wp(m,w).mag*3);if(m.gn.f<2&&m.gT<=0)m.gn.f=2;if(m.gn[m.spk]<2&&m.gT<=0)m.gn[m.spk]=2};
 export class Quick{
  constructor(G){this.G=G;this.kind='quick';this.done={};this.init()}

@@ -91,7 +91,7 @@ def mat(n):
         ln(q,b.inputs['Base Color'])
     elif n in PM and PM[n]['c']: ln(im(PM[n]['c']).outputs[0],b.inputs['Base Color'])
     elif n=='decal': t=im(f'{S}/tp/decal.png'); ln(t.outputs[0],b.inputs['Base Color']); ln(t.outputs[1],b.inputs['Alpha'])
-    elif n in('lampw','lampc','lampr'): e=nt.nodes.new('ShaderNodeEmission'); ln(tn.outputs[0],e.inputs[0]); e.inputs[1].default_value=6.; ln(e.outputs[0],nt.nodes['Material Output'].inputs[0])
+    elif n in('lampw','lampc','lampr'): e=nt.nodes.new('ShaderNodeEmission'); ln(tn.outputs[0],e.inputs[0]); e.inputs[1].default_value=CFG.get('lampE',6.); ln(e.outputs[0],nt.nodes['Material Output'].inputs[0])
     elif n in('glass','glass2') or n in PM: b.inputs['Base Color'].default_value=(.05,.06,.06,1); b.inputs['Roughness'].default_value=.1
     else: ln(tn.outputs[0],b.inputs['Base Color'])
     if n in('glass','mesh') : # 光は 通す
