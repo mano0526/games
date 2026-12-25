@@ -214,7 +214,7 @@ export class Post{
         vec3 o=m;if(mx-mn>max(.05,mx*.13)){vec3 r=.5*(g(v+D*-.1667)+g(v+D*.1667));vec3 r2=r*.5+.25*(g(v-D*.5)+g(v+D*.5));float l2=L(r2);o=(l2<mn||l2>mx)?r:r2;}else o=clamp(m+(m*4.-a-b-c-d)*.22,0.,1.);
         vec2 u=v-.5;float vg=smoothstep(.95,.28,length(u*vec2(1.,.82)));o*=mix(.55,1.,vg);
         float gr=fract(sin(dot(gl_FragCoord.xy+fract(uT)*91.,vec2(12.9898,78.233)))*43758.5)-.5;o+=gr*.022*(1.-L(o)*.6);
-        o=mix(o,vec3(L(o))*vec3(1.05,.98,.95),focus*.72);o=mix(o,vec3(.30,.02,.015)*(.4+L(o)),hurt*smoothstep(.25,.75,length(u)));o*=fade;gl_FragColor=vec4(o,1.);}`,{t:{value:null},px:{value:new T.Vector2()},ex:{value:1},uT:U.uT,hurt:{value:0},focus:{value:0},sat:{value:1},fade:{value:1}});
+        {float ky=smoothstep(.45,.72,(o.r-max(o.g,o.b))/(o.r+.02))*smoothstep(.10,.26,o.r);o=mix(o,vec3(L(o))*vec3(1.05,.98,.95),focus*.72*(1.-ky*.95));}/* 見切りの間 色が引いても 朱だけは残す */o=mix(o,vec3(.30,.02,.015)*(.4+L(o)),hurt*smoothstep(.25,.75,length(u)));o*=fade;gl_FragColor=vec4(o,1.);}`,{t:{value:null},px:{value:new T.Vector2()},ex:{value:1},uT:U.uT,hurt:{value:0},focus:{value:0},sat:{value:1},fade:{value:1}});
   }
   size(w,h,q){const H={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false};(this.all||[]).forEach(r=>{r.depthTexture&&r.depthTexture.dispose();r.dispose()});this.qs=q;this.w=w;this.h=h;
     const mk=()=>{const r=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:q.msaa,minFilter:T.LinearFilter,magFilter:T.LinearFilter});r.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);r.depthTexture.minFilter=r.depthTexture.magFilter=T.NearestFilter;return r};

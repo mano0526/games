@@ -28,6 +28,10 @@ export class Fx{
   flash(p,k,c=0xffc890){this.fl.position.copy(p);this.fl.color.set(c);this.fk=k}
   water(p,n=18,dir=V(),k=1){if(U.uSnow.value>.4){// 雪けむり
       for(let i=0;i<n;i++){const v=V(RR(-1,1),RR(.1,1.1),RR(-1,1)).multiplyScalar(RR(.5,1.9)*k).addScaledVector(dir,RR(.3,1.8));this.add(p.clone().add(V(RR(-.14,.14),RR(-.08,.1),RR(-.14,.14))),v,{l:RR(.3,.9),w:RR(.008,.030),g:3.2,k:.004,c:[.78,.86,.98],a:.6,d:2.4})}return}for(let i=0;i<n;i++){const v=V(RR(-1,1),RR(.3,1.4),RR(-1,1)).multiplyScalar(RR(.7,2.4)*k).addScaledVector(dir,RR(.4,2.4));this.add(p.clone().add(V(RR(-.12,.12),RR(-.1,.1),RR(-.12,.12))),v,{l:RR(.25,.6),w:RR(.004,.011),g:9.8,k:.020,c:[.55,.62,.72],a:.55,d:.8})}}
+  // 朱のしぶき：刀の流れた向きへ、筆の飛沫のように細く飛ぶ（題の筆文字と 同じ調子）
+  ink(p,cut,dir,k=1){if(this.noInk)return;// 奥へ飛ばすと 相手の体に隠れて見えない → 奥行きの分を ぬいて、横と上へ 扇に散らす
+    const u=cut.clone().normalize();u.addScaledVector(dir,-u.dot(dir));u.y=Math.abs(u.y)*.5+.42;const sd=V(dir.z,0,-dir.x),l=u.dot(sd);if(Math.abs(l)<.5)u.addScaledVector(sd,-.7-l);u.normalize();const o=p.clone().addScaledVector(dir,-.16);
+    for(let i=0;i<32*k;i++){const f=R(),v=u.clone().multiplyScalar((1.4+6.2*f*f)*k).addScaledVector(sd,RR(-1,1)*(1.5-f)).addScaledVector(dir,RR(-.9,.7)).add(V(0,RR(-.6,1.1),0));this.add(o.clone().addScaledVector(u,RR(-.05,.16)),v,{l:RR(.28,.62),w:RR(.35,1)**3*.021*k+.004,g:9.2,k:.050,c:[.36,.014,.010],a:1,d:1.5})}}
   leaves(p,n=26,dir=V(),k=1){for(let i=0;i<n;i++){const e=this.q[this.j=(this.j+1)%this.M];e.x=p.x+RR(-.2,.2);e.y=p.y+RR(-.35,.35);e.z=p.z+RR(-.2,.2);const v=V(RR(-1,1),RR(-.2,1.5),RR(-1,1)).multiplyScalar(RR(.8,3.2)*k).addScaledVector(dir,RR(.5,4.2)*k);e.vx=v.x;e.vy=v.y;e.vz=v.z;e.l=e.L=RR(2.2,4.6);e.s=RR(.055,.115);e.r1=R()*6;e.r2=R()*6;e.w1=RR(-9,9);e.w2=RR(-7,7);e.u=R()<.3?.25:0}}
   // 見切り・攻撃の合図。f は毎フレーム場所を返す
   glint(f,red,d=.36){const g=this.gl[this.gi=(this.gi+1)%6];g.t=g.d=d;g.f=f;g.m.uniforms.c.value.setRGB(...(red?[1,.05,.02]:[.75,.88,1]));g.red=red;g.m.uniforms.rd.value=red?1:0;g.s.visible=true}

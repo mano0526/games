@@ -98,7 +98,7 @@ export class Char{
     /* 刀の影も1枚で */const ws=this.wsh=new T.Mesh(w.userData.sg||(w.userData.sg=coarse(w,0)),SHM);ws.frustumCulled=false;ws.castShadow=true;ws.visible=false;ws.name='影';this.sword.add(ws);stage.shs.add(ws);
     const bow=this.bow=this.wep==='yumi';this.gripR=bow?0:this.wep==='yari'?-.42:this.wep==='kanabo'?-.10:-.050;this.gripL=bow?0:this.wep==='yari'?.12:this.wep==='kanabo'?-.30:-.185;this.off=bow?0:this.wep==='yari'?-.15:this.wep==='kanabo'?-.2:-.115;
     if(bow)this.mkBow();this.tip=bow?.25:this.wep==='yari'?1.62:this.wep==='kanabo'?1:this.wep==='nodachi'?1.02:.72;this.bs=bow?-.05:this.wep==='yari'?1.35:.12;
-    if(kind==='tate')this.mkShield();this.drawn=1;this.look=null;this.lk=[0,0];this.rag=null;this.imp=V();this.impV=V();this.sp={};for(const k of['kusF','kusB','kusL','kusR','sodeL','sodeR','saya'])this.sp[k]={p:null,v:V()};this.wp=V();this.wq=QT();this.first=1;this.carry=0;this.crouch=0;
+    if(kind==='tate')this.mkShield();this.drawn=1;this.look=null;this.lk=[0,0];this.rag=null;this.imp=V();this.impV=V();this.impR=this.impRV=0;this.sp={};for(const k of['kusF','kusB','kusL','kusR','sodeL','sodeR','saya'])this.sp[k]={p:null,v:V()};this.wp=V();this.wq=QT();this.first=1;this.carry=0;this.crouch=0;
     if(kind==='hero'||kind==='boss'||kind==='kage'||kind==='shiro'||kind==='gouka')this.cape=new Cape(this,stage,kind)}
   // 手盾：左腕で前に立てる。shK 1=構える 0=わきへ開く（攻める時・崩れた時）
   mkShield(){const g=new T.Group(),W=mat({tex:'beam',s:1.1,tint:0x9a7d5c,wear:0xc0a27c,wk:.8,vary:.5,moss:.1,wet:.5}),Iz=mat({tex:'metal',s:2,tint:0x6a655e,metal:.85,rough:1.2,wear:0xb8b0a0,wk:.5});const bx=(w,h,d,x,y,z,m,rz=0)=>{const q=withCol(new T.BoxGeometry(w,h,d,1,1,1)),e=new T.Mesh(q,m);e.position.set(x,y,z);e.rotation.z=rz;e.castShadow=e.receiveShadow=true;e.frustumCulled=false;g.add(e)};
@@ -131,14 +131,14 @@ export class Char{
     const br=Math.sin(this.t*1.7),wt=1-W;
     // 体のしなり（ばね）
     const ax=v1.copy(v).sub(this.pv).divideScalar(Math.max(dt,.004));this.pv.copy(v);const af=Math.sin(this.yaw)*ax.x+Math.cos(this.yaw)*ax.z,as=Math.cos(this.yaw)*ax.x-Math.sin(this.yaw)*ax.z;this.lean[0]=damp(this.lean[0],Math.max(-.22,Math.min(.24,af*.012+(sp>2.6?.10:0))),7,dt);this.lean[1]=damp(this.lean[1],Math.max(-.16,Math.min(.16,-as*.010)),7,dt);
-    this.impV.addScaledVector(this.imp,-190*dt).multiplyScalar(Math.exp(-15*dt));this.imp.addScaledVector(this.impV,dt);
+    this.impV.addScaledVector(this.imp,-190*dt).multiplyScalar(Math.exp(-15*dt));this.imp.addScaledVector(this.impV,dt);this.impRV=(this.impRV-150*this.impR*dt)*Math.exp(-13*dt);this.impR+=this.impRV*dt;
     // ---- 腰・背骨 ----
     const E1=(x,y,z,o)=>o.setFromEuler(new T.Euler(x,y,z,'YXZ'));const cw=1-this.carry;const chY=s.c[0]*cw,chX=s.c[1]*cw,chZ=s.c[2]*cw;
     const hipW=E1(.05+chX*.25+this.crouch*.25,chY*.34-.10*wt,0,QT());const hipL=E1(0,this.ly,0,QT()).multiply(L[0]);const hq=QT().slerpQuaternions(hipW,hipL,W);const Y=QT().setFromAxisAngle(V(0,1,0),this.yaw);
     const ln=E1(this.lean[0]*.5+this.imp.z*.35,0,this.lean[1]*.5-this.imp.x*.35,QT());const G=this.gq,P=this.gp;G[0].copy(Y).multiply(ln).multiply(hq);
     const gy=wd.height(this.pos.x,this.pos.z);const hyN=.95-.012+s.h[1]+.006*br-this.crouch*.16,hz=s.h[2]*wt;const hip=V(hx*W+s.h[0]*wt,hy*W+hyN*wt-(W*.02),hz);hip.y+=Math.min(0,s.h[1])*W*.35;P[0].copy(hip).multiplyScalar(S).applyQuaternion(Y).add(this.pos);P[0].y=hip.y*S+this.gyS(gy,dt);
     // 背骨：刀のための向き + 歩きのゆれ(薄め) 
-    const spG=QT(),chG=QT();const up=E1(.03+chX*.55+this.lean[0]*.8+.012*br+this.imp.z,chY*.72,chZ*.5+this.lean[1]*.6-this.imp.x,QT());
+    const spG=QT(),chG=QT();const up=E1(.03+chX*.55+this.lean[0]*.8+.012*br+this.imp.z,chY*.72+this.impR,chZ*.5+this.lean[1]*.6-this.imp.x,QT());
     const bodyG=Y.clone().multiply(E1(this.lean[0]*.4+chX*.35+.04,chY*.85,this.lean[1]*.4,QT()));const locS=G[0].clone().multiply(L[1]),locC=locS.clone().multiply(L[2]);
     const upW=W*(.35+.65*this.carry);spG.copy(bodyG).slerp(locS,upW);chG.copy(Y).multiply(up).slerp(locC,upW);G[1].copy(spG);G[2].copy(chG);
     for(const i of[1,2])this.fk(i);
@@ -221,8 +221,8 @@ export class Char{
       if(this.rag)b.position.copy(RL[i])}}}
   bladePts(a,b){a.set(0,0,this.bs*this.scale).applyQuaternion(this.wq).add(this.wp);b.set(0,.02,this.tip*this.scale).applyQuaternion(this.wq).add(this.wp)}
   bone(n){return this.gp[BI[n]]}
-  hitFx(dir,k=1){// 体がのけぞる（world の向き→体の座標）
-    const c=Math.cos(this.yaw),s=Math.sin(this.yaw);const x=dir.x*c-dir.z*s,z=dir.x*s+dir.z*c;this.impV.x+=x*5.5*k;this.impV.z+=z*5.5*k}
+  hitFx(dir,k=1,tw=0){// 体がのけぞる（world の向き→体の座標）。当たった その瞬間から 形が変わるように、はじめの分は すぐ足す（ヒットストップ中も 痛そうに見える）
+    const c=Math.cos(this.yaw),s=Math.sin(this.yaw);const x=dir.x*c-dir.z*s,z=dir.x*s+dir.z*c;this.impV.x+=x*5.5*k;this.impV.z+=z*5.5*k;if(k>=1){this.imp.x+=x*.10*k;this.imp.z+=z*.10*k;this.impR+=tw*.16*k;this.impRV+=tw*3.4*k}}
   // ---------- 倒れる（ベルレ法の点と棒）----------
   die(dir,pow=1){const S=this.scale,n=['hips','chest','head','armL','armR','foreL','foreR','handL','handR','thighL','thighR','shinL','shinR','footL','footR'];const P={};for(const k of n){const p=this.gp[BI[k]].clone();if(k==='head')p.add(V(0,.10*S,0).applyQuaternion(this.gq[BI.head]));P[k]={p,o:p.clone(),r:(k==='chest'?.13:k==='hips'?.12:k==='head'?.11:k.startsWith('thigh')?.10:.055)*S}}
     const C=[];const lk=(a,b,k=1)=>C.push([a,b,P[a].p.distanceTo(P[b].p),k]);[['hips','chest'],['chest','head'],['chest','armL'],['chest','armR'],['armL','armR'],['armL','foreL'],['armR','foreR'],['foreL','handL'],['foreR','handR'],['hips','thighL'],['hips','thighR'],['thighL','thighR'],['thighL','shinL'],['thighR','shinR'],['shinL','footL'],['shinR','footR'],['armL','hips'],['armR','hips'],['thighL','chest'],['thighR','chest'],['armL','head'],['armR','head'],['armL','thighR'],['armR','thighL']].forEach(a=>lk(...a));

@@ -12,7 +12,7 @@ const $=i=>document.getElementById(i),qs=new URLSearchParams(location.search),TE
 const COARSE=matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches;
 const QN=['low','mid','high','ultra'],QL={low:'軽い',mid:'ふつう',high:'きれい',ultra:'最高'};
 const lsGet=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const opt=store.get('hm_opt',{q:'',lv:1,sens:5,inv:0,shake:1,assist:1,full:0});const saveOpt=()=>store.put('hm_opt',opt);
+const opt=Object.assign({q:'',lv:1,sens:5,inv:0,shake:1,assist:1,ink:1,full:0},store.get('hm_opt',{}));const saveOpt=()=>store.put('hm_opt',opt);
 let ql=qs.get('q')||opt.q||lsGet('hm_autoq','')||(COARSE?'low':'high');if(!QN.includes(ql))ql='mid';
 const err=m=>{$('load').hidden=false;$('load').style.opacity=1;$('lt').textContent=m};
 let S,G,I;const V3=()=>new T.Vector3();
@@ -148,7 +148,7 @@ const vol=()=>Math.round(Snd.vol*10);
 function sets(back){$('title').hidden=true;const ad=(k,n)=>d=>{opt[k]=((opt[k]||0)+d+n)%n;apply()};panel('設定','',[
   {n:'画質（変えると 読みこみ直し）',val:()=>QL[nq]+(opt.q?'':'（自動）'),adj:d=>{nq=QN[(QN.indexOf(nq)+d+4)%4];opt.q=nq;saveOpt()}},
   {n:'音の大きさ',val:()=>String(vol()),adj:d=>{const v=Math.max(0,Math.min(10,vol()+d));Snd.setVol(v/10);lsSet('gm_vol',String(v/10))}},
-  {n:'視点の速さ',val:()=>String(opt.sens),adj:d=>{opt.sens=Math.max(1,Math.min(10,opt.sens+d));apply()}},{n:'上下の向き',val:()=>opt.inv?'逆':'ふつう',adj:ad('inv',2)},{n:'視点の手伝い',val:()=>opt.assist?'あり':'なし',adj:ad('assist',2)},{n:'画面のゆれ',val:()=>['なし','あり'][opt.shake],adj:ad('shake',2)},{n:'振動',hide:()=>I.dev==='kb'||I.dev==='touch'&&!navigator.vibrate,val:()=>['なし','弱め','あり'][opt.vib??2],adj:d=>{opt.vib=((opt.vib??2)+d+3)%3;apply();setTimeout(()=>I.rumble(120,.7,.5),30)}},
+  {n:'視点の速さ',val:()=>String(opt.sens),adj:d=>{opt.sens=Math.max(1,Math.min(10,opt.sens+d));apply()}},{n:'上下の向き',val:()=>opt.inv?'逆':'ふつう',adj:ad('inv',2)},{n:'視点の手伝い',val:()=>opt.assist?'あり':'なし',adj:ad('assist',2)},{n:'朱の しぶき',val:()=>opt.ink?'あり':'なし',adj:ad('ink',2)},{n:'画面のゆれ',val:()=>['なし','あり'][opt.shake],adj:ad('shake',2)},{n:'振動',hide:()=>I.dev==='kb'||I.dev==='touch'&&!navigator.vibrate,val:()=>['なし','弱め','あり'][opt.vib??2],adj:d=>{opt.vib=((opt.vib??2)+d+3)%3;apply();setTimeout(()=>I.rumble(120,.7,.5),30)}},
   {n:'全画面',val:()=>document.fullscreenElement?'する':'しない',adj:()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}},
   {n:'ボタンの大きさ',hide:()=>I.dev!=='touch',val:()=>['ふつう','大きい','小さい'][opt.bs||0],adj:ad('bs',3)},{n:'ボタンの場所',hide:()=>I.dev!=='touch',val:()=>opt.lf?'左手がわ':'右手がわ',adj:ad('lf',2)},
   {n:'キーボードの割りあて',go:()=>binds('kb',()=>sets(back))},{n:'コントローラーの割りあて',go:()=>binds('pad',()=>sets(back))},{n:'もどる',go:()=>out()}],()=>out());const out=()=>{if(nq!==ql){lsSet('hm_autoq','');location.reload();return}back()}}
