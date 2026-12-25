@@ -4,12 +4,13 @@ uniform mat4 viewMatrix, projectionMatrix, modelMatrix; uniform vec3 uEye; unifo
 `;
 export const LIGHT = `
 uniform sampler2D uSky, uLM, uNoise; uniform samplerCube uEnv; uniform vec4 uLamp[6]; uniform vec3 uHP, uHD; uniform vec4 uHC; uniform float uFog, uWet;
-uniform highp sampler2DShadow uSh0,uSh1,uShH; uniform mat4 uSM0,uSM1,uSMH; uniform vec3 uShOn; uniform float uDawn;
+uniform highp sampler2DShadow uSh0,uSh1,uShH; uniform mat4 uSM0,uSM1,uSMH; uniform vec3 uShOn; uniform float uDawn,uMoon,uDrop; uniform vec3 uSkyK;
+const vec3 MOON=vec3(-.1190,-.9680,.2210);
 const vec3 SUN=vec3(.1090,-.9910,.0780);
 const float PI=3.14159265;
 float h1(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
 vec3 h3(vec2 p){ vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); q+=dot(q,q.yxz+33.33); return fract((q.xxy+q.yzz)*q.zyx); }
-vec3 sky(vec3 d){ vec2 u=vec2(atan(d.y,d.x)/(2.*PI)+.5, clamp(asin(clamp(d.z,-1.,1.))/(PI*.5),0.004,.996)); vec3 c=textureLod(uSky,u,0.).rgb; c=c*c*4.; if(uDawn>0.){ float g=max(dot(normalize(d+vec3(0.,0.,1e-4)),SUN),0.); c=c*(1.+uDawn*vec3(.75,.42,.22))+uDawn*(vec3(1.,.42,.13)*pow(g,7.)*.75+vec3(1.,.66,.30)*pow(g,70.)*1.6); } return c; }
+vec3 sky(vec3 d){ vec2 u=vec2(atan(d.y,d.x)/(2.*PI)+.5, clamp(asin(clamp(d.z,-1.,1.))/(PI*.5),0.004,.996)); vec3 c=textureLod(uSky,u,0.).rgb; c=c*c*4.*uSkyK; if(uMoon>0.){ float g=max(dot(normalize(d+vec3(0.,0.,1e-4)),MOON),0.); c+=uMoon*vec3(.62,.74,1.)*(pow(g,40.)*.10+pow(g,600.)*.55); } if(uDawn>0.){ float g=max(dot(normalize(d+vec3(0.,0.,1e-4)),SUN),0.); c=c*(1.+uDawn*vec3(.75,.42,.22))+uDawn*(vec3(1.,.42,.13)*pow(g,7.)*.75+vec3(1.,.66,.30)*pow(g,70.)*1.6); } return c; }
 vec3 lm(vec2 p,float l){ vec3 c=textureLod(uLM,p/335.2+.5,l).rgb; return c*c*4.; }
 // 霧：近くの明かりの色を拾って、夜の空気に色が付く
 vec3 fog(vec3 c,vec3 w,vec3 e){ vec3 v=w-e; float d=length(v); float hh=max((w.z+abs(e.z))*.5,0.); float a=1.-exp(-d*uFog*exp(-hh*.022)); vec3 m=lm(e.xy+v.xy*min(.6,40./max(d,1.)),5.5); vec3 s=sky(normalize(vec3(v.xy,max(v.z,0.)+d*.10))); return mix(c, s*.42+m*.20+vec3(.010,.011,.016), a); }
@@ -180,7 +181,7 @@ void main(){ vec3 e=uEye; vec3 V=normalize(e-vW); float D=distance(e,vW); vec2 p
   vec2 g=p/1.52; vec2 f=abs(fract(g)-.5); vec2 w=fwidth(g); float j=max(smoothstep(.488-w.x,.492+w.x,f.x),smoothstep(.488-w.y,.492+w.y,f.y)); float hh=h1(floor(g)); vec3 t=texture(uTC,vec3(p*.33,2.)).rgb; al=t*t*mix(.55,.85,hh)*vec3(1.,.97,.92)*.62; float gum=smoothstep(.70,.74,texture(uNoise,p*.9).b)*.5; al*=1.-gum*.6; al*=1.-.75*j*smoothstep(50.,10.,D); if(vA.y==1){ al*=.6; } wet=clamp(z.g*.9+z2.g*.5-.12,0.,1.); pud=smoothstep(.72,.78,wet)*uWet; wet=smoothstep(.2,.62,wet)*uWet; ro=mix(.5,.20,wet); vec3 tn=texture(uTN,vec3(p*.33,2.)).xyz*2.-1.; n=normalize(vec3(tn.xy*.5*(1.-pud)+(z2.rg-.5)*.06*(1.-pud),1.)); }
  else if(m==2){ float s=fract(vU.x/2.4); float w=fwidth(vU.x/2.4); al=vec3(.16,.155,.145)*(.7+.5*z2.r)*(1.-.7*smoothstep(w,0.,min(s,1.-s))); if(texture(uNoise,p*.011).b>.60) al=mix(al,vec3(.30,.02,.015),.7*step(.3,z2.g)); wet=.6; ro=.3; n=normalize(vN); if(n.z<.5) L0=lm(p+n.xy*.5,1.)*.8; }
  else { al=vec3(.002,.004,.006); float t=uT*.5; vec2 q=p*.06; n=normalize(vec3((texture(uNoise,q+t*.02).rg+texture(uNoise,q*2.3-t*.03).rg+texture(uNoise,q*6.1+vec2(t*.05,-t*.03)).rg-1.5)*.16*smoothstep(500.,20.,D),1.)); wet=1.; ro=.08; pud=1.; L0=vec3(.02); }
- if(uRip>.5&&D<22.&&m<2){ vec2 g=ripple(p,uT); n=normalize(n+vec3(g*mix(.10,.42,pud)*smoothstep(22.,8.,D),0.)); }
+ if(uRip>.5&&uDrop>.05&&D<22.&&m<2){ vec2 g=ripple(p,uT); n=normalize(n+vec3(g*uDrop*mix(.10,.42,pud)*smoothstep(22.,8.,D),0.)); }
  if(m<3) for(int i=0;i<2;i++){ if(uLamp[i].w<=0.) continue; vec3 l=uLamp[i].xyz-vW; float d2=dot(l,l); vec3 Lc=vec3(1.,.63,.32)*uLamp[i].w/(1.+d2*.045)*l.z*inversesqrt(d2)*.5; float sh=shL(i,vW+vec3(0.,0.,.01)); L0*=1.-(1.-sh)*clamp(Lc/(L0+.02),0.,.80); }
  vec3 E=L0+head(vW,n)*1.2; al*=mix(1.,.50,wet); vec3 c=al*E;
  // 映り込み：濡れているほど鮮明、乾いた所は縦に長くぼける
@@ -192,7 +193,7 @@ void main(){ vec3 e=uEye; vec3 V=normalize(e-vW); float D=distance(e,vW); vec2 p
  c=fog(max(c,0.),vW,e); o=vec4(c,1.); }
 `;
 export const VS_Q = `precision highp float; in vec3 position; out vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }`;
-export const FS_SKY = COMMON + LIGHT + `in vec2 v; out vec4 o; uniform mat4 uIVP; void main(){ vec4 a=uIVP*vec4(v*2.-1.,1.,1.); vec3 d=normalize(a.xyz/a.w-uEye); if(uMir>.5) d.z=-d.z; vec3 c=sky(vec3(d.xy,max(d.z,0.)))*.62; float g=exp(-max(d.z,0.)*7.); c+=vec3(.035,.026,.034)*g; c+=uDawn*vec3(9.,5.6,2.6)*smoothstep(.99955,.99975,dot(d,SUN)); if(d.z<0.) c*=.6; o=vec4(c,1.); }`;
+export const FS_SKY = COMMON + LIGHT + `in vec2 v; out vec4 o; uniform mat4 uIVP; void main(){ vec4 a=uIVP*vec4(v*2.-1.,1.,1.); vec3 d=normalize(a.xyz/a.w-uEye); if(uMir>.5) d.z=-d.z; vec3 c=sky(vec3(d.xy,max(d.z,0.)))*.62; float g=exp(-max(d.z,0.)*7.); c+=vec3(.035,.026,.034)*g; c+=uDawn*vec3(9.,5.6,2.6)*smoothstep(.99955,.99975,dot(d,SUN)); if(uMoon>0.){ float q=smoothstep(.99975,.99982,dot(d,MOON)); vec2 mq=(d.xz-MOON.xz)*26.; c=mix(c,vec3(1.15,1.2,1.16)*(.45+.75*texture(uNoise,mq*.35+.2).b),q*uMoon); } if(d.z<0.) c*=.6; if(uFog>.008) c=mix(c,fog(c,uEye+vec3(d.xy,abs(d.z))*170.,uEye),smoothstep(.008,.016,uFog)); o=vec4(c,1.); }`;
 // ---- 仕上げ
 export const FS_DOWN = `precision highp float; in vec2 v; out vec4 o; uniform sampler2D t; uniform vec2 px; uniform float first; vec3 s(vec2 q){ vec3 c=min(textureLod(t,v+q*px,0.).rgb,vec3(40.)); if(first>.5){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(.55,2.2,l); } return c; } void main(){ vec3 c=s(vec2(0.))*.125; c+=(s(vec2(-2.,2.))+s(vec2(2.,2.))+s(vec2(-2.,-2.))+s(vec2(2.,-2.)))*.03125; c+=(s(vec2(0.,2.))+s(vec2(0.,-2.))+s(vec2(2.,0.))+s(vec2(-2.,0.)))*.0625; c+=(s(vec2(-1.,1.))+s(vec2(1.,1.))+s(vec2(-1.,-1.))+s(vec2(1.,-1.)))*.125; o=vec4(c,1.); }`;
 export const FS_UP = `precision highp float; in vec2 v; out vec4 o; uniform sampler2D t,b; uniform vec2 px; uniform float k; void main(){ vec3 c=vec3(0.); for(int i=-1;i<2;i++)for(int j=-1;j<2;j++) c+=texture(t,v+vec2(i,j)*px).rgb*(2.-abs(float(i)))*(2.-abs(float(j))); o=vec4(texture(b,v).rgb+c/16.*k,1.); }`;
