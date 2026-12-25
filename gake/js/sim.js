@@ -125,7 +125,7 @@ export class Match{
   const gr=f.ground!==null;const e=gr&&f.ground==='main'||f.st==='ledge'?clamp((Math.abs(f.x)-this.S.edge0)/(this.S.half-this.S.edge0-.6),0,1):f.edge*.96;f.edge=e<.02||!this.opt.edge?0:e;if(f.edge>.5&&gr&&f.gauge<100)f.gauge=Math.min(100,f.gauge+.045);
   const walk=(max,ac)=>{const t=n.x*max;f.vx+=clamp(t-f.vx,-ac*DT,ac*DT);};const fric=a=>{f.vx-=clamp(f.vx,-a*DT,a*DT);};let g=c.grav;
   switch(f.st){
-  case'enter':case'respawn':f.vx=f.vy=0;f.ground=null;f.y=8.2-Math.min(1,f.t/40)*1.2;f.x*=.9;f.inv=100;if(f.t>40&&(f.t>170||Math.abs(n.x)>.5||n.y<-.5||f.buf.a||f.buf.j||f.buf.b||f.buf.s)){this.set(f,'air');f.inv=110;}return;
+  case'enter':case'respawn':f.vx=f.vy=0;f.ground=null;f.y=8.2-Math.min(1,f.t/40)*1.2;f.x+=((f.rx||0)-f.x)*.1;f.inv=100;if(f.t>40&&(f.t>170||Math.abs(n.x)>.5||n.y<-.5||f.buf.a||f.buf.j||f.buf.b||f.buf.s)){this.set(f,'air');f.inv=110;}return;
   case'idle':case'run':
    if(!gr){this.set(f,'air');f.jumps=Math.max(f.jumps,1);break;}
    f.jumps=0;f.free=false;f.airdodge=false;
@@ -317,7 +317,8 @@ export class Match{
   const side=fin?'hp':f.y<=B.bot?'bot':f.y>=B.top?'top':f.x>0?'right':'left';const by=this.t-f.lastT<600&&f.lastBy>=0?this.f[f.lastBy]:null;this.emit('ko',{f:f.i,by:by?by.i:-1,x:clamp(f.x,-B.x,B.x),y:clamp(f.y,B.bot,B.top),side});
   f.falls++;f.dead=0;f.stone=0;f.hold=-1;if(by&&by!==f)by.kos++;f.hibi=0;f.kx=f.ky=f.vx=f.vy=0;f.move=null;f.combo=0;f.lastBy=-1;f.guard=100;f.ground=null;f.edge=0;
   if(!this.opt.train&&!this.opt.time)f.stocks--;if(f.stocks<=0){f.rank=this.alive().length;this.set(f,'out');if(this.sides()<=1)this.finish();return;}
-  f.x=0;f.y=8.2;f.jumps=0;f.free=false;f.bare=false;f.rain=0;this.set(f,'respawn');f.inv=100;}
+  // 復活の場所：先に 待っている人が いれば となりへ（同じ所に 重ならない）
+  f.rx=[0,-2.6,2.6,-5.2].find(x=>!this.f.some(o=>o!==f&&o.st==='respawn'&&Math.abs(o.x-x)<1.5))??0;f.x=f.rx;f.y=8.2;f.jumps=0;f.free=false;f.bare=false;f.rain=0;this.set(f,'respawn');f.inv=100;}
  // 時間切れ：点＝場外にした数−落ちた数。1位が 同点なら サドンデス（1回とばされたら 終わり）
  score(t){return this.f.filter(f=>f.team===t).reduce((q,f)=>q+f.kos-f.falls,0);}
  finish(){if(this.opt.time&&!this.sd){const T=[...new Set(this.f.map(f=>f.team))],best=Math.max(...T.map(t=>this.score(t))),tie=T.filter(t=>this.score(t)===best);if(tie.length>1){this.sd=1;this.opt.time=0;this.shots=[];for(const f of this.f)f.bare=false;this.items=[];const L=this.f.filter(f=>tie.includes(f.team)),O=this.f.filter(f=>!tie.includes(f.team)).sort((a,b)=>this.score(a.team)-this.score(b.team));O.forEach((f,i)=>{f.rank=this.f.length-i;f.stocks=0;this.set(f,'out');});
