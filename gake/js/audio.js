@@ -1,23 +1,27 @@
 // ガケップチ：音。すべて その場で合成（外の音源は使わない）
 let C=null,out,mus,sfx,rev,nz;export const vol={m:.5,s:.8,g:1};
 export function init(){if(C){if(C.state==='suspended')C.resume();return;}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;C=new AC();out=C.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=5;const g=init.g=C.createGain();out.connect(g);g.connect(C.destination);sfx=C.createGain();mus=C.createGain();sfx.connect(out);mus.connect(out);nz=C.createBuffer(1,C.sampleRate*2,C.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;rev=C.createConvolver();const L=C.sampleRate*2.2|0,b=C.createBuffer(2,L,C.sampleRate);for(let c=0;c<2;c++){const x=b.getChannelData(c);for(let i=0;i<L;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2);}rev.buffer=b;const rg=C.createGain();rg.gain.value=.22;rev.connect(rg);rg.connect(out);apply();amb();}
-export function apply(){if(!C)return;let g=1;try{g=+(localStorage.getItem('gm_vol')??1);}catch(e){}init.g.gain.value=g*vol.g;sfx.gain.value=vol.s;mus.gain.value=vol.m*.55;}
-const pan=x=>{const p=C.createStereoPanner?C.createStereoPanner():C.createGain();if(p.pan)p.pan.value=Math.max(-.7,Math.min(.7,(x||0)/16));p.connect(sfx);const s=C.createGain();s.gain.value=.5;p.connect(s);s.connect(rev);return p;};
+export function apply(){if(!C)return;let g=1;try{g=+(localStorage.getItem('gm_vol')??1);}catch(e){}init.g.gain.value=g*vol.g;sfx.gain.value=vol.s;mus.gain.value=vol.m*.33;}
+// 音量の表：実際に鳴らして測った大きさを そろえる倍率（tools/level.js）。曲 < 動き < 守り < 命中 < 場外 の順に 聞こえるように
+const LV={swing:4.5,guard:7,parry:1.9,armor:2.4,gbreak:1.6,counter:1.7,miss:4,jump:4.6,djump:2.4,dash:3.6,land:3.2,bounce:1.8,dodge:4.6,ledge:6,charge:4.2,quake:1.2,burst:8,shoot:4,boom:1,launch:4,super:1.6,ko:1.3,over:1};
+// 大きな一撃の間は 曲を下げて 音の主役をゆずる
+function duck(v,t){if(!mus)return;const n=C.currentTime,g=mus.gain,b=vol.m*.33;g.cancelScheduledValues(n);g.setTargetAtTime(b*v,n,.012);g.setTargetAtTime(b,n+t,.25);}
+const pan=(x,v=1)=>{const p=C.createStereoPanner?C.createStereoPanner():C.createGain();if(p.pan)p.pan.value=Math.max(-.7,Math.min(.7,(x||0)/16));p.connect(sfx);const s=C.createGain();s.gain.value=.5;p.connect(s);s.connect(rev);if(v===1)return p;const g=C.createGain();g.gain.value=v;g.connect(p);return g;};
 function tone(o,f0,f1,t,v,type='sine',d=0,a=.002){const T=C.currentTime+d,q=C.createOscillator(),g=C.createGain();q.type=type;q.frequency.setValueAtTime(f0,T);q.frequency.exponentialRampToValueAtTime(Math.max(18,f1),T+t);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v,T+a);g.gain.exponentialRampToValueAtTime(.0008,T+t);q.connect(g);g.connect(o);q.start(T);q.stop(T+t+.02);}
 function noise(o,f0,f1,t,v,q=1,type='bandpass',d=0,a=.002){const T=C.currentTime+d,s=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain();s.buffer=nz;s.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,T);f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),T+t);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v,T+a);g.gain.exponentialRampToValueAtTime(.0008,T+t);s.connect(f);f.connect(g);g.connect(o);s.start(T,Math.random()*1.5);s.stop(T+t+.02);}
 const metal=(o,f,t,v,d=0)=>{for(const [m,k] of[[1,1],[2.76,.6],[5.4,.35],[8.9,.2]])tone(o,f*m*(1+Math.random()*.01),f*m*.995,t/(m**.4),v*k,'sine',d,.001);};
 const last={};
-export function ev(e,M){if(!C)return;const now=C.currentTime;if(last[e.k]>now-.03&&e.k!=='hit')return;last[e.k]=now;const o=pan(e.x);const r=.93+Math.random()*.14;const key=e.f!=null&&M.f[e.f]?M.f[e.f].key:'';
+export function ev(e,M){if(!C)return;const now=C.currentTime;if(last[e.k]>now-.03&&e.k!=='hit')return;last[e.k]=now;const lv=e.k==='hit'?(e.big?1.2:e.strong?1.45:2):LV[e.k]||1;const o=pan(e.x,lv);if(e.k==='ko'||e.k==='super'||e.k==='hit'&&e.big)duck(.25,.7);else if(e.k==='parry'||e.k==='gbreak'||e.k==='boom'||e.k==='hit'&&e.strong)duck(.5,.25);const r=.93+Math.random()*.14;const key=e.f!=null&&M.f[e.f]?M.f[e.f].key:'';
  switch(e.k){
- case'swing':{const f=M.f[e.f].move;if(!f)break;const h=f.d>13;const wait=Math.max(0,f.st-3)/60;const p=pan(M.f[e.f].x);if(f.shot)break;noise(p,h?420:900,h?1600:3200,h?.26:.14,h?.32:.18,1.4,'bandpass',wait,.03);if(key==='shigure')noise(p,3800,7000,.16,.09,5,'bandpass',wait,.02);break;}
+ case'swing':{const f=M.f[e.f].move;if(!f)break;const h=f.d>13;const wait=Math.max(0,f.st-3)/60;const p=pan(M.f[e.f].x,lv);if(f.shot)break;noise(p,h?420:900,h?1600:3200,h?.26:.14,h?.32:.18,1.4,'bandpass',wait,.03);if(key==='shigure')noise(p,3800,7000,.16,.09,5,'bandpass',wait,.02);break;}
  case'hit':{const k=Math.min(1.7,.5+e.d/18);noise(o,5200*r,900,.05,.55*k,.7,'highpass');tone(o,210*r,46,.16+k*.10,.85*k,'sine');noise(o,900*r,180,.13+k*.07,.7*k,.8);if(key==='shigure'){noise(o,7200,2600,.18,.32,2);metal(o,1900*r,.25,.05);}if(key==='kurogane'){metal(o,330*r,.5,.16);tone(o,95,32,.35,.7,'triangle');}if(e.fx==='fire')noise(o,700,90,.5,.6,.6,'lowpass');if(e.strong){tone(o,120,28,.55,.9);noise(o,1800,120,.45,.5,.5,'lowpass');}if(e.big){tone(o,70,22,1.3,1);noise(o,6000,200,1.0,.4,.4,'lowpass');metal(o,520,1.4,.08);}break;}
  case'guard':metal(o,760*r,.18,.13);noise(o,2400,800,.07,.4);break;case'armor':metal(o,240*r,.55,.22);noise(o,3000,700,.08,.5);break;
  case'parry':metal(o,1320,1.1,.3);metal(o,1980,.7,.14,.03);noise(o,8000,3000,.10,.6,.7,'highpass');tone(o,180,60,.2,.5);break;
  case'gbreak':metal(o,980,.9,.2);noise(o,6000,500,.6,.6,.5,'highpass');tone(o,300,40,.6,.5,'sawtooth');break;
- case'counter':metal(o,1320,.9,.2);tone(o,660,660,.4,.16);break;case'miss':noise(o,2000,4000,.09,.1);break;
- case'jump':noise(o,500,1100,.11,.18);break;case'djump':noise(o,700,2200,.16,.24);break;case'dash':noise(o,320,140,.09,.25,.7);break;
+ case'counter':metal(o,1320,.9,.2);tone(o,660,660,.4,.16);break;case'miss':noise(o,1600,4200,.18,.3,1,'bandpass',0,.03);break;
+ case'jump':noise(o,380,1500,.22,.55,.8,'bandpass',0,.03);tone(o,150,260,.09,.10);break;case'djump':noise(o,700,2600,.30,.55,.9,'bandpass',0,.05);noise(o,1500,600,.2,.25,1.2,'bandpass',.14,.04);break;case'dash':noise(o,420,160,.14,.6,.6,'bandpass',0,.012);tone(o,110,55,.08,.16);break;
  case'land':tone(o,120,50,.09,.12+Math.min(.5,e.v*.018));noise(o,480,120,.10,.12+Math.min(.4,e.v*.014),.6);break;case'bounce':case'wall':tone(o,130,36,.25,.6);noise(o,900,140,.25,.5,.5);break;
- case'dodge':noise(o,1400,3600,.15,.16);break;case'ledge':noise(o,900,300,.08,.35);metal(o,420,.1,.04);break;
+ case'dodge':noise(o,900,3400,.24,.35,1,'bandpass',0,.04);break;case'ledge':noise(o,900,300,.08,.35);metal(o,420,.1,.04);break;
  case'charge':tone(o,140+e.v*200,320,.18,.12,'triangle');break;case'quake':tone(o,75,24,.7,.9);noise(o,420,60,.6,.8,.5,'lowpass');break;
  case'burst':if(e.fx==='fire'){noise(o,1200,90,.35,.55,.5,'lowpass');}else noise(o,600,2400,.28,.35,.8);break;
  case'shoot':noise(o,1800,300,.16,.45);tone(o,420,120,.12,.3,'square');break;
@@ -25,7 +29,7 @@ export function ev(e,M){if(!C)return;const now=C.currentTime;if(last[e.k]>now-.0
  case'launch':if(e.fx==='fire')noise(o,300,1800,.5,.5,.7);break;case'super':tone(o,55,110,.8,.6,'sawtooth');noise(o,200,3000,.6,.4,.8);metal(o,440,1.2,.1);break;
  case'ko':tone(o,160,20,1.5,1);noise(o,4000,60,1.5,.9,.4,'lowpass');metal(o,196,2.2,.12);noise(o,9000,3000,.3,.5,.5,'highpass');break;
  case'over':for(const [i,n] of[[0,196],[1,247],[2,294],[3,392]]){tone(mus,n*2,n*2,2.4,.2,'triangle',i*.13);}break;}}
-export function ui(k){if(!C)return;const o=pan(0);if(k==='ok'){metal(o,620,.25,.12);tone(o,220,330,.10,.2,'triangle');}else if(k==='mv')noise(o,2600,1800,.035,.22,3);else if(k==='no')tone(o,150,110,.14,.25,'triangle');else if(k==='count'){tone(o,70,40,.35,.8);metal(o,300,.35,.10);}else if(k==='go'){tone(o,98,30,.9,1);metal(o,480,1.2,.16);noise(o,3000,200,.5,.5,.5,'lowpass');}}
+export function ui(k){if(!C)return;const o=pan(0,k==='mv'?4:k==='no'?2.4:1.6);if(k==='ok'){metal(o,620,.25,.12);tone(o,220,330,.10,.2,'triangle');}else if(k==='mv')noise(o,2600,1800,.035,.22,3);else if(k==='no')tone(o,150,110,.14,.25,'triangle');else if(k==='count'){tone(o,70,40,.35,.8);metal(o,300,.35,.10);}else if(k==='go'){tone(o,98,30,.9,1);metal(o,480,1.2,.16);noise(o,3000,200,.5,.5,.5,'lowpass');}}
 function amb(){const s=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain(),l=C.createOscillator(),lg=C.createGain();s.buffer=nz;s.loop=true;f.type='lowpass';f.frequency.value=420;g.gain.value=.055;l.frequency.value=.11;lg.gain.value=.03;l.connect(lg);lg.connect(g.gain);s.connect(f);f.connect(g);g.connect(sfx);s.start();l.start();}
 // 曲：太鼓と 低い弦、五音音階の 主題（自作）。残りが少ないほど 熱くなる
 let tm=0,step=0,next=0,mode='';export let heat=0;export const setHeat=h=>heat=h;

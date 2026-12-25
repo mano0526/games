@@ -249,6 +249,8 @@
 - 見切り：`parry()`、受付は守り始めて6コマ、前の守りから24コマあける（`pOk`）。COMは強さごとの確率。
 - 音・演出の処理で `M.f[i].move` は null のことがある（出来事を処理する時には もう技が終わっている）。必ず確かめる。
 - 試験で人の席をCOMにする `__gkAuto`：**COMの考え `cpuInput` は 1コマに1人1回だけ**（2回呼ぶと 考えの状態がくずれて こう着する）。
+- 効果音の大きさは audio.js の表 `LV`。**音を足したら `node gake/tools/level.js` で測る**（素振りや守りが 曲より約18も小さく、聞こえていなかった）。
+- 2段ジャンプの宙返りは gfx.js の `pose`（体全体を腰の高さで回す。`f.flip` は回数）、着地の沈みは anim.js の `sink`（見た目だけ）。
 - 初めての操作案内は `TUT`（localStorage `gk_tut`）。結果画面の立ち位置は `podium()`。
 - Poly Haven は この環境から通信できない（許可が必要）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
 

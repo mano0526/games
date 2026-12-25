@@ -85,7 +85,7 @@ export class Match{
   case'jsq':fric(20);if(f.t>=4){f.ground=null;f.vy=n.j?c.jump:c.jump*.72;f.jumps=1;f.vx=clamp(f.vx,-c.air*1.15,c.air*1.15);this.set(f,'air');this.emit('jump',{f:f.i,x:f.x,y:f.y});}break;
   case'air':
    if(this.tryAct(f,true))break;if(f.free&&false)break;
-   if(f.jumps<c.jumps&&!f.free&&this.take(f,'j')){f.jumps++;f.vy=c.djump;f.vx=n.x*c.air;if(Math.abs(n.x)>.3)f.dir=sgn(n.x);f.t=0;f.flip=1;this.emit('djump',{f:f.i,x:f.x,y:f.y});}
+   if(f.jumps<c.jumps&&!f.free&&this.take(f,'j')){f.jumps++;f.vy=c.djump;f.vx=n.x*c.air;if(Math.abs(n.x)>.3)f.dir=sgn(n.x);f.t=0;f.flip=(f.flip||0)+1;this.emit('djump',{f:f.i,x:f.x,y:f.y});}
    if(!f.airdodge&&!f.free&&this.take(f,'g')){f.airdodge=true;this.set(f,'adodge');f.inv=22;const l=Math.hypot(n.x,n.y);f.vx=l>.3?n.x/l*11:0;f.vy=l>.3?n.y/l*11:1;this.emit('dodge',{f:f.i,x:f.x,y:f.y+1});break;}
    this.airMove(f,n);break;
   case'adodge':g=f.t<16?0:g*.8;if(f.t<16){f.vx*=.92;f.vy*=.92;}if(f.t>34)this.set(f,'air');break;
