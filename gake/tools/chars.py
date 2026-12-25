@@ -315,15 +315,17 @@ if WHO=='misaki':
     part('kasacord',lambda P:np.minimum(np.abs(np.hypot(((P-HO)@HR)[...,0],((P-HO)@HR)[...,1])-.118)*1.0-.006,9)*1.0+np.maximum(0,np.abs(((P-HO)@HR)[...,2]-.066)-.006),(-.15,-.13,1.86),(.15,.19,1.94),'murex',['head'],500,.003)
 if WHO=='amane':
     # 舞い手：梅の小袖・広そでの羽織・濃い袴・顔をかくす布（雑面）・長い黒髪
-    part('kosode',lambda P:smax(U(.05,torso(P,.012),*[U(.04,arm(Q,.012),cone(Q,sL+dr*.10,eL+dr*.04,.052,.052)) for Q in(P,mir(P))]),np.maximum(Zc(P,.92,1.545),np.maximum(along(P,eL,wL)+.45,along(mir(P),eL,wL)+.45)*.25),.01),(-.55,-.2,.88),(.55,.22,1.6),'ivory',['hips','spine','chest','armL','armR','foreL','foreR'],3000,.006)
-    part('armwrap',lambda P:smax(arm(P,.009),np.maximum(-along(P,eL,wL)+.22,along(P,eL,wL)-1.04)*.255,.005),(.30,-.12,.94),(.68,.12,1.34),'wrap',['arm','fore'],900,.0042,both=True)
+    # 羽織の 下に かくれる所：前の あいた所（えりの はば＋4cm）だけ のこす
+    under=lambda P:(np.abs(P[:,0])>.090+.115*np.clip(1.40-P[:,2],0,.34))|(P[:,1]>.0)&(P[:,2]<1.50)
+    part('kosode',lambda P:smax(U(.05,torso(P,.012),*[U(.04,arm(Q,.012),cone(Q,sL+dr*.10,eL+dr*.04,.052,.052)) for Q in(P,mir(P))]),np.maximum(Zc(P,.92,1.545),np.maximum(along(P,eL,wL)+.45,along(mir(P),eL,wL)+.45)*.25),.01),(-.55,-.2,.88),(.55,.22,1.6),'ivory',['hips','spine','chest','armL','armR','foreL','foreR'],3000,.006,cull=under)
+    part('armwrap',lambda P:smax(arm(P,.009),np.maximum(-along(P,eL,wL)+.22,along(P,eL,wL)-1.04)*.255,.005),(.30,-.12,.94),(.68,.12,1.34),'wrap',['arm','fore'],900,.0042,both=True,cull=lambda P:(P-sL)@dr<.36)
     def eri(P):
         # えりの 合わせ（左前が上）
         d0=torso(P,.018); x=P[...,0]; z=P[...,2]; r=9.0
         for sg,o in((1,.0),(-1,.006)): r=np.minimum(r,np.maximum(np.maximum(np.abs(d0-o)-.0055,np.abs(x*sg-(z-1.215)*.33)-.030),np.maximum(np.maximum(1.10-z,z-1.52),P[...,1]+.02)))
         return smin(r,smax(cone(P,(-.085,.03,1.515),(.085,.03,1.515),.062,.062),1.50-z,.01),.01)
     part('eri',eri,(-.2,-.24,1.06),(.2,.16,1.62),'ume',['spine','chest','neck'],1300,.0036)
-    part('hakama',lambda P:smax(U(.05,torso(P,.016),*[U(.05,leg(Q,.018),cone(Q,hL+A(.012,0,-.05),aL+A(.030,.012,.10),.102,.150)) for Q in(P,mir(P))]),Zc(P,.155,1.07),.012),(-.36,-.28,.12),(.36,.30,1.12),'sumi',['hips','thighL','thighR','shinL','shinR'],4600,.006,sim=.10)
+    part('hakama',lambda P:smax(U(.05,torso(P,.016),*[U(.05,leg(Q,.018),cone(Q,hL+A(.012,0,-.05),aL+A(.030,.012,.10),.102,.150)) for Q in(P,mir(P))]),Zc(P,.155,1.07),.012),(-.36,-.28,.12),(.36,.30,1.12),'sumi',['hips','thighL','thighR','shinL','shinR'],4600,.006,sim=.10,lr=.35)
     part('obi',lambda P:smax(torso(P,.030),Zc(P,1.02,1.15)+.0022*np.sin(P[...,2]*330),.012),(-.24,-.2,.98),(.24,.2,1.19),'ume',['hips','spine'],1000)
     part('cord',lambda P:np.minimum(np.abs(np.hypot(torso(P,.037),P[...,2]-1.086-.004*np.sin(P[...,0]*18)))-.0072,np.minimum(ell(P,(.0,-.150,1.086),(.020,.014,.018)),np.minimum(cone(P,(.0,-.152,1.08),(-.035,-.170,.93),.0062,.0070),cone(P,(.0,-.152,1.08),(.030,-.172,.89),.0062,.0070)))),(-.24,-.22,.86),(.24,.2,1.13),'gold',['spine','hips'],900,.003)
     part('koshiita',lambda P:np.maximum(np.maximum(np.abs(np.hypot(P[...,0],P[...,1]+.20)-.352)-.006,np.abs(P[...,0])-.095-.25*(1.15-P[...,2])),np.maximum(1.06-P[...,2],P[...,2]-1.19)),(-.16,.05,1.04),(.16,.24,1.21),'sumi',['spine'],300,.004)

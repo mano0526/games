@@ -53,7 +53,7 @@ for p in PARTS:
     d=np.stack([seg(co,BON[b][0],BON[b][1]) for b in bs],1)
     # 左右の足が まざらないように
     for i,b in enumerate(bs):
-        if b[:-1] in('thigh','shin','foot'): m_=1 if b.endswith('L') else -1; d[:,i]+=np.maximum(0,-co[:,0]*m_)*3
+        if b[:-1] in('thigh','shin','foot'): m_=1 if b.endswith('L') else -1; d[:,i]+=np.maximum(0,-co[:,0]*m_)*p.get('lr',3)
     if p.get('wf'): d=d+p['wf'](co,bs)
     w=(d+.012)**-5.0; w/=w.sum(1,keepdims=True); w[w<.04]=0; w/=w.sum(1,keepdims=True)
     for i,b in enumerate(bs):
@@ -61,6 +61,8 @@ for p in PARTS:
         q=np.round(w[:,i],2)
         for v in np.unique(q):
             if v>0: g.add(np.nonzero(q==v)[0].tolist(),float(v),'REPLACE')
+    if p.get('cull'):  # 上着の下に かくれて 見えない面を のぞく（曲げた時に つきぬけるため）。絵の わりあては 変わらない
+        c=p['cull'](co*A(-1,1,1) if p['mir'] else co); import bmesh; bm=bmesh.new(); bm.from_mesh(l.data); bm.verts.ensure_lookup_table(); F=[f for f in bm.faces if all(c[v.index] for v in f.verts)]; print('cull',p['n'],len(F),'/',len(bm.faces)); bmesh.ops.delete(bm,geom=F,context='FACES'); bm.to_mesh(l.data); bm.free()
     body.append(l)
 def join(L,n):
     bpy.ops.object.select_all(action='DESELECT'); [x.select_set(True) for x in L]; bpy.context.view_layer.objects.active=L[0]; bpy.ops.object.join(); o=bpy.context.object; o.name=n; o.data.name=n
