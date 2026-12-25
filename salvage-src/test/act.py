@@ -12,7 +12,7 @@ with sync_playwright() as p:
             r = g.evaluate(f"(()=>{{const r=document.querySelector('#tch [data-b={what}]').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}})()"); g.evaluate("([x,y,on])=>{const t=document.elementFromPoint(x,y),o={bubbles:true,cancelable:true,changedTouches:[new Touch({identifier:5,target:t,clientX:x,clientY:y})]};t.dispatchEvent(new TouchEvent(on?'touchstart':'touchend',o))}", [r[0], r[1], on])
     if m == 'pad': g.evaluate('pb(0,true)'); adv(3); g.evaluate('pb(0,false)')
     adv(20); g.evaluate('__sv.sim.P[0].ink=100'); hold('bomb', True); adv(20); a = g.evaluate('__sv.sim.P[0].bh'); hold('bomb', False); adv(120); print('構え', a, 'ボム', g.evaluate('N.toss|0'), 'はじけた', g.evaluate('N.blast|0'))
-    g.evaluate('__sv.sim.P[0].sp=100'); hold('sp', True); adv(3); hold('sp', False); adv(30); print('必殺', g.evaluate('N.sp|0'))
+    g.evaluate('__sv.sim.P[0].sp=2'); hold('sp', True); adv(3); hold('sp', False); adv(30); print('必殺', g.evaluate('N.sp|0'))
     g.evaluate("()=>{const s=__sv.sim;s.P[0].su=0;s.phase='rest';s.pt=9;s.ev.push(['clear',0])}"); adv(3); n = g.evaluate("document.querySelectorAll('#gift button').length")
     if m == 'kb': g.keyboard.press('3')
     elif m == 'pad': g.evaluate('pb(15,true)'); adv(3); g.evaluate('pb(15,false)')
