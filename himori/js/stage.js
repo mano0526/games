@@ -3,6 +3,7 @@ import * as T from 'three';
 import {U,Q,Post,tex,loadPack,setAniso,setRes} from './gfx.js';
 import {World,sky} from './world.js';
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const FR=new T.Frustum(),FM=new T.Matrix4(),SPH=new T.Sphere();
 export class Stage{
   constructor(cv,ql){this.ql=ql;this.q={...Q[ql]};setRes({low:.5,mid:1,high:2,ultra:4}[ql]);const R=this.R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',stencil:false});R.toneMapping=T.NoToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.info.autoReset=false;setAniso(Math.min(8,R.capabilities.getMaxAnisotropy()));
     // 影だけの体（人物）は、影を作っている間だけ見せる
@@ -32,5 +33,6 @@ export class Stage{
   render(dt,focus){const s=this.sun,f=focus,tx=50/this.q.shadow;const t=new T.Vector3();this.cam.getWorldDirection(t);t.y=0;t.normalize();const c=new T.Vector3(f.x+t.x*11,f.y,f.z+t.z*11);
     // 影の揺れ止め：1目もりずつ動かす
     const z=this.dir,x=new T.Vector3(0,1,0).cross(z).normalize(),y=new T.Vector3().crossVectors(z,x);const a=Math.round(c.dot(x)/tx)*tx,b=Math.round(c.dot(y)/tx)*tx,d=c.dot(z);c.set(0,0,0).addScaledVector(x,a).addScaledVector(y,b).addScaledVector(z,d);s.target.position.copy(c);s.position.copy(c).addScaledVector(z,60);
+    /* 画面の外の人は 体を描かない（影だけ残す）。のびた骨の分 広めに見る */{const c=this.cam;c.updateMatrixWorld();FR.setFromProjectionMatrix(FM.multiplyMatrices(c.projectionMatrix,FM.copy(c.matrixWorld).invert()));for(const s of this.shs)if(s.own){SPH.center.copy(s.own.gp[0]);SPH.radius=1.9*(s.own.scale||1);s.own.mesh.visible=FR.intersectsSphere(SPH)}}
     this.world.update(dt,focus,this.post.vol.uniforms.lp.value);this.world.stampUp(this.R);this.R.info.reset();this.fc=(this.fc||0)+1;this.R.shadowMap.autoUpdate=false;this.R.shadowMap.needsUpdate=this.ql==='high'||this.ql==='ultra'||this.fc%2===1||this.scale<.75&&this.fc%2===1;this.post.render(this.sc,this.cam,s,dt)}
 }
