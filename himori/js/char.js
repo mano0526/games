@@ -19,7 +19,7 @@ const seg={};for(const s of['L','R']){for(const [a,b,rf] of[['arm','fore',V(0,-.
 // ---------- 素材 ----------
 const mat=o=>mat0({snow:o.skin?0:.42,rim:1,...o}); // 人の上の雪は うすく
 const PAL={ // 着物 / 袴 / 威し糸 / 紐 / 鎧の色
- hero:{c1:0x343d4b,c2:0x33302d,lace:0x2b384e,cord:0x9c2018,lq:0x15161a,sash:0x5c1712,col:0xcfc6b0,sk:0xb98a68},
+ hero:{men:0x4a4648,c1:0x343d4b,c2:0x33302d,lace:0x2b384e,cord:0x9c2018,lq:0x15161a,sash:0x5c1712,col:0xcfc6b0,sk:0xd0a07c},
  bandit:{c1:0x4a4336,c2:0x3a342a,lace:0x443322,cord:0x3a2a1c,lq:0x1c1714,sash:0x6b5a42,col:0x7c6e58,sk:0xa87a58},
  spear:{c1:0x3c4738,c2:0x2e2f2a,lace:0x5a3a22,cord:0x2e3b2c,lq:0x241c17,sash:0x4a4a3c,col:0x7d7562,sk:0xa87a58},
  archer:{c1:0x7d6a42,c2:0x453c30,lace:0x5a4a2a,cord:0x7a2a1a,lq:0x241c14,sash:0x2c3a30,col:0x9a8c6c,sk:0xa87a58},
@@ -27,7 +27,7 @@ const PAL={ // 着物 / 袴 / 威し糸 / 紐 / 鎧の色
  boss:{c1:0x2a1717,c2:0x1d1a1a,lace:0x7a130f,cord:0xb8933c,lq:0x2a0f0d,sash:0xb08a3a,col:0x2b2020,sk:0x9c7c66}};
 PAL.ronin={c1:0x8a8460,c2:0x5a4436,lace:0x6a5a44,cord:0x8a8474,lq:0x1c1a18,sash:0x8a8068,col:0xb0a68e,sk:0xa87a58};PAL.shinobi={c1:0x1a1c22,c2:0x17181c,lace:0x22242a,cord:0x5a1a14,lq:0x101012,sash:0x5a1a14,col:0x202228,sk:0x9c7050};PAL.kage={c1:0xa39f98,c2:0x1a1a1e,lace:0x26262b,cord:0xb8b4ac,lq:0x0b0b0d,sash:0x2a2a30,col:0x18181b,sk:0x8d8a86};PAL.sohei={c1:0xa8a294,c2:0x2a2622,lace:0x3a3630,cord:0x8a6a2a,lq:0x191613,sash:0x6a4a1c,col:0xcac3b2,sk:0xa87a58};PAL.tate={c1:0x4a3a30,c2:0x2a2420,lace:0x6a3a1c,cord:0x8a6a3a,lq:0x2a1a12,sash:0x5a4426,col:0x8a7a62,sk:0xa07050};PAL.hiya={c1:0x7a3418,c2:0x2c221e,lace:0x5a2a18,cord:0xc08a3a,lq:0x1e1410,sash:0x2a1c18,col:0x9a7a5c,sk:0xa87a58};PAL.gouka={c1:0x191211,c2:0x120e0e,lace:0xa8380f,cord:0xe08a2a,lq:0x120c0b,sash:0x7a1c0c,col:0x1c1210,sk:0x6d4a3c};PAL.twin={c1:0x5e2230,c2:0x201c22,lace:0x5a2a34,cord:0xc9b27a,lq:0x17151a,sash:0x1c1a20,col:0xb8a890,sk:0xb08864};PAL.sendai={c1:0xbdb6a6,c2:0x8f897c,lace:0xb3aa95,cord:0xd8b45a,lq:0x2a2622,sash:0x7a1f16,col:0xe6dfce,sk:0x9c8a78};PAL.shiro={c1:0xb6bcc4,c2:0x6d7480,lace:0x7f9ab8,cord:0xd6dbe2,lq:0x3a414c,sash:0x35506e,col:0xd8dde4,sk:0xa9b0b8};
 FIT.forEach((f,i)=>{if(i)PAL['hero'+i]={...PAL.hero,...f.p}});
-const BR={};for(const k in PAL){BR[k]={};for(const c in PAL[k]){const o=new T.Color(PAL[k][c]);const m=c==='sk'?1.25:c==='lq'?2.2:c==='col'?1.1:c==='lace'?1.35:1.8;o.multiplyScalar(m);if(c!=='sk'){const g=o.r*.3+o.g*.5+o.b*.2;o.lerp(new T.Color(g,g,g),c==='cord'?.1:.28)}BR[k][c]=o}}
+const BR={};for(const k in PAL){BR[k]={};for(const c in PAL[k]){const o=new T.Color(PAL[k][c]);const m=c==='sk'?1.25:c==='lq'?2.2:c==='col'?1.1:c==='lace'?1.35:1.8;o.multiplyScalar(m);if(c!=='sk'&&c!=='men'){const g=o.r*.3+o.g*.5+o.b*.2;o.lerp(new T.Color(g,g,g),c==='cord'?.1:.28)}BR[k][c]=o}}
 const MC={};
 function mats(kind,names){const p=BR[kind];const f=k=>{switch(k){
  case'cloth1':return mat({tex:'fabric',s:6,tint:p.c1,double:1,vary:.3,moss:0,wet:.75,fuzz:1,ns:.9});case'cloth2':return mat({tex:'fabric',s:5,tint:p.c2,double:1,vary:.35,wet:.75,fuzz:1,ns:.9});
@@ -35,7 +35,7 @@ function mats(kind,names){const p=BR[kind];const f=k=>{switch(k){
  case'lace':return mat({tex:'lace',s:1,mask:tex('lace_m.webp'),tint:0x57504a,tint2:p.lace,double:1,vary:.25,wet:.55,wear:0x8a7a62,wk:.35,ns:1.1});case'lacq':return mat({tex:'lacq',s:2.4,tint:p.lq,double:1,wear:0x8f7a60,wk:.9,vary:.3,wet:.7,env:1.25});
  case'cord':return mat({tex:'rope',s:9,tint:p.cord,color:0xffffff,vary:.2,wet:.6,map:tex('fabric_d.webp',1)});case'mail':return mat({tex:'metal',s:9,tint:0x4c4a48,metal:.75,rough:1.25,vary:.3});case'metal':return mat({tex:'metal',s:3,tint:0x9b958c,metal:.9,rough:1.1});case'gold':return mat({tex:'metal',s:4,tint:0xc99a4a,metal:.95,rough:1.0,wear:0xffd890,wk:.4});
  case'leather':return mat({tex:'lacq',s:3,tint:0x3a2618,rough:1.9,double:1,vary:.3});case'straw':return mat({tex:'straw',s:4,tint:0xcdb894,double:1,vary:.35,wet:.6});case'saya':return mat({color:0x0b0b0e,tex:'lacq',s:2,tint:0xffffff,rough:.8,wet:.4,env:1.4});case'horn':return mat({color:0x1a1512,wet:.4});
- case'skin':return mat({tex:'plaster',s:3,map:tex('plaster_d.webp',1),tint:p.sk,ns:.10,rough:.62,vary:.22,wet:.5});case'eye':return mat({color:0x8f8a80,wet:1});case'hair':return mat({color:0x0c0a09,vary:.3,wet:.8,double:1});case'whair':return mat({color:0x8f8a80,vary:.4,wet:.5,double:1});case'bone':return mat({color:0xb8ab90,wet:.5});
+ case'skin':return mat({tex:'plaster',s:3,map:tex('plaster_d.webp',1),tint:p.sk,ns:.10,rough:.75,vary:.22,wet:.35,emissive:p.men?0x5a3620:0,ei:.65});case'eye':return mat({color:0xe8e2d6,wet:.4});case'menpo':return mat({tex:'metal',s:4,tint:p.men||p.lq,double:1,metal:.35,rough:1.75,wear:0x9a8a78,wk:.8,vary:.45,env:.8});case'hair':return mat({color:0x0c0a09,vary:.3,wet:.45,double:1,env:.5});case'whair':return mat({color:0x8f8a80,vary:.4,wet:.5,double:1});case'bone':return mat({color:0xb8ab90,wet:.5});
  case'fur':return mat({tex:'thatch',s:3,tint:0x5a4230,double:1,vary:.6,wet:.5});case'tsuka':return mat({tex:'tsuka',s:7,mask:tex('tsuka_m.webp'),tint:0xffffff,tint2:kind==='boss'?0x5a1812:0x27304a,wet:.3});case'tsuba':return mat({tex:'metal',s:5,tint:0x4a423a,metal:.8,wear:0xb89a68,wk:.6});
  case'blade':return mat({tex:'blade',s:1,metal:1,vary:0,wet:0,ns:.15,env:1.5,skin:1,rough:.9});case'iron8':return mat({tex:'metal',s:2.5,tint:0x4a4642,metal:.75,rough:1.3,wear:0xa09a90,wk:.7});case'beam':return mat({tex:'beam',s:2,vary:.2});case'redhair':return mat({color:0x6c1410,double:1});case'endgrain':return mat({tex:'beam',s:2})}return mat({color:0x555555})};
  return names.map(k=>MC[kind+k]||(MC[kind+k]=f(k)))}
@@ -141,7 +141,7 @@ export class Char{
     const E1=(x,y,z,o)=>o.setFromEuler(new T.Euler(x,y,z,'YXZ'));const cw=1-this.carry;const chY=s.c[0]*cw,chX=s.c[1]*cw,chZ=s.c[2]*cw;
     const hipW=E1(.05+chX*.25+this.crouch*.25,chY*.34-.10*wt,0,QT());const hipL=E1(0,this.ly,0,QT()).multiply(L[0]);const hq=QT().slerpQuaternions(hipW,hipL,W);const Y=QT().setFromAxisAngle(V(0,1,0),this.yaw);
     const ln=E1(this.lean[0]*.5+this.imp.z*.35,0,this.lean[1]*.5-this.imp.x*.35,QT());const G=this.gq,P=this.gp;G[0].copy(Y).multiply(ln).multiply(hq);
-    const gy=wd.height(this.pos.x,this.pos.z);const hyN=.95-.012+s.h[1]+.006*br-this.crouch*.16,hz=s.h[2]*wt;const hip=V(hx*W+s.h[0]*wt,hy*W+hyN*wt-(W*.02),hz);hip.y+=Math.min(0,s.h[1])*W*.35;P[0].copy(hip).multiplyScalar(S).applyQuaternion(Y).add(this.pos);P[0].y=hip.y*S+this.gyS(gy,dt);
+    const gy=wd.height(this.pos.x,this.pos.z);this.rst=damp(this.rst||0,this.drawn<.1&&!this.at&&this.kind==='hero'&&this.crouch<.12?1:0,5,dt);const u_=1-this.rst*.8;/* 納めて立つ時は 腰も まっすぐ */const hyN=.95-.012+s.h[1]*u_+.006*br-this.crouch*.16,hz=s.h[2]*wt*u_;const hip=V(hx*W+s.h[0]*wt*u_,hy*W+hyN*wt-(W*.02),hz);hip.y+=Math.min(0,s.h[1])*W*.35;P[0].copy(hip).multiplyScalar(S).applyQuaternion(Y).add(this.pos);P[0].y=hip.y*S+this.gyS(gy,dt);
     // 背骨：刀のための向き + 歩きのゆれ(薄め) 
     const spG=QT(),chG=QT();const up=E1(.03+chX*.55+this.lean[0]*.8+.012*br+this.imp.z,chY*.72+this.impR,chZ*.5+this.lean[1]*.6-this.imp.x,QT());
     const bodyG=Y.clone().multiply(E1(this.lean[0]*.4+chX*.35+.04,chY*.85,this.lean[1]*.4,QT()));const locS=G[0].clone().multiply(L[1]),locC=locS.clone().multiply(L[2]);
@@ -198,7 +198,7 @@ export class Char{
     const e=P[j].copy(P[i]).addScaledVector(d,x).addScaledVector(pn,h);P[k].copy(P[i]).addScaledVector(d,L);const d1=V().subVectors(e,P[i]).normalize(),d2=V().subVectors(P[k],e).normalize();
     this.gq[i].copy(frame(d1,pn,q1)).multiply(seg[a].i);this.gq[j].copy(frame(d2,pn,q1)).multiply(seg[b].i)}
   feet(dt,wd,W,L,Y,sp,S){const G=this.gq,P=this.gp,moving=sp>.1;const steps=[];
-    const ST_={L:[.125,-.21,.55],R:[-.105,.20,-.06]};if(this.stance==='yari'||this.stance==='waki'){ST_.L=[.12,.24,.10];ST_.R=[-.12,-.24,-.75]}if(this.drawn<.5&&this.stance==='saya'){ST_.R=[-.10,.27,0];ST_.L=[.14,-.26,.6]}
+    const ST_={L:[.125,-.21,.55],R:[-.105,.20,-.06]};if(this.stance==='yari'||this.stance==='waki'){ST_.L=[.12,.24,.10];ST_.R=[-.12,-.24,-.75]}if(this.drawn<.1&&!this.at&&this.kind==='hero'&&this.crouch<.12){ST_.L=[.115,-.05,.30];ST_.R=[-.10,.07,-.10]/* 刀を納めて立つ時は 足を開かない */}else if(this.drawn<.5&&this.stance==='saya'){ST_.R=[-.10,.27,0];ST_.L=[.14,-.26,.6]}
     const lunge=this.at&&(this.at.m.k.length?this.at.t>this.at.w*.55:0)?.17*(this.at.m.heavy?1.4:1):0;
     for(const s of['L','R']){const f=this.foot[s],o=ST_[s],x=s==='L'?1:-1;let z=o[1];if(lunge)z+=(z>0?1:-.5)*lunge;const id=V(o[0],0,z).multiplyScalar(S).applyQuaternion(Y).add(this.pos).addScaledVector(this.vel,this.at?.10:.13);const iy=this.yaw+o[2];
       if(this.first){f.p.copy(id);f.y=iy;f.t=1}

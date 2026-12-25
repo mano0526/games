@@ -81,7 +81,7 @@ def hand(m,s,mat='skin',cloth='cloth1',plate='lacq'):
     def f(u,v):a=(u-.5)*1.9;r=.034;return T(-.035+v*.125,math.sin(a)*r*1.35*(1-.18*v),-math.cos(a)*r*.92+.004)
     sheet(m,f,12,8,plate,wf,.004,flip=(x<0));
     for v in(-.02,.05):cord(m,[T(v,math.sin(a)*.036,-math.cos(a)*.032) for a in np.linspace(0,6.28,15)],.0032,'cord',wf,k=5)
-def head(m,skin='skin',mask=True,menpo=None,eyes=True,beard=False):
+def head(m,skin='skin',mask=True,menpo=None,eyes=True,beard=False,brow=False):
     c=np.array([0,1.665,.018]);nu,nv=52,44;u=np.linspace(-np.pi,np.pi,nu);v=np.linspace(.02,np.pi-.02,nv);U,V=np.meshgrid(u,v,indexing='ij')
     S=np.stack([np.sin(V)*np.sin(U),np.cos(V),np.sin(V)*np.cos(U)],-1);P=S*[.076,.112,.095];x,y,z=[P[...,i].copy() for i in range(3)];G=lambda cx,cy,sx,sy:np.exp(-((np.abs(x)-cx)/sx)**2-((y-cy)/sy)**2)*(z>0)
     zz=G(0,-.018,.011,.022)*.020+G(0,-.032,.013,.010)*.013+G(.0,.012,.010,.03)*.007;zz=zz+G(.028,.022,.024,.008)*.0075-G(.031,.004,.015,.011)*.0125+G(.046,-.018,.02,.018)*.006+G(0,-.055,.022,.006)*.006+G(0,-.066,.02,.006)*.007-G(0,-.0605,.024,.0022)*.004+G(0,-.09,.02,.014)*.012-G(.05,-.055,.018,.02)*.007
@@ -90,6 +90,9 @@ def head(m,skin='skin',mask=True,menpo=None,eyes=True,beard=False):
     if eyes:
         for s in(-1,1):
             q=M();stub=[(.0,-.0125)]+[(.0125*math.cos(a),.0125*math.sin(a)) for a in np.linspace(-1.4,1.4,9)]+[(0,.0125)];lathe(q,stub,'eye',k=16);app(m,rig(M().merge(q,t=c+[s*.030,.004,.0775]),lambda P:one(P,'head')))
+            q=M();lathe(q,[(0,-.0070)]+[(.0070*math.cos(a),.0070*math.sin(a)) for a in np.linspace(-1.3,1.3,7)]+[(0,.0070)],'hair',k=12);app(m,rig(M().merge(q,t=c+[s*.0295,.0035,.0845]),HD)) # 黒目
+            if brow:
+                for i in range(26):w=i/25;p=c+np.array([s*(.013+.036*w),.0215+.010*w-.012*w*w,.0985-.020*w*w]);cord(m,[p,p+[s*.006,.0035*(1-w),.003],p+[s*.012,.001-.003*w,.001-.004*w]],[.0017,.0015,.0004],'hair',HD,k=3)
             for up in(0,1):sheet(m,lambda a,b:c+[s*.030+(a-.5)*.031,.004+(1 if up else -1)*(.0128-b*(.0085 if up else .0065)-abs(a-.5)**2*.022),.0815+.0095*math.cos((a-.5)*2.6)-.002*(1-b)],8,4,skin,lambda P:one(P,'head'),.0015,flip=bool(up))
     # 首・耳
     limb(m,[[0,1.42,-.03],[0,1.5,-.026],[0,1.60,-.01]],[.066,.058,.06],skin,TORSO,fold=0,k=24,n=8)
@@ -127,7 +130,10 @@ def hair_top(m,knot=True,seed=1,mat='hair',long=False):
         for i in range(60):
             e=g.normal(0,1,3);L=.46 if long else .11;cord(m,[k+e*.006,k+[0,.035,-.03]+e*.009,k+[0,-.02 if long else .03,-.085]+e*.014,k+[0,-L,-.10 if long else -.13]+e*(.03 if long else .02)],[.003,.004,.0035,.001],mat,HD if not long else lambda P:wchain(P,['chest','neck','head'],PV['head']+[0,.2,0],.05),k=3,n=9)
         for q in range(3):cord(m,[k+[math.cos(a)*.015,.012+q*.006,-.008+math.sin(a)*.015] for a in np.linspace(0,6.28,11)],.0035,'cord',HD,k=5)
-    for i in range(70):a=g.uniform(-1.3,1.3);p=c+np.array([math.sin(a)*.078,.055,math.cos(a)*.092]);cord(m,[p,p+[g.normal(0,.014),-.035,.016],p+[g.normal(0,.03),-.09,.012]],[.0012,.0009,.0003],mat,HD,k=3)
+    for i in range(70):
+        if long: # 前髪は わきへ流し、目もとを あける
+            a=g.uniform(.42,1.35)*(1 if g.random()<.62 else -1);sg=np.sign(a);p=c+np.array([math.sin(a)*.079,.055,math.cos(a)*.094]);cord(m,[p,p+[sg*.010+g.normal(0,.004),-.035,.012],p+[sg*.016+g.normal(0,.008),-.085,-.004]],[.0013,.0010,.0003],mat,HD,k=3);continue
+        a=g.uniform(-1.3,1.3);p=c+np.array([math.sin(a)*.078,.055,math.cos(a)*.092]);cord(m,[p,p+[g.normal(0,.014),-.035,.016],p+[g.normal(0,.03),-.09,.012]],[.0012,.0009,.0003],mat,HD,k=3)
 def kasa(m):
     """菅笠"""
     c=np.array([0,1.735,-.005]);R0=.305;n=26;t=np.linspace(0,1,n);q=M();pr=[(R0*x+.002,.150*(1-x**1.12)+.004*math.cos(x*60)*(x>.05)) for x in t]
@@ -283,7 +289,7 @@ def build(kind):
     m=M();o=dict(hero=dict(sode='L',kus=4,soden=6),bandit=dict(kote=0,suneate=0),spear=dict(sode='',kus=3),brute=dict(kote=1,suneate=1,bulk=1.16),boss=dict(sode='LR',kus=6,soden=8,bulk=1.04))[kind]
     legs(m,o);torso(m,o);arms(m,o);belt(m,o,swords=kind in('hero','boss','bandit'))
     if kind in('hero','boss','spear'):do_(m,o)
-    if kind=='hero':head(m);menpo(m);hair_top(m,True,long=True);kasa(m)
+    if kind=='hero':head(m,brow=True);menpo(m,mat='menpo');hair_top(m,True,long=True);kasa(m)
     if kind=='bandit':head(m);mask_cloth(m);hair_top(m,True,seed=4)
     if kind=='spear':head(m);hair_top(m,False,seed=6);jingasa(m);mask_cloth(m)
     if kind=='brute':head(m);hair_top(m,True,seed=9);menpo(m,True);fur(m)
