@@ -4,7 +4,7 @@ import {Tape,Player} from './replay.js';
 import {Feats,FEATS} from './feats.js';
 import {COMBOS} from './combos.js';
 import {Trek,POW,GATES,TIER,better} from './trek.js';
-import {Match,FIGHTERS,THROW,KEYS,STAGES,ITEMS,MODS,cpuInput,NOIN,Rng} from './sim.js';
+import {Match,FIGHTERS,THROW,KEYS,STAGES,ITEMS,MODS,cpuInput,NOIN,Rng,BEAT} from './sim.js';
 import {Gfx,COLS} from './gfx.js';
 import {TRIALS,Trial,Rush,RUSH,rushRun,starOf,trialRun} from './trial.js';
 import {MOVES} from './moves.js';
@@ -193,7 +193,7 @@ function selShow(){const L=SEL.s,P=L.filter(s=>s&&s.key!==RK),vs=SEL.mode==='vs'
  const sig=P.map(s=>s.key+(s.col||0)).join()+G.sid;if(selShow.s!==sig||!old){G.setFighters(M.f);selShow.s=sig;}else G.act.forEach((a,i)=>a.f=M.f[i]);cams=vs?{x:0,y:hw>hh?.55:-.45,d:hw>hh?11.6:11}:{x:hw>hh?-1.35:0,y:hw>hh?.95:-.2,d:hw>hh?5.7:10};show('sel');if(selShow.m!==M.show){AU.music('menu');selShow.m=M.show;}}
 const slotF=i=>M?.show&&M.f.find(f=>f.slot===i&&f.st!=='out');
 function enter(i){const f=slotF(i);if(f)Object.assign(f,{y:1.5,vy:-3,ground:null,st:'air',t:0});}
-function flourish(i){const f=slotF(i);if(f){f.x+=0;M.start(f,{kurogane:'U',shigure:'S',hibana:'U',nagi:'U',misaki:'S',amane:'U',iwao:'D'}[f.key]||'S');f.charging=false;}}
+function flourish(i){const f=slotF(i);if(f){f.x+=0;M.start(f,{kurogane:'U',shigure:'S',hibana:'U',nagi:'U',misaki:'S',amane:'U',iwao:'D',tsuzumi:'N'}[f.key]||'S');f.charging=false;}}
 function go(){const vs=SEL.mode==='vs'||SEL.mode==='net';if(SEL.mode==='net'&&!RM.host)return act('nrdy');let P=SEL.s.filter(Boolean);if(P.length<(vs?2:1)||P.some(s=>!s.cpu&&!s.ok)||vs&&SEL.team&&new Set(P.map(s=>s.team)).size<2){AU.ui('no');return;}const h=SEL.mode==='net'?SEL.s[RM.mine]:SEL.s.find(s=>s&&!s.cpu);if(h&&h.key!==RK)ls('last',h.key);
  P=P.map(s=>s.key===RK?{...s,key:KEYS[Math.random()*KEYS.length|0],col:Math.random()*4|0}:{...s});P.forEach((s,i)=>{let n=0;while(n++<4&&P.some((q,j)=>j<i&&q.key===s.key&&(q.col||0)===(s.col||0)))s.col=((s.col||0)+1)%4;});if(SEL.mode==='arcade'){arc={n:window.__gkArcN|0,lose:0,ease:0,me:{...P[0]},order:[...KEYS].sort(()=>Math.random()-.5)};arcStart();return;}if(SEL.mode==='trek'){K=new Trek({key:P[0].key,col:P[0].col||0,dev:P[0].dev},Math.random()*4294967295>>>0);K.handi=SEL.handi|0;ls('trekrun',K.save());show('trek');return;}
  const pl=P.map(s=>({key:s.key,col:s.col||0,...(vs&&SEL.team?{team:s.team%2}:{}),dev:s.dev,cpu:s.cpu||0,handi:s.cpu?0:SEL.handi}));if(SEL.mode==='net'){const st=SEL.stage<0?Math.random()*STAGES.length|0:SEL.stage;RM.go(pl.map((p,i)=>({key:p.key,col:p.col,cpu:p.cpu,handi:0,...(p.team!=null?{team:p.team}:{}),n:P[i].cpu?'COM':P[i].n})),P.map(q=>q.cpu?null:q.id),{...ruleOpt(SEL),stage:st,seed:Math.random()*4294967295>>>0||1},st);return;}if(SEL.mode==='train')pl.push({key:KEYS[(KEYS.indexOf(pl[0].key)+1)%KEYS.length],cpu:0,dummy:1});run={mode:SEL.mode,pl,want:SEL.stage,opt:{...ruleOpt(SEL),train:SEL.mode==='train'}};start();}
@@ -264,7 +264,7 @@ function step(){if(!M)return;let inp;if(RP){rpStep();return;}if(M.show||(isR()&&
  if(M.demo&&M.t>60*40&&M.stop===0){bg();}
  if(!M.demo){const mx=Math.max(...M.f.map(f=>f.hibi)),lo=M.f.some(f=>f.stocks===1&&!M.opt.train&&!M.opt.time);AU.setHeat(clamp(mx/150+(lo?.35:0),0,1));}
  endStep();}
-function endStep(){if(over&&!T){over++;if(over===130&&(scr==='play'||NP)){if(NP){const R=NP.R;NP=null;back.length=0;RM.over(M);netRep(R);}const w=M.f.find(f=>f.rank===1);if(run.mode==='trek'){const me=solo();if(me>=0)gotF(FT.end(M,me,0));ls('feat',FT.b);ignore.t=performance.now()+350;podium(w);trekEnd();AU.music('menu');return;}if(run.mode==='arcade'&&!w.cpu){arc.n++;arc.lose=0;arc.done=arc.n>=6;if(arc.n>(ls('arc')||0))ls('arc',arc.n);}{const me=solo();if(me>=0)gotF(FT.end(M,me,run.mode==='arcade'?arc.n:0));ls('feat',FT.b);}ignore.t=performance.now()+350;podium(w);show('res');AU.music('menu');}}}
+function endStep(){AU.setBeat(!M.demo&&!over&&M.f.some(f=>f.c.beat&&f.st!=='out')?(BEAT.per-M.bc%BEAT.per)%BEAT.per/60:-1);if(over&&!T){over++;if(over===130&&(scr==='play'||NP)){if(NP){const R=NP.R;NP=null;back.length=0;RM.over(M);netRep(R);}const w=M.f.find(f=>f.rank===1);if(run.mode==='trek'){const me=solo();if(me>=0)gotF(FT.end(M,me,0));ls('feat',FT.b);ignore.t=performance.now()+350;podium(w);trekEnd();AU.music('menu');return;}if(run.mode==='arcade'&&!w.cpu){arc.n++;arc.lose=0;arc.done=arc.n>=6;if(arc.n>(ls('arc')||0))ls('arc',arc.n);}{const me=solo();if(me>=0)gotF(FT.end(M,me,run.mode==='arcade'?arc.n:0));ls('feat',FT.b);}ignore.t=performance.now()+350;podium(w);show('res');AU.music('menu');}}}
 // 結果：勝った人を 明るい場所へ 立たせて 正面から見せる
 let podCam=null;
 function podium(w){if(T){M.over=!!w;M.f.forEach(f=>f.rank=f===w?1:9);w=M.f[0];}banner=null;names=[];M.shots.length=0;M.stop=0;for(const f of M.f){if(f===w)Object.assign(f,{x:-1.7,y:0,vx:0,vy:0,kx:0,ky:0,dir:1,st:'idle',t:0,ground:'main',move:null,inv:0,frz:0,flash:0,edge:0});else f.st='out';}podCam={x:hw>hh?-.35:-1.7,y:hw>hh?1.35:-.95,d:hw>hh?8.2:11.5,cut:1};G.cut?.();}
