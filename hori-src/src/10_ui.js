@@ -5,7 +5,7 @@ const toast = (t, ms = 3200) => { if (!t) return; const b = $('#toast'); if ([..
 const hintOnce = (k, t) => { if (!t || S.flags['h_' + k]) return; S.flags['h_' + k] = 1; toast(t, 5200); };
 const statOf = k => { const d = Object.assign({}, I[k]), o = []; if (d.dmg) d.dmg = Math.round(dm(d)); if (d.pow) d.pow = Math.round(pw(d)); if (d.def) d.def += fl(k); if (d.kind === 'pick') o.push('掘る力 ' + d.pow, '速さ ' + (60 / d.use).toFixed(1) + '回/秒'); if (d.kind === 'axe') o.push('切る力 ' + d.pow); if (d.kind === 'sword') o.push('攻撃 ' + d.dmg, '速さ ' + (60 / d.use).toFixed(1) + '回/秒', 'ふきとばし ' + d.kb); if (d.kind === 'bow') o.push('攻撃 ' + d.dmg, '速さ ' + (60 / d.use).toFixed(1) + '回/秒'); if (d.kind === 'ammo') o.push('攻撃 +' + d.dmg); if (d.def) o.push('守り ' + d.def); return o.join('　'); };
 // 「つくる」の 種類わけ（ここに ない kind は「家」）
-const CATS = { '道具': ['pick', 'axe', 'hammer', 'hook', 'rod'], '武器': ['sword', 'spear', 'boom', 'staff', 'bow', 'ammo', 'throw'], '防具': ['armor', 'acc'], '食べ物': ['food', 'use'], '家': [] };
+const CATS = { '道具': ['pick', 'axe', 'hammer', 'hook', 'rod', 'sled'], '武器': ['sword', 'spear', 'boom', 'staff', 'bow', 'ammo', 'throw'], '防具': ['armor', 'acc'], '食べ物': ['food', 'use'], '家': [] };
 const catOf = k => Object.keys(CATS).find(c => CATS[c].includes(I[k].kind)) || '家';
 const UI = {
   dirty: true, open: null, tab: 'craft', chest: null, shop: null, grab: null, rec: null, all: false, gains: [],
