@@ -60,7 +60,7 @@ for p in PARTS:
         ed=np.empty(len(l.data.edges)*2,'i'); l.data.edges.foreach_get('vertices',ed); ed=ed.reshape(-1,2); n_=np.bincount(ed.ravel(),minlength=len(w))[:,None]+1.
         for _ in range(int(os.environ.get('SM',p['sm']))):
             z=w.copy(); np.add.at(z,ed[:,0],w[ed[:,1]]); np.add.at(z,ed[:,1],w[ed[:,0]]); w=z/n_
-        k_=np.sort(w,1)[:,-4][:,None]; w=np.where(w<np.maximum(k_,.02),0,w); w/=w.sum(1,keepdims=True)
+        k_=np.sort(w,1)[:,-min(4,w.shape[1])][:,None]; w=np.where(w<np.maximum(k_,.02),0,w); w/=w.sum(1,keepdims=True)
     if p.get('twin'):  # 布の 裏は いちばん近い 表と 同じに 動かす（ずれると 裏地が 表へ つきぬける）
         from mathutils.kdtree import KDTree
         sd=p['twin'](co); O=np.nonzero(sd>0)[0]; I=np.nonzero(sd<=0)[0]; kd=KDTree(len(O))

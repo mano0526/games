@@ -18,9 +18,9 @@ class JetI{constructor(t,o){this.t=t;const g=this.g=new T.Group(),s=t.src.clone(
  pose(p,r,y,ab,dt){const c=this.c,k=damp(9,dt);c.p+=(p-c.p)*k;c.r+=(r-c.r)*k;c.y+=(y-c.y)*k;c.ab+=(ab-c.ab)*damp(5,dt);const P=this.parts,H=this.t.j.hinge;
   // 作った座標：y が 右、z が 上。後縁を 上げる＝ y軸まわりに −
   const set=(n,a,x,yy,z)=>{const m=P[n];if(m)m.quaternion.setFromAxisAngle(ax.set(x,yy,z).normalize(),a)};
-  const f=H.flapL;set('flapL',-(c.r*.38)-(-c.p*.10),f[0],f[1],f[2]);set('flapR',(c.r*.38)-(-c.p*.10),-f[0],f[1],-f[2]);
-  set('stabL',-(c.p*.32+c.r*.12),0,1,0);set('stabR',-(c.p*.32-c.r*.12),0,1,0);set('canL',c.p*.3,0,1,0);set('canR',c.p*.3,0,1,0);const u=H.rudL;set('rudL',c.y*.4,u[0],u[1],u[2]);set('rudR',c.y*.4,u[0],-u[1],u[2]);
-  const a=c.ab;for(const m of this.fl){m.visible=a>.02;m.material.uniforms.uA.value=a;m.material.uniforms.uT.value=U.uTime.value+this.sd;m.scale.z=(m.scale.x)*(.55+a*.9)}}}
+  const f=H.flapL,B=(this.brk||0)*.40;set('flapL',-(c.r*.38)-(-c.p*.10),f[0],f[1],f[2]);set('flapR',(c.r*.38)-(-c.p*.10),-f[0],f[1],-f[2]);
+  set('stabL',-(c.p*.32+c.r*.12),0,1,0);set('stabR',-(c.p*.32-c.r*.12),0,1,0);set('canL',c.p*.3,0,1,0);set('canR',c.p*.3,0,1,0);const u=H.rudL;set('rudL',c.y*.4+B,u[0],u[1],u[2]);set('rudR',c.y*.4-B,u[0],-u[1],u[2]);
+  const a=c.ab;for(const m of this.fl){m.visible=a>.02;m.material.uniforms.uA.value=a;m.material.uniforms.uT.value=U.uTime.value+this.sd;m.scale.z=(m.scale.x)*(.55+a*1.5)}}}
 let fg;function flameGeo(){if(fg)return fg;const P=[],I=[],Uv=[];const n=20,m=24;for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const t=i/n,a=j/m*Math.PI*2,r=.37*Math.pow(1-t*.96,.72)*(1+.10*Math.sin(t*3.14));P.push(Math.cos(a)*r,Math.sin(a)*r,t*4.6-.25);Uv.push(j/m,t)}for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=i*(m+1)+j;I.push(a,a+1,a+m+1,a+1,a+m+2,a+m+1)}
  // 奥の 光る円
  const b=P.length/3;P.push(0,0,-.9);Uv.push(.5,-1);for(let j=0;j<=m;j++){const a=j/m*Math.PI*2;P.push(Math.cos(a)*.44,Math.sin(a)*.44,-.9);Uv.push(j/m,-2)}for(let j=0;j<m;j++)I.push(b,b+1+j,b+2+j);
