@@ -50,7 +50,7 @@ export class Hud{
  me(t){if(!this.G.set.cap)return;const e=$('#sb');e.textContent='「'+t+'」';clearTimeout(this.mt);this.mt=setTimeout(()=>e.textContent='',1300)}
  // 思いがけない できごとの 知らせ。at＝どちらを 見れば よいか（画面の 外の 時だけ 矢印）
  jk(t,d,k){const e=$('#jk');this.jkk=t?k:null;if(!t){e.className='';return}e.className='on '+k;e.innerHTML=`<i></i><div><b>${t}</b><span>${d}</span></div>`}
- jkdir(a){const i=$('#jk i');if(i){const o=Math.abs(a)>.6;i.style.display=o?'':'none';i.textContent=a>0?'◀':'▶'}}
+ jkdir(a){const i=$('#jk i');if(i){const o=Math.abs(a)>.6;i.style.display=o?'':'none';$('#jk').classList.toggle('see',Math.abs(a)<.42);i.textContent=a>0?'◀':'▶'}}
  flash(t,b){const e=$('#fl');e.textContent=t;e.className=b?'':'n';void e.offsetWidth;e.classList.add('a')}
  toast(t){const e=$('#ts');e.textContent=t;e.className='on';clearTimeout(this.tt);this.tt=setTimeout(()=>e.className='',1900)}
  hint2(t){this.h2=t}
