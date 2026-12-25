@@ -6,9 +6,9 @@ def tex(k, R, r=2048):
 for kind in sys.argv[1:]:
     R = dict(np.load(S + f'/work/{kind}.npz')); bpy.ops.wm.open_mainfile(filepath=S + f'/work/{kind}.blend'); o = bpy.data.objects[kind]; M, A_ = tex(kind, R); b = lambda x: (np.clip(x, 0, 1) * 255 + .5).astype('u1')
     if kind != 'squid':
-        sv(cv2.resize(b(np.dstack([A_[..., 0], M[..., 2], M[..., 1]])), (1024, 1024), interpolation=cv2.INTER_AREA), f'tex/{kind}_m.jpg', 88)
-        g = geom(o)[0]; p = g['pos']; z = p[:, 2]; y = p[:, 1]
-        jaw = np.clip((z - .44) / .1, 0, 1) * np.clip((-.055 - .02 - y + (z - .5) * -.12) / .02, 0, 1); pec = np.clip((np.abs(p[:, 0]) - .085) / .16, 0, 1) * (np.abs(z - .28) < .16) * (y < .06); tail = np.clip((-.1 - z) / .75, 0, 1); g['x'] = np.stack([jaw, pec, tail, np.ones(len(z))], 1); g.pop('tint', 0); packgeo([g], f'../salvage/mdl/{kind}.bin'); continue
+        sv(cv2.resize(b(np.dstack([A_[..., 0], M[..., 2], M[..., 1]])), (min(1024, A_.shape[0]),) * 2, interpolation=cv2.INTER_AREA), f'tex/{kind}_m.jpg', 88)
+        g = geom(o)[0]; p = g['pos']; from kinds import KS; q_ = KS.get(kind, {}); hs = q_.get('hs', 1.); z = (p[:, 2] - .45) / hs + .45; y = (p[:, 1] + .055) / hs - .055
+        jaw = np.clip((z - .44) / .1, 0, 1) * np.clip((-.055 - .02 - y + (z - .5) * -.12) / .02, 0, 1); pec = np.clip((np.abs(p[:, 0]) - .085) / .16, 0, 1) * (np.abs(p[:, 2] - .28) < .16) * (p[:, 1] < .06) * (0 if q_.get('nopec') else 1); z = p[:, 2]; y = p[:, 1]; tail = np.clip((-.1 - z) / .75, 0, 1); g['x'] = np.stack([jaw, pec, tail, np.ones(len(z))], 1); g.pop('tint', 0); packgeo([g], f'../salvage/mdl/{kind}.bin'); continue
     sv(cv2.resize(b(np.dstack([M[..., 0] * 0, M[..., 2], M[..., 1]])), (1024, 1024), interpolation=cv2.INTER_AREA), 'tex/squid_m.jpg', 90)
     J = dict(hips=(0, .60, 0), spine=(0, .74, 0), chest=(0, .92, 0), head=(0, 1.10, .01), m1=(0, 1.30, -.02), m2=(0, 1.45, -.075), m3=(0, 1.60, -.16), shL=(.155, 1.02, 0), elL=(.315, .845, -.01), haL=(.465, .69, .03), hiL=(.082, .58, 0), knL=(.095, .33, .012), anL=(.105, .095, -.01))
     B = ['hips', 'spine', 'chest', 'head', 'm1', 'm2', 'm3', 'shL', 'elL', 'haL', 'hiL', 'knL', 'anL', 'shR', 'elR', 'haR', 'hiR', 'knR', 'anR']

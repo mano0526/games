@@ -110,6 +110,22 @@ g.tube([(0.05, .3, .1), (.09, .75, .02), (.16, 1.18, -.1)], [.045, .04, .03], 'm
 g.tube([(-.2, .32, -.18), (-.24, .62, -.3)], .035, 'beam', n=10); g.box((-.19, .38, .12), (.26, .2, .22), 'mast', (.9, .8, .7), R=rotZ(.35) @ rotY(.2), b=.02); g.box((-.17, .40, .235), (.16, .09, .02), 'glass', R=rotZ(.35) @ rotY(.2))
 chain_([(math.sin(t) * .32, math.cos(t) * .36 - .02, .26 + .03 * math.sin(t * 2)) for t in np.linspace(0, 2 * math.pi, 40)], .045); chain_([(math.sin(t) * .30, math.cos(t) * .34 - .01, -.22 - .04 * math.sin(t * 2)) for t in np.linspace(0, 2 * math.pi, 40)], .045); chain_([(.31, .0, .25), (.36, -.16, .2), (.37, -.34, .22)], .04)
 g.tube([(.37, -.34, .22), (.37, -.62, .22)], .022, 'beam', n=8); g.tube([(.37 + math.sin(t) * .17, -.45 - math.cos(t) * .17, .22) for t in np.linspace(-1.5, 1.5, 15)], [.01] + [.03] * 13 + [.01], 'beam', n=8); g.box((.37, -.38, .22), (.2, .03, .03), 'beam')
+# --- 灯り玉を 入れた あみ（中の玉は ゲーム側で 同じ房を ならべる）・鐘・桶
+g = new('sack'); wob = lambda t: 1 + .05 * math.sin(t * 3.1)
+for sg in (-1, 1):
+    for i in range(7): g.tube([(math.cos(a_) * math.cos(b_) * .205 * wob(a_), .02 + math.sin(b_) * .165, math.sin(a_) * math.cos(b_) * .20 * wob(a_)) for b_ in np.linspace(-1.25, 1.3, 13) for a_ in [i / 7 * 2 * math.pi + sg * b_ * .9]], .0065, 'rope', (.75, .62, .46), n=5, scale=.1)
+g.tube([(math.cos(t) * .062, .178, math.sin(t) * .06) for t in np.linspace(0, 2 * math.pi, 15)], .014, 'rope', (.8, .66, .48), n=6, scale=.1); g.tube([(0, .178, .06), (.03, .235, .05), (.0, .26, -.0), (-.04, .22, -.05)], .010, 'rope', (.8, .66, .48), n=6, scale=.1)
+g = new('bell'); g.lathe([(0, 0), (.03, 0), (.050, -.008), (.066, -.03), (.080, -.075), (.088, -.13), (.100, -.18), (.112, -.205), (.140, -.25), (.142, -.262), (.128, -.262), (.096, -.20), (.080, -.14), (.066, -.05), (0, -.03)][::-1], 'brass', BR, n=30, scale=.5)
+for y, r in ((-.035, .071), (-.17, .100), (-.215, .120)): g.tube(circ(r, 26, y), .006, 'brass', BR, n=6, cap=False)
+g.tube([(0, -.05, 0), (.01, -.24, 0)], .009, 'steel', DK, n=8); g.lathe([(0, -.035), (.026, -.026), (.036, 0), (.026, .026), (0, .035)], 'steel', DK, n=14, T=(.01, -.262, 0)); g.tube([(.032 * math.cos(t), .018 + .032 * math.sin(t), 0) for t in np.linspace(-.5, 3.64, 13)], .010, 'steel', DK, n=8)
+g = new('pail')
+for i in range(14):  # 板を ならべて たがで しめる
+    a = i / 14 * 2 * math.pi; w = 2 * math.pi / 14; c = rng.uniform(.75, 1.1); g.grid(3, 4, lambda u, v, a=a, w=w: ((.107 + .044 * v) * math.cos(a - (u - .5) * w * .97), -.13 + .26 * v, (.107 + .044 * v) * math.sin(a - (u - .5) * w * .97)), 'wood', tuple(np.array(WD) * c), uvs=(.12, .5)); g.grid(3, 4, lambda u, v, a=a, w=w: ((.094 + .044 * v) * math.cos(a + (u - .5) * w), -.12 + .25 * v, (.094 + .044 * v) * math.sin(a + (u - .5) * w)), 'wood', tuple(np.array(WD) * c * .7), uvs=(.12, .5))
+    g.grid(3, 1, lambda u, v, a=a, w=w: ((.151 - .013 * v) * math.cos(a - (u - .5) * w), .13, (.151 - .013 * v) * math.sin(a - (u - .5) * w)), 'wood', WD, uvs=(.12, .03))
+g.lathe([(0, -.13), (.107, -.13)][::-1], 'wood', WD, n=28); g.lathe([(0, .085), (.134, .085)][::-1], 'glow', (1, 1, 1), n=28)
+for y, r in ((-.075, .118), (.055, .140)): g.lathe([(r - .002, y - .014), (r + .004, y - .014), (r + .009, y + .014), (r + .001, y + .014)], 'brass', BR, n=32, scale=.3)
+for s in (-1, 1): g.box((s * .152, .105, 0), (.014, .07, .045), 'steel', DK, b=.004, scale=.2)
+g.tube([(math.cos(t) * .155, .115 + math.sin(t) * .10, math.sin(t) * .06) for t in np.linspace(0, math.pi, 17)], .011, 'rope', (.75, .62, .46), n=8, scale=.1)
 if __name__ == '__main__':
     from export import geom, packgeo; s = reset(); w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND').inputs[0].default_value = (1, 1, 1, 1)
     M = {}
