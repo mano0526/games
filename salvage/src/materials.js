@@ -100,16 +100,16 @@ const SURF = /* glsl */`
 #ifdef STAGE
  { vec3 l=texture2D(uLM,vU2).rgb; gLM=l*l*4.; }
  // ---- インク
- { vec4 k=texture2D(uInk,vU2); float w1=vn(vW*7.)*.6+vn(vW*17.)*.4; float A=k.r+(w1-.5)*.34*smoothstep(0.,.3,k.r)*(1.-smoothstep(.75,1.,k.r)), Bk=k.g+(w1-.5)*.34*smoothstep(0.,.3,k.g)*(1.-smoothstep(.75,1.,k.g));
+ { vec4 k=texture2D(uInk,vU2); float w1=vn(vW*3.4); float A=k.r+(w1-.5)*.16*smoothstep(0.,.3,k.r)*(1.-smoothstep(.75,1.,k.r)), Bk=k.g+(w1-.5)*.16*smoothstep(0.,.3,k.g)*(1.-smoothstep(.75,1.,k.g));
   float fw=clamp(fwidth(A)+fwidth(Bk),.01,.4); float ca=smoothstep(.46-fw,.50+fw,A), cb=smoothstep(.46-fw,.50+fw,Bk)*(1.-ca); float c=ca+cb;
   if(c>.002){ float I=max(A,Bk); float age=max(0.,uT-k.b); float wt=exp(-age/16.); float dry=1.-exp(-max(0.,age-3.)/26.);
    float rim=smoothstep(.46,.60,I)*(1.-smoothstep(.62,.92,I)*.35); float rip=vn(vec3(vW.xz*3.2+vW.y*2.,uT*.35*wt))*.5+vn(vec3(vW.xz*7.5-vW.y*5.,uT*.5*wt+4.))*.25;
    gH=rim*.030+rip*mix(.004,.013,wt)+(1.-c)*0.; gHs=c*smoothstep(17.,5.,length(vViewPosition)); gCav=mix(1.,.40,c); 
    float sw=vn(vW*2.3+k.b*.7); vec3 ia=mix(uInkA*.62,uInkA*1.35+vec3(.0,.05,.03),sw); ia=mix(ia,vec3(.05,.10,.30),smoothstep(.55,.9,vn(vW*1.1+20.))*.35);
    vec3 ib=mix(uInkB*.45,uInkB*1.6,sw); float fz=pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),2.); ib+=vec3(.10,.05,.09)*fz*wt*(.5+.5*sin(sw*22.+vec3(0,2,4)));
-   vec3 ic=mix(ib,ia,ca/max(c,1e-3)); ic*=mix(.86,1.,wt)*mix(.8,1.06,rim); float gr=vn(vW*46.); ic*=mix(1.,.80+.36*gr,dry*.8);
+   vec3 ic=mix(ib,ia,ca/max(c,1e-3)); ic*=mix(.86,1.,wt)*mix(.8,1.06,rim); float gr=vn(vW*9.); ic*=mix(1.,.90+.16*gr,dry*.8);
    alb=mix(alb,ic,c*.97); gR=mix(gR,mix(mix(.085,.15,rip),.46+.14*gr,dry),c); gMt*=1.-c; gNm.xy*=1.-c*mix(.93,.55,dry);
-   float sp=smoothstep(.80,.90,vn(vW*11.))*smoothstep(.4,.6,vn(vec3(vW.xz*1.3,uT*.5))); gEm+=uGlowA*ca*(.045+.30*exp(-age*1.6)+sp*.42*(1.-dry*.55)+rim*(1.-smoothstep(.5,.66,I))*.10)*uGl; } }
+   float sp=smoothstep(.84,.94,vn(vW*5.))*smoothstep(.4,.6,vn(vec3(vW.xz*1.3,uT*.5))); gEm+=uGlowA*ca*(.045+.30*exp(-age*1.6)+sp*.42*(1.-dry*.55)+rim*(1.-smoothstep(.5,.66,I))*.10)*uGl; } }
 #endif
 #if defined(XT)
  XT
@@ -123,7 +123,7 @@ const SQUID = /* glsl */`
  alb=mix(alb,uInkB*1.4,uHurt*smoothstep(.62-uHurt*.35,.72-uHurt*.35,vn(vOP*9.+3.))); `;
 const SALMON = /* glsl */`
  alb=texture2D(uC,vUA).rgb; nr=texture2D(uN,vUA).rgb; vec3 mm=texture2D(uM,vUA).rgb; gNm=vec3((nr.xy*2.-1.)*1.25,1.); gR=mix(nr.b*.62,nr.b,uSc)*.9; gMt=mm.r; gSkin=mm.g; gAO=mm.b*mix(.5,1.,smoothstep(-.7,.5,normalize(vWN).y));
- alb*=mix(vec3(1.),mix(vec3(.75,.95,1.1),vec3(1.2,.8,.72),vIB.x),.6)*mix(.8,1.12,vIB.y); { float s=smoothstep(.55,.75,vn(vOP*6.+vIB.x*30.)); alb=mix(alb,vec3(.14,.05,.02),s*.4); gR=mix(gR,.7,s*.5); }
+ alb*=mix(vec3(1.),mix(vec3(.75,.95,1.1),vec3(1.2,.8,.72),vIB.x),.6)*mix(.8,1.12,fract(vIB.y)); { float bk=floor(vIB.y+.001); if(bk>.5&&bk<9.5){ vec3 pc=bk<1.5?vec3(.80,.13,.035):bk<2.5?vec3(.92,.56,.05):bk<3.5?vec3(.10,.50,.52):bk<4.5?vec3(.42,.50,.10):bk<7.5?vec3(.30,.10,.34):vec3(.86,.80,.62); float bn=smoothstep(.38,.46,abs(fract(vOP.z*4.2+vOP.y*.7+(vn(vOP*7.)-.5)*.22)-.5)*2.); float up=smoothstep(-.10,-.02,vOP.y)*smoothstep(.40,.30,vOP.z); alb=mix(alb,mix(vec3(.018,.014,.014),pc*(.75+.5*vn(vOP*22.)),bn),up*.90); gMt*=1.-up*.8; } else if(bk<.5) alb*=vec3(.62,.66,.72); } { float s=smoothstep(.55,.75,vn(vOP*6.+vIB.x*30.)); alb=mix(alb,vec3(.14,.05,.02),s*.4); gR=mix(gR,.7,s*.5); }
  { float k=smoothstep(.66-vIA.y*.62,.74-vIA.y*.62,vn(vOP*8.+vIB.x*9.)*.7+vn(vOP*19.)*.3); k*=step(.01,vIA.y); alb=mix(alb,uInkA*.75,k*.92); gR=mix(gR,.06,k); gMt*=1.-k; gEm+=uGlowA*k*.07; }
  { vec3 e=vec3(abs(vOP.x)-uEye.x,vOP.yz-uEye.yz); float d=length(e); float rl=smoothstep(uEye.w*1.7,uEye.w*.8,d); gEm+=mix(vec3(1.3,.62,.10),vec3(3.2,.25,.05),vIA.w)*rl*.10; }
  { float th=smoothstep(.70,.50,vOP.z)*smoothstep(.42,.5,vOP.z)*smoothstep(.09,.03,abs(vOP.x))*smoothstep(.0,-.05,vOP.y)*smoothstep(-.13,-.08,vOP.y); gEm+=vec3(1.6,.55,.09)*th*vIB.w*2.; float bl=smoothstep(.0,-.12,vOP.y)*smoothstep(.30,.05,abs(vOP.z-.05)); gEm+=vec3(1.5,.5,.08)*bl*vIB.w*(.55+.45*sin(uT*2.4))*.8; }

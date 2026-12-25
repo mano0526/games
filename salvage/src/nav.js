@@ -14,3 +14,24 @@ export class Nav {
     if (g[b] > 1e8) return null; const o = []; let k = b; while (k >= 0 && o.length < 400) { o.push([this.c(k / N | 0), this.c(k % N)]); k = f[k]; } o.reverse(); o[o.length - 1] = [x1, z1]; o.len = g[b] * S; return o;
   }
 }
+// 敵の追いかけ道：相手の場所から 全部のますへ「あと どれくらい」を広げておき、敵は 数の小さい方へ進む。
+// 段は よじ登れる（遠回りより 少し高いだけ）。箱・タンク・コンテナは 体の太さぶん よける
+const BIN = 256;
+export class Chase {
+  constructor(w) {
+    this.w = w; const nk = ['container', 'tank', 'crate', 'prop', 'mast']; this.h = new Float32Array(N * N).fill(-9); this.lv = new Float32Array(N * N); this.core = [0, 1].map(() => new Uint8Array(N * N)); this.edge = [0, 1].map(() => new Uint8Array(N * N)); this.F = new Map(); this.b = Array.from({ length: BIN }, () => []);
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const x = c0(i), z = c0(j), k = i * N + j; for (const b of w.near(x, z)) { if (b.kind === 'pont' || b.kind === 'rail') continue; const [a, c] = w.loc(b, x, z), D = b.t === 'cyl' ? Math.hypot(a, c) - b.r : Math.hypot(Math.max(0, Math.abs(a) - b.hx), Math.max(0, Math.abs(c) - b.hz)); if (nk.includes(b.kind)) { [.34, .80].forEach((r, q) => { if (D < r) this.core[q][k] = 1; else if (D < r + .75) this.edge[q][k] = 1; }); } else if (D <= 0) this.h[k] = Math.max(this.h[k], w.top(b, a, c)); } }
+  }
+  cell(x, z) { const i = Math.floor((x - O) / S), j = Math.floor((z - O) / S); return i < 0 || j < 0 || i >= N || j >= N ? -1 : i * N + j; }
+  // 相手 id ごとに 0.5秒に1回だけ 作り直す
+  get(id, x, z, big, t, water, goal) {
+    const key = id * 2 + big; let f = this.F.get(key); if (f && t - f.t < .5 && t >= f.t) return f; if (!f) this.F.set(key, f = { d: new Int32Array(N * N), t: 0 }); f.t = t + (id % 4) * .03; const d = f.d, C = this.core[big], E = this.edge[big], lv = this.lv, B = this.b; d.fill(1e9); for (let k = 0; k < N * N; k++) lv[k] = Math.max(this.h[k], water - .32); const gx = goal ? goal.x : 1e3, gz = goal ? goal.z : 1e3, gr = big ? .75 : .35; f.g = [gx, gz, 1.06 + gr, .74 + gr]; const bad = k => C[k] || (Math.abs(c0(k / N | 0) - gx) < 1.06 + gr && Math.abs(c0(k % N) - gz) < .74 + gr && Math.abs(lv[k] - goal.y) < 1);
+    let s = this.cell(x, z); if (s < 0) { s = this.cell(Math.max(-28, Math.min(28, x)), Math.max(-28, Math.min(28, z))); } const q0 = []; if (bad(s)) { const i = s / N | 0, j = s % N; let m = 99; for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) { const p = i + a, r = j + b; if (p < 0 || r < 0 || p >= N || r >= N || bad(p * N + r)) continue; const l = a * a + b * b; if (l < m - .01) { m = l; q0.length = 0; } if (l < m + .01) { m = l; q0.push(p * N + r); } } } else q0.push(s); for (const k of q0) { d[k] = 0; B[0].push(k); }
+    let left = q0.length, v = 0; while (left > 0 && v < 1e5) { const L = B[v % BIN]; while (L.length) { const k = L.pop(); left--; if (d[k] !== v) continue; const i = k / N | 0, j = k % N; for (const [di, dj, c] of K8) { const p = i + di, r = j + dj; if (p < 0 || r < 0 || p >= N || r >= N) continue; const m = p * N + r; if (bad(m)) continue; if (di && dj && (bad(i * N + r) || bad(p * N + j))) continue; const dh = lv[k] - lv[m]; const w = v + (c * 10 | 0) + (E[m] ? 7 : 0) + (dh > .55 ? 22 + dh * 11 | 0 : dh < -.6 ? 5 : 0); if (w < d[m]) { d[m] = w; B[w % BIN].push(m); left++; } } } v++; } for (const L of B) L.length = 0; return f;
+  }
+  // つぎに めざす点：道を 数ます先まで 見て、まっすぐ行ける いちばん遠い所
+  next(f, x, z, big, n = 7) { let k = this.cell(x, z); if (k < 0) return null; const d = f.d, C = this.core[big]; if (d[k] > 1e8) { const i = k / N | 0, j = k % N; let b = -1, m = 1e9; for (let a = -3; a <= 3; a++) for (let c = -3; c <= 3; c++) { const p = i + a, r = j + c; if (p < 0 || r < 0 || p >= N || r >= N) continue; const v = d[p * N + r] + (a * a + c * c) * 30; if (v < m) { m = v; b = p * N + r; } } return b < 0 ? null : [c0(b / N | 0), c0(b % N)]; }
+    if (d[k] === 0) return null; const P = []; while (P.length < n) { const i = k / N | 0, j = k % N; let b = -1, m = d[k]; for (const [di, dj] of K8) { const p = i + di, r = j + dj; if (p < 0 || r < 0 || p >= N || r >= N) continue; if (di && dj && (d[i * N + r] > 1e8 || d[p * N + j] > 1e8)) continue; const v = d[p * N + r]; if (v < m) { m = v; b = p * N + r; } } if (b < 0) break; P.push(b); k = b; if (m === 0) break; } if (!P.length) return null;
+    for (let q = P.length - 1; q > 0; q--) { const tx = c0(P[q] / N | 0), tz = c0(P[q] % N), l = Math.hypot(tx - x, tz - z), m = Math.ceil(l / .35); let ok = true; const y0 = this.lv[this.cell(x, z)]; for (let u = 1; u <= m && ok; u++) { const c = this.cell(x + (tx - x) * u / m, z + (tz - z) * u / m); if (c < 0 || d[c] > 1e8 || C[c] || Math.abs(this.lv[c] - y0) > 1.2 && u < m && q > 2) ok = false; } if (ok) return [tx, tz]; } return [c0(P[0] / N | 0), c0(P[0] % N)]; }
+}
+const c0 = i => O + (i + .5) * S;
