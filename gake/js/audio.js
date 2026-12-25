@@ -47,3 +47,6 @@ function taiko(d,v,f=78){const q=C.createOscillator(),g=C.createGain();q.frequen
 function tick(){if(!C||!mode||C.state!=='running')return;const bpm=mode==='menu'?84:132+heat*10,s16=60/bpm/4;if(next<C.currentTime-.5)next=C.currentTime+.05;while(next<C.currentTime+.18){const i=step%64,b=step%16,sec=Math.floor(step/64)%4;const d=next;if(mode==='menu'){if(b===0)pluck(BA[(step/16|0)%8],d,3.2,.30,'sawtooth');for(const [n,s,l] of TH)if(s*2===i)pluck(n,d,l*s16*2+1.1,.16);if(i===0||i===38)taiko(d,.3,60);}
   else{if(b===0||b===6||b===10)taiko(d,.62);if(b===4||b===12)taiko(d,.34,120);if(heat>.4&&b%2===1)taiko(d,.10+heat*.08,190);if(i>=60)taiko(d,.35,150);if(b%4===0||b%4===3)pluck(BA[(step/8|0)%8]+(b%4===3?12:0),d,s16*2.4,.30,'sawtooth');if(sec!==1)for(const [n,s,l] of TH)if(s*2===i){pluck(n+(sec===3?12:0),d,l*s16*2+.3,.20);if(sec>=2)pluck(n-12,d,l*s16*2+.2,.10,'sawtooth');}if(sec===1&&b%2===0)pluck([62,65,69,72,74,72,69,65][(b/2)|0]+(step/16%4<2?0:-2),d,.25,.11);}
   step++;next+=s16;}}
+
+// 画面が 隠れている間は 音を 止める（自分で 止めた時だけ もどす）
+let zz=0;export function sleep(v){if(!C)return;if(v&&C.state==='running'){zz=1;C.suspend();}else if(!v&&zz){zz=0;C.resume();}}

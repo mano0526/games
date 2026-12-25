@@ -369,6 +369,12 @@
   - 広いそでの闘士は、手を 真上へ上げると そでが 顔を かくす。手は 前寄り（z .4 前後）に。
   - 闘士を足す時に 触る所：chars.py（SCALE・BK・BH・WPN・形）→ MODE=bake → pack.py の一覧／anim.js（STY・base・CLIPS・STK・taunt・win）／gfx.js（FC2・COLS・arts・mark・clothDefs・残光の長さ）／sim.js（FIGHTERS・TUNE・硬直の表・THROW・X・LV1・COM）／main.js の flourish／combos.mjs／feats.js の人数／thumbs.js face。
   - シェーダーに 1行足す時は 必ず改行 `\n` で終える（次の行が #define だと 全体が こわれて その物だけ 見えなくなる）。
+- **第14版（操作感・UI・バグ取り）**：
+  - 入力の手助けは sim.js：`aim(f)`（押した瞬間の向き `bx/by`）、`attack()` の はじめ（押しずれ1〜2コマを 直す）、`f.coy`（足が はなれてから 7コマは とべる）、`f.dnb`（急降下の 早押し）、`f.dw`（台おりは 5コマ 待つ）。確かめは `node gake/tools/feel.mjs`。
+  - `dw` を 毎コマ 入れ直すと COMが 台から おりられなくなり、試合が 3倍 長くなった。**入力の処理を いじったら 強さの試験で「時間」も 見る。**
+  - でたらめ操作の試験 `node gake/tools/fuzz.mjs 種`（45秒。止まった・床の中・控えのずれを 数える。「つかみ残り hit」は 画面が 止まっている間だけの 見かけ）。画面の操作の試験は `gake/tools/ops.js 0|1`（配信 8770 が いる）。
+  - `Match.snap()` は サドンデス `sd`・残り時間 `opt.time`・`over` と、COMが ねらう道具 `ai.it` の つなぎ直しも 持つ。
+  - 技表は `moves.js`（説明だけ。名前は sim.js から）。**技の中身を 変えたら 説明も 直す。** 操作の説明は 決め打ちせず `keyLine()` を使う。
 - Poly Haven は 以前は通信できなかったが、2026-12-25 の環境の案内では `api.polyhaven.com`・`dl.polyhaven.org` が 許可されている（ガケップチでは まだ使っていない）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
 
 ## 鉄潮（teccho.html、2026-12-25 新規）
