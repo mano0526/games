@@ -80,23 +80,24 @@ export function propMat(t,b){const m=new T.MeshStandardMaterial({map:t.c,normalM
   m.customProgramCacheKey=()=>'ph'+b;return m}
 const PH=SC.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );',`reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );
  { float bk = saturate( dot( -geometryNormal, directLight.direction ) ); float vl = pow( saturate( dot( -geometryViewDir, directLight.direction ) ), 3. ); reflectedLight.directDiffuse += directLight.color * diffuseBRDF * vec3(1.05,.86,.52) * ( bk * .62 + vl * .55 ) * uTrans; }`);
+const LAYC=`\nvec3 layC(float d,float n){d+=(n-.5)*.16;return mix(mix(vec3(1.),vec3(.80,.90,.60),smoothstep(.30,.42,d)),vec3(.62,.42,.27),smoothstep(.88,1.02,d));}\n`;
 export function hayBase(tx){const m=new T.MeshStandardMaterial({map:tx.map,normalMap:tx.n,roughness:.78,envMapIntensity:1});m.normalScale.set(1.1,1.1);
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float hao;varying float vA;varying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvA=hao;vW=transformed;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vA;varying vec3 vW;uniform float uTrans,uWet;'+noiseGL).replace('#include <lights_physical_pars_fragment>',PH)
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float hao;attribute float dep;varying float vDp;varying float vA;varying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvA=hao;vDp=dep;vW=transformed;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vA;varying float vDp;varying vec3 vW;uniform float uTrans,uWet;'+noiseGL+LAYC).replace('#include <lights_physical_pars_fragment>',PH)
     .replace('#include <map_fragment>',`if(vW.y<.004)discard;
       vec2 e=vMapUv+vec2(fN(vW.xz*1.7),fN(vW.zx*1.7+5.))*.5;vec4 a=texture2D(map,vMapUv),b=texture2D(map,e.yx*.93+.37);diffuseColor*=mix(a,b,smoothstep(.46,.54,fN(vW.xz*2.3+9.)+(b.g-a.g)*.5));
       {vec3 f1=texture2D(map,vMapUv.yx*2.7+.13).rgb;float nr=smoothstep(3.4,1.2,length(vViewPosition));diffuseColor.rgb*=mix(vec3(1.),.25+f1/vec3(.339,.232,.10)*.75,.75*nr);}
-      diffuseColor.rgb*=.80*vA*(.75+.5*fN(vW.xz*3.));diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.56,.48),uWet*.7);`)
+      diffuseColor.rgb*=.80*vA*(.75+.5*fN(vW.xz*3.));diffuseColor.rgb*=layC(vDp,fN(vW.xz*6.));diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.56,.48),uWet*.7);`)
     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.5,uWet*.7);')
     .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=pow(vA,1.3)*vec3(1.20,1.03,.87);reflectedLight.indirectSpecular*=vA*vA*.6;')};m.customProgramCacheKey=()=>'hb';return m}
 export function strawMat(tx){const m=new T.MeshStandardMaterial({map:tx.map,normalMap:tx.n,roughness:.52,vertexColors:true,side:T.DoubleSide,envMapIntensity:1});m.normalScale.set(.5,.5);m.defines={...m.defines,SOFT_LITE:1};
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vA;varying vec3 vT;').replace('#include <color_vertex>',`vColor=vec4(1.);vA=1.;vT=color.rgb;
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vA;varying float vDp;varying vec3 vT;').replace('#include <color_vertex>',`vColor=vec4(1.);vA=1.;vDp=0.;vT=color.rgb;
       #ifdef USE_INSTANCING_COLOR
-      vA=instanceColor.g;vT*=instanceColor.r/max(instanceColor.g,.05);
+      vA=instanceColor.g;vDp=(1.-instanceColor.b)*2.;vT*=instanceColor.r/max(instanceColor.g,.05);
       #endif`);
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vA;varying vec3 vT;uniform float uTrans,uWet;').replace('#include <lights_physical_pars_fragment>',PH)
-    .replace('#include <color_fragment>','diffuseColor.rgb*=vT*1.18*mix(.5,1.,vA);diffuseColor.rgb*=mix(vec3(1.),vec3(.60,.54,.46),uWet*.7);')
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vA;varying float vDp;varying vec3 vT;uniform float uTrans,uWet;'+LAYC).replace('#include <lights_physical_pars_fragment>',PH)
+    .replace('#include <color_fragment>','diffuseColor.rgb*=vT*1.18*mix(.5,1.,vA);diffuseColor.rgb*=layC(vDp,.5);diffuseColor.rgb*=mix(vec3(1.),vec3(.60,.54,.46),uWet*.7);')
     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.30,uWet*.75);')
     .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=vec3(1.20,1.03,.87)*mix(.18,1.,vA)*(.55+.45*vT.g*1.6);reflectedLight.indirectSpecular*=vA*vA;')};m.customProgramCacheKey=()=>'st';return m}
 // 外の景色：360度写真を 地面（y=-.05）と 遠くの球に 投影する。歩くと 近い草と 遠い木の ずれ方が変わる
@@ -118,13 +119,13 @@ export const SKIN=`{vec3 kk=pow(K,vec3(2.2));float rd=smoothstep(.40,.62,1.-kk.g
   diffuseColor.rgb*=kk;diffuseColor.rgb*=mix(1.,.80+.40*n1,1.-nl);diffuseColor.rgb*=mix(vec3(1.),vec3(1.07,.93,.90),smoothstep(.45,.75,n2)*(1.-nl)*.8);
   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.80,.90,.97),ve*.45);diffuseColor.rgb*=1.-wr*.34*fa-cr*.08*fa*(1.-nl);
   float du=smoothstep(.52,.78,n3(vR*48.+20.)*.6+mix(n2,n4,fa)*.4)*hd;gDu=du;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.070,.044),clamp(du*.42+wr*.20*hd*fa+nl*smoothstep(.60,.8,n2)*.35,0.,.7));
-  if(uGl>.5){float gv=smoothstep(.450,.453,ax);vec3 lt=vec3(.30,.165,.075)*(.62+.5*n1+.35*n2)*(1.-.35*du);diffuseColor.rgb=mix(diffuseColor.rgb,lt,gv);gNl*=1.-gv;gH=mix(gH,n2*1.2-cr*.3*fa,gv);gDu=mix(gDu,.6,gv);}}`;
+  if(uGl>.5){float ga=dot(vec3(ax,vR.y,vR.z)-vec3(.4681,1.0400,.1873),vec3(.507,-.481,.716)),gv=smoothstep(-.0405,-.0400,ga)*step(.36,ax),cf=1.-smoothstep(-.0120,-.0115,ga),sm=exp(-pow((ga+.0118)/.0013,2.));vec3 lt=mix(vec3(.098,.066,.040),vec3(.40,.30,.17),cf)*(.60+.6*n1+.45*n2)*(1.-.35*du)*(1.-.75*sm)*(1.-.45*exp(-pow((ga+.0400)/.0020,2.)));diffuseColor.rgb=mix(diffuseColor.rgb,lt,gv);gNl*=1.-gv;gH=mix(gH,n2*1.2-cr*.3*fa,gv);gDu=mix(gDu,.6,gv);}}`;
 export const SKIN2='roughnessFactor=mix(mix(.46,.62,n3(vR*120.)),.30,gNl);roughnessFactor=mix(roughnessFactor,.85,gDu*.7);';
 const SKN=`varying vec3 vR;float gH=0.,gNl=0.,gDu=0.;float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 export function bodyMat(tx,o){const m=new (o.cloth?T.MeshPhysicalMaterial:T.MeshStandardMaterial)({map:tx?.map||null,normalMap:tx?.n||null,color:o.color||0xffffff,roughness:o.rough,vertexColors:true,side:o.side||T.FrontSide,envMapIntensity:o.env??1});if(o.cloth){m.sheen=.35;m.sheenRoughness=.7;m.sheenColor=new T.Color(o.color).lerp(new T.Color(1,1,1),.35)}if(o.ns)m.normalScale.set(o.ns,o.ns);
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uTrans,uGl;'+(o.skin?SKN:''));
-   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+(o.skin?'varying vec3 vR;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\n'+(o.skin?'vR=position;':'')).replace('#include <shadowmap_vertex>','#include <shadowmap_vertex>\n#if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0\nvDirectionalShadowCoord[0].z-='+(o.skin?'.0011':'.0005')+';\n#endif');   // 影の絵は あらいので、自分の影の まだらを さける
+   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+(o.skin?'varying vec3 vR;uniform float uGl;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\n'+(o.skin?'vR=position;{float gx=dot(vec3(abs(position.x),position.y,position.z)-vec3(.4681,1.0400,.1873),vec3(.507,-.481,.716)),g=step(-.0405,gx)*step(.36,abs(position.x))*uGl;transformed+=objectNormal*g*(.0019+.0034*(1.-smoothstep(-.013,-.009,gx)));}':'')).replace('#include <shadowmap_vertex>','#include <shadowmap_vertex>\n#if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0\nvDirectionalShadowCoord[0].z-='+(o.skin?'.0011':'.0005')+';\n#endif');   // 影の絵は あらいので、自分の影の まだらを さける
    if(o.skin)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
      {vec3 dx=dFdx(vViewPosition),dy=dFdy(vViewPosition);float hx=dFdx(gH)*.00009,hy=dFdy(gH)*.00009;vec3 r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);vec3 gr=sign(dt)*(hx*r1+hy*r2);normal=normalize(abs(dt)*normal+gr);}`);
    if(o.fr)s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','vec3 K=vColor.rgb;'+o.fr).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+(o.fr2||''));

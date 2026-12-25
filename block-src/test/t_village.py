@@ -86,7 +86,7 @@ async def main():
       p.target = {{ x, y, z, nx: 0, ny: 1, nz: 0, id: B.grass, meta: 0, t: 2 }}; const u = p.use(w); return [u, w.getBlock(x, y, z) === B.path, k.blockDrops(B.path, 0, null, () => 0.5)]; }}""")
     check('スコップで 草を「ふみかためた道」に', r[0] and r[1] and r[2] == [[3, 1]], r)
     # 見はり塔
-    r = await s.ev(f"""() => {{ const k = {K}, w = k.world, p = k.player, g = w.genOf(3, 0); let T = null;
+    r = await s.ev(f"""() => {{ const k = {K}, w = k.world, p = k.player, g = w.genOf(w.vilGv, 0); let T = null;
       for (let d = 0; d < 40 && !T; d++) for (let cz = -d; cz <= d && !T; cz++) for (let cx = -d; cx <= d && !T; cx++) if (Math.max(Math.abs(cx), Math.abs(cz)) === d) T = g.tower((p.x >> 4) + cx, (p.z >> 4) + cz);
       if (!T) return null; window.__T = T; p.x = T.x + 2.5; p.z = T.z + 9.5; p.y = T.y + 1.2; p.yaw = 0; p.pitch = 0.25; return T; }}""")
     check('見はり塔が見つかる', r is not None, r)

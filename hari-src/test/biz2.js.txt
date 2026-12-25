@@ -1,11 +1,13 @@
 localStorage.removeItem('hari_biz1');const o=[];const ck=(n,v)=>o.push((v?'OK ':'NG ')+n);
 await g.start('biz');g.intro=0;S(3);const Z=g.bz;let B=Z.B;B.lv={claw:3,cpow:1,belt:1};Z.look();g.hu.place(-.1,3.1,Math.PI);g.yaw=Math.PI;const o0=B.out;S(300);ck('つり手が掘って売る '+B.yen.toFixed(0)+'文 '+(B.out-o0).toFixed(0)+'ℓ',B.yen>10);
 // 針をかむ
-const it=g.items.find(i=>i.no===2);it.p.set(0,g.hay.H(0,-.8)-.05,-.8);g.tgt={x:0,z:-.8,t:60};let n=0;while(!it.bent&&n++<900)S(1);ck('かんで止まる '+n,it.bent&&Z.W.claws.some(c=>c.jam===it));Z.save();g.toTitle();await g.start('biz');g.intro=0;B=Z.B;S(20);const j=g.items.find(i=>i.no===2);ck('保存しても かんだまま',j.bent&&!j.got&&Z.W.claws.some(c=>c.jam===j));
+const it=g.items.find(i=>i.no===1);it.p.set(0,g.hay.H(0,-.8)-.05,-.8);g.tgt={x:0,z:-.8,t:60};let n=0;while(!it.bent&&n++<900)S(1);ck('かんで止まる '+n,it.bent&&Z.W.claws.some(c=>c.jam===it));Z.save();g.toTitle();await g.start('biz');g.intro=0;B=Z.B;S(20);const j=g.items.find(i=>i.no===1);ck('保存しても かんだまま',j.bent&&!j.got&&Z.W.claws.some(c=>c.jam===j));
 g.pick(j);S(60);ck('曲がった針は 力が かってに決まる '+JSON.stringify(B.pk),!g.card&&B.n===1&&B.ok===0);ck('つり手が動きだす',!Z.W.claws.some(c=>c.jam));
-// 時間帯と おわり
-for(const q of g.items.filter(i=>i.role==='needle'&&!i.got)){g.pick(q);S(50);if(g.card){document.querySelector('#cards button').click()}let m=0;while((g.hold||g.fading)&&m++<200)await W(50);S(2);o.push(B.n+':'+g.mode+':'+g.st)}
-ck('八本で おわり',g.st==='result'&&/八本/.test(document.querySelector('#res').textContent)&&!localStorage.hari_biz1);o.push(document.querySelector('#res').innerText.replace(/\n+/g,' / '));
-document.querySelector('[data-g=biznew]').click();let m=0;while(g.st!=='play'&&m++<100)await W(50);S(3);ck('つぎの大山 売値×'+Z.price(),g.st==='play'&&Z.B.n===0&&Z.price()===1.25);
+// 山を 五つ つづけて：天井うらの藁が 落ちてくる・とちゅうの保存・おわり
+let dr=0;for(let mt=0;mt<5;mt++){B=Z.B;ck('山'+(mt+1)+' 針'+B.nn+' '+g.mode,B.mt===mt&&g.items.filter(i=>i.role==='needle').length===B.nn);
+ while(g.st==='play'){const q=g.items.find(i=>i.role==='needle'&&!i.got&&i.wv<=B.wv);if(!q){const w=B.wv;if(mt===4&&w===0){g.toTitle();await g.start('biz');g.intro=0;B=Z.B}S(60);ck('  藁が落ちて つぎの針が 埋まる 段'+B.wv,B.wv===w+1&&g.items.some(i=>i.role==='needle'&&!i.got&&i.wv===B.wv&&i.p.y>0&&i.p.y<g.hay.H(i.p.x,i.p.z)));dr++;continue}g.pick(q);S(50);if(g.card)document.querySelector('#cards button').click();let m=0;while(g.hold&&!g.card&&m++<200)await W(50);S(2)}
+ if(mt<4){ck('  つぎの山が 出る',/つぎの山へ/.test(document.querySelector('#res').textContent)&&!!localStorage.hari_biz1);document.querySelector('[data-g=biz]').click();let m=0;while(g.st!=='play'&&m++<100)await W(50);g.intro=0;S(3)}}
+ck('ぜんぶで おわり 落ちた回数'+dr,dr===4&&/ぜんぶの山/.test(document.querySelector('#res').textContent)&&!localStorage.hari_biz1);o.push(document.querySelector('#res').innerText.replace(/\n+/g,' / '));
+document.querySelector('[data-g=biznew]').click();let m=0;while(g.st!=='play'&&m++<100)await W(50);S(3);ck('はじめから 売値×'+Z.price(),g.st==='play'&&Z.B.n===0&&Z.B.mt===0&&Z.price()===1.25);
 g.toTitle();await g.start(1,5);g.intro=0;S(20);ck('はやさがしは 前のまま',!Z.on&&g.items.filter(i=>i.role==='needle').length===1&&!document.body.classList.contains('biz')&&!Z.W.belt.parent.visible);g.time=9999;S(2);ck('時間切れ',g.st==='result');
 return o.join('\n')
