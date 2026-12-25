@@ -42,8 +42,8 @@ const WPR=(G,w)=>G.WP[w].res;
 // そばで 立ち止まっている間だけ 進む（動く・撃つ と 止まる）＝ しかけている間は 無防備
 export const SG={time:60,plant:2.6,fuse:26,defuse:4.2,r:1.9};
 export class Siege{
- constructor(G,win){this.G=G;this.win=win||4;this.r=0;this.S=G.C.site.map(([n,x,y,z])=>({n,x,y,z,r:SG.r,p:0,d:0,w:null}));this.hist=[]}
- get atk(){const h=this.win-1;return this.r<h?0:this.r<h*2?1:this.r%2}
+ constructor(G,win){this.G=G;this.win=win||4;this.r=0;this.S=G.C.site.map(([n,x,y,z])=>({n,x,y,z,r:SG.r,p:0,d:0,w:null}));this.hist=[];this.pick=this.S[0];this.sw=30;this.ph='end';this.t=0;this.fuse=0;this.on=null}
+ get atk(){const h=this.win-1;return (this.r<h?0:this.r<h*2?1:this.r%2)^(this.fl||0)}
  begin(){const G=this.G;for(const s of this.S){s.p=s.d=0;s.w=null;s.boom=0}this.on=null;this.fuse=0;this.ph='go';this.t=0;G.left=SG.time;G.nd.clear();G.sup.A.length=0;for(const t of[0,1]){const T=G.team[t];T.mem.clear();T.alarm=null}
   this.pick=this.S[Math.random()*this.S.length|0];this.sw=rnd(22,40);G.st='count';G.cnt=2.2;G.lc=0;for(const m of G.men)m.alive=false;for(const m of G.men){G.spawn(m,1);m.inv=0;m.ai&&(m.ai.gd=null)}G.ev('round',{r:this.r+1,atk:this.atk})}
  fin(t,why){if(this.ph!=='go')return;const G=this.G;this.ph='end';this.t=0;G.sc[t]++;this.hist.push(t);this.r++;G.ev('rend',{t,why})}
