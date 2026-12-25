@@ -3,12 +3,12 @@
 //   Client … 参加者。自分のキャラと 自分の弾だけ 計算し、敵・灯り玉・進行は 届いた物を なめらかに つなぐ
 // 送る物（1秒に10回、r/{部屋}/q{回}/{席}/{0〜23 をぐるぐる}）：{n 番号, t 時刻, s 受け持ちのキャラ, e できごと, w 進行, E 敵, g 灯り玉}
 import { dealt, SPX } from './hand.js';
-import { mix } from './diff.js'; import { Sim, KIND, gf, under } from './sim.js'; import { clamp, lerp, wrap } from './util.js';
+import { mix } from './diff.js'; import { Sim, KIND, gf, under, soft } from './sim.js'; import { clamp, lerp, wrap } from './util.js';
 const RING = 24, GAP = .1, LATE = .24, r3 = v => typeof v === 'number' ? Math.round(v * 1000) / 1000 : v, now = () => performance.now() / 1000;
 const Z = { mx: 0, mz: 0, fire: false, swim: false, jump: false, at: null };
 // 自分のキャラの できごと（どの端末からも 送る）／世界の できごと（部屋主だけ 送る）
 const OWN = new Set(['ink', 'fire', 'wind', 'dive', 'rise', 'plop', 'jump', 'land', 'roll', 'down', 'splash', 'revive', 'toss', 'blast', 'sp', 'spw', 'ray', 'whirl', 'slop', 'sig']);
-const WLD = new Set(['hit', 'clang', 'break', 'kill', 'boom', 'rope', 'pick', 'egg', 'throw', 'deliver', 'quota', 'snarl', 'bite', 'bell', 'rear', 'dash', 'thud', 'gurgle', 'fuse', 'spit', 'bash', 'slam', 'roar', 'horde', 'big', 'boss', 'start', 'clear', 'tide', 'gone', 'foam', 'gunB', 'dig', 'leap', 'flop', 'ldc', 'ldf', 'jam', 'load', 'thief', 'steal', 'stolen']);
+const WLD = new Set(['hit', 'clang', 'break', 'kill', 'boom', 'rope', 'pick', 'egg', 'throw', 'deliver', 'quota', 'snarl', 'bite', 'bell', 'rear', 'dash', 'thud', 'gurgle', 'fuse', 'spit', 'bash', 'slam', 'roar', 'horde', 'big', 'boss', 'start', 'clear', 'tide', 'gone', 'foam', 'gunB', 'crk', 'puff', 'dig', 'leap', 'flop', 'ldc', 'ldf', 'jam', 'load', 'thief', 'steal', 'stolen']);
 const enc = a => a.map(v => Array.isArray(v) ? v.map(r3) : v && typeof v === 'object' ? '@' + v.id : r3(v));
 class Track { // 届いた記録を 少しおくれて なめらかに読む
   constructor() { this.a = []; }
@@ -87,7 +87,7 @@ export class Client extends NetSim {
     for (let i = 1; i < e.length; i++) if (typeof e[i] === 'string' && e[i][0] === '@') { const id = +e[i].slice(1); e[i] = this.E.find(q => q.id === id); if (!e[i]) return; } if (k === 'kill') { const q = e[1]; q.dead = 1; (this.dead ||= new Set()).add(q.id); if (q.k === 5) { this.boss = null; this.bossDead = 1; } } if (OWN.has(k) || WLD.has(k)) this.show(e);
   }
   // 自分の弾が 当たった：手ごたえは すぐ返し、結果は 部屋主が 決める
-  hit(e, dm, by, x, y, z, dx, dz, pw, m) { if (this.vis || e.dead || (e.k === 5 && e.st === 0) || under(e) && dm < 150) return false; dm *= gf(this.P[this.mine], 'dm'); this.out.push(['h', e.id, r3(dm), r3(x), r3(y), r3(z), r3(dx), r3(dz), pw || 0, m || 0]); e.flash = 1; e.lh = now() + .5; const l = Math.hypot(dx, dz) || 1, fr = -(dx * Math.sin(e.yaw) + dz * Math.cos(e.yaw)) / l; if (e.k === 4 && e.sh > 0 && fr > .25) { e.flash = .6; this.e('clang', x, y, z, by); return true; } let cr = 0; if (e.k === 2) { if (m === 'm') cr = 1; else dm *= .45; } if (e.k === 1 && m === 'f' && (e.st === 1 || e.st === 3)) { dm *= 2; cr = 1; } if (e.k === 11 && e.st === 3) { dm *= 1.5; cr = 1; } if (e.k === 7 && e.st === 2) { dm *= 2; cr = 1; } if (e.k === 5 && e.jaw > .6) { dm *= 1.6; cr = 1; } this.e('hit', x, y, z, dm, cr, by, dm >= e.hp); return false; }
+  hit(e, dm, by, x, y, z, dx, dz, pw, m) { if (this.vis || e.dead || (e.k === 5 && e.st === 0) || e.k === 14 && e.st === 5 || under(e) && dm < 150) return false; dm *= gf(this.P[this.mine], 'dm'); this.out.push(['h', e.id, r3(dm), r3(x), r3(y), r3(z), r3(dx), r3(dz), pw || 0, m || 0]); e.flash = 1; e.lh = now() + .5; const l = Math.hypot(dx, dz) || 1, fr = -(dx * Math.sin(e.yaw) + dz * Math.cos(e.yaw)) / l; if (e.k === 4 && e.sh > 0 && fr > .25) { e.flash = .6; this.e('clang', x, y, z, by); return true; } let cr = 0; if (e.k === 2 && m === 'm' || m === 'w') cr = 1; else { const gd = soft(e, fr, m, pw); if (!gd) { e.flash = .12; this.e('clang', x, y, z, by, e.k); return true; } dm *= gd; if (gd > 1) cr = 1; } if (e.k === 5 && e.jaw > .6) { dm *= 1.6; cr = 1; } this.e('hit', x, y, z, dm, cr, by, dm >= e.hp); return false; }
   revive(s, by) { if (this.vis) return; if (s.i === this.mine) return super.revive(s, by); if (!s.down || s.hold > 0) return; s.down = false; s.hold = 1; this.out.push(['rv', s.i]); }
   cutL(dm, by) { if (this.vis || !this.ld || this.ld.st) return; this.out.push(['ld', r3(dm)]); super.e('clang', this.ld.x, this.ld.y + this.ld.h + .7, this.ld.z, by); }
   egg() { } kill() { } boom() { } spawn() { } fill() { }
