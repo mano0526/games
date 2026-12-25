@@ -29,6 +29,7 @@ with sync_playwright() as p:
     if '--s2' in sys.argv: # 吊り荷：友だちが 撃つ → 部屋主が 決める → 両方で 落ちる
         for q in (g, h): q.evaluate("()=>{window.__g={};const S=__sv.sim;S.P.forEach(p=>{if(!p.net)p.inv=99});if(S.ld&&!S.slave){S.ld.st=0;S.ld.hp=110;S.ld.t=0;S.phase='play';S.pt=Math.max(S.pt,30)}}")
         h.wait_for_timeout(700); h.evaluate("()=>{const S=__sv.sim;S.cutL(150,S.mine)}"); g.wait_for_timeout(2500); q = [x.evaluate("[__sv.sim.ld.st,(window.__g.ldc||0)]") for x in (g, h)]; ok('友だちが 吊り荷を 落とせる', q[0][0] >= 3 and q[1][0] >= 3 and q[1][1] >= 1, q)
+    h.evaluate("()=>{const S=__sv.sim;S.phase='play';S.sig(S.mine,0,-1)}"); g.wait_for_timeout(900); ok('合図が 届いて 仲間が 返事する', g.evaluate("(()=>{const c=__sv.sim.cmd;return !!c&&c.k===0})()"), h.evaluate("window.__g.sig||0"))
     print('通信 バイト/秒', g.evaluate("(()=>{const o=__sv.sim.pack;let n=0;const p=__sv.sim.pack.bind(__sv.sim);__sv.sim.pack=()=>{const k=p();window.__n=(window.__n||0)+JSON.stringify(k).length;return k}})()") or '', end=' '); time.sleep(3); print(g.evaluate('Math.round((window.__n||0)/3)'))
     if '--leave' in sys.argv:
         i = B['me']; h.close(); g.wait_for_timeout(1500); ok('ぬけた人は COMに', g.evaluate(f'__sv.sim.P[{i}].com'))

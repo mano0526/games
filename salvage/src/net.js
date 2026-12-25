@@ -6,7 +6,7 @@ import { mix } from './diff.js'; import { Sim, WAVE, TIDE, KIND, gf } from './si
 const RING = 24, GAP = .1, LATE = .24, r3 = v => typeof v === 'number' ? Math.round(v * 1000) / 1000 : v, now = () => performance.now() / 1000;
 const Z = { mx: 0, mz: 0, fire: false, swim: false, jump: false, at: null };
 // 自分のキャラの できごと（どの端末からも 送る）／世界の できごと（部屋主だけ 送る）
-const OWN = new Set(['ink', 'fire', 'wind', 'dive', 'rise', 'plop', 'jump', 'land', 'roll', 'down', 'splash', 'revive', 'toss', 'blast', 'sp', 'spw', 'ray', 'whirl', 'slop']);
+const OWN = new Set(['ink', 'fire', 'wind', 'dive', 'rise', 'plop', 'jump', 'land', 'roll', 'down', 'splash', 'revive', 'toss', 'blast', 'sp', 'spw', 'ray', 'whirl', 'slop', 'sig']);
 const WLD = new Set(['hit', 'clang', 'break', 'kill', 'boom', 'rope', 'pick', 'egg', 'throw', 'deliver', 'quota', 'snarl', 'bite', 'bell', 'rear', 'dash', 'thud', 'gurgle', 'fuse', 'spit', 'bash', 'slam', 'roar', 'horde', 'big', 'boss', 'start', 'clear', 'tide', 'gone', 'gunB', 'ldc', 'ldf']);
 const enc = a => a.map(v => Array.isArray(v) ? v.map(r3) : v && typeof v === 'object' ? '@' + v.id : r3(v));
 class Track { // 届いた記録を 少しおくれて なめらかに読む
@@ -56,7 +56,7 @@ export class Host extends NetSim {
   revive(s, by) { if (!s.net) return super.revive(s, by); if (!s.down || this.vis) return; s.down = false; s.hold = 1; if (by >= 0) this.score[by].r++; this.e('revive', s.i, by); }
   fell(s) { this.score[s.i].dn++; for (let i = 0; i < s.carry; i++) this.egg(s.p.x, s.p.y + .6, s.p.z, 1); s.carry = 0; }
   fin(ok, why) { super.fin(ok, why); this.out.push(['FIN', JSON.stringify({ ok, why, over: this.over, res: this.res, score: this.score, total: this.total, kills: this.kills, got: this.got })]); }
-  on(seat, e) { const k = e[0]; if (k === 'h') { const q = this.E.find(q => q.id === e[1]); if (q) this.hit(q, clamp(+e[2] || 0, 0, 600), seat, e[3], e[4], e[5], e[6], e[7], e[8], e[9] || undefined); } else if (k === 'rv') { const m = this.P[e[1]]; if (m) this.revive(m, seat); } else if (k === 'ld') this.cutL(clamp(+e[1] || 0, 0, 200), seat); else if (OWN.has(k)) this.show(e); }
+  on(seat, e) { const k = e[0]; if (k === 'h') { const q = this.E.find(q => q.id === e[1]); if (q) this.hit(q, clamp(+e[2] || 0, 0, 600), seat, e[3], e[4], e[5], e[6], e[7], e[8], e[9] || undefined); } else if (k === 'rv') { const m = this.P[e[1]]; if (m) this.revive(m, seat); } else if (k === 'ld') this.cutL(clamp(+e[1] || 0, 0, 200), seat); else if (OWN.has(k)) { this.show(e); if (k === 'sig') this.order(seat, e[2] | 0, e[3]); } }
   world() { }
   pack() {
     const k = super.pack(); k.s = this.P.filter(s => !s.net).map(s => this.row(s)); k.c = this.P.map(s => s.carry); k.w = [this.phase, this.pt, this.wave, this.got, this.need, this.water, this.total, this.t, this.mod].map(r3); if (this.ld) k.L = [this.ld.st, this.ld.t, this.ld.h].map(r3); k.g = this.eg.map(g => [g.id, r3(g.x), r3(g.y), r3(g.z), g.st]);

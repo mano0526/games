@@ -52,6 +52,7 @@ export const SND = {
       case 'sp': O(98, 392, .5, .5, 'sawtooth', 0, .02); O(196, 784, .5, .3, 'square', .04, .02); N(400, 5200, .5, .5, 'bandpass', 1, 0, .2); [523, 784, 1047].forEach((f, i) => O(f, f, .9, .2, 'triangle', .28 + i * .02)); break;
       case 'ray': O(220 * r, 180, .16, .22, 'sawtooth'); O(1760 * r, 1300, .14, .10, 'triangle'); N(4200, 1800, .15, .25, 'bandpass', .7); break;
       case 'bell': for (const d of [0, .32, .64]) for (const [f, g] of [[659, .30], [1318, .16], [1779, .12], [2637, .07]]) O(f, f * .995, 1.0, g, 'sine', d); break;
+      case 'sig': { const f = [560, 640, 500, 600][a % 4] * (1 + (a >> 2) * .06), k = a % 4; if (k === 3) { O(f * 1.1, f * 1.5, .10, .3, 'triangle'); O(f * 1.5, f * 1.4, .14, .3, 'triangle', .10); } else { O(f, f * 1.7, .11, .34, 'triangle'); O(f * 1.7, f * 1.3, .16, .34, 'triangle', .12); if (k === 2) O(f * 1.7, f * 1.3, .16, .34, 'triangle', .30); } N(1800, 2600, .12, .05, 'bandpass', 3); break; }
       case 'fail': [392, 370, 311, 233].forEach((f, i) => O(f, f * .97, .9, .2, 'triangle', i * .22)); break;
     }
   },
