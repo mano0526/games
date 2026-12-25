@@ -1,7 +1,7 @@
 // 音：効果音・エンジン・曲・無線の声。大きさは LV の表で そろえる
 import {clamp,lerp,damp,BASE,rnd} from './core.js';import LINES from './lines.json';
-const N=['boom','bigboom','far','gun','gunend','msl','flare','hit','tick','eng','ab','whine','wind','pass','buffet','seek','locked','alarm','stall','empty','reload','ui','ok','back','kill','charge','beam','slow','slowoff','zoom','crash'];
-const LV={boom:1,bigboom:1.15,far:0.6,gun:.42,gunend:.38,msl:.8,flare:0.8,hit:.8,tick:0.95,pass:.7,seek:0.32,alarm:0.6,stall:0.55,empty:0.55,reload:0.6,ui:0.45,ok:0.65,back:0.5,kill:0.85,charge:.7,beam:.9,slow:.8,slowoff:0.7,zoom:0.5,crash:1};
+const N=['boom','bigboom','far','gun','gunend','msl','flare','hit','tick','eng','ab','whine','wind','pass','buffet','seek','locked','alarm','stall','empty','reload','ui','ok','back','kill','charge','beam','slow','slowoff','zoom','crash','abon','brake'];
+const LV={boom:1,bigboom:1.15,far:0.6,gun:.42,gunend:.38,msl:.8,flare:0.8,hit:.8,tick:0.95,pass:.7,seek:0.32,alarm:0.6,stall:0.55,empty:0.55,reload:0.6,ui:0.45,ok:0.65,back:0.5,kill:0.85,charge:.7,beam:.9,slow:.8,slowoff:0.7,zoom:0.5,crash:1,abon:.95,brake:.8};
 const NAME={Y:'管制ヤシロ',K:'カガリ（ヤタ2）',S:'シオン（ヤタ3）',Z:'ゼーガ（敵隊長）',T:'輸送機タカ',D:'要塞ダイダラ',W:'機体'};
 // 声の大きさを そろえる（無音を のぞいた 平均の大きさを 0.17 に）
 function norm(b){const d=b.getChannelData(0),L=[];for(let i=0;i+1024<d.length;i+=1024){let e=0;for(let j=0;j<1024;j+=4)e+=d[i+j]**2;L.push(e/256)}const m=Math.max(...L,1e-9),q=L.filter(x=>x>m*.02);return clamp(.17/Math.sqrt(q.reduce((a,x)=>a+x,0)/q.length),.5,2.6)}
@@ -17,8 +17,8 @@ export const A={vol:{all:.8,bgm:.6,se:.9,vo:1},b:{},vb:{},q:[],ready:false,
  loops(){this.L={};for(const n of['eng','ab','whine','wind','buffet','gun','locked'])this.L[n]=this.loop(n);this.Lv={}},
  to(n,v,r){const l=this.L?.[n];if(!l)return;const t=this.c.currentTime;l.g.setTargetAtTime(v,t,n==='gun'||n==='locked'?.012:.07);if(r)l.r.setTargetAtTime(r,t,.1)},
  quiet(){if(this.L)for(const n in this.L)this.to(n,0)},
- fly(S,o,rt){if(!this.L)return;const m=S.me,on=m.alive&&!o.pause,v=clamp((m.sp-60)/520),in_=o.mode===1;const ab=clamp((m.ab-.35)/.65);
-  this.to('eng',on?.34+.2*v:0,.72+.5*v+.12*ab);this.to('ab',on?ab*.55:0,.9+.2*ab);this.to('whine',on?(.028+.05*v)*(in_?1.6:1):0,.62+.62*v);this.to('wind',on?.05+.62*v**1.5+(m.hg?.12:0):0,.75+.6*v);this.to('buffet',on?(m.hg?.55:0)+(m.stall?.6:0)+clamp((m.sp-470)/180)*.25:0,.8+.4*v);this.to('gun',on&&o.gun?LV.gun:0);if(this.pg&&!(on&&o.gun))this.play('gunend',.8);this.pg=on&&o.gun;this.to('locked',on&&S.lock.on&&!S.over?.055:0);
+ fly(S,o,rt){if(!this.L)return;const m=S.me,on=m.alive&&!o.pause,v=clamp((m.sp-60)/520),in_=o.mode===1;const ab=clamp((m.ab-.35)/.65),bk=m.i.t<-.2&&!m.hg?1:0;
+  this.to('eng',on?(.34+.2*v)*(bk?.5:1)+.1*ab:0,(.72+.5*v+.22*ab)*(bk?.78:1));this.to('ab',on?ab*.8:0,.9+.2*ab);this.to('whine',on?(.028+.05*v)*(in_?1.6:1):0,.62+.62*v+.14*ab-.2*bk);this.to('wind',on?.05+.62*v**1.5+(m.hg?.12:0):0,.75+.6*v);this.to('buffet',on?(m.hg?.55:0)+(m.stall?.6:0)+bk*.42+clamp((m.sp-470)/180)*.25:0,.8+.4*v);this.to('gun',on&&o.gun?LV.gun:0);if(this.pg&&!(on&&o.gun))this.play('gunend',.8);this.pg=on&&o.gun;this.to('locked',on&&S.lock.on&&!S.over?.055:0);
   this.lpS.frequency.setTargetAtTime(S.sp?900:in_?5200:20000,this.c.currentTime,.06);
   if(!on||S.over)return;const L=S.lock;if(L.k>0&&!L.on){this.sk=(this.sk||0)-rt;if(this.sk<0){this.sk=lerp(.34,.10,L.k);this.play('seek',1,{nr:1,r:1+L.k*.12})}}
   if(S.nmiss){this.al=(this.al||0)-rt;if(this.al<0){this.al=lerp(.27,.85,clamp((S.mD-300)/2300));this.play('alarm',1,{nr:1})}}else this.al=0;if(m.stall){this.st=(this.st||0)-rt;if(this.st<0){this.st=.3;this.play('stall',1,{nr:1})}}},
