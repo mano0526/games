@@ -7,7 +7,7 @@ const RING = 24, GAP = .1, LATE = .24, r3 = v => typeof v === 'number' ? Math.ro
 const Z = { mx: 0, mz: 0, fire: false, swim: false, jump: false, at: null };
 // 自分のキャラの できごと（どの端末からも 送る）／世界の できごと（部屋主だけ 送る）
 const OWN = new Set(['ink', 'fire', 'wind', 'dive', 'rise', 'plop', 'jump', 'land', 'roll', 'down', 'splash', 'revive', 'toss', 'blast', 'sp', 'spw', 'ray', 'whirl', 'slop']);
-const WLD = new Set(['hit', 'clang', 'break', 'kill', 'boom', 'rope', 'pick', 'egg', 'throw', 'deliver', 'quota', 'snarl', 'bite', 'bell', 'rear', 'dash', 'thud', 'gurgle', 'fuse', 'spit', 'bash', 'slam', 'roar', 'horde', 'big', 'boss', 'start', 'clear', 'tide']);
+const WLD = new Set(['hit', 'clang', 'break', 'kill', 'boom', 'rope', 'pick', 'egg', 'throw', 'deliver', 'quota', 'snarl', 'bite', 'bell', 'rear', 'dash', 'thud', 'gurgle', 'fuse', 'spit', 'bash', 'slam', 'roar', 'horde', 'big', 'boss', 'start', 'clear', 'tide', 'gone']);
 const enc = a => a.map(v => Array.isArray(v) ? v.map(r3) : v && typeof v === 'object' ? '@' + v.id : r3(v));
 class Track { // 届いた記録を 少しおくれて なめらかに読む
   constructor() { this.a = []; }
