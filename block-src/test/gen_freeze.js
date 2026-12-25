@@ -20,6 +20,11 @@ function hashes(gv) {   // gv は 1・2…（もとの世界の版）か、h2（
       if (V) for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) out.push(md5(g.genChunk((V.x >> 4) + dx, (V.z >> 4) + dz)));
       out.push(JSON.stringify(V ? [V.x, V.z, V.y, V.arms, V.lots.length] : null));
     }
+    if (g.site) {   // 建物のある版（5〜）：種類ごとに いちばん近い1つの区画も 記録する
+      const near = {};
+      for (let r = 0; r <= 40; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r) { const q = g.site(i, j); if (q && !near[q.k]) near[q.k] = [i, j, q]; }
+      for (const k of Object.keys(near).sort()) out.push(k + JSON.stringify(near[k][2]), md5(g.genChunk(near[k][0], near[k][1])));
+    }
   }
   return out;
 }

@@ -2,7 +2,7 @@
 // 生き物と落とし物は「持ち主の端末」が動かして、位置を配る。ほかの人の画面では影（e.remote = true）として表示する。
 
 // ---- 消えない生き物（動物）をしまう・もどす ----
-function keepsMob(e) { return e.kind === 'mob' && !MOBS[e.type].hostile && e.hp > 0; }
+function keepsMob(e) { return e.kind === 'mob' && !MOBS[e.type].hostile && !MOBS[e.type].swim && e.hp > 0; }
 // 生き物ひとつ分の記録：[種類, x, y, z, 体力, 向き, 世界(dim), その動物だけの状態]
 function mobRec(e) { return [e.type, r2(e.x), r2(e.y), r2(e.z), Math.max(1, Math.ceil(e.hp)), r2(e.yaw), 0, mobEx(e)]; }
 function spawnFromRec(r) {
@@ -86,11 +86,11 @@ function bossSeen(e) { game.boss = e; game.bossLost = 0; ui.dark(e.type === 'kin
 // 矢をうったことを、同じ世界の近くの人に知らせる
 function netShot(s) {
   if (!net.on) return;
-  for (const p of net.peers.values()) if (p.dim === game.world.dim && net.fresh(p) && Math.hypot(p.x - s.x, p.z - s.z) < 96) net.dm(p.pid, { t: 'shot', k: s.dark, p: [r2(s.x), r2(s.y), r2(s.z), r2(s.vx), r2(s.vy), r2(s.vz)], d: s.dmg });
+  for (const p of net.peers.values()) if (p.dim === game.world.dim && net.fresh(p) && Math.hypot(p.x - s.x, p.z - s.z) < 96) net.dm(p.pid, { t: 'shot', k: s.dark, p: [r2(s.x), r2(s.y), r2(s.z), r2(s.vx), r2(s.vy), r2(s.vz)], d: s.dmg, w: s.trap ? 1 : 0 });
 }
 // ---- 送る側：自分が動かしているものの一覧 ----
 function entRec(e) {
-  if (e.kind === 'mob') return [e.nid, 0, e.type, r2(e.x), r2(e.y), r2(e.z), r2(e.yaw), Math.max(0, Math.ceil(e.hp)), (e.awake ? 1 : 0) | (e.swing > 0 ? 2 : 0) | (e.slam > 6 || e.fuse > 0 ? 4 : 0) | (e.onGround ? 8 : 0) | (e.breath ? 16 : 0) | (e.land ? 32 : 0) | (e.baby > 0 ? 64 : 0) | (e.sheared ? 128 : 0) | (e.sit ? 256 : 0) | (e.love > 0 ? 512 : 0) | (e.burnT > 0 ? 1024 : 0), e.type === 'sheep' ? e.color | 0 : e.type === 'dog' ? (e.tamer || 0) : e.type === 'sato' ? e.vs : e.type === 'horse' ? (e.color & 7) | (e.saddle ? 8 : 0) | (e.tamer ? 16 : 0) : 0];
+  if (e.kind === 'mob') return [e.nid, 0, e.type, r2(e.x), r2(e.y), r2(e.z), r2(e.yaw), Math.max(0, Math.ceil(e.hp)), (e.awake ? 1 : 0) | (e.swing > 0 ? 2 : 0) | (e.slam > 6 || e.fuse > 0 ? 4 : 0) | (e.onGround ? 8 : 0) | (e.breath ? 16 : 0) | (e.land ? 32 : 0) | (e.baby > 0 ? 64 : 0) | (e.sheared ? 128 : 0) | (e.sit ? 256 : 0) | (e.love > 0 ? 512 : 0) | (e.burnT > 0 ? 1024 : 0), e.type === 'sheep' || e.type === 'sakana' ? e.color | 0 : e.type === 'dog' ? (e.tamer || 0) : e.type === 'sato' ? e.vs : e.type === 'horse' ? (e.color & 7) | (e.saddle ? 8 : 0) | (e.tamer ? 16 : 0) : 0];
   if (e.kind === 'item') return [e.nid, 1, e.id, e.n, e.d, r2(e.x), r2(e.y), r2(e.z)];
   if (e.kind === 'falling') return [e.nid, 2, e.id, r2(e.x), r2(e.y), r2(e.z)];
   if (e.kind === 'primed') return [e.nid, 4, e.fuse | 0, r2(e.x), r2(e.y), r2(e.z)];
@@ -144,7 +144,7 @@ function puppetLook(e, r) {
   const b = r[8] | 0, baby = !!(b & 64);
   if (baby !== (e.baby > 0)) setBaby(e, baby ? 1e9 : 0);
   e.sheared = !!(b & 128); e.sit = !!(b & 256); if ((b & 512) && !(e.love > 0)) heartFx(e, 5); e.love = (b & 512) ? 100 : 0;
-  if (e.type === 'sheep') e.color = clamp(r[9] | 0, 0, 15); else if (e.type === 'dog') e.tamer = typeof r[9] === 'string' ? r[9] : null; else if (e.type === 'sato') e.vs = (+r[9] || 0) >>> 0; else if (e.type === 'horse') { const q = r[9] | 0; e.color = q & 7; e.saddle = !!(q & 8); e.tamer = (q & 16) ? (e.tamer || '?') : null; }
+  if (e.type === 'sheep' || e.type === 'sakana') e.color = clamp(r[9] | 0, 0, 15); else if (e.type === 'dog') e.tamer = typeof r[9] === 'string' ? r[9] : null; else if (e.type === 'sato') e.vs = (+r[9] || 0) >>> 0; else if (e.type === 'horse') { const q = r[9] | 0; e.color = q & 7; e.saddle = !!(q & 8); e.tamer = (q & 16) ? (e.tamer || '?') : null; }
 }
 function updPuppet(e, r) {
   if (e.kind === 'mob') {
@@ -233,7 +233,7 @@ net.onDm = function (raw) {
     case 'give': netTake(m); break;
     case 'shot': {   // ほかの人（か、その人が動かす敵）が 矢をうった：自分の画面でも 同じ所から飛ばす
       const a = m.p; if (!from || from.dim !== this.world.dim || !Array.isArray(a) || a.length < 6 || (m.k !== 5 && m.k !== 6) || !a.every(v => typeof v === 'number' && isFinite(v))) break;
-      const sh = spawnShot(a[0], a[1], a[2], clamp(a[3], -70, 70), clamp(a[4], -70, 70), clamp(a[5], -70, 70), clamp(+m.d || 0, 0, 24), m.k); sh.foreign = true; sh.by = from.name; sfxAt('bowshot', a[0], a[1], a[2]);
+      const sh = spawnShot(a[0], a[1], a[2], clamp(a[3], -70, 70), clamp(a[4], -70, 70), clamp(a[5], -70, 70), clamp(+m.d || 0, 0, 24), m.k); sh.foreign = true; sh.trap = !!m.w; sh.by = from.name; sfxAt('bowshot', a[0], a[1], a[2]);
       break;
     }
     case 'boom': if (from && from.dim === this.world.dim) blast(this.world, +m.x || 0, +m.y || 0, +m.z || 0, clamp(+m.a || 0, 0, 40), clamp(+m.r || 0, 0, 8), String(m.s || '').slice(0, 20), false); break;   // ほかの人の端末が受け持つ はじけ（自分へのダメージは ここで決める）

@@ -289,6 +289,8 @@ defBlock(738, 'k_lamp_on', 'からくりランプ', { tex: 'k_lamp_on', hard: 0.
 });
 defBlock(745, 'uchidashi', 'うちだし箱', { tex: { top: 'smooth_stone', bottom: 'smooth_stone', side: 'cobble', front: 'uchidashi' }, facing: true, hard: 2.5, tool: 'pick', sound: 'stone', interact: 'chest', ent: 'chest' });
 defBlock(746, 'otobako', '音箱', { tex: { top: 'otobako_top', bottom: 'otobako', side: 'otobako' }, hard: 0.8, tool: 'axe', sound: 'wood', interact: 'otobako' });
+// サンゴ石（地形の版5の サンゴ礁）
+[['momo', 'もも色の'], ['ki', '黄色い'], ['mura', 'むらさきの'], ['ao', '青い']].forEach(([k, n], i) => defBlock(749 + i, 'sango_' + k, n + ' サンゴ石', { tex: 'sango_' + k, hard: 1, tool: 'pick', sound: 'stone', light: 3 }));
 // まもりの灯（10e_hearth.js）。meta の 0〜2の位＝段（1〜4）
 defBlock(747, 'tomoshibi', 'まもりの灯', { shape: S_KARA, tex: { top: 'tomo_top', bottom: 'tomo_side', side: 'tomo_side' }, solid: true, hard: 3, tool: 'pick', light: 15, sound: 'stone', interact: 'hearth', sprite: 'tomo_i' });
 defBlock(748, 'tomoshibi_off', 'きえた まもりの灯', { shape: S_KARA, tex: { top: 'tomo_top', bottom: 'tomo_side', side: 'tomo_side' }, solid: true, hard: 3, tool: 'pick', sound: 'stone', interact: 'hearth', drop: 'tomoshibi' });
@@ -400,6 +402,8 @@ defItem(392, 'namazu', 'ナマズ', { food: [3, 1] }); defItem(393, 'iwana', '�
 defItem(395, 'medaka', 'ヒカリメダカ', { food: [1, 0.5], eatFx: ['night', 1200] }); defItem(396, 'tsukiuo', 'ツキウオ', { food: [5, 6], eatFx: ['regen', 400] }); defItem(397, 'nijiuo', 'ニジウオ', { food: [5, 6], eatFx: ['speed', 1200] });
 defItem(398, 'yakizakana', '焼き魚', { food: [5, 6] }); defItem(399, 'ooyaki', '大きな焼き魚', { food: [9, 13] });
 defItem(400, 'ushio', '魚の しる', { food: [9, 11], stack: 1, leftover: 280 }); defItem(401, 'nagagutsu', '古い長ぐつ', {}); defItem(402, 'rod_h', '釣りざお', { stack: 1, hide: true });   // 402＝人の姿が 手に持つ時の絵（糸なし）   // 作物・苗木・草に使うと 育つ
+
+defItem(403, 'takara_map', '宝の地図', { stack: 1 }); defItem(404, 'shio_mamori', '潮のお守り', { stack: 1 });   // 09c_sea.js。お守り＝持っていると 息が4倍 つづき、泳ぎが はやい
 
 const TOOL_MATS = [
   { k: 'wood', n: '木', tier: 1, speed: 2, dur: 60, mat: '#planks' },

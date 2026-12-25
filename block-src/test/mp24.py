@@ -22,6 +22,6 @@ async def main():
     SH = f"() => {{ const o = {o}, e = {K}.world.getEnt(o[0] + 6, o[1], o[2] - 4); return e && e.items[0] ? e.items[0].n : 0; }}"
     n0 = [await m.ev(i, SH) for i in (0, 1)]; await m.ev(1, f"(o) => {{ const p = {K}.player; p.x = o[0] + 5.5; p.z = o[2] - 3.5; p.y = o[1]; }}", o); await m.wait(700); await m.ev(1, f"(o) => {{ const p = {K}.player; p.x = o[0] - 2.5; p.z = o[2] + 1.5; }}", o); await m.wait(2500)
     n1 = [await m.ev(i, SH) for i in (0, 1)]; pl = [await m.ev(i, f"() => {{ const o = {o}; return {K}.world.getMeta(o[0] + 5, o[1], o[2] - 4); }}") for i in (0, 1)]
-    check('ふみ板で 矢が 1〜2本（2重に へらない）・板は もどる', n0 == [9, 9] and n1[0] == n1[1] and n1[0] in (7, 8) and pl == [0, 0], (n0, n1, pl))
+    check('ふみ板で 矢が 1〜3本（のっている間 1秒に1本）（2重に へらない）・板は もどる', n0 == [9, 9] and n1[0] == n1[1] and n1[0] in (6, 7, 8) and pl == [0, 0], (n0, n1, pl))
     e = [l for l in m.errs() if '404' not in l]; check('エラーなし', not e, e[:3]); await m.close(); print('ALL OK' if ok_all else 'SOME NG'); raise SystemExit(0 if ok_all else 1)
 asyncio.run(main())

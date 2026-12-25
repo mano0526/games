@@ -14,12 +14,13 @@ void main(){
 const FS_FAR = `#version 300 es
 #define LV 1
 precision highp float; precision highp int; precision highp sampler2DShadow;
+in vec3 v_p;
 ${G_FRAME}
 ${G_SKY}
 ${G_SHADOW}
 ${G_LIGHT}
 uniform sampler2D u_mask;
-in vec3 v_p; flat in vec4 v_c; flat in vec3 v_n; in vec2 v_ch; out vec4 o_c;
+flat in vec4 v_c; flat in vec3 v_n; in vec2 v_ch; out vec4 o_c;
 void main(){
   if (texelFetch(u_mask, ivec2(floor(v_ch)) & 63, 0).r > 0.5) discard;   // 本物がある所には えがかない
   float d = length(v_p); vec3 v = v_p / d, al = pow(v_c.rgb, vec3(2.2)); { float lm = dot(al, vec3(0.2126, 0.7152, 0.0722)); al = mix(vec3(lm), al, 0.93 - 0.17 * smoothstep(0.0, 0.25, al.g - max(al.r, al.b))) * 0.86; }

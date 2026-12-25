@@ -27,6 +27,7 @@ void main(){
   float layer = a_layer;
   if (a_misc.z > 0.5) { float sp = mod(floor(fl / 2.0), 2.0) > 0.5 ? 1.6 : 5.0; layer += mod(floor(u_time * sp), a_misc.z); }
   float s = a_light.x / 16.0, b = a_light.y / 16.0;
+  if (u_camMod.y > 0.0) s = max(s, 15.0 - max(49.0 - p.y - u_camMod.y, 0.0) * 0.24);   // 海の中では 深さだけで ゆっくり暗くなる
   vec3 skyC = u_skyL * pow(0.8, 15.0 - s);
   vec3 blkC = vec3(1.0, 0.87, 0.7) * pow(0.8, 15.0 - b);
   v_light = max(max(skyC, blkC), vec3(u_minL)) * (a_misc.x / 255.0) * u_tint[int(a_misc.w + 0.5)];
@@ -372,12 +373,18 @@ function updateSky(world) {
 }
 // 動く物に当たる光の色（地形のシェーダーと同じ計算）
 function lightRGB(raw, out) {
-  const s = raw >> 4, b = raw & 15, sl = R.sky.light, sb = Math.pow(0.8, 15 - s), bb = Math.pow(0.8, 15 - b);
+  let s = raw >> 4; const b = raw & 15; if (R.openW) s = Math.max(s, 15 - Math.max(0, 49 - R.openW) * 0.24);
+  const sl = R.sky.light, sb = Math.pow(0.8, 15 - s), bb = Math.pow(0.8, 15 - b);
   out[0] = Math.max(sl[0] * sb, bb, R.minLight); out[1] = Math.max(sl[1] * sb, bb * 0.87, R.minLight); out[2] = Math.max(sl[2] * sb, bb * 0.7, R.minLight);
   const ls = (sl[0] + sl[1] + sl[2]) / 3 * sb; _dynSky = ls * ls / (ls * ls + bb * bb * 0.74 + 1e-6);
   return out;
 }
 
+// カメラが 空の下の 海や湖の中か（洞窟の水や 陸では 0、海なら カメラの高さ）
+function seaOpen(world, cam, under) {
+  if (under !== 1 || world.dim) return 0; const X = Math.floor(cam.x), Z = Math.floor(cam.z); let y = Math.floor(cam.y); while (y < CH - 1 && FLUID[world.getBlock(X, y, Z)] === 1) y++;
+  if (world.getBlock(X, y, Z) === B.ice) y++; return (world.getLightRaw(X, y, Z) >> 4) >= 11 ? Math.max(1, cam.y) : 0;
+}
 function setCamera(cam) {
   let fv = cam.fov * Math.PI / 180; const asp = R.w / R.h;
   if (asp < 1) fv = Math.min(1.75, Math.max(fv, 2 * Math.atan(Math.tan(0.52) / asp)));   // 縦長の画面では左右がせまくなりすぎないようにする
@@ -394,7 +401,7 @@ function terrainUniforms(pr, cam) {
   gl.uniformMatrix4fv(pr.u.u_vp, false, R.vp);
   gl.uniform1f(pr.u.u_time, R.time);
   gl.uniform3fv(pr.u.u_skyL, R.sky.light);
-  gl.uniform3f(pr.u.u_camMod, ((cam.x % 64) + 64) % 64, 0, ((cam.z % 64) + 64) % 64);
+  gl.uniform3f(pr.u.u_camMod, ((cam.x % 64) + 64) % 64, R.openW ? cam.y : 0, ((cam.z % 64) + 64) % 64);
   gl.uniform1f(pr.u.u_minL, R.minLight);
   if (!R.tintArr) { R.tintArr = new Float32Array(96).fill(1); TINT_RGB.forEach((c, i) => { R.tintArr[i * 3] = c[0]; R.tintArr[i * 3 + 1] = c[1]; R.tintArr[i * 3 + 2] = c[2]; }); }
   gl.uniform3fv(pr.u.u_tint, R.tintArr);
@@ -424,9 +431,10 @@ function renderFrame(world, cam, viewR, under, drawHand) {
   updateSky(world);
   setCamera(cam);
   const sk = R.sky;
-  R.fogColor = under === 1 ? [0.08, 0.2, 0.45].map((v, i) => v * (0.3 + 0.7 * sk.day)) : under === 2 ? [0.9, 0.35, 0.05] : sk.fog;
+  R.openW = seaOpen(world, cam, under);
+  R.fogColor = R.openW ? [0.1, 0.33, 0.56].map(v => v * (0.2 + 0.8 * sk.day) * Math.max(0.4, Math.exp((cam.y - 49) * 0.035))) : under === 1 ? [0.08, 0.2, 0.45].map((v, i) => v * (0.3 + 0.7 * sk.day)) : under === 2 ? [0.9, 0.35, 0.05] : sk.fog;
   const far = viewR * 16;
-  R.fogStart = under === 1 ? 2 : under === 2 ? 0.2 : far * 0.62; R.fogEnd = under === 1 ? 30 : under === 2 ? 2.5 : far - 6;
+  R.fogStart = under === 1 ? 2 : under === 2 ? 0.2 : far * 0.62; R.fogEnd = R.openW ? 52 : under === 1 ? 30 : under === 2 ? 2.5 : far - 6;
   if (!under && R.wx > 0) { R.fogStart *= 1 - 0.5 * R.wx; R.fogEnd *= 1 - 0.2 * R.wx; }   // 雨の日は 遠くが かすむ
   if (R.dim === 1 && !under) { R.fogStart = Math.min(R.fogStart, 14); R.fogEnd = Math.min(R.fogEnd, 86); }
   // 見える区画を集める

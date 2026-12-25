@@ -81,6 +81,8 @@ const audio = {
       const p = (head === 'hurt' ? 1.25 : head === 'die' ? 0.8 : 1) * r, L = head === 'die' ? 1.6 : head === 'hurt' ? 0.7 : 1, v = head === 'say' ? 0.5 : 0.8;
       switch (mat) {
         case 'sheep': T(0.38 * L, 'sawtooth', 430 * p, 370 * p, 0.16 * v, 0.03, [28, 26]); N(0.3 * L, 'bandpass', 1300, 1100, 2, 0.08 * v, 0.05); break;
+        case 'sakana': if (head !== 'say') N(0.09, 'bandpass', 900 * p, 500, 2, 0.4 * v, 0.004); break;
+        case 'utsubo': N(0.25 * L, 'bandpass', 420 * p, 180, 3, 0.7 * v, 0.02); T(0.2 * L, 'sawtooth', 95 * p, 60, 0.12 * v, 0.02); break;
         case 'pig': T(0.11 * L, 'square', 170 * p, 120 * p, 0.2 * v); T(0.13 * L, 'square', 190 * p, 110 * p, 0.2 * v, 0.004, null, 0.14 * L); N(0.25 * L, 'lowpass', 500, 300, 1, 0.12 * v); break;
         case 'cow': T(0.7 * L, 'sawtooth', 150 * p, 105 * p, 0.2 * v, 0.08, [6, 5]); N(0.6 * L, 'lowpass', 420, 260, 1, 0.1 * v, 0.1); break;
         case 'chicken': for (let i = 0; i < (head === 'die' ? 4 : 2); i++) T(0.06, 'square', (900 + Math.random() * 300) * p, 700 * p, 0.14 * v, 0.003, null, i * 0.11); break;
@@ -119,6 +121,7 @@ const audio = {
       case 'achieve': [523, 659, 784, 1047, 1319].forEach((f, i) => { T(0.5, 'triangle', f, 0, 0.26, 0.005, null, i * 0.09); T(0.6, 'sine', f * 2, 0, 0.1, 0.005, null, i * 0.09); }); T(0.9, 'sine', 1568, 0, 0.14, 0.01, null, 0.5); break;
       case 'trade': [988, 1319, 1760].forEach((f, i) => T(0.16, 'sine', f, f, 0.2, 0.003, null, i * 0.06)); T(0.07, 'square', 2637, 2637, 0.04, 0.002, null, 0.2); break;
       case 'thunder': N(2.2, 'lowpass', 220, 50, 0.7, 0.95, 0.03); N(0.5, 'bandpass', 900, 200, 0.8, 0.5, 0.005); T(1.6, 'sine', 62, 34, 0.5, 0.02); break;
+      case 'page': N(0.09, 'highpass', 2600, 4200, 0.8, 0.3, 0.01); N(0.13, 'bandpass', 1500, 3200, 1, 0.3, 0.02, 0.09); break;
       case 'treasure': [1319, 1568, 1976, 2637].forEach((f, i) => T(0.35, 'sine', f, 0, 0.18, 0.004, null, i * 0.07)); break;
       case 'dawn': T(1.4, 'sine', 784, 0, 0.16, 0.02); T(1.6, 'sine', 1175, 0, 0.13, 0.02, null, 0.28); T(1.9, 'sine', 1568, 0, 0.1, 0.02, null, 0.56); break;
       case 'sleep': [659, 587, 523, 392].forEach((f, i) => T(0.9, 'sine', f, 0, 0.16, 0.03, null, i * 0.32)); break;

@@ -59,7 +59,7 @@ const RAID = {
   },
   spawnWave(w) {
     this.wave++; const h = this.h, lv = h.lv, pn = net.on ? [...net.peers.values()].filter(p => p.dim === w.dim && net.fresh(p) && Math.hypot(p.x - h.x, p.z - h.z) < 64).length : 0;
-    let n = Math.round(([0, 0.3, 2.2, 2.8, 7][lv] + this.wave * (lv < 3 ? 1 : 0.8)) * [0, 0.75, 1, 1.25][game.diff] * (1 + pn * 0.5)); n = Math.min(n, 18); const a0 = Math.random() * 6.283, P = this.wave === 1 ? ['zombi', 'zombi', 'shade'] : this.wave === 2 ? ['zombi', 'shade', 'yumikage', 'gaikotsu'] : ['zombi', 'gaikotsu', 'yumikage', 'oogumo', 'shade'];
+    let n = Math.round(([0, 1.1, 2.2, 2.8, 7][lv] + this.wave * (lv < 3 ? 1 : 0.8)) * [0, 0.75, 1, 1.25][game.diff] * (1 + pn * 0.5)); n = Math.min(n, 18); const a0 = Math.random() * 6.283, P = this.wave === 1 ? ['zombi', 'zombi', 'shade'] : this.wave === 2 ? ['zombi', 'shade', 'yumikage', 'gaikotsu'] : ['zombi', 'gaikotsu', 'yumikage', 'oogumo', 'shade'];
     for (let i = 0; i < n; i++) this.qu.push({ t: 30 + i * 9, type: P[Math.floor(Math.random() * P.length)], a: a0 + (Math.random() - 0.5) * (this.wave > 2 ? 6.28 : 1.6) });   // はじめの2波は だいたい 同じ方角から来る
     ui.dayBanner(this.wave === this.waves ? 'さいごの波' : '第' + this.wave + '波'); sfx('summon', 0.9);
   },

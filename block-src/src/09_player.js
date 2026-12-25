@@ -265,7 +265,7 @@ class Player {
       this.vx += (wx - this.vx) * k; this.vz += (wz - this.vz) * k;
       this.vy += (((jump ? 1 : 0) - (sneak ? 1 : 0)) * 7.5 - this.vy) * k;
     } else if (inW || inL) {
-      const k = 1 - Math.exp(-6 * dt), sp = inL ? 0.3 : 0.5;
+      const k = 1 - Math.exp(-6 * dt), sp = inL ? 0.3 : this.mamori ? 0.85 : 0.5;
       this.vx += (wx * sp - this.vx) * k; this.vz += (wz * sp - this.vz) * k;
       this.vy -= 7 * dt; if (jump) this.vy += 24 * dt;
       this.vy = clamp(this.vy * (1 - 1.6 * dt), -3.6, 3.4);
@@ -478,7 +478,7 @@ class Player {
       this.exh += 0.005;
     } else world.setBlock(t.x, t.y, t.z, 0, 0);
     if (id === B.hoshi_crystal) crystalBurst(world, t.x, t.y, t.z);
-    this.stats.broken++; this.stat('break', id);
+    this.stats.broken++; this.stat('break', id); if (this.mode === 0 || this.mode === 1) takara.dug(world, t.x, t.y, t.z);
   }
   attack(e) {
     if (e.type === 'dog' && e.tamer === meId()) { this.swing(); this.cool = 0.32; return; }   // 自分のイヌは たたけない
@@ -538,6 +538,7 @@ class Player {
     if (t && !this.sneaking) { const b = BLOCKS[t.id]; if (b.interact) { this.swing(); this.interactBlock(world, t, b.interact); return true; } }
     if (!it) return false;
     if (def.tool && def.tool.type === 'lighter') return t ? this.useLighter(world, t) : false;
+    if (it.id === I.takara_map) { takara.read(); return true; }
     if (def.vehicle) return this.useVehicle(world, it, def);
     if (def.bucket) return this.useBucket(world, it, def);
     if (def.fert) return t ? this.useFert(world, t) : false;
@@ -778,7 +779,7 @@ class Player {
       if (game.diff === 0 && this.food < 20 && world.tick % 20 === 0) this.food++;
       if (this.food >= 18 && this.hp < 20) { if (++this.regenT >= (this.sat > 0 && this.food >= 20 ? 20 : 70)) { this.regenT = 0; this.hp = Math.min(20, this.hp + 1); this.exh += 3; ui.bumpHearts(); } }
       else if (this.food <= 0) { if (++this.starveT >= 80) { this.starveT = 0; if (this.hp > (game.diff >= 3 ? 0 : game.diff === 2 ? 1 : 10)) this.damage(1, this.x, this.z, 0, '空腹', true); } }
-      if (this.headIn === 1) { this.air--; if (this.air <= -20) { this.air = 0; this.damage(2, this.x, this.z, 0, '水', true); } }
+      if (this.headIn === 1) { if (!this.mamori || game.world.tick % 4 === 0) this.air--; if (this.air <= -20) { this.air = 0; this.damage(2, this.x, this.z, 0, '水', true); } }
       else this.air = Math.min(300, this.air + 6);
       if (this.inLava && world.tick % 10 === 0) { this.damage(4, this.x, this.z, 0, '溶岩', true); this.burnT = Math.max(this.burnT, 60); }
       for (const k in this.fx) if (this.fx[k] > 0) {   // くすりの効き目

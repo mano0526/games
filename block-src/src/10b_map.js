@@ -176,6 +176,12 @@ const map = {
         label('村', q[0], q[1]);
       }
     }
+    // 見つけた 建物（ひし形）
+    if (game.world && !game.world.dim && player.stats.sites) for (const k in player.stats.sites) {
+      const n = player.stats.sites[k], c = k.split(','), q = P(c[0] * 16 + 8, c[1] * 16 + 8, false); if (!inside(q) || SITE_KEYS[n] === 'reef' || !SITE_KEYS[n]) continue;
+      for (let i = -4; i <= 4; i++) box(q[0] - (5 - Math.abs(i)) * s, q[1] + i * s, (10 - Math.abs(i) * 2) * s, s, '#000'); for (let i = -3; i <= 3; i++) box(q[0] - (4 - Math.abs(i)) * s, q[1] + i * s, (8 - Math.abs(i) * 2) * s, s, n < 2 ? '#5ad0e0' : '#ffcf6a');
+      if (!mini) label(G5_KIND[SITE_KEYS[n]], q[0], q[1]);
+    }
     // 最初の地点（家の形）
     const ws = game.worldSpawn;
     if (ws) { const q = P(ws.x, ws.z, mini); box(q[0] - 5 * s, q[1] - 1 * s, 10 * s, 6 * s, '#000'); box(q[0] - 4 * s, q[1], 8 * s, 4 * s, '#ffe08a'); box(q[0] - 3 * s, q[1] - 3 * s, 6 * s, 3 * s, '#000'); box(q[0] - 2 * s, q[1] - 2 * s, 4 * s, 2 * s, '#d6453a'); box(q[0] - 1 * s, q[1] + 1 * s, 2 * s, 3 * s, '#5b3d18'); label('はじまりの場所', q[0], q[1]); }

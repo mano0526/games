@@ -33,6 +33,7 @@ async def main():
     await m.ev(0, f"() => {{ for (const e of {K}.ents) if (e.kind === 'mob') e.dead = true; }}"); await m.ev(0, SP('gaikotsu', 5, -5)); await poll(m, 1, P('gaikotsu', '1'), lambda r: r)
     HIT = f"() => {{ const k = {K}, e = k.ents.find(e => e.remote && e.type === 'gaikotsu'); e.hurt = 0; return k.hurtMob(e, 30, k.player.x, k.player.z); }}"
     await m.ev(1, HIT); r = await poll(m, 1, P('gaikotsu', '[e.fuse, e.hp]'), lambda r: r and r[0] > 3); check('B が たたくと ガイコツが くずれ、B の画面でも ばらばら', r and r[0] > 3 and r[1] == 1, r)
+    await m.ev(0, '() => { window.__e.fuse = 78; }')   # 組みなおる（4秒）前に 2回目をたたく。計算機が混んでいる時の おくれで 試験が ぶれないように
     await m.wait(700); await m.ev(1, HIT); r = await poll(m, 0, f"() => [window.__e.dead, {K}.ents.filter(e => e.kind === 'item' && e.id === {K}.I.hone).length]", lambda r: r[0]); check('もう1回で たおれて 骨が出る', r[0], r)
     await m.ev(0, f"() => {{ const k = {K}, w = k.world, o = window.__o; for (let x = -10; x <= 10; x++) for (let y = 0; y < 5; y++) w.setBlock(o[0] + x, o[1] + y, o[2] - 2, k.B.stone, 0); }}"); await m.wait(600)
     await m.ev(0, SP('oogumo', 0, -5, 'e.mad = 9999')); r = await poll(m, 1, P('oogumo', '(window.__mc = Math.max(window.__mc || 0, e.climb))'), lambda r: r and r > .4, 200, 60); check('オオグモが かべを のぼる姿が 相手にも見える', r and r > .4, r)

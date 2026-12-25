@@ -45,7 +45,7 @@ const fishing = {
   choose(world, rnd1) {
     const R1 = rnd1 || Math.random, pl = this.place(world), x = Math.floor(this.x), z = Math.floor(this.z), night = world.time > 12500 && world.time < 23200, nk = night && !world.dim ? NIGHT.kind : 0, cold = WX_COLD[world.biomeAt(x, z)] === 1, q = R1();
     if (this.open >= 14) {   // せまい水たまりでは 宝は つれない
-      if (q < 0.09) { const L = [[I.jade, 2], [I.gold_ingot, 2], [I.iron_ingot, 3], [I.glow_dust, 4], [I.bow, 1], [I.shield, 1], [I.kessho_kakera, 3], [I.diamond, 1], [I.saddle, 1]]; const v = L[Math.floor(R1() * L.length)]; return { id: v[0], n: v[1], pw: 3, xp: 6, kind: 'tr' }; }
+      if (q < 0.09) { const L = [[I.jade, 2], [I.gold_ingot, 2], [I.iron_ingot, 3], [I.glow_dust, 4], [I.bow, 1], [I.shield, 1], [I.kessho_kakera, 3], [I.diamond, 1], [I.saddle, 1], [I.takara_map, 1], [I.takara_map, 1]]; const v = L[Math.floor(R1() * L.length)]; return { id: v[0], n: v[1], pw: 3, xp: 6, kind: 'tr' }; }
       if (q < 0.16) { const L = [[I.nagagutsu, 1], [I.stick, 2], [I.string, 2], [I.glass_bottle, 1], [I.hone, 2]]; const v = L[Math.floor(R1() * L.length)]; return { id: v[0], n: v[1], pw: 1, xp: 1, kind: 'ju' }; }
     }
     let sum = 0; const C = [];

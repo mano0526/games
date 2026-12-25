@@ -224,7 +224,7 @@ class World {
     this.gv0 = 1; this.rgv = null; this.gens = {}; this.gens[1] = this.gen;
     this.stashes = [new Map(), new Map(), new Map()]; this.stash = this.stashes[0];   // しまってある動物（世界ごと・チャンクごと）
   }
-  get vilGv() { return this.gv0 >= 4 ? 4 : 3; }   // 村の場所を しらべるときの版
+  get vilGv() { return this.gv0 >= 4 ? GEN_CUR : 3; }   // 村の場所を しらべるときの版
   setGen(gv0, rgv) { this.gv0 = gv0 || 1; this.gen = this.genOf(this.gv0); this.rgv = rgv || null; }
   genOf(gv, dim) { if (dim === undefined) dim = this.dim; const k = dim ? dim + ':' + gv : gv; let g = this.gens[k]; if (!g) { g = this.gens[k] = new (dimGenClass(gv, dim))(this.seed); } return g; }
   // べつの世界へ切りかえる（読みこんであるチャンクは保存して片づける。動く物の片づけは呼ぶ側で）

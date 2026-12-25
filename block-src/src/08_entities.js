@@ -132,6 +132,9 @@ const MOBS = {
   gaikotsu: { name: 'ガイコツ', hw: 0.3, h: 1.9, hp: 14, speed: 2.75, model: 'gaikotsu', voice: 'gai', hostile: true, dmg: 3, burns: true, drops: () => [[I.hone, 1 + rnd(2)]] },
   // オオグモ：かべをのぼり、高くとびかかる。明るい所では こちらから 手を出さなければ おとなしい
   oogumo: { name: 'オオグモ', hw: 0.6, h: 0.75, hp: 16, speed: 3.1, model: 'oogumo', voice: 'kumo', hostile: true, dmg: 3, drops: () => [[I.string, 1 + rnd(3)]] },
+  // 水の中（動きは 09c_sea.js）。swim＝しまわない・はなれると消える
+  sakana: { name: 'さかな', hw: 0.2, h: 0.35, hp: 3, speed: 1.7, model: 'sakana', voice: 'sakana', swim: true, drops: () => [] },
+  utsubo: { name: 'ウツボ', hw: 0.3, h: 0.5, hp: 16, speed: 1.5, model: 'utsubo', voice: 'utsubo', swim: true, hostile: true, dmg: 4, drops: () => [[I.namazu, rnd(2)], [I.jade, Math.random() < 0.3 ? 1 : 0]] },
   sato: { name: 'サトビト', hw: 0.25, h: 1.8, hp: 20, speed: 1.25, model: 'sato', voice: 'sato', drops: () => [] },   // 村人。物を こうかんしてくれる
   horse: { name: 'ウマ', hw: 0.5, h: 1.6, hp: 22, speed: 1.6, model: 'horse', voice: 'horse', drops: (e) => e && e.saddle ? [[I.saddle, 1]] : [] },   // なつかせて くらを つけると 乗って走れる
   boat: { name: 'ボート', hw: 0.55, h: 0.5, hp: 3, speed: 0, model: 'boat', voice: 'boat', vehicle: true, drops: () => [[I.boat, 1]] },
@@ -208,6 +211,8 @@ function buildModels() {
   MODELS.yumikage = [part('body', -3, 11, -2, 3, 22, 2, 0, 16, 0), part('head', -3.5, 22, -3.5, 3.5, 29, 3.5, 0, 22, 0), part('brim', -6.5, 27.5, -6.5, 6.5, 29, 6.5, 0, 22, 0), part('hat', -3, 29, -3, 3, 32, 3, 0, 22, 0),
     part('arm0', -5.5, 9, -1, -3.5, 22, 1, -4.5, 21, 0), part('arm1', 3.5, 9, -1, 5.5, 22, 1, 4.5, 21, 0), part('bow', -5, 8.5, -8, -4, 9.5, 8, -4.5, 21, 0),
     part('leg0', -3, 0, -1.5, -0.5, 11, 1.5, -1.5, 11, 0), part('leg1', 0.5, 0, -1.5, 3, 11, 1.5, 1.5, 11, 0)];
+  MODELS.sakana = [part('body', -1.5, 1, -4, 1.5, 6, 3, 0, 3, 0), part('nose', -1, 2, -6, 1, 5, -4, 0, 3, -4), part('tail', -0.5, 1, 3, 0.5, 6, 7, 0, 3, 3), part('fin', -0.5, 6, -2, 0.5, 8, 2, 0, 6, 0), part('pec0', -3, 2, -2, -1.5, 3, 0, -1.5, 2.5, -1), part('pec1', 1.5, 2, -2, 3, 3, 0, 1.5, 2.5, -1)];
+  MODELS.utsubo = [part('head', -3, 1, -12, 3, 7, -5, 0, 4, -5), part('jaw', -2.5, -0.5, -11, 2.5, 1, -5, 0, 1, -5)]; for (let i = 0; i < 5; i++) MODELS.utsubo.push(part('seg' + i, -2.6 + i * 0.3, 1 + i * 0.2, -5 + i * 6, 2.6 - i * 0.3, 7 - i * 0.5, 1 + i * 6, 0, 4, -5 + i * 6)); MODELS.utsubo.push(part('fin', -0.5, 6, 0, 0.5, 9, 22, 0, 4, 0));
   // バクダケ：歩くキノコ。ふくらんで はじける
   MODELS.bakudake = [part('stem', -3.5, 2, -3.5, 3.5, 10, 3.5, 0, 6, 0), part('cap', -7, 10, -7, 7, 16, 7, 0, 10, 0), part('top', -5, 16, -5, 5, 19, 5, 0, 10, 0),
     part('foot0', -3.5, 0, -2.5, -0.5, 2, 2.5, -2, 2, 0), part('foot1', 0.5, 0, -2.5, 3.5, 2, 2.5, 2, 2, 0)];
@@ -260,6 +265,8 @@ let MOB_USED = 0;
 function paintMob(m, id, f, g) {
   if (m.length === 3 && m.startsWith('pl')) { paintHuman(id, f, g, [0, +m[2] % 6, 0, +m[2], 0]); return; }
   if (id.startsWith('glow')) { const q = m === 'oogumo' ? ['#ff5a3c', '#ff7a52'] : m === 'gaikotsu' ? ['#7fd6ff', '#a6e6ff'] : m === 'zombi' ? ['#ffb347', '#ffc870'] : ['#fff2a8', '#fff8d0']; g.fill(CP(q)); return; }
+  if (m === 'sakana') { g.fill(CP(f === 3 ? ['#ffffff', '#f2f2f2'] : f === 2 ? ['#a8a8a8', '#989898', '#b4b4b4'] : ['#d8d8d8', '#e6e6e6', '#cacaca'])); if (f < 2 && id === 'body') { g.rect(0, 0, g.w, 1, C('#9a9a9a')); g.rect(0, g.h - 1, g.w, 1, C('#ffffff')); for (let i = 1; i < g.w; i += 2) g.px(i, 2, C('#b0b0b0')); } if (f < 2 && id === 'nose') { g.px(0, 0, C('#101418')); g.px(1, 0, C('#f8f8f8')); } if (id === 'tail' && f < 2) for (let y = 0; y < g.h; y++) g.rect(0, y, g.w, 1, C(y & 1 ? '#a8a8a8' : '#c8c8c8')); return; }
+  if (m === 'utsubo') { g.fill(CP(f === 3 || id === 'jaw' ? ['#d6c68a', '#c8b878'] : ['#7a6a2a', '#8c7a34', '#6a5a22'])); if (id !== 'jaw' && f !== 3) for (let i = 0; i < g.w * g.h / 7; i++) g.px(Math.floor(g.rng() * g.w), Math.floor(g.rng() * g.h), C(g.rng() < 0.6 ? '#3c3210' : '#c8b050')); if (id === 'head' && f < 2) { const x = f === 0 ? g.w - 3 : 2; g.px(x, 1, C('#f8f4d0')); g.px(x + (f ? -1 : 1), 1, C('#101010')); g.rect(0, g.h - 1, g.w, 1, C('#f4f0e0')); } if (id === 'head' && f === 5) { g.px(0, 1, C('#f8f4d0')); g.px(5, 1, C('#f8f4d0')); for (let x = 0; x < g.w; x += 2) g.px(x, g.h - 1, C('#ffffff')); } if (id === 'jaw' && f === 2) g.fill(CP(['#8a2a2a', '#a03838'])); return; }
   const front = f === 5, top = f === 2, isLeg = id.startsWith('leg') || id.startsWith('foot');
   if (m === 'sheep') {
     const wool = CP(['#efe9dc', '#e6dfd0', '#f6f1e6', '#ebe4d6']), skin = CP(['#6b5a4e', '#62524a', '#74635a']);
@@ -560,6 +567,7 @@ function mobTick(world, e) {
   let wantSpeed = 0, wantYaw = e.yaw, chasing = false;
   if (--e.voiceCd <= 0) { e.voiceCd = 160 + rnd(400); if (pd3 < 20 && e.awake) sfxAt('say_' + d.voice, e.x, e.y, e.z); }
 
+  if (d.swim) { swimTick(world, e, d, T, canTarget, pd3); return; }
   if (e.type === 'wisp') { wispTick(world, e, canTarget, pdx, pdy, pdz, pd3, T); return; }
   if (e.type === 'homurabi') { homurabiTick(world, e, canTarget, pdx, pdy, pdz, pd3, T); return; }
   if (e.type === 'ukikurage') { kurageTick(world, e, canTarget, pdx, pdy, pdz, pd3, T); return; }
@@ -761,7 +769,7 @@ function arrowTick(world, e) {
       return;
     }
     e.x = nx; e.y = ny; e.z = nz;
-    if (!e.spent && (e.dark === 5 || (e.foreign && game.rules.pvp)) && !player.dead && Math.abs(player.x - e.x) < 0.42 && Math.abs(player.z - e.z) < 0.42 && e.y > player.y - 0.1 && e.y < player.y + 1.9) {
+    if (!e.spent && (e.dark === 5 || e.trap || (e.foreign && game.rules.pvp)) && !player.dead && Math.abs(player.x - e.x) < 0.42 && Math.abs(player.z - e.z) < 0.42 && e.y > player.y - 0.1 && e.y < player.y + 1.9) {
       const res = player.damage(e.dmg * (e.dark === 5 ? DIFF_DMG[game.diff] : 1), e.x - e.vx, e.z - e.vz, 3, e.dark === 6 && e.by ? e.by : SHOT_SRC[e.dark]);
       if (res === 'block') { e.vx *= -0.25; e.vz *= -0.25; e.vy = 3; e.dark = 5; e.dmg = 0; e.spent = true; }   // 盾で はじいた
       else e.dead = true;
@@ -957,6 +965,7 @@ function spawnCycle(world) {
     if (e.kind !== 'mob' || e.dead) continue;
     const d = MOBS[e.type]; if (d.boss) continue;
     const dl = Math.hypot(e.x - player.x, e.y - player.y, e.z - player.z);
+    if (d.swim) continue;   // 魚は seaSpawn が 数える
     if (!d.hostile) { if (dl < 128 && e.type !== 'sato' && !d.vehicle) passive++; continue; }   // 村人は 動物の数に入れない（村のまわりにも 動物が出るように）
     if (dl < 128) hostile++;
     if (e.remote) continue;
@@ -967,6 +976,7 @@ function spawnCycle(world) {
     else e.farT = 0;
   }
   if (player.dead) return;
+  seaSpawn(world);
   const R = Math.max(40, Math.min(128, (Math.min(settings.viewDist, world.dim === 1 ? 6 : 99) - 1) * 16));   // ホムラの底は 読みこむ広さが6チャンクまで
   // 上限は、読みこんでいる広さに合わせる（見える距離が短い端末で、まわりが敵だらけにならないように）
   const hcap = Math.max(4, Math.round(HOSTILE_CAP[game.diff] * NIGHT.cap(world) * (R / 128) * (R / 128))), pcap = R >= 96 ? 10 : 6;
@@ -1039,6 +1049,8 @@ function drawMob(world, e, x, y, z, alpha) {
     if (gl_) { pr = pg = pb = pile > 0.5 ? 0.5 : 2.2; _dynSky = 0; } else _dynSky = dsky;
     if (wc && id === 'body') { pr = r * wc[0]; pg = g * wc[1]; pb = b * wc[2]; }   // 毛の色（かられた後は はだの色）
     if (d.vehicle) { /* 動かない */ } else
+    if (d.model === 'sakana') { const q = SEA_FISH[(e.color | 0) % SEA_FISH.length][1]; pr = r * q[0]; pg = g * q[1]; pb = b * q[2]; const w = Math.sin(e.walk * 2.2); if (id === 'tail') ry = w * 0.6; else if (id === 'nose') ry = -w * 0.12; else if (id === 'pec0') rz = 0.5 + w * 0.3; else if (id === 'pec1') rz = -0.5 - w * 0.3; } else
+    if (d.model === 'utsubo') { const k = id === 'head' || id === 'jaw' ? 0 : id === 'fin' ? 2 : id.charCodeAt(3) - 47; ox = Math.sin(e.walk * 1.5 - k * 1.05) * (0.4 + k * 0.75) - (k ? 0 : 0); ry = Math.cos(e.walk * 1.5 - k * 1.05) * 0.22; if (id === 'jaw') rx = e.swing > 0 ? -0.7 : -0.12 + Math.sin(t * 0.1) * 0.08; else if (id === 'head' && e.swing > 0) rx = 0.3; } else
     if (d.model === 'horse') {
       if (id === 'saddle') { if (!e.saddle) continue; }
       else { const q = HORSE_RGB[(e.color | 0) % HORSE_RGB.length]; pr = r * q[0]; pg = g * q[1]; pb = b * q[2]; }
