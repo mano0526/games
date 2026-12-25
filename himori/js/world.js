@@ -54,7 +54,10 @@ export function layout(){const r=rngF(77),I={},L=[],C=[],K=[];
   for(let z=-12;z<111;z+=.62){const ak=arenaK(pathX(z),z);for(let k=-1;k<=1;k++){if(r()<.20+ak*.5+(k?.15:0))continue;const x=pathX(z)+k*.86+(r()-.5)*.26,zz=z+(r()-.5)*.2;put(['slabA','slabB','slabC'][r()*3|0],x,zz,r()*6.28,.78+r()*.35,-.055-r()*.03)}}
   for(let z=119;z<149;z+=.74)for(let k=-1;k<=1;k++){if(r()<.08)continue;put(['slabA','slabB','slabC'][r()*3|0],k*.95+(r()-.5)*.16,z+(r()-.5)*.14,r()*6.28,.9+r()*.25,-.05-r()*.02)}
   sc('pebble',900,(x,z,d)=>d<6&&!occ(x,z,0)?.8:0);
-  return{I,L,C,K}}
+  // 寄り道の地蔵：道からそれた、空いている所に置く（乱数は使わない＝ほかの物の場所は変わらない）
+  const J=[];for(const [z0,s0] of[[26,1],[62,1],[70,-1],[94,-1],[122,1]]){let ok=0;for(let i=0;i<40&&!ok;i++){const z=z0+(i>>2)*.8*(i&1?-1:1),s=i&2?-s0:s0,o=z>118?7.4:6.1,x=pathX(z)+s*o;if(occ(x,z,.75)||occ(x-s*1.6,z,.5))continue;ok=1;put('jizo',x,z,-s*Math.PI/2,1.35);cir(x,z,.3);J.push({x,z,s})}if(!ok)console.warn('地蔵の場所なし',z0)}
+  for(const n of['shrubA','shrubB','fern','susuki','rockC'])if(I[n])I[n]=I[n].filter(p=>!J.some(j=>Math.hypot(p[0]-j.x+j.s*.7,p[2]-j.z)<1.25));
+  return{I,L,C,K,J}}
 // ---------- 素材 ----------
 export function materials(){const W=0x8d8478,m={};
   m.wood=mat({tex:'wood',s:.55,wear:0xa39a8b,wk:.55,moss:.85,vary:.5,ns:1.1});m.beam=mat({tex:'beam',s:.6,wear:0x8a7660,wk:.7,moss:.6,vary:.4});m.endgrain=mat({tex:'beam',s:2.2,wear:0x9a8568,wk:.6,moss:.3,tint:0xd8c8b0});
