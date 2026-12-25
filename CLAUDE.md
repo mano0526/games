@@ -390,6 +390,9 @@
   - 絵は `green.py`（空・光・石灰岩・写し取りモデルの読みこみ `asset`/`put`）・`stage4.py`・`far4.py`。**Poly Haven（CC0）の 岩・草・木・木目を 使う**：環境変数 PH に `m/名前/名前.blend`＋`textures/` と `t/名前/diff.jpg・disp.jpg…` を 置く（使う名前は 3つの file の `asset(`・`box(` を見る）。
   - 角の丸い形（`ring`）に 物を 配る時は 角度ではなく 周の長さで（角度だと 両はしに 片寄る）。
   - 炉の主（勝ち抜き6戦目）は 一枚岩に 固定（`arcStart`）。
+- **第16版（見た目の直し）**：ヒバナの 顔・上着（chars.py の `soot`・`hatl`・`yoke`・`placket`）、体のふち光は `vNormal` で（`normal` だと 打ちだした鎧が 全身 塗りつぶされる）、重い時は 次の試合の はじめに 画質を 1つ下げる（main.js の `heavy`、試験 `gake/tools/heavy.js`）。
+  - 遠景の 一部だけ 描き直す時は `BOX="左,上,右,下;…" Q=hi far4.py`（4096×2304の点）→ `far4_box番号.png` を 元の絵に はめこむ。**far4.py の 乱数の順を 変えない**（岩や木が ずれて つながらなくなる）。
+  - 重ね着を 足す時は、下の服と **同じ骨の一覧** を渡す（ちがうと 腕を上げた時に 突きぬける）。絵を 撮り直す前に 前の絵を消す。
 - Poly Haven は `api.polyhaven.com`・`dl.polyhaven.org` から 取れる（第15版で 使った）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
 
 ## 茜ノ翼（akane.html、2026-12-25 新規）
