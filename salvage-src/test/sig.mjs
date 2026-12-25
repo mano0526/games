@@ -1,0 +1,5 @@
+// 合図：仲間が したがうか。node sig.mjs
+import { Sim, KIND } from './src/sim.js'; import fs from 'fs'; const L=JSON.parse(fs.readFileSync(new URL('./layout.json',import.meta.url)));
+const mk=()=>{const S=new Sim(L,{diff:4,human:[0],wpn:[0,0,2,3],sea:0});S.phase='play';S.pt=1e9;S.flow=()=>{};S.P[0].inv=1e9;return S;},run=(S,t,f)=>{for(let i=0;i<t*60;i++){S.step(1/60,[]);if(f&&f())return i/60;}return -1;},av=S=>[1,2,3].map(i=>Math.hypot(S.P[i].p.x-S.P[0].p.x,S.P[i].p.z-S.P[0].p.z).toFixed(1)).join(' ');
+for(const on of [0,1]){let S=mk();run(S,8);const q=L.start[0];S.P[0].p={x:-14,y:3.4,z:-8};let g=S.W.ground(-14,-8,9);S.P[0].p.y=g;const a=av(S);if(on)S.sig(0,0);run(S,5);console.log(on?'こっち':'なし  ','仲間との きょり',a,'→',av(S));
+let T=[];for(let r=0;r<4;r++){S=mk();run(S,3);const e=[];for(const [i,s] of L.spawn.slice(0,4).entries())e.push(S.spawn(i%2?1:7,s[0],s[1]));run(S,3);if(on)S.sig(0,1,e[r].id);const t=run(S,25,()=>e[r].dead);T.push(t<0?'×':t.toFixed(1));}console.log('  ねらった大物を たおすまで 秒',T.join(' '));}

@@ -29,13 +29,14 @@ def bakepass(name,typ,spp,noncolor):
     px=np.empty(SZ*SZ*4,'f'); im.pixels.foreach_get(px); return (np.clip(px.reshape(SZ,SZ,4)[::-1,:,:3],0,1)*255+.5).astype('u1')
 from PIL import Image
 D=os.path.join(OUT,WHO); os.makedirs(D,exist_ok=True)
-nrm=bakepass('n','NORMAL',4,True); Image.fromarray(nrm).save(D+'/n.webp',quality=90,method=5); print('normal',round(time.time()-t0,1),flush=True)
-for k,M in MAT.items():
-    t=M['t']; e=t.add('ShaderNodeEmission'); t.set(e,0,M['c']); M['e']=e; t.l.new(e.outputs[0],M['o'].inputs[0])
-col=bakepass('c','EMIT',6,False); Image.fromarray(col).save(D+'/c.webp',quality=90,method=5); print('color',round(time.time()-t0,1),flush=True)
-for k,M in MAT.items():
-    t=M['t']; c=t.add('ShaderNodeCombineColor'); t.set(c,0,1.0 if k in('ember','lens') else 0.0); t.set(c,1,M['r']); t.set(c,2,M['me']); t.set(M['e'],0,c)
-orm=bakepass('o','EMIT',4,True); Image.fromarray(orm).save(D+'/o.webp',quality=88,method=5); print('orm',round(time.time()-t0,1),flush=True)
+if not os.environ.get('GEO'):  # GEO=1：形と 重みだけ 作り直す（絵は 前のまま。形を 変えた時は 使わない）
+    nrm=bakepass('n','NORMAL',4,True); Image.fromarray(nrm).save(D+'/n.webp',quality=90,method=5); print('normal',round(time.time()-t0,1),flush=True)
+    for k,M in MAT.items():
+        t=M['t']; e=t.add('ShaderNodeEmission'); t.set(e,0,M['c']); M['e']=e; t.l.new(e.outputs[0],M['o'].inputs[0])
+    col=bakepass('c','EMIT',6,False); Image.fromarray(col).save(D+'/c.webp',quality=90,method=5); print('color',round(time.time()-t0,1),flush=True)
+    for k,M in MAT.items():
+        t=M['t']; c=t.add('ShaderNodeCombineColor'); t.set(c,0,1.0 if k in('ember','lens') else 0.0); t.set(c,1,M['r']); t.set(c,2,M['me']); t.set(M['e'],0,c)
+    orm=bakepass('o','EMIT',4,True); Image.fromarray(orm).save(D+'/o.webp',quality=88,method=5); print('orm',round(time.time()-t0,1),flush=True)
 # 骨と 重み
 ad=bpy.data.armatures.new('rig'); ao=bpy.data.objects.new('rig',ad); s.collection.objects.link(ao); bpy.context.view_layer.objects.active=ao; bpy.ops.object.select_all(action='DESELECT'); ao.select_set(True); bpy.ops.object.mode_set(mode='EDIT')
 for n,(h,tl,par) in BON.items():
@@ -53,6 +54,7 @@ for p in PARTS:
     # 左右の足が まざらないように
     for i,b in enumerate(bs):
         if b[:-1] in('thigh','shin','foot'): m_=1 if b.endswith('L') else -1; d[:,i]+=np.maximum(0,-co[:,0]*m_)*3
+    if p.get('wf'): d=d+p['wf'](co,bs)
     w=(d+.012)**-5.0; w/=w.sum(1,keepdims=True); w[w<.04]=0; w/=w.sum(1,keepdims=True)
     for i,b in enumerate(bs):
         g=l.vertex_groups.new(name=b)
