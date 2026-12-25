@@ -272,6 +272,9 @@
 - 話す時の 反射板の光は `Art.fill`（03b_art.js の `rmat` に `fill: 1` の 物＝人の体だけ。灯りは 足していない）。遠くの葉の 粒と すき間は 04b_land.js の `fa_`／`nf_`（もみは 効きを 弱くしてある）。
 - **画質「高」も 必ず 試す**：後処理で 奥行きの絵を 読む物を 足したら、書きこみ先（`renderTarget2`）と 同じ絵に ならないようにする（高だけ 真っ黒に なっていた）。play.js は 場面の おわりに 断り（getError）と 明るさを 見る。原因さがしは `hipass`（後処理を 1つずつ 止める）。
 - 葉の ふちは `Land.a2`（1＝4つの点で とかす。高画質は 0）。この版の three.js は `alphaToCoverage` だけでは 効かない（透け具合を 1に もどすため、`opaque_fragment` を 書きかえてある）。ちらつきは `chira` で 撮って `test/chira.js` で 数える。前の版と 比べる時は `PAGE=前のtsunagu.html`。
+- **写真**（12k_photo.js `Photo`・画面 13e_photoui.js）：`Photo.pre`（P.update の 前。カメラ中は ボタンの 意味を かえる）→ `Photo.tick`（後。目の 高さの カメラ）。★は `find` の `ck`、かくれているかは `seen`（相手を 消した絵と くらべる）。★だけ 保存 `s.photo`、絵は IndexedDB `tsunagu_ph`。綱引きに `Photo.pow(e)`。写真に 入る はんいは `Photo.lim()`（16:9。スマホ縦では 画面の まん中だけ）。試験 `photo`（QUICK=1 で 絵だけ、ST=状態 SP=名前）。
+- まぶた：`faceUp` が 目の点に `aLd`（毛色＋高さ）を 付け、`a.lid(0〜1)`。付いた数は 試験 `lids`（39種中38が 2、マグモグは 0で よい）。イトマルの しま模様は 巻いた糸の 模様で、影の 乱れではない。
+- **見本の絵（scene.py）は 画面の試験と いっしょに 動かさない。一時停止しても 記憶は 持ったままなので、試験の方が 落ちる。** 裏で 試験が 動いている間に 次の 試験を 始めない（同じ 出力先を 取り合い、古い絵を 見まちがえる）。
 - **なじみ**（12j_bond.js `Bond`）：相棒を なでる・いっしょに 戦うと `mon.bd` が ふえる（段は `Bond.lv(m)`、境目 `BOND_AT`）。**「きずな」は ★を 上げる 別の しくみ。`Ent.bd` は 燃える量で 別物。** 手を 置く所は `Bond.probe`（体の点を 約4000 ひろって 測る。光線 Raycaster は 遅くて 使えない）。なでている間は `Game.cine=2`。試験 `bond`（SP=名前,…）。
 - 早送りの試験（run・mem・count）は 文字を かくし 音を 消して 動かす（play.js。しないと 描画待ちが たまって 記憶容量が あふれ、40分ぶんで 落ちる）。文字も 要る時は `DOM=1`、音は `SND=1`。いまは 95分ぶんが 約2分。
 - **島の人**（12i_folk.js `Folk`・`FOLK`・画面 13d_folkui.js）：島ごとに1人、頼み4つ（種類は 先頭の説明）。保存 `s.folk`＝{島:すんだ数}、服の色 `s.look.coat`。体は `Art.hero({who,coat})`、データは `assets/{kinu,sugi,natsume,yukiwa,tetsu,hoshimi}.bin`＝`WHO=名前 hero_mh.py`（体つき・髪・ひげの表は `blender/folk_mh.py`。WHO なしなら 主人公が 前と1バイトも 変わらない＝必ず cmp で確かめる）。近づいた時に `Body.one` で読む。`UI.open==='folk'` の間だけ 止まっている世界で `Folk.tick`（人とカメラ）を 動かす。ほかの画面で `Game.later` は 進まないので `setTimeout` を使う。試験 `folk`（しくみ。SH=0,1 UP=1 で 絵）・`folkface`（WH=人 V=012 向き）・`folkui`・`mem`（1分ごとの 物の数）。
