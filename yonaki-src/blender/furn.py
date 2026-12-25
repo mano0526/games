@@ -3,6 +3,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; CUR['g'] = 'item'; IT = {}
 mat('f_counter', tex='wood_table_worn', sc=1.25, tint=(1.18, .98, .82), ro=(.62, .02), dirt=0, gr='u', ns=.9); mat('f_beam', tex='fine_grained_wood', sc=1.3, tint=(.80, .62, .50), ro=(.9, .04), dirt=0, gr='v')
+mat('f_wood2', tex='oak_veneer_01', sc=.4, tint=(.50, .32, .20), ro=(1, .05), dirt=0, gr='v'); mat('f_chop', tint=(.66, .47, .27), ro=(1, .55), dirt=0); mat('f_soy', tint=(.045, .018, .012), ro=(1, .10), dirt=0, coat=.5); mat('f_vine', tint=(.62, .50, .24), ro=(1, .12), dirt=0, coat=.5); mat('f_red2', tint=(.52, .04, .028), ro=(1, .30), dirt=0, coat=.4)
 mat('f_iron', tint=(.035, .033, .032), ro=(1, .52), me=.6, dirt=0); mat('f_chrome', tint=(.62, .60, .57), ro=(1, .22), me=1, dirt=0); mat('f_vinyl', tex='fabric_leather_02', sc=.55, tint=(.78, .085, .06), ro=(.55, .08), dirt=0)
 def item(n): L = OBJ[item.k:]; item.k = len(OBJ); IT[n] = L
 item.k = 0
@@ -18,6 +19,18 @@ item('wcount')
 lathe('f_iron', [(0, 0), (.165, 0), (.168, .006), (.150, .014), (.045, .030), (.030, .050)], (0, 0, 0), 36); lathe('f_chrome', [(.028, .03), (.028, .40), (.034, .402), (.034, .43), (.022, .44), (.022, .56)], (0, 0, 0), 24); lathe('f_chrome', [(.03, .56), (.10, .575), (.165, .585), (.170, .592), (.170, .606), (.162, .612)], (0, 0, 0), 40)
 lathe('f_vinyl', [(.160, .606), (.176, .612), (.184, .628), (.182, .648), (.168, .664), (.120, .672), (.06, .668), (0, .664)], (0, 0, 0), 44, wob=.006, dens=1.2); tube('f_vinyl', [(math.cos(a) * .179, math.sin(a) * .179, .655) for a in np.linspace(0, TAU, 40)], .0035, 6)
 lathe('f_chrome', [(.122, .215), (.128, .209), (.134, .215), (.128, .221), (.122, .215)], (0, 0, 0), 32); [tube('f_chrome', [(0, 0, .215), (math.cos(a) * .128, math.sin(a) * .128, .215)], .006, 6) for a in (0, TAU / 3, TAU * 2 / 3)]; item('wstool')
+# 大きな卓（4人）：つけ台と 同じ 高さの 厚い板・鉄の 脚・足かけ・まん中に 箸と 調味料。長い方が x
+box('f_counter', -.64, -.40, .955, .64, .40, 1.0, bev=.009, seg=3, wob=.0018, dens=2.2); box('f_beam', -.60, -.35, .915, .60, -.31, .955, bev=.004); box('f_beam', -.60, .31, .915, .60, .35, .955, bev=.004)
+for x in (-.50, .50):
+    box('f_iron', x - .022, -.30, .012, x + .022, .30, .040, bev=.004); box('f_iron', x - .022, -.022, .04, x + .022, .022, .93, bev=.003); box('f_iron', x - .022, -.30, .905, x + .022, .30, .925, bev=.003)
+    for y in (-.27, .27): lathe('f_iron', [(0, 0), (.024, 0), (.024, .008), (.012, .014), (0, .014)], (x, y, 0), 16)
+for y in (-.20, .20): tube('f_chrome', [(-.50, y, .235), (.50, y, .235)], .011, 12); [tube('f_iron', [(x, 0, .235), (x, y, .235)], .010, 8) for x in (-.50, .50)]
+box('f_wood2', -.036, -.030, 1.0, .036, .030, 1.012, bev=.002); [box('f_wood2', *q, bev=.0015) for q in ((-.036, -.030, 1.0, -.030, .030, 1.105), (.030, -.030, 1.0, .036, .030, 1.105), (-.031, -.030, 1.0, .031, -.024, 1.105), (-.031, .024, 1.0, .031, .030, 1.105))]
+rg = np.random.default_rng(4)
+for i in range(26): a, b = rg.uniform(-.022, .022), rg.uniform(-.017, .017); tube('f_chop', [(a, b, 1.012), (a * 1.5 + rg.normal() * .004, b * 1.5 + rg.normal() * .004, 1.205 + rg.uniform(-.006, .006))], .0024, 5)
+for x, m, h in ((.10, 'f_soy', .088), (-.10, 'f_vine', .088)):
+    lathe(m, [(0, 0), (.021, 0), (.024, .004), (.024, h * .62), (.017, h * .80), (.013, h * .86)], (x, 0, 1.0), 24); lathe('f_red2', [(.015, h * .84), (.016, h * .86), (.016, h), (.009, h * 1.09), (.004, h * 1.20), (0, h * 1.20)], (x, 0, 1.0), 20)
+item('gtbl')
 # ---- ついでの品：餃子・丼・生ビール（2026-12-25）
 mat('f_steel', ct='steel', sc=.6, ro=(1, .06), me=1, dirt=0); mat('f_cast', tint=(.030, .029, .028), ro=(1, .46), me=.5, dirt=0); mat('f_hot', tint=(.022, .020, .018), ro=(1, .20), me=.55, dirt=0); mat('f_black', tint=(.025, .024, .024), ro=(1, .34), dirt=0, coat=.3); mat('f_red', tint=(.50, .035, .025), ro=(1, .28), dirt=0, coat=.4); mat('f_white', tint=(.80, .785, .74), ro=(1, .13), dirt=0, coat=.5); mat('f_blue', tint=(.045, .085, .24), ro=(1, .14), dirt=0, coat=.5); mat('f_wood', tex='oak_veneer_01', sc=.4, tint=(.62, .42, .27), ro=(1, .05), dirt=0, gr='v'); mat('f_brass', tint=(.70, .47, .17), ro=(1, .24), me=1, dirt=0)
 mat('gyb', ct='gyb', ro=(1, 0), dirt=0, sss=1); mat('gysk', tint=(1, 1, 1), ro=(1, .30), dirt=0, sss=1); mat('donb', ct='donb', ro=(1, 0), dirt=0, coat=.5); mat('rice', tint=(.86, .845, .79), ro=(1, .26), dirt=0, sss=1); mat('mugg', tint=(.92, .96, 1), ro=(0, .03), alpha=2, thick=1, dirt=0); mat('beer', ct='beer', ro=(1, .10), dirt=0, em=.10, coat=.3); mat('foam', tint=(.90, .87, .79), ro=(1, .55), dirt=0, sss=1)
