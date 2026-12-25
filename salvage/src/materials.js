@@ -1,7 +1,7 @@
 // 材質：実物スキャンの絵＋焼いた光＋ぬれ・さび・インク を まとめて計算する
 import * as T from 'three'; import { NOISE } from './util.js';
 export const U = { uT: { value: 0 }, uWater: { value: .4 }, uWet: { value: .6 }, uInk: { value: null }, uLM: { value: null }, uSun: { value: new T.Vector3() }, uSunC: { value: new T.Color() }, uGust: { value: 0 }, uAmb: { value: 1 }, uFA: { value: new T.Color() }, uF0: { value: new T.Color() }, uF1: { value: new T.Color() }, uGlr: { value: new T.Color() }, uTone: { value: new T.Vector3(1, .42, 1) }, uLH: { value: 0 }, uFlash: { value: new T.Vector4() }, uFlashC: { value: new T.Color(0, 0, 0) }, uStorm: { value: 0 }, uNight: { value: 0 }, uSnow: { value: 0 }, uShel: { value: new T.Vector4() }, uLp: { value: Array.from({ length: 4 }, () => new T.Vector4()) }, uNear: { value: 0 }, uNr: { value: 1 }, uRu: { value: null },
-  uInkA: { value: new T.Color(.012, .30, .50) }, uInkB: { value: new T.Color(.085, .020, .012) }, uGlowA: { value: new T.Color(.02, .55, .85) } };
+  uInkA: { value: new T.Color(.012, .30, .50) }, uInkB: { value: new T.Color(.085, .37, .016) }, uGlowA: { value: new T.Color(.02, .55, .85) } };
 const VP = /* glsl */`
 varying vec3 vW; varying vec3 vWN; varying vec3 vOP; varying vec2 vUA;
 #ifdef TINT
@@ -117,7 +117,7 @@ const SURF = /* glsl */`
    float rim=smoothstep(.46,.60,I)*(1.-smoothstep(.62,.92,I)*.35); float rip=vn(vec3(vW.xz*3.2+vW.y*2.,uT*.35*wt))*.5+vn(vec3(vW.xz*7.5-vW.y*5.,uT*.5*wt+4.))*.25;
    gH=rim*.030+rip*mix(.004,.013,wt)+(1.-c)*0.; gHs=c*smoothstep(17.,5.,length(vViewPosition)); gCav=mix(1.,.40,c); 
    float sw=vn(vW*2.3+k.b*.7); vec3 ia=mix(uInkA*.62,uInkA*1.35+vec3(.0,.05,.03),sw); ia=mix(ia,vec3(.05,.10,.30),smoothstep(.55,.9,vn(vW*1.1+20.))*.35);
-   vec3 ib=mix(uInkB*.45,uInkB*1.6,sw); float fz=pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),2.); ib+=vec3(.10,.05,.09)*fz*wt*(.5+.5*sin(sw*22.+vec3(0,2,4)));
+   vec3 ib=mix(uInkB*.45,uInkB*1.6,sw); float fz=pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),2.); ib+=vec3(.09,.10,.02)*fz*wt*(.5+.5*sin(sw*22.+vec3(0,2,4)));
    vec3 ic=mix(ib,ia,ca/max(c,1e-3)); ic*=mix(.86,1.,wt)*mix(.8,1.06,rim); float gr=vn(vW*9.); ic*=mix(1.,.90+.16*gr,dry*.8);
    alb=mix(alb,ic,c*.97); gR=mix(gR,mix(mix(.085,.15,rip),.46+.14*gr,dry),c); gMt*=1.-c; gNm.xy*=1.-c*mix(.93,.55,dry);
    float sp=smoothstep(.84,.94,vn(vW*5.))*smoothstep(.4,.6,vn(vec3(vW.xz*1.3,uT*.5))); gEm+=uGlowA*ca*(.045+.30*exp(-age*1.6)+sp*.42*(1.-dry*.55)+rim*(1.-smoothstep(.5,.66,I))*.10)*uGl; } }
