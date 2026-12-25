@@ -32,13 +32,15 @@ def decals(path):
     cell('arrow',0,1280,512,256,arrow)
     def line(x,y,w,h): d.rectangle((x,y,x+w,y+h),fill=(200,150,40,255))
     cell('line',512,1280,512,64,line); cell('lw',512,1344,512,64,lambda x,y,w,h:d.rectangle((x,y,x+w,y+h),fill=w8))
+    cell('DOCK',512,1408,512,128,tx('DRY DOCK 7',84,w8))
     cell('ship',1024,1280,1024,256,tx('HALCYON BAY',140,w8)); cell('ware',0,1536,2048,256,tx('NORDVIK TERMINAL  -  SHED 7',138,(214,206,186,255)))
     # はがれ・かすれ
     a=np.array(im).astype(float); r=np.random.default_rng(5); n=np.zeros((W,W)); 
     for k,g in((8,.5),(24,.7),(90,.8),(400,.6)): t=Image.fromarray((r.random((k,k))*255).astype('u1')).resize((W,W),Image.BICUBIC); n+=np.array(t)/255.*g
     n/=2.6; a[...,3]*=np.clip((n-.30)/.10,0,1)*.93; a[...,:3]=np.where(a[...,3:]>0,a[...,:3]*(.80+.3*n[...,None]),a[...,:3]); Image.fromarray(np.clip(a,0,255).astype('u1')).save(path)
+DT=[(1,1,1)] # 文字の色（明るいコンテナには 濃い紺）
 def decal(name,P,off=.004,N=None):
-    P=np.asarray(P,float); nv,nu=P.shape[:2]; N=nrm(np.cross(np.gradient(P,axis=1),np.gradient(P,axis=0))) if N is None else N; u0,v0,u1,v1=DEC[name]; A,B=np.meshgrid(np.linspace(u0,u1,nu),np.linspace(v0,v1,nv)); i=(np.arange(nv-1)[:,None]*nu+np.arange(nu-1)[None]).ravel(); mesh('decal',(P+N*off).reshape(-1,3),np.concatenate([np.c_[i,i+1,i+nu+1],np.c_[i,i+nu+1,i+nu]]),np.stack([A,B],-1).reshape(-1,2),N=N.reshape(-1,3))
+    P=np.asarray(P,float); nv,nu=P.shape[:2]; N=nrm(np.cross(np.gradient(P,axis=1),np.gradient(P,axis=0))) if N is None else N; u0,v0,u1,v1=DEC[name]; ax=P[0,-1]-P[0,0]; tt=(P[0]-P[0,0])@ax/max(ax@ax,1e-9); A,B=np.meshgrid(u0+(u1-u0)*tt,np.linspace(v0,v1,nv)); i=(np.arange(nv-1)[:,None]*nu+np.arange(nu-1)[None]).ravel(); mesh('decal',(P+N*off).reshape(-1,3),np.concatenate([np.c_[i,i+1,i+nu+1],np.c_[i,i+nu+1,i+nu]]),np.stack([A,B],-1).reshape(-1,2),tint=DT[0],N=N.reshape(-1,3))
 def dquad(name,c,u,v,w,h,off=.006,k=2): c,u,v=[np.asarray(q,float) for q in(c,u,v)]; a=np.linspace(-.5,.5,k); decal(name,c+a[None,:,None]*w*u+a[:,None,None]*h*v,off)
 decals(__import__('os').environ.get('DECAL','/tmp/decal.png'))
 # ---- コンテナ
@@ -61,8 +63,9 @@ def container(x,y,z,yaw,L,tint,brand,cid,doors=(0,0),open_=False,nocol=False,far
             if open_ and not far: corr((-(L/2-.16),sy*(W/2-.066),.155) if sy>0 else ((L/2-.16),sy*(W/2-.066),.155),(sy,0,0),z3,L-.32,H-.25,m,[t*.55+.12 for t in tint],nv=4)
             # 社名は 波に そわせて
             if brand and not far:
+                DT[0]=(.045,.085,.13) if tint is GRY else (1,1,1)
                 w=min(L*.62,1.0*len(brand)*.62); cx=0; X0=P[0,:,0]; Y0=P[0,:,1]; o=np.argsort(X0); xs=np.unique(np.r_[np.linspace(cx-w/2,cx+w/2,30),X0[(X0>cx-w/2)&(X0<cx+w/2)]]); xs=xs[::-1] if sy>0 else xs; ys=np.interp(xs,X0[o],Y0[o]); hh=w/4; zs=np.linspace(1.30-hh/2,1.30+hh/2,3); decal(brand,np.stack([np.broadcast_to(xs,(3,len(xs))),np.broadcast_to(ys,(3,len(xs))),np.broadcast_to(zs[:,None],(3,len(xs)))],-1),.005,np.broadcast_to(np.array([0,sy,0.]),(3,len(xs),3)))
-                ex=(L/2-1.05)*sy*-1; xs=np.unique(np.r_[ex-.62,ex+.62,X0[(X0>ex-.62)&(X0<ex+.62)]]); xs=xs[::-1] if sy>0 else xs; ys=np.interp(xs,X0[o],Y0[o]); zs=np.array([2.16,2.31]); decal(cid,np.stack([np.broadcast_to(xs,(2,len(xs))),np.broadcast_to(ys,(2,len(xs))),np.broadcast_to(zs[:,None],(2,len(xs)))],-1),.005,np.broadcast_to(np.array([0,sy,0.]),(2,len(xs),3)))
+                ex=(L/2-1.05)*sy*-1; xs=np.unique(np.r_[ex-.62,ex+.62,X0[(X0>ex-.62)&(X0<ex+.62)]]); xs=xs[::-1] if sy>0 else xs; ys=np.interp(xs,X0[o],Y0[o]); zs=np.array([2.16,2.31]); decal(cid,np.stack([np.broadcast_to(xs,(2,len(xs))),np.broadcast_to(ys,(2,len(xs))),np.broadcast_to(zs[:,None],(2,len(xs)))],-1),.005,np.broadcast_to(np.array([0,sy,0.]),(2,len(xs),3))); DT[0]=(1,1,1)
         corr((-(L/2-.12),-(W/2-.08),H-.018),(1,0,0),(0,1,0),L-.24,W-.16,m,[t*.85 for t in tint],depth=.02,pitch=.21,nv=2)
         if open_:
             corr((-(L/2-.12),(W/2-.08),H-.05),(1,0,0),(0,-1,0),L-.24,W-.16,m,[t*.55+.12 for t in tint],depth=.02,pitch=.21,nv=2)
@@ -309,19 +312,20 @@ def fence(a,b):
     for k in range(3): o=np.array([-.08-.095*k,0,2.8+.11*k]); P=catenary(a+o,b+o,.03,40); tube(P,.0035,'steel',(.35,.33,.32),4)
     k=n; A,B=np.meshgrid(np.linspace(0,L,k*2+1),np.linspace(.08,2.65,5)); P=a+A[...,None]*d+B[...,None]*z3; i=(np.arange(4)[:,None]*(2*k+1)+np.arange(2*k)[None]).ravel(); F=np.concatenate([np.c_[i,i+1,i+2*k+2],np.c_[i,i+2*k+2,i+2*k+1]]); mesh('mesh',P.reshape(-1,3),F,np.stack([A,B],-1).reshape(-1,2))
 # ---- 船（貨物船の 船体）
+SHIPM='hull'
 def ship(x0,y0,yaw):
     with at(T(x0,y0,-1.6,yaw)):
         L,Bm,D=46,9.,6.4; S=np.linspace(0,1,34); Q=np.linspace(0,1,9)
         def pt(s,q,sd):
             wb=Bm/2*np.clip(1-max(0,(s-.72)/.28)**2.2,0,1)*np.clip(1-max(0,(.10-s)/.10)**2*.35,0,1); fl=(.62+.38*q**.55) if s<.72 else (.62+.38*q**.55)*(1-(s-.72)/.28*(1-q)*.9); sh=D*(1+.28*max(0,(s-.6)/.4)**2+.05*max(0,(.2-s)/.2)); return (-L/2+L*s+(q*2.2*max(0,(s-.8)/.2)),sd*wb*fl,q*sh)
         for sd in(-1,1):
-            P=np.array([[pt(s,q,sd) for s in S] for q in Q]); patch('hull',P,np.stack([P[...,0],P[...,2]],-1),(1,1,1),0,None,(30,6),flip=sd>0)
+            P=np.array([[pt(s,q,sd) for s in S] for q in Q]); patch(SHIPM,P,np.stack([P[...,0],P[...,2]],-1),(1,1,1),0,None,(30,6),flip=sd>0)
             for q in(.55,.995): tube([np.array(pt(s,q,sd))+[0,sd*.03,0] for s in S],.07,'paint',(.12,.05,.04) if q<.9 else (.5,.5,.48),6)
             R=[np.array(pt(s,1,sd))*[1,.985,1] for s in S]
             for i in range(0,33): seg(R[i],R[i]+z3*1.0,.02,'paint',(.6,.6,.58),5)
             for z in(.5,1.0): tube([r+z3*z for r in R],.017,'paint',(.6,.6,.58),5)
         dk=np.array([[np.array(pt(s,1,sd))*[1,.98,1]-[0,0,.05] for s in S] for sd in(-1,0,1)]); patch('paint',dk,dk[...,:2],(.20,.10,.08),0,None,(24,6))
-        P=np.array([[pt(0,q,sd) for sd in(-1,-.5,0,.5,1)] for q in Q]); patch('hull',P,P[...,1:],(1,1,1),0,None,(5,5),flip=True)
+        P=np.array([[pt(0,q,sd) for sd in(-1,-.5,0,.5,1)] for q in Q]); patch(SHIPM,P,P[...,1:],(1,1,1),0,None,(5,5),flip=True)
         dquad('ship',(15.2,-3.42,5.6),(.985,.17,0),(0,-.12,.99),6.5,1.4,.30,2)
         with at(T(-15.5,0,D)):   # 船橋
             box((0,0,1.4),(9,7.2,2.8),'paint',WHT,.04); box((.6,0,4.0),(6.6,6.6,2.5),'paint',WHT,.04); box((1.4,0,6.3),(4.6,7.6,2.3),'paint',WHT,.04); box((-2.2,0,7.2),(1.8,1.8,3.8),'paint',(.45,.10,.07),.05); tube([(1.5,0,7.4),(1.5,0,13)],.12,'paint',WHT,8); bar((1.5,-1.6,11),(1.5,1.6,11),.08,.08,'paint',WHT)
@@ -396,7 +400,7 @@ def fl(x,y,z,dx,dy,dz,c,e,deg):
     with at(T(x,y,z,yaw,p)): box((-.10,0,0),(.12,.46,.34),'steel',DK,.015,lm=False); box((-.035,0,0),(.012,.40,.28),'lampc',COLD,.004,lm=False); [box((-.2,q,0),(.09,.014,.30),'steel',DK,.003,lm=False) for q in np.linspace(-.18,.18,8)]
     seg((x,y,z+.1),(x,y,z+.45),.02,'steel',DK,8)
 def hang(x,y,z,e):
-    lamp(x,y,z-.18,0,.02,-1,WARM,e,78,'hang'); PROP.append(('hanging_industrial_lamp',T(x,y,z,0),None)); tube([(x,y,z-.10),(x,y,z-.2)],[.03,.045],'lampw',WARM,10,cap=True)
+    lamp(x,y,z-1.33,0,.02,-1,WARM,e,78,'hang'); PROP.append(('hanging_industrial_lamp',T(x,y,z,0),None)); tube([(x,y,z-1.14),(x,y,z-1.24)],[.03,.045],'lampw',WARM,10,cap=True)
 def walll(x,y,z,f,e):
     d=[(0,-1),(-1,0),(1,0)][f]; lamp(x+d[0]*.42,y+d[1]*.42,z-.12,d[0]*.42,d[1]*.42,-1,WARM,e,76,'wall'); a=np.array([x-d[0]*.1,y-d[1]*.1,z]); D=np.array([*d,0.]); tube([a,a+D*.12+z3*.16,a+D*.34+z3*.2,a+D*.52+z3*.10,a+D*.52],.016,'steel',DK,8); t=np.linspace(0,1,8); c=a+D*.52
     tube([c-z3*(.02+.17*q) for q in t],.035+.17*t**1.5,'steel',(.12,.17,.15),20); tube([c-z3*(.188-.165*q) for q in t],.03+.17*(1-t)**1.5,'lampw',[q*.35 for q in WARM],20); tube([c-z3*.07,c-z3*.13,c-z3*.17,c-z3*.19],[.03,.045,.035,.005],'lampw',[1,.62,.3],12)

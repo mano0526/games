@@ -3,13 +3,16 @@ from lib import *
 from mhlib import *
 import sys, json, bmesh
 from mathutils.kdtree import KDTree
+from folk_mh import FOLKS
+from mathutils.bvhtree import BVHTree
+WHO = os.environ.get('WHO', 'hero'); FO = FOLKS.get(WHO, {}); HC = np.array(FO.get('hc', (.085, .062, .052))); HAIR = FO.get('hair', 'band')
 out = sys.argv[1]; sc = reset(); rng = np.random.default_rng(4)
 meta, A, V = base(); NV = len(V)
 # --- 体つき・顔つき ---
-for k, w in {'macrodetails/asian-male-young': 1, 'macrodetails/universal-male-young-averagemuscle-averageweight': .8, 'macrodetails/universal-male-young-maxmuscle-averageweight': .2, 'macrodetails/proportions/male-young-averagemuscle-averageweight-idealproportions': .8,
+for k, w in (FO.get('t') or {'macrodetails/asian-male-young': 1, 'macrodetails/universal-male-young-averagemuscle-averageweight': .8, 'macrodetails/universal-male-young-maxmuscle-averageweight': .2, 'macrodetails/proportions/male-young-averagemuscle-averageweight-idealproportions': .8,
              'head/head-fat-decr': .35, 'head/head-oval': .25, 'nose/nose-scale-horiz-decr': .35, 'nose/nose-hump-incr': .15, 'nose/nose-point-up': .15, 'chin/chin-prominent-incr': .2, 'chin/chin-bones-incr': .2, 'cheek/l-cheek-bones-incr': .25, 'cheek/r-cheek-bones-incr': .25,
              'mouth/mouth-upperlip-volume-decr': .35, 'mouth/mouth-lowerlip-volume-decr': .3, 'mouth/mouth-scale-horiz-incr': .15, 'expression/units/asian/mouth-corner-puller': .10, 'neck/neck-scale-horiz-decr': .1,
-             'eyes/l-eye-scale-incr': .45, 'eyes/r-eye-scale-incr': .45, 'eyes/l-eye-height2-incr': .5, 'eyes/r-eye-height2-incr': .5, 'eyebrows/eyebrows-angle-up': .3}.items(): add(V, k, w)
+             'eyes/l-eye-scale-incr': .45, 'eyes/r-eye-scale-incr': .45, 'eyes/l-eye-height2-incr': .5, 'eyes/r-eye-height2-incr': .5, 'eyebrows/eyebrows-angle-up': .3}).items(): add(V, k, w)
 SC = 1.735 / (V[:13380, 1].max() - V[:13380, 1].min()) ; Y0 = V[:13380, 1].min()
 def pt(P): return np.stack([P[:, 0], -P[:, 2], P[:, 1] - Y0], 1) * SC   # Blender の 向き（z が 上、−y が 前）
 # --- 骨 ---
@@ -67,7 +70,7 @@ def put(part, P, F, U, uv, W, col=(1, 1, 1), N=None, gloss=0, keep=None):
             if (a, b) not in mp: mp[(a, b)] = len(vs); vs.append((a, b))
             r.append(mp[(a, b)])
         for i in range(1, len(r) - 1): T_.append((r[0], r[i], r[i + 1]))
-    vs = np.array(vs); v = P[vs[:, 0]]; n = N[vs[:, 0]]; c = col(v, n) if callable(col) else np.tile(col, (len(v), 1)); uu = np.array(uv)[vs[:, 1]] if U else np.zeros((len(v), 2)); arr(part, v, n, np.array(T_), c, W[vs[:, 0]], uu, gloss)
+    vs = np.array(vs); v = P[vs[:, 0]]; n = N[vs[:, 0]]; c = col(v, n) if callable(col) else col[vs[:, 0]] if isinstance(col, np.ndarray) and len(col) == len(P) and col.ndim == 2 else np.tile(col, (len(v), 1)); uu = np.array(uv)[vs[:, 1]] if U else np.zeros((len(v), 2)); arr(part, v, n, np.array(T_), c, W[vs[:, 0]], uu, gloss)
 def normals(P, F):
     N = np.zeros_like(P); 
     for f in F: f = list(f); q = P[f]; n = np.cross(q[1] - q[0], q[2] - q[0]) + (np.cross(q[2] - q[0], q[3] - q[0]) if len(f) > 3 else 0); N[f] += n
@@ -86,23 +89,6 @@ def comps(n, F):
     for q in F:
         for a in q[1:]: p[f(a)] = f(q[0])
     return np.array([f(i) for i in range(n)])
-# --- 体 ---
-B = bake(pt(V), W0); BW = fold(W0); BF, BU = faces(A); BN_ = normals(B, BF); buv = A['uvs'].reshape(-1, 2)
-wr = {i: np.array(BN[ID['hand2' if i == 0 else 'hand']][2]) for i in (0, 1)}; el = {i: np.array(BN[ID[f'e{i}']][2]) for i in (0, 1)}
-def seen(c):   # 服の 下に かくれる 所は つくらない
-    if c[2] > h('neck01')[2] - .03 and abs(c[0]) < .11: return True
-    i = 0 if c[0] > 0 else 1
-    if abs(c[0]) > .17 and c[2] < el[i][2] - .01: return True
-    return c[1] < 0 and abs(c[0]) < .10 and c[2] > h('spine02')[2] - .03 and abs(c[0]) < .11
-HW = sum(BW[:, ID[k]] for k in ID if k[0] == 'g' or k.startswith('hand'))   # 手と 指は 体の そばでも のこす
-KP = [f[0] < 13380 and (HW[f].mean() > .5 or seen(B[f].mean(0))) for f in BF]
-for _ in range(2):   # えりの きわが ギザギザに 欠けないよう、首・胸の 境目を 2周 広く のこす
-    vs_ = {i for f, k in zip(BF, KP) if k and B[f].mean(0)[2] > h('spine02')[2] for i in f}; KP = [k or (f[0] < 13380 and B[f].mean(0)[2] > h('spine02')[2] and abs(B[f].mean(0)[0]) < .13 and any(i in vs_ for i in f)) for f, k in zip(BF, KP)]
-put('skin', B, BF, BU, buv, BW, keep=KP)
-P, W, F, U, uv = proxy('eyes_high-poly'); cp = comps(len(P), F); q = np.bincount(cp); put('eye', P, F, U, uv, W, keep=[q[cp[f[0]]] == 276 for f in F])   # すきとおる 角膜の 玉は つかわず、つやは 材質で 出す
-P, W, F, U, uv = proxy('eyebrows_eyebrow008'); BROW = (P.copy(), [tuple(f[:3]) for f in F] + [(f[0], f[2], f[3]) for f in F if len(f) > 3]); put('lash', P + [0, -.0006, 0], F, U, uv * [.5, 1], W, (.2, .17, .16))
-P, W, F, U, uv = proxy('eyelashes_eyelashes02'); put('lash', P, F, U, uv * [.5, 1] + [.5, 0], W, (.5, .5, .5))
-# --- 服：切って 着せる ---
 def cut(P, W, F, U, uv, planes, comp=None):
     me = D.meshes.new('q'); me.from_pydata(P.tolist(), [], F); bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); ul = bm.loops.layers.uv.new('u'); dl = bm.verts.layers.deform.new('d'); bm.verts.ensure_lookup_table()
     for i, v in enumerate(bm.verts):
@@ -121,6 +107,34 @@ def cut(P, W, F, U, uv, planes, comp=None):
         for l in f.loops: uv2.append(tuple(l[ul].uv)); u.append(len(uv2) - 1)
         U2.append(u)
     q = {}; mp = [q.setdefault((round(a, 5), round(b, 5)), len(q)) for a, b in uv2]; uv3 = np.array(list(q)); U2 = [[mp[k] for k in u] for u in U2]; bm.free(); return P2, W2 / W2.sum(1, keepdims=True), F2, U2, uv3
+# --- 体 ---
+B = bake(pt(V), W0); BW = fold(W0); BF, BU = faces(A); BN_ = normals(B, BF); buv = A['uvs'].reshape(-1, 2)
+wr = {i: np.array(BN[ID['hand2' if i == 0 else 'hand']][2]) for i in (0, 1)}; el = {i: np.array(BN[ID[f'e{i}']][2]) for i in (0, 1)}
+def seen(c):   # 服の 下に かくれる 所は つくらない
+    if c[2] > h('neck01')[2] - .03 and abs(c[0]) < .11: return True
+    i = 0 if c[0] > 0 else 1
+    if abs(c[0]) > (.13 if FO else .17) and c[2] < el[i][2] - (.24 * (el[i][2] - wr[i][2]) if FO else .01): return True
+    return c[1] < 0 and abs(c[0]) < .10 and c[2] > h('spine02')[2] - .03 and abs(c[0]) < .11
+HW = sum(BW[:, ID[k]] for k in ID if k[0] == 'g' or k.startswith('hand'))   # 手と 指は 体の そばでも のこす
+KP = [f[0] < 13380 and (HW[f].mean() > .5 or seen(B[f].mean(0))) for f in BF]
+for _ in range(2):   # えりの きわが ギザギザに 欠けないよう、首・胸の 境目を 2周 広く のこす
+    vs_ = {i for f, k in zip(BF, KP) if k and B[f].mean(0)[2] > h('spine02')[2] for i in f}; KP = [k or (f[0] < 13380 and B[f].mean(0)[2] > h('spine02')[2] and abs(B[f].mean(0)[0]) < .13 and any(i in vs_ for i in f)) for f, k in zip(BF, KP)]
+SKC = (1, 1, 1)
+if FO: KP = [k and not (abs(B[f].mean(0)[0]) > .108 and h('spine02')[2] < B[f].mean(0)[2] < h('neck01')[2] + .02 and HW[f].mean() < .1 and B[f].mean(0)[1] > -.10) for f, k in zip(BF, KP)]   # 肩の 上は 服の 下
+if FO:   # 肌の色と、くぼみに 入る しわの 影
+    LP, LN = np.zeros_like(B), np.zeros(len(B))
+    for f in BF:
+        if f[0] < 13380:
+            for a, b in zip(f, f[1:] + f[:1]): LP[a] += B[b]; LP[b] += B[a]; LN[a] += 1; LN[b] += 1
+    cv_ = ((LP / np.maximum(LN, 1)[:, None] - B) * BN_).sum(1); ok_ = (LN > 0) & (B[:, 2] > h('neck01')[2]); SKC = np.tile(FO['sk'], (len(B), 1)) * (1 - np.clip(cv_ * 420, 0, 1) * ok_ * min(.55, .42 * FO['age']))[:, None] * (1 - np.clip(cv_ * 420, 0, 1) * ok_ * .12 * FO['age'])[:, None] ** np.array([0, 1, 1.4])
+put('skin', B, BF, BU, buv, BW, SKC, keep=KP)
+if FO.get('ju'):   # えりの 中の 白い 肌着
+    zj = h('neck01')[2] - .088; kj = [f[0] < 13380 and k and B[f].mean(0)[2] < h('neck01')[2] + .02 and abs(B[f].mean(0)[0]) < .022 + .30 * max(0, B[f].mean(0)[2] - zj + .15) and BN_[f].mean(0)[1] < -.05 and HW[f].mean() < .1 for f, k in zip(BF, KP)]; F, U = [f for f, a in zip(BF, kj) if a], [u for u, a in zip(BU, kj) if a]; nx, nz = -1.15 / math.hypot(1.15, 1), 1 / math.hypot(1.15, 1)
+    P, W, F, U, uv = cut(B + BN_ * .0042, BW, F, U, buv, [((0, 0, zj), (nx, 0, nz), lambda c, u: c.x > 0), ((0, 0, zj), (-nx, 0, nz), lambda c, u: c.x <= 0)]); put('cloth', P, F, U, uv, W, (.70, .67, .60))
+P, W, F, U, uv = proxy('eyes_high-poly'); cp = comps(len(P), F); q = np.bincount(cp); put('eye', P, F, U, uv, W, keep=[q[cp[f[0]]] == 276 for f in F])   # すきとおる 角膜の 玉は つかわず、つやは 材質で 出す
+P, W, F, U, uv = proxy('eyebrows_eyebrow008'); BROW = (P.copy(), [tuple(f[:3]) for f in F] + [(f[0], f[2], f[3]) for f in F if len(f) > 3]); put('lash', P + [0, -.0006, 0], F, U, uv * [.5, 1], W, (.2, .17, .16))
+P, W, F, U, uv = proxy('eyelashes_eyelashes02'); put('lash', P, F, U, uv * [.5, 1] + [.5, 0], W, (.5, .5, .5))
+# --- 服：切って 着せる ---
 HEM = hip[2] - .13
 P, W, F, U, uv = proxy('outfit_mindfront_kimono'); cp = comps(len(P), F); ids, cn = np.unique(cp, return_counts=True); print('着物の 部品', [(c, P[cp == i].min(0).round(2), P[cp == i].max(0).round(2)) for i, c in zip(ids, cn)])
 k_ = [cp[f[0]] == ids[cn.argmax()] for f in F]; F, U = [f for f, a in zip(F, k_) if a], [u for u, a in zip(U, k_) if a]   # 布の 帯は つかわず、綱を まく
@@ -140,6 +154,13 @@ P, W, F, U, uv = cut(P, W, F, U, uv, [((0, 0, hip[2] + .09), (0, 0, 1), lambda c
 kb = [a for a in range(13380) if abs(B[a][0]) < .22 and B[a][2] < hip[2]]; kd = KDTree(len(kb)); [kd.insert(Vector(B[a]), i) for i, a in enumerate(kb)]; kd.balance(); ni = [kb[kd.find(Vector(p))[1]] for p in P]; q = gg(P[:, 2], knee + .0, knee - .06)[:, None]; P = P * (1 - q) + (B[ni] + BN_[ni] * .0005) * q
 put('pant', P, F, U, uv, W)
 P, W, F, U, uv = flare(cP, P, hip[2] + .07, HEM - .02, lambda z: .012 + .03 * gg(z, hip[2] + .07, HEM)), cW, cF, cU, cuv
+if FO:   # 体が 服を つきぬけないように、近すぎる 布を 外へ 出す
+    BV = BVHTree.FromPolygons(B.tolist(), [f for f in BF if f[0] < 13380]); P = P.copy(); gp = .012 if FO.get("ju") or WHO == "tetsu" else .009
+    for _ in range(2):
+        for i, p in enumerate(P):
+            if p[2] < hip[2] + .1: continue
+            q, n_, _, _ = BV.find_nearest(Vector(p)); n_ = np.array(n_); e = (p - np.array(q)) @ n_
+            if -.05 < e < gp: P[i] = p + n_ * (gp - e)
 put('coat', P, F, U, uv, skirt(P, W)); cv = P
 # --- 脚絆・足袋：足の 形から ---
 low = [f for f in BF if f[0] < 13380 and B[f].mean(0)[2] < knee - .02 and abs(B[f].mean(0)[0]) < .2]; idx = sorted(set(sum(low, []))); mp = {a: i for i, a in enumerate(idx)}; o = mesh_obj('ft', B[idx] + BN_[idx] * .0045, [[mp[a] for a in f] for f in low]); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary]); bm.to_mesh(o.data); bm.free()
@@ -152,8 +173,11 @@ arr('cloth', v, n, t, tabi(v, n), FW); FT = v; FWk = KDTree(len(v)); [FWk.insert
 # --- 髪・はちまき ---
 hv = B[[i for i in range(13380) if B[i][2] > h('head')[2] + .02 and abs(B[i][0]) < .12]]; P, W, F, U, uv = proxy('hair_short01'); zc = top - .066; hc = np.array([0, hv[:, 1].mean()])
 k = (hv[:, 2] > zc - .012) & (hv[:, 2] < zc + .022); Rf = radius(hv[k], hc, 48, 1); band = np.array([(hc[0] + math.cos(a) * (Rf(a) + .0022), hc[1] + math.sin(a) * (Rf(a) + .0022), zc - math.sin(a) * .014) for a in np.linspace(0, TAU, 72)])
-br = np.linalg.norm(band[:, :2] - hc, axis=1); at = np.arctan2(P[:, 1] - hc[1], P[:, 0] - hc[0]) % TAU; R = np.interp(at, np.linspace(0, TAU, 72), br); r = np.hypot(P[:, 0], P[:, 1] - hc[1]); zz = zc - np.sin(at) * .014; g = np.exp(-((P[:, 2] - zz) / .015) ** 4); lim = R - .003; k = np.where(r > lim, 1 + (lim / r - 1) * g, 1); P[:, 0] *= k; P[:, 1] = hc[1] + (P[:, 1] - hc[1]) * k
-put('hair', P, F, U, uv, W, (.085, .062, .052))
+br = np.linalg.norm(band[:, :2] - hc, axis=1); at = np.arctan2(P[:, 1] - hc[1], P[:, 0] - hc[0]) % TAU; R = np.interp(at, np.linspace(0, TAU, 72), br); r = np.hypot(P[:, 0], P[:, 1] - hc[1]); zz = zc - np.sin(at) * .014; g = np.exp(-((P[:, 2] - zz) / .015) ** 4); lim = R - .003; k = np.where(r > lim, 1 + (lim / r - 1) * g, 1) if HAIR == 'band' else np.ones(len(P)); P[:, 0] *= k; P[:, 1] = hc[1] + (P[:, 1] - hc[1]) * k
+SCALP = BVHTree.FromPolygons(B.tolist(), [f for f in BF if f[0] < 13380 and B[f].mean(0)[2] > h('head')[2] - .02 and abs(B[f].mean(0)[0]) < .12])
+if HAIR != 'band':   # 結い髪：頭の 形に ぴったり なでつける
+    for i, p in enumerate(P): q, n_, _, _ = SCALP.find_nearest(Vector(p)); P[i] = np.array(q) + np.array(n_) * .0045
+put('hair', P, F, U, uv, W, tuple(HC))
 # 毛束：つむじから 流れる 細い 束を 700本。先を 細くして 輪郭を くずす
 def locks(n=1500):
     rg = np.random.default_rng(3); Nh = normals(P, F); ok = np.where((Nh[:, 2] > -.35) & (np.hypot(P[:, 0], P[:, 1] - hc[1]) > .004))[0]; tri = [f for f in F if all(i in set(ok) for i in f[:3])]; ar = np.array([np.linalg.norm(np.cross(P[f[1]] - P[f[0]], P[f[2]] - P[f[0]])) for f in tri]); pick = rg.choice(len(tri), n * 3, p=ar / ar.sum()); zt = P[:, 2].max(); cr = np.array([.012, hc[1] + .045, zt - .012]); V, C, T, NN = [], [], [], []; m = 0
@@ -166,7 +190,7 @@ def locks(n=1500):
         fl = o - cr; fl += np.array([.35, -.25, 0]) * .05; fl -= nn * (fl @ nn); fl /= np.linalg.norm(fl) + 1e-9; fl += rg.normal(0, .28, 3); L = (rg.uniform(.024, .046) if up else rg.uniform(.012, .02)) * (1.25 if o[1] < hc[1] - .03 and up else 1); wd = rg.uniform(.0013, .0031) * (1 if up else .7); lift = (rg.uniform(.2, .7) * min(1, np.linalg.norm(o - cr) / .05)) if up else .1; sd = np.cross(nn, fl); sd /= np.linalg.norm(sd) + 1e-9; b = len(V); sh = rg.uniform(.55, 1.5); x = o - nn * .003; d = nn * lift + fl * .8; K = 4
         for i in range(K + 1):
             t = i / K; ww = wd * (1 - t ** 2.2) + .0002; rr = nn * .0016 * (1 - t)
-            for sg, hh in ((-1, 0), (0, 1), (1, 0)): V.append(x + sd * sg * ww + rr * hh); NN.append(nn * .8 + sd * sg * .5 + d * .1); C.append(np.array([.085, .062, .052]) * sh * (.45 + .75 * t))
+            for sg, hh in ((-1, 0), (0, 1), (1, 0)): V.append(x + sd * sg * ww + rr * hh); NN.append(nn * .8 + sd * sg * .5 + d * .1); C.append(HC * sh * (.45 + .75 * t))
             if i < K:
                 for j in range(2): e = b + i * 3 + j; T += [(e, e + 3, e + 4), (e, e + 4, e + 1)]
             d = d + np.array([0, 0, -.42]) - nn * .1 * (t < .5); x0 = x; x = x + d / np.linalg.norm(d) * L / K
@@ -180,31 +204,77 @@ def brows(n=165):
         Q = P[P[:, 0] * s > 0]; x0, x1 = np.abs(Q[:, 0]).min(), np.abs(Q[:, 0]).max(); fs = [f for f in F if all(P[i][0] * s > 0 for i in f)]; ar = np.array([np.linalg.norm(np.cross(P[f[1]] - P[f[0]], P[f[2]] - P[f[0]])) for f in fs]); xs = np.linspace(x0, x1, 12); mid = [np.median(Q[np.argsort(np.abs(np.abs(Q[:, 0]) - x))[:8]], axis=0) for x in xs]
         for q in rg.choice(len(fs), n, p=ar / ar.sum()):
             f = fs[q]; w = rg.dirichlet((1, 1, 1)); o = sum(P[f[k]] * w[k] for k in range(3)); u = (abs(o[0]) - x0) / (x1 - x0); c = mid[int(round(u * 11))]; o = o.copy(); o[2] = c[2] + (o[2] - c[2]) * (.55 - .25 * u) + rg.normal(0, .0006); o[1] -= .0012
-            a = 1.05 - 1.2 * u + rg.normal(0, .16); d = np.array([s * math.cos(a), .25 * u, math.sin(a)]); L = rg.uniform(.0055, .0085) * (1 - .25 * u); sd = np.array([-d[2], 0, d[0]]); wd = rg.uniform(.00032, .0005); b = len(V); co = np.array([.15, .10, .075]) * rg.uniform(.7, 1.35)
+            a = 1.05 - 1.2 * u + rg.normal(0, .16); d = np.array([s * math.cos(a), .25 * u, math.sin(a)]); L = rg.uniform(.0055, .0085) * (1 - .25 * u); sd = np.array([-d[2], 0, d[0]]); wd = rg.uniform(.00032, .0005); b = len(V); co = (HC * 1.2 if FO else np.array([.15, .10, .075])) * rg.uniform(.7, 1.35)
             for i in range(3): t = i / 2; pt = o + d * L * t + np.array([0, -.0006 * t * (1 - t) * 4, 0]); V.extend([pt - sd * wd * (1 - t * .85), pt + sd * wd * (1 - t * .85)]); NN.extend([(s * .3 * u, -1, .2)] * 2); C.extend([co] * 2)
             for i in range(2): e = b + i * 2; T += [(e, e + 1, e + 3), (e, e + 3, e + 2)]
     V, NN = np.array(V), np.array(NN, float); NN /= np.linalg.norm(NN, axis=1, keepdims=True); arr('hair', V, NN, np.array(T), np.array(C), one('head'), np.tile([.35, .7], (len(V), 1)))
-locks(); brows()
-V_, F_ = [], []
-for i, p in enumerate(band):
-    a = i / 71 * TAU; d = np.array([math.cos(a), math.sin(a), 0])
-    for j, (u, w) in enumerate(((-.003, -.0145), (.0006, -.009), (.0013, -.003), (.0008, .004), (.0011, .010), (-.003, .0150))): V_.append(p + d * (u + .0011 * math.sin(a * 9 + j * 1.7) + .0008 * math.sin(a * 23 + j * 4)) + np.array([0, 0, w]))
-    if i:
-        for j in range(5): q = (i - 1) * 6 + j; F_.append((q, q + 6, q + 7, q + 1))
-WH = np.array([.62, .57, .47]); V_ = np.array(V_); t = np.array([x for f in F_ for x in ((f[0], f[1], f[2]), (f[0], f[2], f[3]))]); arr('cloth', V_, normals(V_, t.tolist()), t, np.tile(WH, (len(V_), 1)), one('head')); by = band[:, 1].max(); bz = band[band[:, 1].argmax(), 2]
+def strand(L, x, d, nn, wd, col, step):   # step(x, d, i) → つぎの (x, d, nn)
+    V, NN, C, T = L; b = len(V); K = step.K
+    for i in range(K + 1):
+        t = i / K; sd = np.cross(nn, d); sd /= np.linalg.norm(sd) + 1e-9; ww = wd * (1 - t ** 3) * min(1, .35 + t * 3) + .0002
+        for sg, hh in ((-1, 0), (0, 1), (1, 0)): V.append(x + sd * sg * ww + nn * .0012 * hh * (1 - t)); NN.append(nn * .8 + sd * sg * .55); C.append(col * (.6 + .5 * math.sin(t * math.pi)))
+        if i < K:
+            for j in range(2): e = b + i * 3 + j; T += [(e, e + 3, e + 4), (e, e + 4, e + 1)]
+            x, d, nn = step(x, d, i)
+def flush(L, bn='head'):
+    V, NN, C, T = map(np.array, L); NN = NN / np.linalg.norm(NN, axis=1, keepdims=True); arr('hair', V, NN, T, C, one(bn), np.tile([.35, .7], (len(V), 1)))
+def bunhair(n=1000):   # なでつけた 毛を まげの 根もとへ 流す
+    rg = np.random.default_rng(3); L = [], [], [], []; r = FO['bun']; hz = np.array([0, hc[1], top - .095]); di = np.array([0, .97, .1 if FO.get('low') else .42] if HAIR == 'bun' else [0, .5, .9]); di /= np.linalg.norm(di); q, n_, _, _ = SCALP.ray_cast(Vector(hz + di * .3), Vector(-di)); root = np.array(q); bc_ = root + di * r * .72
+    tri = [f for f in F if len(f) >= 3]; ar = np.array([np.linalg.norm(np.cross(P[f[1]] - P[f[0]], P[f[2]] - P[f[0]])) for f in tri])
+    for f in [tri[i] for i in rg.choice(len(tri), n, p=ar / ar.sum())]:
+        w = rg.dirichlet((1, 1, 1)); o = sum(P[f[k]] * w[k] for k in range(3)); q, n_, _, _ = SCALP.find_nearest(Vector(o)); n_ = np.array(n_); lf = rg.uniform(.0045, .0075); D_ = np.linalg.norm(root - o)
+        if D_ < .012: continue
+        ln = min(D_ * .95, rg.uniform(.05, .10))
+        def go(x, d, i):
+            t = root - x; t /= np.linalg.norm(t) + 1e-9; x = x + (t - n_ * 0) * ln / go.K; q, m_, _, _ = SCALP.find_nearest(Vector(x)); m_ = np.array(m_); return np.array(q) + m_ * lf, t - m_ * (t @ m_), m_
+        go.K = 6; t = root - o; strand(L, np.array(q) + n_ * lf, t - n_ * (t @ n_), n_, rg.uniform(.0016, .0034), HC * rg.uniform(.6, 1.5), go)
+    u = np.cross(di, [1, 0, 0]); u /= np.linalg.norm(u); v = np.cross(di, u); fl = .82
+    on = lambda a, b: bc_ + r * (u * math.cos(a) * math.cos(b) + v * math.sin(a) * math.cos(b) + di * fl * math.sin(b))
+    for _ in range(330):   # 丸く まいた 束
+        a0, b0, sl, ln = rg.uniform(0, TAU), math.asin(rg.uniform(-.85, .97)), rg.normal(.22, .16), rg.uniform(.9, 1.9); lf = rg.uniform(.99, 1.05)
+        def go(x, d, i): t = (i + 1) / go.K; p = on(a0 + ln * t, b0 + sl * t); e = on(a0 + ln * t + .05, b0 + sl * (t + .05)); m_ = (p - bc_) / np.linalg.norm(p - bc_); return bc_ + (p - bc_) * lf, e - p, m_
+        go.K = 8; p = on(a0, b0); strand(L, bc_ + (p - bc_) * lf, on(a0 + .05, b0) - p, (p - bc_) / np.linalg.norm(p - bc_), r * rg.uniform(.07, .14), HC * rg.uniform(.55, 1.5), go)
+    flush(L); blobq = blob('b', [(tuple(bc_), (r * .95, r * .95, r * .95))], .005, 1); m = blobq.modifiers.new('t', 'TRIANGULATE'); apply_mods(blobq); v_, n__, t_q = npmesh(blobq); arr('hair', v_, n__, t_q, np.tile(HC * .5, (len(v_), 1)), one('head'))
+    return bc_, u, v, di, r
+def beard(ln, n):   # あごひげ・口ひげ：下むきに 流れる 毛
+    rg = np.random.default_rng(9); L = [], [], [], []; mz, my = MOUTH; fs = []
+    for f in BF:
+        c = B[f].mean(0)
+        if f[0] >= 13380 or c[2] < h('neck01')[2] or abs(c[0]) > .075: continue
+        nn = BN_[f].mean(0); jaw = c[2] < mz - .010 - .012 * math.exp(-(c[0] / .012) ** 2) * 0 and c[2] > mz - .075 and c[1] < my + .075 + .0 and nn[1] < .35 and nn[2] < .55 and (c[1] < my + .05 or c[2] < mz - .02); mus = abs(c[0]) < .030 and mz + .008 < c[2] < mz + .021 and nn[1] < -.3 and c[1] < my + .02
+        if jaw or mus: fs.append((f, mus))
+    ar = np.array([np.linalg.norm(np.cross(B[f[1]] - B[f[0]], B[f[2]] - B[f[0]])) * (2.2 if m else 1) for f, m in fs]); print('ひげの 面', len(fs))
+    for i in rg.choice(len(fs), n, p=ar / ar.sum()):
+        f, mus = fs[i]; w = rg.dirichlet((1, 1, 1)); o = sum(B[f[k]] * w[k] for k in range(3)); nn = sum(BN_[f[k]] * w[k] for k in range(3)); nn /= np.linalg.norm(nn); s = math.copysign(1, o[0]); mid = math.exp(-(o[0] / .035) ** 2); l = (min(ln, .022) if mus else ln * (.35 + .65 * mid)) * rg.uniform(.7, 1.15)
+        d = np.array([s * .8, -.25, -.6]) if mus else np.array([-o[0] * 5 * (ln > .05), -.25, -1.]); d = d / np.linalg.norm(d) + nn * (.25 if mus else .45) + rg.normal(0, .13, 3)
+        def go(x, d, i): return x + d / np.linalg.norm(d) * l / go.K, d + np.array([0, .05, -.35]), nn
+        go.K = 5; fn = nn * .45 + np.array([0, -.8, .45]); fn /= np.linalg.norm(fn); nn = fn; strand(L, o - nn * .001, d, nn, rg.uniform(.0011, .0024) * (1.3 if ln > .05 else 1), HC * rg.uniform(.6, 1.45), go)
+    flush(L)
+if HAIR == 'band': locks(900 if FO else 1500)
+else: BUN = bunhair()
+brows(110 if FO.get('ju') else 165)
+if 'beard' in FO: MB_ = [h(b['name']) for b in MB if b['name'].startswith('oris')]; MOUTH = (float(np.mean([p[2] for p in MB_])), float(np.min([p[1] for p in MB_]))); print('口', MOUTH, [(b['name'], h(b['name']).round(3)) for b in MB if b['name'].startswith('oris')]); beard(*FO['beard'])
 def blobp(parts, vox, sm, tris, col, w):
     o = blob('k', parts, vox, sm); n = len(o.data.polygons) * 2
     if n > tris: m = o.modifiers.new('d', 'DECIMATE'); m.ratio = tris / n
     m = o.modifiers.new('t', 'TRIANGULATE'); apply_mods(o); v, n, t = npmesh(o); arr('cloth', v, n, t, np.tile(col, (len(v), 1)), one(w))
-blobp([((0, by + .006, bz), (.012, .01, .011)), ((.013, by + .003, bz + .002), (.009, .006, .008)), ((-.013, by + .003, bz), (.009, .006, .008))], .003, 2, 220, WH, 'head')
-for s, ln in ((1, .115), (-1, .15)):
+if HAIR == 'band':
     V_, F_ = [], []
-    for i in range(12):
-        u = i / 11; cx, cy, cz = s * (.008 + .028 * u ** .7), by + .007 + .012 * math.sin(u * 5 + s), bz - .003 - ln * u
-        for j in range(4): k = (j - 1.5) / 1.5; V_.append((cx + k * .013 * (.6 + .5 * u), cy + .003 * math.sin(k * 3 + u * 7 * s), cz))
+    for i, p in enumerate(band):
+        a = i / 71 * TAU; d = np.array([math.cos(a), math.sin(a), 0])
+        for j, (u, w) in enumerate(((-.003, -.0145), (.0006, -.009), (.0013, -.003), (.0008, .004), (.0011, .010), (-.003, .0150))): V_.append(p + d * (u + .0011 * math.sin(a * 9 + j * 1.7) + .0008 * math.sin(a * 23 + j * 4)) + np.array([0, 0, w]))
         if i:
-            for j in range(3): q = (i - 1) * 4 + j; F_ += [(q, q + 1, q + 5), (q, q + 5, q + 4)]
-    V_ = np.array(V_); arr('cloth', V_, normals(V_, F_), np.array(F_), np.tile(WH, (len(V_), 1)), one('ht'))
+            for j in range(5): q = (i - 1) * 6 + j; F_.append((q, q + 6, q + 7, q + 1))
+    WH = np.array([.62, .57, .47]); V_ = np.array(V_); t = np.array([x for f in F_ for x in ((f[0], f[1], f[2]), (f[0], f[2], f[3]))]); arr('cloth', V_, normals(V_, t.tolist()), t, np.tile(WH, (len(V_), 1)), one('head')); by = band[:, 1].max(); bz = band[band[:, 1].argmax(), 2]
+    blobp([((0, by + .006, bz), (.012, .01, .011)), ((.013, by + .003, bz + .002), (.009, .006, .008)), ((-.013, by + .003, bz), (.009, .006, .008))], .003, 2, 220, WH, 'head')
+    for s, ln in ((1, .115), (-1, .15)):
+        V_, F_ = [], []
+        for i in range(12):
+            u = i / 11; cx, cy, cz = s * (.008 + .028 * u ** .7), by + .007 + .012 * math.sin(u * 5 + s), bz - .003 - ln * u
+            for j in range(4): k = (j - 1.5) / 1.5; V_.append((cx + k * .013 * (.6 + .5 * u), cy + .003 * math.sin(k * 3 + u * 7 * s), cz))
+            if i:
+                for j in range(3): q = (i - 1) * 4 + j; F_ += [(q, q + 1, q + 5), (q, q + 5, q + 4)]
+        V_ = np.array(V_); arr('cloth', V_, normals(V_, F_), np.array(F_), np.tile(WH, (len(V_), 1)), one('ht'))
 # --- 帯の 綱・腰の 束 ---
 def tubemesh(P, r, sides=8, strands=3, amp=.26):
     P = np.array(P, float); T_ = np.gradient(P, axis=0); T_ /= np.linalg.norm(T_, axis=1)[:, None] + 1e-9; s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); up = np.array([.13, .2, 1.]); a = np.cross(T_[0], up); a /= np.linalg.norm(a); V, F = [], []
@@ -218,6 +288,7 @@ RZ = hip[2] + .105; RW = one('body'); L_ = []; k = (np.abs(cv[:, 2] - RZ) < .04)
 for lp in range(3):
     for a in np.linspace(0, TAU, 60)[:-1]: d = np.array([math.cos(a), math.sin(a)]); z = RZ + .024 - (lp + a / TAU) * .022 + .004 * math.sin(a * 2 + lp); r = float(RB(a)) + .009 + .001 * math.sin(a * 5 + lp * 2); L_.append((bc[0] + d[0] * r, bc[1] + d[1] * r, z))
 tubemesh(L_, .0115); kx = L_[44][0]
+if FO.get('pin'): RW_ = RW; RW = one('head'); c_, u_, v_, d_, r_ = BUN; tubemesh([c_ + (v_ * .93 + u_ * .36) * t for t in np.linspace(-.075, .075, 9)], .0026, 6, 2, .05); RW = RW_
 def coil(c, ax, r1, r2, k, th, m=34):
     ax = Vector(ax).normalized(); u = ax.orthogonal().normalized(); w = ax.cross(u); return [np.array(Vector(c) + u * (r1 + math.sin(i / m * 2.3) * .01) * math.cos(i / m * TAU) + w * (r2 + math.sin(i / m * 2.3) * .014) * math.sin(i / m * TAU) + ax * (i / m - k / 2) * th * 1.35) for i in range(k * m)]
 RW = lambda v: FW[[FWk.find(Vector(p))[1] for p in v]]
@@ -242,4 +313,4 @@ for i, S in ((0, '.L'), (1, '.R')):   # 指を まげる 軸（親ゆびは 人�
     c, a1, a4, w_ = h('finger3-1' + S), h('finger2-1' + S), h('finger5-1' + S), h('wrist' + S); pn = np.cross(a1 - w_, a4 - w_) * (1 if i == 0 else -1)
     for f in range(1, 6): d = t_(f'finger{f}-3{S}') - h(f'finger{f}-1{S}'); x = np.cross(d, pn) if f > 1 else np.cross(d, c + (c - w_) * .1 - pn / np.linalg.norm(pn) * -.02 - h('finger1-1' + S)); x /= np.linalg.norm(x); ax[f'g{i}{f}'] = g(x)
 H['ax'] = ax; H['dim'] = dict(hip=round(float(BN[ID['l0']][2][2]), 4), knee=round(float(BN[ID['k0']][2][2]), 4), ank=round(float(BN[ID['f0']][2][2]), 4), hx=round(float(BN[ID['l0']][2][0]), 4), top=round(float(top), 4), hem=round(float(HEM), 4)); print(H['dim'], [b[0] + str(b[2:]) for b in H['bones'] if b[0][0] != 'g'], ax)
-j = json.dumps(H, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); open(out + '/hero.bin', 'wb').write(len(j).to_bytes(4, 'little') + j + b''.join(blobs)); print('KB', off >> 10)
+j = json.dumps(H, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); open(out + '/' + (WHO if FO else 'hero') + '.bin', 'wb').write(len(j).to_bytes(4, 'little') + j + b''.join(blobs)); print('KB', off >> 10)
