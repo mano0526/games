@@ -61,7 +61,7 @@ export function mat(o){
       vB=uv;`);
     let f=s.fragmentShader;
     f=f.replace('#include <common>','#include <common>\n'+HEAD+`float vh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(vh(i),vh(i+vec2(1.,0.)),f.x),mix(vh(i+vec2(0.,1.)),vh(i+1.),f.x),f.y);}
-uniform sampler2D uTR,uMask;float snK=0.,metalK=0.;uniform float uSnM,uRo,uMoss,uWk,uWetM,uVar,uS,uGlow,uTr;uniform vec3 uWear,uTint,uTint2;vec2 bu;vec3 hr;float mossK;float foldK=1.;`)
+uniform sampler2D uTR,uMask;float snK=0.,metalK=0.,ced=0.,leafL=0.;vec2 cedN=vec2(.5);uniform float uSnM,uRo,uMoss,uWk,uWetM,uVar,uS,uGlow,uTr;uniform vec3 uWear,uTint,uTint2;vec2 bu;vec3 hr;float mossK;float foldK=1.;`)
     .replace('#include <map_fragment>',`
       bu=vB*uS;
       #if !defined(LEAF)&&!defined(SWAY)&&!defined(NOB)
@@ -72,7 +72,11 @@ uniform sampler2D uTR,uMask;float snK=0.,metalK=0.;uniform float uSnM,uRo,uMoss,
       #ifdef USE_MAP
         vec4 td=texture2D(map,bu);
         #if defined(LEAF)
-          float dd=length(vW-cameraPosition);td.a*=1.+min(dd*.013,bu.x>.74&&bu.x<1.01?.34:.62);
+          float dd=length(vW-cameraPosition);{vec2 ce=floor(bu*4.);ced=ce==vec2(3.,0.)?1.:ce==vec2(0.,1.)||ce==vec2(2.,3.)?.75:0.;}td.a*=1.+min(dd*.013,bu.x>.74&&bu.x<1.01?.34:.62)*(1.-ced*.8);
+          // 杉：1枚ごとに ちがう欠けと まだら（cedN）
+          if(ced>.5){cedN=texture2D(uNoise,bu*vec2(2.3,2.9)+vec2(vC.b*5.7,vC.b*3.1+vR)).rg;td.a*=smoothstep(.16,.46,cedN.x+.22*(1.-vC.g))*1.12;}
+          // 杉：枝の付け根は暗く、枝先は明るく（1枚まるごと同じ明るさだと 切り紙に見える）
+          leafL=dot(td.rgb,vec3(.3,.6,.1));td.rgb*=mix(1.,mix(.30,1.25,smoothstep(.0,.95,vC.g))*mix(.62,1.5,smoothstep(.015,.075,leafL)),ced);
         #endif
         diffuseColor*=td;
       #endif
@@ -103,11 +107,11 @@ uniform sampler2D uTR,uMask;float snK=0.,metalK=0.;uniform float uSnM,uRo,uMoss,
       diffuseColor.rgb*=mix(1.,.52,wetK*(hr.g));
       if(uSnow*uSnM>.0){ // 雪：上を向いた面に積もる。軒の下（vC.r が暗い所）には積もらない
         #ifdef LEAF
-          snK=smoothstep(.40,.62,nf.r*.55+nz.b*.35+abs(gn.y)*.30+(vR-.5)*.25)*.92;
+          snK=smoothstep(.40,.62,nf.r*.55+nz.b*.35+abs(gn.y)*.30+(vR-.5)*.25)*.92;snK=mix(snK,smoothstep(.55,.80,cedN.y+(vC.g-.55)*.34+(leafL-.035)*4.+(nf.r-.5)*.4)*.80,ced);
         #else
           float up2=gn.y+(nf.g-.5)*.55+(hr.b-.5)*.30;snK=smoothstep(.42,.72,up2)*smoothstep(.18,.45,vC.r);snK=max(snK,smoothstep(.62,.80,nf.b+.25*gn.y)*.35*smoothstep(-.1,.3,gn.y));
         #endif
-        snK*=uSnow*uSnM;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.79,.86)*(.90+.16*nf.a),snK);wetK*=1.-snK;mossK*=1.-snK;}
+        snK*=uSnow*uSnM;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.79,.86)*(.90+.16*nf.a)*mix(1.,mix(.34,.92,vC.g)*mix(.72,1.1,cedN.x),ced),snK);wetK*=1.-snK;mossK*=1.-snK;}
       `)
     .replace('#include <roughnessmap_fragment>',`float roughnessFactor=clamp(hr.g*uRo,.045,1.);
       #ifdef WEAR

@@ -65,17 +65,26 @@ def bamboo():
             for _ in range(4):t=a+G.normal(0,.9)+(.5 if G.random()<.5 else -.5);c.leaf(lance(G.uniform(.05,.07)),*q,G.uniform(150,235),t,hsv(.22 if G.random()<.85 else .13,.6,.40),.35,sq=1)
     return c
 def cedar():
-    c=Cell()
-    for k in range(9):
-        a=(k-4)*.30;p=[(C/2,C-4)]
-        for i in range(11):a+=G.normal(0,.05)+.02*a;p.append((p[-1][0]+math.sin(a)*82,p[-1][1]-math.cos(a)*82))
-        c.line(p,8,(.20,.13,.08));d=ImageDraw.Draw(c.a)
-        for i,q in enumerate(p[1:-1]):
-            f=(p[i+2][0]-q[0],p[i+2][1]-q[1])
-            for j in range(26):
-                u=j/26;x,y=q[0]+f[0]*u,q[1]+f[1]*u
+    # 枝1本ぶん：太い軸から小枝が互いちがいに出て、針の葉が毛羽立つ。先へ行くほど短い三角の形（太い指の形にすると 遠くで切り紙に見える）
+    c=Cell();d=ImageDraw.Draw(c.a)
+    def twig(x,y,a,L,w,dep):
+        n=max(4,int(L/16));P=[(x,y)];A=[]
+        for i in range(n):a+=G.normal(0,.05)+(.018 if a<0 else -.018)*(dep>0);A.append(a);P.append((P[-1][0]+math.sin(a)*L/n,P[-1][1]-math.cos(a)*L/n))
+        c.line(P,w,(.17,.12,.07));tone=G.uniform(.75,1.25)
+        for i in range(n):
+            u=i/n;q,f=P[i],P[i+1]
+            if dep and G.random()<.96:
                 for s in(-1,1):
-                    t=a+s*G.uniform(.45,.95);l=G.uniform(30,62)*(1-i/16);col=hsv(.27,.55,G.uniform(.17,.34)) if G.random()<.93 else hsv(.08,.6,.33);d.line([(x,y),(x+math.sin(t)*l,y-math.cos(t)*l)],fill=tuple(int(v*255) for v in col)+(255,),width=5)
+                    if dep==2 and u<.10:continue
+                    l=L*((.56 if dep==2 else .44)*(1-u)**.8+.06)*G.uniform(.7,1.15)
+                    if l>30 and (i%5==(0 if s<0 else 2) if dep==2 else i%4==(1 if s<0 else 3)):twig(*q,A[i]+s*G.uniform(.62,.92),l,max(2,w*.5),dep-1)
+            if dep<2 or u>.6:
+                for j in range(6):
+                    k=j/6;px,py=q[0]+(f[0]-q[0])*k,q[1]+(f[1]-q[1])*k
+                    for s in(-1,1):
+                        t=A[i]+s*G.uniform(.35,.85);l=G.uniform(12,21)*(1-.35*u);v=G.uniform(.15,.30)*tone*(1+.35*u);col=hsv(G.uniform(.24,.29),.55,v) if G.random()<.95 else hsv(.08,.55,.28)
+                        d.line([(px,py),(px+math.sin(t)*l,py-math.cos(t)*l)],fill=tuple(int(min(1,z)*255) for z in col)+(255,),width=5)
+    for a,L,o in((-.80,.66,0),(.80,.66,0),(0,.95,0)):twig(C/2,C-4,a,C*L,9,2)
     n=np.asarray(c.a,float)[...,1]/255;gy,gx=np.gradient(n);c.n=np.stack([-gx*3,gy*3,np.ones_like(gx)],-1);c.n/=np.linalg.norm(c.n,axis=-1,keepdims=True);return c
 def shrub():
     c=Cell()
@@ -131,8 +140,10 @@ if __name__=='__main__':
     from concurrent.futures import ProcessPoolExecutor as E
     jobs=[(maple,(1,)),(maple,(1,)),(bamboo,()),(cedar,()),(shrub,()),(fern,()),(susuki,()),(grass,()),(single,(1,)),(single,(0,)),(single,(1,26)),(ivy,()),(maple,(1,)),(bamboo,()),(shrub,()),(grass,())]
     A=np.zeros((OUT,OUT,4));N=np.zeros((OUT,OUT,3));N[...]=(.5,.5,1);S=OUT//4
-    with E(4) as ex:fs=[ex.submit(run,i,j) for i,j in enumerate(jobs)];cs=[f.result() for f in fs]
-    for i,c in enumerate(cs):
+    only=[int(v) for v in sys.argv[1:]] or range(len(jobs))  # 番号を付けると その升だけ描き直す（ほかは今の絵のまま）
+    if sys.argv[1:]:A=np.asarray(Image.open('../himori/tex/leaf_d.webp').convert('RGBA'),float)/255;N=np.asarray(Image.open('../himori/tex/leaf_n.webp').convert('RGB'),float)/255;A,N=A.copy(),N.copy()
+    with E(4) as ex:fs=[(i,ex.submit(run,i,jobs[i])) for i in only];cs=[(i,f.result()) for i,f in fs]
+    for i,c in cs:
         a=np.asarray(c.a,float)/255;al=a[...,3:];pm=a[...,:3]*al
         # 透明部分に近い色を広げる（輪かくの黒ずみ防止）
         rgb=pm;w=al.copy();acc=rgb.copy();ww=w.copy()
