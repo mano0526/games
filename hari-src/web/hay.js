@@ -41,7 +41,7 @@ export class Hay{
   build(seed,scale,hgt){const R=rngOf(seed),b=[];for(let i=0;i<7;i++)b.push([R()*6.28,R()*1.5,.35+R()*.5,(R()-.5)*.30]);
     for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=-SIZE/2+i*CELL,z=-SIZE/2+j*CELL,an=Math.atan2(z,x),rr=2.15*scale*(1+.07*Math.sin(an*2+b[0][0])+.05*Math.sin(an*3+b[1][0])+.03*Math.sin(an*7+b[2][0])),d=Math.hypot(x,z)/rr;let h=d<1?hgt*Math.pow(1-Math.pow(d,1.9),.95):0;for(const q of b){const dx=x-Math.cos(q[0])*q[1]*scale,dz=z-Math.sin(q[0])*q[1]*scale;h+=q[3]*Math.exp(-(dx*dx+dz*dz)/(q[2]*q[2]))*Math.max(0,1-d*d)}h+=(Math.sin(x*9+b[3][0])*Math.sin(z*8+b[4][0])*.018+Math.sin(x*21+1)*Math.sin(z*19)*.007)*Math.max(0,1-d);this.ht[j*N+i]=Math.max(0,h)}
     this.h.set(this.ht);this.h0.set(this.ht);this.act=[];for(const c of this.cl)c.g=1;for(const f of this.fly){f.on=false;this.fm[f.v].setMatrixAt(f.i,Z0)}this.fm.forEach(m=>m.instanceMatrix.needsUpdate=true);this.refresh(0,0,N-1,N-1)}
-  dep(x,z){return Math.max(0,this.H(x,z,this.h0)-this.H(x,z,this.h))}
+  dep(x,z){return Math.max(this.dm||0,this.H(x,z,this.h0)-this.H(x,z,this.h))}
   dB(x,z){return this.strata?1-Math.min(1,this.dep(x,z)*.5):1}
   region(x,z,r){const i=(x-CX+SIZE/2)/CELL,j=(z-CZ+SIZE/2)/CELL,q=r/CELL;return[Math.max(0,Math.floor(i-q)),Math.max(0,Math.floor(j-q)),Math.min(N-1,Math.ceil(i+q)),Math.min(N-1,Math.ceil(j+q))]}
   touch(r){const ar=q=>(q[2]-q[0]+1)*(q[3]-q[1]+1);// 近い所だけ まとめる（はなれた所を つなぐと その間まで 計算してしまう）
@@ -53,7 +53,7 @@ export class Hay{
   // 見た目を 表から作りなおす（変わった所だけ）
   refresh(i0,j0,i1,j1,ao=true){const h=this.h,P=this.geo.attributes.position.array,NM=this.geo.attributes.normal.array,A=this.geo.attributes.hao.array,DP=this.geo.attributes.dep.array;
     const at=(i,j)=>h[Math.max(0,Math.min(N-1,j))*N+Math.max(0,Math.min(N-1,i))];
-    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*N+i;P[k*3+1]=h[k]>.004?h[k]:-.03;DP[k]=this.strata?Math.max(0,this.h0[k]-h[k]):0;const dx=(at(i-1,j)-at(i+1,j))/(2*CELL),dz=(at(i,j-1)-at(i,j+1))/(2*CELL),l=Math.hypot(dx,1,dz);NM[k*3]=dx/l;NM[k*3+1]=1/l;NM[k*3+2]=dz/l;if(!ao)continue;
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*N+i;P[k*3+1]=h[k]>.004?h[k]:-.03;DP[k]=this.strata?Math.max(this.dm||0,this.h0[k]-h[k]):0;const dx=(at(i-1,j)-at(i+1,j))/(2*CELL),dz=(at(i,j-1)-at(i,j+1))/(2*CELL),l=Math.hypot(dx,1,dz);NM[k*3]=dx/l;NM[k*3+1]=1/l;NM[k*3+2]=dz/l;if(!ao)continue;
       let o=0;for(const[q,w]of[[2,.34],[5,.38],[9,.30]]){let s=0;for(const[a,b]of D8)s+=Math.max(0,Math.min(1.2,(at(i+Math.round(a*q),j+Math.round(b*q))-h[k])/(q*CELL)));o+=w*s/8}const v=Math.max(.26,1-1.12*o);A[k]=this.ao[k]=v}
     for(const n of ao?['position','normal','dep','hao']:['position','normal','dep'])this.geo.attributes[n].needsUpdate=true;
     const x0=CX-SIZE/2+i0*CELL-.05,x1=CX-SIZE/2+i1*CELL+.05,z0=CZ-SIZE/2+j0*CELL-.05,z1=CZ-SIZE/2+j1*CELL+.05;for(const c of this.cl)if(c.x>=x0&&c.x<=x1&&c.z>=z0&&c.z<=z1)this.place(c);this.dirty=true}
@@ -75,9 +75,11 @@ export class Hay{
     for(const m of this.nm){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}}
   // 手に取った たばを 飛ばす
   throwFrom(x,z,r,tx,tz,n,pow=1){const L=this.cl.filter(c=>c.g>.5&&Math.hypot(c.x-x,c.z-z)<r).sort(()=>Math.random()-.5).slice(0,n);let out=0;for(const c of L){const f=this.fly.find(f=>!f.on&&f.v===c.v)||this.fly.find(f=>!f.on);if(!f)break;const h=this.H(c.x,c.z,this.h);f.on=true;f.t=0;f.s=c.s*(.7+Math.random()*.4);f.p.set(c.x,h+.03,c.z);const T0=.38+Math.random()*.24,ex=tx+(Math.random()-.5)*.6,ez=tz+(Math.random()-.5)*.6,ey=this.H(ex,ez)+.02;f.vel.set((ex-c.x)/T0,(ey-f.p.y)/T0+4.9*T0,(ez-c.z)/T0).multiplyScalar(pow);f.q.setFromAxisAngle(UP,c.yaw);f.w.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(11);c.g=0;c.yaw=Math.random()*6.283;out++;this.fm[f.v].setColorAt(f.i,c1.setRGB(c.t,1,1));this.fm[f.v].instanceColor.needsUpdate=true}return out}
-  update(dt){let ch=false;
+  // 藁の下を 何かが 走る：見た目の高さにだけ ふくらみを足す（量の表 ht は さわらない）
+  bump(on){const L=this.bl;let r=null;const mg=q=>{r=r?[Math.min(r[0],q[0]),Math.min(r[1],q[1]),Math.max(r[2],q[2]),Math.max(r[3],q[3])]:q};if(!on){if(L)for(const[k,v]of L.a)this.h[k]-=v;return}if(L)mg(L.r);this.bl=null;const b=this.bp;if(b){const g=this.region(b.x,b.z,.50),a=[];for(let j=g[1];j<=g[3];j++)for(let i=g[0];i<=g[2];i++){const dx=CX-SIZE/2+i*CELL-b.x,dz=CZ-SIZE/2+j*CELL-b.z,f=dx*Math.sin(b.a)+dz*Math.cos(b.a),s=dx*Math.cos(b.a)-dz*Math.sin(b.a),e=f>0?.016:.085,v=b.k*Math.exp(-f*f/e-s*s/.016),k=j*N+i;if(v>.002&&this.ht[k]>.03){this.h[k]+=v;a.push([k,v])}}this.bl={a,r:g};mg(g)}if(r)this.refresh(...r,false)}
+  update(dt){let ch=!!(this.bp||this.bl);const bp=ch;if(bp)this.bump(false);
     if(this.act.length){const k=1-Math.exp(-dt*13);ch=true;for(const c of this.cl)if(c.g<1)c.g=Math.min(1,c.g+dt*4);
-      for(const o of this.act){const a=o.r;o.at-=dt;for(let j=a[1];j<=a[3];j++)for(let i=a[0];i<=a[2];i++){const q=j*N+i;this.h[q]+=(this.ht[q]-this.h[q])*(o.at<=0?1:k)}this.refresh(...a,o.at<=0||(o.n=(o.n||0)+1)%3===1)}this.act=this.act.filter(o=>o.at>0)}
+      for(const o of this.act){const a=o.r;o.at-=dt;for(let j=a[1];j<=a[3];j++)for(let i=a[0];i<=a[2];i++){const q=j*N+i;this.h[q]+=(this.ht[q]-this.h[q])*(o.at<=0?1:k)}this.refresh(...a,o.at<=0||(o.n=(o.n||0)+1)%3===1)}this.act=this.act.filter(o=>o.at>0)}if(bp)this.bump(true);
     let fl=false;for(const f of this.fly)if(f.on){fl=true;f.t+=dt;f.vel.y-=9.8*dt;f.vel.multiplyScalar(1-.25*dt);f.p.addScaledVector(f.vel,dt);const l=f.w.length();q1.setFromAxisAngle(v1.copy(f.w).divideScalar(l||1),l*dt);f.q.premultiply(q1);const h=this.H(f.p.x,f.p.z,this.h);let s=f.s;if(f.p.y<h+.02&&f.vel.y<0){f.p.y=h+.02;f.vel.multiplyScalar(.2);f.w.multiplyScalar(.2);f.land=(f.land||0)+dt;s*=Math.max(0,1-f.land*2.5);if(f.land>.4){f.on=false;f.land=0;s=0}}m1.compose(f.p,f.q,v3.set(s,s,s));this.fm[f.v].setMatrixAt(f.i,m1);this.fm[f.v].instanceMatrix.needsUpdate=true}
     return ch||fl}
   ray(o,d,max){let p=0;for(let t=.1;t<max;t+=.02){const y=o.y+d.y*t,h=this.H(o.x+d.x*t,o.z+d.z*t,this.h);if(y<h+.004&&h>.01){let a=p,b=t;for(let i=0;i<7;i++){const m=(a+b)/2;if(o.y+d.y*m<this.H(o.x+d.x*m,o.z+d.z*m,this.h)+.004)b=m;else a=m}return b}p=t}return-1}

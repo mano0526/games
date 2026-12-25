@@ -16,7 +16,7 @@ B.mt=1;B.tut=4;Z.save();for(let i=0;i<1300&&!document.querySelector('#od').class
 // 店
 B.yen=5000;key('KeyB');S(2);ck('店 9〜10枚',document.querySelectorAll('.cd').length===9);const k0=document.activeElement.dataset.b;key('ArrowDown');const k1=document.activeElement.dataset.b;key('ArrowRight');const k2=document.activeElement.dataset.b;ck('矢印で '+[k0,k1,k2],k1!==k0&&k2!==k1);document.activeElement.click();ck('買えた '+JSON.stringify(B.lv),Object.keys(B.lv).length===1);key('KeyB');S(2);
 // 山を おえる
-for(const it of g.items.filter(i=>i.role==='needle')){g.pick(it);S(60);if(g.card){key('Digit1');S(2)}}ck('山のおわり '+document.querySelector('#res').textContent.slice(0,90),g.st==='result');const lv=JSON.stringify(B.lv),ye=B.yen;
+for(const it of g.items.filter(i=>i.role==='needle')){g.pick(it);S(60);if(g.card){key('Digit1');S(2)}}S(150);ck('山のおわり '+document.querySelector('#res').textContent.slice(0,90),g.st==='result');const lv=JSON.stringify(B.lv),ye=B.yen;
 await g.start('biz');g.intro=0;S(5);B=Z.B;ck('つぎの山 mt='+B.mt+' 針'+B.nn+' 道具もちこし',B.mt===1&&JSON.stringify(B.lv)===lv&&Math.abs(B.yen-ye)<1&&B.n===0&&g.items.filter(i=>i.role==='needle').length===3);
 const od=JSON.stringify(Z.F.od),hh=g.hay.H(0,-.8);g.toTitle();S(2);await g.start('biz');S(3);ck('つづき 大物そのまま',JSON.stringify(Z.F.od)===od&&Math.abs(g.hay.H(0,-.8)-hh)<.01);
 // 前の保存
