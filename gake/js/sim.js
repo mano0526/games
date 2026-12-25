@@ -285,7 +285,7 @@ export class Match{
    o.lastBy=w.by;o.lastT=this.t;this.emit('bellhit',{x:o.x,y:o.y+1,f:o.i,dir:q,g});}
   if(w.r>26)b.w=null;}
  // 銛：まっすぐ飛び、刺さった相手を 手もとへ 引きよせて もどる。守られたり はずれたら、縄で ゆっくり もどる
- stepMori(s){const f=this.f[s.own],hx=f.x+f.dir*.4,hy=f.y+1.2;s.t++;if(f.st==='out'||f.st==='respawn'){s.dead=true;return;}
+ stepMori(s){const f=this.f[s.own],hx=f.x+f.dir*.4,hy=f.y+1.2;s.t++;if(f.st==='out'||f.st==='respawn'){s.dead=true;f.bare=false;return;}
   if(!s.back){s.life--;s.vy-=6*DT;s.x+=s.vx*DT;s.y+=s.vy*DT;for(const o of this.f){if(s.back||o.st==='out'||!this.foe(f,o))continue;const h=this.hurt(o);if(Math.hypot(s.x-h.x,s.y-clamp(s.y,h.y0,h.y1))<s.r+h.r){s.back=1;const keep=f.hitSet,cn=o.hibi,st=o.st;f.hitSet=new Set();this.land(f,o,s.m,s.x,s.y,1,{...s});f.hitSet=keep;
      if(o.st==='hit'&&o.hibi>cn&&o.move===null){const d=f.x-o.x;s.hook=o.i;o.kx=clamp(d*2.9,-17,17);o.ky=5.2;o.dir=sgn(d)||1;o.stun=Math.max(o.stun,Math.round(24+Math.abs(d)*1.2));this.emit('hook',{x:s.x,y:s.y,f:f.i,o:o.i});}}}
    if(s.life<=0||s.y<.15&&Math.abs(s.x)<this.S.half||Math.abs(s.x)>this.S.half+7)s.back=1;}
