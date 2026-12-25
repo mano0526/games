@@ -626,6 +626,8 @@
 - **第21版（戦場を 足した）**：4＝地下鉄「三番町駅」（`metro.py`、仕掛け＝電車 `CFG.train`・`trainGo/Step/Move`・動く箱 `ph.tb`・`TrainView`。動く物の形は lib.py の `moving(名前, 関数)`→`mv_〜`）、5＝「白根採石場」（`quarry.py`、発破 `CFG.blast`・`hapGo/Blow/Step`）、6＝「鐘ヶ坂」（`slope.py`・光は `eve.py`。公開は 第22版から）。戦場ごとの ファイル名は gfx.js の `MF`、番号の表は game.js の `area()`・pack.py の `e`。**CFG の `sp`・`spm`・`b`・`nb`・`site`・`zone` は ゲームの z（＝Blender の −y）、`grid`・`water` は Blender の y**（取り違えて 湧く所が 0に なっていた。`field.mjs 場所 1 3 bomb` が 落ちれば これ）。新しい 作業場所には `tod_n.json` と `pmetal.json` も 写す。
 - 戦場を 足す手順：形 → `shape.py` で 当たりだけ → reachmap・field（SWAP=1 も）・plus（flag／area）・climb・fuzz・gimmick → `view.py` で 下見の絵 → 本番の 焼き → pack → `FV` を 上げる → fields.js・main.js（`mmBase`・銃の画面・題名の カメラ）・lobby.js `CAM`・audio.js（`setMap`・`life`）・fx.js（鳥）→ 札の絵 `t/p番号空.webp`（640×360）。
 - COM の よじのぼり・とびおり：phys.js の `Nav.climbs()`（もともと 行ける所どうしだけを つなぐ）と `nav.mv`。確かめは `climb.mjs 場所…`（つないだ所を 1つずつ 本当に 歩かせる。だめが 3%以下）。
+- 旗取り（第22版）：旗は 復活する所の まん中から 相手の方へ `FLK`（.22）だけ 前。前は まん中に あって、3対3で 1試合に 1点しか 入らなかった。自分の旗を もどすには `FLR` 1秒 立つ。同点は 奪った数 `flags.tk`。測るのは `plus.mjs flag 3 戦場`。
+- 裏向きの 壁（ゲームでは 消える）を さがすのは `test/back.py 作業場所 戦場.json`（glass・mesh・corr は 両面なので 数えない。大きい組が 1つ 出たら `vert` の 向きの まちがい）。
 - **きょうの 三番勝負**：`daily.js`（`plan(日)` は 日づけだけで 決まる。`AIM`＝3つ目の ★の 目標、保存 `S.dy`、★の 合計 `total`）。★で 出る 銃の色は feat.js `COL` の 4つ目の数（`cok`）。**戦場や 遊び方を 足すと その日の 中身が 変わるので、`day>=日づけ` で 次の日から 混ぜる。** 試験 `day.js [絵の頭]`。
 - 訓練場の 実際の 焼き設定は `LMR=1536`・`lm 20`。
 - 未確認：本物の GPU での速さ（1440p・60コマは 目標で、測れていない。画質「高い」で 1コマ 約550回・346万三角）、実機、耳で聞いた音。
