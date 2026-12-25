@@ -1,5 +1,5 @@
 import {Match,cpuInput,KEYS,STAGES,liftY} from '../js/sim.js';
-const s0=+process.argv[2],end=Date.now()+45000;let g=0,fr=0;const bad={};const note=(k,x)=>{(bad[k]=bad[k]||{n:0,ex:x}).n++;};
+const s0=+process.argv[2],end=Date.now()+(+process.env.SEC||45)*1e3;let g=0,fr=0;const bad={};const note=(k,x)=>{(bad[k]=bad[k]||{n:0,ex:x}).n++;};
 let sd=s0*9973+1;const R=()=>(sd=(sd*48271)%2147483647)/2147483647;const pick=a=>a[R()*a.length|0];
 while(Date.now()<end){g++;const n=1+(R()*4|0),boss=R()<.12;const pl=[...Array(Math.max(2,n))].map((_,i)=>({key:pick(KEYS),cpu:R()<.3?1+(R()*5|0):0,start:R()<.3?80:0,team:R()<.2?i%2:i,...(boss&&i===1?{boss:1,key:'kurogane'}:{})}));
  const opt={stocks:3,seed:s0*1e5+g,stage:R()*STAGES.length|0,items:R()*3|0,hp:R()<.15?120:0,time:R()<.3?60:0,kb:pick([1,1,.7,1.5]),ff:R()<.2?1:0,gim:R()<.8?1:0,sup:R()<.85?1:0};const M=new Match(pl,opt);const inp=pl.map(()=>({x:0,y:0,a:0,b:0,j:0,g:0,s:0}));const dur=pl.map(()=>({}));const id=`g${g} st${opt.stage} ${pl.map(p=>p.key).join()}`;

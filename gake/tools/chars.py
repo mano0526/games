@@ -264,7 +264,9 @@ if WHO=='nagi':
     part('eyes',lambda P:head(P,.002),(-.1,-.12,1.68),(.1,.0,1.78),'black',['head'],200,.006)
     part('beads',lambda P:np.min(np.stack([ell(P,(.118*math.cos(t),-.02+.125*math.sin(t),1.455-.05*max(0,-math.sin(t))),(.0135,.0135,.0135)) for t in np.linspace(math.pi*1.02,math.pi*1.98,13)]),0),(-.15,-.18,1.36),(.15,.02,1.5),'woodmask',['chest'],1300,.0028)
 if WHO=='misaki':
-    part('shirt',lambda P:smax(U(.05,torso(P,.012),*[U(.04,arm(Q,.013),cone(Q,sL+dr*.10,eL+dr*.06,.066,.082)) for Q in(P,mir(P))]),np.maximum(Zc(P,.90,1.535),np.maximum(along(P,eL,wL)-.42,along(mir(P),eL,wL)-.42)*.25),.01),(-.55,-.2,.86),(.55,.22,1.6),'murex',['hips','spine','chest','armL','armR','foreL','foreR'],4200,.006,sim=.10)
+    # みのの 肩の 下に かならず かくれる 面（腕を 上げた時に わらから つきぬける）
+    scov=lambda P:(P[:,2]>1.35)&((P[:,2]<1.50)|(np.abs(P[:,0])>.115))&(along(P*A(0,1,1)+A(1,0,0)*np.abs(P[:,:1]),sL,eL)<.44)&((np.abs(P[:,0])-sL[0])+(P[:,2]-sL[2])>-.02)  # わきの下は のこす（ぬくと 穴が 見える）
+    part('shirt',lambda P:smax(U(.05,torso(P,.012),*[U(.04,arm(Q,.013),cone(Q,sL+dr*.10,eL+dr*.06,.066,.082)) for Q in(P,mir(P))]),np.maximum(Zc(P,.90,1.535),np.maximum(along(P,eL,wL)-.42,along(mir(P),eL,wL)-.42)*.25),.01),(-.55,-.2,.86),(.55,.22,1.6),'murex',['hips','spine','chest','armL','armR','foreL','foreR'],4200,.006,sim=.10,cull=scov)
     part('pants',lambda P:smax(U(.05,torso(P,.012),*[U(.05,leg(Q,.018),cone(Q,hL+A(.01,0,-.06),kL+A(.014,.004,.02),.100,.104)) for Q in(P,mir(P))]),Zc(P,.44,1.04),.01),(-.3,-.24,.40),(.3,.24,1.08),'dark',['hips','thighL','thighR','shinL','shinR'],3200,.006,sim=.12)
     part('shinwrap',lambda P:smax(leg(P,.012),Zc(P,.09,.47),.006),(.0,-.12,.05),(.24,.14,.5),'wrap',['shin','foot'],900,both=True)
     part('armwrap',lambda P:smax(arm(P,.008),np.maximum(-along(P,eL,wL)+.30,along(P,eL,wL)-1.02)*.255,.005),(.34,-.12,.96),(.68,.12,1.30),'wrap',['fore'],800,.0042,both=True)
@@ -298,7 +300,11 @@ if WHO=='misaki':
             for j in(1,2,3): e=np.minimum(e,cone(q,pts[j],pts[j+1],w[j],w[j+1]))
             d[m]=smin(d[m],e,.002)
         return d.reshape(sh)
-    part('mino',mino,(-.46,-.38,.90),(.46,.42,1.62),'straw',['chest','armL','armR'],9000,.0036)
+    def mwf(co,bs):
+        # 胴の 上の わらは 胴と いっしょに、腕の 外がわ・肩に 近い わらだけ 腕と 動く（腕を 上げると 背中の わらまで めくれて いた）
+        s=np.maximum(np.clip((torso(co)-.045)/.09,0,1),np.clip((np.abs(co[:,0])-.135)/.06,0,1)*np.clip((co[:,2]-1.27)/.08,0,1)); hi=np.clip((1.40-co[:,2])/.30,0,1); arm_=np.array([b[:3]=='arm' for b in bs]); side=np.array([1 if b.endswith('L') else -1 if b.endswith('R') else 0 for b in bs])
+        return np.where(arm_,((1-s)*(.04+.10*hi)+s*hi*.05)[:,None],0)+np.maximum(0,-co[:,:1]*side)*3
+    part('mino',mino,(-.46,-.38,.90),(.46,.42,1.62),'straw',['chest','armL','armR'],9000,.0036,wf=mwf,sm=5)
     part('neckwrap',lambda P:U(.04,cone(P,(-.07,.02,1.545),(.07,.02,1.545),.066,.066),ell(P,(0,-.015,1.555),(.10,.10,.045)))+.006*nz(P*A(1,1,2.6),50,2),(-.2,-.16,1.44),(.2,.15,1.65),'murex',['chest','neck'],1200,.0042)
     # 手ぬぐいの ほっかむり：目もとだけ あく
     def wrapd(P):

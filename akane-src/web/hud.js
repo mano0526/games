@@ -1,5 +1,5 @@
 // 計器の表示（2D の絵）。色だけに たよらず 形でも 見分ける：敵＝四角／仲間＝ひし形／地上＝四角＋下線
-import {T,V3,clamp,lerp,sstep} from './core.js';import {RIVER} from './stages.js';
+import {T,V3,clamp,lerp,sstep} from './core.js';import {RIVER} from './stages.js';import {HELP,GUN} from './sim.js';
 const v=new V3(),v2=new V3();const INK='#ffe9cf',RED='#ff5a3c',BLU='#8fd3ff',DIM='rgba(255,233,207,.55)';
 export const HUD={on:true,cap:null,pops:[],
  init(c){this.c=c;this.g=c.getContext('2d')},
@@ -12,19 +12,27 @@ export const HUD={on:true,cap:null,pops:[],
   g.lineJoin='round';g.shadowColor='rgba(20,8,0,.55)';g.shadowBlur=3*u;const cx=W/2,cy=H/2;
   if(me.alive&&!S.over){
   // 機首の向き
-  const nose=this.proj(v2.copy(me.p).addScaledVector(me.f,2000),cam),fp=this.proj(v2.copy(me.p).addScaledVector(me.d,2000),cam);const L=S.lock,tg=L.t;
+  const nose=this.proj(v2.copy(me.p).addScaledVector(me.f,S.aim.t?Math.max(150,S.aim.D):2000),cam),fp=this.proj(v2.copy(me.p).addScaledVector(me.d,2000),cam);const L=S.lock,tg=L.t;
   // 水平の線（ひかえめ）
   if(o.mode||o.lad){g.save();g.beginPath();g.rect(cx-W*.24,cy-H*.32,W*.48,H*.62);g.clip();const pit=Math.asin(clamp(me.f.y,-1,1))*180/Math.PI,rol=Math.atan2(me.rt.y,me.u.y),pp=H/cam.fov;g.translate(nose.x,nose.y);g.rotate(rol);g.strokeStyle='rgba(255,233,207,.5)';g.lineWidth=1.4*u;for(let a=-80;a<=80;a+=10){const y=(pit-a)*pp;if(Math.abs(y)>H*.34)continue;const w=(a===0?230:80)*u,gp=(a===0?80:52)*u;g.setLineDash(a<0?[7*u,6*u]:[]);g.beginPath();g.moveTo(-gp-w,y);g.lineTo(-gp,y);g.moveTo(gp,y);g.lineTo(gp+w,y);g.stroke();if(a)this.tx(Math.abs(a),gp+w+6*u,y+4*u,11,'left',DIM)}g.setLineDash([]);g.restore()}
-  if(nose.f){g.strokeStyle=INK;g.lineWidth=2*u;const r=9*u;g.beginPath();g.arc(nose.x,nose.y,r,0,7);g.moveTo(nose.x-r*2.1,nose.y);g.lineTo(nose.x-r,nose.y);g.moveTo(nose.x+r,nose.y);g.lineTo(nose.x+r*2.1,nose.y);g.moveTo(nose.x,nose.y-r);g.lineTo(nose.x,nose.y-r*1.7);g.stroke()}
+  if(nose.f){g.strokeStyle=INK;g.lineWidth=2*u;const r=9*u;g.beginPath();if(!S.aim.in)g.arc(nose.x,nose.y,r,0,7);g.moveTo(nose.x-r*2.1,nose.y);g.lineTo(nose.x-r,nose.y);g.moveTo(nose.x+r,nose.y);g.lineTo(nose.x+r*2.1,nose.y);g.moveTo(nose.x,nose.y-r);g.lineTo(nose.x,nose.y-r*1.7);g.stroke()}
   // 目標のしるし
   const D=o.dif;for(const c of S.tg){if(!c.alive||c===me||c.hide)continue;const p=this.proj(c.p,cam),d=c.p.distanceTo(me.p),foe=c.team===1;if(!p.f)continue;if(p.x<-30||p.y<-30||p.x>W+30||p.y>H+30)continue;const sel=c===tg;if(!foe&&d>6000&&!c.main)continue;
    const s=clamp(1700/Math.max(d,200)*7,sel?17:9,sel?46:24)*u;g.strokeStyle=foe?(c.main&&c.kind!=='part'||sel?RED:'#ff8a6a'):BLU;g.lineWidth=(sel?2.4:1.5)*u;g.beginPath();if(foe){if(sel){const q=s*.45;for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){g.moveTo(p.x+a*s,p.y+b*(s-q));g.lineTo(p.x+a*s,p.y+b*s);g.lineTo(p.x+a*(s-q),p.y+b*s)}}else if(c.kind!=='gnd')g.rect(p.x-s,p.y-s,s*2,s*2);else if(!c.main&&d<3500){g.moveTo(p.x-4*u,p.y-4*u);g.lineTo(p.x,p.y);g.lineTo(p.x+4*u,p.y-4*u)}if(c.main&&c.kind==='gnd'&&(sel||d<6000)){g.moveTo(p.x-6*u,p.y-s-13*u);g.lineTo(p.x+6*u,p.y-s-13*u);g.lineTo(p.x,p.y-s-5*u);g.closePath()}}else{g.moveTo(p.x,p.y-s);g.lineTo(p.x+s,p.y);g.lineTo(p.x,p.y+s);g.lineTo(p.x-s,p.y);g.closePath()}g.stroke();
    if(sel){this.tx(c.name,p.x+s+7*u,p.y-s+6*u,14,'left',INK,700);this.tx(d>999?(d/1000).toFixed(1)+' km':Math.round(d/10)*10+' m',p.x+s+7*u,p.y-s+23*u,15,'left',INK,700);const w=46*u;g.fillStyle='rgba(0,0,0,.4)';g.fillRect(p.x+s+7*u,p.y-s+29*u,w,4*u);g.fillStyle=RED;g.fillRect(p.x+s+7*u,p.y-s+29*u,w*c.hp/c.mhp,4*u);
      // ロックオン：せばまる 三角
-     const k=L.k;if(k>0){const r=lerp(74,s/u*1.25+6,k)*u,on=L.on;g.save();g.translate(p.x,p.y);g.rotate(on?t*1.6:(1-k)*2.2);g.strokeStyle=on?RED:INK;g.fillStyle=RED;g.lineWidth=(on?3:2)*u;for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.beginPath();g.moveTo(0,-r);g.lineTo(-7*u,-r-11*u);g.lineTo(7*u,-r-11*u);g.closePath();on?g.fill():g.stroke()}if(on){g.lineWidth=2*u;g.beginPath();g.arc(0,0,r-2*u,0,7);g.stroke()}g.restore();if(on){this.tx('捕捉',p.x,p.y-r-17*u,15,'center',RED,800);if(d<1100)this.tx('必中距離',p.x,p.y+r+24*u,14,'center','#ffd76a',800)}}
-     // 機銃の 見こし点
-     if(d<1500&&c.kind==='jet'){v2.copy(c.p).addScaledVector(c.v,d/1250).addScaledVector(me.v,-d/1250);const q=this.proj(v2,cam);if(q.f){g.strokeStyle='#ffd76a';g.lineWidth=2*u;g.beginPath();g.arc(q.x,q.y,13*u,0,7);g.stroke();g.beginPath();g.arc(q.x,q.y,2*u,0,7);g.stroke()}}}
+     const k=L.k;if(k>0){const r=lerp(74,s/u*1.25+6,k)*u,on=L.on;g.save();g.translate(p.x,p.y);g.rotate(on?t*1.6:(1-k)*2.2);g.strokeStyle=on?RED:INK;g.fillStyle=RED;g.lineWidth=(on?3:2)*u;for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.beginPath();g.moveTo(0,-r);g.lineTo(-7*u,-r-11*u);g.lineTo(7*u,-r-11*u);g.closePath();on?g.fill():g.stroke()}if(on){g.lineWidth=2*u;g.beginPath();g.arc(0,0,r-2*u,0,7);g.stroke()}g.restore();if(on){this.tx('捕捉',p.x,p.y-r-17*u,15,'center',RED,800);if(d<1100)this.tx('一撃の 距離',p.x,p.y+r+24*u,14,'center','#ffd76a',800)}}}
    else if(foe&&c.kind==='jet'&&d<4000)this.tx((d/1000).toFixed(1),p.x+s+4*u,p.y+4*u,11,'left','#ffb8a0')}
+  // 機銃：輪＝当たる範囲、黄色い丸＝見こし点。輪に 入れば 撃つだけ
+  {const A=S.aim,gt=A.t;this.gi=(this.gi||0)+((A.in&&gt?1:0)-(this.gi||0))*Math.min(1,rt*14);if(gt?.alive&&nose.f){const R=Math.max(26*u,Math.tan(HELP[S.help].cone)/Math.tan(cam.fov*Math.PI/360)*H/2),q=this.proj(A.p,cam),on=!!A.in,Y='#ffd76a',O='#ff8a2a';
+    g.strokeStyle=on?O:'rgba(255,215,106,.62)';g.lineWidth=(on?3.4:1.6)*u;g.setLineDash(on?[]:[9*u,8*u]);g.beginPath();g.arc(nose.x,nose.y,R*(1-.06*this.gi),0,7);g.stroke();g.setLineDash([]);
+    if(q.f){const dx=q.x-nose.x,dy=q.y-nose.y,l=Math.hypot(dx,dy);if(!on&&l>R){g.strokeStyle='rgba(255,215,106,.55)';g.lineWidth=1.6*u;g.beginPath();g.moveTo(nose.x+dx/l*R,nose.y+dy/l*R);g.lineTo(q.x-dx/l*13*u,q.y-dy/l*13*u);g.stroke()}
+     g.strokeStyle=on?O:Y;g.lineWidth=2.6*u;g.beginPath();g.arc(q.x,q.y,(on?15:12)*u,0,7);g.stroke();if(!on){g.fillStyle=Y;g.beginPath();g.arc(q.x,q.y,3.4*u,0,7);g.fill()}}
+    if(on&&!S.gunOn)this.tx('機銃 '+(o.key.gun||''),nose.x,nose.y+R+20*u,16,'center',O,800)}
+   else if(S.gunOn&&tg&&nose.f)this.tx(S.lock.D>GUN.r?'機銃は '+(GUN.r/1000)+' km から とどく':'敵を 輪の中へ',nose.x,nose.y+48*u,15,'center','#ffd76a',700)
+   if(S.want>0){this.tx('捕捉したら 発射',cx,cy+H*.20,17,'center',INK,800);g.fillStyle='rgba(18,10,6,.45)';g.fillRect(cx-60*u,cy+H*.20+9*u,120*u,5*u);g.fillStyle=RED;g.fillRect(cx-60*u,cy+H*.20+9*u,120*u*L.k,5*u)}
+   // 当たった しるし
+   this.hm=Math.max(0,(this.hm||0)-rt);if(this.hm>0&&this.hc){const q=this.proj(this.hc.p,cam),k=this.hm/.22;if(q.f){const a=(11+10*k)*u,b=a+(this.hb?17:11)*u;g.strokeStyle=this.hb?RED:'#fff';g.globalAlpha=Math.min(1,k*1.6);g.lineWidth=(this.hb?5:3.4)*u;g.beginPath();for(const[X,Y]of[[-1,-1],[1,-1],[1,1],[-1,1]]){g.moveTo(q.x+X*a,q.y+Y*a);g.lineTo(q.x+X*b,q.y+Y*b)}g.stroke();g.globalAlpha=1}}}
   // 画面の外の 目標：矢印
   if(tg&&tg.alive){const p=this.proj(tg.p,cam);if(!p.f||p.x<0||p.y<0||p.x>W||p.y>H){let a=Math.atan2(p.y-cy,p.x-cx);if(!p.f)a+=Math.PI;const R=Math.min(W,H)*.30;g.save();g.translate(cx+Math.cos(a)*R*1.25,cy+Math.sin(a)*R);g.rotate(a);g.fillStyle=RED;g.beginPath();g.moveTo(20*u,0);g.lineTo(-10*u,-12*u);g.lineTo(-4*u,0);g.lineTo(-10*u,12*u);g.closePath();g.fill();g.restore();this.tx((tg.p.distanceTo(me.p)/1000).toFixed(1)+' km',cx+Math.cos(a)*R*1.25,cy+Math.sin(a)*R+28*u,13,'center',INK,700)}}
   if(S.sp)for(const c of S.sp.l){const p=this.proj(c.p,cam);if(p.f){g.strokeStyle=RED;g.lineWidth=3*u;g.beginPath();g.arc(p.x,p.y,25*u,0,7);g.moveTo(p.x-32*u,p.y);g.lineTo(p.x+32*u,p.y);g.moveTo(p.x,p.y-32*u);g.lineTo(p.x,p.y+32*u);g.stroke()}}
@@ -32,8 +40,13 @@ export const HUD={on:true,cap:null,pops:[],
   for(const m of S.ms)if(m.tgt===me&&!m.lost){const p=this.proj(m.p,cam);let a=Math.atan2(p.y-cy,p.x-cx);if(!p.f)a+=Math.PI;const R=Math.min(W,H)*.235,k=clamp(1-(m.D||2000)/2200),b=.55+.45*Math.sin(t*(10+k*26));g.save();g.translate(cx,cy);g.rotate(a);g.strokeStyle=`rgba(255,70,40,${b})`;g.lineWidth=(4+8*k)*u;g.beginPath();g.arc(0,0,R,-.16-.12*k,.16+.12*k);g.stroke();g.restore()}
   // 左：速さ　右：高さ
   const alt=S.alt??0,wd=o.touch?.17:.235,sx=cx-W*wd-20*u,ax=cx+W*wd+20*u;const box=(x,y,al,big,unit,col)=>{g.fillStyle='rgba(18,10,6,.34)';const w=132*u,h=44*u,X=al==='right'?x-w:x;g.beginPath();g.roundRect(X,y-h/2,w,h,4*u);g.fill();g.fillStyle=col||INK;g.fillRect(al==='right'?x-3*u:X,y-h/2,3*u,h);this.tx(big,al==='right'?x-46*u:X+w-46*u+0*u,y+10*u,28,'right',col||INK,700);this.tx(unit,al==='right'?x-42*u:X+w-41*u,y+9*u,13,'left',INK)};
-  box(sx,cy,'right',Math.round(me.sp*3.6),'km/h',me.stall||me.sp<95?RED:INK);box(ax,cy,'left',Math.round(Math.max(0,alt)),'m',alt<110?RED:INK);this.tx('速さ',sx-130*u,cy-28*u,14,'left',INK,700);this.tx('地面から',ax+2*u,cy-28*u,14,'left',INK,700);
-  {const y=cy+30*u,w=132*u;g.fillStyle='rgba(18,10,6,.34)';g.fillRect(sx-w,y,w,5*u);g.fillStyle=me.i.t>0?'#ffb054':me.i.t<0?BLU:INK;g.fillRect(sx-w,y,w*clamp((me.sp-60)/560),5*u);if(me.i.t)this.tx(me.i.t>0?'加速':'減速',sx-w,y+22*u,13,'left',me.i.t>0?'#ffb054':BLU,700);if(me.hg)this.tx('急旋回',sx,y+22*u,13,'right','#ffd76a',800)}
+  box(sx,cy,'right',Math.round(me.sp*3.6),'km/h',me.stall||me.sp<95?RED:me.i.t>.05?'#ffb054':me.i.t<-.25?BLU:INK);box(ax,cy,'left',Math.round(Math.max(0,alt)),'m',alt<110?RED:INK);this.tx('速さ',sx-130*u,cy-28*u,14,'left',INK,700);this.tx('地面から',ax+2*u,cy-28*u,14,'left',INK,700);
+  // 速度計：今の速さ・曲がりやすい はんい・加速と減速
+  {const y=cy+31*u,w=132*u,X=sx-w,i=this.sa=(this.sa||0)+((me.i.t>.05?1:me.i.t<-.25?-1:0)-(this.sa||0))*Math.min(1,rt*12),up='#ffb054',f=v=>w*clamp((v-60)/580),k=me.sp,ok=k>=165&&k<=345;
+   g.fillStyle='rgba(18,10,6,.5)';g.fillRect(X,y,w,11*u);g.fillStyle='rgba(125,235,170,.42)';g.fillRect(X+f(165),y,f(345)-f(165),11*u);g.fillStyle=i>.3?up:i<-.3?BLU:INK;g.beginPath();g.moveTo(X+f(k),y+9*u);g.lineTo(X+f(k)-8*u,y+21*u);g.lineTo(X+f(k)+8*u,y+21*u);g.fill();g.fillRect(X+f(k)-1.7*u,y-3*u,3.4*u,14*u);
+   this.tx(me.hg?'急旋回':ok?'よく 曲がる':k>345?'速すぎて 曲がりにくい':'遅くて 曲がりにくい',sx,y+37*u,13,'right',me.hg?'#ffd76a':ok?'#9df0bd':INK,700);
+   if(Math.abs(i)>.08){const c=i>0?up:BLU,gx=X-24*u;g.globalAlpha=Math.min(1,Math.abs(i)*1.3);for(let n=0;n<4;n++){const p=((t*3.2+n/4)%1),yy=cy+(i>0?1:-1)*(34-68*p)*u,a=Math.sin(p*3.14);g.strokeStyle=c;g.lineWidth=(3+3*a)*u;g.globalAlpha=Math.min(1,Math.abs(i)*1.3)*a;g.beginPath();g.moveTo(gx-13*u,yy+(i>0?8:-8)*u);g.lineTo(gx,yy-(i>0?4:-4)*u);g.lineTo(gx+13*u,yy+(i>0?8:-8)*u);g.stroke()}g.globalAlpha=Math.min(1,Math.abs(i)*1.3);this.tx(i>0?'加速':'減速',sx,cy-28*u,20,'right',c,800);g.globalAlpha=1}
+   else if(S.pace)this.tx('敵に 合わせ中',sx,cy-28*u,13,'right','#9df0bd',700)}
   // 高さの決まり（谷）
   if(S.ceil&&!S.low){const c=S.ceil(me.p.x,me.p.z),r=c-me.p.y,hi=r<0;const x=ax+150*u,h=170*u,y0=cy-h/2;g.fillStyle='rgba(18,10,6,.34)';g.fillRect(x,y0,9*u,h);g.fillStyle=hi?RED:BLU;const k=clamp(me.p.y/(c*1.35)),kc=1/1.35;g.fillRect(x-7*u,y0+h*(1-kc)-1.5*u,24*u,3*u);g.beginPath();g.moveTo(x-3*u,y0+h*(1-k));g.lineTo(x-14*u,y0+h*(1-k)-7*u);g.lineTo(x-14*u,y0+h*(1-k)+7*u);g.fill();this.tx(hi?'高すぎる！':'上限',x+24*u,y0+h*(1-kc)+4*u,13,'left',hi?RED:BLU,700);
    // 川の道しるべ
