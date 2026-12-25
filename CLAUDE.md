@@ -353,7 +353,11 @@
   - 炉の主（勝ち抜き6戦目）：参加者に `boss:1`・人は `stocks:3`。`boss()` が 大きい `f.c` を作る（**`FIGHTERS[key]` ではなく 必ず `f.c` を見る**）。鎧 `f.pl`（`plate()`・`bossT()`）、床の炎は shots の k `wave`。強さは COM同士で 3〜7割 勝てる くらい。試験で 6戦目から 始めるのは `window.__gkArcN=5`。
   - 技の数字を変えたら `combos.mjs` で お手本が つながるかを見る（ナギの落とし鷹を 跳ぶ技に変えた時、3つ つながらなくなった）。
   - 称号と記録：feats.js（`gk_feat`）。ふるえ：main.js の `rumEv`。
-  - 強さの確かめは 闘士5人×COMの強さ1〜5で（各 おおむね4〜6割）。
+  - 強さの確かめは 闘士6人×COMの強さ1〜5×場所3つで（各 おおむね4〜6割）。強さ1・2だけの 調整は sim.js の `LV1`・`LV2`（攻める回数の倍率）。
+- **アマネ（amane、第13版・6人目）**：紙の傘は `gake/js/kasa.js` の `Kasa` が 開きぐあい q（0〜1）から 毎回 形づくる（bake するのは 柄だけ）。技の `um`＝開く・`refl`＝飛び道具を返す（sim.js の `refl()`。奥義の玉 shell と 主の炎 wave は 返せない）・`rn`＝雨だめ・`pogo`＝当たると はねる。`f.rain` 0〜3、`f.gl`／`f.gli`＝ゆっくり おりる（1回の空中で 85コマ）。
+  - 広いそでの闘士は、手を 真上へ上げると そでが 顔を かくす。手は 前寄り（z .4 前後）に。
+  - 闘士を足す時に 触る所：chars.py（SCALE・BK・BH・WPN・形）→ MODE=bake → pack.py の一覧／anim.js（STY・base・CLIPS・STK・taunt・win）／gfx.js（FC2・COLS・arts・mark・clothDefs・残光の長さ）／sim.js（FIGHTERS・TUNE・硬直の表・THROW・X・LV1・COM）／main.js の flourish／combos.mjs／feats.js の人数／thumbs.js face。
+  - シェーダーに 1行足す時は 必ず改行 `\n` で終える（次の行が #define だと 全体が こわれて その物だけ 見えなくなる）。
 - Poly Haven は 以前は通信できなかったが、2026-12-25 の環境の案内では `api.polyhaven.com`・`dl.polyhaven.org` が 許可されている（ガケップチでは まだ使っていない）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
 
 ## 残っている課題・案（ユーザーの要望順）

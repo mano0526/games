@@ -18,6 +18,6 @@ img(['far2_hi.png','far2_mid.png','far2_lo.png'],'far2.webp',90); img(['stage2_h
 img(['far3_hi.png','far3_mid.png','far3_lo.png'],'far3.webp',90); img(['stage3_hi.png','stage3_mid.png','stage3_lo.png'],'stage3.webp',90)
 for f in('stage.glb','env.hdr','stage2.glb','env2.hdr','stage3.glb','env3.hdr'):
     if os.path.exists(S+'/'+f): shutil.copy(S+'/'+f,D)
-for k in('kurogane','shigure','hibana','nagi','misaki','lift','bell'):
+for k in('kurogane','shigure','hibana','nagi','misaki','amane','lift','bell'):
     d=os.path.join(S,k)
     if os.path.exists(d+'/m.glb'): shutil.copytree(d,os.path.join(D,k),dirs_exist_ok=True); print(k,sum(os.path.getsize(os.path.join(d,f)) for f in os.listdir(d))//1024,'KB')
