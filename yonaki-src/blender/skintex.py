@@ -47,5 +47,5 @@ def make(name):
     Image.fromarray((out*255+.5).clip(0,255).astype('u1')).save(f'{D}/t/p_{name}.webp',quality=88,method=5);return out
 if __name__=='__main__':
     V=[]
-    for n in('middleage_asian_male','old_asian_female','old_asian_male','young_asian_female','young_asian_male'):o=make('skin_'+n);V.append(np.rot90(o[int(.30*N):int(.73*N),int(.72*N):int(.99*N)],-1));print(n,os.path.getsize(f'{D}/t/p_skin_{n}.webp')//1024,'KB')
+    for n in('middleage_asian_male','middleage_asian_female','old_asian_female','old_asian_male','young_asian_female','young_asian_male'):o=make('skin_'+n);V.append(np.rot90(o[int(.30*N):int(.73*N),int(.72*N):int(.99*N)],-1));print(n,os.path.getsize(f'{D}/t/p_skin_{n}.webp')//1024,'KB')
     if len(sys.argv)>2:Image.fromarray((np.hstack(V)*255).clip(0,255).astype('u1')).resize((2200,276*1)).save(sys.argv[2])
