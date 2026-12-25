@@ -1,8 +1,10 @@
 // 思いがけない できごとの 画面：炎・煙・消火器・なると手裏剣・泥棒と 目利きの 動き（決まりは jiken.js）
-import {V,cl,mix,ss} from './kitchen.js';import {KB,GYP} from './geo.js';
+import {T} from './gfx.js';import {V,cl,mix,ss} from './kitchen.js';import {KB,GYP} from './geo.js';
 const FP=at=>at==='pan'?V(GYP[0],GYP[1]+.01,GYP[2]):V(.22,.93,-1.94-KB);
 export class Jiken{
- constructor(g,kit,hands,au,hud){Object.assign(this,{g,kit,hands,au,hud});this.fl=[];this.sh=[];this.ext=g.item('ext');this.ext.visible=false;g.dy.add(this.ext);this.acc=0;this.lv=0;this.pw=[]}
+ constructor(g,kit,hands,au,hud){Object.assign(this,{g,kit,hands,au,hud});this.fl=[];this.sh=[];this.ext=g.item('ext');this.ext.visible=false;g.dy.add(this.ext);this.acc=0;this.lv=0;this.pw=[];
+  // 泥棒が つけ台の 上に ひっぱり出した 売上（札 9まい・小銭 5まい）
+  this.nt=new T.Group();this.nt.visible=false;this.nt.position.set(2.50,1.002,.62);const J=[[-.10,.04,.3],[.02,-.03,1.2],[.12,.05,-.4],[-.03,.07,.9],[.07,.0,2.1],[-.14,-.04,1.7],[.15,-.05,.6],[-.06,-.01,-.7],[.03,.03,.1]];J.forEach((q,i)=>{const o=g.item('note');o.position.set(q[0],.0012*i,q[1]);o.rotation.set((i%3-1)*.05,q[2],(i%2-.5)*.07);o.q=q;this.nt.add(o)});for(let i=0;i<5;i++){const o=g.item(i%2?'coin':'coing');o.position.set(-.18+.09*i,.003,.075-.03*(i%3));this.nt.add(o)}g.dy.add(this.nt)}
  clear(){this.pw.length=0;for(const s of this.sh)this.g.dy.remove(s.o);this.sh.length=0;this.lv=0}
  // さわれる物
  things(S,add,H){const f=S.fire;if(f)add('fire','b',FP(f.at).add(V(0,.16,0)),.42,{t:H?'先に 手の物を 置く':'消火器で 消す（おしつづける）',hold:1,big:1});for(const c of S.cs)if(c.who==='doro'&&c.hp>0&&/^th(in|grab|run)$/.test(c.st))add('doro','b',V(c.x,1.25,c.z),.34,{c,t:'なると手裏剣を 投げる',big:1})}
@@ -29,7 +31,7 @@ export class Jiken{
   default:return false}return true}
  // 赤い札の 矢印：見る方を 教える
  point(S,cam){const k=this.hud.jkk;if(!k)return;let p=null;if(k==='fire'&&S.fire)p=FP(S.fire.at);else if(k==='doro'){const c=S.cs.find(c=>c.who==='doro'&&c.hp>0);if(c)p=V(c.x,1.3,c.z)}if(!p){this.hud.jk(null);return}const d=p.sub(cam.position),f=cam.getWorldDirection(V());let a=Math.atan2(d.x,d.z)-Math.atan2(f.x,f.z);while(a>Math.PI)a-=6.2832;while(a<-Math.PI)a+=6.2832;this.hud.jkdir(a)}
- tick(dt,S,cam){this.point(S,cam);if(S.fire&&S.fire.wet>0&&!this.ext.visible&&Math.random()<dt*24){const p=FP(S.fire.at);this.kit.pf.puff(V(p.x+(Math.random()-.5)*.3,p.y+.1,p.z+.1),V((Math.random()-.5)*.8,.3,.2),{r:.08,gr:.3,a:.4,l:1.4,dr:1.6,c:[1.2,1.17,1.12]})}const g=this.g,pf=this.kit.pf,f=S.fire,U=g.U.uFi.value;this.lv+=((f?f.v:0)-this.lv)*Math.min(1,dt*(f?3:6));const v=this.lv;
+ tick(dt,S,cam){this.point(S,cam);{const c=S.cs.find(c=>c.who==='doro'),n=this.nt,on=c&&c.st==='thgrab';if(on){n.keep=c.t;n.visible=c.t>.25}else if(n.visible&&(!c||c.st!=='thout'))n.visible=false;if(n.visible)n.children.forEach((o,i)=>{if(o.q){o.visible=i<9*(1-ss(.9,2.9,n.keep))+1;if(on&&!(c.stn>0)){const k=Math.sin(c.t*13+i*1.7)*.012;o.position.x=o.q[0]+k;o.rotation.y=o.q[2]+k*9}}else o.visible=i%2>0||n.keep<2})}if(S.fire&&S.fire.wet>0&&!this.ext.visible&&Math.random()<dt*24){const p=FP(S.fire.at);this.kit.pf.puff(V(p.x+(Math.random()-.5)*.3,p.y+.1,p.z+.1),V((Math.random()-.5)*.8,.3,.2),{r:.08,gr:.3,a:.4,l:1.4,dr:1.6,c:[1.2,1.17,1.12]})}const g=this.g,pf=this.kit.pf,f=S.fire,U=g.U.uFi.value;this.lv+=((f?f.v:0)-this.lv)*Math.min(1,dt*(f?3:6));const v=this.lv;
   if(f)this.at=f.at;if(v>.01&&this.at){const p=FP(this.at),w=.10+.17*v,k=.35+v*1.1;const fk=.8+.2*Math.sin(g.time*23)+.14*Math.sin(g.time*37+1);U.set(p.x,p.y+.18+v*.25,p.z+.10,(1.1+6*v)*fk);
    this.fa=(this.fa||0)+dt*(16+26*v);while(this.fa>1){this.fa--;const a=Math.random()*6.28,r=Math.sqrt(Math.random())*w,h=(.16+.42*v)*(.65+.6*Math.random())*(1.15-r/w*.55);pf.flame(V(p.x+Math.cos(a)*r,p.y-.01,p.z+Math.sin(a)*r*.75),h)}
    if(Math.random()<dt*(4+12*v))pf.puff(V(p.x+(Math.random()-.5)*w,p.y+.30+.45*v,p.z),V((Math.random()-.5)*.15,.55+.35*v,.10),{r:.07+.07*v,gr:.20,a:.30+.30*v,l:2.2,dr:.5,c:[.10,.09,.085]});

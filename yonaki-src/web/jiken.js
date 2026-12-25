@@ -5,7 +5,7 @@ export const EXTRA={
  hyo:{n:'白洲さん',k:'目利きの客',x:1,pat:100,eat:30,w:[1.4,1.4,1.2,1.6],hard:1,v:'渋',tip:0,rep:1,pf:[1,3,4,2]}};
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const ON=1;
-export const REG=[2.52,1.30];                                  // 金庫の 前（客席がわ、つけ台の 右はし）
+export const REG=[2.52,1.17];                                  // 金庫の 前（客席がわ、つけ台の 右はし）
 const DOORX=1.62;
 export function plan(S,k,len){const s=S.s;S.jk={};if(!ON||k!=='night'||s.day<4)return;const r=S.R(),q=s.jd||0;   // 1晩に 多くて 1つ。3晩 なければ 必ず
  if(r<.30||s.day-q>=4){const L=['doro','hyo','fire'].filter(x=>x!==s.jl);const w=L[S.R()*L.length|0];S.jk={w,at:len*(w==='hyo'?.25+.3*S.R():.35+.35*S.R())};s.jd=s.day;s.jl=w}}
