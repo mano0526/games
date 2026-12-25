@@ -25,7 +25,7 @@ async def main():
     await m.playing(1); await m.wait(2000)
     for i in range(2): await m.ev(i, f"() => {{ const st = {K}.settings; st.viewDist = 4; }}")
     v = await m.ev(0, f"() => {{ const k = {K}, V = k.game.villageNear(k.player.x, k.player.z); return V ? [V.x, V.y, V.z, V.lots.reduce((a, l) => a + (l.type === 'hm' ? 2 : 1), 0), k.NET_VER, k.world.gv0] : null; }}")
-    check('村がある（版3の世界）', v is not None and v[5] == 3, v)
+    check('村がある（いまの版の世界）', v is not None and v[5] >= 3, v)
     want = v[3]
     # 2人が同時に 村の両がわへ行く
     await asyncio.gather(
@@ -33,7 +33,10 @@ async def main():
         m.ev(1, f"(v) => {{ const k = {K}, p = k.player; p.x = v[0] + 6.5; p.z = v[2] + 0.5; p.y = v[1] + 1.2; p.vx = p.vy = p.vz = 0; p.hp = 20; }}", v))
     r0 = await poll(m, 0, COUNT, lambda r: r[0] == want and r[3] == 0, 80)
     await m.wait(5000)
-    r0 = await m.ev(0, COUNT); r1 = await m.ev(1, COUNT)
+    for _ in range(20):   # 受け持ちが うつる 一瞬だけ 1人 見えないことがある。落ちつくまで 待って数える（ふえたままなら 不合格になる）
+        r0 = await m.ev(0, COUNT); r1 = await m.ev(1, COUNT)
+        if r0[0] == want and r1[0] == want and r0[1] == want and r1[1] == want and r0[2] + r1[2] == want: break
+        await m.wait(500)
     check('村人は しるしの数だけ（2人で見ても ふえない）', r0[0] == want and r1[0] == want and r0[1] == want and r1[1] == want and r0[3] == 0 and r1[3] == 0 and r0[2] + r1[2] == want, (want, r0, r1))
     # B が、A の動かしている村人と こうかんする
     r = await m.ev(1, f"""() => {{ const k = {K}, p = k.player, I = k.I; const e = k.ents.find(e => e.type === 'sato' && !e.dead && e.remote && (e.vs & 3) === 0) || k.ents.find(e => e.type === 'sato' && !e.dead && e.remote);

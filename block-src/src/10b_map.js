@@ -8,6 +8,8 @@ const MAP_WOODS = new Uint8Array(32);   // 木の多いバイオーム（つぶ�
 for (const b of [BIOME.FOREST, BIOME.TAIGA, BIOME.CHERRY, BIOME.BIRCH, BIOME.DARK, BIOME.JUNGLE, BIOME.SNOW_TAIGA, BIOME.OLD_TAIGA, BIOME.SWAMP]) MAP_WOODS[b] = 1;
 const MAP_SNOWY = new Uint8Array(32);   // もともと白いバイオーム
 for (const b of [BIOME.SNOW, BIOME.ICE, BIOME.SNOW_PEAK, BIOME.FROZEN]) MAP_SNOWY[b] = 1;
+// 季節の色（春・夏・秋・冬）。[木の多い所, 草地] に かける。冬は 雪をかぶった色に
+const MAP_SEASON = [[[1.08, 1.06, 0.96], [1.03, 1.04, 0.95]], null, [[2.35, 0.86, 0.5], [1.42, 0.92, 0.62]], 1];
 const PIN_COL = ['#e2463a', '#f08a2e', '#f2cf3a', '#4fb34a', '#3f7fe0', '#a060e0'];
 const MAP_ZOOMS = [0.5, 1, 2, 4, 8];
 
@@ -81,7 +83,7 @@ const map = {
     const t = this.tiles.get((cx >> 4) + ',' + (cz >> 4)); if (!t) return;
     const w = game.world, gv = w.genVer(cx, cz);
     if (!gv) { t.ver = -1; return; }   // 地形の版がまだ分からない（オンラインで問い合わせ中）。あとでやり直す
-    const g = w.genOf(gv), img = this.img || (this.img = new ImageData(16, 16)), d = img.data, x0 = cx * 16, z0 = cz * 16;
+    const ss = MAP_SEASON[SEASON.now(w)], g = w.genOf(gv), img = this.img || (this.img = new ImageData(16, 16)), d = img.data, x0 = cx * 16, z0 = cz * 16;
     for (let z = 0; z < 16; z++) {
       let ph = g.column(x0 - 1, z0 + z);
       for (let x = 0; x < 16; x++) {
@@ -99,6 +101,10 @@ const map = {
           if (MAP_WOODS[b] && (hash2(x0 + x, z0 + z, 7) & 3) === 0) f *= 0.8;
           r = c[0]; gg = c[1]; bl = c[2];
           if (cold && !MAP_SNOWY[b]) { r = r * 0.3 + 165; gg = gg * 0.3 + 169; bl = bl * 0.3 + 174; }   // 雪をかぶっている
+          else if (SEASONAL[b]) {
+            if (b === BIOME.CHERRY && SEASON.on(w) && ss !== MAP_SEASON[0]) { r = 104; gg = 168; bl = 92; }   // サクラが ももいろなのは 春だけ
+            if (ss === 1) { r = r * 0.34 + 146; gg = gg * 0.34 + 150; bl = bl * 0.34 + 158; } else if (ss) { const q = ss[MAP_WOODS[b] ? 0 : 1]; r = Math.min(214, r * q[0]); gg *= q[1]; bl *= q[2]; }
+          }
           r *= f; gg *= f; bl *= f;
         }
         d[o] = r > 255 ? 255 : r; d[o + 1] = gg > 255 ? 255 : gg; d[o + 2] = bl > 255 ? 255 : bl; d[o + 3] = 255;
@@ -109,6 +115,8 @@ const map = {
     const n = (cz & 15) * 16 + (cx & 15); t.done[n >> 3] |= 1 << (n & 7);
     this.dirty = true;
   },
+  // 季節が かわった：いまの絵は そのままで、近い所から 描き直す
+  repaint() { for (const t of this.tiles.values()) { t.done.fill(0); t.ver = -1; } },
   // 毎フレーム：少しずつ描く（ms＝使ってよい時間）
   work(ms) {
     this.frame++;
@@ -168,13 +176,19 @@ const map = {
     }
     // 村（歩いて 広場を見た所だけ）：井戸の形
     if (game.world && !game.world.dim) {
-      const g = game.world.genOf(3, 0), vx0 = Math.floor(x0 / VIL_CELL), vx1 = Math.floor((x0 + W / sc) / VIL_CELL), vz0 = Math.floor(z0 / VIL_CELL), vz1 = Math.floor((z0 + H / sc) / VIL_CELL);
+      const g = game.world.genOf(game.world.vilGv, 0), vx0 = Math.floor(x0 / VIL_CELL), vx1 = Math.floor((x0 + W / sc) / VIL_CELL), vz0 = Math.floor(z0 / VIL_CELL), vz1 = Math.floor((z0 + H / sc) / VIL_CELL);
       if ((vx1 - vx0 + 1) * (vz1 - vz0 + 1) <= 64) for (let vz = vz0; vz <= vz1; vz++) for (let vx = vx0; vx <= vx1; vx++) {
         const V = g.village(vx, vz); if (!V || !this.has(V.x >> 4, V.z >> 4) || !game.vilOK(V)) continue;
         const q = P(V.x + 0.5, V.z + 0.5, false); if (!inside(q)) continue;
         box(q[0] - 5 * s, q[1] - 5 * s, 10 * s, 10 * s, '#000'); box(q[0] - 4 * s, q[1] - 4 * s, 8 * s, 3 * s, '#7a5230'); box(q[0] - 4 * s, q[1] - 1 * s, 8 * s, 5 * s, '#9a9a9a'); box(q[0] - 2 * s, q[1], 4 * s, 3 * s, '#3f76e4');
         label('村', q[0], q[1]);
       }
+    }
+    // 見つけた 建物（ひし形）
+    if (game.world && !game.world.dim && player.stats.sites) for (const k in player.stats.sites) {
+      const n = player.stats.sites[k], c = k.split(','), q = P(c[0] * 16 + 8, c[1] * 16 + 8, false); if (!inside(q) || SITE_KEYS[n] === 'reef' || !SITE_KEYS[n]) continue;
+      for (let i = -4; i <= 4; i++) box(q[0] - (5 - Math.abs(i)) * s, q[1] + i * s, (10 - Math.abs(i) * 2) * s, s, '#000'); for (let i = -3; i <= 3; i++) box(q[0] - (4 - Math.abs(i)) * s, q[1] + i * s, (8 - Math.abs(i) * 2) * s, s, n < 2 ? '#5ad0e0' : '#ffcf6a');
+      if (!mini) label(G5_KIND[SITE_KEYS[n]], q[0], q[1]);
     }
     // 最初の地点（家の形）
     const ws = game.worldSpawn;
@@ -203,7 +217,7 @@ const map = {
   // ---------- 小さな地図 ----------
   drawMini() {
     const cv = $('mini'), on = !!settings.minimap && !game.isDemo && (game.state === 'playing' || game.state === 'paused') && !this.open && !game.world.dim;
-    if (cv.hidden === on) cv.hidden = !on;
+    if (cv.hidden === on) cv.hidden = !on; $('app').classList.toggle('nomini', !on);
     if (!on) return;
     const ctx = this.mctx || (this.mctx = cv.getContext('2d')), S = cv.width, x0 = Math.floor(player.x) - S / 2, z0 = Math.floor(player.z) - S / 2;
     ctx.fillStyle = '#16130f'; ctx.fillRect(0, 0, S, S);

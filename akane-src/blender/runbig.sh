@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; for w in ${@:-props taka daidara}; do rm -f $AK_OUT/$w.done; f=big; [ $w = props ] && f=props; WHO=$w nice python3 $f.py > $AK_OUT/$w.log 2>&1; WHO=$w nice python3 bigpaint.py > $AK_OUT/$w.p.log 2>&1; touch $AK_OUT/$w.done; done

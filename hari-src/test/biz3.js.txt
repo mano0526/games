@@ -1,0 +1,23 @@
+localStorage.removeItem('hari_biz1');const o=[];const ck=(n,v)=>o.push((v?'OK ':'NG ')+n);const key=c=>{dispatchEvent(new KeyboardEvent('keydown',{code:c}));dispatchEvent(new KeyboardEvent('keyup',{code:c}))};
+await g.start('biz');g.intro=0;S(3);const Z=g.bz;let B=Z.B;ck('山0 針'+B.nn+' 本数'+Z.left(),B.mt===0&&B.nn===2&&Z.left()>1e6);
+o.push('大物 '+Z.F.od.map(k=>{const f=Z.F.L[k];return [k,f.x.toFixed(2),f.z.toFixed(2),f.y.toFixed(2),(f.ex||0).toFixed(2)].join('/')}).join(' '));
+const cr=g.items.filter(i=>i.role==='needle').map(i=>[i.p.x.toFixed(2),i.p.y.toFixed(2),i.p.z.toFixed(2),g.hay.H(i.p.x,i.p.z).toFixed(2)].join('/'));o.push('針 '+cr.join(' '));
+// ちょうど
+g.hu.place(-.1,1.9,Math.PI);g.yaw=Math.PI;g.pitch=.6;S(10);g.digDown();let n=0;while(!Z.perfect(g.ch)&&n++<90)S(1);const T=n;g.digUp();S(30);ck('ちょうど '+B.pf+' かご'+B.load.toFixed(1)+' 層'+B.ly.map(x=>x.toFixed(0))+' こま'+T,B.pf===1&&B.load>5);
+const l1=B.load;g.digDown();n=0;while(g.ch<1.6&&n++<90)S(1);g.digUp();S(30);ck('おしすぎは ちょうどでない +'+(B.load-l1).toFixed(1),B.pf===1);
+// 大物
+const f=Z.F.L[Z.F.od[0]];{g.hu.place(f.x,f.z+1.5,Math.PI);g.yaw=Math.PI;S(4);for(let i=0;i<4;i++){const c=g.cam.position,y=Math.max(g.hay.H(f.x,f.z),f.y);g.fixP=null;g.yaw=Math.atan2(f.x-c.x,f.z-c.z);g.pitch=-Math.atan2(y+(f.y+f.ht-y)*.5-c.y,Math.hypot(f.x-c.x,f.z-c.z));S(1)}}ck('大物が 出ていて ねらえる ex='+(f.ex||0).toFixed(2),Z.near()===f);const y0=B.yen;g.doDig(0);S(6);ck('引きぬける ＋'+(B.yen-y0).toFixed(0)+' 風'+B.gu,f.got&&B.yen>y0&&B.gu===Z.GM);S(80);ck('消える',!f.o.visible);
+// 大風
+g.hu.place(-.1,1.9,Math.PI);g.yaw=Math.PI;S(5);const y1=B.yen,o1=B.out;key('KeyR');S(40);ck('大風 ＋'+(B.yen-y1).toFixed(0)+'文 '+(B.out-o1).toFixed(0)+'ℓ 風'+B.gu,B.yen>y1&&B.gu===0&&g.prick<2);
+// 藁が ほとんど ない所で 刺さっても 針は 床の下へ もぐらない
+{const nd=g.items.find(i=>i.role==='needle'&&!i.got),sv=g.hay.ht.slice(),p0=nd.p.clone();let bad=0;for(let q=0;q<12;q++){g.hay.ht.fill(0);g.hay.h.fill(0);nd.p.set(0,.012,-.8);g.prickIt(nd);if(nd.p.y<.0119)bad++;S(20);if(!nd.ex)bad++}g.hay.ht.set(sv);g.hay.h.set(sv);nd.p.copy(p0);S(3);ck('刺さった針が 床の下へ もぐらない',bad===0)}
+// 注文
+B.mt=1;B.tut=4;Z.save();for(let i=0;i<1300&&!document.querySelector('#od').classList.contains('on');i++)g.step(.05);ck('買い手 '+document.querySelector('#od').textContent,document.querySelector('#od').classList.contains('on'));B.mt=0;
+// 店
+B.yen=5000;key('KeyB');S(2);ck('店 9〜10枚',document.querySelectorAll('.cd').length===9);const k0=document.activeElement.dataset.b;key('ArrowDown');const k1=document.activeElement.dataset.b;key('ArrowRight');const k2=document.activeElement.dataset.b;ck('矢印で '+[k0,k1,k2],k1!==k0&&k2!==k1);document.activeElement.click();ck('買えた '+JSON.stringify(B.lv),Object.keys(B.lv).length===1);key('KeyB');S(2);
+// 山を おえる
+for(const it of g.items.filter(i=>i.role==='needle')){g.pick(it);S(60);if(g.card){key('Digit1');S(2)}}S(150);ck('山のおわり '+document.querySelector('#res').textContent.slice(0,90),g.st==='result');const lv=JSON.stringify(B.lv),ye=B.yen;
+await g.start('biz');g.intro=0;S(5);B=Z.B;ck('つぎの山 mt='+B.mt+' 針'+B.nn+' 道具もちこし',B.mt===1&&JSON.stringify(B.lv)===lv&&Math.abs(B.yen-ye)<1&&B.n===0&&g.items.filter(i=>i.role==='needle').length===3);
+const od=JSON.stringify(Z.F.od),hh=g.hay.H(0,-.8);g.toTitle();S(2);await g.start('biz');S(3);ck('つづき 大物そのまま',JSON.stringify(Z.F.od)===od&&Math.abs(g.hay.H(0,-.8)-hh)<.01);
+// 前の保存
+g.toTitle();const q=JSON.parse(localStorage.hari_biz1);for(const k of['mt','nn','ly','gu','pf','fd'])delete q[k];q.hay=null;q.it=null;q.v0=0;localStorage.hari_biz1=JSON.stringify(q);await g.start('biz');S(3);ck('前の版の保存も つづく 針'+Z.B.nn,Z.B.mt===4&&Z.B.nn===8);localStorage.removeItem('hari_biz1');return o.join('\n')

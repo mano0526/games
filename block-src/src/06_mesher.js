@@ -203,7 +203,7 @@ function meshSection(world, c, sy) {
         const meta = mM[pi], lf = leaf && fancy;
         let front = -1, tint = -1, bur = -1;
         if (BLOCKS[id].facing) front = F4_TO_FACE[meta & 3];
-        if (id === 2) tint = BIOME_TINT[biome[(z << 4) | x]];
+        if (id === 2) { const bq = biome[(z << 4) | x]; tint = BIOME_TINT[bq]; _mtint = SEASONAL[bq] ? 24 : 0; }
         for (let f = 0; f < 6; f++) {
           const ni = pi + NOFF[f], nb = mB[ni];
           if (OPAQUE[nb]) continue;
@@ -257,10 +257,17 @@ function meshSection(world, c, sy) {
       switch (sh) {
         case S_CROSS: {
           let layer = tl[0];
+          if (_mtint === 24 && !SEASONAL[biome[(z << 4) | x]]) _mtint = 0;
           if (id === 40) layer = TL_TALL[BIOME_TINT[biome[(z << 4) | x]]];
           const hsh = hash3(wx0 + x, wy0 + y, wz0 + z, 77);
           const jx = id === 72 ? 0 : ((hsh & 7) - 3), jz = id === 72 ? 0 : (((hsh >> 3) & 7) - 3);
-          const a = 2, b = 14, fl = id === 72 ? 0 : [0, 0, 1, 1];
+          const stiff = id === 72 || (id >= 723 && id <= 725) || id === 728, a = 2, b = 14, fl = stiff ? 0 : id === 727 ? [1, 1, 0, 0] : [0, 0, 1, 1];
+          if (id >= 723 && id <= 727) {   // つらら・水晶：天井から さがる物は 上下のつながりを そろえるため ずらさない。水晶は 床がなければ さかさ
+            const inv = id === 725 && !OPAQUE[mB[pi - 324]], u = inv ? [0, 0, 16, 0, 16, 16, 0, 16] : [0, 16, 16, 16, 16, 0, 0, 0], sb = id === 723 || id === 724 ? blk : Math.max(blk, 200);
+            quadP(mbC, [bx + a, by, bz + a, bx + b, by, bz + b, bx + b, by + 16, bz + b, bx + a, by + 16, bz + a], layer, u, sky, sb, 235, fl, 0, true);
+            quadP(mbC, [bx + a, by, bz + b, bx + b, by, bz + a, bx + b, by + 16, bz + a, bx + a, by + 16, bz + b], layer, u, sky, sb, 235, fl, 0, true);
+            break;
+          }
           quadP(mbC, [bx + a + jx, by, bz + a + jz, bx + b + jx, by, bz + b + jz, bx + b + jx, by + 16, bz + b + jz, bx + a + jx, by + 16, bz + a + jz], layer, [0, 16, 16, 16, 16, 0, 0, 0], sky, blk, 235, fl, 0, true);
           quadP(mbC, [bx + a + jx, by, bz + b + jz, bx + b + jx, by, bz + a + jz, bx + b + jx, by + 16, bz + a + jz, bx + a + jx, by + 16, bz + b + jz], layer, [0, 16, 16, 16, 16, 0, 0, 0], sky, blk, 235, fl, 0, true);
           break;
@@ -299,6 +306,15 @@ function meshSection(world, c, sy) {
             quadP(buf, [bx, by + h01, bz + 16, bx + 16, by + h11, bz + 16, bx + 16, by + h10, bz, bx, by + h00, bz], layer, [0, 16, 16, 16, 16, 0, 0, 0], ls, lb, 255, fl, anim, isW);
           }
           const nbm = mB[pi - 324];
+          // 水の底の 海草とコンブ（絵だけの かざり。水のブロックのままなので、流れや泳ぎに えいきょうしない）
+          if (isW && full && meta === 0 && (nbm === 9 || nbm === 10 || nbm === 3 || nbm === 38) && wy0 + y < 64) {
+            const X = wx0 + x, Z = wz0 + z, pt = hash2(X >> 3, Z >> 3, 0x5EA) & 255, hh = hash2(X, Z, 0x5EB), dep = wy0 + y < 48 ? 48 - (wy0 + y) : 1;
+            const kelp = dep >= 5 && pt < 70 && (hh & 7) < 2, grass = !kelp && (hh & 255) < (pt < 150 ? 90 : 14);
+            if (kelp || grass) {
+              const n = kelp ? Math.min(dep - 2, 2 + ((hh >>> 8) % 9)) : 1, ly = kelp ? TEX.konbu : TEX.umikusa, jx = ((hh >>> 12) & 7) - 3, jz = ((hh >>> 15) & 7) - 3;
+              for (let k = 0; k < n; k++) for (const [ax, az, cx2, cz2] of [[2, 2, 14, 14], [2, 14, 14, 2]]) { const yy = by + k * 16; quadP(mbC, [bx + ax + jx, yy, bz + az + jz, bx + cx2 + jx, yy, bz + cz2 + jz, bx + cx2 + jx, yy + 16, bz + cz2 + jz, bx + ax + jx, yy + 16, bz + az + jz], ly, [0, 16, 16, 16, 16, 0, 0, 0], sky, blk, 235, k ? 1 : [0, 0, 1, 1], 0, true); }
+            }
+          }
           if (nbm !== id && !OPAQUE[nbm]) quadP(buf, [bx, by, bz, bx + 16, by, bz, bx + 16, by, bz + 16, bx, by, bz + 16], layer, [0, 16, 16, 16, 16, 0, 0, 0], ls, lb, 128, fl, anim);
           const side = (f, ha, hb, p0x, p0z, p1x, p1z) => {
             const nb = mB[pi + NOFF[f]];
@@ -361,6 +377,30 @@ function meshSection(world, c, sy) {
           const uvs = RAIL_UV[r], y0 = by + 1, h = 16;
           const yS = y0 + (up === 0 ? h : 0), yW = y0 + (up === 1 ? h : 0), yN = y0 + (up === 2 ? h : 0), yE = y0 + (up === 3 ? h : 0);
           quadP(mbC, [bx, yS + yW - y0, bz + 16, bx + 16, yS + yE - y0, bz + 16, bx + 16, yN + yE - y0, bz, bx, yN + yW - y0, bz], cv ? tl[0] : tl[2], uvs, sky, blk, 255, 0, 0, true);
+          break;
+        }
+        case S_WIRE: {   // ひびき線：まん中の節から、つながる向きへ のびる。1段上の線へは かべを のぼる
+          const on = meta & 8, l = on ? (mL[pi] & 0xF0) | 15 : mL[pi], up = !OPAQUE[mB[pi + 324]]; _tl6.fill(on ? TEX.hibiki_on : TEX.hibiki_off); let n = 0;
+          for (let d = 0; d < 4; d++) {
+            const o = pi + F4[d][0] + F4[d][1] * 18, s = mB[o], sk = KM[s]; let go = !!(sk && (!(sk & K_GATE) || (mM[o] & 1) === (d & 1)) && !((s === B.lever || s === B.button) && (mM[o] & 7) !== 4)), hi = false;
+            if (!go && up && (KM[mB[o + 324]] & K_WIRE)) go = hi = true;
+            if (!go && !OPAQUE[s] && (KM[mB[o - 324]] & K_WIRE)) go = true;
+            if (!go) continue; n++;
+            const b = d === 0 ? [7, 0, 9, 9, 1, 16] : d === 1 ? [0, 0, 7, 7, 1, 9] : d === 2 ? [7, 0, 0, 9, 1, 7] : [9, 0, 7, 16, 1, 9]; emitBox(mbC, bx, by, bz, b[0], b[1], b[2], b[3], b[4], b[5], _tl6, pi, 2, true, l);
+            if (hi) { const h = d === 0 ? [7, 0, 15, 9, 17, 16] : d === 1 ? [0, 0, 7, 1, 17, 9] : d === 2 ? [7, 0, 0, 9, 17, 1] : [15, 0, 7, 16, 17, 9]; emitBox(mbC, bx, by, bz, h[0], h[1], h[2], h[3], h[4], h[5], _tl6, pi, 2, true, l); }
+          }
+          const r = n === 2 ? 1.5 : 2.5; emitBox(mbC, bx, by, bz, 8 - r, 0, 8 - r, 8 + r, 1.4, 8 + r, _tl6, pi, 2, true, l); break;
+        }
+        case S_KARA: {
+          const l = nbLight(pi);
+          for (const [q, tx, glow, md] of karaParts(id, meta)) {
+            if (tx === 'none') continue;   // 当たり判定だけの箱
+            _tl6.set(tl); if (tx) { if (md === 1 || md === 2) _tl6[2] = TEX[tx]; else if (md === 3) { _tl6[0] = _tl6[1] = _tl6[4] = _tl6[5] = TEX[tx]; } else _tl6.fill(TEX[tx]); }
+            emitBox(mbC, bx, by, bz, q[0], q[1], q[2], q[3], q[4], q[5], _tl6, pi, md === 1 ? meta & 3 : 2, true, glow ? (l & 0xF0) | 15 : l);
+          }
+          if (id === B.tomoshibi) {   // ほのお：段が高いほど 大きい
+            const w = 4 + (meta & 7) * 0.8, h = 9 + (meta & 7) * 2, uv = [0, 16, 16, 16, 16, 0, 0, 0], fl = TEX.fire_0; for (const k of [1, -1]) quadP(mbC, [bx + 8 - w, by + 13, bz + 8 - w * k, bx + 8 + w, by + 13, bz + 8 + w * k, bx + 8 + w, by + 13 + h, bz + 8 + w * k, bx + 8 - w, by + 13 + h, bz + 8 - w * k], fl, uv, sky, 240, 255, 0, 2, true);
+          }
           break;
         }
         case S_FLAT: {   // 水面に浮かぶ葉。向きは場所ごとに変える

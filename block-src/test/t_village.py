@@ -50,7 +50,7 @@ async def main():
       p.x = e.x + 1.6; p.z = e.z; p.y = e.y + 0.05; p.yaw = Math.PI / 2; p.pitch = 0; e.busy = 100;
       for (let i = 0; i < 36; i++) p.inv[i] = null; p.inv[0] = {{ id: I.wheat, n: 40, d: 0 }}; p.sel = 0; p.xpLv = 0; p.xpPt = 0;
       const act = k.mobUse(e, p.inv[0]); const ok = p.useOnMob(e, act, p.inv[0]);
-      return [act, ok, k.ui.screen, k.tradesOf(e.vs).map(t => [k.ITEMS[t[0]].name, t[1], k.ITEMS[t[2]].name, t[3], t[4]]), document.getElementById('tradeOpts').children.length, document.getElementById('scrTitle').textContent]; }}""")
+      return [act, ok, k.ui.screen, k.tradesOf(e.vs).map(t => [k.ITEMS[t[0]].name, t[1], k.ITEMS[t[2]].name, t[3], t[4]]), document.querySelectorAll('#tradeOpts .tradeb').length, document.getElementById('scrTitle').textContent]; }}""")
     check('村人に「使う」で こうかんの画面', r[0] == 'trade' and r[2] == 'trade' and r[4] == 6 and 'はたけの人' in r[5], r[:3] + r[4:])
     print('   ', json.dumps(r[3], ensure_ascii=False))
     await s.wait(500); await s.shot('vil_trade')
@@ -86,7 +86,7 @@ async def main():
       p.target = {{ x, y, z, nx: 0, ny: 1, nz: 0, id: B.grass, meta: 0, t: 2 }}; const u = p.use(w); return [u, w.getBlock(x, y, z) === B.path, k.blockDrops(B.path, 0, null, () => 0.5)]; }}""")
     check('スコップで 草を「ふみかためた道」に', r[0] and r[1] and r[2] == [[3, 1]], r)
     # 見はり塔
-    r = await s.ev(f"""() => {{ const k = {K}, w = k.world, p = k.player, g = w.genOf(3, 0); let T = null;
+    r = await s.ev(f"""() => {{ const k = {K}, w = k.world, p = k.player, g = w.genOf(w.vilGv, 0); let T = null;
       for (let d = 0; d < 40 && !T; d++) for (let cz = -d; cz <= d && !T; cz++) for (let cx = -d; cx <= d && !T; cx++) if (Math.max(Math.abs(cx), Math.abs(cz)) === d) T = g.tower((p.x >> 4) + cx, (p.z >> 4) + cz);
       if (!T) return null; window.__T = T; p.x = T.x + 2.5; p.z = T.z + 9.5; p.y = T.y + 1.2; p.yaw = 0; p.pitch = 0.25; return T; }}""")
     check('見はり塔が見つかる', r is not None, r)
