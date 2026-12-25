@@ -65,7 +65,7 @@ for o in ME:
 TOD = 'd' if 'day' in sys.argv else ''
 if TOD:
     bg = sc.world.node_tree.nodes['Background']; bg.inputs[0].default_value = (.55, .72, 1, 1); bg.inputs[1].default_value = 5.; L = bpy.data.lights.new('sun', 'SUN'); L.energy = 26; L.color = (1, .92, .80); L.angle = .01; o = bpy.data.objects.new('sun', L); o.rotation_euler = Vector((-.45, .52, -.72)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o)
-    for l in [o for o in bpy.data.objects if o.type == 'LIGHT' and o.name != 'sun' and o.location.y < -3.35]: l.hide_render = True
+    for l in [o for o in bpy.data.objects if o.type == 'LIGHT' and o.name != 'sun' and o.location.y < -4.55]: l.hide_render = True
     for n in ('glob', 'neon', 'neong', 'winw'): m = bpy.data.materials.get(n); m and m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].__setattr__('default_value', .15)
 def img(R):
     a = bpy.data.images.new('b', R, R, float_buffer=True, alpha=False); a.pixels.foreach_set(np.zeros(R * R * 4, np.float32)); return a
@@ -96,5 +96,5 @@ if W == 'pv':
     I = bk(B, {'INDIRECT'}); [setattr(l, 'hide_render', True) for l in bpy.data.objects if l.type == 'LIGHT' and l.get('rt')]; D = bk(B, {'DIRECT'}); res.update({k: I[k] + D[k] for k in I}); np.savez(f'{S}/pv{TOD}.npz', **res); print('格子', round(time.time() - t0))
 if W == 'env':
     [setattr(o, 'hide_render', True) for o in ME if K(o)[2] == 'em' and K(o)[0] == 'bulb']; c.samples = 48; c.use_denoising = True; k = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(k); sc.camera = k; k.data.type = 'PANO'; k.data.panorama_type = 'EQUIRECTANGULAR'; k.rotation_euler = (math.pi / 2, 0, 0); sc.render.resolution_x, sc.render.resolution_y = 1024, 512; sc.render.image_settings.file_format = 'HDR'
-    for n, p in (('in', (.2, .60, 1.55)), ('cu', (.3, -1.9, 1.5)), ('st', (0, -5.8, 1.9))): k.location = p; sc.render.filepath = f'{S}/env_{n}{TOD}.hdr'; bpy.ops.render.render(write_still=True)
+    for n, p in (('in', (.2, .60, 1.55)), ('cu', (.3, -2.5, 1.5)), ('st', (0, -7.0, 1.9))): k.location = p; sc.render.filepath = f'{S}/env_{n}{TOD}.hdr'; bpy.ops.render.render(write_still=True)
     print('env', round(time.time() - t0))

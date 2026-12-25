@@ -5,7 +5,7 @@ _src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'stage.py')).r
 exec(_src)   # 石の材質と Batch（石や木を まとめて作る道具）は stage.py と共通
 from night import *
 world_night(s,1.0); moon(s)
-D={'lo':.16,'hi':.05,'crop':.05,'mid':.07,'geo':.6}[q]; HALF=9.5; ru=random.uniform; GEO=q=='geo'
+D={'lo':.16,'hi':.05,'crop':.05,'mid':.07,'ice':.05,'geo':.6}[q]; HALF=9.5; ru=random.uniform; GEO=q=='geo'
 SNOW=snowmat()
 def paint(t,b,o):
     # はげかけた 朱塗りの柱
@@ -145,8 +145,9 @@ while x<HALF-.3: w=min(ru(.7,2.6),HALF-x); (cap(x,x+w-.03,-2.52,-2.52+ru(.22,.5)
 cap(-9.3,9.3,-2.36,-2.02,-.18,.05)
 # つらら
 def ice():
-    V=[];F=[]
+    V=[];F=[];L=[]
     def one(x,y,z,l,r):
+        L.append((x,y,z,l,r))
         n=len(V); nv=6; ns=7
         for k in range(nv+1):
             f=k/nv; rr=r*(1-f)**.8*(1+.18*math.sin(k*2.4+x*9))+.0015
@@ -157,13 +158,16 @@ def ice():
         for _ in range(int((x1-x0)*dens)): 
             x=ru(x0,x1); c=.35+.65*max(0,noise.noise(Vector((x*1.3,y,1)))*2+.3); one(x,y+ru(-.02,.02),zf(x),ru(.10,lm)*c,ru(.012,.032)*(.6+c*.5))
     if not GEO: row(-HALF,HALF,-2.42,lambda x:-.15,9,.95); row(-7,7,RY0-.02,lambda x:roofz(x,RY0)+.0,8,.9); [row(cx-w/2,cx+w/2,-.95,lambda x:z-.30,7,.5) for cx,z,w in PLAT]; row(-5.8,5.8,-1.6,lambda x:-2.7,5,.4)
-    else:  # 絵を貼る先：つららの かたまりごとに 薄い板
-        for x in np.arange(-HALF,HALF,.5): n=len(V); V.extend([(x,-2.46,-.12),(x+.5,-2.46,-.12),(x+.5,-2.46,-1.05),(x,-2.46,-1.05)]); F.append((n,n+3,n+2,n+1))
-        for x in np.arange(-7,7,.5): n=len(V); za,zb=roofz(x,RY0),roofz(x+.5,RY0); V.extend([(x,RY0-.04,za+.05),(x+.5,RY0-.04,zb+.05),(x+.5,RY0-.04,zb-.9),(x,RY0-.04,za-.9)]); F.append((n,n+3,n+2,n+1))
-        for cx,z,w in PLAT: n=len(V); V.extend([(cx-w/2,-.98,z-.28),(cx+w/2,-.98,z-.28),(cx+w/2,-.98,z-.82),(cx-w/2,-.98,z-.82)]); F.append((n,n+3,n+2,n+1))
-        n=len(V); V.extend([(-5.9,-1.65,-2.7),(5.9,-1.65,-2.7),(5.9,-1.65,-3.12),(-5.9,-1.65,-3.12)]); F.append((n,n+3,n+2,n+1))
+    if q=='ice': np.save(OUT+'/ice.npy',np.array(L)); print('つらら',len(L)); sys.exit()
+    if GEO:  # 絵を貼る先：1本ずつの とがった立体。場所は Q=ice で 絵と同じ乱数から 書きだした表（板で すませると 後ろの柱と煙まで かくす）
+        for x,y,z,l,r in np.load(OUT+'/ice.npy'):
+            n=len(V); T=[(math.cos(a)*r,math.sin(a)*r) for a in (-math.pi/2,math.pi/6,math.pi*5/6)]
+            for f,g in((-.03/l,1),(.5,.62)):
+                for u,v in T: V.append((x+u*g+.01*math.sin(f*3+x*5),y+v*g,z-l*f))
+            V.append((x+.01*math.sin(3+x*5),y,z-l)); F.extend([(n+i,n+3+i,n+3+(i+1)%3,n+(i+1)%3) for i in range(3)]+[(n+3+i,n+6,n+3+(i+1)%3) for i in range(3)])
     def im(t,b,o): t.set(b,'Base Color',(.80,.90,1.0)); t.set(b,'Roughness',.09); t.set(b,'Transmission Weight',.72); t.set(b,'IOR',1.31); t.set(b,'Subsurface Weight',.2)
-    mesh_obj('ice',V,F,simple('ice',im))
+    o=mesh_obj('ice',V,F,simple('ice',im))
+    if GEO: o.data.normals_split_custom_set_from_vertices([(0,-1,0)]*len(V))  # ゲームは 向きに 3.5cm ふくらませる。細い物は 太らせず 手前へ
 ice()
 # つり灯籠：鉄わくと あたたかい紙
 LAMPS=[(-7.55,2.35,4.55),(7.55,2.35,4.55),(-3.35,1.7,8.15),(3.35,1.7,8.15)]
