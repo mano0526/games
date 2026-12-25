@@ -56,7 +56,7 @@ const TIP={take:()=>`<b style="color:#ffd08a">竹</b>を 斬ると 敵の ほう
 const tw=h=>h.replace(/^(<span class="key">.*?<\/span>)(.*)$/s,'$1<span>$2</span>');const ebs=[],ars=[],vt=s=>[...s].map(c=>`<i>${c===' '?'&nbsp;':c}</i>`).join('');
 const ui={tipK:null,done:{},
   init(){$('ki').innerHTML=[0,1,2].map(()=>`<svg viewBox="0 0 22 30"><path class="sh" d="M7 2h8v2.500c4.500 2 5.500 5 5.500 9.500s-1 7.500-5.500 9.500V28H7v-4.500C2.500 21.500 1.500 18.500 1.500 14S2.500 6.500 7 4.500z"/><path class="fl" d="M11 7.500c3.600 4 4.600 6.300 4.600 9a4.600 4.600 0 0 1-9.200 0c0-2.700 1-5 4.600-9z"/></svg>`).join('');this.k=[...$('ki').children];for(let i=0;i<6;i++){const e=document.createElement('div');e.className='eb';e.innerHTML='<i class="v"></i><i class="p"></i><b></b>';$('ebs').append(e);ebs.push(e);const a=document.createElement('div');a.className='ar';a.innerHTML='<svg viewBox="0 0 34 34"><path d="M17 3 30 28 17 22 4 28z"/></svg>';$('ebs').append(a);ars.push(a)}this.hd=100;this.bd=1},
-  tip(k){if(this.done[k]||this.tipK===k)return;this.tipK=k;this.tq=0;$('tip').innerHTML=tw(TIP[k]());$('tip').classList.add('on')},retip(){if(this.tipK)$('tip').innerHTML=tw(TIP[this.tipK]())},
+  tip(k){if(this.done[k]||this.tipK===k)return;this.tipK=k;this.tq=0;$('tip').innerHTML=tw(TIP[k]());$('tip').classList.add('on')},retip(){if(TIP[this.tipK])$('tip').innerHTML=tw(TIP[this.tipK]())},
   untip(k){if(!k||this.tipK===k){this.tipK=null;$('tip').classList.remove('on')}},
   used(k){if(k==='saya')return;if(k==='grd'&&G.stat.par<1)return;this.done[k]=1;if(this.tipK===k){this.untip(k)}},
   cine(b){$('hud').classList.toggle('cine',!!b);if(b)this.untip()},
