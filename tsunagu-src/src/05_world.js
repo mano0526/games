@@ -147,7 +147,7 @@ const W = {
   update(dt, P) {
     this.wind.value += dt; if (Cave.on) { Cave.light(); this.lamps(P, dt); return; } this.t += dt / DAYLEN; if (this.t >= 1) { this.t -= 1; this.day++; Game.newDay && Game.newDay(); }
     for (const n of this.nodes) { if (n.shake > 0) { n.shake = Math.max(0, n.shake - dt * 4); this.setNode(n); } if (n.dead) { n.dead -= dt; if (n.dead <= 0) { if (dist2(this.nx(n), this.nz(n), P.x, P.z) < 14 || Base.inside(this.nx(n), this.nz(n))) n.dead = 20; else { n.dead = 0; n.hp = n.max; this.setNode(n); } } } }
-    this.light(P); this.lamps(P, dt); this.grass(P);
+    this.light(P); Wx.light(); this.lamps(P, dt); this.grass(P);
     const L = this.isles[4].lava; if (L) L.material.color.setHSL(.06 + Math.sin(this.wind.value * 1.3) * .012, 1, .58);
   },
   // --- 空と 光 ---
@@ -186,8 +186,8 @@ const W = {
   },
   // 海：浅瀬は すけて 青緑、沖は 深い 青。波の 面で 空と 日の光を うつす
   makeSea() {
-    this.seaU = { t: this.wind, eye: { value: new T.Vector3() }, top: this.skyU.top, bot: this.skyU.bot, sunD: this.skyU.sunD, sunC: this.skyU.sunC, nightA: this.skyU.nightA, cov: this.skyU.cov, hm: { value: null }, fogC: { value: this.scene.fog.color } }; this.shore(); const g = new T.PlaneGeometry(2600, 2600, 1, 1); g.rotateX(-Math.PI / 2);
-    this.sea = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, uniforms: this.seaU, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: `varying vec3 w;uniform float t,nightA,cov;uniform vec3 top,bot,sunD,sunC,eye,fogC;uniform sampler2D hm;${SKYGL}
+    this.seaU = { fd: { value: .0032 }, t: this.wind, eye: { value: new T.Vector3() }, top: this.skyU.top, bot: this.skyU.bot, sunD: this.skyU.sunD, sunC: this.skyU.sunC, nightA: this.skyU.nightA, cov: this.skyU.cov, hm: { value: null }, fogC: { value: this.scene.fog.color } }; this.shore(); const g = new T.PlaneGeometry(2600, 2600, 1, 1); g.rotateX(-Math.PI / 2);
+    this.sea = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, uniforms: this.seaU, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: `varying vec3 w;uniform float t,nightA,cov,fd;uniform vec3 top,bot,sunD,sunC,eye,fogC;uniform sampler2D hm;${SKYGL}
       float wv(vec2 p){float h=0.,a=.5;vec2 q=p;for(int i=0;i<WVN;i++){float s=float(i);q=mat2(.8,-.6,.6,.8)*q*1.72+vec2(t*(.32+s*.12),-t*.21);h+=a*(1.-abs(nz2(q)*2.-1.));a*=.52;}return h;}
       void main(){vec3 V=eye-w;float D=length(V);V/=D;vec2 p=w.xz*.13;float e=.06+D*.0009;float h=wv(p),hx=wv(p+vec2(e,0.)),hz=wv(p+vec2(0.,e));float am=.085/(e*7.7)*mix(1.,.3,smoothstep(40.,320.,D));vec3 N=normalize(vec3((h-hx)*am*2.2,1.,(h-hz)*am*2.2));
       vec2 uvm=w.xz/800.+.5;float dep=5.;if(all(greaterThan(uvm,vec2(0.)))&&all(lessThan(uvm,vec2(1.))))dep=5.-texture2D(hm,uvm).r*7.;dep=max(0.,dep);
@@ -198,7 +198,7 @@ const W = {
       float day=1.-nightA*.93;vec3 deep=vec3(.006,.05,.085)*day,sh=vec3(.05,.27,.27)*day;vec3 bodyC=mix(sh,deep,1.-exp(-dep*.62))+vec3(.02,.09,.08)*h*day*.35;vec3 c=mix(bodyC,sk,F);
       vec3 L=sunD*sign(sunD.y+.05),H=normalize(L+V);float sp=pow(max(dot(N,H),0.),420.)*9.+pow(max(dot(N,H),0.),60.)*.22;c+=sunC*sp*mix(1.,.12,nightA);
       float fo=smoothstep(.75,.0,dep+(nz2(w.xz*1.3+t*.2)-.5)*.6)*.75;float ln=smoothstep(.12,.0,abs(fract(dep*.75+t*.12)-.5)-.02-.1*nz2(w.xz*.8))*smoothstep(2.4,.3,dep)*smoothstep(.35,.7,nz2(w.xz*.55-t*.1))*.5;float f=clamp((fo+ln)*(.35+.9*nz2(w.xz*3.7+t*.35)),0.,1.);f=max(f,smoothstep(.86,.97,h)*.22*smoothstep(220.,30.,D));c=mix(c,vec3(.8,.86,.88)*(day*.95+.03),f);
-      float a=clamp(1.-exp(-dep*1.7)+F*.6+f,0.,1.);float fg=1.-exp(-D*D*.0032*.0032);c=mix(c,fogC,fg);gl_FragColor=vec4(c,max(a,fg));
+      float a=clamp(1.-exp(-dep*1.7)+F*.6+f,0.,1.);float fg=1.-exp(-D*D*fd*fd);c=mix(c,fogC,fg);gl_FragColor=vec4(c,max(a,fg));
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }`, defines: COARSE ? { WVN: 3 } : { WVN: 5, CLD: 1 } })); this.sea.renderOrder = 2; this.scene.add(this.sea);
