@@ -10,7 +10,7 @@ const look=(x,y,z)=>{const c=g.cam.position,dx=x-c.x,dy=y-c.y,dz=z-c.z;g.yaw=Mat
 let ls=0,lt=0;while(performance.now()-T0<${sec}*1000&&g.time<9000){if(g.st==='result'){log('=== 山'+(B.mt+1)+' おわり 針'+B.n+' のこり'+(Z.left()/1e4|0)+'万本 '+(B.yen|0)+'文 '+JSON.stringify(B.lv));if(B.mt>=4)break;await g.start('biz');g.intro=0;B=Z.B;hay.nearAt=()=>{};ln=0;lt=g.time;continue}
  if(B.sold+B.n*1000+B.load!==ls){ls=B.sold+B.n*1000+B.load;lt=g.time}else if(g.time-lt>60){{const P=g.hu.pos,rows=[];for(let a=0;a<8;a++){rows.push([.3,.6,.9,1.2,1.6].map(r=>hay.H(P.x+Math.cos(a*.785)*r,P.z+Math.sin(a*.785)*r).toFixed(2)).join(' '))}log('まわりの高さ(東から時計) ここ'+hay.H(P.x,P.z).toFixed(2)+'\\n'+rows.join('\\n'))}log('とまった '+JSON.stringify({v:g.hu.vel.length(),yaw:g.yaw,x:g.hu.pos.x,z:g.hu.pos.z,load:B.load,cap:Z.cap(),hit:g.hit,hd:g.hd,ex:g.items.filter(i=>!i.got&&(i.bent||i.ex)).map(i=>[i.kind,i.p.x,i.p.y,i.p.z,hay.H(i.p.x,i.p.z)])}));break}
  if(g.card){const pr=${mode==='hand'?"['nose','reach','fast','bag','price','luck','treat','oil']":"['oil','price','fast','bag','reach','luck','nose','treat']"};const c=[...document.querySelectorAll('#cards button')].sort((a,b)=>pr.indexOf(a.dataset.c)-pr.indexOf(b.dataset.c));log('無傷 '+B.n+' → '+c[0].dataset.c);c[0].click();await new Promise(r=>setTimeout(r,30));continue}
- if(g.hold){await new Promise(r=>setTimeout(r,30));continue}
+ if(g.hold){if(!g.card&&!g.shop)S(2);await new Promise(r=>setTimeout(r,30));continue}
  if(g.win){S(4);continue}
  if(B.n!==ln){ln=B.n;log('針'+B.n+' のこり'+(Z.left()/1e4|0)+'万本 '+(B.yen|0)+'文')}
  // 買い物（いちばん安い物から。考える時間 2秒）

@@ -35,5 +35,7 @@ snd.full=ok(()=>{const t=now();tone(t,294,.10,.10,'triangle');tone(t+.10,220,.18
 snd.jam=ok((k=1)=>{const t=now();noise(t,.05,2600,3,.4*k);tone(t,311,.22,.12*k,'square');tone(t+.015,173,.30,.16*k,'sawtooth');for(let i=0;i<4*k;i++)noise(t+.12+i*.07,.03,1700,5,.2*k)});
 snd.perfect=ok((n=1)=>{const t=now(),f=880*Math.pow(2,[0,2,4,7,9,12,14][Math.min(6,n-1)]/12);noise(t,.03,4200,1.5,.28);tone(t,f,.34,.13,'triangle');tone(t,f*2,.22,.06);tone(t,82,.16,.30)});
 snd.wind=ok((k=1)=>{const t=now();for(const[f,g,d]of[[420,.34,.75],[1500,.20,.6],[3600,.10,.5]]){const b=noise(t,d,f,.6,g*k,'bandpass');b.frequency.linearRampToValueAtTime(f*2.1,t+.18);b.frequency.linearRampToValueAtTime(f*.6,t+d)}for(let i=0;i<34;i++)noise(t+.08+Math.random()*.6,.04,2400+Math.random()*4200,2,.06,'bandpass',Math.random()*1.4-.7)});
+snd.thunder=ok((k=1)=>{const t=now();for(const[u,d,f,g]of[[0,.5,900,.22],[.12,2.6,150,.75],[.7,2.4,90,.6],[1.5,2.2,70,.35]]){const b=noise(t+u,d,f,.5,g*k,'lowpass');b.frequency.linearRampToValueAtTime(f*.45,t+u+d)}});
+snd.squeak=ok(()=>{const t=now();for(let i=0;i<3;i++){const u=t+i*.085;tone(u,3100+i*260,.05,.05,'triangle');tone(u+.02,3900+i*200,.04,.03)}});
 snd.bell=ok(()=>{const t=now();for(let i=0;i<3;i++)for(const[r,g]of[[1,.12],[2.76,.07],[5.4,.035]])tone(t+i*.28,620*r,1.3/r+.3,g,'sine',.35)});
 snd.pull=ok(()=>{const t=now();for(let i=0;i<26;i++)noise(t+i*.012,.05,1500+Math.random()*3500,1.6,.10);tone(t+.22,110,.25,.3);[523.25,659.25,783.99,1046.5].forEach((f,i)=>pluck(t+.26+i*.08,f,.14))});
