@@ -18,6 +18,7 @@ def build(quick=False,cloth=True):
     K.car('parkL1','sedan',P('paint_blue',(.03,.07,.16),.4,.7,.2),cc,(-5.9,27.5),math.pi,style='steel',lights=False,brake=False); K.car('parkL2','suv',P('paint_white',(.55,.55,.53),.1,.75),cc,(-5.9,34.2),math.pi,style='steel',lights=False,brake=False)
     K.car('parkR1','sedan',P('paint_beige',(.30,.25,.18),.3,.85,.35),cc,(5.95,38.),0.,style='steel',lights=False,brake=False); K.car('gas1','suv',P('paint_green',(.02,.06,.04),.3,.6),cc,(LOTX()+5.9,LOTX()+9.2),.03,style='sport',lights=False,brake=False)
     for i,(x,y) in enumerate(((-1.8,58),(-5.2,72),(1.8,52),(5.2,66),(-1.8,92))): K.car(f'far{i}','sedan' if i%2 else 'suv',D.materials[('paint_silver','paint_black','paint_white')[i%3]],cc,(x,y),math.pi if x<0 else 0,style='steel',lights=x<0,brake=x>0)
+    for i,(x,y) in enumerate(((5.9,-24),(5.9,-31),(-5.9,-27),(-5.9,-40),(1.8,-46),(-1.9,-58))): K.car(f'south{i}','sedan' if i%2 else 'suv',D.materials[('paint_silver','paint_beige','paint_blue','paint_black')[i%4]],cc,(x,y),math.pi if x<0 else 0,style='steel',lights=abs(x)<3,brake=False)
     for i,(x,y,r) in enumerate(((24,-1.8,math.pi/2),(36,-5.2,math.pi/2),(48,1.8,-math.pi/2),(-22,1.8,-math.pi/2),(-30,5.1,-math.pi/2),(-44,-1.8,math.pi/2),(31,5.7,-math.pi/2),(-19,-5.8,math.pi/2))): K.car(f'x{i}',('sedan','suv')[i%2],D.materials[('paint_blue','paint_silver','paint_beige','paint_black','paint_white')[i%5]],cc,(x,y),r,style=('sport','steel')[i%2],lights=i<6 and x*(-1 if r>0 else 1)*-1<0,brake=i<6)
     lap('車')
     # ---- 主人公

@@ -396,6 +396,14 @@ def buildings(M,c):
                     for j in range(n): cx=a+w*(j+.5)/n; q.box((cx,yy-s_*.12,1.75),(2.5,.06,2.5),['e_shopw','e_shopc','black','e_shopw'][(i+j)%4]); q.box((cx,yy-s_*.06,1.75),(2.6,.03,2.6),'gwin'); q.box((cx,yy,.35),(2.7,.2,.5),'trimd',.02); q.box((cx,yy,3.15),(2.7,.3,.35),'trimd',.02); q.box((a+w*j/n+.1,yy,2),(.28,.3,4),'stone',.02)
                     q.box(((a+e)/2,yy+s_*.4,3.6),(w*.92,1.1,.12),['awn','redp','blue'][i%3],.02); q.obj('xshop',M,c)
                 x+=w+(0 if i%2 else 1.)
+    # 南側（カメラの背後）の街並み。突き当たりは丁字路の建物でふさぐ
+    for sx in(-1,1):
+        y=-L-(20 if sx<0 else 20)-.6; st3=['conc','brick2','stone','plast','brick','clay']
+        for i in range(4):
+            w=[17,15,19,16][(i+(sx>0))%4]; fl=[7,5,9,6][(i+2*(sx>0))%4]; a,e=(-L-15,-L) if sx<0 else (L,L+15); s=st3[(i+3*(sx>0))%6]
+            bk(f'S{sx}{i}',a,y-w,e,y,4.4,fl,s,'E' if sx<0 else 'W',top=i<2); shopfront(M,c,sx*L,y-w,y,-sx,4.4,'stone' if i%2 else 'brick2',None,((['DRUGS','PIZZA','CAMERA','SHOES','CAFE','RECORDS','DELI','BOOKS'][i+4*(sx>0)],['n_green','n_red','n_blue','n_yel'][(i+(sx>0))%4],0,3.6,.7),),['awn','redp',None][i%3],['shelf','bar'][i%2],80+i+10*(sx>0)); y-=w+.4
+    bk('S_end',-22,-112,22,-93,0,10,'stone','N',top=False); b=MB(); [b.box((-18+k*4.5,-92.85,1.9),(3.4,.1,2.9),['e_shopw','e_shopc','black'][k%3]) for k in range(9)]; b.obj('S_end_shop',M,c)
+    for x,y,w,d,h,m in((-40,-60,26,30,88,'tower2'),(42,-72,28,28,120,'tower3'),(-14,-140,30,30,150,'tower1'),(30,-150,28,28,105,'tower2')): tower(M,c,x,y,w,d,h,m)
     # 縦看板（大通りに突き出す）
     for (x,y,z,s,m,sg) in((-L+.75,L+31.,11.,'HOTEL','n_pink',1),(L-.75,L+30.,10.5,'JAZZ','n_blue',-1),(-L+.7,L+58,12.,'THEATRE','n_yel',1)):
         b=MB(); H_=len(s)*.82; b.box((x,y,z),(1.0,.22,H_+.3),'black',.03); b.tube([(x-sg*.8,y,z+H_*.4),(x,y,z+H_*.4)],.03,'black',6); b.tube([(x-sg*.8,y,z-H_*.4),(x,y,z-H_*.4)],.03,'black',6); b.tube([(x+a*.46,y-.13,z+e*(H_/2+.1)) for a,e in((-1,-1),(1,-1),(1,1),(-1,1),(-1,-1))],.012,m,6); b.obj('vsign',M,c)
