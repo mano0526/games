@@ -375,7 +375,12 @@
   - でたらめ操作の試験 `node gake/tools/fuzz.mjs 種`（45秒。止まった・床の中・控えのずれを 数える。「つかみ残り hit」は 画面が 止まっている間だけの 見かけ）。画面の操作の試験は `gake/tools/ops.js 0|1`（配信 8770 が いる）。
   - `Match.snap()` は サドンデス `sd`・残り時間 `opt.time`・`over` と、COMが ねらう道具 `ai.it` の つなぎ直しも 持つ。
   - 技表は `moves.js`（説明だけ。名前は sim.js から）。**技の中身を 変えたら 説明も 直す。** 操作の説明は 決め打ちせず `keyLine()` を使う。
-- Poly Haven は 以前は通信できなかったが、2026-12-25 の環境の案内では `api.polyhaven.com`・`dl.polyhaven.org` が 許可されている（ガケップチでは まだ使っていない）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
+- **第15版（4つ目の場所「翠谷の風見台」gorge、`STAGES[3]`）**：
+  - 谷風は sim.js の `windAt(S,t)`（**時刻だけで 決まる**ので `snap()` に足す物は ない）。右→左の順に 7秒ずつ、はじめ1.5秒は 合図。ふっとび中・つかまれ中は のらない。絵は gfx.js の `flags()`（柱の布）と `gale()`（風のすじ）。`this.wind` は 布のゆれの強さで 使用ずみ。
+  - 絵は `green.py`（空・光・石灰岩・写し取りモデルの読みこみ `asset`/`put`）・`stage4.py`・`far4.py`。**Poly Haven（CC0）の 岩・草・木・木目を 使う**：環境変数 PH に `m/名前/名前.blend`＋`textures/` と `t/名前/diff.jpg・disp.jpg…` を 置く（使う名前は 3つの file の `asset(`・`box(` を見る）。
+  - 角の丸い形（`ring`）に 物を 配る時は 角度ではなく 周の長さで（角度だと 両はしに 片寄る）。
+  - 炉の主（勝ち抜き6戦目）は 一枚岩に 固定（`arcStart`）。
+- Poly Haven は `api.polyhaven.com`・`dl.polyhaven.org` から 取れる（第15版で 使った）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
 
 ## 鉄潮（teccho.html、2026-12-25 新規）
 - ユーザーの依頼は「Unreal Engine で 超リアルな一人称の対戦」。**Unreal は この環境で手に入らなかった**（公式サイトは通信不可、GitHub の元データは権限なし、GPU なし）ので、素材・間接光は Blender（Cycles）、遊ぶ部分は three.js で作った。Unreal製とは 絶対に書かない。オンラインは なし。
