@@ -41,3 +41,8 @@
 - `src/hud.js`：書体・顔の絵・筆の帯・矢印（端末で絵文字にならないよう 自分で描く）・コマンドの絵 `cmdH`。`src/face.js`：いまのモデルの顔を撮る（入れかえたモデルは その場で撮る）。
 - 書体は 使う字だけ入れてある（`assets/f_*.woff2`、SIL OFL 1.1、設定画面に名前）。**字を足して build.mjs が「書体に無い字」と言ったら** npm の `@fontsource/{dela-gothic-one,yuji-boku,zen-kaku-gothic-new,barlow-condensed}` を展開して `python3 model/fonts.py フォルダ`。筆の字を足す時は 中の `BR` にも。
 - 体や顔を直したら `node test/face.cjs フォルダ` で撮りなおし、512px の webp にして `assets/face_0.webp`・`face_1.webp` へ。
+
+## 実機で画面が真っ暗になった（2026-12-25、ユーザーの写真で判明）
+- 症状：床より上が 横一直線に切れて真っ黒。HUD は出る。原因の種類：計算できない値（NaN）が1点でも絵に入ると、にじみ（bloom）が 大きな四角に広げる。作業環境の描画では NaN が出ないので 試験で見つからなかった（わざと1点まぜて 同じ絵を再現した）。どの計算が 実機で出したかは 特定できていない（いちばん怪しいのは `realbody.js` の肌の凹凸の `normalize(0)`）。
+- 直し：①`realbody.js`・`fxmesh.js`・`stage.js`・`post.js` の 0割り・負の数の pow をなくす ②`post.js` の `this.f`＝ぼかす前に NaN を取りのぞく（`isnan` は消されることがあるので ビットで見る） ③`main.js` の `guard`＝真っ黒なら 仕上げを自動でやめる。
+- **決まり**：シェーダーの `pow` の中は 必ず 0以上にする（`clamp`・`max`。MSAA のふちでは varying が 0〜1 をはみ出す）。2乗は `e*e`。`normalize` は 長さ0を さける。絵の処理を足したら `test/nan.cjs`（`0|1 0〜3`、`0 x 出力.jpg`）を回す。

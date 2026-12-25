@@ -9,7 +9,7 @@ export class Ball{constructor(sc){this.u={t:{value:0},a:{value:new T.Color()},b:
   this.m=new T.Mesh(g,new T.ShaderMaterial({...PRE,uniforms:this.u,vertexShader:'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
    fragmentShader:NZ+`varying vec2 p;uniform float t,tail;uniform vec3 a,b;void main(){float r=length(p),an=atan(p.y,p.x);
     float sw=n2(vec2(an*2.2+r*9.-t*14.,r*7.-t*5.));float R=.40+.012*sin(an*5.-t*22.)+.07*(sw-.5);float d=r/R;
-    if(p.x<0.&&tail>.01){float L=2.3*tail,k=clamp(-p.x/L,0.,1.);float w=.37*pow(1.-k,.75)*(1.+.45*(n2(vec2(p.x*4.+t*16.,p.y*5.))-.5)*(.3+k));float yy=p.y+.10*sin(p.x*5.+t*20.)*k;d=min(d,max(abs(yy)/max(w,.001),0.)+k*.55);}
+    if(p.x<0.&&tail>.01){float L=2.3*tail,k=clamp(-p.x/L,0.,1.);float w=.37*pow(max(1.-k,0.),.75)*(1.+.45*(n2(vec2(p.x*4.+t*16.,p.y*5.))-.5)*(.3+k));float yy=p.y+.10*sin(p.x*5.+t*20.)*k;d=min(d,max(abs(yy)/max(w,.001),0.)+k*.55);}
     float fi=n2(vec2(p.x*7.+t*30.,p.y*13.))*.6+n2(vec2(p.x*15.+t*46.,p.y*27.))*.4;float core=smoothstep(.62,.22,d+(fi-.5)*.55),body=smoothstep(1.06,.74,d+(fi-.5)*.25),rim=smoothstep(1.30,.95,d);
     vec3 c=mix(b*.05,mix(b,a,smoothstep(.95,.35,d)*.8+.7*(fi-.5)),body);c=mix(c,vec3(1.),core);
     float gl=.34*exp(-max(d-1.,0.)*1.7)*smoothstep(1.,.55,abs(p.y))*smoothstep(-3.,-2.4,p.x);
@@ -22,7 +22,7 @@ const N=9,S=4,ROW=(N-1)*S+1;
 export class Trail{constructor(sc){const g=this.g=new T.BufferGeometry();this.P=new Float32Array(ROW*6);const uv=new Float32Array(ROW*4),ix=[];for(let i=0;i<ROW;i++){uv.set([i/(ROW-1),0,i/(ROW-1),1],i*4);if(i)ix.push(i*2-2,i*2-1,i*2,i*2-1,i*2+1,i*2)}
   g.setAttribute('position',new T.BufferAttribute(this.P,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(ix);this.u={c:{value:new T.Color()},o:{value:0},cl:{value:0}};
   this.m=new T.Mesh(g,new T.ShaderMaterial({...PRE,uniforms:this.u,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:`varying vec2 u;uniform vec3 c;uniform float o,cl;void main(){float k=pow(1.-u.x,1.5),e=u.y;float s=smoothstep(0.,.75,e)*smoothstep(1.,.93,e);if(cl>.5){float q=abs(fract(e*3.)-.5)*2.;s=smoothstep(.75,.2,q)*smoothstep(0.,.12,e);}
+   fragmentShader:`varying vec2 u;uniform vec3 c;uniform float o,cl;void main(){float k=pow(clamp(1.-u.x,0.,1.),1.5),e=u.y;float s=smoothstep(0.,.75,e)*smoothstep(1.,.93,e);if(cl>.5){float q=abs(fract(e*3.)-.5)*2.;s=smoothstep(.75,.2,q)*smoothstep(0.,.12,e);}
     float w=smoothstep(.72,.95,e)*(1.-cl)+cl*s*.6;vec3 q=mix(c,vec3(1.),w*.8);float al=s*k*o;gl_FragColor=vec4(q*al,al*.55);
     #include <colorspace_fragment>
     }`}));this.m.frustumCulled=false;this.m.renderOrder=4;this.m.visible=false;sc.add(this.m);this.h=[];this.fade=0;this.id=''}

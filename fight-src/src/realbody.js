@@ -43,7 +43,7 @@ function mat(shell,tint,skin){const m=new T.MeshStandardMaterial({vertexColors:t
       else if(kd<1.5){vec2 w=vec2(vR.x+vR.z*.8,vR.y)*1500.;bump=(sin(w.x+w.y)*.5+.5)*.00018+vn(vR*55.)*.0012;diffuseColor.rgb*=.86+.2*vn(vR*vec3(700.,240.,700.));}
       else if(kd>4.5&&kd<5.5){float b=fract((vR.y*.8+abs(vR.x)*.9+vR.z*.5)*62.);bump=smoothstep(0.,.12,b)*smoothstep(1.,.9,b)*.0016+vn(vR*800.)*.0003;diffuseColor.rgb*=.72+.28*smoothstep(0.,.1,b);}`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(rg,.05,1.);')
-      .replace('#include <normal_fragment_maps>',`if(bump!=0.){vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float bx=dFdx(bump),by=dFdy(bump);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);vec3 gr=sign(dt)*(bx*r1+by*r2);float fw=length(fwidth(vR))*600.;normal=normalize(abs(dt)*normal-gr*clamp(1.6-fw,0.,1.));}`)
+      .replace('#include <normal_fragment_maps>',`if(bump!=0.){vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float bx=dFdx(bump),by=dFdy(bump);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);vec3 gr=sign(dt)*(bx*r1+by*r2);float fw=length(fwidth(vR))*600.;vec3 nn=normal*1.-gr/max(abs(dt),1e-12)*clamp(1.6-fw,0.,1.);float nl=dot(nn,nn);if(abs(dt)>1e-12&&nl>1e-6&&nl<1e6)normal=nn*inversesqrt(nl);}`)
       // 肌：うすい所が赤く光をとおす感じ（ふちの光）
       .replace('#include <opaque_fragment>',`if(kd<.5&&uSh<=0.){float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);outgoingLight+=diffuseColor.rgb*vec3(.34,.10,.05)*fr;}
       if(uSh>0.){float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.);outgoingLight*=1.+fr*.7*uSh;}\n#include <opaque_fragment>`)};
