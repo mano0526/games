@@ -119,3 +119,6 @@ def corr(o,u,v,Lu,Lv,mat,tint=(1,1,1),depth=.036,pitch=.278,flat=.07,nv=3,thick=
     lp=s/s[-1]; Pp=P; patch(mat,Pp,np.stack([B,A] if uvrot else [A,B],-1),tint,np.array(E)[None]*.6,None,(Lu*1.15,Lv)); MATS[mat][-1]['Q']=np.stack([np.broadcast_to(lp[None],P.shape[:2]),np.broadcast_to((y/Lv)[:,None],P.shape[:2])],-1).reshape(-1,2) if MATS[mat][-1]['Q'] is not None else None
     return P
 def catenary(a,b,sag,n=16): a=np.asarray(a,float); b=np.asarray(b,float); t=np.linspace(0,1,n); return a+(b-a)*t[:,None]-np.array([0,0,1.])*(4*sag*t*(1-t))[:,None]
+MV={}                        # 動く物：名前 → 材質名 → 面の一覧（焼かない。ゲームが 動かす）
+def moving(n,f):
+    old=dict(MATS); nc=len(COL),len(RAMP),len(PROP); MATS.clear(); f(); MV[n]={k:list(v) for k,v in MATS.items()}; MATS.clear(); MATS.update(old); del COL[nc[0]:],RAMP[nc[1]:],PROP[nc[2]:]

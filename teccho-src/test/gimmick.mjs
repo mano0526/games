@@ -1,0 +1,13 @@
+// 仕掛け：電車（と 発破）が 知らせどおりに 来て、COM が 巻きこまれすぎず、通る間は 弾と 見通しを さえぎるか。使い方：TC=置き場 node gimmick.mjs metro 試合数
+import fs from 'fs';import {Game} from '../web/game.js';const mp=process.argv[2]||'metro',N=+process.argv[3]||4;const J=JSON.parse(fs.readFileSync((process.env.TC||'/home/user/games/teccho')+`/${mp}.json`));
+let bad=0;const ok=(k,x,y='')=>{if(!x)bad++;console.log(x?'○':'×',k,y)};
+{const G=new Game(JSON.parse(JSON.stringify(J)));const q=G.C.train;if(q){G.start({n:1,mode:'kill',lv:1,time:300,lim:99});G.st='play';let w=0,p=0,see=0,sh=0,at=0,hit=0;const m=G.me;const L=[];G.ev=(k,e)=>{L.push([k,G.t]);if(k==='kill'&&e.train&&e.e===m)hit++};
+ for(const s of G.men)s.inv=9;const step=()=>{G.step(1/60)};let t0=0;for(let i=0;i<60*60&&!G.tdP;i++)step();t0=G.t;const z=-q.y[G.trK];ok('先に 知らせる',L.some(l=>l[0]==='train'));
+ while(G.tdP===1)step();ok('知らせから 来るまで',Math.abs(G.t-t0-q.warn)<.1,(G.t-t0).toFixed(2)+'秒');
+ let n=0,blk=0;const s0=[];while(G.tdP===2){step();if(Math.abs(G.ph.tb.x)<8){n++;if(!G.ph.los([0,1.5,z-4],[0,1.5,z+4]))blk++;const h=G.ph.trHit([0,1.5,z-4],[0,0,1],20);if(h&&Math.abs(h.d-2.6)<.05)s0.push(1)}if(n===5&&m.alive){m.inv=0;m.x=G.ph.tb.x;m.z=z;m.y=0;m.hp=100}}
+ ok('通る間は 見えない',n>20&&blk===n,`${blk}/${n}`);ok('弾が 止まる',s0.length===n);ok('線路にいると たおれる',hit===1,hit);for(let i=0;i<60;i++)step();ok('去ったら 見える',!G.ph.tb.on&&G.ph.los([0,1.5,z-4],[0,1.5,z+4]))}}
+{const G=new Game(JSON.parse(JSON.stringify(J)));const q=G.C.blast;if(q)for(const w of[0,1]){G.start({n:1,mode:'kill',lv:1,time:300,lim:99});G.st='play';G.trN=w^1;const m=G.me,e=G.men[1],L=[];let die=0,out=0;G.ev=(k,x)=>{if(k==='hap')L.push([x.p,G.t]);if(k==='kill'&&x.boom==='q'){if(x.e===m)die++;else out++}};G.step(1/60);G.trN=w^1;G.sqT=.01;for(let i=0;i<9&&!G.tdP;i++)G.step(1/60);const [x,z]=q.p[G.trK];let see0=0;for(let i=0;i<60*9&&G.tdP===1;i++){m.x=x;m.z=z;m.y=0;m.alive&&(m.hp=100);G.step(1/60)}
+ ok(`発破 ${G.trK}：サイレンから`,L.length===2&&Math.abs(L[1][1]-L[0][1]-q.warn)<.05,L.map(l=>l[1].toFixed(1)).join('→'));ok('杭の 中は たおれる',die===1);for(let i=0;i<90;i++)G.step(1/60);ok('石けむりで 見えない',G.nd.smoked([x-5,1.4,z],[x+5,1.4,z])===1);for(let i=0;i<60*17;i++)G.step(1/60);ok('はれる',!G.nd.smoked([x-5,1.4,z],[x+5,1.4,z])&&G.tdP===0)}}
+for(const lv of process.argv[4]?process.argv[4].split(',').map(Number):[0,2]){let tr=0,k=0,c=0,mis=0;for(let g=0;g<N;g++){const G=new Game(JSON.parse(JSON.stringify(J)));G.ev=(a,e)=>{if(a==='kill'){k++;if(e.train||e.boom==='q')tr++}if(a==='train'||a==='hap'&&e.p===1)c++};G.start({n:3,mode:'zone',lv,time:180,lim:9999,demo:1});for(let i=0;i<60*190&&G.st!=='over';i++)G.step(1/60)}
+ ok(`COM(${lv}) 巻きこまれ`,c>0&&tr<k*.08,`${tr}人／撃破${k}・${c}回の 知らせ`)}
+console.log(bad?'×'+bad:'よし 全部');process.exit(bad?1:0)

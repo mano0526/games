@@ -1,7 +1,7 @@
 // オンラインの 試合：ホストの端末だけが 体力・撃破・得点・時間を 決める。自分の動きと 銃は 自分の端末で すぐ動く。
 // 画面も 通信の方法も 知らない（send(相手,文,速い?) だけ 使う）ので、node だけで 試せる
 import {cl,mix} from './phys.js';import {Man,WP,ALL,ORD} from './game.js';import {GR} from './gear.js';import {BW,BH} from './range.js';import {Tags,Siege} from './modes.js';
-export const NETV=8;
+export const NETV=9;
 const wrap=a=>{while(a>Math.PI)a-=6.2831853;while(a<-Math.PI)a+=6.2831853;return a};const R2=v=>Math.round(v*100)/100,R3=v=>Math.round(v*1000)/1000;const num=(v,d=0,m=1e4)=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<=m?v:d;const vec=(a,m=200)=>Array.isArray(a)&&a.length>=3&&a.slice(0,3).every(v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<=m)?a.slice(0,3):null;
 export const clean=(s,n=10)=>String(s??'').replace(/[<>&"'`\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g,'').trim().slice(0,n);
 // 姿を 数の列に
@@ -21,9 +21,9 @@ function pose(G,m,q,dt){ // 列を 人に あてはめる。はじまりの 瞬�
  if(on(4096))G.ev('slide',{m});if(on(1024))G.ev('vault',{m});else if(on(8)&&!m.vault)G.ev('jump',{m});if(p&8&&!(f&8)&&!m.vault)G.ev('land',{m,v:3});m.wd=G.deep(m);G.foot(m,dt)}
 // ホストから みんなへ 知らせる 出来事と、その中身
 const g3=g=>({id:g.id,k:g.k,x:R2(g.x),y:R2(g.y),z:R2(g.z)});
-const FW={hurt:e=>({e:e.e,by:e.by,d:Math.round(e.d),head:e.head?1:0,kill:e.kill?1:0,boom:e.boom,h:e.h&&e.h.p?{p:e.h.p.map(R2)}:null}),kill:e=>({e:e.e,by:e.by,head:e.head?1:0,w:e.w,boom:e.boom,melee:e.melee,back:e.back,d:e.d&&R2(e.d),dir:e.dir&&e.dir.map(R2),lad:e.by?e.by.lad:0}),
+const FW={hurt:e=>({e:e.e,by:e.by,d:Math.round(e.d),head:e.head?1:0,kill:e.kill?1:0,boom:e.boom,h:e.h&&e.h.p?{p:e.h.p.map(R2)}:null}),kill:e=>({e:e.e,by:e.by,head:e.head?1:0,w:e.w,boom:e.boom,train:e.train,melee:e.melee,back:e.back,d:e.d&&R2(e.d),dir:e.dir&&e.dir.map(R2),lad:e.by?e.by.lad:0}),
  tag:e=>({m:e.m,g:{x:R2(e.g.x),y:R2(e.g.y),z:R2(e.g.z),team:e.g.team},ok:e.ok}),zone:e=>({z:e.z,t:e.t,was:e.was}),round:e=>({r:e.r,atk:e.atk}),work:e=>({s:e.s,m:e.m}),plant:e=>({s:e.s,m:e.m}),defuse:e=>({s:e.s,m:e.m}),blow:e=>({s:e.s}),rend:e=>({t:e.t,why:e.why}),
- squall:e=>e,tide:e=>e,lamp:e=>({i:e.i,p:e.p,d:e.d.map(R2)}),throw:e=>({m:e.m,g:{...g3(e.g),vx:R2(e.g.vx),vy:R2(e.g.vy),vz:R2(e.g.vz),t:R2(e.g.t),team:e.g.team}}),pop:e=>({g:g3(e.g)}),blind:e=>({m:e.m,t:R2(e.t),by:e.by}),support:e=>({m:e.m,k:e.k,p:e.p&&{id:e.p.id,x:R2(e.p.x),y:R2(e.p.y),z:R2(e.p.z)}}),supply:e=>({m:e.m}),hill:e=>({i:e.i}),open:e=>({s:e.s}),supok:e=>({m:e.m}),mshell:e=>({x:R2(e.x),y:R2(e.y),z:R2(e.z),by:e.by}),
+ squall:e=>e,tide:e=>e,train:e=>({k:e.k?1:0}),hap:e=>({p:e.p,k:e.k?1:0}),lamp:e=>({i:e.i,p:e.p,d:e.d.map(R2)}),throw:e=>({m:e.m,g:{...g3(e.g),vx:R2(e.g.vx),vy:R2(e.g.vy),vz:R2(e.g.vz),t:R2(e.g.t),team:e.g.team}}),pop:e=>({g:g3(e.g)}),blind:e=>({m:e.m,t:R2(e.t),by:e.by}),support:e=>({m:e.m,k:e.k,p:e.p&&{id:e.p.id,x:R2(e.p.x),y:R2(e.p.y),z:R2(e.p.z)}}),supply:e=>({m:e.m}),hill:e=>({i:e.i}),open:e=>({s:e.s}),supok:e=>({m:e.m}),mshell:e=>({x:R2(e.x),y:R2(e.y),z:R2(e.z),by:e.by}),
  smack:e=>({m:e.m,man:e.man,p:e.p&&e.p.map(R2)}),ladder:e=>({m:e.m,r:e.r,lad:e.m.lad}),steal:e=>({m:e.m,e:e.e}),over:e=>({win:e.win,sc:e.sc}),count:e=>e,go:e=>({}),law:e=>e};
 FW.lnew=e=>({mv:e.mv,m:e.m});FW.race=e=>({q:e.q,n:e.n,b:e.b,d:e.d,S:e.S,L:e.L,m:e.m});FW.latt=e=>({m:e.m,w:e.w,a:e.a});
 FW.flag=e=>({q:e.q,m:e.m,t:e.t});FW.ping=e=>({m:e.m,p:e.p.map(R2),e:e.e});
@@ -55,7 +55,7 @@ export class NetGame{
    if(now-this.tU>=.05){this.tU=now;this.send(null,['w',R3(now),G.men.map(row)],1)}if(now-this.tS>=.25){this.tS=now;this.state()}}
   else if(now-this.tU>=1/30){this.tU=now;const m=G.me;if(m.alive)this.send('H',['u',R3(now),row(m)],1)}}
  state(to=null){const G=this.G,s=G.siege,ft=t=>this.ft(t);const sn=[];for(let t=0;t<G.team.length;t++)for(const k of G.team[t].mem.values())if(k.s>=1&&G.t-k.t<.6&&k.m.alive&&k.m.team!==t)sn.push([ft(t),k.m.nid]);
-  this.send(to,['g',{rg:G.range&&G.range.B?[G.range.mv,R2(G.range.tm),G.men.map(m=>[m.nid,...(m.rs||[0,0,0])]),(r=>r?[r.q,r.n,r.b,R2(r.t),r.d,r.S]:0)(G.range.R)]:0,st:G.st,cnt:R2(G.cnt||0),left:R2(G.left),sc:this.fa(G.sc),ov:G.over===null||G.over===undefined?null:ft(G.over),sq:[G.sqOn?1:0,R2(G.sq)],td:[R2(G.tide),G.tdP,R2(G.tdT)],on:G.on,rv:this.fa(G.sup.rv).map(R2),sn,
+  this.send(to,['g',{rg:G.range&&G.range.B?[G.range.mv,R2(G.range.tm),G.men.map(m=>[m.nid,...(m.rs||[0,0,0])]),(r=>r?[r.q,r.n,r.b,R2(r.t),r.d,r.S]:0)(G.range.R)]:0,st:G.st,cnt:R2(G.cnt||0),left:R2(G.left),sc:this.fa(G.sc),ov:G.over===null||G.over===undefined?null:ft(G.over),sq:[G.sqOn?1:0,R2(G.sq)],td:[R2(G.tide),G.tdP,R2(G.tdT),G.trK],on:G.on,rv:this.fa(G.sup.rv).map(R2),sn,
    M:G.men.map(m=>[m.nid,m.k,m.a,m.d,m.cap,m.hs,Math.round(m.mo||0),m.lad,m.tg||0,m.alive?1:0,Math.ceil(m.hp),R2(m.resT||0),m.gone?1:0,m.streak,R2(m.outT||0)]),hl:G.hill?[G.hill.i,R2(G.hill.t)]:0,Z:G.Z.map(z=>[ft(z.own),R2(this.fl?-z.v:z.v),z.con]),
    F:G.flags?G.flags.F.map(f=>[ft(f.team),f.st,f.by?f.by.nid:-1,R2(f.x),R2(f.y),R2(f.z),R2(f.t),R2(f.hx),R2(f.hy),R2(f.hz)]):0,T:G.tags?G.tags.L.map(q=>[q.id,ft(q.team),R2(q.x),R2(q.y),R2(q.z),R2(q.t)]):0,S:s?[s.r,s.ph,R2(s.t),R2(s.fuse),s.on?s.S.indexOf(s.on):-1,s.hist.map(ft),s.S.map(q=>[R2(q.p),R2(q.d),q.w?q.w.nid:-1])]:0}])}
  // ---- 届いた 文
@@ -94,14 +94,14 @@ export class NetGame{
    else if(n==='lamp'){if(!G.on[e.i])return;G.on[e.i]=0}
    else if(n==='support'){if(e.p){e.p={...e.p,team:e.m.team,by:e.m,t:2,n:6,all:0,k:'f',age:9};G.sup.A.push(e.p)}if(e.m===me)me.mo=0}
    else if(n==='supply'){if(e.m===me){me.gn.f=Math.max(me.gn.f,2);me.gn[me.spk]=Math.max(me.gn[me.spk]||0,2);for(const w of me.kit){const a=me.am[w],W=G.wp(me,w);a.r=Math.max(a.r,W.res||W.mag*3)}}}
-   else if(n==='round'){G.nd.clear();G.sup.A.length=0}else if(n==='hill'){if(!G.hill||!G.C.zone[e.i])return;G.hillTo(e.i);G.hill.t=40}else if(n==='squall')G.sqOn=e.on;else if(n==='tide')G.tdP=e.p;
+   else if(n==='hap'){G.trK=e.k?1:0;if(e.p===1)G.hapGo(G.trK);else G.hapBlow()}else if(n==='train'){G.trainGo(e.k?1:0)}else if(n==='round'){G.nd.clear();G.sup.A.length=0}else if(n==='hill'){if(!G.hill||!G.C.zone[e.i])return;G.hillTo(e.i);G.hill.t=40}else if(n==='squall')G.sqOn=e.on;else if(n==='tide')G.tdP=e.p;
    else if(n==='over'){if(G.over!==null&&this.ovD)return;this.ovD=1;G.st='over';if(G.ffa&&Array.isArray(e.sc)){G.sc=this.fa(e.sc);e.win=G.winOf(G.sc)}G.over=e.win}else if(n==='go'){G.st='play'}
    else if(n==='ping'){if(!e.m||!vec(e.p,200))return;G.pgPut(e)}
    else if(n==='lnew'){if(!G.range||!G.range.put||![0,1,2].includes(e.mv))return;G.range.put(e.mv)}else if(n==='race'){if(!G.range||!G.range.rset||(e.q==='up'&&!G.range.B[e.b]))return;G.range.rset(e)}else if(n==='latt'){if(!e.m||e.m===me)return;e.m.att={...e.m.att,[e.w]:e.a}}
    else if(n==='smack'&&!e.man){if(!e.p)return;e.h={k:'stone'}}
    G.ev(n,e)}}
  // ゆっくりの 全体の 状態：途中で 1つ 抜けても、これで 必ず そろう
- apply(s){const G=this.G,ft=t=>this.ft(t),fl=this.fl;if(!s||!Array.isArray(s.M))return;G.st=s.st;G.cnt=s.cnt;if(s.rg&&G.range&&G.range.put){const R=G.range;if(R.mv!==s.rg[0]&&[0,1,2,3].includes(s.rg[0]))R.put(s.rg[0]);const r_=s.rg[3];if(r_&&!R.R&&(r_[2]<0||R.B[r_[2]])){R.R={S:r_[5]||{},q:r_[0],n:r_[1],b:r_[2],t:num(r_[3]),d:num(r_[4]),got:{},lc:9};R.ver++}if(Math.abs(R.tm-s.rg[1])>.12)R.tm=num(s.rg[1]);for(const r of s.rg[2]){const m=this.nid.get(r[0]);if(m&&m!==G.me)m.rs=r.slice(1,4)}}if(Math.abs(G.left-s.left)>.3||s.st!=='play')G.left=s.left;G.sc=this.fa(s.sc);G.sqOn=s.sq[0];if(Math.abs(G.sq-s.sq[1])>.2)G.sq=s.sq[1];G.tdP=s.td[1];G.tdT=s.td[2];G.tdG=s.td[0];if(Math.abs(G.tide-s.td[0])>.25)G.tide=s.td[0];G.sup.rv=this.fa(s.rv);s.on.forEach((v,i)=>{if(!v&&G.on[i]){G.on[i]=0;G.ev('lampoff',{i})}});
+ apply(s){const G=this.G,ft=t=>this.ft(t),fl=this.fl;if(!s||!Array.isArray(s.M))return;G.st=s.st;G.cnt=s.cnt;if(s.rg&&G.range&&G.range.put){const R=G.range;if(R.mv!==s.rg[0]&&[0,1,2,3].includes(s.rg[0]))R.put(s.rg[0]);const r_=s.rg[3];if(r_&&!R.R&&(r_[2]<0||R.B[r_[2]])){R.R={S:r_[5]||{},q:r_[0],n:r_[1],b:r_[2],t:num(r_[3]),d:num(r_[4]),got:{},lc:9};R.ver++}if(Math.abs(R.tm-s.rg[1])>.12)R.tm=num(s.rg[1]);for(const r of s.rg[2]){const m=this.nid.get(r[0]);if(m&&m!==G.me)m.rs=r.slice(1,4)}}if(Math.abs(G.left-s.left)>.3||s.st!=='play')G.left=s.left;G.sc=this.fa(s.sc);G.sqOn=s.sq[0];if(Math.abs(G.sq-s.sq[1])>.2)G.sq=s.sq[1];G.tdP=s.td[1];G.tdT=s.td[2];if(s.td[3]!==undefined)G.trK=s.td[3];G.tdG=s.td[0];if(Math.abs(G.tide-s.td[0])>.25)G.tide=s.td[0];G.sup.rv=this.fa(s.rv);s.on.forEach((v,i)=>{if(!v&&G.on[i]){G.on[i]=0;G.ev('lampoff',{i})}});
   for(const [t,n] of s.sn){const m=this.nid.get(n);if(m&&ft(t)===0)G.know(0,m,1)}
   for(const r of s.M){const m=this.nid.get(r[0]);if(!m)continue;m.k=r[1];m.a=r[2];m.d=r[3];m.cap=r[4];m.hs=r[5];if(!(m===G.me&&m.moL>G.t))m.mo=r[6];if(m===G.me&&G.arms&&m.lad!==r[7]){m.lad=r[7];m.ladSet()}m.lad=r[7];m.tg=r[8];m.gone=r[12];m.outT=r[14]||0;if(m.streak<r[13])m.streak=r[13];if(!r[9]&&m.alive&&s.st!=='over'){m.dg=(m.dg||0)+1;if(m.dg>1){m.alive=false;m.hp=0;m.resT=r[11];G.ev('gone',{m})}}else m.dg=0;if(!r[9])m.resT=r[11]}
   if(s.hl&&G.hill){if(G.hill.i!==s.hl[0]&&G.C.zone[s.hl[0]])G.hillTo(s.hl[0]);G.hill.t=s.hl[1]}

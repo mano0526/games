@@ -1,7 +1,7 @@
 // ===== 入力：キーボード＋マウス／コントローラー／タッチ。すべて「動作の名前」に なおす =====
-const ACTS = { fwd: '前へ', back: '後ろへ', left: '左へ', right: '右へ', jump: 'ジャンプ', run: 'はしる', atk: 'こうげき', rope: '綱を なげる', dodge: 'よける', use: '調べる・乗る', skill: '相棒の わざ', weap: '武器を かえる', call: '相棒 出す・しまう', next: '相棒を かえる', build: 'たてる', menu: 'メニュー', map: '地図', heal: 'くすり・ごはん', photo: '写真を とる' };
-const KEYDEF = { fwd: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', run: 'ShiftLeft', atk: 'Mouse0', rope: 'Mouse2', dodge: 'KeyC', use: 'KeyE', skill: 'KeyF', weap: 'KeyX', call: 'KeyR', next: 'KeyQ', build: 'KeyB', menu: 'Tab', map: 'KeyM', heal: 'KeyH', photo: 'KeyV' };
-const PADDEF = { jump: 0, dodge: 1, atk: 2, use: 3, call: 4, weap: 5, skill: 6, rope: 7, map: 8, menu: 9, run: 10, heal: 12, build: 13, next: 15, photo: 14 };
+const ACTS = { fwd: '前へ', back: '後ろへ', left: '左へ', right: '右へ', jump: 'ジャンプ', run: 'はしる', atk: 'こうげき', rope: '綱を なげる', dodge: 'よける', use: '調べる・乗る', skill: '相棒の わざ', weap: '武器を かえる', call: '相棒 出す・しまう', next: '相棒を かえる', build: 'たてる', menu: 'メニュー', map: '地図', heal: 'くすり・ごはん', photo: '写真を とる', lamp: '灯りを ともす・けす' };
+const KEYDEF = { fwd: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', run: 'ShiftLeft', atk: 'Mouse0', rope: 'Mouse2', dodge: 'KeyC', use: 'KeyE', skill: 'KeyF', weap: 'KeyX', call: 'KeyR', next: 'KeyQ', build: 'KeyB', menu: 'Tab', map: 'KeyM', heal: 'KeyH', photo: 'KeyV', lamp: 'KeyT' };
+const PADDEF = { jump: 0, dodge: 1, atk: 2, use: 3, call: 4, weap: 5, skill: 6, rope: 7, map: 8, menu: 9, run: 10, heal: 12, build: 13, next: 15, photo: 14, lamp: 11 };
 const PADN = ['A', 'B', 'X', 'Y', 'L', 'R', 'ZL', 'ZR', 'SELECT', 'START', 'L押し', 'R押し', '↑', '↓', '←', '→'];
 const In = {
   keys: Object.assign({}, KEYDEF, store.get('keys', {})), pads: Object.assign({}, PADDEF, store.get('pads', {})), down: new Set(), hold: {}, hit: {}, prev: {}, mx: 0, my: 0, lx: 0, ly: 0, dev: COARSE ? 'touch' : 'kb', sens: store.get('sens', 1), inv: store.get('inv', false), t: {}, menuBlock: 0, tq: {},
