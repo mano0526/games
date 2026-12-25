@@ -32,6 +32,7 @@ def decals(path):
     cell('arrow',0,1280,512,256,arrow)
     def line(x,y,w,h): d.rectangle((x,y,x+w,y+h),fill=(200,150,40,255))
     cell('line',512,1280,512,64,line); cell('lw',512,1344,512,64,lambda x,y,w,h:d.rectangle((x,y,x+w,y+h),fill=w8))
+    cell('DOCK',512,1408,512,128,tx('DRY DOCK 7',84,w8))
     cell('ship',1024,1280,1024,256,tx('HALCYON BAY',140,w8)); cell('ware',0,1536,2048,256,tx('NORDVIK TERMINAL  -  SHED 7',138,(214,206,186,255)))
     # はがれ・かすれ
     a=np.array(im).astype(float); r=np.random.default_rng(5); n=np.zeros((W,W)); 
