@@ -2,7 +2,7 @@
 import * as T from '../lib/three.js';
 import {VS,FS,FS_GROUND,VS_Q,FS_SKY,FS_DOWN,FS_UP,FS_POST,VS_DEP,FS_DEP,COMMON,LIGHT} from './shaders.js';
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-let loaded=0,total=14444075,onP=()=>{};
+let loaded=0,total=15058580,onP=()=>{};
 async function get(u){ const r=await fetch(u); if(!r.ok) throw new Error(u+' を読みこめませんでした（'+r.status+'）'); const rd=r.body?.getReader?.(); if(!rd){ const b=await r.blob(); loaded+=b.size; onP(loaded/total); return b; } const ch=[]; for(;;){ const {done,value}=await rd.read(); if(done) break; ch.push(value); loaded+=value.length; onP(Math.min(loaded/total,1)); } return new Blob(ch,{type:r.headers.get('content-type')||''}); }
 async function pack(u){ const [s]=JSON.parse(await (await get(u)).text()); const st=new Blob([b64(s)]).stream().pipeThrough(new DecompressionStream('gzip')); return JSON.parse(await new Response(st).text()); }
 async function img(u){ const b=await get(u); const i=new Image(); i.src=URL.createObjectURL(b); await i.decode(); URL.revokeObjectURL(i.src); return i; }
@@ -34,7 +34,8 @@ export async function create(canvas,opt,progress){
  const drawSh=(t,c,M,city,skip)=>{ c.updateMatrixWorld(); const hid=[]; const vis=new Map; for(const o of deps){ vis.set(o,o.visible); if(skip&&skip(o)) o.visible=false; o.userData.std=o.material; o.material=o.userData.dep; } for(const o of cityDep){ vis.set(o,o.visible); if(!city) o.visible=false; else { o.userData.std=o.material; o.material=mDepCity; } } const r0=rain.visible; for(const o of scene.children) if(!vis.has(o)){ vis.set(o,o.visible); o.visible=false; } R.setRenderTarget(t); R.clear(); R.render(scene,c); for(const [o,v] of vis){ o.visible=v; if(o.userData.std){ o.material=o.userData.std; o.userData.std=null; } } M.value.multiplyMatrices(BIAS,c.projectionMatrix).multiply(c.matrixWorldInverse); };
  // ---- 街
  const mCity=mat(FS), mGround=mat(FS_GROUND), chunks=[]; const mFar=mat(FS); mFar.uniforms.uS={value:.04}; mGround.uniforms.uS={value:.04};
- for(const c of W.chunks){ const g=geo(c); if(c.k===99){ // 地面と芝生を分ける
+ const mYard=mat(FS_GROUND); mYard.uniforms=Object.assign({},mGround.uniforms,{uS:{value:.01}});
+ for(const c of W.chunks){ const g=geo(c); if(c.k===98){ add(g,mYard,gnd); continue; } if(c.k===99){ // 地面と芝生を分ける
    const A=g.attributes.aA.array,ix=g.index.array,a=[],b=[]; for(let i=0;i<ix.length;i+=3) (A[ix[i]*4]===14?b:a).push(ix[i],ix[i+1],ix[i+2]); const g2=g.clone(); g.setIndex(a); g2.setIndex(b); add(g,mGround,gnd); add(g2,mFar); continue; }
   const o=add(g,c.k===77?mFar:mCity); if(c.k!==77){ g.computeBoundingBox(); const bb=g.boundingBox; dep0(o); chunks.push({o,x:(bb.min.x+bb.max.x)*.005,y:(bb.min.y+bb.max.y)*.005,r:Math.hypot(bb.max.x-bb.min.x,bb.max.y-bb.min.y)*.005}); } }
  // ---- 並べる物

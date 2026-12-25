@@ -233,6 +233,86 @@ def park(x0,y0,x1,y1):
             for k in range(2): place('bench',(a+b)/2+(k*2-1)*5,(c[1]-2.4 if sy==0 else c[1]+2.4),0 if sy==1 else pi)
     g.lathe([(0,.15),(3.6,.15),(3.6,.7),(3.2,.7),(3.2,.4),(0,.4)],WALL,STONE,28,(*c,0),1); g.lathe([(.5,.4),(.35,1.4),(1.5,1.7),(1.5,1.8),(.2,1.75),(.15,2.5),(0,2.6)],WALL,STONE,16,(*c,0),1); COL.append([c[0]-3,c[1]-3,c[0]+3,c[1]+3,1.])
     for q in((-9,0),(9,0),(0,-9),(0,9),(-20,-0),(20,0),(0,20),(0,-20)): place('plamp',c[0]+q[0]+(1.8 if q[0]==0 else 0),c[1]+q[1]+(1.8 if q[1]==0 else 0)); LIGHT.append(((c[0]+q[0]+(1.8 if q[0]==0 else 0),c[1]+q[1]+(1.8 if q[1]==0 else 0),3.6),302,.3)); LAMPS.append([c[0]+q[0],c[1]+q[1],3.6])
+# ---- 裏道：建物を1棟ずつ抜いて、囲まれた中庭へ車で入れるようにする
+# (抜く建物の左下, 通りの向き) を2つずつ。街を作り終えてから消すので、残りの街と焼き付けはそのまま
+ALLEY=[[(-91,-114),'S',(-93,-71),'N'],[(54,-97),'W',(97,-97),'E'],[(-114,-1),'W',(-71,1),'E'],[(89,54),'S',(91,97),'N']]
+YARD=[]; NEW0=0
+def alleys():
+    """戻り値：残す三角の印"""
+    global LIGHT,LAMPS,NEW0
+    DN={'S':(0,-1),'N':(0,1),'W':(-1,0),'E':(1,0)}; box=[]
+    for a in ALLEY:
+        for o,sd in((a[0],a[1]),(a[2],a[3])):
+            c=min(COL,key=lambda q:abs(q[0]-o[0])+abs(q[1]-o[1])+(0 if q[4]>5 else 99)); assert abs(c[0]-o[0])+abs(c[1]-o[1])<1.7,(o,c); COL.remove(c); box.append((c,sd))
+    P=np.array(g.p); N=np.array(g.n); I=np.array(g.i); A=np.array(g.a); C=P[I].mean(1); n=N[I[:,0]]; keep=np.ones(len(I),bool); gr=np.isin(A[I[:,0],0],[ROAD,WALK,CURB,WATER,GRASS])
+    for (x0,y0,x1,y1,h),sd in box:
+        d=DN[sd]; m=1.7; ex=(x0-(m if d[0]<0 else .17),y0-(m if d[1]<0 else .17),x1+(m if d[0]>0 else .17),y1+(m if d[1]>0 else .17))
+        q=(C[:,0]>ex[0])&(C[:,0]<ex[2])&(C[:,1]>ex[1])&(C[:,1]<ex[3])&~gr
+        # となりの建物の壁（こちらを向いた面）は残す。境目は表の飾りも同じ
+        if d[0]==0: nb=((np.abs(C[:,0]-x0)<.18)&(n[:,0]>.5))|((np.abs(C[:,0]-x1)<.18)&(n[:,0]<-.5))
+        else: nb=((np.abs(C[:,1]-y0)<.18)&(n[:,1]>.5))|((np.abs(C[:,1]-y1)<.18)&(n[:,1]<-.5))
+        keep&=~(q&~nb); near=lambda p,e=0.: ex[0]-e*abs(d[0])<p[0]<ex[2]+e*abs(d[0]) and ex[1]-e*abs(d[1])<p[1]<ex[3]+e*abs(d[1])
+        LIGHT=[l for l in LIGHT if not(near(l[0]) and l[1]!=301)]; w=(x0-.6,y0-SW-.2,x1+.6,y1+SW+.2) if d[0]==0 else (x0-SW-.2,y0-.6,x1+SW+.2,y1+.6)
+        for k in list(PL):
+            if k in('lamp','signal','stsign','manhole','plamp'): continue
+            PL[k]=[v for v in PL[k] if not(w[0]<v[0]<w[2] and w[1]<v[1]<w[3])]
+        # 入口の前の街灯は、すぐわきへ寄せる（光も一緒に）
+        for v in PL['lamp']:
+            if not(w[0]-.3<v[0]<w[2]+.3 and w[1]<v[1]<w[3]): continue
+            k=0 if d[0]==0 else 1; lo,hi=(x0,x1) if k==0 else (y0,y1); new=lo-1.1 if v[k]<(lo+hi)/2 else hi+1.1; dl=round(new-v[k],2); b=(v[0]+math.cos(v[2])*2.6,v[1]+math.sin(v[2])*2.6); mv=lambda p: tuple(round(c+dl,2) if j==k else c for j,c in enumerate(p))
+            LIGHT=[(mv(l[0]),*l[1:]) if l[1]==301 and math.hypot(l[0][0]-b[0],l[0][1]-b[1])<.1 else l for l in LIGHT]; LAMPS=[list(mv(l)) if math.hypot(l[0]-b[0],l[1]-b[1])<.1 else l for l in LAMPS]; v[k]=round(v[k]+dl,2)
+    NEW0=len(g.p); r=random.Random(77); z=H+.02
+    for i in range(0,len(box),2):
+        (a,sa),(b,sb)=box[i],box[i+1]; v=sa in'SN'; bx,by=round((a[0]-HW-SW)//84),0
+        ix=int((min(a[0],b[0])+126)//84); iy=int((min(a[1],b[1])+126)//84); X0,Y0,X1,Y1=RX[ix]+LOT+17,RX[iy]+LOT+17,RX[ix+1]-LOT-17,RX[iy+1]-LOT-17
+        def gq(x0,y0,x1,y1,zz=z): g.quad([(x0,y0,zz),(x1,y0,zz),(x1,y1,zz),(x0,y1,zz)],ROAD,nx=max(1,int((x1-x0)/6)),ny=max(1,int((y1-y0)/6)))
+        gq(X0,Y0,X1,Y1); YARD.append([round(q,2) for q in((X0+X1)/2,(Y0+Y1)/2)]+[1 if v else 0])
+        for c,sd in((a,sa),(b,sb)):
+            d=DN[sd]; x0,y0,x1,y1,h=c; e=.35
+            if v:
+                yo=y0-SW if d[1]<0 else y1+SW; yr=yo+d[1]*1.; gq(x0,min(y0,yo),x1,max(y1,yo)); q=[(x0+e,yr),(x1-e,yr),(x1-e,yo),(x0+e,yo)]; q=q if d[1]<0 else [q[1],q[0],q[3],q[2]]
+            else:
+                xo=x0-SW if d[0]<0 else x1+SW; xr=xo+d[0]*1.; gq(min(x0,xo),y0,max(x1,xo),y1); q=[(xr,y1-e),(xr,y0+e),(xo,y0+e),(xo,y1-e)]; q=q if d[0]<0 else [q[1],q[0],q[3],q[2]]
+            g.quad([(*q[0],.012),(*q[1],.012),(*q[2],z+.004),(*q[3],z+.004)],CURB,0,0,1,((0,0),(8,0),(8,1),(0,1)))
+            # 入口の両わき：黄色い車止め・電球のつり下げ・壁の灯り
+            lo,hi=(x0,x1) if v else (y0,y1); of=((y0 if d[1]<0 else y1) if v else (x0 if d[0]<0 else x1)); at=lambda u,o,zz: (u,of-d[1]*o,zz) if v else (of-d[0]*o,u,zz)
+            for u in(lo+.35,hi-.35): g.tube([at(u,.3,.1),at(u,.3,1.05)],.11,PAINT,8,10); COL.append([*(q-.12 for q in at(u,.3,0)[:2]),*(q+.12 for q in at(u,.3,0)[:2]),1.])
+            for o,hh in((.8,5.2),(6.,5.6),(11.5,5.3)):
+                L=hi-lo; P_=[at(lo+L*t,o,hh-1.0*4*t*(1-t)) for t in np.linspace(0,1,13)]; g.tube(P_,.012,METAL,1,4,cap=False)
+                for t in P_[1:-1]: g.lathe([(0,-.17),(.035,-.15),(.05,-.10),(.03,-.04),(.0,-.02)],EMIT,18,6,t)
+            LIGHT.append((at((lo+hi)/2,1.,4.),302,.3)); LIGHT.append((at((lo+hi)/2,9.,4.),302,.3)); LAMPS.append([round(q,2) for q in at((lo+hi)/2,6.,4.2)])
+            # わきの壁：配管・室外機・換気口
+            for k,(u,s) in enumerate(((lo,1),(hi,-1))):
+                f=(Face(u,y1,(0,-1),y1-y0) if s>0 else Face(u,y0,(0,1),y1-y0)) if v else (Face(x0,u,(1,0),x1-x0)if s<0 else Face(x1,u,(-1,0),x1-x0))
+                f.b(f.w/2,.35,f.w,.7,.05,WALL,CONC,1); g.tube([f.P(3.2,.2,.1),f.P(3.2,7.6,.1),f.P(3.6,8.,.1),f.P(f.w-2,8.,.1)],.06,METAL,1,6)
+                for j in range(3): f.b(5.+j*3.6,r.uniform(3.2,3.6),.9,.62,.42,METAL,3); f.b(5.+j*3.6,3.0,.06,.3,.4,METAL,1)
+                f.q(6.5,.75,min(f.w-1.5,14.),3.,GRAF,0,0,0,.03,((0,0),(1,0),(1,1),(0,1)),3,1) if k==(i//2)%2 else None
+        # 中庭に面した壁に窓：1階より上だけ
+        for q in list(COL):
+            if q[4]<8 or q[4]>45 or q[0]<RX[ix]+LOT-1 or q[2]>RX[ix+1]-LOT+1 or q[1]<RX[iy]+LOT-1 or q[3]>RX[iy+1]-LOT+1: continue
+            fs=[(Face(q[2],q[3],(-1,0),q[2]-q[0]),abs(q[3]-Y0)<.1),(Face(q[0],q[1],(1,0),q[2]-q[0]),abs(q[1]-Y1)<.1),(Face(q[2],q[1],(0,1),q[3]-q[1]),abs(q[2]-X0)<.1),(Face(q[0],q[3],(0,-1),q[3]-q[1]),abs(q[0]-X1)<.1)]
+            for f,on in fs:
+                if not on: continue
+                fl=round((q[4]-4.4)/3.35); n=max(1,round(f.w/2.7)); f.q(0,4.4,f.w,q[4],FACADE,r.choice([BRICK,BRICK2,BRICK]),r.randrange(256),r.choice([0,8]),.03,((0,0),(n,0),(n,fl),(0,fl)),n,fl); f.b(f.w/2,4.4,f.w,.3,.14,WALL,STONE,1); f.b(f.w/2,q[4]-.05,f.w,.35,.2,WALL,STONE,1)
+        # 中庭
+        cx,cy=(X0+X1)/2,(Y0+Y1)/2
+        for f in(Face(X0,Y1,(1,0),X1-X0),Face(X1,Y0,(-1,0),X1-X0),Face(X0,Y0,(0,1),Y1-Y0),Face(X1,Y1,(0,-1),Y1-Y0)):
+            dn=(f.n[0],f.n[1]); mid=f.P(f.w/2,2.,-1.); solid=lambda u: any(q[0]-.1<=f.P(u,0,-1.)[0]<=q[2]+.1 and q[1]-.1<=f.P(u,0,-1.)[1]<=q[3]+.1 and q[4]>8 for q in COL)
+            for u in(3.2,8.6,18.2,23.6):
+                if not(solid(u-1.4) and solid(u+1.4)): continue
+                f.b(u,1.25,1.1,2.4,.08,METAL,r.choice([1,3,14])); f.b(u,2.62,1.5,.1,.55,METAL,1); f.b(u,2.86,.34,.2,.22,METAL,1); f.b(u,2.74,.26,.06,.16,EMIT,18); f.b(u,.10+H,1.5,.16,.7,WALL,CONC,1); LIGHT.append((f.P(u,2.6,.7),302,.3))
+            for u in(5.9,13.4,21.):
+                if solid(u-1.9) and solid(u+1.9):
+                    if r.random()<.6: escape(f,u,3,3.35)
+                    else: g.tube([f.P(u,.2,.1),f.P(u,9.5,.1)],.07,METAL,1,6); [f.b(u+.9,3.4+3.35*j,.8,.55,.4,METAL,3) for j in range(3)]
+                    if r.random()<.5: f.q(u-2.6,.5,u+2.,2.6,GRAF,0,0,0,.03,((0,0),(1,0),(1,1),(0,1)),2,1)
+        for t in(-1,1): # 駐車の白線（通り道の両わき）
+            for k in range(5):
+                q=(k-2)*3.1; o=t*(((X1-X0) if v else (Y1-Y0))/2-2.7); (g.box((cx+o,cy+q,z+.006),(5.,.10,.012),PAINT,2,1) if v else g.box((cx+q,cy+o,z+.006),(.10,5.,.012),PAINT,2,1))
+        off=((a[0]+a[2]+b[0]+b[2])/4-cx) if v else ((a[1]+a[3]+b[1]+b[3])/4-cy); sg=-1 if off>0 else 1; pc=(cx+5.5*sg,cy) if v else (cx,cy+5.5*sg); g.tube([(*pc,0.),(*pc,6.6)],[.10,.07],METAL,1,8); g.box((*pc,6.7),(.9,.9,.12),METAL,1); g.box((*pc,6.62),(.7,.7,.05),EMIT,16); COL.append([pc[0]-.14,pc[1]-.14,pc[0]+.14,pc[1]+.14,6.]); LIGHT.append(((*pc,6.4),302,.3)); LIGHT.append(((*pc,6.2),302,.3)); LAMPS.append([pc[0],pc[1],6.4])
+        for k,(dx,dy) in enumerate(((11.6,10.2),(-11.8,-9.4),(-11.6,11.))): place('bin',cx+dx,cy+dy,(0. if k%2 else pi/2)+r.uniform(-.1,.1))
+        for dx,dy in((10.8,-11.4),(-9.6,12.)): place('trash',cx+dx,cy+dy)
+    return np.concatenate([keep,np.ones(len(g.i)-len(keep),bool)])
 def billboards():
     # 高い壁や屋上の大きな広告（窓の無い所だけ）
     c=sorted([q for q in COL if q[4]>14 and q[4]<30 and abs(q[0])<EDGE-1 and abs(q[1])<EDGE-1],key=lambda q:(q[0]*7+q[1]*3)%11); k=0
@@ -355,18 +435,19 @@ def save(n,o):
     f=O+n+'.json'; z=gzip.compress(json.dumps(o,separators=(',',':'),default=float).encode(),9); json.dump([base64.b64encode(z).decode()],open(f,'w')); print(n,os.path.getsize(f)//1000,'KB')
 if __name__=='__main__':
     import bpy
-    city(); W=g.arr(); PR=props(); print('街の頂点',len(W[0]),'三角',len(W[4]),'当たり',len(COL),'灯',len(LIGHT),{k:len(v) for k,v in PL.items()},{k:len(v.p) for k,v in PR.items()})
+    city(); KEEP=alleys(); W=g.arr(); W=(*W[:4],W[4][KEEP]); PR=props(); print('街の頂点',len(W[0]),'三角',len(W[4]),'当たり',len(COL),'灯',len(LIGHT),{k:len(v) for k,v in PL.items()},{k:len(v.p) for k,v in PR.items()})
     np.savez(OUT+'web_world.npz',p=W[0],n=W[1],a=W[2],u=W[3],i=W[4]); json.dump(dict(light=LIGHT),open(OUT+'web_light.json','w'),default=float)
     C=None
     if os.path.exists(OUT+'web_bake.npz') : 
         c=np.load(OUT+'web_bake.npz')['c']
+        if len(c)<len(W[0]) and len(c)==NEW0: c=np.concatenate([c,np.full((len(W[0])-NEW0,c.shape[1]),.12)]); print('新しい所はまだ焼いていない')
         if len(c)==len(W[0]): C=np.concatenate([np.clip(np.sqrt(np.clip(c[:,:3],0,4)/4)*255,0,255),np.full((len(c),1),255)],1).astype('u1')
         else: print('焼き付けが古い')
     # ブロックごとに分ける（見えない所を省くため）
-    P,N,A,U,I=W; cen=P[I].mean(1); key=np.floor((cen[:,0]+168)/84).clip(0,3).astype(int)*8+np.floor((cen[:,1]+168)/84).clip(0,3).astype(int); far=(cen[:,1]<-EDGE-20); key[far]=77; gr=np.isin(A[I[:,0],0],[ROAD,WALK,CURB,WATER,GRASS]); key[gr]=99; ch=[]
+    P,N,A,U,I=W; cen=P[I].mean(1); key=np.floor((cen[:,0]+168)/84).clip(0,3).astype(int)*8+np.floor((cen[:,1]+168)/84).clip(0,3).astype(int); far=(cen[:,1]<-EDGE-20); key[far]=77; gr=np.isin(A[I[:,0],0],[ROAD,WALK,CURB,WATER,GRASS]); key[gr]=99; key[gr&(I[:,0]>=NEW0)]=98; ch=[]
     for k in np.unique(key):
         t=I[key==k]; u,inv=np.unique(t,return_inverse=True); 
         if k in(77,99): pass
         ch.append(dict(k=int(k),s=100 if k not in(77,99) else 25,**pack(P[u],N[u],A[u],U[u],inv.reshape(-1,3),None if C is None else C[u],100. if k not in(77,99) else 25.)))
-    out=dict(chunks=ch,props={k:pack(*v.arr(),scale=1000.) for k,v in PR.items()},place=PL,col=[[round(q,2) for q in c] for c in COL],lamps=LAMPS,atlas=AT,rx=RX)
+    out=dict(chunks=ch,props={k:pack(*v.arr(),scale=1000.) for k,v in PR.items()},place=PL,col=[[round(q,2) for q in c] for c in COL],lamps=LAMPS,yard=YARD,atlas=AT,rx=RX)
     save('world',out)
