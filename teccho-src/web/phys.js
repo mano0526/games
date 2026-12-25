@@ -23,6 +23,7 @@ export class Phys{
  // はしごに つかまれるか：(vx,vz)＝行きたい向き
  ladAt(x,z,y,vx,vz){for(const l of this.L){const u=vx*l.dx+vz*l.dz;if(y>l.by-.5){/* 上から おりる */if(y<l.by+.4&&u<-.5&&Math.hypot(x-(l.bx+l.ax)/2,z-(l.bz+l.az)/2)<.62&&(x-l.bx)*l.dx+(z-l.bz)*l.dz>-1.1)return l}else if(y>l.ay-.4&&u>.5&&Math.hypot(x-l.ax,z-l.az)<.5)return l}return null}
  // 見通し：さえぎられる所までの わりあい（1＝通る）
+ // 返すのは 距離ではなく、a→b の 何割で 当たったか（0〜1。1＝当たらない）
  ray(ax,ay,az,bx,by,bz,sight=1){const dx=bx-ax,dy=by-ay,dz=bz-az;let t=1;for(const b of this.B){if(!b.on||(sight&&(b.k===1||b.k===2||b.k===3)))continue;
    // 大まかに
    const px=b.x-ax,pz=b.z-az;const L=dx*dx+dz*dz;const q=L>1e-9?cl((px*dx+pz*dz)/L):0;const ex=px-dx*q,ez=pz-dz*q;if(ex*ex+ez*ez>b.r*b.r)continue;
