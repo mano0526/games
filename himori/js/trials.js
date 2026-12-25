@@ -49,7 +49,7 @@ export const TRI=[
  {k:'hito',n:'一太刀',d:'どちらも 一太刀で 決まる',a:3,w:[[['bandit',0,3]],[['spear',-1.8,4],['bandit',1.8,4]],[['bandit',-2.2,5],['ronin',0,5],['spear',2.2,5]]],one:1,time:18,after:3},
  {k:'jun',n:'十人斬り',d:'雑兵 十人。休みなし',a:4,w:[[['bandit',-2,3],['bandit',2,3]],[['bandit',-3,4],['bandit',0,5],['bandit',3,4]],[['bandit',-3,4],['bandit',0,5],['bandit',3,4],['bandit',1.5,7]],[['bandit',0,4]]],hp:.55,time:35,after:3},
  {k:'sakagura',n:'酒樽くずし',d:'刀は 通らない。樽を ころがして 倒せ',a:1,w:[[['bandit',0,3]],[['bandit',-1.8,4],['bandit',1.8,4]],[['spear',-2,5],['brute',1.5,5]]],only:'taru',tip:'sake',time:25,after:3},
- {k:'oni',n:'二匹の鬼',d:'金棒が 二本。赤い光は 受けられない',a:2,w:[[['brute',-2,3],['brute',2,4]]],time:22,after:6},
+ {k:'oni',n:'二匹の鬼',d:'金棒が 二本。赤い×の光は 受けられない',a:2,w:[[['brute',-2,3],['brute',2,4]]],time:22,after:6},
  {k:'madoi',n:'まどい',d:'振りかぶって 止まる剣。動きを見るな、光を見ろ',a:0,night:1,w:[[['ronin',0,3]],[['ronin',-2,4],['ronin',2,4]]],only:'iai',time:28,after:6},
  {k:'takedaoshi',n:'竹たおし',d:'刀は 通らない。竹を 斬って 下じきにしろ',a:1,night:1,w:[[['bandit',0,3]],[['bandit',-2,4],['bandit',2,4]],[['spear',-2.4,4],['ronin',2.4,4]]],only:'take',tip:'take',time:30,after:8},
  {k:'yami',n:'闇討ち',d:'消えたら 後ろ',a:3,night:1,w:[[['shinobi',0,3]],[['shinobi',-2.4,4],['shinobi',2.4,4]],[['shinobi',-2.4,4],['shinobi',2.4,4],['shinobi',0,6]]],time:36,after:10},
