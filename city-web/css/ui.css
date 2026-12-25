@@ -47,3 +47,4 @@ body:has(#card.on) #job,body:has(#fail:not([hidden])) #job{opacity:0}
 #job u{width:8em;height:.62em;background:#000a;border:1px solid #fff6;border-radius:.4em;overflow:hidden;text-decoration:none}#job s{display:block;height:100%;width:100%;background:#eef}#job.low s{background:var(--red,#ff4a3a)}#job.low{animation:joblow .22s infinite alternate}@keyframes joblow{to{transform:translateX(calc(-50% + 3px))}}
 #kmh.slow{color:var(--red)}
 @media(orientation:portrait){#hud #tag{top:calc(250px + env(safe-area-inset-top));bottom:auto}}
+@media(orientation:landscape){.touch #hud #tag{top:7em;bottom:auto}.touch #say{max-width:min(24em,37vw)}}
