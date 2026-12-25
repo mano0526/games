@@ -75,6 +75,7 @@ export const SND = {
       case 'egg': O(1568 * r, 1568 * r, .12, .06, 'sine'); break;
       case 'throw': N(700, 1900, .12, .14, 'bandpass', 1.2); break;
       case 'deliver': { const sc = [0, 2, 4, 7, 9], f = 523.25 * Math.pow(2, (sc[a % 5] + 12 * Math.min(2, Math.floor(a / 5) % 3)) / 12); O(f, f, .5, .26, 'triangle'); O(f * 2, f * 2, .6, .12, 'sine'); O(f * 3.01, f * 3, .25, .05, 'sine'); N(900, 300, .15, .22, 'lowpass', 1); break; }
+      case 'clear': [[233, 294, 349], [262, 330, 392], [294, 370, 440, 587]].forEach((c, i) => c.forEach(f => O(f, f, i < 2 ? .22 : 1.4, .2, 'sawtooth', i * .27))); O(147, 73, .5, .5, 'sine', .54); break;
       case 'quota': [523, 659, 784, 1047, 1319].forEach((f, i) => { O(f, f, .9, .2, 'triangle', i * .085); O(f * 2, f * 2, .6, .08, 'sine', i * .085); }); break;
       case 'jump': N(500, 1500, .12, .16, 'bandpass', 1.1); O(210, 380, .11, .12); break; case 'land': N(420, 120, .10, .32 * Math.min(1, a / 7 + .3), 'lowpass', 1); break; case 'step': N((a ? 1500 : 700) * r, 260, .06, a ? .11 : .10, 'lowpass', 1.4); if (!a) O(120 * r, 70, .05, .10); break;
       case 'dive': N(1100, 260, .20, .30, 'lowpass', 2.2); O(420, 130, .16, .16); break; case 'rise': N(300, 1500, .16, .22, 'lowpass', 2); O(160, 420, .13, .12); break;
