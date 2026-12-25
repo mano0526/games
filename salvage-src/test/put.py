@@ -4,7 +4,7 @@ m = sys.argv[1]; st = sys.argv[3] if len(sys.argv) > 3 else '0'
 with sync_playwright() as p:
     b, g, errs = open_page(p, 'salvage.html?manual=1&q=low&st=' + st, 1280, 720); g.wait_for_function('window.__sv&&(__sv.ready||__sv.err)', timeout=60000)
     if m == 'pad': g.evaluate("()=>{window.PB=Array.from({length:17},()=>({pressed:false,value:0}));const P={axes:[0,0,0,0],buttons:PB,connected:true,index:0,id:'t',mapping:'standard'};navigator.getGamepads=()=>[P]}")
-    g.evaluate("""()=>{const V=__sv.V;window.R0=V.render.bind(V);V.render=()=>{};__sv.start(0,0);for(let i=0;i<430;i++)__sv.step(1/60);const S=__sv.sim;S.flow=()=>{};S.phase='play';S.pt=60;S.E.length=0;S.P.forEach((q,i)=>{if(i){q.com=false;q.p.x=S.goal.x-9}});const s=S.P[0];s.p={x:S.L.start[0][0]+(S.L.belt?5:0),y:3.45,z:S.L.start[0][1]};s.carry=3;s.ink=50;window.N={};const e=S.e.bind(S);S.e=(...a)=>{N[a[0]]=(N[a[0]]||0)+1;return e(...a)}}""")
+    g.evaluate("""()=>{const V=__sv.V;window.R0=V.render.bind(V);V.render=()=>{};__sv.start(0,0);for(let i=0;i<430;i++)__sv.step(1/60);const S=__sv.sim;S.flow=()=>{};S.phase='play';S.pt=60;S.E.length=0;S.P.forEach((q,i)=>{if(i){q.com=false;q.p.x=S.goal.x-9}});const s=S.P[0];s.p=S.L.belt?{x:S.L.start[0][0]+5,y:3.45,z:S.L.start[0][1]}:{x:S.goal.x+7,y:3.45,z:S.goal.z};s.carry=3;s.ink=50;window.N={};const e=S.e.bind(S);S.e=(...a)=>{N[a[0]]=(N[a[0]]||0)+1;return e(...a)}}""")
     adv = lambda n: g.evaluate("n=>{for(let i=0;i<n;i++)__sv.step(1/60)}", n)
     def key(on): (g.keyboard.down if on else g.keyboard.up)('e') if m == 'kb' else g.evaluate(f"PB[2].pressed={'true' if on else 'false'}")
     see = lambda: g.evaluate("[__sv.sim.P[0].carry,__sv.sim.got,document.querySelector('#putp').hidden,document.querySelector('#putp').textContent,N.toss|0]")
