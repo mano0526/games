@@ -479,7 +479,9 @@ const ui = {
       if (el && el.dataset.i !== undefined) { const s = this.getS(this.slots[+el.dataset.i]); if (s && !player.cursor) { tip.textContent = [itemName(s.id)].concat(enchList(s.id, s.d)).join('\n'); tip.style.display = 'block'; tip.style.left = Math.min(window.innerWidth - tip.offsetWidth - 4, e.clientX + 14) + 'px'; tip.style.top = (e.clientY - 30) + 'px'; return; } }
       tip.style.display = 'none';
     });
-    $('recTabs').addEventListener('click', (e) => { const b = e.target.closest('.btn'); if (!b) return; sfx('click'); this.recTab = b.dataset.t; this.paintRecipes(); });
+    $('recTabs').addEventListener('click', (e) => { const b = e.target.closest('.btn'); if (!b) return; sfx('click'); this.recTab = b.dataset.t; NEAR.q = $('recFind').value = ''; this.paintRecipes(); });
+    $('recFind').addEventListener('input', () => { NEAR.q = $('recFind').value; this.paintRecipes(); $('recList').scrollTop = 0; });
+    $('recFind').addEventListener('keydown', (e) => { if (e.isComposing) return; if (e.code === 'Escape' || e.code === 'Enter') { e.preventDefault(); $('recFind').blur(); } });
     $('scrTop').addEventListener('click', (e) => { const b = e.target.closest('.btn.enchb'); if (b && !b.disabled) this.doEnch(+b.dataset.t); const q = e.target.closest('.btn.tradeb'); if (e.target.closest('.vask.btn[data-ask]')) VIL.give(this.ent); if (q) this.doTrade(+q.dataset.t); });
     $('recList').addEventListener('click', (e) => { const b = e.target.closest('.btn'); if (!b || b.disabled) return; this.craftFromList(RECIPES[+b.dataset.r], e.shiftKey, b.closest('.rec')); });
   },
@@ -573,6 +575,7 @@ const ui = {
     if (!silent && game.state === 'playing') requestLock(true);
   },
   close(silent) {
+    NEAR.L = []; if (NEAR.q) { NEAR.q = ''; $('recFind').value = ''; }
     if (!this.screen) return;
     if (this.screen === 'map') { map.closeMap(silent); return; }
     if (this.screen === 'sign') { this.closeSign(false, silent); return; }
@@ -811,12 +814,12 @@ const ui = {
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
     sfx('craft'); player.invDirty = true; this.refresh();
   },
-  canCraft(r) { for (const [spec, n] of r.need) if (player.countSpec(spec) < n) return false; return true; },
+  canCraft(r) { for (const [spec, n] of r.need) if (player.countSpec(spec) + NEAR.count(spec) < n) return false; return true; },
   craftFromList(r, many, rowEl) {
     if (r.table && this.screen !== 'table') { this.toast('これは作業台で作ります'); sfx('deny', 0.4); return; }
-    let times = many ? Math.floor(maxStack(r.out) / r.n) : 1, made = 0;
+    NEAR.scan(game.world); let times = many ? Math.floor(maxStack(r.out) / r.n) : 1, made = 0;
     while (times-- > 0 && this.canCraft(r) && player.canTake(r.out, 0)) {
-      for (const [spec, n] of r.need) player.consumeSpec(spec, n);
+      for (const [spec, n] of r.need) NEAR.use(game.world, spec, n);
       const left = player.give(r.out, r.n, 0); if (left) this.dropStack({ id: r.out, n: left, d: 0 });
       game.onCraft(r); made++;
     }
@@ -830,20 +833,20 @@ const ui = {
     const tb = $('recTabs');
     if (!tb.children.length) for (const [k, n] of tabs) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.dataset.t = k; b.textContent = n; tb.appendChild(b); }
     for (const b of tb.children) b.classList.toggle('on', b.dataset.t === this.recTab);
-    const atTable = this.screen === 'table', list = $('recList'), st = list.scrollTop;
-    let html = '';
+    const atTable = this.screen === 'table', list = $('recList'), st = list.scrollTop, fq = NEAR.q.trim(); NEAR.scan(game.world);
+    let html = NEAR.L.length ? '<p class="nearc"><i style="background-image:url(' + ICON_URL[B.chest] + ')"></i>近くの箱 ' + NEAR.L.length + 'こ の中身も 使える</p>' : '', hits = 0;
     RECIPES.forEach((r, ri) => {
       const ok = this.canCraft(r), here = !r.table || atTable;
-      if (this.recTab === 'ok' ? !(ok && here) : r.cat !== this.recTab) return;
+      if (fq ? !NEAR.hit(r) : this.recTab === 'ok' ? !(ok && here) : r.cat !== this.recTab) return; hits++;
       let need = '';
       for (const [spec, n] of r.need) {
-        const have = player.countSpec(spec), nm = typeof spec === 'number' ? itemName(spec) : TAG_NAMES[spec], ic = typeof spec === 'number' ? spec : TAGS[spec][0];
-        need += '<span class="' + (have >= n ? '' : 'no') + '"><i style="background-image:url(' + ICON_URL[ic] + ')"></i>' + esc(nm) + ' ' + Math.min(have, 999) + '/' + n + '</span>';
+        const box = NEAR.count(spec), have = player.countSpec(spec) + box, nm = typeof spec === 'number' ? itemName(spec) : TAG_NAMES[spec], ic = typeof spec === 'number' ? spec : TAGS[spec][0];
+        need += '<span class="' + (have >= n ? '' : 'no') + '"><i style="background-image:url(' + ICON_URL[ic] + ')"></i>' + esc(nm) + ' ' + Math.min(have, 999) + '/' + n + (box ? '<b class="bx">箱' + Math.min(box, 999) + '</b>' : '') + '</span>';
       }
       if (!here) need += '<span class="no">作業台が必要</span>';
       html += '<div class="rec' + (ok && here ? ' ok' : '') + '" data-rr="' + ri + '"><i style="background-image:url(' + ICON_URL[r.out] + ')"></i><div class="nm">' + esc(itemName(r.out)) + (r.n > 1 ? ' ×' + r.n : '') + '</div><div class="need">' + need + '</div><button type="button" class="btn sm' + (ok && here ? ' pri' : '') + '" data-r="' + ri + '"' + (ok && here ? '' : ' disabled') + '>つくる</button></div>';
     });
-    if (!html) html = '<p class="dim" style="padding:6px">' + (this.recTab === 'ok' ? 'いま作れる物はありません。まずは木をなぐって原木を集め、「板」を作りましょう。ほかのタブで必要な材料を調べられます。' : 'ありません') + '</p>';
+    if (!hits) html += '<p class="dim" style="padding:6px">' + (fq ? '「' + esc(fq) + '」に 合う物は ありません。材料の名前でも さがせます' : this.recTab === 'ok' ? 'いま作れる物はありません。まずは木をなぐって原木を集め、「板」を作りましょう。ほかのタブで必要な材料を調べられます。' : 'ありません') + '</p>';
     if (html !== this._recHtml) { this._recHtml = html; list.innerHTML = html; list.scrollTop = st; }
   },
   paintFurnace() {
@@ -903,6 +906,7 @@ const ui = {
     cv.addEventListener('wheel', (e) => { e.preventDefault(); if (game.state !== 'playing' || this.screen) return; player.sel = (player.sel + (e.deltaY > 0 ? 1 : 8)) % 9; }, { passive: false });
     document.addEventListener('pointerlockchange', () => {
       pointerLocked = document.pointerLockElement === cv;
+      if (pointerLocked && (this.screen || game.state === 'paused')) { pointerLocked = false; this.expectUnlock = true; document.exitPointerLock(); return; }   // とじて すぐ開いた時、マウスの つかみが おくれて きいて 画面を 押せなくなる
       app.classList.toggle('free', !pointerLocked);
       if (pointerLocked) { this.hint(''); return; }
       mouseL = mouseR = false;

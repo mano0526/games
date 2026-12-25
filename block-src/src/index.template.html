@@ -292,6 +292,7 @@ kbd { font-family: var(--font-display); background: var(--slot); border: 2px sol
 #recipes { flex: 1 1 var(--rw); max-width: calc(var(--s) * 8.6); display: flex; flex-direction: column; gap: calc(var(--s) * .12); min-width: 0; }
 #palBox { flex: none; display: none; flex-direction: column; gap: calc(var(--s) * .15); }
 #palBox h2 { margin: 0; font-size: calc(var(--f) * 1.35); min-height: calc(var(--s) * .8); display: flex; align-items: center; }
+#recFind { width: 100%; box-sizing: border-box; padding: 5px 8px; font: inherit; font-size: max(16px, var(--f)); background: #fff; color: #222; border: 2px solid #8b8b8b; } #recipes .nearc { display: flex; gap: 6px; align-items: center; margin: 0; padding: 3px 4px; font-size: calc(var(--f) * .9); } #recipes .nearc i { width: 1.4em; height: 1.4em; background-size: contain; image-rendering: pixelated; } .rec .need .bx { margin-left: 3px; padding: 0 4px; background: #6b4a24; color: #fff; font-weight: 400; font-size: .85em; }
 #recTabs { display: flex; flex-wrap: wrap; gap: 4px; }
 #recList { display: flex; flex-direction: column; gap: 3px; max-height: calc(var(--s) * 7.3); overflow-y: auto; touch-action: pan-y; padding-right: 2px; }
 .rec { display: grid; grid-template-columns: calc(var(--s) * .8) 1fr auto; gap: 2px calc(var(--s) * .2); align-items: center; background: var(--slot); padding: calc(var(--s) * .1) calc(var(--s) * .15); border-left: 4px solid var(--panel-hi); }
@@ -465,6 +466,7 @@ kbd { font-family: var(--font-display); background: var(--slot); border: 2px sol
         <div class="dim" id="scrHelp"></div>
       </div>
       <div id="recipes">
+        <input type="text" id="recFind" maxlength="12" placeholder="作る物・材料の名前で さがす" autocomplete="off">
         <div id="recTabs"></div>
         <div id="recList"></div>
       </div>
