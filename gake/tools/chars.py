@@ -84,7 +84,7 @@ if WHO=='shigure':
     part('shirt',lambda P:smax(U(.05,torso(P,.012),arm(P,.014),arm(mir(P),.014)),np.maximum(Zc(P,1.0,1.535),np.maximum(along(P,eL,wL)-.75,along(mir(P),eL,wL)-.75)*.25),.01),(-.55,-.2,.88),(.55,.22,1.6),'indigo',['hips','spine','chest','armL','armR','foreL','foreR'],4200,.006,sim=.09)
     # はかま風の 太いズボン
     part('pants',lambda P:smax(U(.05,torso(P,.014),*[U(.04,leg(Q,.018),cone(Q,hL+A(.012,0,-.05),kL+A(.02,.005,-.16),.098,.112)) for Q in(P,mir(P))]),Zc(P,.33,1.06),.012),(-.32,-.24,.28),(.32,.26,1.1),'dark',['hips','thighL','thighR','shinL','shinR'],3800,.006,sim=.13)
-    part('shinwrap',lambda P:smax(leg(P,.012),Zc(P,.14,.44),.006),(.0,-.12,.1),(.24,.14,.48),'wrap',['shin'],700,both=True)
+    part('shinwrap',lambda P:smax(leg(P,.012),Zc(P,.14,.44),.006),(.0,-.12,.1),(.24,.14,.48),'wrap',['shin'],700,both=True,cull=lambda P:P[:,2]>.365)
     part('obi',lambda P:smax(torso(P,.028),Zc(P,1.0,1.115)+.002*np.sin(P[...,2]*400),.012),(-.24,-.2,.96),(.24,.2,1.16),'crimson',['hips','spine'],900)
     part('cord',lambda P:np.minimum(np.abs(np.hypot(torso(P,.034),P[...,2]-1.058-.006*np.sin(P[...,0]*20)))-.007,ell(P,(.05,-.142,1.056),(.024,.017,.02))),(-.24,-.22,1.0),(.24,.2,1.12),'gold',['spine'],700,.003)
     # 肩の 小札（重なる板）
@@ -226,7 +226,7 @@ if WHO=='nagi':
     part('undr',lambda P:smax(torso(P,.004),Zc(P,1.1,1.56),.01),(-.26,-.2,1.05),(.26,.22,1.6),'linen',['chest','neck'],1100,.0055)
     part('armwrap',lambda P:smax(arm(P,.008),np.maximum(-along(P,sL,eL)*.285+.14,along(P,eL,wL)*.255-.262),.005),(.22,-.12,.98),(.66,.12,1.40),'wrap',['arm','fore'],1300,.0042,both=True)
     part('pants',lambda P:smax(U(.05,torso(P,.012),*[U(.05,leg(Q,.02),cone(Q,hL+A(.01,0,-.06),kL+A(.012,.006,-.05),.10,.098)) for Q in(P,mir(P))]),Zc(P,.36,1.06),.01),(-.3,-.24,.32),(.3,.24,1.1),'cream',['hips','thighL','thighR','shinL','shinR'],3800,.006,sim=.15)
-    part('shinwrap',lambda P:smax(leg(P,.013),Zc(P,.10,.45),.006),(.0,-.12,.06),(.24,.14,.48),'wrap',['shin','foot'],900,both=True)
+    part('shinwrap',lambda P:smax(leg(P,.013),Zc(P,.10,.45),.006),(.0,-.12,.06),(.24,.14,.48),'wrap',['shin','foot'],900,both=True,cull=lambda P:P[:,2]>.395)
     part('obi',lambda P:smax(torso(P,.026),Zc(P,1.0,1.10)+.002*np.sin(P[...,2]*420+P[...,0]*30),.012),(-.24,-.2,.96),(.24,.2,1.16),'teal',['hips','spine'],900)
     part('neckwrap',lambda P:U(.04,cone(P,(-.075,.02,1.53),(.075,.02,1.53),.07,.07),ell(P,(0,-.02,1.545),(.105,.105,.05)))+.007*nz(P*A(1,1,2.6),50,2),(-.2,-.16,1.42),(.2,.15,1.64),'teal',['chest','neck'],1300,.0042)
     # たてがみ：頭から うしろへ流れる 毛の束（1束＝先細りの 曲がった棒）

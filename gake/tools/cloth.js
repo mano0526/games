@@ -5,5 +5,5 @@ for(const q of PS){const [id,k]=q.split(':');f.x=0;f.y=0;f.dir=1;f.in={x:0,y:0};
 for(const a of[25,115,205,295]){const r=a*Math.PI/180,d=D*f.c.h/1.8,y=f.y+f.c.h*.54;G.camera=()=>{G.camP.set(Math.sin(r)*d,y+.25,Math.cos(r)*d);G.camT.set(0,y,0);G.cam.position.copy(G.camP);G.cam.lookAt(0,y,0);G.prevT=G.camT.clone();};G.frame(null,1/60,{});G.frame(null,1/60,{});o.push(document.querySelector('#gl').toDataURL('image/jpeg',.92));}}G.camera=C;return o;},[key,PS,+process.env.D||4.1]);
 const t=fs.mkdtempSync('/tmp/cl');u.forEach((x,i)=>fs.writeFileSync(`${t}/${i}.jpg`,Buffer.from(x.split(',')[1],'base64')));require('child_process').execFileSync('python3',['-c',`from PIL import Image
 n=${PS.length};z=${Z};o=Image.new('RGB',(z*n,z*4))
-for i in range(n*4):o.paste(Image.open('${t}/%d.jpg'%i),((i//4)*z,(i%4)*z))
+for i in range(n*4):o.paste(Image.open('${t}/%d.jpg'%i).resize((z,z)),((i//4)*z,(i%4)*z))
 o.save('${out}${key}.png')`]);fs.rmSync(t,{recursive:true});console.log(key,u.length);}await b.close();})();
