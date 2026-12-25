@@ -1,5 +1,7 @@
 // 射撃場：試し撃ち（紙の的に 穴が 残る）と 早撃ち（20人を 何秒で）。画面を 知らない（ルールだけ）
 import {cl,mix} from './phys.js';
+// 立つ所：撃つ台の 5つの しきりに 1人ずつ（6人目は まん中の うしろ）
+const SLOT=[[0,0],[1.9,0],[-1.9,0],[3.8,0],[-3.8,0],[0,-1.1]];
 export const BW=.56,BH=1.15,BY=.62; // 的の はば・高さ・下のふちの 高さ
 export const QN=20;
 // 的の 絵と 当たり方は 同じ形：頭は 本物の敵の 当たりと 同じ大きさ
@@ -16,16 +18,21 @@ export function findLane(G){const C=G.C||G;if(C.lane_)return C.lane_;if(C.lane){
 export class Lane{
  constructor(G){this.G=G;this.kind='lane';this.done={};this.ver=0;this.B=[];this.last=null;this.sh=this.on=0;this.ai=0;this.mv=0;this.tm=0}
  did(){}
- place(me){const l=findLane(this.G);me.reset([l.x,l.y,l.z,Math.atan2(-l.d[0],-l.d[1])]);this.B=(l.b||LB.filter(q=>q[0]<=l.L)).map(([d,o],i)=>({i,d,up:1,kn:0,x:l.x+l.d[0]*d+l.s[0]*o,y:l.y,z:l.z+l.d[1]*d+l.s[1]*o,n:[-l.d[0],-l.d[1]],t:[-l.d[1],l.d[0]],H:[]}));for(const b of this.B){b.x0=b.x;b.z0=b.z}return []}
+ // 出る場所（オンラインは 番号ごとに 別の しきり）
+ spot(m){const l=findLane(this.G),L=this.G.men.filter(q=>!q.gone),q=SLOT[this.G.net?Math.max(0,L.indexOf(m))%6:0];let s=q;if(this.G.net){const fr=SLOT.find(q=>!L.some(o=>o!==m&&o.alive&&Math.hypot(o.x-l.x-l.s[0]*q[0]-l.d[0]*q[1],o.z-l.z-l.s[1]*q[0]-l.d[1]*q[1])<1));if(fr)s=fr}return [l.x+l.s[0]*s[0]+l.d[0]*s[1],l.y,l.z+l.s[1]*s[0]+l.d[1]*s[1],Math.atan2(-l.d[0],-l.d[1])]}
+ place(me){const l=findLane(this.G);if(!this.G.net)me.reset(this.spot(me));this.B=(l.b||LB.filter(q=>q[0]<=l.L)).map(([d,o],i)=>({i,d,up:1,kn:0,x:l.x+l.d[0]*d+l.s[0]*o,y:l.y,z:l.z+l.d[1]*d+l.s[1]*o,n:[-l.d[0],-l.d[1]],t:[-l.d[1],l.d[0]],H:[],M:[]}));for(const b of this.B){b.x0=b.x;b.z0=b.z}return []}
  // 弾の線と 的の 面
  ray(o,d,mx){let r=null;for(const b of this.B){if(b.up<.75)continue;const k=d[0]*b.n[0]+d[2]*b.n[1];if(k>-.05)continue;const t=((b.x-o[0])*b.n[0]+(b.z-o[2])*b.n[1])/k;if(t<=0||t>=(r?r.d:mx))continue;const X=o[0]+d[0]*t-b.x,Z=o[2]+d[2]*t-b.z,u=X*b.t[0]+Z*b.t[1],v=o[1]+d[1]*t-b.y-BY;if(Math.abs(u)<BW/2&&v>0&&v<BH)r={d:t,b,u,v}}return r}
- fired(m,W,hits){this.sh++;let q=null,dm=0,hd=0;for(const h of hits){const b=h.w&&h.w.bd;if(!b)continue;const p=h.w.part=part(h.w.u,h.w.v),F=W.fall;const k=mix(1,F[2],cl((h.d-F[0])/(F[1]-F[0])));if(b.H.length>=60)b.H=[];b.H.push([h.w.u,h.w.v]);b.kn=1;if(!q||b===q.b)q={b,d:h.d,k,p:q&&q.p==='h'?'h':p||q&&q.p||''};if(p){dm+=W.dmg*k*(p==='h'?W.head:1);if(p==='h')hd=1}}this.ver++;if(!q)return;if(dm)this.on++;const n1=Math.ceil(100/(W.dmg*q.k*W.pel)-1e-6),nh=Math.ceil(100/(W.dmg*q.k*W.head*W.pel)-1e-6);this.last={b:q.b,d:q.d,dm:Math.min(999,dm),p:hd?'h':q.p,n:n1,nh,ms:Math.round((n1-1)*60000/W.rpm),w:m.w,g:this.group(q.b,W.pel>1?W.pel:10),pel:W.pel}}
+ // だれの 弾でも：穴と 命中率（rs＝撃った・当たった・頭）
+ tally(m,hits,far){const r=m.rs||(m.rs=[0,0,0]);r[0]++;let a=0,k=0;for(const h of hits){const b=h.w&&h.w.bd;if(!b)continue;const p=part(h.w.u,h.w.v);if(p)a=1;if(p==='h')k=1;if(far){if(b.H.length>=60)b.H=[];b.H.push([h.w.u,h.w.v]);b.kn=1}}r[1]+=a;r[2]+=k;this.ver++}
+ fired(m,W,hits){this.sh++;this.tally(m,hits);let q=null,dm=0,hd=0;for(const h of hits){const b=h.w&&h.w.bd;if(!b)continue;const p=h.w.part=part(h.w.u,h.w.v),F=W.fall;const k=mix(1,F[2],cl((h.d-F[0])/(F[1]-F[0])));if(b.H.length>=60)b.H=[];b.H.push([h.w.u,h.w.v]);b.M.push([h.w.u,h.w.v]);if(b.M.length>30)b.M.shift();b.kn=1;if(!q||b===q.b)q={b,d:h.d,k,p:q&&q.p==='h'?'h':p||q&&q.p||''};if(p){dm+=W.dmg*k*(p==='h'?W.head:1);if(p==='h')hd=1}}this.ver++;if(!q)return;if(dm)this.on++;const n1=Math.ceil(100/(W.dmg*q.k*W.pel)-1e-6),nh=Math.ceil(100/(W.dmg*q.k*W.head*W.pel)-1e-6);this.last={b:q.b,d:q.d,dm:Math.min(999,dm),p:hd?'h':q.p,n:n1,nh,ms:Math.round((n1-1)*60000/W.rpm),w:m.w,g:this.group(q.b,W.pel>1?W.pel:10),pel:W.pel}}
  // まとまり：最後の n発の いちばん はなれた 2つの 間（cm）
- group(b,n){const L=b.H.slice(-n);let g=0;for(let i=0;i<L.length;i++)for(let j=0;j<i;j++)g=Math.max(g,Math.hypot(L[i][0]-L[j][0],L[i][1]-L[j][1]));return {n:L.length,cm:g*100}}
+ group(b,n){const L=b.M.slice(-n);let g=0;for(let i=0;i<L.length;i++)for(let j=0;j<i;j++)g=Math.max(g,Math.hypot(L[i][0]-L[j][0],L[i][1]-L[j][1]));return {n:L.length,cm:g*100}}
  // 紙を 新しくして、的の 動きを かえる：0 止まる／1 左右に 動く／2 出たり 消えたり
- sk(){this.mv=(this.mv+1)%3;this.tm=0;this.fresh()}
- fresh(){for(const b of this.B)b.H=[];this.last=null;this.sh=this.on=0;this.ver++;this.G.ev('lnew',{mv:this.mv})}
- li(m){const A=['','su','ex','he'].filter(a=>!(m.w==='sm'&&a==='su'));const c=m.att[m.w]||'';m.att={...m.att,[m.w]:A[(A.indexOf(c)+1)%A.length]};const W=this.G.wp(m);m.am[m.w].m=Math.min(W.mag,m.am[m.w].m);if(!m.rl)m.am[m.w].m=W.mag;this.ver++;this.G.ev('latt',{m,a:m.att[m.w]})}
+ sk(m){const n=(this.mv+1)%3;if(this.G.cl)this.G.net.send('H',['q',n]);else this.set(n,m)}
+ set(n,m){this.put(n);this.G.ev('lnew',{mv:n,m})}
+ put(n){this.mv=n;this.tm=0;for(const b of this.B){b.H=[];b.M=[]}this.last=null;this.sh=this.on=0;for(const m of this.G.men)m.rs=[0,0,0];this.ver++}
+ li(m){const A=['','su','ex','he'].filter(a=>!(m.w==='sm'&&a==='su'));const c=m.att[m.w]||'';m.att={...m.att,[m.w]:A[(A.indexOf(c)+1)%A.length]};const W=this.G.wp(m);m.am[m.w].m=Math.min(W.mag,m.am[m.w].m);if(!m.rl)m.am[m.w].m=W.mag;this.ver++;if(this.G.cl)this.G.net.send('H',['a',m.w,m.att[m.w]]);this.G.ev('latt',{m,w:m.w,a:m.att[m.w]})}
  step(dt=1/60){fill(this.G);this.tm+=dt;for(const b of this.B){b.kn=Math.max(0,b.kn-dt*5);const o=this.mv===1?Math.sin(this.tm*1.9+b.i*1.7)*.6*Math.min(1,this.tm*2):0;b.x=b.x0+b.t[0]*o;b.z=b.z0+b.t[1]*o;const c=(this.tm+b.i*1.3)%3.4,w=this.mv===2&&c>2?0:1;b.up+=Math.max(-dt*6,Math.min(dt*6,w-b.up))}}}
 const fill=G=>{G.left=0;const m=G.me;if(!m||!m.alive)return;for(const w of m.kit)m.am[w].r=Math.max(m.am[w].r,G.wp(m,w).mag*3);if(m.gn.f<2&&m.gT<=0)m.gn.f=2;if(m.gn[m.spk]<2&&m.gT<=0)m.gn[m.spk]=2};
 export class Quick{

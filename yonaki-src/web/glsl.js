@@ -34,7 +34,8 @@ float sh1(highp sampler2DShadow t,int i,vec3 P,vec3 N,float rad,float b){float s
 vec2 oct(vec3 n){n/=abs(n.x)+abs(n.y)+abs(n.z);return n.y>=0.?n.xz:(1.-abs(n.zx))*vec2(n.x>=0.?1.:-1.,n.z>=0.?1.:-1.);}
 vec3 uoct(vec2 e){vec3 n=vec3(e.x,1.-abs(e.x)-abs(e.y),e.y);float t=max(-n.y,0.);n.x+=n.x>=0.?-t:t;n.z+=n.z>=0.?-t:t;return normalize(n);}
 mat3 cot(vec3 N,vec3 p,vec2 uv){vec3 a=dFdx(p),b=dFdy(p);vec2 c=dFdx(uv),d=dFdy(uv);vec3 q=cross(b,N),r=cross(N,a);vec3 T=q*c.x+r*d.x,B=q*c.y+r*d.y;float m=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));return mat3(T*m,B*m,N);}
-vec3 nm(vec2 t,float s){vec2 x=(t*2.-1.)*s;return vec3(x,sqrt(max(1.-dot(x,x),.04)));}
+// 絵の 緑は 上向き、uv の v は 下向き（glTF）なので 上下を 返す
+vec3 nm(vec2 t,float s){vec2 x=(t*2.-1.)*s;x.y=-x.y;return vec3(x,sqrt(max(1.-dot(x,x),.04)));}
 `;
 export const VS = /*glsl*/`
 #include <common>
@@ -75,13 +76,26 @@ if(uDay>.5)vCol=vec3(uv1.x,1.-uv1.y,uv2.x);
 gl_Position=projectionMatrix*(viewMatrix*w);}`;
 export const FS = /*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vL;in vec2 vUv;`+COMMON+/*glsl*/`
 uniform sampler2D tC,tN,tEm,tLm,tLd,tMk;uniform vec3 uTint,uDc,uWc,uEc;uniform vec4 uM;/* 粗さ×,＋,金属,でこぼこ */uniform vec4 uK;/* よごれ,すれ,つや,すける */uniform float uSc,uEm,uLx,uLy,uWet;uniform vec4 uSoup;uniform vec3 uAb,uSs;uniform float uFlat;uniform float uTube;
+#ifdef CUT
+uniform float uCut;
+#endif
+#ifdef FACE
+uniform sampler2D tF;
+#endif
+#ifdef CLOTH
+uniform sampler2D tW;uniform vec4 uWv;/* 1mあたりの くり返し,織りの かたむき,織りの こい薄い,毛羽 */
+#endif
 #ifdef LMAP
 in vec2 vLm;
 #endif
 #ifdef VCOL
 in vec3 vCol;
 #endif
-void main(){vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec3 V=normalize(cameraPosition-vP);vec2 uv=vUv/uSc;vec3 alb=vec3(1.);float al=1.;
+void main(){
+#ifdef CUT
+ if(vL.y>uCut)discard;
+#endif
+ vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec3 V=normalize(cameraPosition-vP);vec2 uv=vUv/uSc;vec3 alb=vec3(1.);float al=1.;
 #ifdef TEXC
  vec4 tc=texture(tC,uv);alb=tc.rgb;al=tc.a;
 #endif
@@ -90,7 +104,13 @@ void main(){vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec3 V=normalize(cam
 #endif
  vec3 N=Ng;float ro=uM.x+uM.y;
 #ifdef TEXN
- vec3 tn=texture(tN,uv).rgb;ro=clamp(tn.b*uM.x+uM.y,.03,1.);mat3 tb=cot(Ng,vP,uv);N=normalize(tb*nm(tn.rg,uM.w));
+ vec3 tn=texture(tN,uv).rgb;ro=clamp(tn.b*uM.x+uM.y,.03,1.);mat3 tb=cot(Ng,vP,uv);
+#ifdef CLOTH
+ // 布：大きな しわ（計算した物）＋ 織り目（写し取った布）
+ vec3 wv=texture(tW,uv*uWv.x).rgb;vec3 n1=nm(tn.rg,1.);vec2 sl=n1.xy/n1.z*uM.w+(wv.rg*2.-1.)*vec2(1.,-1.)*uWv.y;N=normalize(tb*vec3(sl,1.));ro=uM.y;float cav=tn.b*2.;
+#else
+ N=normalize(tb*nm(tn.rg,uM.w));
+#endif
 #endif
  vec3 emt=vec3(0.);
 #ifdef EMI
@@ -106,7 +126,14 @@ void main(){vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec3 V=normalize(cam
 #ifdef SKN
  alb=mix(vec3(lum(alb)),alb,.80);
 #endif
+#ifdef FACE
+ // 肌：しわ・毛穴と、くぼみの 影。影の ふちは 血の色が にじむ
+ vec3 fc=texture(tF,uv).rgb;{mat3 tb=cot(Ng,vP,uv);N=normalize(tb*nm(fc.rg,1.));}float fo=clamp(fc.b*1.12,0.,1.);ro=clamp(ro+(1.-fo)*.18,.03,1.);vec3 fa=vec3(pow(fo,1.15),pow(fo,1.7),pow(fo,1.9));
+#endif
  float me=uM.z,ao=1.;
+#ifdef CLOTH
+ alb*=mix(1.,wv.b*2.,uWv.z);{float k=clamp(cav,.0,1.6);ao=mix(1.,mix(.42,1.,smoothstep(.35,1.05,k)),clamp(uM.w,0.,1.));alb*=1.+.10*(k-1.);}
+#endif
 #ifdef LMAP
  vec3 mk=texture(tMk,vLm).rgb;alb=mix(alb,uWc,mk.g*uK.y);alb=mix(alb,uDc,min(mk.r*uK.x*1.3,1.));alb=mix(alb,uDc,mk.b*uK.x*.34);ro=clamp(ro+mk.r*uK.x*.18-mk.g*uK.y*.10,.03,1.);
 #endif
@@ -134,6 +161,12 @@ vec3 i0=ind;
 #endif
 #else
  ind=probe(vP,N);
+#ifdef CLOTH
+ ind*=ao;
+#endif
+#ifdef FACE
+ ind*=fa;
+#endif
 #endif
 #ifdef SOUPY
  float dep=0.;if(uSoup.w>0.&&length(vP.xz-uSoup.xy)<uSoup.w)dep=max(0.,uSoup.z-vP.y)/max(V.y,.25);
@@ -145,17 +178,25 @@ vec3 i0=ind;
 #else
   float s=min(sh1(tSh,i,vP,Ng,.010,.0010),sh1(tSd,i,vP,Ng,.010,.0012));
 #ifdef SKN
-  vec3 w=clamp((n+vec3(.42,.20,.12))/(1.+vec3(.42,.20,.12)),0.,1.);w=w*w*(3.-2.*w)*.5+w*.5;c+=dif*uLC[i]*a/PI*w*mix(vec3(s),vec3(sqrt(s),s,s),.6);
+  vec3 w=clamp((n+vec3(.42,.20,.12))/(1.+vec3(.42,.20,.12)),0.,1.);w=w*w*(3.-2.*w)*.5+w*.5;
+#ifdef FACE
+  w*=mix(vec3(1.),fa,.6);
+#endif
+  c+=dif*uLC[i]*a/PI*w*mix(vec3(s),vec3(sqrt(s),s,s),.6);
 #elif defined(HAIR)
-  c+=dif*uLC[i]*a/PI*(max(n,0.)*.7+.3*max(.5+.5*n,0.))*s;
+  c+=dif*uLC[i]*a/PI*(max(n,0.)*.55+.15*max(.5+.5*n,0.))*s;
 #elif defined(SOFT)
-  c+=dif*uLC[i]*a/PI*clamp((n+.35)/1.35,0.,1.)*s;
+  {float w=clamp((n+.18)/1.18,0.,1.);c+=dif*uLC[i]*a/PI*w*s
+#ifdef CLOTH
+  *mix(1.,ao,.55)+(alb*.7+.02)*uLC[i]*a/PI*s*uWv.w*pow(1.-nv,3.)*(.35+.65*clamp(1.-abs(dot(N,normalize(V+L))),0.,1.))*w
+#endif
+  ;}
 #else
   c+=dif*uLC[i]*a/PI*max(n,0.)*s;
 #endif
 #endif
 #ifdef HAIR
-  {vec3 T=normalize(tb0(vP,vUv,Ng));vec3 H=normalize(V+L);float th=dot(T,H);lq+=uLC[i]*a*s*(pow(max(0.,1.-sq(th+.08)),90.)*.020+alb*pow(max(0.,1.-sq(th-.10)),24.)*.10)*max(n*.6+.4,0.);}
+  {vec3 T=normalize(tb0(vP,vUv,Ng));vec3 H=normalize(V+L);float th=dot(T,H);lq+=uLC[i]*a*s*(pow(max(0.,1.-sq(th+.10)),140.)*.034+alb*pow(max(0.,1.-sq(th-.12)),30.)*.42)*max(n*.6+.4,0.);}
 #else
   if(n>0.){vec3 q=uLC[i]*a*s*spec(N,V,L,max(ro,.11),F0);
 #ifdef COAT
@@ -175,6 +216,9 @@ vec3 i0=ind;
  vec3 er=env(R,ro,vP);if(me>.5)er=mix(vec3(lum(er)),er,.45)*(vP.z<-.8?1.7:1.);
  // 流し場の 蛍光灯（細長い灯り）の 映りこみ。映る向きに いちばん近い 1点で 代表させる
  if(vP.z<-.80&&vP.y<2.02){vec3 l0=vec3(-1.1,2.03,-1.54)-vP,ld=vec3(2.2,0.,0.);float rl=dot(R,ld);float t=clamp((dot(R,l0)*rl-dot(l0,ld))/(dot(ld,ld)-rl*rl+1e-4),0.,1.);vec3 l=l0+ld*t;float d2=dot(l,l),d1=sqrt(d2);l/=d1;float a0=max(ro*ro,.02),a1=min(1.,a0+.30/d1);vec3 q=vec3(1.,.90,.74)*uTube*clamp(l.y,0.,1.)/(d2+.02)*spec(N,V,l,max(ro,.14),F0)*(a0/a1)*so;c+=q/(1.+lum(q)*.12)*smoothstep(-.80,-1.05,vP.z);}
+#ifdef CLOTH
+ c+=(alb*.75+.015)*ind*uWv.w*pow(1.-nv,3.)*.9;es*=.55;
+#endif
  c+=er*es+lq;float sw=lum(es);
 #ifdef COAT
  {vec3 R2=reflect(-V,Ng);float f=(.04+.96*pow(1.-max(dot(Ng,V),0.),5.))*uK.z*so;c=c*(1.-f)+env(R2,.10,vP)*f;sw=max(sw,f);N=normalize(mix(N,Ng,.5));ro=min(ro,.2);}

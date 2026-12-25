@@ -84,7 +84,7 @@ if WHO=='shigure':
     part('shirt',lambda P:smax(U(.05,torso(P,.012),arm(P,.014),arm(mir(P),.014)),np.maximum(Zc(P,1.0,1.535),np.maximum(along(P,eL,wL)-.75,along(mir(P),eL,wL)-.75)*.25),.01),(-.55,-.2,.88),(.55,.22,1.6),'indigo',['hips','spine','chest','armL','armR','foreL','foreR'],4200,.006,sim=.09)
     # はかま風の 太いズボン
     part('pants',lambda P:smax(U(.05,torso(P,.014),*[U(.04,leg(Q,.018),cone(Q,hL+A(.012,0,-.05),kL+A(.02,.005,-.16),.098,.112)) for Q in(P,mir(P))]),Zc(P,.33,1.06),.012),(-.32,-.24,.28),(.32,.26,1.1),'dark',['hips','thighL','thighR','shinL','shinR'],3800,.006,sim=.13)
-    part('shinwrap',lambda P:smax(leg(P,.012),Zc(P,.14,.44),.006),(.0,-.12,.1),(.24,.14,.48),'wrap',['shin'],700,both=True)
+    part('shinwrap',lambda P:smax(leg(P,.012),Zc(P,.14,.44),.006),(.0,-.12,.1),(.24,.14,.48),'wrap',['shin'],700,both=True,cull=lambda P:P[:,2]>.365)
     part('obi',lambda P:smax(torso(P,.028),Zc(P,1.0,1.115)+.002*np.sin(P[...,2]*400),.012),(-.24,-.2,.96),(.24,.2,1.16),'crimson',['hips','spine'],900)
     part('cord',lambda P:np.minimum(np.abs(np.hypot(torso(P,.034),P[...,2]-1.058-.006*np.sin(P[...,0]*20)))-.007,ell(P,(.05,-.142,1.056),(.024,.017,.02))),(-.24,-.22,1.0),(.24,.2,1.12),'gold',['spine'],700,.003)
     # 肩の 小札（重なる板）
@@ -226,7 +226,7 @@ if WHO=='nagi':
     part('undr',lambda P:smax(torso(P,.004),Zc(P,1.1,1.56),.01),(-.26,-.2,1.05),(.26,.22,1.6),'linen',['chest','neck'],1100,.0055)
     part('armwrap',lambda P:smax(arm(P,.008),np.maximum(-along(P,sL,eL)*.285+.14,along(P,eL,wL)*.255-.262),.005),(.22,-.12,.98),(.66,.12,1.40),'wrap',['arm','fore'],1300,.0042,both=True)
     part('pants',lambda P:smax(U(.05,torso(P,.012),*[U(.05,leg(Q,.02),cone(Q,hL+A(.01,0,-.06),kL+A(.012,.006,-.05),.10,.098)) for Q in(P,mir(P))]),Zc(P,.36,1.06),.01),(-.3,-.24,.32),(.3,.24,1.1),'cream',['hips','thighL','thighR','shinL','shinR'],3800,.006,sim=.15)
-    part('shinwrap',lambda P:smax(leg(P,.013),Zc(P,.10,.45),.006),(.0,-.12,.06),(.24,.14,.48),'wrap',['shin','foot'],900,both=True)
+    part('shinwrap',lambda P:smax(leg(P,.013),Zc(P,.10,.45),.006),(.0,-.12,.06),(.24,.14,.48),'wrap',['shin','foot'],900,both=True,cull=lambda P:P[:,2]>.395)
     part('obi',lambda P:smax(torso(P,.026),Zc(P,1.0,1.10)+.002*np.sin(P[...,2]*420+P[...,0]*30),.012),(-.24,-.2,.96),(.24,.2,1.16),'teal',['hips','spine'],900)
     part('neckwrap',lambda P:U(.04,cone(P,(-.075,.02,1.53),(.075,.02,1.53),.07,.07),ell(P,(0,-.02,1.545),(.105,.105,.05)))+.007*nz(P*A(1,1,2.6),50,2),(-.2,-.16,1.42),(.2,.15,1.64),'teal',['chest','neck'],1300,.0042)
     # たてがみ：頭から うしろへ流れる 毛の束（1束＝先細りの 曲がった棒）
@@ -315,36 +315,40 @@ if WHO=='misaki':
     part('kasacord',lambda P:np.minimum(np.abs(np.hypot(((P-HO)@HR)[...,0],((P-HO)@HR)[...,1])-.118)*1.0-.006,9)*1.0+np.maximum(0,np.abs(((P-HO)@HR)[...,2]-.066)-.006),(-.15,-.13,1.86),(.15,.19,1.94),'murex',['head'],500,.003)
 if WHO=='amane':
     # 舞い手：梅の小袖・広そでの羽織・濃い袴・顔をかくす布（雑面）・長い黒髪
-    part('kosode',lambda P:smax(U(.05,torso(P,.012),*[U(.04,arm(Q,.012),cone(Q,sL+dr*.10,eL+dr*.04,.052,.052)) for Q in(P,mir(P))]),np.maximum(Zc(P,.92,1.545),np.maximum(along(P,eL,wL)+.45,along(mir(P),eL,wL)+.45)*.25),.01),(-.55,-.2,.88),(.55,.22,1.6),'ivory',['hips','spine','chest','armL','armR','foreL','foreR'],3000,.006)
-    part('armwrap',lambda P:smax(arm(P,.009),np.maximum(-along(P,eL,wL)+.22,along(P,eL,wL)-1.04)*.255,.005),(.30,-.12,.94),(.68,.12,1.34),'wrap',['arm','fore'],900,.0042,both=True)
+    # 羽織の 下に かくれる所：前の あいた所（えりの はば＋4cm）だけ のこす
+    under=lambda P:(np.abs(P[:,0])>.090+.115*np.clip(1.40-P[:,2],0,.34))|(P[:,1]>.0)&(P[:,2]<1.50)
+    part('kosode',lambda P:smax(U(.05,torso(P,.012),*[U(.04,arm(Q,.012),cone(Q,sL+dr*.10,eL+dr*.04,.052,.052)) for Q in(P,mir(P))]),np.maximum(Zc(P,.92,1.545),np.maximum(along(P,eL,wL)+.45,along(mir(P),eL,wL)+.45)*.25),.01),(-.55,-.2,.88),(.55,.22,1.6),'ivory',['hips','spine','chest','armL','armR','foreL','foreR'],3000,.006,cull=under)
+    part('armwrap',lambda P:smax(arm(P,.009),np.maximum(-along(P,eL,wL)+.22,along(P,eL,wL)-1.04)*.255,.005),(.30,-.12,.94),(.68,.12,1.34),'wrap',['arm','fore'],900,.0042,both=True,cull=lambda P:(P-sL)@dr<.36)
     def eri(P):
         # えりの 合わせ（左前が上）
         d0=torso(P,.018); x=P[...,0]; z=P[...,2]; r=9.0
         for sg,o in((1,.0),(-1,.006)): r=np.minimum(r,np.maximum(np.maximum(np.abs(d0-o)-.0055,np.abs(x*sg-(z-1.215)*.33)-.030),np.maximum(np.maximum(1.10-z,z-1.52),P[...,1]+.02)))
         return smin(r,smax(cone(P,(-.085,.03,1.515),(.085,.03,1.515),.062,.062),1.50-z,.01),.01)
     part('eri',eri,(-.2,-.24,1.06),(.2,.16,1.62),'ume',['spine','chest','neck'],1300,.0036)
-    part('hakama',lambda P:smax(U(.05,torso(P,.016),*[U(.05,leg(Q,.018),cone(Q,hL+A(.012,0,-.05),aL+A(.030,.012,.10),.102,.150)) for Q in(P,mir(P))]),Zc(P,.155,1.07),.012),(-.36,-.28,.12),(.36,.30,1.12),'sumi',['hips','thighL','thighR','shinL','shinR'],4600,.006,sim=.10)
+    part('hakama',lambda P:smax(U(.05,torso(P,.016),*[U(.05,leg(Q,.018),cone(Q,hL+A(.012,0,-.05),aL+A(.030,.012,.10),.102,.150)) for Q in(P,mir(P))]),Zc(P,.155,1.07),.012),(-.36,-.28,.12),(.36,.30,1.12),'sumi',['hips','thighL','thighR','shinL','shinR'],4600,.006,sim=.10,lr=.35)
     part('obi',lambda P:smax(torso(P,.030),Zc(P,1.02,1.15)+.0022*np.sin(P[...,2]*330),.012),(-.24,-.2,.98),(.24,.2,1.19),'ume',['hips','spine'],1000)
     part('cord',lambda P:np.minimum(np.abs(np.hypot(torso(P,.037),P[...,2]-1.086-.004*np.sin(P[...,0]*18)))-.0072,np.minimum(ell(P,(.0,-.150,1.086),(.020,.014,.018)),np.minimum(cone(P,(.0,-.152,1.08),(-.035,-.170,.93),.0062,.0070),cone(P,(.0,-.152,1.08),(.030,-.172,.89),.0062,.0070)))),(-.24,-.22,.86),(.24,.2,1.13),'gold',['spine','hips'],900,.003)
-    part('koshiita',lambda P:np.maximum(np.maximum(np.abs(np.hypot(P[...,0],P[...,1]+.20)-.352)-.006,np.abs(P[...,0])-.095-.25*(1.15-P[...,2])),np.maximum(1.06-P[...,2],P[...,2]-1.19)),(-.16,.05,1.04),(.16,.24,1.21),'sumi',['spine'],300,.004)
+    part('koshiita',lambda P:np.maximum(np.maximum(np.abs(np.hypot(P[...,0],P[...,1]+.20)-.352)-.006,np.abs(P[...,0])-.095-.25*(1.15-P[...,2])),np.maximum(1.06-P[...,2],P[...,2]-1.19)),(-.16,.05,1.04),(.16,.24,1.21),'sumi',['spine'],300,.004,cull=lambda P:P[:,0]<9)
     # 羽織：前が あいた 広そで
     HO=.047; HB=['chest','spine','hips','thighL','thighR','armL','armR','foreL','foreR']
     def hbody(P):
         a=P.copy(); a[...,0]=np.abs(a[...,0]); fo=.011*np.sin(np.arctan2(P[...,1],P[...,0])*15)*np.clip(1.12-P[...,2],0,.45)*2
         return U(.06,torso(P,HO),cone(a,(.10,.02,1.10),(.125,.03,.76),.140,.182))+fo
     hedge=lambda P:.050+.115*np.clip(1.40-P[...,2],0,.34)
-    def haori(P):
+    def hsurf(P):
         a=P.copy(); a[...,0]=np.abs(a[...,0]); bd=hbody(P)
         # たもとは ひじから 先だけ（上腕に あると 胴へ めりこむ）
         c=(a-sL)@dr; w=np.clip((c-.17)/.34,0,1.1); w=w*w*(3-2*np.minimum(w,1)); q=a-(sL+dr*np.clip(c,0,.50)[...,None]); dn=A(-.7071,0,-.7071); dq=q@dn; yy=q[...,1]
         slv=np.hypot(np.maximum(np.abs(dq-.055-.105*w**1.4)-(.012+.115*w**1.4),0),yy)-(.074-.010*w); slv=np.maximum(slv,c-.475)
-        d=smin(bd,slv,.035); d=smin(d,np.maximum(cone(a,sL-dr*.02,sL+dr*.40,.106,.094),c-.475),.03); sh=smax(shell(d,0,.0055),np.maximum(np.maximum(.775-P[...,2],P[...,2]-1.590),.082-np.hypot(P[...,0],(P[...,1]-.015)*1.1)),.006)
+        d=smin(bd,slv,.035); d=smin(d,np.maximum(cone(a,sL-dr*.02,sL+dr*.40,.106,.094),c-.475),.03); return d
+    def haori(P):
+        d=hsurf(P); sh=smax(shell(d,0,.0055),np.maximum(np.maximum(.775-P[...,2],P[...,2]-1.590),.082-np.hypot(P[...,0],(P[...,1]-.015)*1.1)),.006)
         op=np.maximum(np.abs(P[...,0])-hedge(P),P[...,1]+.02); return smax(sh,-op,.004)
     def hwf(co,bs):
         # たもとは 腕と いっしょに、胴は 胴と いっしょに 動く（まざると 袖が つぶれて 破れる）
         a=co*A(1,1,1); a[:,0]=np.abs(a[:,0]); s=np.clip((hbody(co)-.012)/.05,0,1); arm_=np.array([b[:3]=='arm' or b[:4]=='fore' for b in bs]); side=np.array([1 if b.endswith('L') else -1 if b.endswith('R') else 0 for b in bs])
         lo=np.clip((1.36-co[:,2])/.08,0,1)*(1-s); return np.where(arm_,lo[:,None]*.5,s[:,None]*.6)+np.maximum(0,-co[:,:1]*side)*3
-    part('haori',haori,(-.62,-.34,.72),(.62,.36,1.68),'umeh',HB,8500,.0048,wf=hwf)
+    part('haori',haori,(-.62,-.34,.72),(.62,.36,1.68),'umeh',HB,8500,.0048,wf=hwf,sm=8,twin=hsurf)
     def haoeri(P):
         # 羽織の えり：首のうしろから 裾まで まっすぐ とおる 帯
         x,y,z=P[...,0],P[...,1],P[...,2]; d=hbody(P)-.002; e=np.abs(x)-hedge(P)-.010
