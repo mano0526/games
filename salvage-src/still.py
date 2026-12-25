@@ -66,16 +66,19 @@ for q in R['M']:
     n, k = q['n'], q['cnt']; P = D(q['P'], 'f4').reshape(-1, 3); f = D(q['I'], 'u4').reshape(-1, 3); F = np.concatenate([f + i * n for i in range(k)]); ok = np.isfinite(P).all(1); P = np.where(ok[:, None], P, 0)
     if np.ptp(P, 0).max() < 1e-4 or len(F) == 0: continue
     # 同じ位置の点を まとめて なめらかに
+    if k == 1:  # 点の まとめは numpy で 先に（bmesh の まとめは つぶれた面のある 敵の形で 終わらなくなった）
+        _, i0, iv = np.unique(np.round(P / .0004).astype('i8'), axis=0, return_index=True, return_inverse=True); iv = iv.ravel(); F0 = iv[F]; ok = (F0[:, 0] != F0[:, 1]) & (F0[:, 1] != F0[:, 2]) & (F0[:, 0] != F0[:, 2]); ok[ok] = np.isin(np.arange(ok.sum()), np.unique(np.sort(F0[ok], 1), axis=0, return_index=True)[1]); UF = F[ok]; F = F0[ok]; P = P[i0]
+    else: i0 = np.arange(len(P)); UF = F
     me = bpy.data.meshes.new(q['name'] or q['kind']); me.from_pydata(np.stack([P[:, 0], -P[:, 2], P[:, 1]], 1).tolist(), [], F.tolist()); ob = bpy.data.objects.new(me.name, me); s.collection.objects.link(ob)
     if q['uv'] and q['name'] == 'flag' and (cams[0] or R['pos'])[2] < P[:, 2].mean(): u_ = D(q['uv'], 'f4').reshape(-1, 2).copy(); u_[:, 0] = 1 - u_[:, 0]; q['uv'] = base64.b64encode(u_.tobytes())  # うらから見る旗：字が読める向きに
-    if q['uv']: uv = np.tile(D(q['uv'], 'f4').reshape(-1, 2), (k, 1))[F.ravel()]; l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', uv.astype('f4').ravel())
-    if q['tint']: c = np.tile(D(q['tint'], 'f4').reshape(-1, 3), (k, 1)); a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.c_[c, np.ones(len(c))].astype('f4').ravel())
-    if q.get('ob'): a = me.attributes.new('Ob', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', np.tile(D(q['ob'], 'f4').reshape(-1, 3), (k, 1)).astype('f4').ravel())
-    import bmesh; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0004); bmesh.ops.recalc_face_normals(bm, faces=bm.faces) if q['kind'] in ('surf',) else 0; bm.to_mesh(me); bm.free(); me.shade_smooth()
+    if q['uv']: uv = np.tile(D(q['uv'], 'f4').reshape(-1, 2), (k, 1))[UF.ravel()]; l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', uv.astype('f4').ravel())
+    if q['tint']: c = np.tile(D(q['tint'], 'f4').reshape(-1, 3), (k, 1))[i0]; a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.c_[c, np.ones(len(c))].astype('f4').ravel())
+    if q.get('ob'): a = me.attributes.new('Ob', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', np.tile(D(q['ob'], 'f4').reshape(-1, 3), (k, 1))[i0].astype('f4').ravel())
+    import bmesh; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0004) if k > 1 else 0; bmesh.ops.recalc_face_normals(bm, faces=bm.faces) if q['kind'] in ('surf',) else 0; bm.to_mesh(me); bm.free(); me.shade_smooth()
     if q['kind'] == 'surf' or 'Mesh' in q['kind']: me.set_sharp_from_angle(angle=math.radians({'g_chitin': 180, 'g_hull': 62, 'skirt': 180, 'flag': 180}.get(q['name'], 38)))
     me.materials.append(mat(q))
     if q['name'] in ('g_chitin', 'skirt', 'flag'): sb = ob.modifiers.new('s', 'SUBSURF'); sb.levels = sb.render_levels = 2
-    if q['kind'] in ('squid', 'fish'): sb = ob.modifiers.new('s', 'SUBSURF'); sb.levels = sb.render_levels = 1
+    if q['kind'] in ('squid', 'fish') and not os.environ.get('LITE'): sb = ob.modifiers.new('s', 'SUBSURF'); sb.levels = sb.render_levels = 1
 print('物', len(MC), round(time.time() - T0, 1), flush=True)
 # うき玉：ゲーム用の 角ばった形を 丸くする
 for o in [o for o in O if o.type == 'MESH' and any(m and m.name == 'float' for m in o.data.materials)]:
