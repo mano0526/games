@@ -59,7 +59,7 @@ const ui={tipK:null,done:{},
   wz(p){const w=G.wz,b=$('wz');$('tw').hidden=!w;$('tws').hidden=G.wl.length<2;if(!w){b.innerHTML='';return}b.innerHTML=`<b>${w.s}</b><span>${w.n}</span>${I.dev==='touch'?'':mark('waza')}<u><i></i></u>`;$('tw').firstElementChild.textContent=w.s;if(p){b.classList.remove('pp');void b.offsetWidth;b.classList.add('pp')}},
   learn(w,l){store.put('hm_waza',{l:l.map(i=>WAZA[i].k)});this.done.waza=0;this.wz(1);setTimeout(()=>{if(G.mode!=='play')return;this.title(w.n,'灯の技を 覚えた');Snd.koto(587,.13);Snd.koto(880,.13,.12);Snd.koto(1174,.13,.24);Snd.taiko(1,.24)},1300)},
   koe(t,d){clearTimeout(this.kt);this.kt=setTimeout(()=>{if(G.mode!=='play')return;const e=$('koe');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')},d)},
-  kuP(b){if(b===this.kpo)return;this.kpo=b;const e=$('kp');e.classList.toggle('on',!!b);if(b)e.innerHTML=mark('grd')+'一句 よむ'},
+  kuP(b){if(b===this.kpo)return;this.kpo=b;const e=$('kp');e.onpointerdown=v=>{v.preventDefault();v.stopPropagation();if(this.kpo&&G.mode==='play'&&!cur&&!G.ku)G.kuOn()};e.classList.toggle('on',!!b);$('hud').classList.toggle('kpo',!!b);if(b)e.innerHTML=(I.dev==='touch'?'':mark('grd'))+'一句 よむ'},
   ku(c){const L=$('kl'),W=[];$('hud').classList.add('cine');this.untip();$('tip').classList.remove('on');$('ku').hidden=false;L.innerHTML='';I.on=0;$('touch').classList.remove('on');Snd.koto(587,.12);
     const end=()=>{$('ku').hidden=true;$('hud').classList.remove('cine');G.kuOff();playing()};
     const put=()=>{L.innerHTML=W.map((t,i)=>`<span class="vt${i===W.length-1?' nw':''}">${[...t].map(x=>`<i>${x}</i>`).join('')}</span>`).join('')};
