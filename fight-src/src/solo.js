@@ -38,3 +38,9 @@ export const lvOf=s=>Math.min(2,(s.n<3?0:s.n<8?1:2)+(s.hunt?1:0));
 export const opt=s=>({hp:[s.hp,Math.min(100,55+s.n*6+(s.hunt?25:0))],sg:[s.sg,Math.min(20000,s.n*1500)],atk:[s.atk,Math.min(140,80+s.n*4+(s.hunt?12:0))],df:[s.df,Math.max(60,100-Math.max(0,s.n-7)*4)]});
 export function won(s,G){const p=G.f[0],mx=CH[p.c].hp,sec=Math.floor((99*60-G.time)/60),hp0=s.hp;s.n++;s.sg=G.sg[0];s.hp=Math.max(1,Math.ceil(p.hp*100/mx));const L=[['勝った',10+s.leech]];if(s.hp>=hp0)L.push(['無きず',20]);if(sec<=20)L.push(['20秒以内',10]);if(s.lastSa)L.push(['超必殺技で とどめ',10]);if(s.hunt)L.push(['賞金首',60]);s.hunt=0;
   const from=s.hp;s.hp=Math.min(100,s.hp+L.reduce((a,b)=>a+b[1],0));s.log={L,from,to:s.hp};const k=Object.keys(BOON),a=[];while(a.length<3){const q=k[Math.random()*k.length|0];if(!a.includes(q)&&!(q==='heal'&&s.hp>=100))a.push(q)}s.cards=a}
+/* 勝ちぜりふ：[勝った人][相手]。同じ相手なら いつも同じ言葉（関係が 伝わるように） */
+export const SAY=[
+ ['自分に 勝つのが いちばん むずかしいな。','その牙、正面から 受けとめた。また やろう。','いい けりだ。目が 追いつくまで 時間が かかったよ。','岩を 押しているみたいだった。…腕が まだ しびれてる。'],
+ ['にげ回る 弾は きかねえ。ふみこんで 来い！','オレの なわばりに、オレは 2人も いらねえ！','速いな。だが つかまえたら こっちの もんだ。','でかい図体だ。たおした時の 音が 気に入ったぜ！'],
+ ['型が きれいすぎるの。次の手が 見えちゃうよ。','つめより 足の方が 長いって、知ってた？','まねっこ？ 本物は もっと 高く 上がるの。','つかまらなければ、こわくないんだな。'],
+ ['まっすぐな拳は 好きだ。飯でも 食っていけ。','元気な ねこだ。のどが かわいたろう、水を 飲め。','ひらひら よく 飛ぶ。1回 つかめば 終わりだがな。','…山へ 帰ったら、すもうの 続きを しよう。']];

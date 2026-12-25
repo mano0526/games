@@ -6,7 +6,7 @@ const open=async o=>{const c=await b.newContext(o),g=await c.newPage();g.on('pag
 let g;if(part==='keys'||part==='match'||part==='model')g=await open({viewport:{width:1280,height:720}});
 if(part==='keys'){await g.waitForTimeout(1500);await g.screenshot({path:out+'/menu.jpg'});
 await g.click('[data-a=help]');await g.waitForTimeout(300);await g.screenshot({path:out+'/help.jpg'});await g.keyboard.press('Escape');ok(await g.isVisible('nav button'),'Escで もどる');
-await g.focus('[data-a="mode:0"]');await g.keyboard.press('ArrowDown');await g.keyboard.press('Enter');ok(await g.evaluate('__fg.cfg.mode')===1&&await g.isVisible('[data-a=start]'),'矢印と決定で えらべる');await g.keyboard.press('Escape');await g.click('[data-a="mode:2"]');
+await g.focus(`[data-a="mode:${await g.evaluate("(q=>+[...q].at([...q].findIndex(e=>e.dataset.a===\"mode:1\")-1).dataset.a.slice(5))(document.querySelectorAll(\"nav [data-a^=mode]\"))")}"]`);await g.keyboard.press('ArrowDown');await g.keyboard.press('Enter');ok(await g.evaluate('__fg.cfg.mode')===1&&await g.isVisible('[data-a=start]'),'矢印と決定で えらべる');await g.keyboard.press('Escape');await g.click('[data-a="mode:2"]');
 // ここから コマを手で進める
 await g.evaluate('window.__manual=1;for(const l of __fg.look)l.shells.forEach((m,i)=>m.visible=i%4===3)');await g.click('[data-a=start]');const T=n=>g.evaluate(n=>{for(let i=0;i<n;i++)__fg.tick()},n),shot=async f=>{await g.evaluate('for(let i=0;i<6;i++)__fg.draw(1/60)');await g.screenshot({path:out+'/'+f+'.jpg'})};
 await T(170);const st=()=>g.evaluate('({st:__fg.G.f[0].st,mv:__fg.G.f[0].mv,x:__fg.G.f[0].x,o:__fg.G.f[1].st})');

@@ -4,7 +4,8 @@
    使い方：r=new RB(G,自分0|1,遅らせるコマ) → 毎コマ r.input(ボタン)・r.step()、届いた物は r.recv(p)、送る物は r.packet() */
 import{step}from'./sim.js';
 const cl=o=>{if(o===null||typeof o!=='object')return o;if(Array.isArray(o)){const n=o.length,r=new Array(n);for(let i=0;i<n;i++)r[i]=cl(o[i]);return r}const r={};for(const k in o)r[k]=cl(o[k]);return r};
-export const hashOf=G=>{const s=JSON.stringify([G.fr,G.ph,G.pt,G.time,G.win,G.sg,G.f,G.pr]);let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
+// rg は 絵を描く時に 書きこむ「見た目用の間合い」。計算には使わないので 照らし合わせから外す
+export const hashOf=G=>{const s=JSON.stringify([G.fr,G.ph,G.pt,G.time,G.win,G.sg,G.f,G.pr],(k,v)=>k==="rg"?undefined:v);let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
 const LATE=/^(ko|over|ready|go|round)$/;   // やりなおしが きかない合図は、相手の入力が 本当に届いてから 出す
 export class RB{constructor(G,me,delay=2,max=9){Object.assign(this,{G,me,delay,max,f:0,my:new Array(delay).fill(0),th:[],pr:[],ack:0,rf:0,radv:0,bad:1e9,sv:[],ev:[],seen:[],late:[],hs:{},rh:[],desync:-1,back:0,backN:0,wait:0,skipT:0,ga:0})}
   get safe(){return Math.min(this.f,this.th.length)}   // ここより前は 両方の入力が そろっている

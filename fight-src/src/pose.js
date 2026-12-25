@@ -111,7 +111,15 @@ export function poseOf(p,clock,w=0,hk='h',fit){const tiger=BEAST[p.c],G1=tiger?.
      if(p.gk){const b=join(tilt(C('thr',34),.10),CR),a0=up(tilt(id,-.22),.02),a={...a0,l:[.30,.92,.30],r:[.30,.92,-.30],el:[.2,-.3,1],er:[.2,-.3,-1],cl:.6},d0=join(tilt(id,.75),L(56)),d={...d0,l:[.78,-.55,.18],r:[.78,-.55,-.18],cl:.6};
        return t<9?mix(g,b,io(cl((t-4)/5))):t<18?mix(b,a,io((t-9)/9)):t<24?a:t<29?mix(a,d,((t-23)/5)**2):t<42?up(d,-.05):mix(up(d,-.05),id,io(cl((t-42)/14)))}if(p.conn)return t<14?mix(g,up(join(tilt(C('thr',30),-.2),L(50)),-.04,-.06),io(t/14)):t<30?join(tilt(C('swing',10+16*io(cl((t-12)/9))),.15),L(50+8*cl((t-14)/10))):mix(join(tilt(C('swing',26),.15),L(58)),id,io(cl((t-30)/15)));
      return t<THROW.su?mix(id,g,out((t+1)/THROW.su)):t<11?g:mix(g,id,io(cl((t-11)/18)))}
-   case'win':if(tiger)return br(mix(id,join((r=>({...r,l:[r.l[0]+.7,r.l[1]-.4,r.l[2]],r:[r.r[0]-.7,r.r[1]-.4,r.r[2]]}))(tilt(C('roar',10+62*io(cl(t/40))+s*2),0,-.95)),clip('shuf',0)),io(cl(t/18))),1.4);{const u=t<26?0:t<62?io((t-26)/36):t<92?1:t<128?1-io((t-92)/36):0;return br(mix(id,C('fold',2+36*u),io(cl(t/24))),.6)}
+   // 登場（1回戦の はじめの 1.1秒）：キャラごとの 見せ場。最後は 必ず 構えに もどる
+   case'enter':{const k0=io(cl(t/8)),k1=io(cl((62-t)/12)),k=k0*k1;
+     if(p.c===0){const f=t<26?9+29*cl((t-4)/20):t<44?5+37*cl((t-26)/16):42;return mix(id,C(t<26?'jabA':'crossC',f),k)}
+     if(p.c===1)return br(mix(id,join((r=>({...r,l:[r.l[0]+.7,r.l[1]-.4,r.l[2]],r:[r.r[0]-.7,r.r[1]-.4,r.r[2]]}))(tilt(C('roar',14+50*io(cl(t/34))+s*2),0,-.95)),clip('shuf',0)),k),1.3);
+     if(p.c===2){const h=CL.yoko.hit[0]||36,f=t<14?10+(h-10)*io(cl(t/14)):t<36?h+(t-14)*.06:h+1.4+(68-h-1.4)*io(cl((t-36)/22));return mix(id,C('yoko',f),k)}
+     const d=t<26?io(cl(t/22)):1-out(cl((t-26)/5)),o=join(tilt(id,t<26?-.15*d:.14),C('lun',30)),a=.55+.75*d;return mix(id,up({...o,l:[.35,a-.35,.70-.15*d],r:[.35,a-.35,-.70+.15*d],cl:.1},t>=26?-.07*cl((44-t)/14):0),k)}
+   case'win':if(p.c===3){const d=io(cl((t-4)/20)),q=tilt(id,-.12*d),y=.10*Math.abs(Math.sin(t*.16));return br(mix(id,{...q,l:[.10,1.0+y,.46],r:[.10,1.0+y,-.46]},d),1.3)}
+     if(p.c===2){const h=CL.yoko.hit[0]||36,f=t<16?10+(h-10)*io(cl(t/16)):t<46?h+(t-16)*.04:h+1.2+(68-h-1.2)*io(cl((t-46)/24)),q=C('yoko',f),e=io(cl((t-62)/16)),z=tilt(id,-.10);return br(mix(mix(id,q,io(cl(t/8))),{...z,l:[.10,-.32,.34],r:[.10,-.32,-.34]},e),.6)}
+     if(tiger)return br(mix(id,join((r=>({...r,l:[r.l[0]+.7,r.l[1]-.4,r.l[2]],r:[r.r[0]-.7,r.r[1]-.4,r.r[2]]}))(tilt(C('roar',10+62*io(cl(t/40))+s*2),0,-.95)),clip('shuf',0)),io(cl(t/18))),1.4);{const u=t<26?0:t<62?io((t-26)/36):t<92?1:t<128?1-io((t-92)/36):0;return br(mix(id,C('fold',2+36*u),io(cl(t/24))),.6)}
    case'atk':{const m=CH[p.c].mv[p.mv];
      if(m.gr){const o=join(arms(tilt(id,.12),C('grd',60)),C('lun',30)),w={...o,l:[.55,.18,.62],r:[.55,.18,-.62],cl:.1},g=join(tilt(C('thr',34),.18),C('lun',48)),e=m.su+m.ac;return t<m.su?mix(id,w,out((t+1)/m.su)):t<e+4?mix(w,g,out((t-m.su+1)/3)):mix(g,id,io(cl((t-e-14)/(m.re-16))))}return clipAtk(p,m,CM[p.c][m.base],id,tiger,fit,CR)}
   }

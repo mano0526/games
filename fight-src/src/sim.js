@@ -145,7 +145,7 @@ const nf=(c,x,f)=>({c,x,y:0,vx:0,vy:0,f,hp:CH[c].hp,dg:DMAX,bo:0,st:'idle',t:0,m
   buf:'',bk:0,bd:0,bt:0,bas:0,prev:0,used:0,dealt:0,lh:-999,pw:100,arm:0,rb:0,cv:0,rt:'',ri:0,rq:0,h:[],dt:0,dd:0,ps:0,pt:0,lo:0,aid:0,la:0,an:0,ex:100,ti:0,sl:1,lr:0,gk:''});
 export const TC={hp:1,dg:1,sg:1,ct:0}; // 練習の設定：体力を もどす／気力へらない／超必殺ゲージ満タン／ct 0ふつう 1カウンター 2スキに命中
 export function newMatch(c0,c1,need=2,training=0,md=[1,1],o=null){const S={fr:0,need,tr:training?1:0,tc:{...TC},md:[...md],win:[0,0],rd:0,ev:[],f:[],sg:[0,0],id:1};S.cs=[c0,c1];S.atk=[100,100];S.df=[100,100];if(o){S.atk=[...o.atk];S.df=[...o.df];S.sg=[...o.sg]}round(S);if(o)S.f.forEach((p,i)=>p.hp=Math.max(1,Math.floor(CH[p.c].hp*o.hp[i]/100)));return S}
-function round(S){S.rd++;S.ph='intro';S.pt=0;S.stop=0;S.time=ROUND;S.last=-1;S.pr=[];S.f=[nf(S.cs[0],-OPEN/2,1),nf(S.cs[1],OPEN/2,-1)]}
+function round(S){S.rd++;S.ph='intro';S.pt=0;S.stop=0;S.time=ROUND;S.last=-1;S.pr=[];S.f=[nf(S.cs[0],-OPEN/2,1),nf(S.cs[1],OPEN/2,-1)];if(S.rd===1&&!S.tr)for(const p of S.f)p.st='enter'}
 const set=(p,st)=>{p.st=st;p.t=0};
 const FREE={idle:1,walkF:1,walkB:1,crouch:1,pg:1};
 export const isFree=p=>!!FREE[p.st];
@@ -369,7 +369,7 @@ function read(S,i,inp){const p=S.f[i],e=inp&~p.prev,fw=p.f>0?R:L;p.dt=e;p.prev=i
 export function step(S,in0,in1){S.fr++;S.ev=[];const I=[in0|0,in1|0];for(let i=0;i<2;i++)if(!S.md[i]&&(I[i]&P2)&&(I[i]&K2))I[i]|=PA;read(S,0,I[0]);read(S,1,I[1]);
   if(S.stop>0){S.stop--;return S}
   S.pt++;
-  if(S.ph==='intro'){if(S.pt===1)ev(S,'ready',{rd:S.rd});if(S.pt>=66){S.ph='fight';S.pt=0;ev(S,'go',{})}}
+  if(S.ph==='intro'){if(S.pt===1)ev(S,'ready',{rd:S.rd});if(S.pt>=66){S.ph='fight';S.pt=0;for(const p of S.f)if(p.st==='enter')set(p,'idle');ev(S,'go',{})}}
   else if(S.ph==='fight'){if(!S.tr)S.time--}
   else if(S.ph==='ko'){
     if(S.pt===110&&S.last>=0){const p=S.f[S.last];if(p.y<=0&&p.hp>0)set(p,'win')}
