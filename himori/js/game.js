@@ -257,7 +257,7 @@ export class Game{
     if(q.k<q.kt||q.end&&q.k<1){q.k=Math.min(q.end?1:q.kt,q.k+dt*(q.end?.16:.09));if(q.k-(q.m||0)>.012){q.m=q.k;this.st.mood(q.k,1)}if(q.k-q.e>.2||q.k===1&&q.e<1){q.e=q.k;this.st.envMap()}}
     if(!q.end&&h.pos.z<4.5){q.end=.001;h.c.yaw=0;for(const l of this.w.L)if(!l.tg){l.tg=1;l.dl=.3}Snd.win();this.ui.big('灯 守',1);this.ui.epZ()}if(q.end){const p=q.end;q.end+=dt;if(p<6.4&&q.end>=6.4)this.ui.epEnd()}}
   brink(e){const p=e.c.pos;return this.w.mi===2&&p.z<107&&p.x-pathX(p.z)<-4.8}
-  valley(e){this.ui.used('tani');const R=e.c.rag;if(R)for(const k in R.P){const q=R.P[k];q.o.x+=(10.8+RR(-.5,.5))/60;q.o.y-=(4.1+RR(-.4,.4))/60}this.stat.vl=(this.stat.vl||0)+1;this.slow(.30,.75);this.ui.pop('谷へ',1);Snd.valley();this.shake(.25)}
+  valley(e){this.ui.used('tani');const R=e.c.rag;if(R)R.fly=1;if(R)for(const k in R.P){const q=R.P[k];q.o.x+=(10.8+RR(-.5,.5))/60;q.o.y-=(4.1+RR(-.4,.4))/60}this.stat.vl=(this.stat.vl||0)+1;this.slow(.30,.75);this.ui.pop('谷へ',1);Snd.valley();this.shake(.25)}
   // 一句：丸太に腰をおろして、景色を見ながら 三つ えらぶ
   kuUp(dt){const k=this.w.lay.KU,h=this.h,calm=!this.fight&&!this.over&&!this.tri&&!this.night;const D=Math.hypot(h.pos.x-k.x,h.pos.z-k.z);if(this.ku){const q=this.ku;q.t+=dt;h.c.crouch=damp(h.c.crouch,1,4,dt);h.c.yaw+=angD(h.c.yaw,q.y)*Math.min(1,dt*5);return}
     if(D<22&&!this.kuD&&R()<dt*14){const y=this.w.height(k.x,k.z);this.fx.add(V(k.x+RR(-.8,.8),y+RR(.3,1.4),k.z+RR(-.8,.8)),V(RR(-.15,.15),RR(.05,.3),RR(-.15,.15)),{l:RR(.9,1.8),w:RR(.012,.024),g:-.05,k:.02,c:[1.6,2.6,4.6],a:.9,d:.6})}
