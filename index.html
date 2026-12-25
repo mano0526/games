@@ -11,7 +11,7 @@
 /* Layout: one column shelf of four game cards; each card = color band + name + how online works */
 :root{
   --bg:#f4f1fb; --ink:#211a33; --mute:#615a75; --card:#ffffff; --line:#d9d2ea; --acc:#ff5a3c;
-  --party:#2fa3d8; --kart:#2048c8; --kitchen:#ef6b3a; --trap:#c9881a; --asobi:#2f8a57; --bomber:#d6453a; --fall:#7a4fd0; --block:#4f9a3a; --hari:#a8791f; --hori:#2c5f7c; --tsunagu:#b8862e; --gake:#b4521c; 
+  --party:#2fa3d8; --kart:#2048c8; --kitchen:#ef6b3a; --trap:#c9881a; --asobi:#2f8a57; --bomber:#d6453a; --fall:#7a4fd0; --block:#4f9a3a; --hari:#a8791f; --hori:#2c5f7c; --teccho:#8a3f2a; --tsunagu:#b8862e; --gake:#b4521c; 
   --f-d:"Dela Gothic One","M PLUS Rounded 1c","Hiragino Sans",sans-serif;
   --f-b:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
 }
@@ -98,6 +98,11 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
     <p class="empty" id="roomsEmpty">今は開いている部屋がありません。だれかが部屋をつくると、ここに出ます（押すだけで参加できます）。</p>
   </section>
   <ul class="shelf">
+    <li class="game" style="--c:var(--teccho)"><div class="band"></div><div class="body">
+      <h2>鉄潮</h2>
+      <p>夕暮れの港で撃ち合う、一人称の対戦ゲーム。時雨が来ると足音が消え、遠くが見えなくなる。相手と味方はコンピューター。</p>
+      <div class="meta"><span class="chip">1人</span><span class="chip">1対1〜3対3</span><span class="chip">PC推奨</span></div>
+      <a class="play" href="teccho.html">遊ぶ</a></div></li>
     <li class="game" style="--c:var(--tsunagu)"><div class="band"></div><div class="body">
       <h2>ツナグ島</h2>
       <p>綱引きで生きものを仲間にして、いっしょに拠点をつくり、海の向こうの島を大綱でたぐりよせる3Dの冒険ゲーム。</p>
@@ -105,7 +110,7 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
       <a class="play" href="tsunagu.html">遊ぶ</a></div></li>
     <li class="game" style="--c:var(--gake)"><div class="band"></div><div class="body">
       <h2>ガケップチ</h2>
-      <p>相手を場外へふっとばす対戦アクション。崖ぎわに立つほど攻撃が強くなります。闘士は4人、1人用の勝ち抜きと練習つき。</p>
+      <p>相手を場外へふっとばす対戦アクション。崖ぎわに立つほど攻撃が強くなります。闘士は6人。1人用の勝ち抜き・試練・コンボ練習つき。</p>
       <div class="meta"><span class="chip">1〜4人</span><span class="chip">リモートプレイ方式</span><span class="chip">1台でもOK</span></div>
       <a class="play" href="gake.html">遊ぶ</a></div></li>
     <li class="game" style="--c:var(--party)"><div class="band"></div><div class="body">
