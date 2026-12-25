@@ -131,7 +131,7 @@ def ondeck():
         for y in(CY-.48,CY+.48): tube([(9.0,y-.34,.75),(9.0,y-.30,.75),(9.0,y-.29,.75),(9.0,y+.29,.75),(9.0,y+.30,.75),(9.0,y+.34,.75)],[.42,.42,.24,.24,.42,.42],'steel',(.32,.28,.25),22,cap=True)
         solid((9.0,CY,.55),(1.3,2.5,1.1))
         for x,y,z,s,a in((5.6,CY-2.0,0,.95,.2),(-5.4,CY+2.2,0,1.05,.4)): crate(x,y,z,s,a)
-        for x in np.linspace(-.5,.4,3): PROP.append(('cement_bag',T(x,CY-1.0,.93,1.5+rng.normal(0,.2)),None))
+        for x in np.linspace(-.5,.4,3): PROP.append(('cement_bag',T(x,CY-1.0,D+.93,1.5+rng.normal(0,.2)),None))
 def screw(x,y,z,yaw):  # 外した スクリュー
     BR=(.62,.40,.17)
     with at(T(x,y,z,yaw)):
