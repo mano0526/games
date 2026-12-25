@@ -251,6 +251,7 @@
 - 試験で人の席をCOMにする `__gkAuto`：**COMの考え `cpuInput` は 1コマに1人1回だけ**（2回呼ぶと 考えの状態がくずれて こう着する）。
 - 効果音の大きさは audio.js の表 `LV`。**音を足したら `node gake/tools/level.js` で測る**（素振りや守りが 曲より約18も小さく、聞こえていなかった）。
 - 2段ジャンプの宙返りは gfx.js の `pose`（体全体を腰の高さで回す。`f.flip` は回数）、着地の沈みは anim.js の `sink`（見た目だけ）。
+- ナギの髪は chars.py の `mane`（先細りの束を 約200本）、面は `wface`。bake.py の `HEADP` に 頭の部品名を足すと 絵の割り当てが細かくなる。
 - 初めての操作案内は `TUT`（localStorage `gk_tut`）。結果画面の立ち位置は `podium()`。
 - Poly Haven は この環境から通信できない（許可が必要）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
 
