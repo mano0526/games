@@ -267,6 +267,11 @@
 - **天気**（12g_wx.js `Wx`・表 `WX_T`/`WX_TAB`/`WX_DROP`）：島と 時間（1日を4つ）だけで 決まる（保存なし）。`Wx.light()` は `W.light` の あとに 色と 明るさを 上書き。試験は `Wx.force='rain'`、`wxlogic`（しくみ）・`wx`（絵。WX=名前,… IS=島 STR=1 落雷）。**「晴れ」には 明るさなどの 値が ない。晴れの絵も 必ず撮る（値なしの 計算で 画面が 真っ黒に なったことがある）。**
 - 鼻と 目：`faceUp`（03b_art.js）が 読みこんだ体の 頂点を 色で 見分けて 作りかえる。**03_models.js の 鼻・虹彩の 色を 変えたら ここも。**
 - **手あわせ**（12h_duel.js `Duel`・`DUEL_C`・画面 13c_duelui.js）：ヌシとの 再戦。`Boss` を そのまま 使い、相手に `e.duel` を 付ける（仲間に ならない・`s.loose` を 書かない）。条件は `Duel.has('solo')` などで 見る。終わりは 必ず `Duel.end()`（天気と 相棒を もどす）。保存 `s.duel`＝{島:{s,t}}。試験 `duel`・`duelui`。部品の `b.r` は 石に 丸められ 向きも 変わるので、細長い 石は `b.add('root', 形, …)` で 作る。
+- **画面を 足したり 変えたら、必ず スマホの 縦と横で 見る**：`phoneui`（15画面。390×780 と 844×390。はみ出し・小さいボタン・小さい字を 数えて 出す。ONLY=名前,…）。「とじる」が 画面の外に あったのに 21版まで 気づかなかった。`.box` の 最後の `.btns` は、低い画面で 下に 固定される。
+- 空の島の 底は `Land.ground(5, 1)`（草の 照り返しを うけない 別の材質）。遠くの かすみは 04b_land.js の 先頭で `T.ShaderChunk.fog_fragment` を 書きかえている（晴れの日だけ 青く しずむ）。絵の試験 `wall`（始まりの場所から）・`sea`（海ごし。TM=時刻 K=島）・`cliff`。
+- 話す時の 反射板の光は `Art.fill`（03b_art.js の `rmat` に `fill: 1` の 物＝人の体だけ。灯りは 足していない）。遠くの葉の 粒と すき間は 04b_land.js の `fa_`／`nf_`（もみは 効きを 弱くしてある）。
+- **なじみ**（12j_bond.js `Bond`）：相棒を なでる・いっしょに 戦うと `mon.bd` が ふえる（段は `Bond.lv(m)`、境目 `BOND_AT`）。**「きずな」は ★を 上げる 別の しくみ。`Ent.bd` は 燃える量で 別物。** 手を 置く所は `Bond.probe`（体の点を 約4000 ひろって 測る。光線 Raycaster は 遅くて 使えない）。なでている間は `Game.cine=2`。試験 `bond`（SP=名前,…）。
+- 早送りの試験（run・mem・count）は 文字を かくし 音を 消して 動かす（play.js。しないと 描画待ちが たまって 記憶容量が あふれ、40分ぶんで 落ちる）。文字も 要る時は `DOM=1`、音は `SND=1`。いまは 95分ぶんが 約2分。
 - **島の人**（12i_folk.js `Folk`・`FOLK`・画面 13d_folkui.js）：島ごとに1人、頼み4つ（種類は 先頭の説明）。保存 `s.folk`＝{島:すんだ数}、服の色 `s.look.coat`。体は `Art.hero({who,coat})`、データは `assets/{kinu,sugi,natsume,yukiwa,tetsu,hoshimi}.bin`＝`WHO=名前 hero_mh.py`（体つき・髪・ひげの表は `blender/folk_mh.py`。WHO なしなら 主人公が 前と1バイトも 変わらない＝必ず cmp で確かめる）。近づいた時に `Body.one` で読む。`UI.open==='folk'` の間だけ 止まっている世界で `Folk.tick`（人とカメラ）を 動かす。ほかの画面で `Game.later` は 進まないので `setTimeout` を使う。試験 `folk`（しくみ。SH=0,1 UP=1 で 絵）・`folkface`（WH=人 V=012 向き）・`folkui`・`mem`（1分ごとの 物の数）。
 - **木もれ日**（12c_gfx.js `shafts`・強さ `shaftOn`）：画質 中・高だけ。影の地図を たどる。横向きの 光を 強くすると 画面が 白く ぼける（1回 やって 直した）。`Gfx.noSh=1` で 消える（NOSH=1 で 撮って 比べる）、重さは `shperf`。
 - 毛（03b_art.js の `furMat`）を いじったら：絵は `SP=名前,… NOHUD=1 … fur`、重さは `furperf`（毛あり・なしを 2回ずつ、約5秒）。**catch などの 流れの試験の 所要時間は 28〜73秒と ぶれるので、重さの 比べに 使わない。** 頂点の計算で `objectNormal` は もう 骨で 回っている。毛を のばす向きは `normal` を 使う。
@@ -428,6 +433,8 @@
 - **2つ目の戦場「潮門ドック」（第6版、`S.map` 1）**：形は blender/dock.py（`from map import *`。高さ 底0・船の中2.1・岸3.4・甲板4.6）、光は day.py（朝）。作り方：作業場所を分けて `MAP=dock TS=作業場所/d2 python scene.py`→`bake.py pv 48`→`bake.py lm 20`→`pack.py 出力先`→`pack.mjs`。`teccho/dock.{bin,json}`・`t/lm_d.avif` になる（銃・兵士・こわれる物は 港の world.bin にだけ 入っている）。**灯りは10個まで**（scene.py が 止める）。
 - **場所の決まりごとは 1つの表**：港＝phys.js の `HARB`、ドック＝dock.py の `CFG`（海・出る場所・陣地・雨・きり・映りこみ・格子の高さ）。`ph.C`／`G.C`／`g.C` で見る。**座標や高さを 決め打ちで 足さない。** 入れかえは `g.swap(番号)`→main.js の `field()`（W・ph・nav・G・fx・view を 作り直す。**`window.__t.G` も 別の物に なる**ので、試験は `t.busy()` が 終わってから `t.G` を 取り直す）。
 - 遊び方「爆破」（`mode:'bomb'`、第7版）は modes.js の `Siege`（表 `SG`＝時間。`G.siege`）。攻めは いつも 西から（出る場所 `sp[0]`）・守りは 東から、組が 入れかわる。しるしは 場所の表の `site`（A・B）。守りが 先に着ける所に 置く。COM の考えは `Siege.plan`。攻め勝ち 5〜7割（COM同士）。倒れた後の 3倍速は main.js の `ffK`。見た目は gear.js の `SiegeView`。`win`＝何回 取れば 勝ちか（試験は 1）。
+- 「この試合の 一番」（best.js の `Best`）：直前10秒の 姿 `KEY` と 出来事を 書きとめ、点の高い 撃破だけ 残す。再生は main.js の `repStep`（`rp` がある間は `G.step` を 動かさない）。**`eye`・`ht` は 計算で出る値なので `KEY` に 入れない。** 人に 新しい 姿の値を 足したら `KEY` にも。試験 `test/best.js`。
+- 得点表は main.js の `board()`（Tab／SELECT／スマホは 上の得点を おしている間）。操作を いじったら `NODE_PATH=$(npm root -g) node teccho-src/test/inputs.js`（キー・マウス・パッド・指の 全操作）。
 - 満ち潮：`tideStep`（`G.tide`＝水面の高さ、`G.tdP` 1 警報／2 水、`G.deep(m)`、COM は `dryUp` で 上がる）。水面は FS_SEA の `TIDE`。**映りこみ（o1 の4つ目）は、面に足した 映りこみの量と 必ず同じにする**（合成側が その分を 引くので、ちがうと 真っ黒になる）。
 - 未確認：本物の GPU での速さ（1440p・60コマは 目標で、測れていない。画質「高い」で 1コマ 約550回・346万三角）、実機、耳で聞いた音。
 

@@ -49,7 +49,7 @@ export class Gfx{
   const W0=this.W;N.mesh=N.mesh.filter(m=>!keep(m.name));this.W={...N,mats:W0.mats,pmetal:W0.pmetal,bones:W0.bones,parts:W0.parts};this.M={};this.geos(this.W,bin);this.lights(this.W,bin);this.map=k;this.p.fin.uniforms.uNt.value=0;on(.7);this.world();this.re=1}
  // 時間帯：0 夕暮れ／1 月夜（光の絵・空・頂点の光を 入れかえる）
  night(){return this.nj||(this.nj=(async()=>{const b=this.base,N=this.W.night,q=this.q;const img=(f,r)=>this.img(f,r);
-  const [lm,sky,buf]=await Promise.all([img(q.lm>1?'lm2_n.avif':'lm_n.avif'),img(q.sky>1?'sky2_n.avif':'sky_n.avif',1),binf(b+'night')]);const B=new Uint8Array(buf);const t=this.p3(B,N.probe);
+  const [lm,sky,buf]=await Promise.all([img((q.lm>1?'lm2':'lm')+(this.map?'_dn':'_n')+'.avif'),img(q.sky>1?'sky2_n.avif':'sky_n.avif',1),binf(b+(this.map?'dock_n':'night'))]);const B=new Uint8Array(buf);const t=this.p3(B,N.probe);
   const bk=this.W.mesh.filter(m=>m.a.bkn).map(m=>[m.g.attributes.bk,this.dec1(B,m.a.bkn[0],m.a.bkn[1],m.n,m.a.bkn[2])]);this.nset={lm,sky,pr:t,bk,W:N};return this.nset})().catch(e=>{this.nj=null;throw e}))}
  async setTod(k){if(k===this.tod)return;if(k&&!this.nset)await this.night();const N=this.nset,W=this.W,U=this.U;if(!this.dset)this.dset={lm:this.tx.lm,sky:this.tx.sky,pr:U.tProbe.value,bk:N.bk.map(([a])=>[a,a.array.slice()]),W:{probe:W.probe,sun:W.sun,sunc:W.sunc,sky:W.sky,lmmax:W.lmmax}};const D=k?N:this.dset;this.tod=k;this.p.fin.uniforms.uNt.value=k?1:0;
   for(const [a,b] of D.bk){a.array.set(b);a.needsUpdate=true}this.tx.lm=D.lm;this.tx.sky=D.sky;U.tProbe.value=D.pr;U.uSunD.value.set(...D.W.sun).normalize();U.uSunC.value.set(...D.W.sunc);W.lmmax=D.W.lmmax;W.sky=D.W.sky;W.probe=D.W.probe;
