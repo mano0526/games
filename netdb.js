@@ -28,7 +28,7 @@
       set: function (p, v) { return db.ref(root + p).set(v); },
       update: function (p, v) { return db.ref(root + p).update(v); },
       remove: function (p) { return db.ref(root + p).remove(); },
-      on: function (p, ty, cb) { var r = db.ref(root + p); var f = function (s) { cb(s.key, s.val()); }; r.on(ty, f); return function () { r.off(ty, f); }; },
+      on: function (p, ty, cb, bad) { var r = db.ref(root + p); var f = function (s) { cb(s.key, s.val()); }; r.on(ty, f, function (e) { if (bad) bad(e); else console.warn('NetDB', e && e.message); }); return function () { r.off(ty, f); }; },
       dis: function (p) { db.ref(root + p).onDisconnect().remove(); },
       undis: function (p) { db.ref(root + p).onDisconnect().cancel(); }
     };
@@ -88,7 +88,8 @@
     bomber: { name: 'ドッカン・ひろば', url: 'bomber.html', join: 'room' },
     fall: { name: 'ドロップ・バトル', url: 'fall.html', join: 'room' },
     block: { name: 'block', url: 'block.html', join: 'room' },
-    gake: { name: 'ガケップチ', url: 'gake.html', join: 'join' }
+    gake: { name: 'ガケップチ', url: 'gake.html', join: 'join' },
+    teccho: { name: '鉄潮', url: 'teccho.html', join: 'room' }
   };
   var lobby = {
     GAMES: GAMES,

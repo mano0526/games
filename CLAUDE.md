@@ -186,6 +186,11 @@
 - URL に `?np=local` を付けると Firebase の代わりに同じブラウザ内の仕組み（netplay は BroadcastChannel、fakeroom は localStorage）でつながる。
 - Chromium 起動オプション: `--autoplay-policy=no-user-gesture-required --disable-features=WebRtcHideLocalIpsWithMdns`
 
+## 公式の模擬サーバーで 試す（2026-12-25）
+- 環境「games」から 本番の Firebase と gstatic に 通信できる。**本番で 試す時は 量を 少しに**（ユーザーの条件：お金が かからないこと）。
+- 模擬サーバー：`https://storage.googleapis.com/firebase-preview-drop/emulator/firebase-database-emulator-v4.11.2.jar` を `java -jar … --host 127.0.0.1 --port 9000`。決まりは `PUT /.settings/rules.json?ns=claude-4d377-default-rtdb`（`Authorization: Bearer owner`）。鉄潮は `EMU=http://127.0.0.1:9000 FB=firebase-*-compat.jsの置き場 CLEAN=1 node teccho-src/test/online.js`（CLEAN＝使った後に 何も 残らないか）。ほかのゲームも netdb.js・netplay.js の `databaseURL` を 差しかえれば 試せる。
+- `NetDB` の `on` は 4つ目に「断られた時」の関数を 渡せる。**部屋を 消す時は、消し終わってから `undis`**（先に外すと、すぐ ページを 閉じた時に 残る）。
+
 ## 決定事項・ユーザーの好み
 - block：手に持った物の「持ち方」が不自然なのは とても気になる／持ち物の画面は 大きく（2026-11-18 ユーザー指摘）。新しい持ち物・画面を足すときは 必ず 見た目を撮って確かめる。
 - 結果が出る場面（サイコロ・カードをめくる・れんさ など）には 動き・音・大きな文字の演出を必ず入れる（「あっさりしすぎ」はNG、2026-11-16 ユーザー指摘）。
@@ -410,7 +415,7 @@
 - 未確認：本物のGPUでの 1440p・毎秒60コマ（この環境に GPU がない。重い時は 解像度を自動で下げる）、実機、コントローラー実物、耳で聞いた音。
 
 ## 鉄潮（teccho.html、2026-12-25 新規）
-- ユーザーの依頼は「Unreal Engine で 超リアルな一人称の対戦」。**Unreal は この環境で手に入らなかった**（公式サイトは通信不可、GitHub の元データは権限なし、GPU なし）ので、素材・間接光は Blender（Cycles）、遊ぶ部分は three.js で作った。Unreal製とは 絶対に書かない。オンラインは なし。
+- ユーザーの依頼は「Unreal Engine で 超リアルな一人称の対戦」。**Unreal は この環境で手に入らなかった**（公式サイトは通信不可、GitHub の元データは権限なし、GPU なし）ので、素材・間接光は Blender（Cycles）、遊ぶ部分は three.js で作った。Unreal製とは 絶対に書かない。オンラインは 第8版から。
 - 遊び：1〜3対3、撃破数／陣地。3つの銃を持ちかえ（ar 万能・sg 7m以内・sn 頭で1発）。核は **時雨**（約1分ごと15秒。足音が消え 見通しが落ちる＝攻めこむ好機で 危険）。
 - 作り方：`bash teccho-src/build.sh node_modulesのある所`（three・esbuild・three-mesh-bvh・meshoptimizer）→ `teccho/game.js`。素材は blender/（TS=作業場所 MH=MakeHumanの素体）：get → texprep → scene（map.py）→ bake.py → dn.py → soldier.py・guns.py・sniper.py → packtex.py・sky.py → pack.py → pack.mjs。
 - web/：glsl（材質の式）・post（後処理）・gfx（描く順番）・phys（当たり・道さがし）・rig（兵士の骨・足のIK・倒れ方）・vm（自分の腕と銃。リロードの動き）・fx（火花・薬莢・旗・海鳥・壊れる物）・audio（全部 合成音）・game（ルールとCOM。画面なしでも動く）・main（入力・カメラ・HUD・メニュー）。
@@ -433,9 +438,10 @@
 - 「この試合の 一番」（best.js の `Best`）：直前10秒の 姿 `KEY` と 出来事を 書きとめ、点の高い 撃破だけ 残す。再生は main.js の `repStep`（`rp` がある間は `G.step` を 動かさない）。**`eye`・`ht` は 計算で出る値なので `KEY` に 入れない。** 人に 新しい 姿の値を 足したら `KEY` にも。試験 `test/best.js`。
 - 得点表は main.js の `board()`（Tab／SELECT／スマホは 上の得点を おしている間）。操作を いじったら `NODE_PATH=$(npm root -g) node teccho-src/test/inputs.js`（キー・マウス・パッド・指の 全操作）。
 - 満ち潮：`tideStep`（`G.tide`＝水面の高さ、`G.tdP` 1 警報／2 水、`G.deep(m)`、COM は `dryUp` で 上がる）。水面は FS_SEA の `TIDE`。**映りこみ（o1 の4つ目）は、面に足した 映りこみの量と 必ず同じにする**（合成側が その分を 引くので、ちがうと 真っ黒になる）。
-- **オンライン（第8版）**：`netgame.js`（`NetGame`＝決まりだけ。画面も 通信も 知らない）、`net.js`（WebRTC の 2本 → 9秒で だめなら Firebase で 中継。`?relay=1` で 中継を 試す）、`room.js`（部屋。`OM`＝オンラインで できる遊び方、6人まで。部屋主が ぬけると 終わり）。体力・撃破・得点・時間は 部屋主が 決め、自分の 移動と 銃は 自分の端末で 遅れなく 動かす。部屋主は 銃・連射・当たった場所・速さを 確かめて 断る（理由は `net.why`）。自分の組は どの端末でも 必ず 0（`ft()` で 裏返す）。**新しい出来事を 足したら `FW` にも、人の状態を 足したら `share` にも。** DB は `np/teccho/`。本物の Firebase では 未確認。
+- **オンライン（第8版）**：`netgame.js`（`NetGame`＝決まりだけ。画面も 通信も 知らない）、`net.js`（WebRTC の 2本 → 9秒で だめなら Firebase で 中継。`?relay=1` で 中継を 試す）、`room.js`（部屋。`OM`＝オンラインで できる遊び方、6人まで。部屋主が ぬけると 終わり）。体力・撃破・得点・時間は 部屋主が 決め、自分の 移動と 銃は 自分の端末で 遅れなく 動かす。部屋主は 銃・連射・当たった場所・速さを 確かめて 断る（理由は `net.why`）。自分の組は どの端末でも 必ず 0（`ft()` で 裏返す）。**新しい出来事を 足したら `FW` にも、人の状態を 足したら `share` にも。** DB は `np/teccho/`。公式の 模擬サーバー＋本物の 通信部品では 確かめた。本番の Firebase と 実際の回線では 未確認。
 - きまりは `rules.js` の `LAWS`（9つ）と `PRES`（まとめて えらぶ組）。`G.law`。`foe(a,b)`＝弾が 当たる相手（味方に当たる きまりなら 味方も）、`foes(m)`＝相手の組だけ。遊び方「決闘」は modes.js の `Duel`（`Siege` を 受けつぐ。**`G.siege` を 見る所は `G.siege.duel` も 考える**）、「動く陣地」は `G.hill`。
 - ホームと 部屋の 兵士は `lobby.js` の `Lobby`（カメラの場所 `CAM`）。メニューは 札で 分ける（main.js の `TBS`・項目の `tb`）。右の説明は `side()`。
+- 持ち物の 効き目（手榴弾・煙幕・閃光・のぞきこみ）は `kit.mjs`。
 - 試験の追加：`net.mjs`（にせの通信で 何台も。遅れ・抜け・`LAW=`）、`online.js p2p|relay|err`（本物のページ 2〜3枚）、`fuzz.mjs 秒 種`（でたらめ操作。値の こわれ・外へ 出る・めりこみ・終わらない を さがす）、`newmodes.mjs`（決闘と 動く陣地の 長さと 偏り）。**試験を 作ったら わざと こわして、気づくかを 確かめる。**
 - 未確認：本物の GPU での速さ（1440p・60コマは 目標で、測れていない。画質「高い」で 1コマ 約550回・346万三角）、実機、耳で聞いた音。
 
@@ -446,7 +452,7 @@
 - アルチキ風「ワナワナ・ラン」は作成済み（2026-11-15）。ユーザー未確認。オンラインは Firebase 本番で未確認。
 - キッチンはユーザー未確認（2026-11-15：全22ステージ自動通しプレイOK、スマホの横画面でタイトルが大きすぎるのと、ステージ名とヒントの重なりを修正。オンラインボタンは右上）。
 - 一覧ページの「いま開いている部屋」は実施済み（2026-11-15）。
-- Firebase のルールはテストモード（2026年12月中旬に期限切れ）。`{"rules":{".read":false,".write":false,"np":{"$game":{".read":true,".write":true}}}}` に変更してもらう必要あり（ユーザー作業）。
+- **Firebase は 2026-12-25 に 全部の場所で「Permission denied」（テストモードの 期限切れと 見られる。全ゲームの オンラインが 止まっている）。**`{"rules":{".read":false,".write":false,"np":{"$game":{".read":true,".write":true}}}}` に変更してもらう必要あり（ユーザー作業）。
 - TURN サーバー未導入。
 - iPhone 実機での確認はまだ少ない。
 - あそび大全は ユーザー未確認。オンライン（Firebase 本番）も未確認。
