@@ -1,0 +1,5 @@
+// 青わらの山の むれ所
+const out=[],ck=(n,v)=>out.push((v?'OK ':'NG ')+n);const Z=g.bz,M=Z.MU;const go=async mt=>{Z.stop();g.SV.tier=0;localStorage.removeItem('hari_biz1');await g.start('biz');Z.save();const b=JSON.parse(localStorage.hari_biz1);Z.B.done=true;Z.stop();localStorage.hari_biz1=JSON.stringify({...b,mt,nn:[2,3,4][mt],tut:4,pf:5,gs:3,rts:3,hay:null,it:null,fd:null,v0:0,lv:{tool:2,bag:3}});await g.start('biz');g.intro=0;S(3);return Z.B};
+let B=await go(1);g.hu.place(0,1.5,Math.PI);S(5);Z.rtT=999;Z.gdT=999;const sum=()=>g.hay.ht.reduce((a,b)=>a+b,0),dig=()=>Z.dig({k:1,p:g.cam.position.clone().set(M.q.x,0,M.q.z)},0,3);
+const wait=()=>{M.T=0;let k=0;while(!M.q&&k++<200)S(1)};wait();ck('湯気が 立つ',!!M.q);S(90);let y=B.yen,s=sum();dig();const e=B.yen-y;ck('早いと すこし ＋'+e,!M.q&&e>0);wait();let k=0;while(!M.ripe()&&k++<400)S(1);ck('こくなる '+(k/30).toFixed(1)+'秒',M.ripe());y=B.yen;s=sum();dig();ck('はじける ＋'+(B.yen-y)+' 藁'+(s-sum()).toFixed(0),B.yen-y>e*3&&s-sum()>50);S(60);wait();S(30*19);ck('待ちすぎると さめる',!M.q||M.q.t<3);
+ck('物が 床の下に ない',g.items.every(i=>i.got||i.p.y<-5||i.p.y>=.012));Z.stop();ck('やめると 消える',!M.q);B=await go(0);S(400);ck('ほかの山には 出ない',!M.q);return out.join('\n')

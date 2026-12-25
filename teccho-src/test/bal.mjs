@@ -1,0 +1,4 @@
+// 銃ごとの強さ：同じ強さのCOM 3対3で、撃破÷やられた を 銃べつに数える（使い方：node bal.mjs 試合数）
+import {Game,WP} from '../web/game.js';import fs from 'fs';const W=JSON.parse(fs.readFileSync('/home/user/games/teccho/world.json'));const g=new Game(W);const N=+process.argv[2]||10;
+for(const lv of[1,2]){const k={},d={},t={};g.ev=(n,e)=>{if(n!=='kill'||!e.by||e.by===e.e||e.boom||e.melee)return;k[e.w]=(k[e.w]||0)+1;d[e.e.kit[0]]=(d[e.e.kit[0]]||0)+1};for(let i=0;i<N;i++){g.start({n:3,mode:i&1?'zone':'kill',lv,time:240,lim:0,demo:1});for(let j=0;j<240*60&&g.st!=='over';j++){g.step(1/60);if(j%30===0)for(const m of g.men)if(m.alive)t[m.kit[0]]=(t[m.kit[0]]||0)+.5}}
+console.log('強さ',lv,Object.keys(WP).map(w=>`${w} 撃破${k[w]||0} やられ${d[w]||0} 比${((k[w]||0)/(d[w]||1)).toFixed(2)} 1分${(60*(k[w]||0)/(t[w]||1)).toFixed(2)}`).join(' / '))}

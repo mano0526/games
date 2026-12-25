@@ -79,6 +79,7 @@ const W = {
   isleAt(x, z) { let best = null, bd = 1e9; for (const I of this.isles) { if (!I.joined) continue; const q = Math.hypot(x - I.cx, z - I.cz) - I.R; if (q < bd) { bd = q; best = I; } } return best; },
   // 地面の高さ。y を わたすと、橋の下に いる時は 橋を 見ない
   h(x, z, y) {
+    if (x > 1200) return Cave.h(x, z, y);
     let r = -6; for (const I of this.isles) { const lx = x - I.cx, lz = z - I.cz; if (Math.abs(lx) < I.S && Math.abs(lz) < I.S) { let v = this.lh(I, lx, lz); v = v < -2 && I.id === 5 ? -6 : v + I.y; if (I.id === 5 && y !== undefined && y < v - 6) continue; if (v > r) r = v; } }
     for (const B of this.bridges) { const dx = x - B.x, dz = z - B.z, t = (dx * B.ux + dz * B.uz) / B.len; if (t < -.01 || t > 1.01) continue; const s = Math.abs(dx * B.uz - dz * B.ux); if (s > 1.7) continue; const by = this.by(B, t); if (y === undefined || y > by - 1.4) r = Math.max(r, by); }
     return r;
@@ -135,6 +136,7 @@ const W = {
   near(x, z, r, f) { for (let i = Math.floor((x - r) / 8); i <= Math.floor((x + r) / 8); i++) for (let j = Math.floor((z - r) / 8); j <= Math.floor((z + r) / 8); j++) { const a = this.hash.get(i + ',' + j); if (a) for (const n of a) if (!n.dead) { const q = Math.hypot(this.nx(n) - x, this.nz(n) - z); if (q < r) f(n, q); } } },
   // 木・岩・建物に ぶつかったら 外へ 押し出す
   collide(p, r, skipB) {
+    if (p.x > 1200) { Cave.clampIn(p, r); return; } for (const o of Game.mouths) { const q = Math.hypot(p.x - o.pos.x, p.z - o.pos.z), m = 1.95 + r; if (q < m && q > .001 && p.y < o.pos.y + 2.5) { p.x = o.pos.x + (p.x - o.pos.x) / q * m; p.z = o.pos.z + (p.z - o.pos.z) / q * m; } }
     this.near(p.x, p.z, r + 1.6, (n, q) => { const R = PROP[n.k].r * n.s; if (!R) return; if (p.y > this.ny(n) + 3) return; const m = R + r; if (q < m && q > .001) { p.x = this.nx(n) + (p.x - this.nx(n)) / q * m; p.z = this.nz(n) + (p.z - this.nz(n)) / q * m; } });
     if (!skipB && typeof Base !== 'undefined') for (const b of Base.list) { const D = BLD[b.k]; if (D.walk) continue; const q = Math.hypot(p.x - b.x, p.z - b.z), m = D.r * .85 + r; if (q < m && q > .001 && p.y < b.y + 2.6) { p.x = b.x + (p.x - b.x) / q * m; p.z = b.z + (p.z - b.z) / q * m; } }
     const I = this.isles[1]; if (I.joined) { const q = Math.hypot(p.x - I.cx, p.z - I.cz), m = 4 + r; if (q < m && q > .001) { p.x = I.cx + (p.x - I.cx) / q * m; p.z = I.cz + (p.z - I.cz) / q * m; } }
@@ -143,9 +145,9 @@ const W = {
     n.hp -= dmg; n.shake = 1; n.sd = dir || 0; const D = PROP[n.k]; if (n.hp > 0) return false; n.dead = 200 + rand(80); this.setNode(n); return D.drop;
   },
   update(dt, P) {
-    this.wind.value += dt; this.t += dt / DAYLEN; if (this.t >= 1) { this.t -= 1; this.day++; Game.newDay && Game.newDay(); }
+    this.wind.value += dt; if (Cave.on) { Cave.light(); this.lamps(P, dt); return; } this.t += dt / DAYLEN; if (this.t >= 1) { this.t -= 1; this.day++; Game.newDay && Game.newDay(); }
     for (const n of this.nodes) { if (n.shake > 0) { n.shake = Math.max(0, n.shake - dt * 4); this.setNode(n); } if (n.dead) { n.dead -= dt; if (n.dead <= 0) { if (dist2(this.nx(n), this.nz(n), P.x, P.z) < 14 || Base.inside(this.nx(n), this.nz(n))) n.dead = 20; else { n.dead = 0; n.hp = n.max; this.setNode(n); } } } }
-    this.light(P); this.lamps(P, dt); this.grass(P);
+    this.light(P); Wx.light(); this.lamps(P, dt); this.grass(P);
     const L = this.isles[4].lava; if (L) L.material.color.setHSL(.06 + Math.sin(this.wind.value * 1.3) * .012, 1, .58);
   },
   // --- 空と 光 ---
@@ -170,7 +172,7 @@ const W = {
   // 灯り：近くの 火と ちょうちんが まわりを てらす。数は いつも 同じ（変えると 作り直しで つっかえる）
   LAMP: { torch: [.62, 1.1, '#ffa24e', 15], lantern: [0, 1.6, '#ffc070', 11], pot: [0, .9, '#ff7a2c', 13], furnace: [0, .8, '#ff6a20', 17], gen: [0, 1.7, '#ffe2a0', 12], hut: [0, 1.3, '#ffb060', 9], minehole: [.95, 1.45, '#ffa24e', 9] },
   lamps(P, dt) {
-    const L = this._lp || (this._lp = Array.from({ length: COARSE ? 2 : 4 }, () => { const l = new T.PointLight('#ffa24e', 0, 11, 1.6); this.scene.add(l); return { l, b: null, v: 0 }; })); this.lampT = (this.lampT || 0) - dt;
+    const L = this._lp || (this._lp = Array.from({ length: COARSE ? 2 : 4 }, () => { const l = new T.PointLight('#ffa24e', 0, 11, 1.6); this.scene.add(l); return { l, b: null, v: 0 }; })); this.lampT = (this.lampT || 0) - dt; if (Cave.on) { Cave.lamp(L, dt); return; }
     if (this.lampT < 0) { this.lampT = .5; const near = this.night > .05 ? Base.list.filter(b => this.LAMP[b.k] && dist2(b.x, b.z, P.x, P.z) < 34).sort((a, b) => dist2(a.x, a.z, P.x, P.z) - dist2(b.x, b.z, P.x, P.z)).slice(0, L.length) : []; for (const q of L) q.on = near.includes(q.b); for (const b of near) if (!L.some(q => q.b === b)) { const q = L.find(o => !o.on && o.v < .02); if (q) { const d = this.LAMP[b.k], c = Math.cos(b.rot), s = Math.sin(b.rot), z = b.k === 'furnace' ? 1.5 : b.k === 'minehole' ? 1.3 : 0; q.b = b; q.on = true; q.l.position.set(b.x + d[0] * c + z * s, b.y + d[1], b.z - d[0] * s + z * c); q.l.color.set(d[2]); q.p = d[3]; } } }
     for (const q of L) { q.v = damp(q.v, q.on ? 1 : 0, 6, dt); const t = this.wind.value * 7 + (q.b ? q.b.x * 3 : 0); q.l.intensity = q.b ? q.v * q.p * smooth(.05, .7, this.night) * (1 + (Math.sin(t) * .6 + Math.sin(t * 2.3) * .4) * .08) : 0; }
   },
@@ -184,8 +186,8 @@ const W = {
   },
   // 海：浅瀬は すけて 青緑、沖は 深い 青。波の 面で 空と 日の光を うつす
   makeSea() {
-    this.seaU = { t: this.wind, eye: { value: new T.Vector3() }, top: this.skyU.top, bot: this.skyU.bot, sunD: this.skyU.sunD, sunC: this.skyU.sunC, nightA: this.skyU.nightA, cov: this.skyU.cov, hm: { value: null }, fogC: { value: this.scene.fog.color } }; this.shore(); const g = new T.PlaneGeometry(2600, 2600, 1, 1); g.rotateX(-Math.PI / 2);
-    this.sea = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, uniforms: this.seaU, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: `varying vec3 w;uniform float t,nightA,cov;uniform vec3 top,bot,sunD,sunC,eye,fogC;uniform sampler2D hm;${SKYGL}
+    this.seaU = { fd: { value: .0032 }, t: this.wind, eye: { value: new T.Vector3() }, top: this.skyU.top, bot: this.skyU.bot, sunD: this.skyU.sunD, sunC: this.skyU.sunC, nightA: this.skyU.nightA, cov: this.skyU.cov, hm: { value: null }, fogC: { value: this.scene.fog.color } }; this.shore(); const g = new T.PlaneGeometry(2600, 2600, 1, 1); g.rotateX(-Math.PI / 2);
+    this.sea = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, uniforms: this.seaU, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: `varying vec3 w;uniform float t,nightA,cov,fd;uniform vec3 top,bot,sunD,sunC,eye,fogC;uniform sampler2D hm;${SKYGL}
       float wv(vec2 p){float h=0.,a=.5;vec2 q=p;for(int i=0;i<WVN;i++){float s=float(i);q=mat2(.8,-.6,.6,.8)*q*1.72+vec2(t*(.32+s*.12),-t*.21);h+=a*(1.-abs(nz2(q)*2.-1.));a*=.52;}return h;}
       void main(){vec3 V=eye-w;float D=length(V);V/=D;vec2 p=w.xz*.13;float e=.06+D*.0009;float h=wv(p),hx=wv(p+vec2(e,0.)),hz=wv(p+vec2(0.,e));float am=.085/(e*7.7)*mix(1.,.3,smoothstep(40.,320.,D));vec3 N=normalize(vec3((h-hx)*am*2.2,1.,(h-hz)*am*2.2));
       vec2 uvm=w.xz/800.+.5;float dep=5.;if(all(greaterThan(uvm,vec2(0.)))&&all(lessThan(uvm,vec2(1.))))dep=5.-texture2D(hm,uvm).r*7.;dep=max(0.,dep);
@@ -196,7 +198,7 @@ const W = {
       float day=1.-nightA*.93;vec3 deep=vec3(.006,.05,.085)*day,sh=vec3(.05,.27,.27)*day;vec3 bodyC=mix(sh,deep,1.-exp(-dep*.62))+vec3(.02,.09,.08)*h*day*.35;vec3 c=mix(bodyC,sk,F);
       vec3 L=sunD*sign(sunD.y+.05),H=normalize(L+V);float sp=pow(max(dot(N,H),0.),420.)*9.+pow(max(dot(N,H),0.),60.)*.22;c+=sunC*sp*mix(1.,.12,nightA);
       float fo=smoothstep(.75,.0,dep+(nz2(w.xz*1.3+t*.2)-.5)*.6)*.75;float ln=smoothstep(.12,.0,abs(fract(dep*.75+t*.12)-.5)-.02-.1*nz2(w.xz*.8))*smoothstep(2.4,.3,dep)*smoothstep(.35,.7,nz2(w.xz*.55-t*.1))*.5;float f=clamp((fo+ln)*(.35+.9*nz2(w.xz*3.7+t*.35)),0.,1.);f=max(f,smoothstep(.86,.97,h)*.22*smoothstep(220.,30.,D));c=mix(c,vec3(.8,.86,.88)*(day*.95+.03),f);
-      float a=clamp(1.-exp(-dep*1.7)+F*.6+f,0.,1.);float fg=1.-exp(-D*D*.0032*.0032);c=mix(c,fogC,fg);gl_FragColor=vec4(c,max(a,fg));
+      float a=clamp(1.-exp(-dep*1.7)+F*.6+f,0.,1.);float fg=1.-exp(-D*D*fd*fd);c=mix(c,fogC,fg);gl_FragColor=vec4(c,max(a,fg));
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }`, defines: COARSE ? { WVN: 3 } : { WVN: 5, CLD: 1 } })); this.sea.renderOrder = 2; this.scene.add(this.sea);
@@ -208,8 +210,8 @@ const W = {
     this._o = this._o || new T.Object3D(); const mk = (g, n) => { const m = new T.InstancedMesh(g, Land.leafMat({ grass: 1, sh: 'g' }), n); m.frustumCulled = false; m.receiveShadow = true; m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); this.scene.add(m); return m; }; this.gR = COARSE ? 24 : 46; const k = COARSE ? .55 : 1; this.gms = [mk(tuftGeo('grass', 3, 1.05, .5), 3600 * k | 0), mk(tuftGeo('grass2', 3, 1.0, .52), 2600 * k | 0), mk(tuftGeo('tuft', 2, .72, .58), 1100 * k | 0), mk(tuftGeo('fern', 2, .95, .46), 420), mk(tuftGeo('nettle', 2, .38, .68), 320), mk(tuftGeo('flower', 2, .8, .42), 320)]; this.gp = [1e9, 1e9];
   },
   grass(P, force) {
-    if (!force && dist2(P.x, P.z, this.gp[0], this.gp[1]) < 2.5) return; this.gp = [P.x, P.z]; const s = COARSE ? .95 : .82, R = this.gR, o = this._o, ns = [0, 0, 0, 0, 0, 0]; const ci = Math.round(P.x / s), cj = Math.round(P.z / s), K = Math.ceil(R / s), I = this.isleAt(P.x, P.z);
-    if (I) { const G = GRASSY[I.id], cA = this._ga || (this._ga = new T.Color()), cB = this._gb || (this._gb = new T.Color()); for (let j = cj - K; j <= cj + K; j++) for (let i = ci - K; i <= ci + K; i++) { const a = hash2(i, j, 1), b = hash2(i, j, 2), x = (i + a) * s, z = (j + b) * s, q = dist2(x, z, P.x, P.z); if (q > R) continue; const lx = x - I.cx, lz = z - I.cz, y = this.lh(I, lx, lz); if (y < 2.05) continue; const dn = fbm(x * .09, z * .09, 7, 2); if (dn + (b - .5) * .16 < G.lim) continue; if (Math.hypot(lx - I.d.boss[0], lz - I.d.boss[1]) < 13) continue; const sx = this.lh(I, lx + .6, lz) - y, sz = this.lh(I, lx, lz + .6) - y; if (Math.abs(sx) + Math.abs(sz) > .55) continue; if (Base.list.length && Base.blocked(x, z)) continue; const r = hash2(i, j, 9), fr = q / R; if (fr > .42 && hash2(i, j, 11) > lerp(.95, .3, (fr - .42) / .58)) continue; let k = 0; while (k < 5 && r > G.p[k]) k++; const m = this.gms[k]; if (ns[k] >= m.instanceMatrix.count) continue;
+    if (Cave.on) return; if (!force && dist2(P.x, P.z, this.gp[0], this.gp[1]) < 2.5) return; this.gp = [P.x, P.z]; const s = COARSE ? .95 : .82, R = this.gR, o = this._o, ns = [0, 0, 0, 0, 0, 0]; const ci = Math.round(P.x / s), cj = Math.round(P.z / s), K = Math.ceil(R / s), I = this.isleAt(P.x, P.z);
+    if (I) { const G = GRASSY[I.id], cA = this._ga || (this._ga = new T.Color()), cB = this._gb || (this._gb = new T.Color()); for (let j = cj - K; j <= cj + K; j++) for (let i = ci - K; i <= ci + K; i++) { const a = hash2(i, j, 1), b = hash2(i, j, 2), x = (i + a) * s, z = (j + b) * s, q = dist2(x, z, P.x, P.z); if (q > R) continue; const lx = x - I.cx, lz = z - I.cz, y = this.lh(I, lx, lz); if (y < 2.05) continue; const dn = fbm(x * .09, z * .09, 7, 2); if (dn + (b - .5) * .16 < G.lim) continue; if (Math.hypot(lx - I.d.boss[0], lz - I.d.boss[1]) < 13) continue; const sx = this.lh(I, lx + .6, lz) - y, sz = this.lh(I, lx, lz + .6) - y; if (Math.abs(sx) + Math.abs(sz) > .55) continue; if (Base.list.length && Base.blocked(x, z)) continue; if (Game.mouths.some(m => dist2(x, z, m.pos.x, m.pos.z) < 2.6)) continue; const r = hash2(i, j, 9), fr = q / R; if (fr > .42 && hash2(i, j, 11) > lerp(.95, .3, (fr - .42) / .58)) continue; let k = 0; while (k < 5 && r > G.p[k]) k++; const m = this.gms[k]; if (ns[k] >= m.instanceMatrix.count) continue;
       o.position.set(x, y + I.y - .03, z); o.rotation.set(sz * .8, a * 6.28, -sx * .8); o.scale.setScalar((.62 + b * .75 + smooth(G.lim, G.lim + .25, dn) * .35) * smooth(R, R * .8, q) * G.s * (1 + smooth(.42, .9, fr) * .45)); o.updateMatrix(); m.setMatrixAt(ns[k], o.matrix); cA.set(G.c[0]).lerp(cB.set(G.c[1]), b * .6 + fbm(x * .05, z * .05, 3, 2) * .5); m.setColorAt(ns[k], cA); ns[k]++; } }
     this.gms.forEach((m, k) => { m.count = ns[k]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; });
   },
