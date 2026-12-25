@@ -94,7 +94,8 @@ body:has(#menu:not(.hide)) #toast{visibility:hidden}
 .warps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:min(96vw,1100px);max-height:34vh;overflow:auto}.warps small{display:block;font-size:13px;color:#f1d9b0}
 #mapv:has(.warps) #mapc{max-height:46vh}
 .card.cset{scroll-padding-bottom:84px}.cset>div:last-child{position:sticky;bottom:-18px;background:#2a1c1a;padding:8px 0 10px;margin-bottom:-10px}
-body:has(#mapv:not(.hide)) #toast{top:auto;bottom:14px}body.inv #ban,body:has(#mapv:not(.hide)) #ban{display:none}
+body:has(#mapv:not(.hide)) #toast{top:auto;bottom:14px}button.vow{display:flex;align-items:center;gap:10px;text-align:left;font-size:17px}button.vow img{width:30px;height:30px;object-fit:contain;image-rendering:pixelated}button.vow small{display:block;font-size:14px;color:#f3dfc0}button.vow.sel small{color:#2a1408}.bkg.wide:has(.vow){grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}@media(max-height:480px){.bkg.wide:has(.vow){grid-template-columns:repeat(3,1fr);gap:6px}button.vow{font-size:15px;padding:5px 8px;gap:7px}button.vow img{width:24px;height:24px}button.vow small{font-size:12.5px;line-height:1.25}.book:has(.vow)>p{font-size:13px!important}.book:has(.vow){gap:4px;padding:8px 14px}.book:has(.vow) h2{font-size:18px;margin:0}.book:has(.vow)>.bkg{max-height:none}}
+body.inv #ban,body:has(#mapv:not(.hide)) #ban{display:none}
 /* 大きな 画面では まとめて 拡大（--z は 11_main.js の uiZoom） */
 .card,.pn,#title .col,#sub,#tl,#tr,#gain,#hot,#toast,#boss,#home,.warps,#end p,#end .box,#end .bt{zoom:var(--z,1)}
 .pn #home,.card .pn{zoom:1}
@@ -111,11 +112,11 @@ body.inv #card,body:has(#mapv:not(.hide)) #card,body:has(.book) #toast{visibilit
 /* 指で遊ぶ */
 #tc{position:absolute;inset:0;pointer-events:none}.tb2{position:absolute;pointer-events:auto;border-radius:50%;background:#2a1c1a88;border:3px solid #d59a5599;display:grid;place-items:center;font-size:15px;touch-action:none}.tb2.on{background:#c98a3c99}
 #ts{left:22px;bottom:22px;width:132px;height:132px}#ta{right:22px;bottom:22px;width:132px;height:132px}.tb2 i{position:absolute;width:52px;height:52px;border-radius:50%;background:#ffe2a499;left:50%;top:50%;margin:-26px;pointer-events:none}
-#tj{right:166px;bottom:30px;width:78px;height:78px}#te{right:34px;bottom:168px;width:62px;height:62px}#th{right:112px;bottom:128px;width:62px;height:62px}#ti{left:22px;bottom:168px;width:58px;height:58px}#tp{left:90px;bottom:168px;width:58px;height:58px}
+#tj{right:166px;bottom:30px;width:78px;height:78px}#te{right:34px;bottom:168px;width:62px;height:62px}#th{right:112px;bottom:128px;width:62px;height:62px}#td{right:190px;bottom:116px;width:66px;height:66px}#ti{left:22px;bottom:168px;width:58px;height:58px}#tp{left:90px;bottom:168px;width:58px;height:58px}
 body.touch #hname{bottom:auto;top:15%}
 @keyframes pop{50%{transform:scale(1.08)}}@keyframes gin{from{opacity:0;transform:translateY(8px)}}@keyframes ban{0%{opacity:0;letter-spacing:.5em}14%{opacity:1;letter-spacing:.14em}80%{opacity:1}100%{opacity:0}}@keyframes lg{50%{transform:translateY(-6px)}}
 @media (max-width:1180px),(max-height:640px){:root{--s:40px}#goal{font-size:14px}#mini{width:132px;height:84px}#hpb{width:150px}}
-@media (max-width:900px),(max-height:430px){:root{--s:34px}.pn{padding:8px}#goal{font-size:13px;padding:5px 8px}#toast div{font-size:14px;padding:5px 11px}#inv{gap:8px;padding-top:8px}.rec{max-height:38vh}#mini{width:104px;height:66px}#hpb{width:116px;height:16px}#info{font-size:13px;gap:8px}.gr,.rec{gap:3px}#boss{bottom:62px;font-size:14px}#hname{font-size:15px}#logo{font-size:clamp(40px,15vh,80px)}.col .bt{padding:8px}#title{gap:8px}.lg{display:none}.cats{gap:3px;margin-bottom:3px}.cats .bt{padding:2px 4px;font-size:12px}#rd{display:flex;flex-direction:column}#rd>br{display:none}#rd .ing{order:-1;margin:0 0 3px;gap:2px 10px}#rd>b:first-child{order:-2}#rd .go .bt{padding:5px 14px}.rec{max-height:max(29vh,80px)}#rd{margin-top:6px;padding-top:5px;font-size:13px;min-height:0}.go{position:sticky;bottom:0;background:#2a1a17;padding:4px 0}body.inv #toast{bottom:8px}}
+@media (max-width:900px),(max-height:430px){:root{--s:34px}.pn{padding:8px}#goal{font-size:13px;padding:5px 8px}#toast div{font-size:14px;padding:5px 11px}#inv{gap:8px;padding-top:8px}.rec{max-height:38vh}#mini{width:104px;height:66px}#hpb{width:116px;height:16px}#info{font-size:13px;gap:8px}.gr,.rec{gap:3px}#boss{bottom:62px;font-size:14px}#hname{font-size:15px}#logo{font-size:clamp(40px,15vh,80px)}.col .bt{padding:8px}#title{gap:8px}.lg{display:none}.cats{gap:3px;margin-bottom:3px}.cats .bt{padding:2px 4px;font-size:12px}#rd{display:flex;flex-direction:column}#rd>br{display:none}#rd .ing{order:-1;margin:0 0 3px;gap:2px 10px}#rd>b:first-child{order:-2}#rd .go .bt{padding:5px 14px}.rec{max-height:max(29vh,80px)}#rd{margin-top:6px;padding-top:5px;font-size:13px;min-height:0}#inv .go{position:sticky;bottom:0;background:#2a1a17;padding:4px 0}body.inv #toast{bottom:8px}}
 @media (max-width:760px) and (orientation:portrait){#inv{flex-direction:column;align-items:center;justify-content:flex-start}.gr{grid-template-columns:repeat(8,var(--s))}#hot{bottom:240px;gap:2px}:root{--s:33px}#gain{bottom:290px}body.inv #toast{top:4px;bottom:auto;width:96vw}}
 @media (prefers-reduced-motion:reduce){#logo{animation:none}}
 </style>
@@ -127,7 +128,7 @@ body.touch #hname{bottom:auto;top:15%}
     <div id="gain"></div><div id="hname"></div><div id="hot"></div>
     <div id="boss" class="hide"><span></span><div><i></i></div></div><div id="tip" class="box hide"></div>
   </div>
-  <div id="tc" class="hide"><div class="tb2" id="ts"><i></i></div><div class="tb2" id="ta"><i></i>掘る・使う</div><div class="tb2" id="tj">ジャンプ</div><div class="tb2" id="te">しらべる</div><div class="tb2" id="th">かぎ</div><div class="tb2" id="ti">持ち物</div><div class="tb2" id="tp">休む</div></div>
+  <div id="tc" class="hide"><div class="tb2" id="ts"><i></i></div><div class="tb2" id="ta"><i></i>掘る・使う</div><div class="tb2" id="tj">ジャンプ</div><div class="tb2" id="te">しらべる</div><div class="tb2" id="th">かぎ</div><div class="tb2" id="td">かわす</div><div class="tb2" id="ti">持ち物</div><div class="tb2" id="tp">休む</div></div>
   <div id="card" class="hide"></div>
   <div id="ban"><b></b><span></span></div>
   <div id="inv" class="hide"></div><div id="mapv" class="hide"></div>
