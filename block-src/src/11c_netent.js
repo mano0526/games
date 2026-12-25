@@ -90,7 +90,7 @@ function netShot(s) {
 }
 // ---- 送る側：自分が動かしているものの一覧 ----
 function entRec(e) {
-  if (e.kind === 'mob') return [e.nid, 0, e.type, r2(e.x), r2(e.y), r2(e.z), r2(e.yaw), Math.max(0, Math.ceil(e.hp)), (e.awake ? 1 : 0) | (e.swing > 0 ? 2 : 0) | (e.slam > 6 || e.fuse > 0 ? 4 : 0) | (e.onGround ? 8 : 0) | (e.breath ? 16 : 0) | (e.land ? 32 : 0) | (e.baby > 0 ? 64 : 0) | (e.sheared ? 128 : 0) | (e.sit ? 256 : 0) | (e.love > 0 ? 512 : 0) | (e.burnT > 0 ? 1024 : 0) | (e.nap > 0 ? 2048 : 0), e.type === 'sheep' || e.type === 'sakana' ? e.color | 0 : e.type === 'dog' ? (e.tamer ? e.tamer + '|' + (e.bond | 0) + '|' + (e.nmI | 0) : 0) : e.type === 'sato' ? e.vs : e.type === 'horse' ? (e.color & 7) | (e.saddle ? 8 : 0) | (e.tamer ? 16 : 0) : MOBS[e.type].tochi ? TOCHI.code(e) : 0];
+  if (e.kind === 'mob') return [e.nid, 0, e.type, r2(e.x), r2(e.y), r2(e.z), r2(e.yaw), Math.max(0, Math.ceil(e.hp)), (e.awake ? 1 : 0) | (e.swing > 0 ? 2 : 0) | (e.slam > 6 || e.fuse > 0 ? 4 : 0) | (e.onGround ? 8 : 0) | (e.breath ? 16 : 0) | (e.land ? 32 : 0) | (e.baby > 0 ? 64 : 0) | (e.sheared ? 128 : 0) | (e.sit ? 256 : 0) | (e.love > 0 ? 512 : 0) | (e.burnT > 0 ? 1024 : 0) | (e.nap > 0 ? 2048 : 0), e.type === 'sheep' || e.type === 'sakana' ? e.color | 0 : e.type === 'neko' ? (e.color | 0) + '|' + (e.tamer || '') : e.type === 'dog' ? (e.tamer ? e.tamer + '|' + (e.bond | 0) + '|' + (e.nmI | 0) : 0) : e.type === 'sato' ? e.vs : e.type === 'horse' ? (e.color & 7) | (e.saddle ? 8 : 0) | (e.tamer ? 16 : 0) : MOBS[e.type].tochi ? TOCHI.code(e) : 0];
   if (e.kind === 'item') return [e.nid, 1, e.id, e.n, e.d, r2(e.x), r2(e.y), r2(e.z)];
   if (e.kind === 'falling') return [e.nid, 2, e.id, r2(e.x), r2(e.y), r2(e.z)];
   if (e.kind === 'primed') return [e.nid, 4, e.fuse | 0, r2(e.x), r2(e.y), r2(e.z)];
@@ -144,7 +144,7 @@ function puppetLook(e, r) {
   const b = r[8] | 0, baby = !!(b & 64);
   if (baby !== (e.baby > 0)) setBaby(e, baby ? 1e9 : 0);
   e.sheared = !!(b & 128); e.sit = !!(b & 256); if ((b & 512) && !(e.love > 0)) heartFx(e, 5); e.love = (b & 512) ? 100 : 0;
-  if (MOBS[e.type].tochi) { e.st = r[9] & 7; e.ar = (r[9] >> 3) & 7; } else if (e.type === 'sheep' || e.type === 'sakana') e.color = clamp(r[9] | 0, 0, 15); else if (e.type === 'dog') { const q = typeof r[9] === 'string' ? r[9].split('|') : null; e.tamer = q ? q[0] : null; if (q) { e.bond = +q[1] | 0; e.nmI = +q[2] | 0; e.maxHp = AIBO.maxHp(e); } e.nap = b & 2048 ? 2 : 0; } else if (e.type === 'sato') e.vs = (+r[9] || 0) >>> 0; else if (e.type === 'horse') { const q = r[9] | 0; e.color = q & 7; e.saddle = !!(q & 8); e.tamer = (q & 16) ? (e.tamer || '?') : null; }
+  if (MOBS[e.type].tochi) { e.st = r[9] & 7; e.ar = (r[9] >> 3) & 7; } else if (e.type === 'sheep' || e.type === 'sakana') e.color = clamp(r[9] | 0, 0, 15); else if (e.type === 'neko') { const q = String(r[9]).split('|'); e.color = clamp(+q[0] | 0, 0, NEKO_RGB.length - 1); const was = e.tamer; e.tamer = q[1] || null; if (!was && e._pl && e.tamer === meId()) NAKA.tamed(e); e._pl = true; } else if (e.type === 'dog') { const q = typeof r[9] === 'string' ? r[9].split('|') : null; e.tamer = q ? q[0] : null; if (q) { e.bond = +q[1] | 0; e.nmI = +q[2] | 0; e.maxHp = AIBO.maxHp(e); } e.nap = b & 2048 ? 2 : 0; } else if (e.type === 'sato') e.vs = (+r[9] || 0) >>> 0; else if (e.type === 'horse') { const q = r[9] | 0; e.color = q & 7; e.saddle = !!(q & 8); e.tamer = (q & 16) ? (e.tamer || '?') : null; }
 }
 function updPuppet(e, r) {
   if (e.kind === 'mob') {

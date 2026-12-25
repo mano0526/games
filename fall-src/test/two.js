@@ -1,0 +1,6 @@
+// 1台2人（左キーボード・右キーボード）
+const ok=(n,c)=>console.log(c?'○':'×',n);await p.click('[data-a=local]');await p.waitForTimeout(400);await p.keyboard.press('e');await p.waitForTimeout(300);await p.keyboard.press('Slash');await p.waitForTimeout(300);ok('2人 参加',await p.evaluate(()=>Object.keys(__f.S.local).length)===2);
+await p.waitForTimeout(100);const pl=()=>p.evaluate(()=>Object.entries(__f.S.players).map(([k,v])=>[__f.S.local[k].dev,v.md,v.ok,v.char].join()));console.log(await pl());await p.keyboard.press('e');await p.waitForTimeout(200);await p.keyboard.press('Slash');await p.waitForTimeout(400);console.log(await pl());ok('2人 決定',(await pl()).every(x=>x.includes('true')));
+await p.keyboard.press('Enter');await p.waitForTimeout(500);ok('始まる',await p.evaluate(()=>__f.scr)==='game');await p.evaluate(()=>{__f.V.q=0;__f.V.resize(480,270,1,false);});await p.waitForFunction(()=>__f.elapsed()>.4);
+const S=()=>p.evaluate(()=>Object.fromEntries(Object.entries(__f.G.me).map(([k,o])=>[__f.S.local[k].dev,[o.f.cur&&o.f.cur.x,o.f.cur&&o.f.cur.r]])));
+for(const[n,k,d,i]of[['左の人 右へ','d','kb1',0],['右の人 右へ','ArrowRight','kb2',0],['左の人 回す','e','kb1',1],['右の人 回す','Slash','kb2',1]]){const a=await S();await p.keyboard.press(k);await p.waitForTimeout(150);const b=await S();const o=d==='kb1'?'kb2':'kb1';ok(n+' '+a[d]+'→'+b[d],a[d][i]!==b[d][i]&&a[o][i]===b[o][i]);}

@@ -18,7 +18,7 @@ const KARA = {
   changed(w, c, i, x, y, z, old, om, id, meta) {
     const a = KM[old], b = KM[id];
     if (c.mech && old !== id) { if (b & K_POLL) c.mech.set(i, id); else if (a & K_POLL) c.mech.delete(i); }
-    if (a || b) this.fx(w, x, y, z, old, om, id, meta);
+    if (a || b) { this.fx(w, x, y, z, old, om, id, meta); if (old === B.oshi_te || old === B.oshidashi || id === B.oshi_te) HAKO.changed(w, x, y, z, old, om, id, meta); }
     if (w.remote || this.quiet || c.stage < 2) return;
     if (a || b) { this.q.add(posKey(x, y, z)); return; }
     if (OPAQUE[old] !== OPAQUE[id]) for (let d = 0; d < 6; d++) if (KM[w.getBlock(x + DX6[d], y + DY6[d], z + DZ6[d])]) { this.q.add(posKey(x, y, z)); return; }
@@ -108,6 +108,7 @@ const KARA = {
       if (!p && this.inside(x, y, z)) { this.wait.set(posKey(x, y, z), 1); return; }
       this.wait.delete(posKey(x, y, z)); this.set(w, x, y, z, t, m); this.done(p); return;
     }
+    if (id >= B.okuri && id <= B.tsumitori) { HAKO.apply(w, x, y, z, id, m, p); return; }
     if (id === B.hajike_box) { if (p) { this.set(w, x, y, z, 0, 0, 0); spawnPrimed(x + 0.5, y, z + 0.5, 50); this.done(1); } return; }
     if (id === B.otobako) { if (!!(m & 32) !== p) { this.set(w, x, y, z, id, (m & 31) | (p ? 32 : 0)); this.done(p); } return; }
     if (id === B.uchidashi) { if (!!(m & 8) !== p) { this.set(w, x, y, z, id, (m & 3) | (p ? 8 : 0), 3); if (p) { this.shoot(w, x, y, z, m & 3); this.done(1); } } }
@@ -147,6 +148,7 @@ const KARA = {
       if ((KM[id] & K_GATE || id === B.button) && !!(m & 8) !== v[1]) w.setBlock(x, y, z, id, m ^ 8, 1);
     }
     if (w.tick % 2 === 0) this.poll(w);
+    if (HAKO.jobs.length) HAKO.run(w);
     if (this.q.size) this.run(w);
   },
   poll(w) {
@@ -160,7 +162,8 @@ const KARA = {
         if (id === B.fumiita) {
           const k = posKey(x, y, z), h = this.on(x, y, z); if (h) this.plate.set(k, w.tick); const q = h || (on && w.tick - (this.plate.get(k) || 0) < 14); if (!q && !h) this.plate.delete(k);
           if (q !== on) w.setBlock(x, y, z, id, q ? 8 : 0, 1);
-        } else if (id === B.button) { const k = posKey(x, y, z); if (on && !this.pend.has(k)) this.pend.set(k, [w.tick + 24, false]); }
+        } else if (id === B.suikomi) { if (!on && w.tick % 8 === 0) HAKO.suck(w, x, y, z, m); }
+        else if (id === B.button) { const k = posKey(x, y, z); if (on && !this.pend.has(k)) this.pend.set(k, [w.tick + 24, false]); }
         else if (slow) {
           if (id === B.yorumi) { const n = !w.dim && w.time > 12300 && w.time < 23400; if (n !== on) w.setBlock(x, y, z, id, n ? 8 : 0, 1); }
           else if (id === B.uchidashi) { if (on) this.shoot(w, x, y, z, m & 3); }

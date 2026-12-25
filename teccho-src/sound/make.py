@@ -36,29 +36,57 @@ rl3=rd('opengameart/reload-3'); rl4=rd('opengameart/reload-4'); rl2=rd('opengame
 o3=ons(rl3,.4,.03); o4=ons(rl4,.5,.08); clk=[cut(rl3,o3[0]-.001,o3[0]+.05),cut(rl3,o3[-1]-.001,o3[-1]+.08)]
 def swp(L,f0,f1,k,d,a=.002):
     t=np.arange(int(L*SR))/SR; f=f1+(f0-f1)*np.exp(-t*k); return np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-t*d)*np.minimum(1,t/a)
-def gun(sh,o):
-    L=o['L']; n=int(L*SR); t=np.arange(n)/SR; d=np.zeros(n); r=o['r']*R.uniform(.97,1.03); s=rate(sh,r)
-    e=np.exp(-np.arange(len(s))/SR*o.get('dk',7)); s=s*e
-    add(d,hi(s,2200)*np.exp(-np.arange(len(s))/SR*60),0,o['cr'])              # はじける音
-    add(d,s,0,1.0)                                                              # 本体
-    b=lo(rate(sh,r*.62),900); add(d,norm(b)*np.exp(-np.arange(len(b))/SR*16),.0015,o['bd'])  # 太さ
-    add(d,swp(L,o['s0'],o['s1'],26,o['sd']),.001,o['sb'])                       # 腹に くる 低音
-    w=nz(n)*np.exp(-t*o['nd'])*np.minimum(1,t*2500); add(d,lo(hi(w,180),o['nf']),0,o['ng'])   # ガスの 噴き出し
-    m=clk[int(R.integers(2))]; add(d,hi(rate(m,o.get('mr',.9)*R.uniform(.94,1.06)),700),o.get('mt',.034)+R.uniform(-.003,.003),o['mc'])   # 機関部
-    d=norm(d)*1.25; d=d-.62*lo(d,150)+.55*bp(d,500,2600,1)+o.get('air',.5)*hi(d,3000,1); d=np.tanh(norm(d)*o['dr']); d=d-lo(d,32); d*=np.minimum(1,(n-np.arange(n))/(.12*SR)); return d
-G={ 'ar':dict(src=2,n=6,L=.50,r=.86,cr=.9,bd=.85,s0=150,s1=52,sd=20,sb=.75,nd=30,nf=6500,ng=.20,mc=.22,dr=1.9,dk=8),
-    'sm':dict(src=1,n=4,L=.34,r=1.10,cr=.8,bd=.6,s0=190,s1=80,sd=32,sb=.5,nd=48,nf=8000,ng=.16,mc=.30,dr=1.7,dk=14,mt=.026),
-    'mg':dict(src=2,n=6,L=.62,r=.70,cr=.8,bd=1.05,s0=130,s1=42,sd=15,sb=.95,nd=24,nf=5200,ng=.24,mc=.34,dr=2.2,dk=7,mt=.04,mr=.7),
-    'pi':dict(src=4,n=5,L=.42,r=1.02,cr=1.,bd=.65,s0=210,s1=74,sd=26,sb=.6,nd=40,nf=9000,ng=.16,mc=.26,dr=1.7,dk=10,mt=.03),
-    'dm':dict(src=3,n=3,L=.95,r=.88,cr=1.3,bd=.95,s0=150,s1=44,sd=13,sb=.9,nd=20,nf=7000,ng=.26,mc=.20,dr=2.1,dk=5),
-    'sg':dict(src=3,n=3,L=1.0,r=.62,cr=.7,bd=1.25,s0=125,s1=38,sd=11,sb=1.25,nd=16,nf=4200,ng=.38,mc=.06,dr=2.4,dk=5.5),
-    'sn':dict(src=3,n=3,L=1.5,r=.72,cr=1.5,bd=1.15,s0=140,s1=34,sd=8,sb=1.2,nd=11,nf=6000,ng=.34,mc=.05,dr=2.4,dk=3.6)}
+def detone(x,lim=9,lo_=1000):   # 高く 鳴りつづける 細い山（「チーン」）を まわりの 高さまで けずる
+    from scipy.signal import stft,istft
+    from scipy.ndimage import median_filter
+    n=len(x); f,t,Z=stft(np.pad(x,(0,2048)),SR,nperseg=1024,noverlap=768); P=20*np.log10(np.abs(Z)+1e-7); M=median_filter(P,size=(41,1)); G_=np.where(f[:,None]>lo_,np.clip(M+lim-P,-60,0),0); _,y=istft(Z*10**(G_/20),SR,nperseg=1024,noverlap=768); return y[:n]
+BND=[(30,120),(120,400),(400,1500),(1500,4000),(4000,8000),(8000,16000)]
+def shape(x,T,mx=14):   # 音域ごとの 量を 銃の 個性の 表 T（dB）に よせる
+    N=1<<17; F=np.fft.rfft(x,N); f=np.fft.rfftfreq(N,1/SR); P=np.abs(F)**2; tot=P[f>30].sum(); T=np.array(T,float); T-=10*np.log10((10**(T/10)).sum())
+    g=[np.clip(t-10*np.log10(P[(f>=a)&(f<b)].sum()/tot+1e-12),-mx,mx) for (a,b),t in zip(BND,T)]; c=[np.log(np.sqrt(a*b)) for a,b in BND]
+    return np.fft.irfft(F*10**(np.interp(np.log(np.maximum(f,20)),c,g)/20),N)[:len(x)]
+ev=lambda n,d:np.exp(-np.arange(n)/SR*d)
+def gun(k,i,o):
+    # 1発＝はじける音＋本体（録音2つ）＋太さ＋腹に くる 低音＋ガス＋機関部。音域の 量は 銃ごとの 表 T に そろえる
+    L=o['L']; n=int(L*SR); t=np.arange(n)/SR; d=np.zeros(n); r=o['r']*R.uniform(.975,1.025); A,B_=shots[o['src'][0]],shots[o['src'][1]]; x=A[i%len(A)]; y=B_[(i+1)%len(B_)]
+    q=rate(x,r); add(d,q*ev(len(q),o['dk']),0,1.); q=rate(y,r*o['r2']); add(d,q*ev(len(q),o['dk']*.8),.0025,.75)
+    q=hi(rate(x,r*1.05),1800); add(d,q*ev(len(q),75),0,o['cr'])
+    q=norm(np.tanh(3*lo(rate(y,r*.55),700))); add(d,q*ev(len(q),o['bk']),.002,o['bd'])
+    q=np.tanh(2.2*swp(L,o['s0'],o['s1'],24,o['sd'])); add(d,q,.001,o['sb'])   # 低音は 少し つぶして 倍音を 足す（小さい スピーカーでも 太く）
+    add(d,lo(hi(nz(n)*np.exp(-t*o['nd'])*np.minimum(1,t*2000),160),o['nf']),0,o['ng'])
+    d=norm(d)
+    for w,at,g,rr in o['me']: m={'c':clk[i%2],'b':bigk,'m':midk}[w]; add(d,lo(hi(rate(norm(m),rr*R.uniform(.95,1.05)),250),5200),at*R.uniform(.94,1.06),g)
+    d=np.tanh(norm(shape(d,o['T']))*o['dr']); d=lo(shape(d,o['T'],6),11000,1); d=d-lo(d,30); return detone(d,13)*np.minimum(1,(n-np.arange(n))/(.12*SR))
+_o2=ons(rl2,.45,.05); bigk=cut(rl2,_o2[-1]-.001,_o2[-1]+.12,.0005,.07); midk=cut(rl2,_o2[1 if len(_o2)>2 else 0]-.001,_o2[1 if len(_o2)>2 else 0]+.09,.0005,.05)
+G={ # T＝[30-120, 120-400, 400-1500, 1500-4000, 4000-8000, 8000-16000] の 量（dB）。me＝機関部（音・秒・大きさ・高さ）
+    'ar':dict(src=(2,3),r2=.92,n=6,L=.52,r=.86,cr=.8,bd=.9,bk=15,s0=165,s1=58,sd=17,sb=.8,nd=26,nf=5200,ng=.22,dr=2.6,dk=8,me=[('m',.030,.20,.95),('b',.062,.13,1.2)],T=[-6,-5,-5,-10,-16,-25]),
+    'mg':dict(src=(2,4),r2=.70,n=6,L=.64,r=.68,cr=.55,bd=1.2,bk=11,s0=125,s1=44,sd=12,sb=1.1,nd=20,nf=3800,ng=.30,dr=3.2,dk=6.5,me=[('b',.034,.30,.70),('c',.060,.22,.55),('m',.078,.20,.60)],T=[-3.6,-4,-7.5,-14,-20,-29]),
+    'pi':dict(src=(4,1),r2=1.1,n=5,L=.40,r=1.0,cr=.9,bd=.6,bk=24,s0=230,s1=95,sd=28,sb=.55,nd=42,nf=6500,ng=.18,dr=2.2,dk=13,me=[('c',.026,.26,.9),('m',.050,.15,1.2)],T=[-12,-4,-4.2,-9,-15,-24]),
+    'dm':dict(src=(3,2),r2=1.0,n=4,L=.90,r=.88,cr=1.3,bd=.95,bk=11,s0=170,s1=50,sd=11,sb=.9,nd=17,nf=6000,ng=.28,dr=2.8,dk=5,me=[('b',.045,.16,1.0),('c',.085,.12,.8)],T=[-5.5,-6,-5.8,-7.8,-13,-22]),
+    'sg':dict(src=(3,4),r2=.70,n=4,L=1.0,r=.60,cr=.5,bd=1.4,bk=8,s0=115,s1=40,sd=8.5,sb=1.4,nd=11,nf=3200,ng=.60,dr=3.6,dk=4.6,me=[],T=[-3,-3.6,-7,-13.5,-20,-29]),
+    'sn':dict(src=(3,2),r2=.62,n=4,L=1.5,r=.70,cr=1.7,bd=1.35,bk=6.5,s0=150,s1=36,sd=6,sb=1.4,nd=8,nf=4600,ng=.45,dr=3.6,dk=3.2,me=[],T=[-3.2,-4.6,-6.4,-9.8,-15,-24])}
 for k,o in G.items():
-    S=shots[o['src']]
-    for i in range(o['n']): put(k,gun(S[i%len(S)],o),.97)
-# 減音器：高い所を けずり、息の ぬける音と 機関部を 前に
-for i in range(4):
-    s=rate(shots[1][i%len(shots[1])],.95); n=int(.36*SR); d=np.zeros(n); t=np.arange(n)/SR; add(d,lo(s*np.exp(-np.arange(len(s))/SR*22),1500),0,.9); add(d,lo(hi(nz(n)*np.exp(-t*34)*np.minimum(1,t*900),500),3800),0,.24); add(d,clk[i%2],.012,.5); add(d,rate(clk[1],.8),.045,.32); add(d,swp(.36,120,60,30,30),0,.35); put('smq',np.tanh(d*1.4)*np.minimum(1,(n-np.arange(n))/(.1*SR)),.9)
+    for i in range(o['n']): put(k,gun(k,i,o),.97)
+# K-9（はじめから 減音器つき）：低く つまった「ドスッ」と せわしない 機関部
+def quiet(L,sh,r,T,me,lp,s0,puff,dr=2.2):
+    n=int(L*SR); t=np.arange(n)/SR; d=np.zeros(n); q=rate(sh,r); add(d,lo(q*ev(len(q),20),lp),0,1.); add(d,np.tanh(2*swp(L,s0,s0*.45,30,24)),0,.75); add(d,lo(hi(nz(n)*np.exp(-t*30)*np.minimum(1,t*700),350),2600),0,puff); d=norm(d)
+    for m,at,g,rr in me: add(d,lo(rate(norm(m),rr*R.uniform(.95,1.05)),4200),at,g)
+    d=np.tanh(norm(shape(d,T,10))*dr); return detone(d,12)*np.minimum(1,(n-np.arange(n))/(.1*SR))
+for i in range(5): put('sm',quiet(.34,shots[1][i%len(shots[1])],.92,[-8,-3.4,-5.4,-12,-19,-29],[(clk[i%2],.012,.34,.8),(bigk,.036,.30,1.25),(midk,.055,.20,1.0)],1700,150,.24),.95)
+# 減音器を 付けた 銃：機関部は ひかえめ、低い 圧だけ
+for i in range(4): put('smq',quiet(.42,shots[(1,2)[i%2]][i%3],.78,[-5,-3.4,-6.5,-13,-20,-30],[(midk,.028,.22,.85),(clk[1],.050,.14,.7)],1300,120,.34),.95)
+# 余韻：撃った場所に のこる ひびき。銃ごとに 長さと 重さを かえる（撃つたびに 入れかわり、撃ち終わりに のこる）
+TL={'ar':(1.3,2,.80,1500,4.2,.5),'sm':(.6,1,.80,900,9,.2),'mg':(1.7,2,.56,1000,3.2,.9),'pi':(.9,4,.85,1700,6,.25),'dm':(2.1,3,.74,1900,2.6,.6),'sg':(1.7,3,.50,900,3.2,1.1),'sn':(3.2,3,.55,1500,1.6,1.2)}
+th=norm(rd('opengameart/thunder-1'))
+for k,(L,src,r,lp,dc,hv) in TL.items():
+    for i in range(2):
+        n=int(L*SR); t=np.arange(n)/SR; d=np.zeros(n); sh=shots[src][i%3]
+        for j in range(11): a=.045+.021*j*j*R.uniform(.8,1.2)*L**.7; add(d,lo(rate(sh,r*R.uniform(.88,1.1)),max(320,lp*np.exp(-a*1.5))),a,.8*np.exp(-a*dc*.7)*R.uniform(.55,1.2))
+        w=nz(n); add(d,(norm(lo(w,lp*.6))*.5+norm(lo(w,240))*hv)*np.exp(-t*dc)*np.minimum(1,t*16),0,.42)
+        q=rate(th[int((.4+.5*i)*SR):],.8); m=min(n,len(q)); add(d,lo(q[:m],700)*np.exp(-t[:m]*dc*.75)*np.minimum(1,t[:m]*8),0,.55*hv)
+        d=d-.5*lo(d,70); put('t_'+k,detone(np.tanh(norm(d)*1.6),11,700)*np.minimum(1,(n-np.arange(n))/(L*.45*SR))**1.5,.9)
+# のぞいて 撃つ時に 足す：銃床から 体に つたわる「ドッ」
+for i in range(3): n=int(.26*SR); d=np.zeros(n); add(d,np.tanh(2.6*swp(.26,150,62,30,19)),0,1.); add(d,norm(lo(rate(shots[2][i],.5),420))*ev(int(len(shots[2][i])/.5)-0,20)[:len(rate(shots[2][i],.5))],0,.7); put('chest',np.tanh(1.5*norm(d))*np.minimum(1,(n-np.arange(n))/(.08*SR)),.95)
 # 遠くの銃声：高い所が 消え、低い うなりと 山びこが 残る
 for i in range(4):
     sh=shots[(2,3,2,4)[i]][i%3]; n=int(2.2*SR); d=np.zeros(n); s=lo(rate(sh,.66),1500)
@@ -89,10 +117,7 @@ for r in(1.,.94,1.06):
     put('sw',layer(.40,(cloth(.26,.5),0,1,1),(norm(clk[0]),.16,.7,.7*r),(norm(mid),.17,.4,1.2*r)),.7)
 put('dry',layer(.10,(norm(clk[0]),0,1,1.25)),.8); put('cook',layer(.06,(norm(clk[0]),0,1,1.1)),.8)
 put('pin',layer(.36,(norm(clk[0]),0,.6,1.5),(norm(rd('opengameart/chain-4')[:int(.2*SR)]),.03,.4,1.4),(norm(clk[1]),.13,1.,1.2)),.8)
-# 薬莢
-for f in(1,2,3):
-    x=hi(rd(f'freesound/casing-{f}'),1200); o=ons(x,.3,.15)
-    for a in o[:2]: put('case',cut(x,a-.001,a+.32,.0003,.12),.8)
+# 薬莢：真ちゅうの「チーン」（7200Hz の 細い音）は 撃つたびに 耳に つくので 作らない。散弾の から だけ
 pl=rd('opengameart/plastic-1'); 
 for r in(.8,.95): put('caseg',layer(.30,(norm(seg(pl,.12)),0,1,r),(norm(seg(pl,.12)),.10,.35,r*1.2)),.8)
 # ---- 足音：かかと → つま先、装具の すれる音
@@ -109,8 +134,8 @@ for x in K('footstep_concrete')[:3]: put('land',layer(.42,(norm(x),0,1.,.62),(no
 # ---- 着弾
 for i in range(5):
     m=rd(f'impact-sounds/impactMetal_medium_{i:03d}'); h=rd(f'impact-sounds/impactMetal_light_{i:03d}'); d=np.zeros(int(.55*SR)); t=np.arange(len(d))/SR; add(d,norm(rate(m,1.25)),0,.8); add(d,norm(rate(h,1.5)),.001,.55); add(d,hi(nz(int(.02*SR))*np.exp(-np.arange(int(.02*SR))/SR*240),2500),0,.35)
-    if i>2: f=np.linspace(1,.55,len(d))*R.uniform(3100,4300); add(d,np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-t*8)*np.minimum(1,t*60)*(1+.5*np.sin(t*190)),.012,.16)   # とび弾
-    put('imetal',d*np.minimum(1,(len(d)-np.arange(len(d)))/(.2*SR)))
+    d=lo(detone(d,9),5200)+.5*lo(rate(np.pad(norm(m),(0,len(d))),.6)[:len(d)],500)   # 鳴りつづける 高い音と「ピューン」は なし。ガンッと 短く
+    put('imetal',d*ev(len(d),9)*np.minimum(1,(len(d)-np.arange(len(d)))/(.2*SR)))
     w=rd(f'impact-sounds/impactWood_medium_{i:03d}'); put('iwood',layer(.30,(norm(w),0,1,1.05),(hi(nz(900),1800)*np.exp(-np.arange(900)/90),0,.18,1)))
     c=K('footstep_concrete')[i]; n=int(.42*SR); t=np.arange(n)/SR; d=np.zeros(n); add(d,hi(nz(n)*np.exp(-t*170),900),0,.5); add(d,norm(rate(c,1.5)),0,.8); q=np.zeros(n)
     for a in R.uniform(.03,.34,16): k=int(a*SR); m2=min(260,n-k); q[k:k+m2]+=nz(m2)*np.exp(-np.arange(m2)/R.uniform(15,50))*R.uniform(.1,.7)*np.exp(-a*5)   # こぼれる 粒
@@ -135,8 +160,12 @@ for i in range(3): put('frag',blast(2.4,.55*(1+.06*i),34,120,i),.98)
 for i in range(2): put('boom',blast(3.2,.40*(1+.06*i),44,82,i+1),.98)
 put('bang',layer(1.2,(blast(1.2,1.0,4,180,2),0,1,1)),.98)
 # ---- 判定・画面
-put('hitm',layer(.10,(norm(clk[0]),0,.8,1.5),(norm(rd('impact-sounds/impactSoft_medium_003')),0,.5,1.3)),.9)
-put('hith',layer(.28,(norm(clk[1]),0,.8,1.4),(norm(hi(rd('impact-sounds/impactMetal_light_002'),1500)),.004,.55,1.7)),.9)
+# 当たった 知らせは 高さでなく「回数」で 分ける：体＝トッ、頭＝トトッ、撃破＝ドンッ
+kn=[norm(rd(f'impact-sounds/impactWood_medium_{i:03d}')) for i in range(3)]; pu=norm(rd('impact-sounds/impactPunch_heavy_001'))
+soft=lambda x,f=3600:lo(detone(x,8,700),f)
+put('hitm',soft(layer(.10,(norm(clk[0]),0,.55,.8),(kn[0],0,.8,1.5))),.9)
+put('hith',soft(layer(.20,(norm(clk[0]),0,.6,.9),(kn[0],0,.8,1.7),(norm(clk[1]),.055,.8,.8),(kn[1],.055,1.,1.35)),4200),.9)
+put('kill',soft(layer(.45,(pu,0,1.,.8),(kn[2],.0,.6,1.0),(norm(clk[1]),.07,.45,.6),(swp(.4,130,52,16,12),0,1.1,1)),3200),.95)
 put('ui',layer(.08,(norm(clk[0]),0,1,.8)),.7); put('ui2',layer(.18,(norm(clk[0]),0,.6,.7),(norm(clk[1]),.05,1,.85)),.8)
 
 # ---- まとめる：先頭に「合図の 1つぶ」。mp3 の ずれを ここで 測る

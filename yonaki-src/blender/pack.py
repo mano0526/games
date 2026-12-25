@@ -66,7 +66,8 @@ def nr(n, r, R, out):   # 向き（赤緑）＋粗さ（青）
     a[..., 2] = g(r)[..., 0 if len(r) else 0] if r else 128; Image.fromarray(a).save(out, quality=88, method=5)
 BIG = {'concrete_floor_worn_001', 'plastered_wall_02', 'long_white_tiles', 'dirty_tiles', 'plywood'}
 if 'tex' in W:
-    A = {**MJ, **IJ}; done = set(); T = {}
+    A = {**MJ, **IJ}; done = set(); T = {}; ONLY = os.environ.get('NEW', '').split(',') if os.environ.get('NEW') else None   # NEW=名前,… で その絵だけ
+    if ONLY: A = {m: k for m, k in A.items() if k['ct'] in ONLY or k['tex'] in ONLY}; T = json.load(open(f'{S}/tex.json'))
     for m, k in A.items():
         if k['tex'] and k['tex'] not in done: t = k['tex']; done.add(t); p = f'{S}/tex/{t}/'; R = 2048 if t in BIG else 1024; Image.open(p + 'c_2k.jpg').convert('RGB').resize((R, R), Image.LANCZOS).save(f'{D}/t/{t}_c.webp', quality=86, method=5); nr(p + 'n_2k.jpg', p + 'r_2k.jpg', R, f'{D}/t/{t}_n.webp'); T[t] = 2
         c = k['ct']

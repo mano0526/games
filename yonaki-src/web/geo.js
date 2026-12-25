@@ -11,4 +11,5 @@ export function route(a,b){const L=[];if(inHall(a.z)!==inHall(b.z)&&!(a.x<-2.3&&
 export const len=(a,L)=>{let d=0,x=a.x,z=a.z;for(const p of L){d+=Math.hypot(p[0]-x,p[1]-z);x=p[0];z=p[1]}return d};
 // 席 i の 世話をする 立ち位置
 export const atSeat=(i,hall)=>{const x=SX(i);return i>=8?{x:x+.31,z:2.12}:hall?{x:cl(x+.31,-2.3,2.3),z:1.48}:{x:standX(x),z:-1.0}};
-export const AT={pass:hall=>hall?{x:-2.44,z:.30}:{x:-1.75,z:-1.0},sink:{x:-1.60,z:-1.28},boil:{x:-.72,z:-1.24},board:x=>({x:standX(x),z:-1.0}),pot:i=>({x:[.22,.86][i],z:-1.28})};
+export const BEER=[-1.90,1.02,-.30],GYP=[1.50,.79,-1.93],RICE=[2.68,1.08,-1.98];                 // 生ビールの塔・焼き台・炊飯器
+export const AT={beer:hall=>hall?{x:-2.44,z:-.10}:{x:-2.02,z:-1.0},gy:{x:1.50,z:-1.28},rice:{x:1.95,z:-1.28},pass:hall=>hall?{x:-2.44,z:.30}:{x:-1.75,z:-1.0},sink:{x:-1.60,z:-1.28},boil:{x:-.72,z:-1.24},board:x=>({x:standX(x),z:-1.0}),pot:i=>({x:[.22,.86][i],z:-1.28})};

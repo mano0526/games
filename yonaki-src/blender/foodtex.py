@@ -22,4 +22,20 @@ def money():
 def tickets():
     for i, t in enumerate(('醤油', '味噌', '塩', '豚骨')):
         w, h = 520, 300; a = paper(w, h, [(.90, .86, .76), (.90, .76, .46), (.76, .84, .88), (.90, .72, .64)][i], 430 + i, .3); im, d = L(w, h); d.text((260, 105), t, font=F(MIN, 110), fill=255, anchor='mm'); d.text((260, 200), 'ラーメン', font=F(MIN, 58), fill=255, anchor='mm'); d.text((260, 264), '夜鳴き軒 食券', font=F(GO5, 28), fill=255, anchor='mm'); d.rectangle((14, 14, w - 14, h - 14), outline=255, width=3); save(f'ticket{i}', ink(a, im, (.10, .08, .10), .15, 440 + i))
-for f in (chashu, egg, naruto, nori, tebo, money, tickets): f()
+def gyb():   # 餃子の 焼き面と 羽根（すき間は 透ける）。よこ .190m × たて .104m、上が 焼き面
+    w, h = 1536, 840; y, x = np.mgrid[0:h, 0:w]; X_, Y_ = (x + .5) / w * .190 - .095, (y + .5) / h * .104 - .052; a1, a2, a3, a4 = noise(w, h, 1.5, seed=451), noise(w, h, 1.0, seed=452), noise(w, h, .5, seed=453), noise(w, h, 2., seed=454); d = np.full((h, w), 9.)
+    for i in range(6): cx = (i - 2.5) * .0285; u = np.clip(Y_ / .040, -1, 1); hw = .0118 * np.sqrt(np.clip(1 - np.abs(u) ** 2.6, 0, 1)); ex = np.abs(X_ - cx - .004 * u * u) - hw; ey = np.abs(Y_) - .040; d = np.minimum(d, np.where(ey > 0, np.hypot(np.maximum(ex, 0), ey), ex))
+    d = d + .0007 * a1 + .0003 * a2; body = sm(.0004, -.0008, d); rim = sm(-.0034, -.0005, d) * body; g_ = np.random.default_rng(455); P = np.c_[g_.uniform(-.095, .095, 5200), g_.uniform(-.052, .052, 5200)]; from scipy.spatial import cKDTree; dd, _ = cKDTree(P).query(np.c_[X_.ravel(), Y_.ravel()], k=2); e = (dd[:, 1] - dd[:, 0]).reshape(h, w); e0 = dd[:, 0].reshape(h, w)
+    out = np.maximum(np.abs(X_) / .089, np.abs(Y_) / .0485); out = (np.abs(X_ / .090) ** 5 + np.abs(Y_ / .0490) ** 5) ** .2 + .022 * a1 + .012 * a2; lace = np.maximum(sm(.00115, .00035, e), sm(.35, 1.2, a4 + .5 * a1) * .9) * sm(1.0, .975, out); al = np.maximum(body, lace) > .42
+    gold = np.ones((h, w, 3)) * C(.70, .385, .115); gold = lay(gold, C(.42, .165, .040), sm(-.2, 1.3, a1 + .4 * a2) * .85); gold = lay(gold, C(.85, .60, .28), sm(.5, 1.6, -a1 + .3 * a3) * .8); gold = lay(gold, C(.235, .085, .022), sm(.9, 1.9, a2 + .6 * a1) * .8); gold = lay(gold, C(.88, .70, .42), rim * .75); hn = np.ones((h, w, 3)) * C(.78, .50, .19); hn = lay(hn, C(.40, .17, .045), sm(.86, 1.0, out) * .8); hn = lay(hn, C(.90, .72, .42), sm(.2, 1.4, a2) * .5); a = lay(hn, gold, body) * (1 + .05 * a3)[..., None]
+    Image.fromarray((np.clip(np.dstack([a, al.astype(float)]), 0, 1) * 255).astype('u1'), 'RGBA').save(O + 'gyb_c.png'); H = body * 3 + a2 * .35 + a3 * .22 - sm(.6, 1.6, a2) * .5 + lace * .9; save('gyb_n', nrm(H, .9)); save('gyb_r', np.repeat((.34 + .10 * a2 * .5 - .12 * sm(.2, 1.2, a4))[..., None], 3, 2))
+def beer():   # 生ビール：すきとおる 琥珀色と のぼる泡。たて＝高さ（下が 0）
+    w, h = 1024, 512; y, x = np.mgrid[0:h, 0:w]; v = 1 - (y + .5) / h; a = np.ones((h, w, 3)) * C(.88, .47, .055); a = lay(a, C(.96, .66, .16), sm(.35, 1., v) * .7); a = lay(a, C(.70, .30, .02), sm(.25, 0, v) * .7); a *= (1 + .04 * noise(w, h, 1.6, 3, .6, 461))[..., None]; im, d = L(w * 2, h * 2); g_ = np.random.default_rng(462)
+    for i in range(26):
+        X0, y0 = g_.uniform(0, w * 2), h * 2 * g_.uniform(.3, 1); yy = y0
+        while yy > 0: r = 1.3 + 2.6 * (1 - yy / h / 2) * g_.uniform(.6, 1.2); xx = X0 + g_.normal(0, 2.5); d.ellipse((xx - r, yy - r, xx + r, yy + r), fill=int(g_.uniform(120, 255))); yy -= g_.uniform(12, 46)
+    for i in range(420): r = g_.uniform(1.2, 3.4); xx, yy = g_.uniform(0, w * 2), g_.uniform(0, h * 2) ** 1.0; d.ellipse((xx - r, yy - r, xx + r, yy + r), fill=int(g_.uniform(60, 190)))
+    m = np.asarray(im.resize((w, h), Image.LANCZOS), float) / 255; a = lay(a, C(1., .92, .66), m * .75); save('beer_c', a)
+import sys
+for f in (chashu, egg, naruto, nori, tebo, money, tickets, gyb, beer):
+    if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]: f()
