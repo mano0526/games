@@ -1,5 +1,6 @@
 // 自分で 考えて 動く 店員：アルバイトと、画面なしの 試験の 両方で 使う。手は ぜんぶ op を 通る
 import {FC,SC,MENU,SEAT,SX,SIDE} from './sim.js';import {HD,KB,route,atSeat,AT,PASS,clampPos,BEER,GYP,RICE} from './geo.js';
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const SLOTX=i=>-.72+.27*i;
 export class Bot{
  // role：hall 客席／cook 調理／both なんでも。o.do(名前,引数)、o.sk うまさ 0〜1、o.claim みんなで 使う「いま やる人」の 表

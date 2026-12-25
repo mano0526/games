@@ -41,6 +41,8 @@ def make(name):
         r=rng.uniform(.0011,.0030 if old else .0017);x0,x1,y0,y1=[int(q*N) for q in(x-.012,x+.012,yv-.012,yv+.012)];s=(slice(max(0,y0),y1),slice(x0,min(N,x1)));m=np.exp(-((xx[s]-x)**2+(yy[s]-yv)**2*rng.uniform(.6,1.6))/r**2)[...,None]*rng.uniform(.15,.42);lin[s]*=1-m+m*np.array([.70,.50,.40],np.float32)
     # 手：関節と 指先に 赤み
     hand=((yy>.80)&(xx>.36)&(xx<.765)).astype(np.float32);lin*=1+hand[...,None]*(np.clip(n2,-2,2)[...,None]*np.array([.012,.035,.038],np.float32))
+    if old and man: # 元の絵が 赤すぎる（灯りの下で 橙に 見えた）：中年の 絵の 色あいへ よせる。明るさは そのまま
+        f=np.asarray(Image.open(TX+'skin_middleage_asian_male.jpg').convert('RGB').resize((256,256))).astype(np.float32)/255;f=(f**2.2)[int(.42*256):int(.61*256),int(.77*256):int(.93*256)].reshape(-1,3).mean(0);g=lin[int(.42*N):int(.61*N),int(.77*N):int(.93*N)].reshape(-1,3).mean(0);w=np.array([.3,.55,.15]);r=(f/(f@w))/(g/(g@w));print('色あい',r.round(2));lin*=r.astype(np.float32)
     out=np.clip(lin,0,1)**(1/2.2)
     # 服の下（胸から下・足・口の中 以外の 部品）は 無地。首・腕・手・足先は のこす
     med=np.median(out[int(.10*N):int(.16*N),int(.30*N):int(.45*N)].reshape(-1,3),0);hide=((yy>.235)&(yy<.80)&(xx>.115)&(xx<.632)).astype(np.float32)*(1-head);hide*=1-((xx<.16)&(yy<.47)).astype(np.float32);hide=cv2.GaussianBlur(hide,(0,0),14)[...,None]*(1-head[...,None]);out=out*(1-hide)+med*hide
