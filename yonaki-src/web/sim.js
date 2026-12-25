@@ -30,7 +30,7 @@ export function fresh(){return {v:1,day:1,money:12000,rep:1.4,menu:['shoyu','mis
 export class Sim{
  constructor(s,o={}){this.s=s;this.o=o;this.R=R0(s.seed+s.day*7919);this.ev=[];this.cs=[];this.bowls=[null,null,null,null,null];this.holes=[null,null,null,null,null,null];this.t=0;this.phase='prep';this.id=1;this.dirty=0;this.door=0;this.seats=SEATS.map(i=>({i,c:null,dish:null,mess:0,money:0}));this.day=this.newDay();this.combo=0;this.spots=[];this.easy=s.day<=1?1.9:s.day===2?1.35:s.day===3?1.15:1;this.hour=17.5;this.svc=null}
  newDay(){return {sales:0,tips:0,cost:0,buy:0,n:0,lost:0,best:0,sat:[],per:{},perfect:0,maxc:0,rep0:this.s.rep}}
- e(k,d={}){this.ev.push({k,...d})}
+ e(k,d={}){if('k' in d)throw Error('できごとの中身に k は使わない '+k);this.ev.push({k,...d})}
  nseat(){return 5+(this.s.up.seat6?1:0)+(this.s.up.seat7?1:0)+(this.s.up.seat8?1:0)}
  nhole(){return this.s.up.boil?6:3}
  clean(){return Math.max(0,this.s.bowls-this.dirty-this.bowls.filter(Boolean).length-this.cs.filter(c=>c.bowl).length-this.seats.filter(x=>x.dish).length)}
@@ -61,15 +61,15 @@ export class Sim{
   // 前の人に ぶつからない
   for(const o of this.cs)if(o!==c&&o.st!=='wait'&&!o.sit){const ax=o.x-c.x,az=o.z-c.z,r=Math.hypot(ax,az);if(r<.62&&(ax*dx+az*dz)/(r*d+1e-6)>.6&&o.id<c.id){c.v=0;c.blk=(c.blk||0)+dt;if(c.blk<2.5)return false}}c.blk=0;c.v=c.sp;c.h=turn(c.h,Math.atan2(dx,dz),dt*7);if(d<=st+.02){c.x=x;c.z=z;c.path.shift();return !c.path.length}c.x+=dx/d*st;c.z+=dz/d*st;return false}
  go(c,st,p){c.st=st;c.t=0;c.path=p}
- cstep(c,dt){c.t+=dt;const V=this.svc,s=this.s;c.v=0;const waiting=c.st==='ask'||c.st==='wait';if(waiting){c.wait+=dt;const m=1-c.wait/c.pat;c.mood=m;if(c.wait>c.pat*.7&&!c.warn){c.warn=1;this.e('say',{c,k:'late'})}if(m<=0){this.e('say',{c,k:'angry'});this.lost(c);return}}
+ cstep(c,dt){c.t+=dt;const V=this.svc,s=this.s;c.v=0;const waiting=c.st==='ask'||c.st==='wait';if(waiting){c.wait+=dt;const m=1-c.wait/c.pat;c.mood=m;if(c.wait>c.pat*.7&&!c.warn){c.warn=1;this.e('say',{c,kk:'late'})}if(m<=0){this.e('say',{c,kk:'angry'});this.lost(c);return}}
   switch(c.st){
-   case'come':if(this.walk(c,dt)){const st=this.freeSeat();if(st&&!this.cs.some(o=>o.st==='line'&&o.id<c.id)){c.seat=st;st.c=c;this.go(c,'in',[[1.62,2.75],[2.02,2.60]]);this.e('enter',{c})}else if(this.cs.filter(o=>o.st==='line').length>=3){this.go(c,'gone',[[c.x>0?7.5:-7.5,5]]);this.e('say',{c,k:'full'});this.day.lost++;this.rep(-.03)}else{c.st='line';c.t=0}}break;
-   case'line':{const k=this.cs.filter(o=>o.st==='line'&&o.id<c.id).length;const tx=1.62-k*.62+.0,tz=4.05+k*.05;if(Math.hypot(tx-c.x,tz-c.z)>.05){c.path=[[tx,tz]];this.walk(c,dt)}else c.h=turn(c.h,Math.PI,dt*5);if(!k){const st=this.freeSeat();if(st){c.seat=st;st.c=c;this.go(c,'in',[[1.62,2.75],[2.02,2.60]]);this.e('enter',{c});break}}if(c.t>50*this.easy){this.go(c,'gone',[[-7.5,5]]);this.day.lost++;this.rep(-.05);this.e('say',{c,k:'full'})}}break;
+   case'come':if(this.walk(c,dt)){const st=this.freeSeat();if(st&&!this.cs.some(o=>o.st==='line'&&o.id<c.id)){c.seat=st;st.c=c;this.go(c,'in',[[1.62,2.75],[2.02,2.60]]);this.e('enter',{c})}else if(this.cs.filter(o=>o.st==='line').length>=3){this.go(c,'gone',[[c.x>0?7.5:-7.5,5]]);this.e('say',{c,kk:'full'});this.day.lost++;this.rep(-.03)}else{c.st='line';c.t=0}}break;
+   case'line':{const k=this.cs.filter(o=>o.st==='line'&&o.id<c.id).length;const tx=1.62-k*.62+.0,tz=4.05+k*.05;if(Math.hypot(tx-c.x,tz-c.z)>.05){c.path=[[tx,tz]];this.walk(c,dt)}else c.h=turn(c.h,Math.PI,dt*5);if(!k){const st=this.freeSeat();if(st){c.seat=st;st.c=c;this.go(c,'in',[[1.62,2.75],[2.02,2.60]]);this.e('enter',{c});break}}if(c.t>50*this.easy){this.go(c,'gone',[[-7.5,5]]);this.day.lost++;this.rep(-.05);this.e('say',{c,kk:'full'})}}break;
    case'in':if(this.walk(c,dt)){c.st='ticket';c.t=0;this.e('ticket',{c})}break;
    case'ticket':c.h=turn(c.h,Math.PI/2,dt*7);if(c.t>(c.f.slow?4.2:c.f.rush?1.3:2.2)){const x=SX(c.seat.i);this.day.sales+=s.up.pay?this.price(c.o):0;if(s.up.pay){s.money+=this.price(c.o);this.e('coin',{v:this.price(c.o),auto:1})}this.go(c,'tosit',[[1.95,1.95],[x+.02,1.72],[x,1.30]])}break;
    case'tosit':if(this.walk(c,dt)){c.st='ask';c.t=0;c.sit=1;c.x=SX(c.seat.i);c.z=1.0;this.e('sit',{c})}break;
    case'ask':case'wait':case'eat':case'pay':c.h=turn(c.h,Math.PI,dt*6);c.z=1.0;
-    if(c.st==='eat'){c.ate=Math.min(1,c.t/c.eatT);if(c.t>=c.eatT){if(c.bowl&&c.f.kae&&!c.kae&&c.res.s>=62&&this.R()<c.f.kae&&s.stock.noodle>0&&(!V||V.t<V.len-15)){c.kae=1;c.st='wait';c.wait=c.pat*.25;c.pat*=.9;c.kaeo=1;c.t=0;this.e('say',{c,k:'kae'});this.e('kae',{c});break}this.finish(c)}}
+    if(c.st==='eat'){c.ate=Math.min(1,c.t/c.eatT);if(c.t>=c.eatT){if(c.bowl&&c.f.kae&&!c.kae&&c.res.s>=62&&this.R()<c.f.kae&&s.stock.noodle>0&&(!V||V.t<V.len-15)){c.kae=1;c.st='wait';c.wait=c.pat*.25;c.pat*=.9;c.kaeo=1;c.t=0;this.e('say',{c,kk:'kae'});this.e('kae',{c});break}this.finish(c)}}
     if(c.st==='pay'&&c.t>(c.payT||2.2)){c.sit=0;const x=c.x;this.go(c,'leave',[[x,1.40],[x+.1,2.20],[1.55,2.45],[1.62,3.0],[1.62,4.2],[(this.R()<.5?-1:1)*7.5,5.2]]);c.seat.c=null;c.seat.dish=c.bowl?{left:1-(c.ate??0),b:c.bowl}:null;c.seat.mess=Math.min(1,c.seat.mess+.5);c.bowl=null;c.seat=null;this.e('leave',{c})}break;
    case'leave':case'gone':if(this.walk(c,dt)){this.cs.splice(this.cs.indexOf(c),1);this.e('despawn',{c})}break}}
  lost(c){this.day.lost++;this.rep(-.10*(c.f.rep||1));this.combo=0;c.seat.c=null;if(c.bowl){c.seat.dish={left:.5,b:c.bowl};c.bowl=null}c.seat=null;c.sit=0;c.mood=0;for(const b of this.bowls)if(b&&b.cid===c.id)b.cid=0;this.go(c,'leave',[[c.x,1.40],[c.x+.1,2.20],[1.55,2.45],[1.62,3.0],[1.62,4.2],[7.5,5.2]]);this.e('lost',{c})}

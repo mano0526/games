@@ -28,9 +28,9 @@ export class Gfx{
  // 材質の表 → シェーダー
  mat(name,mode,grp){const key=name+'|'+mode+'|'+grp;if(this.M[key])return this.M[key];const J=this.J;let k=J.mat[name],d={},f=v=>({value:v});const u={};
   if(!k){const pm=J.pm[name];if(!pm){k={ro:[1,.6]}}else{k={ro:[1,0],pm};}}
-  const C=(c,d=[1,1,1])=>new T.Vector3(...(c||d));const ro=k.ro||[1,0];let hasR=false;
+  if(k&&k.ct==='steel')k={...k,ro:[.24,.32+(k.ro?.[1]||0)*.6]};const C=(c,d=[1,1,1])=>new T.Vector3(...(c||d));const ro=k.ro||[1,0];let hasR=false;
   const tn=k.pm?k.pm.t:k.tex||k.ct;if(tn){const fl=k.tex?2:k.pm?(k.pm.n?2:0):J.tex[k.ct]||0;if(k.tex||k.pm||J.tex[k.ct]!==undefined){d.TEXC=1;u.tC=f(this.tex(tn+'_c',{srgb:1}));if(fl&2){d.TEXN=1;u.tN=f(this.tex(tn+'_n'));hasR=k.tex||k.pm||(fl&16)}if((fl&4)&&k.em){d.TEXE=1;u.tEm=f(this.tex(tn+'_e',{srgb:1}))}}}
-  const me=k.me||0;u.uTint=f(C(k.tint));u.uDc=f(C(k.dc,[.1,.07,.045]));u.uWc=f(C(k.wc,[.5,.4,.3]));u.uEc=f(C(k.emc));u.uEm=f(k.em||0);u.uM=f(new T.Vector4(hasR?ro[0]:0,hasR?ro[1]:(ro[1]||.5),me,k.ns??1));u.uK=f(new T.Vector4(k.dirt??0,k.wear||0,k.coat||0,0));u.uSc=f(1);u.uFlat=f(0);u.uWet=f(0);u.uLx=f(1);u.uLy=f(1);u.uSoup=f(new T.Vector4());u.uAb=f(C());u.uSs=f(C());if(k.em)d.EMI=1;if(k.coat)d.COAT=1;
+  const me=k.me||0;u.uTint=f(C(k.tint));u.uDc=f(C(k.dc,[.1,.07,.045]));u.uWc=f(C(k.wc,[.5,.4,.3]));u.uEc=f(C(k.emc));u.uEm=f(k.em||0);u.uM=f(new T.Vector4(hasR?ro[0]:0,hasR?ro[1]:(ro[1]||.5),me,k.ns??1));if(/cleaner|bleach/.test(name))u.uTint.value.set(.30,.34,.36);u.uK=f(new T.Vector4((k.dirt??0)*(me>.5?.35:1),k.wear||0,k.coat||0,0));u.uSc=f(1);u.uFlat=f(0);u.uWet=f(0);u.uLx=f(1);u.uLy=f(1);u.uSoup=f(new T.Vector4());u.uAb=f(C());u.uSs=f(C());if(k.em)d.EMI=1;if(k.coat)d.COAT=1;
   let side=T.FrontSide;if(['noren','paper','lantern','lantern2','banner'].includes(name)||/leaves/.test(name)||name==='mesh'||/^(menu|poster|sign|shikishi|kyoka|note|ticket|nori)/.test(name.replace('i_',''))||grp==='item')side=T.DoubleSide;
   if(mode==='lm'){d.LMAP=1;side=T.DoubleSide;const g=grp;u.tLm=f(this.lm[g]);u.tLd=f(this.lm[g]);u.tMk=f(this.lm['m'+g]);u.uLx.value=J.lm[g];u.uLy.value=1}
   else if(mode==='pv'){d.PV=1;d.VCOL=1;u.uLx.value=J.geo.mx['']}
