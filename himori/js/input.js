@@ -1,14 +1,16 @@
 // 入力：キーボード・マウス・コントローラー・タッチを「やること」にまとめる
-export const ACT=[['atk','斬る'],['saya','鞘に納める（長押し）'],['grd','受ける（長押し）'],['dod','かわす'],['heal','息を整える'],['lock','相手を見すえる'],['run','走る'],['fwd','前へ'],['back','後ろへ'],['left','左へ'],['right','右へ']];
-const DK={atk:['Mouse0','KeyJ'],saya:['Mouse2','KeyK'],grd:['KeyF','KeyL'],dod:['Space','KeyB'],heal:['KeyE','KeyH'],lock:['KeyQ','Mouse1'],run:['ShiftLeft','ShiftRight'],fwd:['KeyW'],back:['KeyS'],left:['KeyA'],right:['KeyD']};
-const DP={atk:[2,7],saya:[3,6],grd:[4,5],dod:[0,1],heal:[12],lock:[11],run:[10]};
+export const ACT=[['atk','斬る'],['saya','鞘に納める（長押し）'],['grd','受ける（長押し）'],['dod','かわす'],['heal','息を整える'],['waza','灯の技'],['wsw','技を かえる'],['lock','相手を見すえる'],['run','走る'],['fwd','前へ'],['back','後ろへ'],['left','左へ'],['right','右へ']];
+const DK={atk:['Mouse0','KeyJ'],saya:['Mouse2','KeyK'],grd:['KeyF','KeyL'],dod:['Space','KeyB'],heal:['KeyE','KeyH'],waza:['KeyR','KeyU'],wsw:['KeyC','KeyI'],lock:['KeyQ','Mouse1'],run:['ShiftLeft','ShiftRight'],fwd:['KeyW'],back:['KeyS'],left:['KeyA'],right:['KeyD']};
+const DP={atk:[2,7],saya:[3,6],grd:[4],waza:[5],wsw:[15],dod:[0,1],heal:[12],lock:[11],run:[10]};
 const get=(k,d)=>{try{return{...d,...JSON.parse(localStorage.getItem(k)||'{}')}}catch(e){return{...d}}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 export const store={get,put};
+// 前に割りあてを変えた人：あとから増えた「技」のボタンが、もとの割りあてと ぶつからないようにする
+const binds=(k,d)=>{const o=get(k,{});if(!Object.keys(o).length)return{...d};const r={...d,...o};for(const a of['waza','wsw'])if(!o[a])for(const b in o)if((o[b]||[]).length>1)r[b]=r[b].filter(c=>!d[a].includes(c));for(const a of['waza','wsw'])if(!o[a])r[a]=d[a].filter(c=>!Object.keys(r).some(b=>b!==a&&r[b].includes(c)));return r};
 export const KN={Mouse0:'左クリック',Mouse2:'右クリック',Mouse1:'中クリック',Space:'スペース',ShiftLeft:'左シフト',ShiftRight:'右シフト',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',ControlLeft:'左Ctrl',Tab:'Tab'};
 export const PN=['A','B','X','Y','LB','RB','LT','RT','SELECT','START','L3','R3','↑','↓','←','→'];
 export const kn=c=>KN[c]||c.replace(/^Key|^Digit/,'');
 export class Input{
-  constructor(cv){this.cv=cv;this.keys=get('hm_keys',DK);this.pads=get('hm_pads',DP);this.d={};this.h={};this.p={};this.r={};this.look=[0,0];this.mv=[0,0];this.dev='kb';this.t={};this.menu=[];this.pp=[];this.cap=null;this.tk={on:0,mx:0,my:0,b:{}};this.on=0;
+  constructor(cv){this.cv=cv;this.keys=binds('hm_keys',DK);this.pads=binds('hm_pads',DP);this.d={};this.h={};this.p={};this.r={};this.look=[0,0];this.mv=[0,0];this.dev='kb';this.t={};this.menu=[];this.pp=[];this.cap=null;this.tk={on:0,mx:0,my:0,b:{}};this.on=0;
     this.tap={};const dn=c=>{this.d[c]=1;this.tap[c]=1},up=c=>{this.d[c]=0};
     addEventListener('keydown',e=>{if(this.cap&&this.cap.k==='kb'){e.preventDefault();const f=this.cap.f;this.cap=null;f(e.code==='Escape'?null:e.code);return}
       if(this.on&&/^(Space|Arrow|Tab|Key[A-Z]$)/.test(e.code)&&!e.ctrlKey&&!e.metaKey)e.preventDefault();if(e.repeat)return;this.setDev('kb');dn(e.code);

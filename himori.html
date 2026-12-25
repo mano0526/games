@@ -59,14 +59,18 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .tb.pz{right:calc(16px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));bottom:auto}
 @media (max-height:520px){#title h1{font-size:32vh}.mn{font-size:1.1em}#menu h2{font-size:1.5em}.mn a,.mn button{min-height:38px;padding-top:.25em;padding-bottom:.25em}#tip{bottom:auto;top:12vh;font-size:1em;max-width:92vw}#boss{bottom:auto;top:14px}}
 @media (max-aspect-ratio:1/1){#title{flex-direction:column;justify-content:space-around;align-items:flex-start}#title h1{font-size:22vh}#tip{white-space:normal;width:86vw;bottom:44vh}#boss{bottom:auto;top:20px;width:82vw}.st{bottom:auto;top:max(18px,env(safe-area-inset-top))}#boss{top:96px}#res .in{grid-template-columns:1fr}#rank{flex-direction:row;justify-self:center;margin-top:.3em;font-size:16vw}#res .mn{grid-column:1}.pop{left:20%}}
+.kr{display:flex;align-items:flex-end;gap:16px}.wz{display:flex;gap:.45em;align-items:center;font-size:1.05em;opacity:.45;text-shadow:0 1px 6px #000;transition:opacity .2s}.wz.on{opacity:1}.wz b{display:grid;place-items:center;width:1.75em;height:1.75em;border:1.5px solid #c9bda6;background:rgba(20,17,15,.75);font-weight:700}.wz.on b{border-color:#ffd9a0;color:#ffc27a}.wz.pp b{animation:nn .25s cubic-bezier(.2,1.8,.4,1)}.wz .key{font-size:.8em}.wz u{display:block;width:3.4em;height:4px;background:rgba(10,9,9,.7)}.wz u i{display:block;height:100%;background:#ff8a3a;transform-origin:0}
+.eb .p,.bp i{position:absolute;inset:auto 0 -5px 0;height:3px;background:#ffd08a;transform:scaleX(0);transform-origin:50%}.bp{position:relative;height:0}.bp i{inset:4px 0 auto 0;height:4px}
+#fin{position:absolute;left:0;top:0;opacity:0;width:0;height:0}#fin>svg{position:absolute;left:-30px;top:-30px;width:60px;height:60px;overflow:visible;animation:fn .5s ease-in-out infinite alternate}#fin>svg path{fill:none;stroke:#ff5a3a;stroke-width:4}#fin b{position:absolute;left:40px;top:-.9em;white-space:nowrap;font-size:1.5em;text-shadow:0 2px 10px #000;display:flex;gap:.4em;align-items:center}#fin .key{font-size:.7em}@keyframes fn{from{transform:scale(1.15)}to{transform:scale(.72)}}
+.pop.big{left:50%;top:22%;margin-left:-1.6em}#touch .tk{font-weight:700;font-size:1.7em}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="hud" class="lay off">
-  <div class="st"><div class="ofu" id="ofu"></div><div class="ki" id="ki"></div><div class="hp" id="hp"><i class="d"></i><i class="v"></i></div></div>
-  <div id="ebs"></div><div class="lk" id="lk"></div>
-  <div id="boss" style="opacity:0"><b>鬼面の将</b><div class="bs"><i class="d"></i><i class="v"></i><u></u></div></div>
+  <div class="st"><div class="ofu" id="ofu"></div><div class="kr"><div class="ki" id="ki"></div><div class="wz" id="wz"></div></div><div class="hp" id="hp"><i class="d"></i><i class="v"></i></div></div>
+  <div id="ebs"></div><div class="lk" id="lk"></div><div id="fin"><svg viewBox="0 0 60 60"><path d="M30 3 57 30 30 57 3 30z"/></svg><b></b></div>
+  <div id="boss" style="opacity:0"><b>鬼面の将</b><div class="bs"><i class="d"></i><i class="v"></i><u></u></div><div class="bp"><i></i></div></div>
   <div id="now"></div><div id="pops"></div><div id="ttl"><b class="vt"></b><span class="vt"></span></div><div id="big"></div><div id="tim"></div><div id="tip"></div>
 </div>
 <div id="touch" class="lay"><div class="stick"><div class="nub"></div></div>
@@ -76,6 +80,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="tb" data-a="grd" style="--s:68px;--x:112px;--y:114px"><svg viewBox="0 0 32 32"><path d="M16 4 26 8v8c0 6-4 10-10 12C10 26 6 22 6 16V8z"/></svg></div>
   <div class="tb" data-a="dod" style="--s:68px;--x:30px;--y:134px"><svg viewBox="0 0 32 32"><path d="M5 16h18M17 9l7 7-7 7M5 9h6M5 23h6"/></svg></div>
   <div class="tb" data-a="heal" style="--s:54px;--x:190px;--y:104px"><svg viewBox="0 0 32 32"><path d="M16 4c6 7 8 11 8 15a8 8 0 0 1-16 0c0-4 2-8 8-15zM16 15v8M12 19h8"/></svg></div>
+  <div class="tb" data-a="waza" id="tw" style="--s:62px;--x:206px;--y:26px" hidden><span class="tk"></span></div>
+  <div class="tb" data-a="wsw" id="tws" style="--s:42px;--x:270px;--y:34px" hidden><svg viewBox="0 0 32 32"><path d="M6 12h18l-5-5M26 20H8l5 5"/></svg></div>
 </div>
 <div id="title" class="scr" hidden><h1><span class="vt"><i>灯</i><i>守</i></span><small class="vt"><i>ひ</i><i>も</i><i>り</i></small></h1><div class="mn" id="tm"></div></div>
 <div id="dead" class="scr" hidden><b>倒れた</b><div class="mn" id="dm"></div></div>

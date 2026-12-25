@@ -19,6 +19,8 @@ export const TRI=[
  {k:'kage',n:'影 ふたたび',d:'斬られたら 終わり。影は 居合でしか 斬れない',a:4,night:1,w:[[['kage',0,3]]],only:'iai',one:2,hp:.55,time:35,after:18}];
 // 稽古場：倒れない。ひとりずつ 出てきて、離した時の 早い・遅いが 目盛りに出る（main.js の ui.tim）
 export const DOJO={k:'dojo',n:'稽古場',dojo:1,a:1,w:[[['bandit',0,3]],[['spear',0,3]],[['ronin',0,3]],[['shinobi',0,3]],[['brute',0,3]]]};
+// 灯の技：灯をひとつ使う。回復と同じ灯なので、攻めるか 守るかの えらび。at=[章,戦い] を終えると覚える
+export const WAZA=[{k:'getsu',n:'月輪',s:'月',d:'まわりを ひとまわり 斬りはらう',at:[0,0]},{k:'ama',n:'雨貫き',s:'雨',d:'遠くまで 一直線に 突く',at:[0,2]},{k:'tomoshi',n:'灯の刃',s:'火',d:'十秒のあいだ 刀が燃え、受けの上からも 斬れる',at:[1,1]}];
 // 装い（見た目だけ。強さは変わらない）。need＝集めた灯の数
 export const FIT=[{n:'藍',need:0},
  {n:'朱',need:3,p:{c1:0x7a2a1e,c2:0x2b2826,lace:0x7d2a1c,cord:0xc9b27a,sash:0x26221f},cape:0xa89c80,tr:[1.2,.92,.75]},

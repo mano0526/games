@@ -243,6 +243,8 @@
 - 百鬼の夜 `G.night`：`reset(4,1,1)`、波は `genWave(n)`、5つごとに鬼面、2波ごとに護り札 `FUDA`（得る＋失うの組、効果は `G.M`）。最高は localStorage `hm_night`。
 - 中身の表は `js/trials.js`：二の巻「月夜」`WAVES2`、試練 `TRI`（決まり only=iai/par、one 1=両方一太刀・2=自分だけ、名人の時間）、装い `FIT`（見た目だけ、集めた灯で開く）。進行は `G.ch`（0/1）・`G.tri`・`G.night`。保存 `hm_prog`/`hm_prog2`・`hm_clear`・`hm_tri`・`hm_fit`・`hm_note`。
 - 新しい敵：浪人 `ronin`（振りかぶって止まる `hold`）、忍び `shinobi`（`vanish`→`appear` で背後）、影 `kage`（二の巻の大将。`s='wait'` の鞘の構え中に斬ると `G.counter` で斬り返す）。`e.big`＝大将。
+- 体崩し（2026-12-25）：敵の `ps`／`pm`（game.js の `PM`）。受けられた斬り・弾き・重い技で `bal(x)`、いっぱいで `open()`（s='open'、金の線は頭上の体力の下）。その間に斬ると とどめ `finish1`→`finUp`（s='fin'、横からのカメラ `fo`、大将は最大体力の16%）。決まりのある試練（only/one）では働かない。
+- 灯の技 `WAZA`（trials.js：月輪・雨貫き・灯の刃）：灯1つ使う（回復と同じ灯＝えらび）。`at=[章,戦い]` を終えると `learn`。保存 `hm_waza`。ボタン waza（R／RB）・wsw（C／→）。昔の割りあてとの重なりは input.js の `binds`。
 - 稽古場 `DOJO`（trials.js、`G.tri.dojo`、試練の一覧のいちばん上）：倒れない。離した時の 早い／ぴったり／遅い を目盛りで返す（`G.mark`→`ui.tim`）。早く離して外した後に斬られても「遅い」とは出さない（逆を教えないため）。続けた数の最高は `hm_dojo`。
 - 一騎討ち：戦いの前に納刀したまま近づく（`duelOn/duelEnd/fumble`）。待ち切れば灯が満ちる、早く抜くと反撃。
 - **`strike` のあとは `c.at` が消えていることがある**（斬り返し）。腕の低い自動試験（bot）で見つかった不具合。上手い bot だけで試さない。

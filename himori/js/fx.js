@@ -23,6 +23,8 @@ export class Fx{
   sparks(p,n=26,dir=V(),k=1){for(let i=0;i<n;i++){const v=V(RR(-1,1),RR(-.4,1.2),RR(-1,1)).normalize().multiplyScalar(RR(1.5,7)*k).addScaledVector(dir,RR(0,3));const h=R();this.add(p,v,{l:RR(.16,.5),w:RR(.003,.007),g:9,k:.030,c:[9,4.2+h*3,1.2+h*2],d:1.6,b:1})}this.flash(p,1.0*k)}
   // 煙：大きくて遅い、ぼんやりした粒
   smoke(p,n=30){for(let i=0;i<n;i++){const a=R()*6.28,q=RR(.2,1);this.add(p.clone().add(V(Math.cos(a)*q*.35,RR(-.9,.5),Math.sin(a)*q*.35)),V(Math.cos(a)*q*1.6,RR(-.1,.7),Math.sin(a)*q*1.6),{l:RR(.35,.95),w:RR(.07,.20),g:-.35,k:.0,c:[.34,.36,.40],a:.30,d:2.6})}this.leaves(p,6,V(),.8)}
+  // 刀の火
+  flame(a,b,n=3){for(let i=0;i<n;i++){const p=a.clone().lerp(b,RR(.05,1)),h=R();this.add(p,V(RR(-.25,.25),RR(.2,1.0),RR(-.25,.25)),{l:RR(.10,.30),w:RR(.008,.026),g:-3.2,k:.045,c:[7,1.7+h*1.8,.25+h*.3],a:.75,d:1.2})}}
   flash(p,k,c=0xffc890){this.fl.position.copy(p);this.fl.color.set(c);this.fk=k}
   water(p,n=18,dir=V(),k=1){for(let i=0;i<n;i++){const v=V(RR(-1,1),RR(.3,1.4),RR(-1,1)).multiplyScalar(RR(.7,2.4)*k).addScaledVector(dir,RR(.4,2.4));this.add(p.clone().add(V(RR(-.12,.12),RR(-.1,.1),RR(-.12,.12))),v,{l:RR(.25,.6),w:RR(.004,.011),g:9.8,k:.020,c:[.55,.62,.72],a:.55,d:.8})}}
   leaves(p,n=26,dir=V(),k=1){for(let i=0;i<n;i++){const e=this.q[this.j=(this.j+1)%this.M];e.x=p.x+RR(-.2,.2);e.y=p.y+RR(-.35,.35);e.z=p.z+RR(-.2,.2);const v=V(RR(-1,1),RR(-.2,1.5),RR(-1,1)).multiplyScalar(RR(.8,3.2)*k).addScaledVector(dir,RR(.5,4.2)*k);e.vx=v.x;e.vy=v.y;e.vz=v.z;e.l=e.L=RR(2.2,4.6);e.s=RR(.055,.115);e.r1=R()*6;e.r2=R()*6;e.w1=RR(-9,9);e.w2=RR(-7,7);e.u=R()<.3?.25:0}}
