@@ -185,7 +185,7 @@ export class Game{
     if(this.tri&&this.tri.one)dmg=999;this.stat.hit++;h.hp=this.tri&&this.tri.dojo?Math.max(1,h.hp-dmg):h.hp-dmg;h.cn=0;h.chain=0;h.inv=.55;h.kb.copy(dir).multiplyScalar(e.red?6.5:3.8);c.at=null;c.hitFx(dir,2.2);if(h.c.drawn<.5)this.draw();h.s='hit';h.t=e.red?.62:.36;this.fx.leaves(mid,7,dir,.7);this.fx.water(mid,14,dir,1);this.fx.cut(mid,V(R()-.5,R()-.5,R()-.5),.5,.02);Snd.hurt(e.red?1.2:.9);this.hs(e.red?120:80);this.shake(e.red?.75:.45);I.rumble(e.red?260:150,1,.7);this.ui.hurt();
     if(h.hp<=0){h.hp=0;h.s='dead';h.t=0;c.die(dir,1.15);this.deaths++;this.stat.dead++;this.slow(.22,1.1);Snd.dead();this.mode='dead';this.dt0=0;this.ui.dead()}}
   brink(e){const p=e.c.pos;return this.w.mi===2&&p.z<107&&p.x-pathX(p.z)<-4.8}
-  valley(e){this.ui.used('tani');const R=e.c.rag;if(R)for(const k in R.P){const q=R.P[k];q.o.x+=(9.2+RR(-.5,.5))/60;q.o.y-=(4.1+RR(-.4,.4))/60}this.stat.vl=(this.stat.vl||0)+1;this.slow(.30,.75);this.ui.pop('谷へ',1);Snd.valley();this.shake(.25)}
+  valley(e){this.ui.used('tani');const R=e.c.rag;if(R)for(const k in R.P){const q=R.P[k];q.o.x+=(10.8+RR(-.5,.5))/60;q.o.y-=(4.1+RR(-.4,.4))/60}this.stat.vl=(this.stat.vl||0)+1;this.slow(.30,.75);this.ui.pop('谷へ',1);Snd.valley();this.shake(.25)}
   // 一句：丸太に腰をおろして、景色を見ながら 三つ えらぶ
   kuUp(dt){const k=this.w.lay.KU,h=this.h,calm=!this.fight&&!this.over&&!this.tri&&!this.night;const D=Math.hypot(h.pos.x-k.x,h.pos.z-k.z);if(this.ku){const q=this.ku;q.t+=dt;h.c.crouch=damp(h.c.crouch,1,4,dt);h.c.yaw+=angD(h.c.yaw,q.y)*Math.min(1,dt*5);return}
     if(D<22&&!this.kuD&&R()<dt*14){const y=this.w.height(k.x,k.z);this.fx.add(V(k.x+RR(-.8,.8),y+RR(.3,1.4),k.z+RR(-.8,.8)),V(RR(-.15,.15),RR(.05,.3),RR(-.15,.15)),{l:RR(.9,1.8),w:RR(.012,.024),g:-.05,k:.02,c:[1.6,2.6,4.6],a:.9,d:.6})}
