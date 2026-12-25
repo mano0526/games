@@ -94,7 +94,8 @@ def seen(c):   # 服の 下に かくれる 所は つくらない
     i = 0 if c[0] > 0 else 1
     if abs(c[0]) > .17 and c[2] < el[i][2] - .01: return True
     return c[1] < 0 and abs(c[0]) < .10 and c[2] > h('spine02')[2] - .03 and abs(c[0]) < .11
-put('skin', B, BF, BU, buv, BW, keep=[f[0] < 13380 and seen(B[f].mean(0)) for f in BF])
+HW = sum(BW[:, ID[k]] for k in ID if k[0] == 'g' or k.startswith('hand'))   # 手と 指は 体の そばでも のこす
+put('skin', B, BF, BU, buv, BW, keep=[f[0] < 13380 and (HW[f].mean() > .5 or seen(B[f].mean(0))) for f in BF])
 P, W, F, U, uv = proxy('eyes_high-poly'); cp = comps(len(P), F); q = np.bincount(cp); put('eye', P, F, U, uv, W, keep=[q[cp[f[0]]] == 276 for f in F])   # すきとおる 角膜の 玉は つかわず、つやは 材質で 出す
 P, W, F, U, uv = proxy('eyebrows_eyebrow008'); put('lash', P + [0, -.0006, 0], F, U, uv * [.5, 1], W, (.2, .17, .16))
 P, W, F, U, uv = proxy('eyelashes_eyelashes02'); put('lash', P, F, U, uv * [.5, 1] + [.5, 0], W, (.5, .5, .5))
