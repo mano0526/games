@@ -76,7 +76,7 @@ export class Char{
     this.pos=V();this.yaw=0;this.vel=V();this.ph=Math.random();this.ly=0;this.loco=0;this.t=Math.random()*9;this.lean=[0,0];this.pv=V();this.foot={L:this.mkF(1),R:this.mkF(-1)};this.stance='chudan';this.sw={p:CH.p.clone(),q:CH.q.clone(),c:[...CH.c],h:[...CH.h]};this.one=0;this.wep=opt.wep||'katana';
     const w=stage.weps[this.wep],wm=mats(pk,w.userData.m);this.sword=new T.Group();stage.sc.add(this.sword);this.blade=null;
     // 刃だけ別にして、鞘に入っている間は隠す
-    w.userData.m.forEach((k,i)=>{const gg=w.clone();gg.clearGroups();const G=w.groups[i];gg.setDrawRange(G.start,G.count);const me=new T.Mesh(gg,wm[i]);me.castShadow=true;me.frustumCulled=false;me.receiveShadow=true;this.sword.add(me);if(k==='blade')this.blade=me});
+    w.userData.m.forEach((k,i)=>{const pc=w.userData.pc||(w.userData.pc=[]);let gg=pc[i];if(!gg){gg=pc[i]=w.clone();gg.userData={};gg.clearGroups();const G=w.groups[i];gg.setDrawRange(G.start,G.count)}const me=new T.Mesh(gg,wm[i]);me.castShadow=true;me.frustumCulled=false;me.receiveShadow=true;this.sword.add(me);if(k==='blade')this.blade=me});
     const bow=this.bow=this.wep==='yumi';this.gripR=bow?0:this.wep==='yari'?-.42:this.wep==='kanabo'?-.10:-.050;this.gripL=bow?0:this.wep==='yari'?.12:this.wep==='kanabo'?-.30:-.185;this.off=bow?0:this.wep==='yari'?-.15:this.wep==='kanabo'?-.2:-.115;
     if(bow)this.mkBow();this.tip=bow?.25:this.wep==='yari'?1.62:this.wep==='kanabo'?1:this.wep==='nodachi'?1.02:.72;this.bs=bow?-.05:this.wep==='yari'?1.35:.12;
     this.drawn=1;this.look=null;this.lk=[0,0];this.rag=null;this.imp=V();this.impV=V();this.sp={};for(const k of['kusF','kusB','kusL','kusR','sodeL','sodeR','saya'])this.sp[k]={p:null,v:V()};this.wp=V();this.wq=QT();this.first=1;this.carry=0;this.crouch=0;
@@ -223,7 +223,7 @@ export class Char{
     // 落とした刀
     if(R.t<3&&this.drawn){this.wp.addScaledVector(R.swV,dt);R.swV.y-=9.8*dt;const y=wd.height(this.wp.x,this.wp.z)+.03;if(this.wp.y<y){this.wp.y=y;if(R.swV.y<-.6)this.onClink&&this.onClink(this.wp);R.swV.y*=-.25;R.swV.x*=.5;R.swV.z*=.5;const f=V(0,0,1).applyQuaternion(this.wq);f.y=0;f.normalize();const t=QT().setFromRotationMatrix(new T.Matrix4().makeBasis(V(0,1,0),V().crossVectors(f,V(0,1,0)),f));this.wq.slerp(t,Math.min(1,dt*18));R.swW.multiplyScalar(.6)}else{const w=R.swW,l=w.length();if(l>.01)this.wq.premultiply(QT().setFromAxisAngle(v1.copy(w).divideScalar(l),l*dt))}this.sword.position.copy(this.wp);this.sword.quaternion.copy(this.wq);if(this.blade)this.blade.visible=true}
     if(this.cape)this.cape.update(dt,wd)}
-  remove(){this.st.sc.remove(this.root,this.sword);if(this.cape)this.st.sc.remove(this.cape.m);this.sk.dispose()}
+  remove(){this.st.sc.remove(this.root,this.sword);const own=o=>o.traverse(m=>{if(m.geometry&&/^(Cylinder|Plane|Sphere|Torus|Tube)/.test(m.geometry.type)&&!(AG&&AG.some(q=>q[0]===m.geometry)))m.geometry.dispose()});own(this.root);own(this.sword);if(this.cape){this.st.sc.remove(this.cape.m);this.cape.g.dispose()}this.sk.dispose()}
 }
 // ---------- 布（肩かけ）：格子の点を実際に引っぱり合わせる ----------
 class Cape{
