@@ -28,19 +28,21 @@ def boxm(c,sz,mat=None,rot=0,bev=.02):
     if not GEO: m=o.modifiers.new('b','BEVEL'); m.width=bev; m.segments=2
     return o
 # 見はり床：太い柱4本・はり・すきまのある 板
-def wood():
-    m,t,b,o=material('wood'); ob=t.add('ShaderNodeTexCoord').outputs['Object']; r=t.add('ShaderNodeObjectInfo').outputs['Random']; g=t.vm('ADD',ob,t.vm('SCALE',(3.1,7.7,1.3),t.m('MULTIPLY',r,9))); c=box(t,g,'weathered_planks/diff.jpg',.42); c=t.mix(1,c,t.ramp(r,[(0,(.50,.44,.38)),(1,(.95,.86,.74))]),'MULTIPLY'); w=t.add('ShaderNodeNewGeometry'); up=t.add('ShaderNodeSeparateXYZ',{0:w.outputs['Normal']}).outputs[2]; k=t.m('MULTIPLY',t.rng(up,.4,.9),t.rng(t.noise(w.outputs['Position'],1.3,8,.65),.52,.66)); t.set(b,'Base Color',t.mix(k,c,(.10,.15,.03))); t.set(b,'Roughness',.8); t.set(b,'Normal',t.add('ShaderNodeBump',{'Height':t.m('ADD',box(t,g,'weathered_planks/disp.jpg',.42,True),t.m('MULTIPLY',k,t.noise(g,40,4,.7))),'Strength':.8,'Distance':.02})); return m
-WD=None if GEO else wood(); TOP=3.3
+def wood(lie=0):
+    m,t,b,o=material('wood'); ob=t.add('ShaderNodeTexCoord').outputs['Object']
+    if lie: q_=t.add('ShaderNodeSeparateXYZ',{0:ob}); ob=t.add('ShaderNodeCombineXYZ',{0:q_.outputs[2],1:q_.outputs[1],2:q_.outputs[0]}).outputs[0]  # よこ木は 木目を 横へ
+    r=t.add('ShaderNodeObjectInfo').outputs['Random']; g=t.vm('ADD',ob,t.vm('SCALE',(3.1,7.7,1.3),t.m('MULTIPLY',r,9))); c=box(t,g,'weathered_planks/diff.jpg',.42); c=t.mix(1,c,t.ramp(r,[(0,(.50,.44,.38)),(1,(.95,.86,.74))]),'MULTIPLY'); w=t.add('ShaderNodeNewGeometry'); up=t.add('ShaderNodeSeparateXYZ',{0:w.outputs['Normal']}).outputs[2]; k=t.m('MULTIPLY',t.rng(up,.4,.9),t.rng(t.noise(w.outputs['Position'],1.3,8,.65),.52,.66)); t.set(b,'Base Color',t.mix(k,c,(.10,.15,.03))); t.set(b,'Roughness',.8); t.set(b,'Normal',t.add('ShaderNodeBump',{'Height':t.m('ADD',box(t,g,'weathered_planks/disp.jpg',.42,True),t.m('MULTIPLY',k,t.noise(g,40,4,.7))),'Strength':.8,'Distance':.02})); return m
+WD=None if GEO else wood(); WL=None if GEO else wood(1); TOP=3.3
 if GEO: boxm((0,.35,TOP-.13),(5.15,2.6,.26))
 else:
     x=-2.5
     while x<2.42: w=ru(.24,.36); w=min(w,2.52-x); boxm((x+w/2,.35+ru(-.06,.06),TOP-.045+ru(-.008,.006)),(w-.018,2.5+ru(-.1,.15),.09),WD,ru(-.008,.008)); x+=w
-for y in(-.75,1.45): boxm((0,y,TOP-.20),(5.3,.20,.22),WD)
+for y in(-.75,1.45): boxm((0,y,TOP-.20),(5.3,.20,.22),WL)
 for x in(-2.05,2.05):
     boxm((x,.35,TOP-.38),(.20,2.7,.18),WD)
     for y in(-.6,1.3): boxm((x+ru(-.02,.02),y,1.4),(.24,.24,3.1),WD,ru(-.012,.012))
-    for y in(-.6,1.3): boxm((x-math.copysign(.42,x),y,TOP-.72),(.12,.12,1.15),WD,math.copysign(.78,x))
-boxm((0,1.3,.95),(4.3,.10,.14),WD,.015)
+    for y in(-.6,1.3): boxm((x-math.copysign(.42,x),y,TOP-.72),(.12,.12,1.15),WD,-math.copysign(.78,x))
+boxm((0,1.3,.95),(4.3,.10,.14),WL,.015)
 # 布を つるす 柱（布は ゲームの中で 動かす）
 for x in(-9.35,9.35): boxm((x,2.35,1.75),(.17,.17,3.7),WD,ru(-.02,.02)); boxm((x+math.copysign(.28,x),2.35,3.45),(1.0,.10,.10),WD)
 if GEO:
@@ -84,5 +86,6 @@ if GEO:
     bpy.context.view_layer.objects.active=ms[0]; bpy.ops.object.join(); o=bpy.context.object; o.data.materials.clear(); bpy.ops.export_scene.gltf(filepath=OUT+'/stage4.glb',export_format='GLB',use_selection=True,export_normals=True,export_materials='NONE',export_draco_mesh_compression_enable=False); print('tris',sum(len(p.vertices)-2 for p in o.data.polygons))
 else:
     w,h,spp={'lo':(1024,1024,16),'hi':(4096,4096,128),'mid':(3072,3072,56),'crop':(4096,4096,32)}[q]; setup(s,w,h,spp,True); s.cycles.tile_size=2048; s.cycles.transparent_max_bounces=24
+    if os.environ.get('SPP'): s.cycles.samples=int(os.environ['SPP'])
     if q=='crop': r=s.render; r.use_border=r.use_crop_to_border=True; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=[float(v) for v in os.environ.get('BOX','.2,.5,.5,.75').split(',')]
     camera(s,CAM,TGT,FOV); s.view_settings.exposure=float(os.environ.get('EXP','.5')); render(s,OUT+f'/stage4_{q}.png')
