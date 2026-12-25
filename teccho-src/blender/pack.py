@@ -14,6 +14,7 @@ u8=lambda a:('u8',np.clip(np.round(a*255),0,255).astype('u1'))
 def weld(F,*A):   # 同じ点を まとめる
     K=np.concatenate([np.round(a.reshape(len(a),-1).astype('f8'),4) for a in A],1); u,ix,iv=np.unique(K,axis=0,return_index=True,return_inverse=True); iv=iv.ravel(); return iv[F],ix
 geo=np.load(f'{S}/geo.npz'); pv=np.load(f'{S}/pv.npz') if os.path.exists(f'{S}/pv.npz') else {}; names=sorted({k.split('|')[0] for k in geo.files}); PM=max(1e-3,float(np.percentile(np.concatenate([pv[k].max(1) for k in pv.files if k!='probe__pv']),99.5))) if pv else 1
+pvn=np.load(f'{S}/pvn.npz') if os.path.exists(f'{S}/pvn.npz') else None; PMN=max(1e-3,float(np.percentile(np.concatenate([pvn[k].max(1) for k in pvn.files if k!='probe__pv']),99.5))) if pvn else 1
 c3=lambda L,m:np.clip(L/m,0,1)**(1/3)
 if 'nogeo' not in sys.argv:
     for nm in names:
@@ -21,19 +22,19 @@ if 'nogeo' not in sys.argv:
         if m=='probe': continue
         tint=np.c_[np.clip(T,0,1)**(1/2.2),np.clip(E,0,1)]; A=dict(pos=('f3',g3(P)),nor=nq(g3(N)),uv=('f2',U.astype('f4')),tint=u8(tint))
         if k=='lm': Q=geo[f'{nm}|Q']; A['lm']=('u16',np.round(np.clip(Q,0,1)*65535).astype('u2'))
-        else: L=pv[nm] if nm in pv else np.ones_like(P)*.1; A['bk']=u8(np.c_[c3(L,PM),np.ones(len(P))])
+        else: L=pv[nm] if nm in pv else np.ones_like(P)*.1; A['bk']=u8(np.c_[c3(L,PM),np.ones(len(P))]); pvn is not None and A.update(bkn=u8(np.c_[c3(pvn[nm],PMN),np.ones(len(P))]))
         mesh(nm,F=F,**A)
     bz=np.load(f'{S}/brk.npz')
     for k in sorted({'|'.join(q.split('|')[:3]) for q in bz.files}): n,i,mt=k.split('|'); P,N,U,F=[bz[f'{k}|{a}'] for a in 'PNUF']; mesh(f'brk_{n}__{mt}',F=F,pos=('f3',g3(P)),nor=nq(g3(N)),uv=('f2',U.astype('f4')),tint=u8(np.c_[np.ones((len(P),3)),np.zeros(len(P))]))
 # 光の格子
-pr=dict(max=PM)
-if pv:
-    q=pv['probe__pv'].reshape(-1,6,4,3).mean(2); nx,ny,nz=J['probe']['x'][2],J['probe']['y'][2],len(J['probe']['z']); q=q.reshape(nz,ny,nx,6,3); d=q.sum((3,4)); bad=d<.02
+def grid(pv,PM):
+    pr=dict(max=PM); q=pv['probe__pv'].reshape(-1,6,4,3).mean(2); nx,ny,nz=J['probe']['x'][2],J['probe']['y'][2],len(J['probe']['z']); q=q.reshape(nz,ny,nx,6,3); d=q.sum((3,4)); bad=d<.02*min(1,float(np.median(d))/1.)
     for _ in range(4):
         W=(~bad).astype(float); s=np.zeros_like(q); w=np.zeros_like(W)
         for ax,sh in((0,1),(0,-1),(1,1),(1,-1),(2,1),(2,-1)): r=np.roll(q*W[...,None,None],sh,ax); v=np.roll(W,sh,ax); s+=r; w+=v
         ok=bad&(w>0); q[ok]=s[ok]/w[ok][:,None,None]; bad&=~ok
-    q=np.moveaxis(q,3,0); a=np.concatenate([q,np.ones((*q.shape[:-1],1))],-1).astype('f2'); pr.update(o=blob(a),dim=[nx,ny,nz*6],nz=nz,z=J['probe']['z'],x0=-24,y0=-15,st=2); print('光の格子',q.mean((1,2,3)).round(3).tolist())
+    q=np.moveaxis(q,3,0); a=np.concatenate([q,np.ones((*q.shape[:-1],1))],-1).astype('f2'); pr.update(o=blob(a),dim=[nx,ny,nz*6],nz=nz,z=J['probe']['z'],x0=-24,y0=-15,st=2); print('光の格子',q.mean((1,2,3)).round(3).tolist()); return pr
+pr=grid(pv,PM) if pv else dict(max=PM); prn=grid(pvn,PMN) if pvn else None
 # 銃
 for g in('ar','sg','sm','mg','pi'):
     z=np.load(f'{S}/gun_{g}.npz')
@@ -51,12 +52,14 @@ sj['bones']=[[b[0],b[1],g3(np.array(b[2])).round(5).tolist()] for b in sj['bones
 open(f'{S}/raw.bin','wb').write(b''.join(B))
 def L3(p): return [round(p[0],4),round(p[2],4),round(-p[1],4)]
 meta=dict(mesh=M,probe=pr,bones=sj['bones'],parts=parts,sun=L3(J['sun']),sunc=J['sunc'],sky=J['sky'],lamp=[dict(p=L3(l['p']),d=L3(l['d']),c=l['c'],e=l['e'],a=l['a'],k=l['k']) for l in J['lamp']],col=[[*L3(c[:3]),round(c[3],3),round(c[5],3),round(c[4],3),round(c[6],4),c[7]] for c in J['col']],ramp=[[*L3(r[:3]),*L3(r[3:6]),r[6]] for r in J['ramp']],brk=[dict(m=b['m'],p=L3(b['p']),a=b['a'],mt=b['parts']) for b in J['brk']],pmetal=json.load(open(f'{S}/pmetal.json')),mats=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/mats.json')))
-# 光の絵
-if os.path.exists(f'{S}/lm.npy') and 'nolm' not in sys.argv:
+# 光の絵（X='n' は 月夜）
+def lmpack(X):
     from dn import oidn
-    a=np.load(f'{S}/lm.npy'); ok=a.sum(-1)>0; a=oidn(a); LM=float(np.percentile(a[ok].max(-1),99.7)); im=(np.clip(a/LM,0,1)**(1/3)*255).round().astype('u1')
+    a=np.load(f'{S}/lm{X}.npy'); ok=a.sum(-1)>0; a=oidn(a); LM=float(np.percentile(a[ok].max(-1),99.7)); im=(np.clip(a/LM,0,1)**(1/3)*255).round().astype('u1')
     k=np.ones((3,3),np.uint8); bad=~ok; f=im.copy()
     for _ in range(3): d=cv2.dilate(f*(~bad)[...,None].astype('u1'),k); f[bad]=d[bad]; bad&=~(cv2.dilate((~bad).astype('u1'),k)>0)
-    Image.fromarray(f).save(f'{D}/t/lm.avif',quality=84,speed=6,subsampling='4:4:4'); Image.fromarray(cv2.resize(f,(2048,2048),interpolation=cv2.INTER_AREA)).save(f'{D}/t/lm2.avif',quality=82,speed=6,subsampling='4:4:4'); json.dump(LM,open(f'{S}/lmmax.json','w')); print('LM max',LM,os.path.getsize(f'{D}/t/lm.avif'))
+    e='_n' if X else ''; Image.fromarray(f).save(f'{D}/t/lm{e}.avif',quality=84,speed=6,subsampling='4:4:4'); Image.fromarray(cv2.resize(f,(2048,2048),interpolation=cv2.INTER_AREA)).save(f'{D}/t/lm2{e}.avif',quality=82,speed=6,subsampling='4:4:4'); json.dump(LM,open(f'{S}/lmmax{X}.json','w')); print('LM max',X,LM,os.path.getsize(f'{D}/t/lm{e}.avif'))
+if 'nolm' not in sys.argv: [lmpack(X) for X in ('','n') if os.path.exists(f'{S}/lm{X}.npy') and (X or 'n' not in sys.argv)]
+if prn: tn=json.load(open(f'{S}/tod_n.json')); meta['night']=dict(probe=prn,sun=L3(tn['sun']),sunc=[c*tn['e'] for c in tn['c']],sky=tn['sky'],lmmax=json.load(open(f'{S}/lmmaxn.json')) if os.path.exists(f'{S}/lmmaxn.json') else 1)
 meta['lmmax']=json.load(open(f'{S}/lmmax.json')) if os.path.exists(f'{S}/lmmax.json') else 1
 json.dump(meta,open(f'{S}/raw.json','w')); print('raw',off/1e6,'MB')

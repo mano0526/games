@@ -4,7 +4,7 @@ export const COMMON=/*glsl*/`precision highp float;precision highp int;precision
 #define NL 10
 uniform vec3 cameraPosition;uniform float uT,uWet,uFr;uniform vec3 uSunD,uSunC;uniform sampler2DShadow tSun,tSunD;uniform mat4 uSunM;
 uniform vec3 uLP[NL],uLD[NL],uLC[NL];uniform vec4 uLA[NL];uniform mat4 uLM[NL];uniform sampler2DShadow tLS;
-uniform vec4 uML[3];uniform vec3 uMC[3];uniform sampler3D tProbe;uniform samplerCube tEnv0,tEnv1;uniform sampler2D tRain;uniform vec4 uRainB;uniform float uSpecRef;
+uniform vec4 uFP;uniform vec3 uFD;uniform vec4 uML[3];uniform vec3 uMC[3];uniform sampler3D tProbe;uniform samplerCube tEnv0,tEnv1;uniform sampler2D tRain;uniform vec4 uRainB;uniform float uSpecRef;
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
@@ -24,6 +24,8 @@ float sunVis(vec3 P,vec3 N,float r){vec3 q=(uSunM*vec4(P+N*.022,1.)).xyz*.5+.5;i
 #endif
 }
 float lampAtt(int i,vec3 P,out vec3 L){vec3 d=uLP[i]-P;float r2=dot(d,d);L=d/sqrt(r2);float c=dot(-L,uLD[i]);float k=smoothstep(uLA[i].x,uLA[i].y,c);return k*k/(r2+.02)*sq(clamp(1.-sq(r2/sq(uLA[i].z)),0.,1.));}
+// 銃のライト：目のすぐ横から 出るので 影は いらない
+float flash(vec3 P,out vec3 L){vec3 d=uFP.xyz-P;float r2=dot(d,d);L=d/sqrt(r2);float c=dot(-L,uFD);float k=smoothstep(.915,.955,c)*.30+smoothstep(.962,.992,c);return k*uFP.w/(r2+1.2)*smoothstep(.35,1.4,r2);}
 float lampVis(int i,vec3 P,vec3 N){vec4 q=uLM[i]*vec4(P+N*.03,1.);if(q.w<=0.)return 1.;vec3 u=q.xyz/q.w;if(any(greaterThan(abs(u.xy),vec2(1.))))return 1.;u=u*.5+.5;vec2 c=vec2(mod(float(i),4.),floor(float(i)/4.));float a=ign(gl_FragCoord.xy+7.)*6.2831,s=0.;for(int j=0;j<3;j++){vec2 o=vec2(cos(a),sin(a))*.0022*sqrt((float(j)+.5)/3.);a+=2.4;vec2 w=clamp(u.xy+o,.002,.998);s+=texture(tLS,vec3((w+c)*vec2(.25,1./3.),u.z-.00015));}return s/3.;}
 vec3 probe(vec3 P,vec3 N){vec3 g=vec3((P.x+24.)/2.,(-P.z+15.)/2.,0.);float z=P.y;g.z=z<1.5?clamp((z-.35)/1.15,0.,1.):z<3.7?1.+(z-1.5)/2.2:min(2.+(z-3.7)/2.5,3.);vec2 u=(clamp(g.xy,vec2(0.),vec2(24.,16.))+.5)/vec2(25.,17.);vec3 n=vec3(N.x,-N.z,N.y),n2=n*n;ivec3 s=ivec3(n.x<0.?1:0,n.y<0.?3:2,n.z<0.?5:4);
 #define PF(k) texture(tProbe,vec3(u,(float(k)*4.+g.z+.5)/24.)).rgb
@@ -50,6 +52,7 @@ vec3 light(Sf s,out vec3 es){float nv=max(dot(s.N,s.V),1e-3);vec3 dif=s.alb;vec3
 #endif
 vec3 lq=uLC[i]*a*spec(s.N,s.V,L,max(s.rough,.2),s.F0)*.6;c+=uLC[i]*a*dif/PI*n+lq/(1.+lum(lq)*1.1);}
  for(int i=0;i<3;i++){if(uML[i].w<=0.)continue;vec3 d=uML[i].xyz-s.P;float r2=dot(d,d);if(r2>uML[i].w*uML[i].w)continue;vec3 L=d/sqrt(r2);float a=sq(clamp(1.-r2/sq(uML[i].w),0.,1.))/(r2+.05);c+=uMC[i]*a*(dif/PI*max(dot(s.N,L),0.)+spec(s.N,s.V,L,max(s.rough,.12),s.F0));}
+ if(uFP.w>0.){vec3 L;float a=flash(s.P,L);if(a>0.){vec3 fc=vec3(1.,.95,.86)*a;vec3 lq=fc*spec(s.N,s.V,L,max(s.rough,.2),s.F0);c+=fc*dif/PI*max(dot(s.N,L),0.)+lq/(1.+lum(lq));}}
  vec3 R=reflect(-s.V,s.N);R=normalize(mix(R,s.N,s.rough*s.rough));float hz=clamp(1.+dot(R,s.Ng)*1.6,0.,1.);float so=clamp(min(lum(probe(s.P,R)),lum(s.ind)*2.5)*uSpecRef*.7,0.004,.9);so*=clamp(pow(nv+s.ao,exp2(-16.*s.rough-1.))-1.+s.ao,0.,1.);es=envB(s.F0,s.rough,nv);c+=env(R,s.rough,s.P)*es*so*hz;es*=so*hz;return c;}
 mat3 cot(vec3 N,vec3 p,vec2 uv){vec3 a=dFdx(p),b=dFdy(p);vec2 c=dFdx(uv),d=dFdy(uv);vec3 q=cross(b,N),r=cross(N,a);vec3 T=q*c.x+r*d.x,B=q*c.y+r*d.y;float m=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));return mat3(T*m,B*m,N);}
 vec3 nm(vec3 t){vec2 x=t.xy*2.-1.;return vec3(x,sqrt(max(1.-dot(x,x),.04)));}
@@ -78,7 +81,7 @@ in vec3 vBk;
 #endif
 void main(){vec3 V=normalize(cameraPosition-vP);float dist=length(cameraPosition-vP);vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec2 uv=vUv;mat3 T=cot(Ng,vP,uv);vec3 alb=vec3(.5),n=vec3(0,0,1);float ro=uRo,me=uMe,hgt=.5,ao=1.,por=.6;vec3 tint=pow(vTint.rgb,vec3(2.2));float edge=vTint.a;
 #if KIND==7
- o0=sane(vec4(tint*uTintM*uEm,1.));o1=vec4(oct(Ng)*.5+.5,1.,0.);return;
+ float lk=1.;for(int i=0;i<NL;i++)if(distance(vP,uLP[i])<.75)lk=1.-uLA[i].w;o0=sane(vec4(tint*uTintM*uEm*lk+tint*.02,1.));o1=vec4(oct(Ng)*.5+.5,1.,0.);return;
 #endif
 #if KIND==11
  {vec2 q=uv*8.;vec2 r=vec2(q.x+q.y,q.x-q.y);vec2 f=abs(fract(r)-.5);float w=max(fwidth(r.x),fwidth(r.y));float a=1.-smoothstep(.07,.07+w,.5-max(f.x,f.y));if(a<ign(gl_FragCoord.xy)*.9+.05)discard;alb=vec3(.22,.21,.2);ro=.5;me=.6;}
@@ -101,7 +104,7 @@ void main(){vec3 V=normalize(cameraPosition-vP);float dist=length(cameraPosition
  #else
  alb=pow(texture(tC,uv).rgb,vec3(2.2));
   #if KIND==12
- vec3 t0=vec3(.5,.5,.75);if(texture(tC,uv).a<ign(gl_FragCoord.xy)*.9+.05)discard;
+ vec3 t0=vec3(.5,.5,.75);{float a=texture(tC,uv).a;a=clamp((a-.45)/max(fwidth(a)*1.4,.04)+.5,0.,1.);if(a<ign(gl_FragCoord.xy)*.9+.05)discard;}
   #else
  vec3 t0=texture(tN,uv).rgb;
   #endif
@@ -162,10 +165,12 @@ void main(){vec3 V=normalize(cameraPosition-vP);float dist=length(cameraPosition
  vec3 b=texture(tLM,vLm).rgb;s.ind=b*b*b*uLmM;
  #elif defined(DYN)
  s.ind=probe(vP,N);
+ #elif KIND==12||KIND==11
+ s.ind=probe(vP+Ng*.35,N); // 透ける物は 焼いた光が 0に なるので
  #else
  s.ind=vBk*vBk*vBk*uBkM;
  #endif
- #ifndef DYN
+ #if !defined(DYN)&&KIND!=12&&KIND!=11
  {vec3 a=probe(vP+Ng*.4,N),b2=probe(vP+Ng*.4,Ng);s.ind*=clamp((a+.004)/(b2+.004),.55,1.7);}
  #endif
  vec3 es;vec3 c=light(s,es);o0=sane(vec4(c,1.));o1=vec4(oct(N)*.5+.5,ro,clamp(lum(es),0.,1.)*step(ro,.5));}`;
