@@ -231,6 +231,39 @@ g.box((0, .058, .143), (.052, .040, .008), 'enam', (.95, .95, .92), R=rotX(-.32)
 for s in (-1, 1):
     for z in (-.05, .05): g.lathe([(0, 0), (.008, 0), (.007, .004), (0, .005)], 'steel', ST, n=10, R=rotZ(-s * 1.45), T=(s * .137, .018, z))
     g.tube([(s * .139, -.004, .03), (s * .150, -.05, .045), (s * .148, -.09, .06)], .0055, 'strap', (.2, .2, .2), n=6)
+# --- 大ガニ（1.0＝甲羅の はば 約1.2。前 +z、上 +y）：身と 腹・甲羅3枚・はさみ・指
+def cr_(th, ph, k=1.):  # 甲羅の 面。th=まわりの角度（0 が 前）、ph=0 ふち〜1 てっぺん
+    s, c = math.sin(th), math.cos(th); w = .62 + .05 * math.cos(th * 2) - .05 * max(0, c) ; d = .50 - .06 * max(0, c) ** 3; e = math.cos(ph * math.pi / 2) ** .72; y = .30 * math.sin(ph * math.pi / 2) ** .9
+    b = .018 * math.sin(th * 7 + ph * 5) * math.sin(ph * 9) + .022 * (abs(math.sin(th * 5.5)) ** 6) * e
+    return np.array([w * s * e * k, (y + b) * k, d * c * e * k])
+SH = (.70, .20, .11); BL = (2.6, 2.3, 1.9)
+g = new('c_body')
+g.grid(40, 9, lambda u, v: tuple(cr_(u * 6.2832, v, .90) * [1, .72, 1]), 'chitin', (.86, .42, .30), uvs=(5, 1.4))  # 身（甲羅の下）
+g.grid(40, 9, lambda u, v: (lambda q: (q[0], -.26 * math.sin(v * math.pi / 2) ** .8 - .012 * math.sin(v * 30), q[2]))(cr_(-u * 6.2832, v, .93)), 'chitin', BL, uvs=(3, 1))  # 腹
+for i in range(5): z = -.34 + i * .115; w = .17 + .045 * i; g.tube([(-w, -.225 - .012 * i, z), (-w * .5, -.262 - .008 * i, z + .02), (0, -.272 - .006 * i, z + .028), (w * .5, -.262 - .008 * i, z + .02), (w, -.225 - .012 * i, z)], [.018, .034, .038, .034, .018], 'chitin', (2.2, 1.75, 1.35), n=8, scale=.5)
+for s in (-1, 1):
+    g.tube([(s * .10, .05, .40), (s * .12, .14, .50), (s * .125, .22, .53)], [.034, .026, .030], 'chitin', SH, n=10, scale=.4)
+    g.lathe([(0, -.045), (.030, -.034), (.045, 0), (.030, .034), (0, .045)], 'rubber', RB, n=16, T=(s * .125, .255, .535))
+    for j in range(3): g.tube([(s * (.03 + .045 * j), -.02, .43), (s * (.035 + .05 * j), -.08, .50), (s * (.02 + .04 * j), -.15, .47)], [.024, .020, .006], 'chitin', (.80, .38, .22), n=7, scale=.4)
+    g.tube([(s * .06, .03, .44), (s * .20, .10, .72), (s * .34, .02, .95)], [.010, .006, .002], 'chitin', SH, n=6)
+for k, (a, b_) in enumerate(((-1.02, 1.02), (1.06, 3.1016), (3.1816, 5.223))):  # 甲羅：前・左うしろ・右うしろ。ふちは 厚みで とじる
+    g = new('c_pl%d' % k); N_ = 18
+    g.grid(N_, 9, lambda u, v, a=a, b_=b_: tuple(cr_(a + (b_ - a) * u, v * .985, 1.0)), 'chitin', SH, uvs=(2.4, 1.2))
+    g.grid(N_, 9, lambda u, v, a=a, b_=b_: tuple(cr_(b_ + (a - b_) * u, v * .985, .925)), 'chitin', (.62, .40, .30), uvs=(2.4, 1.2))
+    g.grid(N_, 1, lambda u, v, a=a, b_=b_: tuple(cr_(a + (b_ - a) * u, 0, .925 + .075 * v)), 'chitin', (.9, .66, .46), uvs=(2, .1))
+    for th, f in ((a, 1), (b_, 0)): g.grid(9, 1, lambda u, v, th=th, f=f: tuple(cr_(th, (1 - u if f else u) * .985, .925 + .075 * v)), 'chitin', (.9, .66, .46), uvs=(1, .1))
+    r2 = np.random.default_rng(40 + k)
+    for i in range(6): th = a + (b_ - a) * (i + .5) / 6; p0 = cr_(th, .02); d_ = np.array([p0[0], .10, p0[2]]); d_ /= np.linalg.norm(d_); g.tube([p0 - d_ * .03, p0 + d_ * .05, p0 + d_ * (.13 + .03 * (i % 2))], [.050, .034, .004], 'chitin', (.80, .30, .16), n=8, scale=.4)
+    for i in range(12): th = a + (b_ - a) * r2.uniform(.08, .92); ph = r2.uniform(.18, .85); p0 = cr_(th, ph); d_ = np.array([p0[0] * .8, .45, p0[2] * .8]); d_ /= np.linalg.norm(d_); h = r2.uniform(.03, .065); g.tube([p0 - d_ * .02, p0 + d_ * h * .5, p0 + d_ * h], [.034, .022, .003], 'chitin', (.84, .34, .18), n=7, scale=.3)
+    for i in range(9): th = a + (b_ - a) * r2.uniform(.1, .9); ph = r2.uniform(.25, .9); p0 = cr_(th, ph); q_ = r2.uniform(.7, 1.5); g.lathe([(.034 * q_, -.012), (.026 * q_, .018 * q_), (.014 * q_, .030 * q_), (.010 * q_, .018 * q_)], 'barn', (1, .95, .85), n=9, scale=.1, T=tuple(p0))
+g = new('c_arm'); t_ = np.linspace(0, 1, 9); g.tube([(0, .04 * math.sin(t * math.pi), t) for t in t_], np.interp(t_, [0, .1, .5, .9, 1], [.085, .12, .105, .13, .09]), 'chitin', SH, n=12, scale=.5)
+for i in range(4): g.tube([(0, .10, .2 + i * .2), (0, .22, .24 + i * .2)], [.034, .003], 'chitin', (.84, .34, .18), n=7)
+def cl_(z): return np.interp(z, [0, .08, .25, .45, .62, .80, .95, 1.0], [.09, .15, .215, .225, .125, .092, .05, .012])
+g = new('c_claw'); zs = np.linspace(0, 1, 15); g.tube([(0, -.05 * math.sin(min(1, z * 1.1) * math.pi) - .09 * max(0, z - .5), z * .82) for z in zs], cl_(zs), 'chitin', SH, n=14, scale=.6)  # てのひらと 下の指
+for i in range(7): z = .46 + i * .052; g.lathe([(.030 - .002 * i, -.01), (.020, .035), (.004, .052)], 'chitin', (2.6, 2.3, 1.9), n=8, T=(0, -.05 * math.sin(z / .82 * 3.4) - .02 + float(cl_(z / .82)) * .72 - .06, z))
+for i in range(8): a_ = -2.4 + i * .7; z = .12 + .05 * (i % 4); R_ = float(cl_(z / .82)); g.tube([(math.sin(a_) * R_ * .9, -.05 + math.cos(a_) * R_ * .9, z), (math.sin(a_) * (R_ + .075), -.05 + math.cos(a_) * (R_ + .075), z + .03)], [.034, .003], 'chitin', (.84, .34, .18), n=7)
+g = new('c_fing'); zs = np.linspace(0, 1, 11); g.tube([(0, .075 * math.sin(z * math.pi) - .05 * z, z * .46) for z in zs], np.interp(zs, [0, .15, .5, .85, 1], [.075, .098, .080, .045, .006]), 'chitin', (.52, .15, .09), n=12, scale=.5)  # 動く指（根もとが 原点）
+for i in range(5): z = .10 + i * .07; g.lathe([(.004, -.050), (.018, -.034), (.026, .012)], 'chitin', (2.6, 2.3, 1.9), n=8, T=(0, .075 * math.sin(z / .46 * math.pi) - .05 * z / .46 - .066, z))
 g = new('h_float')  # ガラスの浮き玉：結び目のある あみ
 g.lathe([(0, -.030)] + [(math.cos(a_) * .130, .10 + math.sin(a_) * .130) for a_ in np.linspace(-1.5, 1.5, 22)] + [(0, .230)], 'gglass', (1, 1, 1), n=40)
 for s in (-1, 1):
