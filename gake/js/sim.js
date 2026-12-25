@@ -37,14 +37,14 @@ export const FIGHTERS={
    s:M('sidekick',7,4,15,8,40,6.5,10,[1.2,1.15,.5]),u:M('upkick',6,5,14,7,86,7.5,7,[.4,2.1,.7]),dn:M('sweep',5,4,13,6,75,6,5,[1.05,.25,.5]),
    na:M('spin',4,16,10,7,52,5.5,7,[[.65,1.0,.6],[-.65,1.0,.6]],{air:1}),fa:M('knee',7,5,13,9,44,6.5,10,[.85,1.1,.6],{air:1}),ba:M('backkick',7,5,13,10,140,7.5,11,[-1.1,1.1,.6],{air:1}),ua:M('upkick',6,6,13,7,87,7,8,[.2,2.2,.75],{air:1}),da:M('stomp',11,6,18,10,-86,6.5,10,[0,-.3,.6],{air:1,ang2:72}),
    S:M('Palm',15,4,27,14,38,9.5,17,[[1.3,1.2,.7]],{strong:1,fx:'wind'}),U:M('Upkick',13,6,27,13,88,9.5,16,[[.3,2.4,.85]],{strong:1,fx:'wind'}),D:M('Sweep',12,8,28,12,28,9,14,[[1.1,.3,.6],[-1.1,.3,.6]],{strong:1,fx:'wind'}),
-   N:M('Palm',12,3,24,8,30,9,4,[[1.9,1.2,1.0]],{name:'突風掌',fx:'wind'}),F:M('flykick',8,16,20,10,46,7.5,10,[.9,.9,.65],{mv:[7,18,2.5],name:'飛び燕脚',keep:1}),Up:M('whirl',5,22,18,8,80,8,8,[[0,1.2,1.0]],{mv:[4,4.2,18.4],free:1,air:1,name:'つむじ舞',fx:'wind'}),B:M('axe',11,12,22,11,-70,7,10,[[.5,.2,.7]],{mv:[8,7,-17],air:1,ang2:65,name:'落とし鷹'})}},
+   N:M('Palm',12,3,24,8,30,9,4,[[1.9,1.2,1.0]],{name:'突風掌',fx:'wind'}),F:M('flykick',8,16,20,10,46,7.5,10,[.9,.9,.65],{mv:[7,18,2.5],name:'飛び燕脚',keep:1}),Up:M('whirl',5,22,18,8,80,8,8,[[0,1.2,1.0]],{mv:[4,4.2,18.4],free:1,air:1,name:'つむじ舞',fx:'wind'}),B:M('axe',11,12,22,11,-70,7,10,[[.5,.2,.7]],{mv:[8,7,-17],air:1,ang2:65,hop:15,name:'落とし鷹'})}},
  misaki:{name:'ミサキ',kana:'銛の漁師',col:'#a77be0',weight:102,run:6.8,acc:52,air:5.8,airAcc:25,jump:13.6,djump:12.6,jumps:2,grav:36,fall:14.6,fast:22,h:1.74,w:.38,diff:'むずかしさ ★★',
   good:'いちばん長い間合い・引きよせ',bad:'ふところに 入られると 弱い',desc:'穂先で 突くと 強く、柄では 弱い。銛を投げて 引きよせ、もどるまでは 素手。',mori:1,
   m:{n1:M('bthrust',6,3,12,5,50,4,3,[[1.7,1.15,.4],[.9,1.1,.4]],{next:'n2'}),n2:M('bback',7,3,13,5,52,4,4,[1.5,1.1,.6],{next:'n3'}),n3:M('bslash',10,4,22,8,44,7.5,10,[1.7,1.1,.65]),
    s:M('lunge',12,4,21,10,34,7,12,[[2.35,1.15,.4],[1.5,1.15,.4]]),u:M('bup',9,6,19,8,87,8.5,8,[[.6,2.5,.8],[.1,2.0,.6]]),dn:M('blow',9,4,17,7,74,7,5,[[1.8,.3,.5],[1.0,.3,.45]]),
    na:M('spin',8,14,14,8,52,6,8,[[1.2,1.0,.65],[-1.2,1.0,.65]],{air:1}),fa:M('lunge',11,4,18,10,40,7,11,[[2.0,1.15,.45],[1.2,1.15,.45]],{air:1}),ba:M('bbackair',12,4,18,11,140,8,13,[-1.7,1.15,.65],{air:1}),ua:M('bup',9,6,17,8,88,7.5,9,[.3,2.6,.85],{air:1}),da:M('plunge',14,8,24,12,-86,7,11,[0,-.5,.6],{air:1,ang2:72}),
    S:M('Lunge',22,4,33,17,36,10.5,19,[[2.6,1.1,.55],[1.5,1.1,.55]],{strong:1}),U:M('Bup',18,6,31,15,88,10,17,[[.3,2.9,.9],[.6,1.8,.6]],{strong:1}),D:M('Bdown',16,4,32,14,30,9.5,15,[[1.8,.3,.6],[-1.8,.3,.6]],{strong:1}),
-   N:M('cast',15,1,20,7,62,8,1,[0,0,0],{shot:{k:'mori',v:23,vy:.6,life:20,r:.3},name:'銛うち'}),F:M('vault',12,14,24,11,46,8,12,[[1.0,.7,.7],[1.6,.5,.55]],{mv:[9,12,11.5],air:1,name:'棹とび'}),Up:M('brise',6,16,20,10,80,8.5,10,[[.5,1.9,.95]],{mv:[5,7.2,17.2],free:1,air:1,name:'飛び魚'}),B:M('spin',7,14,24,9,62,9,9,[[1.2,.8,.8],[-1.2,.8,.8]],{name:'大渦',fx:'wind'})}}
+   N:M('cast',15,1,20,7,62,8,1,[0,0,0],{shot:{k:'mori',v:23,vy:.6,life:20,r:.3},name:'銛うち'}),F:M('vault',12,14,24,11,46,8,12,[[1.0,.7,.7],[1.6,.5,.55]],{mv:[9,12,11.5],air:1,name:'棹とび'}),Up:M('brise',6,16,20,10,80,8.5,10,[[.5,1.9,.95]],{mv:[5,7.2,17.2],free:1,air:1,name:'飛び魚'}),B:M('spin',7,14,24,9,62,9,9,[[1.2,.8,.8],[-1.2,.8,.8]],{name:'大渦'})}}
 };
 // 強さの調整：[ひび, ふっとび, 出の速さ, すき]
 const TUNE={kurogane:[.78,.96,1.14,1.18],shigure:[1.19,1.23,.85,.85],hibana:[1.11,1.17,.95,.95],nagi:[1.06,1.17,.97,.97],misaki:[1.06,1.10,.84,.88]};
@@ -93,7 +93,7 @@ export class Match{
  set(f,st){if(st==='roll'||st==='spot'||st==='adodge')f.evn=(f.evn||0)+1;if(st==='guard'&&f.st!=='guard')this.emit('wup',{x:f.x,y:f.y+.95,f:f.i});if(st==='guard'&&f.st!=='guard')f.pOk=this.t-(f.lastG??-99)>24&&(!f.cpu||this.rng.n()<[0,.05,.12,.25,.4][f.cpu-1]);f.st=st;f.t=0;}
  plats(){return this.S.plats.map((p,i)=>({...p,y:p.lift?this.lift:p.y,id:i}));}
  atkMul(f){return(f.bare?.55:1)*(1+.35*(f.stone>0?1:f.edge))*(1+f.handi*.15);}
- start(f,id){const m=f.c.m[id];f.move=m;f.hitSet=new Set();f.chg=0;f.charging=!!(m.strong&&!m.super&&'SUD'.includes(id));this.set(f,'attack');f.landed=false;f.conn=false;if(Math.abs(f.in.x)>.4&&(!m.air||m.mv)&&id!=='ba')f.dir=sgn(f.in.x);if(m.super){f.gauge=0;this.emit('super',{f:f.i,x:f.x,y:f.y+1});this.stop=26;}if(m.name)this.emit('name',{f:f.i,name:m.name});this.emit('swing',{f:f.i,m:id});}
+ start(f,id){const m=f.c.m[id];f.move=m;f.hitSet=new Set();f.chg=0;f.charging=!!(m.strong&&!m.super&&'SUD'.includes(id));this.set(f,'attack');f.landed=false;f.conn=false;if(Math.abs(f.in.x)>.4&&(!m.air||m.mv)&&id!=='ba')f.dir=sgn(f.in.x);if(m.super){f.gauge=0;this.emit('super',{f:f.i,x:f.x,y:f.y+1});this.stop=26;}if(m.hop&&f.ground!==null){f.ground=null;f.y+=.1;f.vy=m.hop;f.jumps=1;this.emit('jump',{f:f.i,x:f.x,y:f.y});}if(m.name)this.emit('name',{f:f.i,name:m.name});this.emit('swing',{f:f.i,m:id});}
  tryAct(f,air){const n=f.in,up=n.y>.5,dn=n.y<-.5,sd=Math.abs(n.x)>.4;
   if(n.g&&f.buf.b>0&&f.gauge>=100){this.take(f,'b');this.start(f,'X');return true;}
   if(!air&&n.g&&f.buf.a>0){this.take(f,'a');this.start(f,'kz');return true;}

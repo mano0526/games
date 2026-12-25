@@ -100,18 +100,45 @@ export class Gfx{
   const b=a.rig.b,s=a.sph,g=(n,i,r,ox=0,oy=0,oz=0)=>{b[n].getWorldPosition(s[i]);s[i].x+=ox;s[i].y+=oy;s[i].z+=oz;s[i].r=r*a.sc;};const bk=f.key==='kurogane'?1.3:1;g('hips',0,.165*bk,0,.02);g('spine',1,.15*bk);g('chest',2,.185*bk,0,.04);g('neck',3,.13*bk);g('shinL',4,.095);g('shinR',5,.095);b.thighL.getWorldPosition(s[6]);s[6].lerp(s[4],.5);s[6].r=.13;
   if(dt>0){const n=Math.max(1,Math.min(3,Math.round(dt*60)));for(const c of a.cloth){for(let i=0;i<n;i++)c.step(1/60,this.wind,s,f.ground!==null?f.y:null);c.commit();}}
   const u=a.mt.userData.u;if(f.flash>6){if(!a.fl0)a.fl0=this.time;}else a.fl0=0;u.fl.value=f.flash>6&&this.time-a.fl0<.035?.6:f.inv>0&&f.st!=='ledge'&&Math.floor(this.time*14)%2?.12:0;u.fc.value.setRGB(1,.93,.82);const heat=f.key==='kurogane'?(f.st==='attack'&&f.move?.strong?Math.min(1,f.t/f.move.st)*1.6+f.chg/50:0)+f.edge*.5:0;if(a.wpn)a.wpn.visible=!f.bare;if(a.wpn)a.wpn.userData.m.userData.u.heat.value=lerp(a.wpn.userData.m.userData.u.heat.value,heat*2.2,.2);u.em.value=3.2+f.edge*5+(f.gauge>=100?2+Math.sin(this.time*8)*1.5:0);
-  this.signs(a,f,dt,mode);
+  this.signs(a,f,dt,mode);if(f.st==='attack'&&f.move&&!mode&&f.t!==a.spT){a.spT=f.t;this.arts(a,f,f.move);}
   // 残光
   const m=f.st==='attack'&&f.move;const on=m&&!m.shot&&m.d>0&&f.t>=m.st*.74&&f.t>=m.st-6&&f.t<=m.st+m.ac+2&&!f.hsOnly;let p0=V(),p1=V();if(a.wpn&&!f.bare){const [e,s]=f.key==='misaki'?[1.38,.95]:f.key==='shigure'?[1.05,.45]:[.72,.45];a.wpn.localToWorld(p1.set(0,e,0));a.wpn.localToWorld(p0.set(0,s,0));}else{const leg=/kick|sweep|Sweep|knee|stomp|axe|fly|whirl/i.test(m?m.anim:'');const n=leg?'foot'+'R':'hand'+(m&&m.anim==='jab'?'L':'R');b[n].getWorldPosition(p1);b[leg?'shinR':'foreR'].getWorldPosition(p0);p0.lerp(p1,.55);if(!leg&&m&&m.anim==='jab'){b.foreL.getWorldPosition(p0);p0.lerp(p1,.55);}}a.tip=p1;a.tr.push(p0,p1,on,m&&(m.strong||m.super),m&&m.super?'#ffd46a':m&&m.strong?'#ff8a3a':m&&/^(N|F|Up|B)$/.test(m.id)?FIGHTERS[f.key].col:'#e8eef6',f.edge);
   // つよ攻撃・必殺の「出るぞ」の合図：武器や手の先が 光る
   if(m&&f.t!==a.sgT&&!mode){a.sgT=f.t;if(f.t===2&&(m.strong||/^(N|F|Up|B)$/.test(m.id))){const c=m.super?SG.sup:m.strong?SG.strong:FC2[f.key];this.fx.add({x:p1.x,y:p1.y,z:p1.z+.3,s:.62,grow:-2.2,life:.20,c,a:1,tex:3,add:1,r:.4});this.fx.add({x:p1.x,y:p1.y,z:p1.z+.25,s:.75,grow:-3,life:.2,c,a:.8,tex:2,add:1});}
    if(m.grab&&f.t<m.st+m.ac&&f.t%2===0){const h=V();b.handL.getWorldPosition(h);this.fx.add({x:h.x,y:h.y,z:h.z+.2,s:.34,grow:-.8,life:.22,c:SG.grab,a:.85,tex:2,add:1});}}}
+ // 必殺・奥義の 1コマごとの見た目：技の名前どおりの 物が 出る（残像は 回避だけに使う）
+ arts(a,f,m){const id=m.id,t=f.t-m.st,on=t>=0&&t<m.ac,k=f.key;if(!/^(N|F|Up|B|X)$/.test(id))return;const fx=this.fx,R=Math.random,c=FC2[k],d=f.dir,x=f.x,y=f.y,A=o=>fx.add({z:.35,a:1,add:1,tex:1,life:.3,c,...o});
+  const line=(X,Y,an,s,l,life,col=c)=>A({x:X,y:Y,s,sx:l,r:an+Math.PI/2,life,c:col,z:.6}),hot=[2.6,2.5,2.4];
+  const drop=(X,Y,vx,vy,col=[.75,.95,1.7])=>A({x:X,y:Y,vx,vy,s:.05+R()*.05,g:17,life:.35+R()*.3,c:col,a:.9,st:1});
+  const ring=(X,Y,s,gr,life,al=.8,flat)=>A({x:X,y:Y,z:flat?0:-.45,s,grow:gr,life,a:al,tex:2,flat});
+  const smoke=(X,Y,vx,vy,s,col,al=.5)=>A({x:X,y:Y,z:-.3,vx,vy,s,grow:1.3,life:.5+R()*.3,c:col,a:al,tex:0,add:0,dr:2,rv:1});
+  const fire=(X,Y,vx,vy,s)=>A({x:X,y:Y,z:.1,vx,vy,s,grow:.5,life:.18+R()*.16,c:[2.4,.85,.2],tex:7,rv:3});
+  if(k==='shigure'){if(id==='N'||id==='X'){if(t<0&&t>-8)A({x:x+d*(.5+R()*1.6),y:y+.4+R()*1.6,vx:-d*7,s:.035,life:.12,st:1,a:.7});if(t===0){const l=id==='X'?66:34;line(x+d*(id==='X'?3:1.7),y+1.15,d*.08,.16,l*.55,.26);line(x+d*(id==='X'?3:1.7),y+1.15,d*.08,.05,l*1.7,.18,hot);}}
+   else if(id==='F'&&on){for(let i=0;i<3;i++)A({x:x-d*R()*.9,y:y+.2+R()*1.6,vx:-d*(9+R()*7),s:.045,life:.20,st:1,a:.9});}
+   else if(id==='Up'&&on){if(t===0)ring(x,y+.1,.4,6,.25,.7,1);line(x+d*.5,y+1.5,1.57-d*.25,.10,10,.22);if(t%2)A({x:x+(R()-.5)*.8,y:y+R(),vy:-6-R()*5,s:.045,st:1,life:.24});}}
+  else if(k==='nagi'){if(id==='N'&&t>=0&&t<9&&t%2===0)ring(x+d*(.9+t*.26),y+1.15,.22+t*.05,3.2,.26,.85);
+   if(id==='N'&&on||id==='X'&&on)for(let i=0;i<4;i++)A({x:x+d*.6,y:y+.6+R()*1.1,vx:d*(12+R()*10),vy:(R()-.5)*4,s:.045,st:1,life:.24});
+   if(id==='X'&&on)ring(x+d*(1+t*.5),y+1.1,.5,5,.3,.8);
+   if(id==='F'&&on)for(let i=0;i<3;i++)A({x:x-d*(.2+R()*.6),y:y+.5+R(),vx:-d*(6+R()*7),s:.05,st:1,life:.24});
+   if(id==='Up'&&on){const q=t*.8;for(const s of[0,Math.PI]){A({x:x+Math.cos(q+s)*.75,y:y+.2+(t%8)*.2,z:Math.sin(q+s)*.7,vx:-Math.sin(q+s)*6,vy:3,s:.07,st:1,life:.3});}if(t%4===0)ring(x,y+.1,.55,1.6,.34,.8,1);}
+   if(id==='B'&&(on||t<0&&f.vy<-3)){for(let i=0;i<3;i++)A({x:x+(R()-.5)*.9,y:y+1.2+R()*.9,vy:9+R()*8,s:.055,st:1,life:.2});if(t%3===0)A({x:x+d*.3,y:y+.2,z:.3,s:.5,grow:1.5,life:.12,tex:2,a:.6});}}
+  else if(k==='misaki'){if(id==='B'&&on){if(t===0)ring(x,y+.75,.5,7,.3,.8,1);for(let i=0;i<9;i++){const q=t*.62+i*.698,r=.75+(i%3)*.38;A({x:x+Math.cos(q)*r,y:y+.55+R()*.5,z:Math.sin(q)*r*.8,vx:-Math.sin(q)*9,vy:.6,s:.10,st:1,life:.22,c:[.65,.95,1.9]});}if(t%4===0){A({x,y:y+.75,z:0,s:1.1,grow:2.4,life:.3,tex:2,flat:1,a:.9,c:[.65,.95,1.9]});}if(t%2)drop(x+(R()-.5)*2.4,y+.4,(R()-.5)*5,4+R()*4);}
+   if(id==='Up'&&t>-2&&t<m.ac){if(t<=0)for(let i=0;i<9;i++)drop(x+(R()-.5)*.7,y+.1,(R()-.5)*5,5+R()*6);if(t===0)ring(x,y+.1,.4,6,.3,.8,1);for(let i=0;i<3;i++)drop(x+(R()-.5)*.6,y+R()*.8,(R()-.5)*2.5,-1+R()*4);}
+   if(id==='F'&&on){for(let i=0;i<2;i++)drop(x+(R()-.5)*.6,y+R(),-d*(2+R()*4),R()*4);}
+   if(id==='N'&&t===0)ring(x+d*1,y+1.3,.25,5,.2,.8);
+   if(id==='X'&&on){if(t===0){line(x+d*4,y+1.1,0,.2,42,.3);line(x+d*4,y+1.1,0,.06,140,.2,hot);}for(let i=0;i<5;i++)drop(x+d*(1+R()*6),y+1.1,d*(3+R()*8),(R()-.4)*7);}}
+  else if(k==='kurogane'){if(id==='F'&&t>-8&&t<m.ac){for(let i=0;i<2;i++)fire(x-d*(.3+R()*.5),y+.3+R()*1.2,-d*(2+R()*4),R()*2,.30+R()*.25);if(on)A({x:x+d*.55,y:y+1.0,z:.4,s:.7,grow:.6,life:.09,tex:3,a:.7});}
+   if((id==='N'||id==='X')&&t<0&&t>-14){const p=a.tip;if(p)fire(p.x,p.y,(R()-.5)*2,1+R()*2,.22+(id==='X'?.12:0));}
+   if(id==='N'&&t===0||id==='X'&&on&&t%2===0){const n=id==='X'?7:14;for(let i=0;i<n;i++)drop(x+d*1.2,y+.3,d*(R()*8-2),5+R()*8,[2.6,.8,.12]);for(let i=0;i<6;i++)fire(x+d*(.8+R()*1.1+(id==='X'?t*.4:0)),y+.2+R()*.6,(R()-.5)*2,3+R()*3,.35+R()*.3);}}
+  else if(k==='hibana'){if(id==='B'&&t===0){for(let i=0;i<16;i++){const q=R()*6.28,v=1+R()*4;smoke(x+d*.6+Math.cos(q)*.3,y+.9+Math.sin(q)*.4,Math.cos(q)*v,Math.sin(q)*v*.7,.45+R()*.4,[.40,.37,.36],.62);}ring(x+d*.6,y+.9,.4,9,.24,.8);}
+   if(id==='N'&&t===0||id==='F'&&t===0||id==='X'&&t===0)A({x:x+d*1,y:y+1.25,s:.55,grow:1.6,life:.09,tex:3,c:[2.6,1.8,.8]});
+   if(id==='Up'&&t>-1&&t<m.ac)for(let i=0;i<2;i++)fire(x+(R()-.5)*.3,y-.1,(R()-.5)*2,-4-R()*4,.28);}}
  // 体の ふち光・残像・結界
  signs(a,f,dt,mode){const dodge=['roll','spot','adodge'].includes(f.st),m=f.st==='attack'&&f.move;let c=null,k=0;
   if(dodge){if(f.inv>0){c=SG.dodge;k=.7;}}
   else if(m&&m.armor&&f.t<m.st+m.ac){c=SG.strong;k=.38;}
-  else if(m&&m.counter&&f.t>=m.st&&f.t<m.st+m.ac){c=SG.sup;k=1;}
-  else if(m&&m.super){c=SG.sup;k=.6;}
+  else if(m&&m.counter&&f.t>=m.st&&f.t<m.st+m.ac){c=SG.sup;k=.42;}
+  else if(m&&m.super){c=SG.sup;k=.30;}
   else if(f.st==='hold'||f.st==='held'||m&&m.grab){c=SG.grab;k=f.st==='held'?.7:.45;}
   else if(f.st==='stun'){c=[1.6,.35,.3];k=.35+.25*Math.sin(this.time*18);}
   const r=a.rim;if(c){r[0]=c[0];r[1]=c[1];r[2]=c[2];}r[3]+=(k-r[3])*(1-Math.exp(-dt*(k>r[3]?60:16)));for(const q of[a.mt,a.wpn?.userData.m])if(q)q.userData.u.rm.value.set(...r);
