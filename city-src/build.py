@@ -72,7 +72,7 @@ def comp(s):
             else: print('glare?',a,[q.name for q in x.inputs])
         L(cur,x.inputs['Image']); cur=x.outputs['Image']
     glare('Bloom',Quality='High',Threshold=1.1,Smoothness=.5,Strength=.26,Size=.62,Saturation=1.)
-    glare('Streaks',Quality='High',Threshold=9.,Strength=.05,Streaks=2,Streaks_Angle=0.,Iterations=4,Fade=.93)
+    glare('Streaks',Quality='High',Threshold=9.,Strength=.018,Streaks=2,Streaks_Angle=0.,Iterations=4,Fade=.93)
     ld=N('CompositorNodeLensdist'); L(cur,ld.inputs['Image']); ld.inputs['Distortion'].default_value=.006; ld.inputs['Dispersion'].default_value=.008; ld.inputs['Fit'].default_value=True; cur=ld.outputs[0]
     cb=N('CompositorNodeColorBalance'); L(cur,cb.inputs['Image'])     # 影を青緑へ、明るい所をわずかに暖かく
     for q in cb.inputs:
