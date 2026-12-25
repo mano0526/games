@@ -42,7 +42,7 @@ export class Roll{
  sure(out){const c=this.C;while(this.kc<=c){for(const e of this.E.get(this.kc)||[]){if(EVH.has(e.k))out.push(e);if(e.k==='ko')this.ko.push([this.kc+1,e.f]);if(e.k==='over'&&!this.end)this.end=this.kc+1;}this.kc++;}while(this.hc+60<=c){this.hc+=60;const s=this.S.get(this.hc);if(s){this.H.set(this.hc,hashM(s));this.H.delete(this.hc-900);}}}
  // 途中から 入る・ずれを 直す：たしかな 控えを 渡す
  give(){const c=this.C,f=Math.max(this.base,c);const s=this.S.get(f);return s&&{f,s:enc(s),ctl:this.ctl};}
- take(d,me=this.me){const own=this.I[this.me];this.S.clear();this.E.clear();this.M.load(dec(d.s));this.F=this.base=d.f;this.kc=d.f;this.hc=Math.floor(d.f/60)*60;this.H.clear();this.ctl=d.ctl;this.bad=Infinity;this.me=me;this.c=this.pl.map((p,i)=>d.f-1);this.I=this.pl.map((p,i)=>i===me&&own?own:[]);if(me>=0){const I=this.I[me];let c=d.f-1;while(I[c+1]!=null)c++;this.c[me]=c;}for(let i=0;i<this.n;i++)this.conf(i);}
+ take(d,me=this.me){const own=this.I[this.me];this.S.clear();this.E.clear();{const s=dec(d.s);for(const f of s.f)f.c=this.M.cp(f.key,f.px);/* 変わり試合の 重さも 同じに */this.M.load(s);}this.F=this.base=d.f;this.kc=d.f;this.hc=Math.floor(d.f/60)*60;this.H.clear();this.ctl=d.ctl;this.bad=Infinity;this.me=me;this.c=this.pl.map((p,i)=>d.f-1);this.I=this.pl.map((p,i)=>i===me&&own?own:[]);if(me>=0){const I=this.I[me];let c=d.f-1;while(I[c+1]!=null)c++;this.c[me]=c;}for(let i=0;i<this.n;i++)this.conf(i);}
  // 席 i の a コマ目からの 操作
  cut(i,a,mx=90){const c=this.c[i];if(c===Infinity||a>c)return null;const L=this.I[i].slice(a,Math.min(c+1,a+mx));return L.some(v=>v==null)?null:L;}
 }

@@ -2,7 +2,7 @@
 import {Match,NOIN} from './sim.js';
 import {zip,unz} from './train.js';
 export class Tape{
- constructor(run,st,ver){this.h={v:ver,st,opt:{...run.opt},pl:run.pl.map(p=>({key:p.key,col:p.col||0,cpu:p.cpu||0,handi:p.handi||0,...(p.boss?{boss:1}:{}),...(p.stocks?{stocks:p.stocks}:{}),...(p.team!=null?{team:p.team}:{}),...(p.start?{start:p.start}:{}),...(p.px?{px:p.px}:{})})),mode:run.mode};this.L=run.pl.map(()=>[]);this.ko=[];}
+ constructor(run,st,ver){this.h={v:ver,st,opt:{...run.opt},pl:run.pl.map(p=>({key:p.key,col:p.col||0,cpu:p.cpu||0,handi:p.handi||0,...(p.boss?{boss:1}:{}),...(p.sq?{sq:p.sq}:{}),...(p.stocks?{stocks:p.stocks}:{}),...(p.team!=null?{team:p.team}:{}),...(p.start?{start:p.start}:{}),...(p.px?{px:p.px}:{})})),mode:run.mode};this.L=run.pl.map(()=>[]);this.ko=[];}
  push(inp,M){inp.forEach((v,i)=>this.L[i].push(v));for(const e of M.ev)if(e.k==='ko')this.ko.push([this.L[0].length,e.f]);}
  out(M){return{...this.h,n:this.L[0].length,ko:this.ko,win:M.f.find(f=>f.rank===1)?.i??0,at:Date.now(),i:this.L.map(zip)};}
 }
