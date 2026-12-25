@@ -269,6 +269,11 @@
 - **ステージは2つ**（sim.js の `STAGES`。0＝潮鳴りの石橋、1＝雪夜の鐘楼）。試合ごとに `opt.stage` → `M.S`（ルール側は必ず `this.S`／`M.S` を見る。決め打ちしない）。見た目は gfx.js の `LOOK`（光・きり・絵の名前）と `loadStage(i)`（2つ目は タイトルを出したあとに 裏で読む）・`setStage(i)`。main.js の `start()` は 読み終わるまで待つ（`run.want` -1＝おまかせ・交互）。足す時は STAGES・LOOK・描画の道具・pack.py。
 - 鐘楼の絵：`night.py`（空・月・雪）、`stage2.py`（石や木の道具は stage.py の前半を読みこんで使う。Q=geo→stage2.glb、Q=hi→絵）、`far2.py`（Q=pano→env2.hdr）、鐘は chars.py の WHO=bell。大鐘のルールは `stepBell()`（出来事 bell／bellno／bellhit／bellok）。
 - 強さの確かめは COMの強さ 1〜5 の全部で見る（弱いCOMだけ ヒバナが71%勝っていたのを 見落としていた）。
+- **ルール（第10版）**：main.js の `RULE0`（おすすめ）と `ruleOpt()` → sim.js の `opt`（sup 切り札・gim 仕掛け・edge 崖ぎわの力・items 0〜2・kb ふっとび・hp 体力制・team/ff）。保存は localStorage `gk_rule2`。敵・味方は必ず `M.foe(a,b)` で見る（`a!==b` と書かない）。色は `pc(i)`（チームの色）。時間切れの同点は `finish()` の中で サドンデス（`sd`）。
+- つかみ：`kz`（grab）→ `hold()`→ 状態 hold／held／throw、位置は `holds()`。投げの表は `THROW`（tf 前・tb 後ろ・tu 上・td 下）。アイテムは `ITEMS`・`stepItems()`（絵は gfx.js の `itemObj`）。
+- えらぶ画面：`selShow()` が 練習用の試合（`M.show=1`＝当たらない）で 闘士を立たせる。`enter`（おり立つ）・`flourish`（決定の技）。顔と見本絵は `gake/tools/thumbs.js` で撮る（**闘士やステージの見た目を変えたら 撮り直す**）。色ちがいは gfx.js の `COLS`（色あいの はんいだけ塗りかえ）。
+- 音量：`vol.g`（全体）は `crv` で 耳の感じ方に合わせる。`gk_set.vol`・`mute`。level.js は 全体1で測る。
+- `for(const s of this.shots)` の中で shots に足すと 無限に回ることがある（花火玉で起きた）。足したら すぐ止める条件を入れる。
 - Poly Haven は この環境から通信できない（許可が必要）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
 
 ## 残っている課題・案（ユーザーの要望順）
