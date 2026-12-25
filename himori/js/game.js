@@ -109,6 +109,9 @@ class En{
       if(this.fol>0&&(this.fol-=dt)<=0&&D<7.5){this.fo=1;this.play('t1');return}
       this.cool-=dt;const ring=this.d.ring*(G.tok===this&&this.k!=='archer'?.5:1);const fx=Math.sin(ya),fz=Math.cos(ya);
       if(G.tok===this){const n=this.q[0];if(D<this.range(n)&&Math.abs(angD(c.yaw,ya))<.5){this.q.shift();this.play(n)}else{v.set(fx,0,fz).multiplyScalar(this.d.sp*(D>4?1.75:1.25));if(this.k==='spear'&&D<1.5)v.multiplyScalar(-1);this.ap=(this.ap||0)+dt;if(this.ap>4){this.ap=0;G.tok=null}}}
+      // 盾のうしろ：槍と弓は 味方の盾の かげに入る（侍・盾・自分が 一列になる＝画面の外へは 行かない）
+      else if((this.d.bow||this.k==='spear')&&(this.sh_=G.en.find(o=>o.k==='tate'&&o.live&&o.s!=='open'&&o.s!=='idle'&&o.s!=='fin'&&o.dist<9&&(!o.bh||!o.bh.live||o.bh===this)))){const o=this.sh_;o.bh=this;const q=this.d.bow?2.6:1.7,l=Math.max(.5,o.dist),tx=o.c.pos.x+(o.c.pos.x-h.pos.x)/l*q-c.pos.x,tz=o.c.pos.z+(o.c.pos.z-h.pos.z)/l*q-c.pos.z,m=Math.hypot(tx,tz);if(m>.25){const s=this.d.sp*Math.min(1.15,m*1.2)/m;v.set(tx*s,0,tz*s)}
+        if(this.cool<=0&&G.mode==='play'&&G.askTok(this)){this.q=this.next();this.ap=0}}
       else{const e=D-ring;let f=cl(e*1.1,-1,1.5);if(Math.abs(e)<.35)f=0;v.set(fx,0,fz).multiplyScalar(f*this.d.sp*.8);const s=this.side*this.d.sp*.36;if(this.d.bow&&D<5)v.multiplyScalar(1.25);v.x+=fz*s;v.z-=fx*s;if(R()<dt*.25)this.side*=-1;
         if(this.cool<=0&&G.mode==='play'&&G.askTok(this)){if(this.k==='shinobi'&&R()<.72||this.k==='kage'&&this.phase===2&&R()<.34||this.k==='shiro'&&this.phase===2&&R()<.6||this.k==='gouka'&&this.phase===3&&R()<.36){this.vanish();return}if(this.k==='kage'&&R()<.34||this.k==='gouka'&&this.phase===2&&R()<.38){this.s='wait';this.t=RR(1.5,2.5);this.gt_=0;Snd.sheath();G.ui.note('wait');return}this.q=this.next();this.ap=0}}
       if(!c.bow)c.carry=damp(c.carry,D>6&&v.length()>2.2?1:0,8,dt)}
