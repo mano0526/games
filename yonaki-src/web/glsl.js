@@ -100,7 +100,7 @@ void main(){vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec3 V=normalize(cam
 #endif
  alb*=uTint;
 #ifdef SKN
- alb=mix(vec3(lum(alb)),alb,.70);
+ alb=mix(vec3(lum(alb)),alb,.80);
 #endif
  float me=uM.z,ao=1.;
 #ifdef LMAP
