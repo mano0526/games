@@ -45,6 +45,8 @@ def mat(q):
             if q['kind'] == 'squid':
                 c = mix(t, sm.outputs[1], c, mix(t, 1., c, mu if 0 else tuple(q['coat']), 'MULTIPLY')); sk = math_(t, 'SUBTRACT', 1., sm.outputs[1]); link(t, math_(t, 'MULTIPLY', sk, .28), I['Subsurface Weight']); I['Subsurface Radius'].default_value = (1., .35, .22); I['Subsurface Scale'].default_value = .025; ro = math_(t, 'MULTIPLY', ro, rng(t, sm.outputs[1], 0, 1, .62, 1.)); link(t, math_(t, 'MULTIPLY', sk, .55), I['Coat Weight']); I['Coat Roughness'].default_value = .08
             else: link(t, math_(t, 'MULTIPLY', sm.outputs[0], .8), I['Metallic']); I['Coat Weight'].default_value = .5; I['Coat Roughness'].default_value = .07; ro = math_(t, 'MULTIPLY', ro, .85); I['Subsurface Weight'].default_value = .08; I['Subsurface Radius'].default_value = (1., .4, .25); I['Subsurface Scale'].default_value = .03
+        if q.get('eye'):  # 目：光る虹彩と 黒い瞳（形の もとの座標で 位置を決める）
+            ex, ey, ez, er = q['eye']; at = t.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'Ob'; sx = t.nodes.new('ShaderNodeSeparateXYZ'); link(t, at.outputs['Vector'], sx.inputs[0]); w2 = lambda a, b_: math_(t, 'POWER', math_(t, 'SUBTRACT', a, b_), 2.); d2 = math_(t, 'SQRT', math_(t, 'ADD', math_(t, 'ADD', w2(math_(t, 'ABSOLUTE', sx.outputs[0]), ex), w2(sx.outputs[1], ey)), w2(sx.outputs[2], ez))); ir = math_(t, 'MULTIPLY', rng(t, d2, er * 1.0, er * .82), rng(t, d2, er * .42, er * .55)); I['Emission Color'].default_value = (1., .42, .05, 1); link(t, math_(t, 'MULTIPLY', ir, 2.2), I['Emission Strength']); c = mix(t, rng(t, d2, er * 1.05, er * .95), c, (.02, .01, .006))
         if q['kind'] == 'surf' and ro: p = q['p']; ro = rng(t, ro, 0, 1, p[0], p[1], False); I['Metallic'].default_value = p[2]
         # 使いこんだ汚れ：くぼみを 暗く
         ao = t.nodes.new('ShaderNodeAmbientOcclusion'); ao.samples = 6; ao.inputs['Distance'].default_value = .07; c = mix(t, 1., c, mix(t, rng(t, ao.outputs[1], .25, .9), (.38, .33, .30), (1., 1., 1.)), 'MULTIPLY'); link(t, c, I['Base Color'])
@@ -65,11 +67,16 @@ for q in R['M']:
     me = bpy.data.meshes.new(q['name'] or q['kind']); me.from_pydata(np.stack([P[:, 0], -P[:, 2], P[:, 1]], 1).tolist(), [], F.tolist()); ob = bpy.data.objects.new(me.name, me); s.collection.objects.link(ob)
     if q['uv']: uv = np.tile(D(q['uv'], 'f4').reshape(-1, 2), (k, 1))[F.ravel()]; l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', uv.astype('f4').ravel())
     if q['tint']: c = np.tile(D(q['tint'], 'f4').reshape(-1, 3), (k, 1)); a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.c_[c, np.ones(len(c))].astype('f4').ravel())
+    if q.get('ob'): a = me.attributes.new('Ob', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', np.tile(D(q['ob'], 'f4').reshape(-1, 3), (k, 1)).astype('f4').ravel())
     import bmesh; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0004); bmesh.ops.recalc_face_normals(bm, faces=bm.faces) if q['kind'] in ('surf',) else 0; bm.to_mesh(me); bm.free(); me.shade_smooth()
-    if q['kind'] == 'surf' or 'Mesh' in q['kind']: me.set_sharp_from_angle(angle=math.radians(38))
+    if q['kind'] == 'surf' or 'Mesh' in q['kind']: me.set_sharp_from_angle(angle=math.radians({'g_chitin': 180, 'g_hull': 62}.get(q['name'], 38)))
     me.materials.append(mat(q))
+    if q['name'] == 'g_chitin': sb = ob.modifiers.new('s', 'SUBSURF'); sb.levels = sb.render_levels = 2
     if q['kind'] in ('squid', 'fish'): sb = ob.modifiers.new('s', 'SUBSURF'); sb.levels = sb.render_levels = 1
 print('物', len(MC), round(time.time() - T0, 1), flush=True)
+# うき玉：ゲーム用の 角ばった形を 丸くする
+for o in [o for o in O if o.type == 'MESH' and any(m and m.name == 'float' for m in o.data.materials)]:
+    import bmesh; i = [m.name if m else '' for m in o.data.materials].index('float'); bm = bmesh.new(); bm.from_mesh(o.data); F1 = [f for f in bm.faces if f.material_index == i]; b2 = bm.copy(); bmesh.ops.delete(bm, geom=F1, context='FACES'); bmesh.ops.delete(b2, geom=[f for f in b2.faces if f.material_index != i], context='FACES'); bmesh.ops.remove_doubles(b2, verts=b2.verts, dist=.001); me = o.data.copy(); bm.to_mesh(o.data); b2.to_mesh(me); me.shade_smooth(); n = bpy.data.objects.new('floats', me); n.matrix_world = o.matrix_world; s.collection.objects.link(n); sb = n.modifiers.new('s', 'SUBSURF'); sb.levels = sb.render_levels = 2; print('うき玉', len(F1), '面', flush=True)
 # ── インク：塗った所は ぬれた厚みのある膜。乾くほど ざらつく
 w = R['iw']; ink = D(R['ink'], 'u1').reshape(w, w, 3)[::-1]; Image.fromarray(ink).save(S + f'/work/st/{os.path.basename(out)}_ink.png'); iim = img(S + f'/work/st/{os.path.basename(out)}_ink.png', False)
 for m in O['paintable'].data.materials:
