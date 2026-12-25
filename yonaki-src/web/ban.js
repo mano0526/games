@@ -7,16 +7,16 @@ export const BOARD=[
  {n:'都番付',r:['十三夜','竜の腹','雷門の裏','夜光虫','百鬼夜食','水晶玉','月光仮眠']},
  {n:'全国番付',r:['雪女の窯','北の灯台','砂丘の舟','島唄食堂','火の国太鼓','鯛の八郎','雲海の仙人']}];
 export const CARD={
- kai:{n:'ていねい 週間',d:'いつもの 店のまま、一杯ずつ ていねいに',s:1,m:'pf',t:h=>Math.max(5,Math.ceil(h.pf*5.5))},
- kata:{n:'かため 党',d:'かための 麺の 注文ばかり 来る。ゆですぎに 注意',s:1,E:{pf:[5,5,1,0]},m:'pf',t:h=>Math.max(5,Math.ceil(h.pf*5))},
- oomori:{n:'わがまま歓迎',d:'具の 増し・ぬき・追加が どっと 増える',s:1,E:{nm:1,ex:1.8},m:'avg',t:h=>Math.max(55,Math.round(h.avg-1))},
- hayai:{n:'せっかちな 町',d:'客が 待ってくれる 時間が 4分の3に',s:2,E:{pat:.75},m:'lost',t:h=>Math.max(2,Math.round(h.n*.1))},
+ kai:{n:'ていねい 週間',d:'いつもの 店のまま、一杯ずつ ていねいに',s:1,m:'pf',t:h=>Math.max(5,Math.ceil(h.pf*4.3))},
+ kata:{n:'かため 党',d:'かための 麺の 注文ばかり 来る。ゆですぎに 注意',s:1,E:{pf:[5,5,1,0]},m:'pf',t:h=>Math.max(5,Math.ceil(h.pf*4.1))},
+ oomori:{n:'わがまま歓迎',d:'具の 増し・ぬき・追加が どっと 増える',s:1,E:{nm:1,ex:1.8},m:'avg',t:h=>Math.max(55,Math.round(h.avg-1.6))},
+ hayai:{n:'せっかちな 町',d:'客が 待ってくれる 時間が 4分の3に',s:2,E:{pat:.75},m:'lost',t:h=>Math.max(2,Math.round(h.n*.06))},
  narabi:{n:'大行列',d:'客が 4割 ふえる',s:2,E:{f:1.4},m:'n',t:h=>Math.ceil(h.n*5*1.15)},
- yasu:{n:'大安売り',d:'値段を 2割 さげる。客は 5割 ふえる',s:2,E:{f:1.5,price:.8},m:'sales',t:h=>Math.round(h.sales*5*.9/500)*500},
- takai:{n:'不作の 週',d:'仕入れの 値段が 2倍',s:2,E:{cost:2},m:'profit',t:h=>Math.max(10000,Math.round(h.profit*5*.72/500)*500)},
+ yasu:{n:'大安売り',d:'値段を 2割 さげる。客は 5割 ふえる',s:2,E:{f:1.5,price:.8},m:'sales',t:h=>Math.round(h.sales*5*1.0/500)*500},
+ takai:{n:'不作の 週',d:'仕入れの 値段が 2倍',s:2,E:{cost:2},m:'profit',t:h=>Math.max(10000,Math.round(h.profit*5*.96/500)*500)},
  samui:{n:'寒波',d:'丼が どんどん 冷める。熱々を 急いで',s:2,E:{cool:2,s:2},m:'avg',t:h=>Math.max(55,Math.round(h.avg-1))},
  nerai:{n:'会心 つづけ',d:'つづけて 会心を 出す。1度の 失敗で 数え直し',s:2,m:'mx',t:h=>Math.max(4,h.mx+1)},
- kakaku:{n:'高級店の つもり',d:'値段を 3割 あげる。そのぶん 客の 目が きびしい',s:3,E:{price:1.3,strict:.22},m:'avg',t:h=>Math.max(52,Math.round(h.avg-4))},
+ kakaku:{n:'高級店の つもり',d:'値段を 3割 あげる。そのぶん 客の 目が きびしい',s:3,E:{price:1.3,strict:.22},m:'avg',t:h=>Math.max(52,Math.round(h.avg-1.5))},
  oboe:{n:'覚えて 作る',d:'伝票の 字が 7秒で 消える。客を 見れば、もう1度 わかる',s:3,E:{memo:1},m:'avg',t:h=>Math.max(55,Math.round(h.avg-1))},
  tenyawa:{n:'てんてこまい',d:'客が 3割 ふえて、しかも せっかち',s:3,E:{f:1.3,pat:.76},m:'pf',t:h=>Math.max(6,Math.ceil(h.pf*5.2))}};
 export const ME={pf:['会心の一杯','杯'],avg:['満足度の 平均','点'],lost:['帰ってしまう客','人'],n:['お客さん','人'],sales:['売上','円'],profit:['もうけ','円'],mx:['会心の つづいた数','連']};
