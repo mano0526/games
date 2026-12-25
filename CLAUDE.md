@@ -260,6 +260,8 @@
 - 直した不具合：`Ent.help`（なかまを よぶ）が 倒れた仲間まで 起こしていて、経験値が 何度も入っていた。**`e.state` を 書きかえる時は faint／caught／tug を 必ず のぞく。**
 - 洞の試験：`F=階 LV=レベル QUIET=1 LOOP=7 CARG="… --disable-gpu-compositing" … cave`（7部屋 約45秒。CARG は play.js の元の値に 足す。付けないと 文字の重ね合わせの 計算で 何分も 止まる）。`VIEW=1 NOHUD=1` で 絵。**画面の試験は 1つずつ。見本の絵（scene.py）と 重ねると 記憶が 足りずに 落ちる。**
 - **釣り**（12f_fish.js `Fish`・`FISH` 15種）：釣り場は `Fish.find`（計算で決まる）。流れ cast→come→bite→tug→`show`（見せる）。引く所は `Catch` を そのまま使い、にせの相手 `e.fish` を わたす（`drag`／`won`／`lost`）。**`Catch.on` を 使う所を 足す時は `e.fish`（`mon.sp` が null）を 考える。** 魚の影は 水面の 上に かく（海の 半透明は 深いと 中を かくす）。両手で 持つ姿は `P.tugArms` の `Fish.hold`。保存 `s.fish`・`s.fspot`。試験 `fishlogic`（しくみ 1秒）・`fish`（GO=見おくる回数 IS=島 ONE=1）・`fishes`（絵を ファイルに）・`fishdex`。
+- **天気**（12g_wx.js `Wx`・表 `WX_T`/`WX_TAB`/`WX_DROP`）：島と 時間（1日を4つ）だけで 決まる（保存なし）。`Wx.light()` は `W.light` の あとに 色と 明るさを 上書き。試験は `Wx.force='rain'`、`wxlogic`（しくみ）・`wx`（絵。WX=名前,… IS=島 STR=1 落雷）。**「晴れ」には 明るさなどの 値が ない。晴れの絵も 必ず撮る（値なしの 計算で 画面が 真っ黒に なったことがある）。**
+- 鼻と 目：`faceUp`（03b_art.js）が 読みこんだ体の 頂点を 色で 見分けて 作りかえる。**03_models.js の 鼻・虹彩の 色を 変えたら ここも。**
 - 毛（03b_art.js の `furMat`）を いじったら：絵は `SP=名前,… NOHUD=1 … fur`、重さは `furperf`（毛あり・なしを 2回ずつ、約5秒）。**catch などの 流れの試験の 所要時間は 28〜73秒と ぶれるので、重さの 比べに 使わない。** 頂点の計算で `objectNormal` は もう 骨で 回っている。毛を のばす向きは `normal` を 使う。
 - 島の地形の式 `W.shape` と 木のならび（種 `d.seed`）は 保存データと つながっているので、変えるときは注意。
 - テスト：`node tsunagu-src/test/play.js 出力先 場面 はば 高さ 画質`。場面＝first（始めてから 最初の仲間まで。HOLD=1 で おしっぱなしの 下手な人） start catch base boss winch dbg（ヌシを綱で仲間に） phone save look lineup hero all（ヌシ全部、FROM/TO） end（最後のヌシ→おわり） fin（おわりの場面だけ、SH=1234f） bld（建物を4つずつ、KS=hut,farm1+berry TM=時刻） menu（建てる画面） tug（綱引きの 構えを 横から） tug2（近い・遠い・高い 相手で 手と綱の 折れを 測る。0〜10度なら よい）。base は `VIEWS=1`昼・`VIEWS=2`夜。lineup（SP=名前,… を ならべて撮る） run（`test/bot.js` が 最初から 最後まで 遊ぶ。MIN=分、MISS=.6 で 6割よけそこねる 下手な腕前） perf（岩の前で 1コマの時間） cam（カメラが 物の中に 入る回数） retry（ヌシに 負けて 再挑戦） probe（橋の往復） ride count（島に 出る 種類を数える） pad（にせの コントローラーだけで 操作）。`NOHUD=1` で 絵だけ .jpg に撮る（ずっと速い。重い場面は これで）。描画は `--in-process-gpu`（付けないと 何倍も 待たされる）。この環境は GPU が無いので mid は遅い。流れの試験は low で。
@@ -350,7 +352,26 @@
 - **試練（第11版）**：`gake/js/trial.js`（画面なし。`TRIALS` の表＋`Trial`）。main.js は `run.mode='trial'`・`T`・画面 trial／tres。記録は localStorage `gk_trial`（{k:秒}）、★12で 5色目「黄金」（`ncol()`）。**足したら 全闘士で クリアできるかを 決まった操作のロボットで確かめる**（連続4回は クロガネで 確かめられず 3回にした）。
 - 挑発：守り中に上 → 状態 taunt、40コマ目で 覚悟 +6〜30（崖ぎわ）。出来事 `taunt`（ok 0＝始め／1＝やりきった）。
 - `for(const s of this.shots)` の中で shots に足すと 無限に回ることがある（花火玉で起きた）。足したら すぐ止める条件を入れる。
-- Poly Haven は この環境から通信できない（許可が必要）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
+- **第12版（コンボ・練習場・記録・組手・5人目・3つ目の場所）**：
+  - コンボ：sim.js の `CAN`（当てた時だけ `f.conn` ジャンプ／必殺で打ち消し）、`launch` の `cn/cdm/cl`（つながった数・合計・技の順）、同じ技の くり返しは 硬直×.84。弱い攻撃（kpow<6.5）では 転ばず よろける。技の `hs`＝硬直の上乗せ。
+  - 練習場：`train.js` の `Lab`（相手の入力・ひびの固定・コマの帯・有利不利・録画・コンボ練習）と `drawLab`。設定は localStorage `gk_lab`、近道キー 1〜7（main.js の `labDo`）。
+  - コンボの課題とお手本 `combos.js` は **`node gake/tools/combos.mjs` で自動で作る。技の数字（出・硬直・ふっとび）を変えたら 必ず作り直す**（つながらなくなった課題は NG と出る）。一枚岩・シグレ相手で作ってあるので、練習を始めると そこへ移る。達成は `gk_combo`。
+  - 記録：`replay.js`（種＋全員の入力。`Player` が 計算し直す。5秒ごとの控えから 巻きもどす）。localStorage `gk_reps`（8試合。版が変わると見られない）。**試合の計算に `Math.random` や 時刻を 使わない。COMの考えは `M.crng`、試合は `M.rng`**（まぜると 記録が ずれる）。
+  - `Match.snap()/load()`：試合まるごとの 控え・もどす。**Match や 闘士に 新しい状態（配列・Set）を足したら ここにも足す。**
+  - 六十秒組手：trial.js の `Rush`、`run.mode='rush'`、記録 `gk_rush`。
+  - ミサキ（misaki）：銛＝shots の k `mori`（`stepMori`。手をはなれている間 `f.bare`＝素手で 力0.55倍）。近いと柄（0.72倍）。絵は gfx.js の `moris`（銛と縄）。
+  - 3つ目の場所 `mesa`（朝焼けの一枚岩）：`desert.py`（空・砂岩）・`stage3.py`・`far3.py`。
+  - 何をしているか 見える光（2026-12-25 ユーザー要望「シールドや回避を わかりやすく」）：`signs.js` の `Ward`（守りの結界）・`Ghosts`（残像）、gfx.js の `signs()`（体のふち光）・`mark()`（闘士ごとの 当たり方の形）。**色の約束：守り＝人の色／回避＝青白／つかみ＝緑／つよ＝橙／必殺＝闘士の色（`FC2`）／奥義・受け返し＝金**。新しい技も これに合わせ、輪は闘士の後ろ（z −.5）に出す。
+  - 必殺・奥義の 1コマごとの見た目は gfx.js の `arts()`（技の id と闘士で 分かれる）。
+  - 炉の主（勝ち抜き6戦目）：参加者に `boss:1`・人は `stocks:3`。`boss()` が 大きい `f.c` を作る（**`FIGHTERS[key]` ではなく 必ず `f.c` を見る**）。鎧 `f.pl`（`plate()`・`bossT()`）、床の炎は shots の k `wave`。強さは COM同士で 3〜7割 勝てる くらい。試験で 6戦目から 始めるのは `window.__gkArcN=5`。
+  - 技の数字を変えたら `combos.mjs` で お手本が つながるかを見る（ナギの落とし鷹を 跳ぶ技に変えた時、3つ つながらなくなった）。
+  - 称号と記録：feats.js（`gk_feat`）。ふるえ：main.js の `rumEv`。
+  - 強さの確かめは 闘士6人×COMの強さ1〜5×場所3つで（各 おおむね4〜6割）。強さ1・2だけの 調整は sim.js の `LV1`・`LV2`（攻める回数の倍率）。
+- **アマネ（amane、第13版・6人目）**：紙の傘は `gake/js/kasa.js` の `Kasa` が 開きぐあい q（0〜1）から 毎回 形づくる（bake するのは 柄だけ）。技の `um`＝開く・`refl`＝飛び道具を返す（sim.js の `refl()`。奥義の玉 shell と 主の炎 wave は 返せない）・`rn`＝雨だめ・`pogo`＝当たると はねる。`f.rain` 0〜3、`f.gl`／`f.gli`＝ゆっくり おりる（1回の空中で 85コマ）。
+  - 広いそでの闘士は、手を 真上へ上げると そでが 顔を かくす。手は 前寄り（z .4 前後）に。
+  - 闘士を足す時に 触る所：chars.py（SCALE・BK・BH・WPN・形）→ MODE=bake → pack.py の一覧／anim.js（STY・base・CLIPS・STK・taunt・win）／gfx.js（FC2・COLS・arts・mark・clothDefs・残光の長さ）／sim.js（FIGHTERS・TUNE・硬直の表・THROW・X・LV1・COM）／main.js の flourish／combos.mjs／feats.js の人数／thumbs.js face。
+  - シェーダーに 1行足す時は 必ず改行 `\n` で終える（次の行が #define だと 全体が こわれて その物だけ 見えなくなる）。
+- Poly Haven は 以前は通信できなかったが、2026-12-25 の環境の案内では `api.polyhaven.com`・`dl.polyhaven.org` が 許可されている（ガケップチでは まだ使っていない）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
 
 ## 鉄潮（teccho.html、2026-12-25 新規）
 - ユーザーの依頼は「Unreal Engine で 超リアルな一人称の対戦」。**Unreal は この環境で手に入らなかった**（公式サイトは通信不可、GitHub の元データは権限なし、GPU なし）ので、素材・間接光は Blender（Cycles）、遊ぶ部分は three.js で作った。Unreal製とは 絶対に書かない。オンラインは なし。

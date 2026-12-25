@@ -1,0 +1,15 @@
+import {Match,NOIN,KEYS,FIGHTERS} from '../js/sim.js';
+// コンボさがし：くらい硬直の間に 次が当たる手だけを のばす
+const [,,ks='',hb='0,40,80',DEP='8',BW='60']=['',''];const A=[];
+const act=(b,x,y)=>({b,x,y});const G=[['n','a',0,0],['s','a',1,0],['u','a',0,1],['d','a',0,-1],['N','b',0,0],['F','b',1,0],['Up','b',0,1],['B','b',0,-1],['S','s',1,0],['U','s',0,1]],R=[['na','a',0,0],['fa','a',1,0],['ua','a',0,1],['da','a',0,-1],['ba','a',-1,0]];
+for(const g of G)for(const w of[0,6])A.push({pre:'',w,g});for(const g of [...R,['Up','b',0,1],['F','b',1,0]])for(const w of[1,4,8,13,19])A.push({pre:'j',w,g});for(const g of [...R,['Up','b',0,1],['F','b',1,0],['N','b',0,0]])for(const w of[1,7])A.push({pre:'air',w,g});
+function run(M,p){const f=M.f[0],e=M.f[1],inp=[];let j=0,since=0,done=0;const cn=e.cn;for(let t=0;t<95;t++){const o={...NOIN},d=Math.sign(e.x-f.x)||f.dir;const air=f.ground===null;if(M.stop>0&&!(p.pre==='')){inp.push(o);M.step([o,NOIN]);if(M.over)return null;continue;}
+  if(p.pre==='j'&&!j){if(f.st==='attack'&&f.conn||f.st==='idle'||f.st==='run'){if(t%2===0){o.j=1;}o.x=d;}if(f.st==='jsq'){j=1;o.x=d;o.j=1;}else if(air&&f.st!=='attack')return null;}
+  else{if(p.pre==='j'){o.x=Math.abs(e.x-f.x)>.35?d:0;if(f.st==='jsq'||f.vy>4)o.j=1;}else if(p.pre==='air'){if(!air&&t>0)return null;o.x=Math.abs(e.x-f.x)>.35?d:0;}
+   if((p.pre==='j'||p.pre==='air')&&air&&f.st!=='jsq')since++;else if(p.pre==='')since++;
+   if(!done&&since>p.w){const free=f.st==='idle'||f.st==='run'||f.st==='air'||f.st==='attack'&&(f.conn||f.move.next);if(free){const gx=p.g[2];o[p.g[1]]=1;o.y=p.g[3];o.x=p.g[3]?0:gx?(gx>0?d:-d):0;if(p.pre===''&&gx)o.x=d;if(!inp.length||!inp[inp.length-1][p.g[1]]){}else o[p.g[1]]=0;}}
+   else if(p.pre===''&&!done&&f.st!=='attack')o.x=Math.abs(e.x-f.x)>1?d:0;}
+  const mv=f.move,mt=f.t;inp.push(o);M.step([o,NOIN]);if(f.move&&f.move!==mv&&(p.g[1]==='a'||p.g[1]==='b'||p.g[1]==='s')&&f.st==='attack')done=1;
+  if(e.cn>cn&&e.st==='hit')return inp;if(e.st!=='hit'||e.stun<=0&&M.stop<=0)return null;if(M.over||f.st==='out'||f.st==='ledge')return null;}return null;}
+export function find(k,h,dep=+DEP,bw=+BW,edge=0,vk='shigure'){let L=[];for(const g of [...G,['fa','a',1,0,1]]){if(g[4])continue;for(const x of[1.0]){const M=new Match([{key:k},{key:vk}],{train:true,seed:1,stage:2});const f=M.f[0],e=M.f[1];const b=edge?6:-1;f.x=b-.0;e.x=b+x+.2;f.dir=1;e.dir=-1;e.hibi=h;const i0=[];let ok=0;for(let t=0;t<50;t++){const o={...NOIN};if(t===0){o[g[1]]=1;o.x=g[2];o.y=g[3];}i0.push(o);M.step([o,NOIN]);if(e.st==='hit'){ok=1;break;}}if(ok)L.push({s:M.snap(),inp:i0,n:[e.cl[0]],d:e.cdm});}}
+ const M=new Match([{key:k},{key:vk}],{train:true,seed:1,stage:2});const all=[...L];for(let q=1;q<dep;q++){const N=new Map();for(const n of L)for(const p of A){M.load(n.s);const i=run(M,p);if(!i)continue;const e=M.f[1],key=e.cl.join('>');const v={s:M.snap(),inp:[...n.inp,...i],n:[...e.cl],d:e.cdm,ko:Math.hypot(e.kx,e.ky)};if(!N.has(key)||N.get(key).d<v.d||N.get(key).inp.length>v.inp.length)N.set(key,v);}L=[...N.values()].sort((a,b)=>b.d-a.d).slice(0,bw);all.push(...L);if(!L.length)break;}return all;}
