@@ -75,7 +75,7 @@ function noren(on){for(const q of g.part.dyn||[])if(q.userData.m==='noren')q.vis
 function openShop(){sim.open(sim.phase==='break'?'night':(sim.s.day===1||!G.LUNCH)?'night':'lunch');noren(true);G.save()}
 G.newGame=(cont)=>{G.s=cont?JSON.parse(localStorage.getItem(KEY)):fresh();startDay()};
 // 買った物を 店に 出す
-G.vis=()=>{const u=G.s.up;for(let i=0;i<8;i++){const v=i>=1&&i<=5||(i===0&&u.seat6)||(i===6&&u.seat7)||(i===7&&u.seat8);for(const q of g.part['stool'+i]||[])q.visible=!!v}for(const k in g.part){const m=/^up(0?)_(\w+)$/.exec(k);if(m)for(const q of g.part[k])q.visible=!!u[m[2]]!==!!m[1]}g.staticShadow();kit.board(G.s)};
+G.vis=()=>{const u=G.s.up;for(let i=0;i<8;i++){const v=i>=1&&i<=5||(i===0&&u.seat6)||(i===6&&u.seat7)||(i===7&&u.seat8);for(const q of g.part['stool'+i]||[])q.visible=!!v}for(const k in g.part){const m=/^up(0?)_(\w+)$/.exec(k);if(m)for(const q of g.part[k])q.visible=!!u[m[2]]!==!!m[1]}g.staticShadow();kit.board(G.s);kit.tags(G.s)};
 function startDay(){for(const c of[...ppl.live.keys()])ppl.remove(c);sim=G.sim=new Sim(G.s);kit.setSim(sim);G.vis();G.skipClean=false;P.x=.1;P.z=-1.14;P.yaw=.15;P.pitch=-.12;P.ty=null;P.tx=null;P.path=null;act=null;noren(false);mode='play';G.dayW=null;light(1);{const r=sim.ek==='rain';g.U.uRain.value=r?1:0;kit.rain.visible=r;au.loop('rain',r?.30:0,V(.6,1.4,3.4))}hud.play();hud.day();g.re=1}
 G.LUNCH=true;G.startDay=startDay;const isDay=()=>G.LUNCH&&((sim.phase==='prep'&&sim.s.day>1)||sim.phase==='lunch');function light(cut){const w=isDay();if(w===G.dayW)return;G.dayW=w;const f=()=>{g.setDay(w);au.music(w?'kaeri':'yonaki')};cut?f():hud.fade(f)}
 G.endDay=()=>{const D=sim.endDay();G.save();return D};G.nextDay=()=>{hud.fade(()=>startDay())};G.openShop=openShop;
