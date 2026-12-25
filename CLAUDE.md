@@ -379,7 +379,18 @@
   - 広いそでの闘士は、手を 真上へ上げると そでが 顔を かくす。手は 前寄り（z .4 前後）に。
   - 闘士を足す時に 触る所：chars.py（SCALE・BK・BH・WPN・形）→ MODE=bake → pack.py の一覧／anim.js（STY・base・CLIPS・STK・taunt・win）／gfx.js（FC2・COLS・arts・mark・clothDefs・残光の長さ）／sim.js（FIGHTERS・TUNE・硬直の表・THROW・X・LV1・COM）／main.js の flourish／combos.mjs／feats.js の人数／thumbs.js face。
   - シェーダーに 1行足す時は 必ず改行 `\n` で終える（次の行が #define だと 全体が こわれて その物だけ 見えなくなる）。
-- Poly Haven は 以前は通信できなかったが、2026-12-25 の環境の案内では `api.polyhaven.com`・`dl.polyhaven.org` が 許可されている（ガケップチでは まだ使っていない）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
+- **第14版（操作感・UI・バグ取り）**：
+  - 入力の手助けは sim.js：`aim(f)`（押した瞬間の向き `bx/by`）、`attack()` の はじめ（押しずれ1〜2コマを 直す）、`f.coy`（足が はなれてから 7コマは とべる）、`f.dnb`（急降下の 早押し）、`f.dw`（台おりは 5コマ 待つ）。確かめは `node gake/tools/feel.mjs`。
+  - `dw` を 毎コマ 入れ直すと COMが 台から おりられなくなり、試合が 3倍 長くなった。**入力の処理を いじったら 強さの試験で「時間」も 見る。**
+  - でたらめ操作の試験 `node gake/tools/fuzz.mjs 種`（45秒。止まった・床の中・控えのずれを 数える。「つかみ残り hit」は 画面が 止まっている間だけの 見かけ）。画面の操作の試験は `gake/tools/ops.js 0|1`（配信 8770 が いる）。
+  - `Match.snap()` は サドンデス `sd`・残り時間 `opt.time`・`over` と、COMが ねらう道具 `ai.it` の つなぎ直しも 持つ。
+  - 技表は `moves.js`（説明だけ。名前は sim.js から）。**技の中身を 変えたら 説明も 直す。** 操作の説明は 決め打ちせず `keyLine()` を使う。
+- **第15版（4つ目の場所「翠谷の風見台」gorge、`STAGES[3]`）**：
+  - 谷風は sim.js の `windAt(S,t)`（**時刻だけで 決まる**ので `snap()` に足す物は ない）。右→左の順に 7秒ずつ、はじめ1.5秒は 合図。ふっとび中・つかまれ中は のらない。絵は gfx.js の `flags()`（柱の布）と `gale()`（風のすじ）。`this.wind` は 布のゆれの強さで 使用ずみ。
+  - 絵は `green.py`（空・光・石灰岩・写し取りモデルの読みこみ `asset`/`put`）・`stage4.py`・`far4.py`。**Poly Haven（CC0）の 岩・草・木・木目を 使う**：環境変数 PH に `m/名前/名前.blend`＋`textures/` と `t/名前/diff.jpg・disp.jpg…` を 置く（使う名前は 3つの file の `asset(`・`box(` を見る）。
+  - 角の丸い形（`ring`）に 物を 配る時は 角度ではなく 周の長さで（角度だと 両はしに 片寄る）。
+  - 炉の主（勝ち抜き6戦目）は 一枚岩に 固定（`arcStart`）。
+- Poly Haven は `api.polyhaven.com`・`dl.polyhaven.org` から 取れる（第15版で 使った）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
 
 ## 茜ノ翼（akane.html、2026-12-25 新規）
 - ユーザーの依頼：Unreal Engine で エースコンバット風の 超リアルな空戦。**この環境では Unreal は使えない**（www.unrealengine.com は 通信を許可しても 403 で断られる・GitHub の元データは権限なし・GPUなし）ので、Blender（pip の bpy）で作った素材＋three.js（WebGL2）で作った。1人用・オンラインなし。機体・人物・国・曲は 全部独自。
