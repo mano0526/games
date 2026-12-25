@@ -38,7 +38,7 @@ uniform vec4 uCap[8];
 float capAO(vec3 P,vec3 N){float o=1.;for(int i=0;i<8;i++){if(uCap[i].w<=0.)continue;vec3 a=uCap[i].xyz;float y=clamp(P.y,a.y+.12,a.y+uCap[i].w);vec3 d=vec3(a.x,y,a.z)-P;float r2=dot(d,d);if(r2>4.)continue;float r=sqrt(r2);o*=1.-clamp(dot(N,d/r)*.6+.35,0.,1.)*clamp(.07/r2,0.,.75);}return o;}
 float capSh(vec3 P,vec3 L,float len){float o=1.;for(int i=0;i<8;i++){if(uCap[i].w<=0.)continue;vec3 a=uCap[i].xyz;vec2 q=a.xz-P.xz;float h=dot(L.xz,L.xz);float t=clamp(dot(q,L.xz)/max(h,1e-4),0.,len);float y=P.y+L.y*t;float d=length(P.xz+L.xz*t-a.xz);float v=smoothstep(a.y-.1,a.y+.1,y)*smoothstep(a.y+uCap[i].w+.1,a.y+uCap[i].w-.1,y);o*=1.-v*smoothstep(.34,.12,d)*smoothstep(.02,.3,t)*.9;}return o;}
 // 建物の中の 明るさの 底上げ（暗すぎて 人が 見えない所だけ。場所の表 lift）
-vec3 lift(vec3 P,vec3 c){for(int i=0;i<6;i++){vec4 a=uBxA[i],b=uBxB[i];if(b.z>0.&&P.x>a.x&&P.x<a.y&&P.z>a.z&&P.z<a.w&&P.y>b.x&&P.y<b.y)return c*b.z+vec3(1.,.9,.78)*b.w*uLfA;}return c;}
+vec3 lift(vec3 P,vec3 c){for(int i=0;i<6;i++){vec4 a=uBxA[i],b=uBxB[i];if(b.z>0.&&P.x>a.x&&P.x<a.y&&P.z>a.z&&P.z<a.w&&P.y>b.x&&P.y<b.y)return c*b.z+(uLfA>1.?vec3(.62,.8,1.):vec3(1.,.9,.78))*b.w*uLfA;}return c;}
 float inShed(vec3 P){return smoothstep(uShX.x-.3,uShX.x+.3,P.x)*smoothstep(uShX.y+.3,uShX.y-.3,P.x)*smoothstep(uShX.z-.3,uShX.z+.3,P.z)*smoothstep(uShX.w+.3,uShX.w-.3,P.z)*smoothstep(uShY.x-.2,uShY.x+.1,P.y)*smoothstep(uShY.y+.3,uShY.y-.2,P.y);}
 vec4 sane(vec4 c){return c.r+c.g+c.b<1e4?vec4(max(c.rgb,0.),c.a):vec4(.02,.02,.02,c.a);}
 vec3 env(vec3 R,float r,vec3 P){float l=sqrt(r)*6.5;vec3 a=textureLod(tEnv0,vec3(R.x,R.y,R.z),l).rgb;float k=inShed(P);if(k>.0)a=mix(a,textureLod(tEnv1,R,l).rgb,k);a=mix(vec3(lum(a)),a,.62);return a/(1.+lum(a)*.32);}
