@@ -112,3 +112,4 @@ body:has(#tch:not([hidden])) #cmb{right:auto;left:calc(3*var(--s) + env(safe-are
 .fs .ft{width:calc(74*var(--s))!important}
 @media (orientation:portrait){.fs .logo h1{font-size:11.4vw!important}.fs .logo p{font-size:4.6vw}.fs .ft{width:100%!important}.fs .ft .go{font-size:9vw!important}.fs .ft .b:not(.go){font-size:4vw}}
 .fs .tl{width:calc(82*var(--s))!important}
+.wy{display:flex;align-items:center;gap:1em;background:#3a2413;border-left:.4em solid var(--a);padding:.35em .9em;margin-top:calc(.8*var(--s))}.wy svg{width:calc(5*var(--s));flex:none}.wy p{margin:0!important;line-height:1.45}.wy b{color:#ffd58a;font-size:1.15em}
