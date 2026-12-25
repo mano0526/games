@@ -1,0 +1,40 @@
+/* 1人用の のこり：色ちがい・サバイバル・きろく。
+   サバイバルの考え：体力は もちこし。勝ち方が よいほど 多く 回復し、1人ごとに「強化」を3つから えらぶ。
+   安全に回復するか、体力をけずって 力をとるか＝リスクとリターンを 毎回 自分で決める */
+import{CH}from'./sim.js';import{LS}from'./audio.js';
+const J=(k,d)=>{try{return JSON.parse(LS.get(k)||d)}catch(e){return JSON.parse(d)}};
+/* ───── 色ちがい：元の色あい（N 灰・R 赤・Y 黄・G 緑・B 青、頭に f がつくと 毛）ごとに 染めかえる ───── */
+export const COL=[
+ [['いつもの色'],['墨',{N:'#2b2d34',R:'#e0a92a'}],['藍',{N:'#2b4f92',R:'#efe6d2'}],['緋',{N:'#a3211c',R:'#17130f'}]],
+ [['いつもの色'],['紅',{B:'#7d1d20'}],['白虎',{fR:'#ebe7de',fY:'#f6f3ec',B:'#2d3038'}],['青虎',{fR:'#3f6f94',fY:'#9fb9c8',B:'#c9a23a'}]],
+ [['いつもの色'],['白',{R:'#e9e4d8',N:'#26345c',Y:'#b52f2c'}],['紺',{R:'#25427f',N:'#d8d2c4',Y:'#e8e2d2'}],['黒',{R:'#1b1b20',N:'#6d1f4d',Y:'#c9a23a'}]],
+ [['いつもの色'],['紺',{G:'#24365f',Y:'#24365f',N:'#24365f'}],['白熊',{fR:'#e4e0d6',fY:'#f3f0e8',fN:'#8f8c86',G:'#7d1d20',Y:'#7d1d20',N:'#7d1d20'}],['黒熊',{fR:'#2a2724',fY:'#d9cfb8',G:'#5b5148',Y:'#5b5148',N:'#5b5148'}]]];
+const lin=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255)**2.2);
+export function recolor(g,c,v){const P=COL[c][v]?.[1];if(!P)return g;const n=g.clone(),A=g.attributes.color,K=g.attributes.mt.array,a=new Float32Array(A.array),m=A.count,b=new Array(m),sum={};
+  for(let i=0;i<m;i++){const k=K[i*3+2];if(k!==1&&k!==2)continue;const r=a[i*3],q=a[i*3+1],l=a[i*3+2],mx=Math.max(r,q,l),mn=Math.min(r,q,l),d=mx-mn;let h=0;if(d)h=mx===r?((q-l)/d*60+360)%360:mx===q?(l-r)/d*60+120:(r-q)/d*60+240;
+    const t=(k===2?'f':'')+(d/(mx+1e-6)<.45||mx<.01?'N':h<18||h>330?'R':h<70?'Y':h<170?'G':'B');if(!P[t])continue;b[i]=t;const s=sum[t]||(sum[t]=[0,0]);s[0]+=r*.3+q*.6+l*.1;s[1]++}
+  const T={};for(const t in sum)T[t]=[lin(P[t]),sum[t][0]/sum[t][1]];
+  for(let i=0;i<m;i++){const t=T[b[i]];if(!t)continue;const y=Math.min(2.2,(a[i*3]*.3+a[i*3+1]*.6+a[i*3+2]*.1)/t[1]);for(let z=0;z<3;z++)a[i*3+z]=Math.min(1,t[0][z]*(.35+.65*y))}
+  n.setAttribute('color',new A.constructor(a,3));return n}
+/* 2番目は さいしょから。3番目＝アーケードを そのキャラでクリア。4番目＝サバイバルで そのキャラで5人ぬき */
+export const HOWC=['','','アーケードを 最後まで クリア','サバイバルで 5人ぬき'];
+export const rec=()=>J('fg_rec','{}'),of=c=>({w:0,l:0,arc:0,sv:0,...rec()[c]});
+export const add=(c,f)=>{const r=rec(),o={w:0,l:0,arc:0,sv:0,...r[c]};f(o);r[c]=o;LS.set('fg_rec',JSON.stringify(r))};
+export const open=(c,v)=>v<2||v===2&&!!of(c).arc||v===3&&of(c).sv>=5;
+export const nextCol=(c,v)=>{do v=(v+1)%4;while(!open(c,v));return v};
+/* ───── サバイバル ───── */
+export const BOON={
+ heal:['回復','体力を 40% 回復',s=>{s.hp=Math.min(100,s.hp+40)}],
+ sup:['気合い','超必殺ゲージを 2本 もらう',s=>{s.sg=Math.min(30000,s.sg+20000)}],
+ atk:['力','あたえるダメージ ＋12%（ずっと）',s=>{s.atk+=12}],
+ def:['がんじょう','うけるダメージ −10%（ずっと）',s=>{s.df=Math.max(40,s.df-10)}],
+ risk:['背水','あたえるダメージ ＋35%（ずっと）。かわりに 体力が 半分になる',s=>{s.atk+=35;s.hp=Math.max(5,Math.ceil(s.hp/2))},1],
+ hunt:['賞金首','次の相手が 強くなる。勝てば 体力を 60% 回復',s=>{s.hunt=1},1],
+ dr:['追いはぎ','勝つたびの 回復が ＋8%（ずっと）',s=>{s.leech+=8}]};
+export const newRun=c=>({c,n:0,hp:100,sg:0,atk:100,df:100,hunt:0,leech:0,t:0,bag:[],log:null,cards:null,foe:-1});
+export function foe(s){if(!s.bag.length){s.bag=CH.map((c,i)=>i);for(let i=3;i>0;i--){const j=Math.random()*(i+1)|0;[s.bag[i],s.bag[j]]=[s.bag[j],s.bag[i]]}if(s.bag[0]===s.foe)s.bag.push(s.bag.shift())}s.foe=s.bag.shift();return s.foe}
+// 相手の強さ：1人目は 体力55%・よわい から。だんだん 体力→考え→力 の順に上がる
+export const lvOf=s=>Math.min(2,(s.n<3?0:s.n<8?1:2)+(s.hunt?1:0));
+export const opt=s=>({hp:[s.hp,Math.min(100,55+s.n*6+(s.hunt?25:0))],sg:[s.sg,Math.min(20000,s.n*1500)],atk:[s.atk,Math.min(140,80+s.n*4+(s.hunt?12:0))],df:[s.df,Math.max(60,100-Math.max(0,s.n-7)*4)]});
+export function won(s,G){const p=G.f[0],mx=CH[p.c].hp,sec=Math.floor((99*60-G.time)/60),hp0=s.hp;s.n++;s.sg=G.sg[0];s.hp=Math.max(1,Math.ceil(p.hp*100/mx));const L=[['勝った',10+s.leech]];if(s.hp>=hp0)L.push(['無きず',20]);if(sec<=20)L.push(['20秒以内',10]);if(s.lastSa)L.push(['超必殺技で とどめ',10]);if(s.hunt)L.push(['賞金首',60]);s.hunt=0;
+  const from=s.hp;s.hp=Math.min(100,s.hp+L.reduce((a,b)=>a+b[1],0));s.log={L,from,to:s.hp};const k=Object.keys(BOON),a=[];while(a.length<3){const q=k[Math.random()*k.length|0];if(!a.includes(q)&&!(q==='heal'&&s.hp>=100))a.push(q)}s.cards=a}

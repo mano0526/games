@@ -97,17 +97,18 @@ def pants(P,J,Wv,top,hem,wide,seed):
 def body_common(ts,h,bones):
     V=morph(ts);f=finish(V);P=f(V);J=f(joints(V));b,_=tris(['body']);s=h/P[np.unique(b)][:,1].max();return P*s,J*s,s
 
-def hayato():
-    M=Mesh();ts=MALE('asian')+[('nose/nose-hump-incr',.25),('chin/chin-width-incr',.45),('chin/chin-bones-incr',.4),(U+'universal-male-young-maxmuscle-averageweight',.35),('torso/torso-muscle-pectoral-incr',1.0),('torso/torso-muscle-dorsi-incr',.9),('torso/torso-vshape-incr',.55),('stomach/stomach-tone-incr',1.0),('neck/neck-scale-horiz-incr',.5),('eyebrows/eyebrows-trans-down',.5),('eyebrows/eyebrows-angle-down',.45)]
+HAYATO=dict(h=1.78,top=1.032,hem=.135,wide=1.0,seed=5,hair='hair_short01.npz',pant=[.78,.76,.71],dirt=[.20,.18,.16],belt=(.992,.023,[.42,.05,.05]),deep=1.,fem=0)
+def hayato(o=HAYATO,ts=None):
+    M=Mesh();fem=o['fem'];ts=ts or MALE('asian')+[('nose/nose-hump-incr',.25),('chin/chin-width-incr',.45),('chin/chin-bones-incr',.4),(U+'universal-male-young-maxmuscle-averageweight',.35),('torso/torso-muscle-pectoral-incr',1.0),('torso/torso-muscle-dorsi-incr',.9),('torso/torso-vshape-incr',.55),('stomach/stomach-tone-incr',1.0),('neck/neck-scale-horiz-incr',.5),('eyebrows/eyebrows-trans-down',.5),('eyebrows/eyebrows-angle-down',.45)]
     for l in'lr':ts+=[(f'armslegs/{l}-upperarm-shoulder-muscle-incr',1.0),(f'armslegs/{l}-upperarm-muscle-incr',.9),(f'armslegs/{l}-lowerarm-muscle-incr',.8),(f'armslegs/{l}-hand-scale-incr',.25)]
-    P,J,s=body_common(ts,1.78,0);Wv=W;top=1.032;hem=.135
+    P,J,s=body_common(ts,o['h'],0);Wv=W;top=o['top'];hem=o['hem']
     b,bu=tris(['body'],~((P[:,1]<top-.05)&(P[:,1]>hem+.05)&(np.abs(P[:,0])<.34)));V,T,w,ids=compact(P,b,Wv);hf=V[T].mean(1);hh=(hf[:,1]>J[IDX['Head']][1]-.05);V_,T_=V,T;V,T,w=split(V,T,hh,w)
     # 肌の写真の 位置(UV)：細かくする前の 三角の中での 場所から もとめる
     A_,B_,C_=(V_[T_[split.par][:,k]] for k in range(3));e1,e2=B_-A_,C_-A_;d11,d12,d22=(e1*e1).sum(1),(e1*e2).sum(1),(e2*e2).sum(1);dn=d11*d22-d12*d12+1e-18;cuv=[];ub=UV[bu][split.par]
     for k in range(3):e=V[T[:,k]]-A_;p1,p2=(e*e1).sum(1),(e*e2).sum(1);b1,b2=(d22*p1-d12*p2)/dn,(d11*p2-d12*p1)/dn;cuv.append(ub[:,0]*(1-b1-b2)[:,None]+ub[:,1]*b1[:,None]+ub[:,2]*b2[:,None])
     cuv=np.stack(cuv,1)
     # 筋肉の 彫りを深く（なめらかにした形との差を 強める。顔・手・首は そのまま）
-    N=normals(V,T);hnd=w[:,[i for n,i in IDX.items() if 'Hand' in n]].sum(1);mk=(1-sm(1.36,1.44,V[:,1])*(np.abs(V[:,0])<.12))*(1-sm(.0,.5,hnd))*(V[:,1]>.9)*(~(V[:,1]>J[IDX['Neck']][1]+.02));b1=np.einsum('ij,ij->i',V-smooth(V,T,9,.6),N);b2=np.einsum('ij,ij->i',V-smooth(V,T,40,.6),N);V=V+N*(np.clip(b1*1.1+(b2-b2[mk>.5].mean())*.35,-.006,.006)*mk)[:,None];BIG=(b1*1.0+b2*.25)*mk
+    N=normals(V,T);hnd=w[:,[i for n,i in IDX.items() if 'Hand' in n]].sum(1);mk=(1-sm(1.36,1.44,V[:,1])*(np.abs(V[:,0])<.12))*(1-sm(.0,.5,hnd))*(V[:,1]>.9)*(~(V[:,1]>J[IDX['Neck']][1]+.02));b1=np.einsum('ij,ij->i',V-smooth(V,T,9,.6),N);b2=np.einsum('ij,ij->i',V-smooth(V,T,40,.6),N);V=V+N*(np.clip(b1*1.1+(b2-b2[mk>.5].mean())*.35,-.006,.006)*mk*o['deep'])[:,None];BIG=(b1*1.0+b2*.25)*mk
     N=normals(V,T);x,y,z=V.T;hd=J[IDX['Head']];n1=noise3(V,18,1);n2=noise3(V,60,2);cav=cavity(V,T,N)
     C=np.tile([.74,.53,.40],(len(V),1));C*=(1+.10*(n1-.5)+.07*(n2-.5))[:,None];C=mixc(C,[.66,.38,.30],.35*sm(.0005,.004,cav)+.0);C=mixc(C,C*1.08,sm(-.0005,-.004,cav));C=mixc(C,C*[.70,.60,.56],.75*sm(.0002,-.0045,BIG));C=mixc(C,C*1.10,.6*sm(.0004,.004,BIG))
     H=y>hd[1]-.03;ez=J[IDX['Head']]
@@ -122,10 +123,10 @@ def hayato():
     # くちびる・ほお・ひげあと・目のまわり
     my=ey-.0795+.0035*(np.abs(x)/.02).clip(0,1.3)**2*0;lip=np.exp(-((y-my)/np.where(y>my,.0125,.0125)/(1-.55*(np.abs(x)/.028).clip(0,1)**2))**4-(x/.0265)**6)*sm(fz-.05,fz-.03,z)*H;C=mixc(C,[.58,.31,.27],np.clip(lip,0,.62))
     C=mixc(C,[.72,.42,.34],.35*np.exp(-((np.abs(x)-.042)/.022)**2-((y-ey+.036)/.02)**2)*front);C=mixc(C,[.70,.42,.34],.4*np.exp(-(x/.016)**2-((y-ey+.043)/.014)**2)*front)
-    beard=sm(ey-.052,ey-.066,y+.25*(np.abs(x)-.03).clip(0)*-1)*sm(ey-.155,ey-.12,y)*sm(ez[2]-.03,ez[2]+.05,z)*H*(1-np.clip(lip*2,0,1))*(.55+.45*np.exp(-(x/.035)**2));C=mixc(C,[.36,.29,.26],.20*beard)
+    beard=sm(ey-.052,ey-.066,y+.25*(np.abs(x)-.03).clip(0)*-1)*sm(ey-.155,ey-.12,y)*sm(ez[2]-.03,ez[2]+.05,z)*H*(1-np.clip(lip*2,0,1))*(.55+.45*np.exp(-(x/.035)**2));C=mixc(C,[.36,.29,.26],.20*beard*(1-fem));C=mixc(C,[.56,.20,.19],np.clip(lip*1.15,0,.72)*fem)
     for e in E:
-        q=np.exp(-((x-e[0])/.019)**2-((y-e[1])/.010)**2)*front;C=mixc(C,[.34,.21,.17],.55*q)
-    brow=np.exp(-((np.abs(x)-ex*1.02)/.017)**4-((y-ey-.0215-(np.abs(x)-ex)*.18)/.0048)**2)*front;C=mixc(C,[.06,.045,.04],np.clip(brow*1.3,0,.93))
+        q=np.exp(-((x-e[0])/.019)**2-((y-e[1])/.010)**2)*front;C=mixc(C,[.34,.21,.17],.55*q);C=mixc(C,[.05,.03,.03],fem*.75*np.exp(-((np.abs(x)-ex-.001)/.0175)**4-((y-e[1]-.0052-(np.abs(x)-ex)*.10)/.0026)**2)*front)
+    brow=np.exp(-((np.abs(x)-ex*1.02)/.017)**4-((y-ey-.0215-.0015*fem-(np.abs(x)-ex)*.18)/(.0048-.0019*fem))**2)*front;C=mixc(C,[.06,.045,.04],np.clip(brow*1.3,0,.93-.15*fem))
     # 手首〜こぶしの包帯
     kind=np.zeros(len(V));rough=np.full(len(V),.52);rough-=.10*sm(ey-.02,ey+.05,y)*H
     for S in('Left','Right'):
@@ -134,7 +135,7 @@ def hayato():
         g=side&(u>L*.62)&(v<Lf*1.02);thumb=w[:,[IDX[f'{S}HandThumb2'],IDX[f'{S}HandThumb3']]].sum(1)>.4;g&=~thumb;kind[g]=WRAP;C[g]=[.80,.76,.68]*(1+.08*(n2[g,None]-.5));rough[g]=.92;V[g]+=N[g]*.0032
     # 乳首・へそまわりの色
     ch=IDX['Spine2'];ny=J[IDX['LeftArm']][1]-.125*s
-    C=mixc(C,[.50,.27,.22],np.exp(-(((np.abs(x)-.098)/.011)**2+((y-ny)/.010)**2)**2)*(N[:,2]>.3)*.8)
+    if not fem:C=mixc(C,[.50,.27,.22],np.exp(-(((np.abs(x)-.098)/.011)**2+((y-ny)/.010)**2)**2)*(N[:,2]>.3)*.8)
     Cb=np.tile([.74,.53,.40],(len(V),1));Cr=np.where((kind==WRAP)[:,None],lin(C),np.clip(lin(C)/lin(Cb),0,2)/2);nn_=normals(V,T)   # 肌は「写真に かける色」にする（1=そのまま → 半分にして入れる）
     ky=np.c_[T.ravel(),np.round(cuv.reshape(-1,2)*16384).astype(int)];uq,ix,iv=np.unique(ky,axis=0,return_index=True,return_inverse=True);vi=uq[:,0];M.uv=np.clip(uq[:,1:]/16384,0,1);M.add(V[vi],iv.reshape(-1,3),Cr[vi],rough[vi],0,kind[vi],w[vi],nn_[vi])
     # 髪：頭皮から 層で生やす
@@ -143,15 +144,45 @@ def hayato():
     tt=T[scalp[T].all(1)];hv,ht,hw,hn,hs,_=compact(V,tt,w,N,sc);hv,ht,hw,hn,hs=subdiv(hv,ht,hw,hn,hs)
     top_=sm(ey+.02,ey+.09,hv[:,1]);ln=(.0025+.026*top_)*sm(-.004,.016,hs);hv=hv+hn*.0008;M.add(hv,ht,lin([.055,.045,.042]),.62,ln,HAIR,hw,hn)
     # 髪の毛の束：MakeHuman の髪「short01」（CC0）を 頭の形に合わせる
-    q=np.load('hair_short01.npz');sc_=np.array([abs(P[int(a),k]-P[int(b),k])/d for k,(a,b,d) in enumerate(q['scale'])]);rf=q['refs'].reshape(-1,3);hv=(P[rf]*q['weights'].reshape(-1,3)[...,None]).sum(1)+q['offsets'].reshape(-1,3)*sc_;ht=[];hu=[];o=0
+    q=np.load(o['hair']);sc_=np.array([abs(P[int(a),k]-P[int(b),k])/d for k,(a,b,d) in enumerate(q['scale'])]);rf=q['refs'].reshape(-1,3);hv=(P[rf]*q['weights'].reshape(-1,3)[...,None]).sum(1)+q['offsets'].reshape(-1,3)*sc_;ht=[];hu=[];oo=0
     for k in q['faceSizes'].tolist():
-        for j in range(1,k-1):ht.append([q['faceVerts'][o+x] for x in(0,j,j+1)]);hu.append([q['faceUVs'][o+x] for x in(0,j,j+1)])
-        o+=k
+        for j in range(1,k-1):ht.append([q['faceVerts'][oo+x] for x in(0,j,j+1)]);hu.append([q['faceUVs'][oo+x] for x in(0,j,j+1)])
+        oo+=k
     ht=np.array(ht);hN=normals(hv,ht);hc=np.array([0,ey+.02,ez[2]+.01]);hd_=hv-hc;hd_/=np.linalg.norm(hd_,axis=1,keepdims=True);hN=hN*np.sign((hN*hd_).sum(1,keepdims=True)+1e-9)*.5+hd_;hN/=np.linalg.norm(hN,axis=1,keepdims=True)
-    ky=np.c_[ht.ravel(),np.array(hu).ravel()];uq,ix,iv=np.unique(ky,axis=0,return_index=True,return_inverse=True);vi=uq[:,0];M.huv=q['uvs'].reshape(-1,2)[uq[:,1]];M.add(hv[vi],iv.reshape(-1,3),[.5,.5,.5],.5,0,CARD,one(len(vi),IDX['Head']),hN[vi])
-    pv,pt,pw=pants(P,J,Wv,top,hem,1.0,5);n=noise3(pv,5,9);pc=np.tile([.78,.76,.71],(len(pv),1))*(1+.25*(n[:,None]-.5));cv=cavity(pv,pt,normals(pv,pt),4);pc*=(1-.35*sm(.0,.004,cv))[:,None];pc=mixc(pc,[.20,.18,.16],.35*sm(.25,.13,pv[:,1])*noise3(pv,14,4));M.add(pv,pt,lin(pc),.88,0,CLOTH,pw)
-    belt(M,J,pv,pw,.992,.023,[.42,.05,.05],1.);return M.out(),J,[(off(M,M.uv),M.uv),(off(M,M.huv),M.huv)]
+    ky=np.c_[ht.ravel(),np.array(hu).ravel()];uq,ix,iv=np.unique(ky,axis=0,return_index=True,return_inverse=True);vi=uq[:,0];M.huv=q['uvs'].reshape(-1,2)[uq[:,1]];hw_=one(len(vi),IDX['Head'])
+    if fem:   # 後ろで しばった髪：ゆれる骨 Tail0〜3 に つける
+        a=np.array([0,ey+.045,hv[:,2].min()+.075]);t=hv[vi];u=np.clip(((a[1]-t[:,1])*.9+(a[2]-t[:,2])*.45)/PONY_L,0,1);back=sm(a[2]+.012,a[2]-.012,t[:,2])*sm(a[1]+.05,a[1]+.03,t[:,1]);tw=np.zeros((len(t),PONY));qq=u*(PONY-.001)
+        for i in range(PONY):tw[:,i]=np.clip(1-np.abs(qq-i-.5),0,1)
+        tw/=np.maximum(tw.sum(1,keepdims=True),1e-6);print('髪',hv.min(0),hv.max(0),'結び目',a);hw_=np.c_[hw_*(1-back)[:,None],tw*back[:,None]];M.pony=[a+np.array([0,-1.,-.35])/1.06*PONY_L*i/PONY for i in range(PONY)]
+    M.hw=hw_;M.add(hv[vi],iv.reshape(-1,3),[.5,.5,.5],.5,0,CARD,one(len(vi),IDX['Head']),hN[vi])
+    if o.get('shirt'):sv,sw=shirt(M,P,J,Wv,o['shirt'])
+    pv,pt,pw=pants(P,J,Wv,top,hem,o['wide'],o['seed']);n=noise3(pv,5,9);pc=np.tile(o['pant'],(len(pv),1))*(1+.25*(n[:,None]-.5));cv=cavity(pv,pt,normals(pv,pt),4);pc*=(1-.35*sm(.0,.004,cv))[:,None];pc=mixc(pc,o['dirt'],.35*sm(hem+.115,hem-.005,pv[:,1])*noise3(pv,14,4));M.add(pv,pt,lin(pc),.88,0,CLOTH,pw)
+    if fem:pv,pw=np.r_[pv,sv],np.r_[pw,sw]
+    belt(M,J,pv,pw,*o['belt'],1.);MM.append(M);return M.out(),J,[(off(M,M.uv),M.uv),(off(M,M.huv),M.huv)]
 
+PONY=4;PONY_L=.34;MM=[]
+def shirt(M,P,J,Wv,s):
+    """そでなしの上着：タイツ形の下地の 胴だけを 少し ふくらませる。えり・そでぐり・合わせに ふちどり"""
+    t,_=tris(['helper-tights'],(P[:,1]>s['lo'])&(P[:,1]<J[IDX['Neck']][1]+.01)&(np.abs(P[:,0])<s['arm']));V,T,w,_=compact(P,t,Wv);V,T,w=subdiv(V,T,w);V,T,w=subdiv(V,T,w)
+    def rim(T):
+        E=np.sort(np.concatenate([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]),1);u,n=np.unique(E,axis=0,return_counts=True);return u[n==1]
+    re=rim(T);V0=V.copy()
+    for _ in range(60):   # ふちの ギザギザを ならす（ふちの線に そって 平らに）
+        a=np.zeros_like(V);k=np.zeros(len(V));np.add.at(a,re[:,0],V[re[:,1]]);np.add.at(a,re[:,1],V[re[:,0]]);np.add.at(k,re[:,0],1);np.add.at(k,re[:,1],1);i=k>0;V[i]=V[i]*.5+a[i]/k[i][:,None]*.5
+    free_=np.ones(len(V));free_[np.unique(re)]=0;free_*=sm(s['lo']+.02,s['lo']+.06,V[:,1]);V=smooth(V,T,14,.5,free_)   # 布は へこみを またいで 張る
+    N=normals(V,T);x,y,z=V.T;f=.0045*(noise3(V*[1,.6,1],9,71)-.5)+.0035*np.sin(y*60+7*noise3(V,5,72)+np.abs(x)*14)*sm(1.30,1.12,y)+.0022*(noise3(V,24,73)-.5)
+    bd=np.unique(re);d=np.min([np.linalg.norm(V-V[i],axis=1) for i in bd],0);V=V+N*(.0095+f)[:,None]
+    hem=y<s['lo']+.03;c=np.tile(s['col'],(len(V),1))*(1+.22*(noise3(V,6,74)[:,None]-.5));cv=cavity(V,T,normals(V,T),4);c*=(1-.35*sm(0,.003,cv))[:,None]
+    pipe=sm(.013,.010,d)*(1-hem);line=np.exp(-((x-s['side']*sm(1.42,1.25,y)-.0)/.0052)**4)*(N[:,2]>.2)*(y>s['lo']+.02);k=np.clip(pipe+line,0,1);c=mixc(c,s['trim'],k);V=V+N*(.0022*k)[:,None]
+    M.add(V,T,lin(c),.62-.2*0,0,CLOTH,w)
+    for i,yy in enumerate(s['knots']):   # ひもの とめ玉
+        q=V[(np.abs(V[:,1]-yy)<.012)&(np.abs(V[:,0]-s['side']*sm(1.42,1.25,yy))<.012)&(N[:,2]>.2)]
+        if len(q):
+            p=q.mean(0)+[0,0,.004]
+            for g in(1,-1):
+                v,t=tube([p+[g*.004,0,0],p+[g*.016,.002,.002],p+[g*.028,0,0]],[.0042,.0040,.0030],8);M.add(v,t,lin(s['trim']),.5,0,CLOTH,nearestW(v,V,w))
+            v,t=tube([p+[-.006,0,.001],p+[0,0,.005],p+[.006,0,.001]],[.004,.0068,.004],10);M.add(v,t,lin(s['trim']),.5,0,CLOTH,nearestW(v,V,w))
+    return V,w
 def belt(M,J,pv,pw,y,h,col,s,metal=False):
     r,t,at=ring(pv,y,h,.012);n=noise3(r,40,3);c=np.tile(col,(len(r),1))*(1+.25*(n[:,None]-.5));w=nearestW(r,pv,pw);M.add(r,t,lin(c),.35 if metal else .8,0,GLOSS if metal else CLOTH,w)
     if metal:
@@ -168,6 +199,10 @@ def belt(M,J,pv,pw,y,h,col,s,metal=False):
         BELT.append((V2,T,lin(np.tile(col,(len(V2),1))),N,w,p0+[dx*.4,-.012,.014]))
 BELT=[]
 
+def tsubaki():
+    F='female-young-';ts=[(U+'universal-'+F+'maxmuscle-averageweight',.72),(U+'universal-'+F+'averagemuscle-averageweight',.28),(U+'asian-'+F[:-1],1),(U+'proportions/'+F+'maxmuscle-averageweight-idealproportions',.75),('breast/'+F+'maxmuscle-averageweight-mincup-maxfirmness',.55),('stomach/stomach-tone-incr',.7),('eyebrows/eyebrows-angle-down',.35),('chin/chin-bones-incr',.15),('torso/torso-muscle-dorsi-incr',.35)]
+    for l in'lr':ts+=[(f'armslegs/{l}-upperleg-muscle-incr',.5),(f'armslegs/{l}-lowerleg-muscle-incr',.4),(f'armslegs/{l}-upperarm-muscle-incr',.3)]
+    return hayato(dict(h=1.78,top=1.03,hem=.33,wide=.92,seed=6,hair='hair_ponytail01.npz',pant=[.085,.08,.10],dirt=[.16,.13,.12],belt=(1.045,.030,[.70,.52,.20]),deep=.45,fem=1,shirt=dict(lo=1.00,arm=.150,col=[.46,.055,.12],trim=[.72,.55,.24],side=.055,knots=(1.37,1.31,1.24))),ts)
 STR=np.array([.035,.026,.022]);ORG=np.array([.66,.345,.12]);WHT=np.array([.80,.74,.64])
 def tiger():
     M=Mesh();ts=[(U+'universal-male-young-maxmuscle-averageweight',.62),(U+'universal-male-young-maxmuscle-maxweight',.38),(U+'caucasian-male-young',1),(U+'proportions/male-young-maxmuscle-averageweight-idealproportions',.8),(U+'universal-male-young-maxmuscle-averageweight',.3),('torso/torso-muscle-pectoral-incr',.8),('torso/torso-muscle-dorsi-incr',1),('torso/torso-vshape-incr',.5),('neck/neck-scale-horiz-incr',1),('neck/neck-scale-depth-incr',1)]
@@ -251,6 +286,75 @@ def tiger():
     v,t=tube(pts,np.interp(np.linspace(0,1,m),[0,.1,.85,1],[.030,.026,.024,.014]),14);u=np.clip(((v[:,None]-np.array(pts)[None])**2).sum(2).argmin(1)/(m-1),0,1);c=np.tile(ORG,(len(v),1));c=mixc(c,STR,sm(.1,.4,np.sin(u*62)));c=mixc(c,STR,sm(.92,.95,u));tw=np.zeros((len(v),6));q=u*5.999
     for i in range(6):tw[:,i]=np.clip(1-np.abs(q-i-.5),0,1)
     tw/=tw.sum(1,keepdims=True);TAIL.append((v,t,lin(c),normals(v,t),tw,[pts[int(i*(m-1)/6)] for i in range(6)]));return M.out(),J,None
+def bear():
+    """ゴウザン（クマの獣人）：トラと同じ作り方で、体を太く・頭を丸く・しま なし・胸に 白い月の輪"""
+    M=Mesh();ts=[(U+'universal-male-young-maxmuscle-averageweight',.05),(U+'universal-male-young-maxmuscle-maxweight',.95),(U+'caucasian-male-young',1),(U+'proportions/male-young-maxmuscle-averageweight-idealproportions',.8),(U+'universal-male-young-maxmuscle-averageweight',.3),('torso/torso-muscle-pectoral-incr',.8),('torso/torso-muscle-dorsi-incr',1),('torso/torso-scale-depth-incr',.55),('torso/torso-scale-horiz-incr',.35),('stomach/stomach-pregnant-incr',.16),('neck/neck-scale-horiz-incr',1),('neck/neck-scale-depth-incr',1)]
+    for l in'lr':ts+=[(f'armslegs/{l}-upperarm-shoulder-muscle-incr',.8),(f'armslegs/{l}-lowerarm-muscle-incr',.9),(f'armslegs/{l}-upperarm-muscle-incr',.4),(f'armslegs/{l}-hand-scale-incr',1.0),(f'armslegs/{l}-lowerarm-scale-horiz-incr',.5),(f'armslegs/{l}-upperarm-scale-horiz-incr',.35),(f'armslegs/{l}-upperleg-scale-horiz-incr',.4),(f'armslegs/{l}-lowerleg-scale-horiz-incr',.45),(f'armslegs/{l}-foot-scale-incr',.8),(f'armslegs/{l}-hand-fingers-diameter-incr',.9)]
+    P,J,s=body_common(ts,1.90,0);Wv=W;top=1.0;hem=.30;hd=J[IDX['Head']];cut=hd[1]-.045
+    keep=~((P[:,1]<top-.05)&(P[:,1]>hem+.05)&(np.abs(P[:,0])<.36))&~((P[:,1]>cut)&(np.abs(P[:,0])<.12))
+    b,_=tris(['body'],keep);V,T,w,_=compact(P,b,Wv);N=normals(V,T);x,y,z=V.T;n1=noise3(V,9,1);n2=noise3(V,22,2)
+    c=np.tile(BRN,(len(V),1));c*=(1+.25*(n1-.5))[:,None];torso=np.abs(x)<.23
+    bel=np.zeros(len(V));ch=J[IDX['Spine2']][1]+.055;mo=np.exp(-(((y-ch-np.abs(x)*.62+.02)/.024)**4))*sm(.150,.115,np.abs(x))*sm(.0,.3,N[:,2])*(y>1.0);c=mixc(c,[.74,.62,.42],mo)
+    arm=(np.abs(x)>.24)&(y>.7)
+    def stripes(u,k,th,j):return sm(th,th+.12,np.sin(u*k+2.6*(noise3(V,8,j)-.5)*2+1.5*noise3(V,20,j+1)))
+    st=np.zeros(len(V));st+=.5*sm(.55,.8,n1)
+    hand=np.zeros(len(V))
+    for S in('Left','Right'):hand=np.maximum(hand,w[:,[i for n,i in IDX.items() if n.startswith(S+'Hand')]].sum(1))
+    c=mixc(c,STR*1.3,sm(.3,1,hand)*.6);c=mixc(c,STR,np.clip(st,0,1)*.95)
+    fur=np.where(torso,.017,.014)*(1-.65*sm(.5,1,hand))*np.where(y<.1,.6,1);fur+=.022*sm(cut-.12,cut,y)*torso
+    M.add(V,T,lin(c),.78,fur,FUR,w,N)
+    # つめ
+    for S in('Left','Right'):
+        for f in('Thumb','Index','Middle','Ring','Pinky'):
+            a,b3=J[IDX[f'{S}Hand{f}2']],J[IDX[f'{S}Hand{f}3']];d=b3-a;d/=np.linalg.norm(d);q=V[np.linalg.norm(V-b3-d*.02,axis=1)<.03];tip=b3+d*(((q-b3)@d).max()-.006 if len(q) else .02);dn=np.array([0,-1.,.15])
+            v,t=tube([tip-d*.012,tip+d*.010,tip+d*.034+dn*.008,tip+d*.052+dn*.022],[.0075,.0085,.0058,.0007],8);M.add(v,t,lin([.11,.09,.075]),.22,0,GLOSS,one(len(v),IDX[f'{S}Hand{f}3']))
+        ft=J[IDX[S+'ToeBase']]
+        for k in range(-2,3):
+            fx=ft[0]+k*.021*np.sign(ft[0]);q=V[(np.abs(V[:,0]-fx)<.011)&(V[:,1]<.05)&(V[:,2]>ft[2])];zt=q[:,2].max() if len(q) else ft[2]+.1;tp=np.array([fx,.024,zt-.006]);v,t=tube([tp-[0,0,.01],tp+[0,.003,.012],tp+[0,-.006,.028],tp+[0,-.018,.036]],[.0075,.008,.0045,.0006],8);M.add(v,t,lin([.11,.09,.075]),.22,0,GLOSS,one(len(v),IDX[S+'ToeBase']))
+    # 頭（立体の式から作る）
+    O=np.array([0,hd[1]+.095,hd[2]+.015]);k=1.08;h=.0045
+    gx=np.arange(-.20,.2001,h);gy=np.arange(-.26,.23,h);gz=np.arange(-.21,.27,h);X,Y,Z=np.meshgrid(gx,gy,gz,indexing='ij');A=np.abs(X)
+    def el(cx,cy,cz,rx,ry,rz,ax=A,tilt=0):
+        dy,dz=Y-cy,Z-cz
+        if tilt:dy,dz=dy*np.cos(tilt)-dz*np.sin(tilt),dy*np.sin(tilt)+dz*np.cos(tilt)
+        q=np.sqrt(((ax-cx)/rx)**2+(dy/ry)**2+(dz/rz)**2);return(q-1)*min(rx,ry,rz)
+    def su(a,b,r):t=np.clip(.5+.5*(b-a)/r,0,1);return b*(1-t)+a*t-r*t*(1-t)
+    def sd(a,b,r):return -su(-a,b,r)
+    d=el(0,.040,-.030,.128,.108,.128);d=su(d,el(.078,-.018,.004,.066,.078,.082),.04);d=su(d,el(.046,.060,.066,.042,.026,.046),.03)   # 丸い頭・張った ほお・ひたい
+    d=su(d,el(0,-.004,.120,.046,.042,.088,tilt=.10),.035);d=su(d,el(.020,-.034,.150,.034,.032,.052),.02);d=su(d,el(0,.004,.202,.027,.018,.016),.012);jaw=el(0,-.082,.092,.044,.026,.080,tilt=-.12);d=su(d,jaw,.018)  # 長めの 鼻先・大きい鼻・あご
+    d=su(d,el(0,-.13,-.040,.125,.15,.125),.06);d=su(d,el(0,-.19,.01,.115,.095,.095),.06);d=sd(d,el(0,-.0625,.165,.038,.0088,.080,tilt=-.08),.008);d=sd(d,el(.0,.006,.222,.003,.02,.012),.004)
+    ear=el(.098,.118,-.040,.036,.036,.017,tilt=-.05);ear=sd(ear,el(.098,.120,-.020,.023,.023,.016,tilt=-.05),.008);d=su(d,ear,.018);d=sd(d,el(.049,.030,.118,.0165,.0115,.022),.008)
+    hv,ht,_,_=marching_cubes(d,0,spacing=(h,h,h));hv+=[gx[0],gy[0],gz[0]];hv=smooth(hv,ht,1,.4);Nh=normals(hv,ht)
+    if (Nh*(hv-hv.mean(0))).sum(1).mean()<0:ht=ht[:,::-1];Nh=-Nh
+    lx,ly,lz=hv.T;ax=np.abs(lx);c=np.tile(BRN,(len(hv),1))*(1+.18*(noise3(hv,14,4)[:,None]-.5))
+    mz=sm(.095,.130,lz)*sm(.050,.022,ly);c=mixc(c,TAN,mz*.85);c=mixc(c,BRN*.55,sm(-.02,.06,ly)*sm(.10,.05,lz)*.35)
+    ed=np.hypot((ax-.049)/.023,(ly-.030+(.049-ax)*.20)/.0145);blk=sm(1.25,.9,ed)*sm(.06,.09,lz);blk+=(ly>.09)*(lz>-.034)*(ax>.07)*sm(.026,.018,np.hypot(ax-.098,ly-.120))*.7+sm(-.0525,-.057,ly)*sm(-.074,-.068,ly)*sm(.06,.10,lz)*(ax<.046)
+    c=mixc(c,STR,np.clip(blk,0,1)*.96);nose=np.clip(sm(.190,.199,lz)*sm(-.016,-.009,ly)*sm(.031,.024,ax)*sm(.027,.018,ly),0,1);c=mixc(c,[.045,.035,.035],nose)
+    fl=.0075+.022*sm(.05,.10,ax)*sm(.06,-.03,ly)*sm(-.12,-.02,lz)*sm(.09,.03,lz)+.012*sm(-.02,-.10,lz)+.030*sm(-.10,-.16,ly);fl*=1-.75*sm(.05,.13,lz);fl*=1-nose;fl*=sm(.85,1.25,ed+(lz<.08)*9);fl*=1-.6*(ly>.105);mth=sm(.022,.010,np.abs(ly+.0625))*sm(.085,.11,lz)*(ax<.047);fl*=1-mth
+    rough=np.where(nose>.5,.38,.78);hv2=hv*k+O;wh_=np.zeros((len(hv),len(BN)));u=sm(-.10,-.19,ly);wh_[:,IDX['Head']]=1-u;wh_[:,IDX['Neck']]=u*(1-sm(-.18,-.26,ly)*.7);wh_[:,IDX['Spine2']]=u*sm(-.18,-.26,ly)*.7;M.add(hv2,ht,lin(c),rough,fl,FUR,wh_,Nh)
+    Hd=IDX['Head']
+    for g in(1,-1):
+        ec=np.array([g*.0480,.0295,.0960]);u_,v_=np.meshgrid(np.linspace(0,np.pi,26),np.linspace(0,2*np.pi,33));dv=np.stack([np.sin(u_)*np.cos(v_),np.sin(u_)*np.sin(v_),np.cos(u_)],-1).reshape(-1,3);e=[]
+        for i in range(32):
+            for q in range(25):a=i*26+q;e+=[(a,a+26,a+1),(a+1,a+26,a+27)]
+        e=np.array(e);fw=np.array([g*.22,-.02,.975]);an=np.degrees(np.arccos(np.clip(dv@fw/np.linalg.norm(fw),-1,1)));cc=np.tile([.10,.07,.05],(len(dv),1));cc=mixc(cc,[.34,.16,.05],sm(50,44,an));cc=mixc(cc,[.01,.01,.01],sm(24,19,an));q=dv*.0180+ec;M.add(q*k+O,e if (normals(q,e)*dv).sum()>0 else e[:,::-1],lin(cc),.06,0,GLOSS,one(len(q),Hd),dv)
+        # まぶた（上は 内がわへ下がって にらむ形。ふちは黒）
+        lv=dv*.0199+ec;ud=dv@(np.array([-g*.34,.93,.12])/np.linalg.norm([.34,.93,.12]));dn=dv@(np.array([g*.22,-.97,.1])/np.linalg.norm([.22,.97,.1]))
+        for q_,th,co in((ud,.30,BRN*.75),(dn,.55,BRN*.6)):
+            m_=(q_[e]>th).all(1);lt=e[m_];cc=mixc(np.tile(co,(len(lv),1)),STR,sm(th+.42,th+.22,q_));lt=lt if (normals(lv,e)*dv).sum()>0 else lt[:,::-1];M.add(lv*k+O,np.concatenate([lt,lt[:,::-1]]),lin(cc),.7,0,GLOSS,one(len(lv),Hd),dv)
+        for bx,by,bz,L,r,up in((.025,-.054,.172,.026,.0062,-1),(.020,-.078,.156,.022,.0054,1)):
+            v,t=tube([[g*bx,by,bz],[g*bx,by+up*L*.5,bz+.002],[g*bx*.96,by+up*L,bz-.004]],[r,r*.75,.0005],9);M.add(v*k+O,t,lin([.80,.74,.60]),.25,0,GLOSS,one(len(v),Hd))
+        for i in range(4):v,t=tube([[g*(.006+i*.0048),-.055,.186-i*.002],[g*(.006+i*.0048),-.062,.186-i*.002]],[.0024,.001],6);M.add(v*k+O,t,lin([.80,.74,.60]),.3,0,GLOSS,one(len(v),Hd))
+    pv,pt,pw=pants(P,J,Wv,top,hem,1.25,9);n=noise3(pv,5,9);pc=np.tile([.13,.15,.10],(len(pv),1))*(1+.3*(n[:,None]-.5));cv=cavity(pv,pt,normals(pv,pt),4);pc*=(1-.35*sm(0,.004,cv))[:,None];pc=mixc(pc,[.24,.17,.11],.4*sm(.45,.30,pv[:,1])*noise3(pv,14,4));M.add(pv,pt,lin(pc),.9,0,CLOTH,pw)
+    v,t=belt_rope(pv,.965);M.add(v,t,lin([.62,.52,.36]),.9,0,WRAP,nearestW(v,pv,pw))
+    return M.out(),J,None
+BRN=np.array([.335,.195,.105]);TAN=np.array([.60,.43,.27])
+def belt_rope(pv,y):
+    """太い しめなわの帯（2本より）"""
+    _,_,at=ring(pv,y,.02,.0);V=[];T=[];o=0
+    for g in(0,1):
+        n=150;pts=[at(2*np.pi*i/n-np.pi,.026+.011*np.cos(i*2*np.pi*22/n+g*np.pi))+[0,.013*np.sin(i*2*np.pi*22/n+g*np.pi),0] for i in range(n+1)];v,t=tube(pts,.0165,8,False);V.append(v);T.append(t+o);o+=len(v)
+    return np.concatenate(V),np.concatenate(T)
 TAIL=[]
 def write(name,o,J,extra,h,uv=None):
     import struct
@@ -263,6 +367,12 @@ def write(name,o,J,extra,h,uv=None):
         t=TAIL[0]
         for i in range(6):names.append(f'Tail{i}');par.append(0 if i==0 else K+i-1);pos.append(np.array(t[5][i]))
         n=len(t[0]);parts=[(V,T,C,ro,fu,ki,np.c_[Wt,np.zeros((len(V),6))],N),(t[0],t[1],t[2],np.full(n,.78),np.full(n,.016),np.full(n,FUR),np.c_[np.zeros((n,K)),t[4]],t[3])]
+    if extra=='pony':
+        M=MM[-1];k=len(M.p);n0=[len(p[0]) for p in M.p];a=sum(n0[:next(i for i,p in enumerate(M.p) if len(p[0])==len(M.huv))]);W2=np.c_[Wt,np.zeros((len(V),PONY))];W2[a:a+len(M.huv),:]=0;h=M.hw;W2[a:a+len(M.huv),IDX['Head']]=h[:,IDX['Head']];W2[a:a+len(M.huv),K:]=h[:,len(BN):]
+        for i in range(PONY):names.append(f'Tail{i}');par.append(IDX['Head'] if i==0 else K+i-1);pos.append(M.pony[i])
+        B=BELT[-2:]
+        for i in range(2):names.append('Sway'+'AB'[i]);par.append(0);pos.append(B[i][5])
+        z=lambda n:np.zeros((n,2));parts=[(V,T,C,ro,fu,ki,np.c_[W2,z(len(V))],N)]+[(b[0],b[1],b[2],np.full(len(b[0]),.8),np.zeros(len(b[0])),np.full(len(b[0]),CLOTH),np.c_[b[4][:,:len(BN)],np.zeros((len(b[0]),PONY)),b[4][:,len(BN):]],b[3]) for b in B]
     o=0;TT=[]
     for p in parts:TT.append(p[1]+o);o+=len(p[0])
     V,C,ro,fu,ki,Wt,N=[np.concatenate([p[k] for p in parts]) for k in(0,2,3,4,5,6,7)];T=np.concatenate(TT)
@@ -277,4 +387,8 @@ def write(name,o,J,extra,h,uv=None):
     buf+=T.astype('<u4' if n>65535 else '<u2').tobytes();hj=json.dumps(dict(n=n,t=len(T),fur=nf,uv=int(uv is not None),lo=lo.tolist(),hi=hi.tolist(),bones=[[a,b,np.round(p,5).tolist()] for a,b,p in zip(names,par,pos)])).encode();hj+=b' '*((-len(hj))%4)
     os.makedirs('../assets',exist_ok=True);open(f'../assets/{name}.bin','wb').write(struct.pack('<I',len(hj))+hj+buf);print(name,'頂点',n,'面',len(T),'毛の面',nf,(len(buf)>>10),'KB')
 if __name__=='__main__':
-    o,J,_=hayato();write('hayato',o,J,'belt',1.78,_);o,J,_=tiger();write('tora',o,J,'tail',1.92)
+    A=sys.argv[2:] or ['hayato','tora','tsubaki','kuma']   # python3 chars.py data [キャラ…]
+    if 'hayato' in A:o,J,_=hayato();write('hayato',o,J,'belt',1.78,_)
+    if 'tora' in A:o,J,_=tiger();write('tora',o,J,'tail',1.92)
+    if 'tsubaki' in A:o,J,_=tsubaki();write('tsubaki',o,J,'pony',1.68,_)
+    if 'kuma' in A:o,J,_=bear();write('kuma',o,J,'',2.05)

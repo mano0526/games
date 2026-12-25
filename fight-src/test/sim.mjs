@@ -1,6 +1,6 @@
 import{newMatch,step,CH,L,R,U,D,P1,P2,P3,SP,TH,IM,PA,AS,WALL,SMAX}from'../src/sim.js';
 import{cpu,newCpu}from'../src/cpu.js';
-let s=1;const rnd=()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff;const ok=(c,m,x='')=>{console.log(c?'OK ':'NG ',m,x);if(!c)process.exitCode=1};const J=JSON.stringify;
+let s=1;const rnd=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};const ok=(c,m,x='')=>{console.log(c?'OK ':'NG ',m,x);if(!c)process.exitCode=1};const J=JSON.stringify;
 {const a=newMatch(0,1),log=[],m=[newCpu(2),newCpu(2)];let snap;for(let k=0;k<4000;k++){const i0=cpu(a,0,m[0],rnd),i1=cpu(a,1,m[1],rnd);log.push([i0,i1]);step(a,i0,i1);if(k===1500)snap=J(a)}
  const b=newMatch(0,1);log.forEach(l=>step(b,...l));const c=JSON.parse(snap);log.slice(1501).forEach(l=>step(c,...l));ok(J(a)===J(b),'同じ入力で同じ結果');ok(J(a)===J(c),'巻きもどしても同じ結果')}
 const run=(c0,c1,l0,l1,N)=>{const w=[0,0,0];let fr=0,stuck=0;const used={};for(let n=0;n<N;n++){const S=newMatch(c0,c1),m=[newCpu(l0),newCpu(l1)];let k=0;while(S.ph!=='over'&&k++<40000){step(S,cpu(S,0,m[0],rnd),cpu(S,1,m[1],rnd));for(const e of S.ev){const q=e.k==='super'?e.i+'s'+e.lv:e.mv?e.i+e.mv:e.k;used[q]=(used[q]||0)+1}for(const p of S.f)if(![p.x,p.y,p.hp,p.dg,p.vx,p.vy,p.jug].every(Number.isInteger))throw Error('整数でない '+J(p))}if(S.ph!=='over')stuck++;else w[S.champ<0?2:S.champ]++;fr+=k}return{w,sec:Math.round(fr/N/60),stuck,used}};

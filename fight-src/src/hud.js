@@ -1,10 +1,10 @@
 /* 画面の部品：書体・墨の帯・ななめの板・矢印・顔の絵 */
-import fD from'../assets/f_dela.woff2';import fZ from'../assets/f_zen.woff2';import fB from'../assets/f_brush.woff2';import fN from'../assets/f_num.woff2';import a0 from'../assets/face_0.webp';import a1 from'../assets/face_1.webp';
+import fD from'../assets/f_dela.woff2';import fZ from'../assets/f_zen.woff2';import fB from'../assets/f_brush.woff2';import fN from'../assets/f_num.woff2';import a0 from'../assets/face_0.webp';import a1 from'../assets/face_1.webp';import a2 from'../assets/face_2.webp';import a3 from'../assets/face_3.webp';
 const FB='"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif';
 export const fonts=()=>Promise.all([['Dela',fD],['Zen',fZ],['Fude',fB],['Num',fN]].map(async([n,b])=>{try{const f=new FontFace(n,b);await f.load();document.fonts.add(f)}catch(e){}}));
 export const FT=(s,k)=>k==='n'?`${s}px Num,Dela,${FB}`:k==='b'?`${s}px Fude,"Yu Mincho",serif`:k==='d'?`${s}px Dela,${FB}`:`700 ${s}px Zen,${FB}`;
 /* 顔：もとの2人は 撮っておいた絵、入れかえたモデルは その場で撮った絵 */
-const img=b=>{const i=new Image();i.src=URL.createObjectURL(new Blob([b],{type:'image/webp'}));return i};const base=[img(a0),img(a1)],own=[null,null];
+const img=b=>{const i=new Image();i.src=URL.createObjectURL(new Blob([b],{type:'image/webp'}));return i};const base=[a0,a1,a2,a3].map(img),own=[];
 export const face=c=>own[c]||base[c],faceSrc=c=>own[c]?own[c].u:base[c].src;export const setFace=(c,cv)=>{own[c]=cv;if(cv)cv.u=cv.toDataURL('image/png')};
 /* 筆の ひとはけ（1回だけ描いて 使い回す） */
 const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77);

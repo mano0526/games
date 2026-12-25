@@ -37,3 +37,17 @@ export class Streak{constructor(sc,w){this.w=w;const g=new T.BufferGeometry();th
     }`}));this.m.frustumCulled=false;this.m.renderOrder=4;this.m.visible=false;sc.add(this.m);this.h=[];this.f=0}
  tick(dt,live,p,t){if(live){if(!this.f)this.h.length=0;this.f=1;this.h.unshift([p.x,p.y,p.z-.05]);if(this.h.length>M)this.h.length=M}else{this.f=Math.max(0,this.f-dt*5);if(this.h.length>3)this.h.length--}const h=this.h;this.m.visible=this.f>0&&h.length>3;if(!this.m.visible)return;this.u.t.value=t;this.u.o.value=this.f*.95;
   for(let i=0;i<M;i++){const k=i/(M-1)*(h.length-1),j=Math.min(h.length-2,Math.floor(k)),f=k-j,a=h[j],b=h[j+1],x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f,z=a[2]+(b[2]-a[2])*f;let dx=b[0]-a[0],dy=b[1]-a[1];const l=Math.hypot(dx,dy)||1,w=this.w*(.55+.45*Math.sin(Math.min(1,i/4)*1.57))*(1-i/M*.55);dx/=l;dy/=l;this.P.set([x-dy*w,y+dx*w,z,x+dy*w,y-dx*w,z],i*6)}this.g.attributes.position.needsUpdate=true}}
+/* 墨：インパクトの合図。mode 0＝背中で うずをまく 大筆（k 0〜1 で のびる）、1＝当たった瞬間の しぶき。
+   光（加算）ではなく 黒と朱の「塗り」なので、明るい夕日でも 夜でも 同じように見える */
+export class Ink{constructor(sc,ord=2){this.u={k:{value:0},o:{value:0},md:{value:0},s:{value:0},t:{value:0},c:{value:new T.Color(0xff2a14)}};
+  this.m=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({...PRE,uniforms:this.u,vertexShader:'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:NZ+`varying vec2 p;uniform float k,o,md,s,t;uniform vec3 c;
+   void main(){float r=length(p),an=atan(p.y,-p.x);float A=0.,B=0.,W=0.;
+    if(md<.5){ // うず：2まわり半の筆あと。外へ行くほど太い
+      float th=(an+3.14159)/6.28318;for(int i=0;i<3;i++){float q=th+float(i);if(q>2.45)break;float R=.13+q*.285,w=.045+q*.062;float d=(r-R)/w;float br=n2(vec2(d*7.+s,q*5.))*.65+n2(vec2(d*19.+s,q*11.))*.35;float end=smoothstep(k*2.6,k*2.6-.35,q+(br-.5)*.5);float ed=smoothstep(1.,.78,abs(d)+(br-.5)*.55)*smoothstep(.0,.16,br+.12*end-.10)*end;A=max(A,ed);B=max(B,ed*smoothstep(.05,.75,d+(br-.5)*.9));W=max(W,ed*smoothstep(.10,.0,abs(q-k*2.6+.25))*smoothstep(.5,.75,br));}}
+    else{ // しぶき：前へ大きく とびちる
+      float n=n2(vec2(an*2.7+s,s))*.55+n2(vec2(an*7.+s*2.,1.))*.45,sp=pow(n,2.2)*1.55*(.75+.45*max(0.,p.x/(r+.01)));float R=(.20+sp)*min(1.,.35+k*3.);float br=n2(vec2(an*22.+s,r*3.));A=smoothstep(R,R-.10,r+(br-.5)*.10);vec2 g=p*9.+s,ig=floor(g);float h=h2(ig);float dr=smoothstep(.30*h,.30*h-.1,length(fract(g)-.5))*step(.66,h)*smoothstep(R+.45,R,r)*step(r,.15+k*3.);A=max(A,dr);B=smoothstep(R*.42,R*.80,r+(br-.5)*.25);W=smoothstep(.17,.05,r)*(1.-k);A*=smoothstep(1.,.86,r);}
+    vec3 q=mix(vec3(.012,.008,.012),c,B);q=mix(q,vec3(1.,.93,.80),W);float al=A*o;gl_FragColor=vec4(q*al,al);
+    #include <colorspace_fragment>
+    }`}));this.m.renderOrder=ord;this.m.visible=false;this.m.frustumCulled=false;sc.add(this.m)}
+ set(x,y,z,sx,sy){this.m.position.set(x,y,z);this.m.scale.set(sx,sy,1)}
+ go(md,k,o,t){this.u.md.value=md;this.u.k.value=k;this.u.o.value=o;this.u.t.value=t;this.m.visible=o>.01}}

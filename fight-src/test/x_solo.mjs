@@ -1,0 +1,9 @@
+// サバイバル（体力の持ちこし・強化・リプレイで同じになるか）と 色ちがいの しくみ
+const M=new Map();globalThis.localStorage={getItem:k=>M.get(k)??null,setItem:(k,v)=>M.set(k,String(v)),removeItem:k=>M.delete(k)};
+const S=await import('../src/sim.js'),SO=await import('../src/solo.js'),RP=await import('../src/replay.js'),{cpu,newCpu}=await import('../src/cpu.js');let bad=0;const ok=(v,t)=>{console.log(v?'OK':'NG',t);if(!v)bad++};
+let q=7;const rnd=()=>{q=q+0x6D2B79F5|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const play=(s,lv)=>{const f=SO.foe(s),o=SO.opt(s),G=S.newMatch(s.c,f,1,0,[1,1],o);const h0=G.f.map(p=>p.hp);RP.recd.start(G,{o,m:6,at:0});const a=newCpu(lv),b=newCpu(SO.lvOf(s));let n=0;while(G.champ==null&&n++<20000){const x=cpu(G,0,a,rnd),y=cpu(G,1,b,rnd);RP.recd.push(G,x,y);S.step(G,x,y)}const r=RP.recd.end(G);return{G,h0,r,n}};
+let tot=[];for(let c=0;c<4;c++)for(let k=0;k<10;k++){const s=SO.newRun(c);for(;;){const{G,h0,r,n}=play(s,1);if(!k&&!s.n){ok(n<20000,'試合が終わる');ok(h0[1]===Math.floor(S.CH[G.f[1].c].hp*.55),'1人目は 体力55%');const P=RP.player(r);while(!P.end&&P.G.champ==null){const[a,b]=P.next();S.step(P.G,a,b)}ok(P.G.champ===G.champ&&P.G.f[0].hp===G.f[0].hp&&P.G.f[1].x===G.f[1].x,'サバイバルのリプレイが 同じになる')}
+  if(G.champ!==0)break;const hp=G.f[0].hp;SO.won(s,G);if(!(s.hp>=Math.floor(hp*100/S.CH[c].hp)&&s.hp<=100&&s.cards.length===3))ok(0,'回復と 強化の数');SO.BOON[s.cards[rnd()*3|0]][2](s);if(!(s.hp>0&&s.hp<=100))ok(0,'体力の はんい '+s.hp);if(s.n>60)break}tot.push(s.n)}
+tot.sort((a,b)=>a-b);console.log('「ふつう」のCOMが 自分で遊んだ時の 人数（少ない順）',tot.join(' '));const md=tot[20];ok(md>=3&&md<=14,'まん中が 3〜14人 → '+md);ok(tot[39]<40,'終わりがある');
+ok(!SO.open(0,2)&&!SO.open(0,3)&&SO.open(0,1),'色：はじめは 2つ');ok(SO.nextCol(0,0)===1&&SO.nextCol(0,1)===0,'使えない色は とばす');SO.add(0,o=>{o.arc=99;o.sv=5});ok(SO.open(0,2)&&SO.open(0,3)&&!SO.open(1,2),'ごほうびの色は キャラごと');process.exitCode=bad?1:0;

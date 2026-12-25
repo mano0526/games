@@ -49,7 +49,7 @@ function mat(shell,tint,skin){const m=new T.MeshStandardMaterial({vertexColors:t
       if(uSh>0.){float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.);outgoingLight*=1.+fr*.7*uSh;}
       /* 息切れ：体の色が ぬけて 灰色に。ふちだけ あやしく赤い */if(uBo>0.){float bl=dot(outgoingLight,vec3(.3,.59,.11));float bf=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.5);outgoingLight=mix(outgoingLight,vec3(bl)*vec3(.92,.90,1.02),uBo*.88)+vec3(.55,.06,.03)*bf*uBo*.55;}\n#include <opaque_fragment>`)};
   m.customProgramCacheKey=()=>'real'+(shell?1:0)+(skin?'s':'');return m}
-export function realBody(bin,{shells=12,tint=null,skin=null}={}){const{g,H}=bin,root=new T.Group(),bones=H.bones.map(b=>{const x=new T.Bone();x.name=(/^(Tail|Sway)/.test(b[0])?'':'mixamorig')+b[0];return x});
+export function realBody(bin,{shells=12,tint=null,skin=null,col=null}={}){const{H}=bin,g=col?col(bin.g):bin.g,root=new T.Group(),bones=H.bones.map(b=>{const x=new T.Bone();x.name=(/^(Tail|Sway)/.test(b[0])?'':'mixamorig')+b[0];return x});
   H.bones.forEach((b,i)=>{const p=new T.Vector3(...b[2]);if(b[1]<0)root.add(bones[i]);else{p.sub(new T.Vector3(...H.bones[b[1]][2]));bones[b[1]].add(bones[i])}bones[i].position.copy(p)});root.updateMatrixWorld(true);
   const sk=new T.Skeleton(bones),mats=[],add=(geo,m,sh)=>{const s=new T.SkinnedMesh(geo,m);s.castShadow=!sh;s.receiveShadow=true;s.frustumCulled=false;if(sh){s.userData.shell=1;s.layers.set(1)}root.add(s);s.bind(sk,new T.Matrix4());mats.push(m)};
   add(g,mat(0,tint,skin),0);if(H.fur){const f=g.clone();f.index=g.index;f.setDrawRange(0,H.fur*3);for(let i=1;i<=shells;i++)add(f,mat(i/shells,tint),1)}
