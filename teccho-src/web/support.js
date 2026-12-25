@@ -13,6 +13,7 @@ export class Support{
  roof(x,y,z){return this.G.ph.ray(x,y+.4,z,x+.01,y+30,z,0)<1}
  aim(m){const G=this.G,o=[m.x,m.y+m.eye,m.z],d=m.dir();const h=G.nd.ray(o,d,60);if(!h)return null;const p={x:o[0]+d[0]*(h.d-.25),y:0,z:o[2]+d[2]*(h.d-.25)};p.y=G.ph.ground(p.x,p.z,o[1]+d[1]*h.d+.3);if(p.y<-1||this.roof(p.x,p.y,p.z))return {bad:1,...p};return p}
  use(m,at){const G=this.G,S=SUP[m.sup];if(!m.alive||G.st!=='play'||!this.on(m))return 0;if(m.mo<S.c){G.ev('supno',{m,w:'mo'});return 0}
+  if(G.cl){let p=null;if(m.sup==='m'){p=at||this.aim(m);if(!p||p.bad){G.ev('supno',{m,w:p?'roof':'far'});return 0}}G.net.sup(p);m.mo=0;m.moL=G.t+1;return 1}
   if(m.sup==='u'){this.rv[m.team]=9}
   else if(m.sup==='h'){for(const o of G.men)if(o.alive&&o.team===m.team&&Math.hypot(o.x-m.x,o.z-m.z)<7&&Math.abs(o.y-m.y)<3){o.hp=o.hpM;o.gn.f=Math.max(o.gn.f,2);o.gn[o.spk]=Math.max(o.gn[o.spk]||0,2);for(const w of o.kit){const a=o.am[w],W=G.wp(o,w);a.r=Math.max(a.r,W.res||W.mag*3)}G.ev('supply',{m:o})}}
   else{const p=at||this.aim(m);if(!p||p.bad){G.ev('supno',{m,w:p?'roof':'far'});return 0}this.A.push({id:++this.id,k:'f',team:m.team,by:m,x:p.x,y:p.y,z:p.z,age:9,t:2,n:6,all:0})}
