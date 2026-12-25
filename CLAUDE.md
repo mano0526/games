@@ -413,6 +413,7 @@
 - 遊び方「認識票」は modes.js の `Tags`（出来事 `tag`。COM は `best(m)` で 取りに行く）。形は gear.js の `TagView`。設定「音の 向き」は main.js の `seeSnd`。
 - **2つ目の戦場「潮門ドック」（第6版、`S.map` 1）**：形は blender/dock.py（`from map import *`。高さ 底0・船の中2.1・岸3.4・甲板4.6）、光は day.py（朝）。作り方：作業場所を分けて `MAP=dock TS=作業場所/d2 python scene.py`→`bake.py pv 48`→`bake.py lm 20`→`pack.py 出力先`→`pack.mjs`。`teccho/dock.{bin,json}`・`t/lm_d.avif` になる（銃・兵士・こわれる物は 港の world.bin にだけ 入っている）。**灯りは10個まで**（scene.py が 止める）。
 - **場所の決まりごとは 1つの表**：港＝phys.js の `HARB`、ドック＝dock.py の `CFG`（海・出る場所・陣地・雨・きり・映りこみ・格子の高さ）。`ph.C`／`G.C`／`g.C` で見る。**座標や高さを 決め打ちで 足さない。** 入れかえは `g.swap(番号)`→main.js の `field()`（W・ph・nav・G・fx・view を 作り直す。**`window.__t.G` も 別の物に なる**ので、試験は `t.busy()` が 終わってから `t.G` を 取り直す）。
+- 遊び方「爆破」（`mode:'bomb'`、第7版）は modes.js の `Siege`（表 `SG`＝時間。`G.siege`）。攻めは いつも 西から（出る場所 `sp[0]`）・守りは 東から、組が 入れかわる。しるしは 場所の表の `site`（A・B）。守りが 先に着ける所に 置く。COM の考えは `Siege.plan`。攻め勝ち 5〜7割（COM同士）。倒れた後の 3倍速は main.js の `ffK`。見た目は gear.js の `SiegeView`。`win`＝何回 取れば 勝ちか（試験は 1）。
 - 満ち潮：`tideStep`（`G.tide`＝水面の高さ、`G.tdP` 1 警報／2 水、`G.deep(m)`、COM は `dryUp` で 上がる）。水面は FS_SEA の `TIDE`。**映りこみ（o1 の4つ目）は、面に足した 映りこみの量と 必ず同じにする**（合成側が その分を 引くので、ちがうと 真っ黒になる）。
 - 未確認：本物の GPU での速さ（1440p・60コマは 目標で、測れていない。画質「高い」で 1コマ 約550回・346万三角）、実機、耳で聞いた音。
 
