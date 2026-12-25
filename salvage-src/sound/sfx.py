@@ -123,6 +123,9 @@ add('stepp', -31, *many(lambda i: mix((cut(rt(rec(P + 'LogDrumLo_MedM_v1_rr%d*' 
 add('stepk', -32, *many(lambda i: mix((cut(rt(rec(P + 'BrakeDrum1_Hammer_v1*'), .40 + .04 * i), .16, .13), .55, 0), (thump(150 + 12 * i, 80, .06), .7, 0), (spit(.04, 900, 4200, .007), .35, 0)), 4))
 def yu(i): t = T(.15); return bp(nz(len(t)), 700, 4600) * (np.abs(lp(nz(len(t)), 90)) * 9) * env(t, .03, .045)
 add('steps', -32, *many(yu, 4))
+# 灯り玉を 入れる：手をはなす「ぽいっ」→ 炉の 鉄に あたる「ガコッ」＋火が うける「ボッ」＋音階の すずしい音（deliver は 上の 音階の しくみで 高くなる）
+add('put', -22, mix((spit(.16, 400, 2600, .035, .03), .7, 0), (bub(.02, 1, 420, 440, up=2.4), 1, .01), (wet(.10, 8, 600, 2200), .5, .02)))
+add('deliver', -15, mix((cut(rt(rec(P + 'BrakeDrum1_Hammer_v3*'), .62), .5, .35), .55, 0), (cut(rec(P + 'LogDrumLo_MedM_v3_rr2*'), .3, .2), .6, 0), (thump(150, 52, .25, 26, .08), .9, 0), (wet(.12, 12, 400, 1600), .5, .01), (spit(.55, 140, 1500, .16, .05), .55, .04), (cut(rec('Percussion/Marimba/*C4*'), .9, .6), .9, .06), (GL(1, 1.4), .8, .07), (HP('C5', .5, 1.2), .5, .07)))
 O = sys.argv[1]; os.makedirs(O, exist_ok=True); p = int(.3 * SR); y = S_ / np.sqrt((S_ ** 2).mean()) * .10; open(O + '/sea.mp3', 'wb').write(mp3(np.concatenate([y[-p:], y, y[:p]]).ravel(), '96k', 2))
 buf = b''; J = {}
 for k, (db, v) in D.items():
