@@ -97,4 +97,6 @@ export const FIT=[{n:'藍',need:0},
  {n:'白雪',need:7,p:{c1:0xb4b0a6,c2:0x8b8a86,lace:0xa9a79f,cord:0x7f8fa8,lq:0x55565a,sash:0x5d6a80,col:0xe4e0d6},cape:0xc4c4c0,tr:[.9,1.05,1.2]},
  {n:'苔',need:12,p:{c1:0x434b30,c2:0x35301f,lace:0x3f4a2a,cord:0xb08a3a,sash:0x6a5426},cape:0x6f6a48,tr:[.9,1.1,.8]},
  {n:'墨',need:18,p:{c1:0x1c1c20,c2:0x141417,lace:0x232327,cord:0xa8a49a,lq:0x0c0c0e,sash:0x8c1f16,col:0x3a3836},cape:0x2a2a2e,tr:[1.25,.35,.25]},
- {n:'金の夜明け',need:26,p:{c1:0x6b5426,c2:0x2e2419,lace:0x8a6a26,cord:0xd8b45a,lq:0x3a2a14,sash:0x7a1f16,col:0xe6d8b0},cape:0xb8954a,tr:[1.35,1.05,.55]}];
+ {n:'金の夜明け',need:26,p:{c1:0x6b5426,c2:0x2e2419,lace:0x8a6a26,cord:0xd8b45a,lq:0x3a2a14,sash:0x7a1f16,col:0xe6d8b0},cape:0xb8954a,tr:[1.35,1.05,.55]},
+ // 「完」を見た人だけ
+ {n:'先代の白',need:9999,p:{c1:0xbdb6a6,c2:0x8f897c,lace:0xb3aa95,cord:0xd8b45a,lq:0x2a2622,sash:0x7a1f16,col:0xe6dfce},cape:0xcfc7b4,tr:[1.3,1.15,.8]}];
