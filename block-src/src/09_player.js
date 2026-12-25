@@ -400,7 +400,7 @@ class Player {
     // 盾：左手のマスに入れておき、使うボタンを おしている間 かまえる（置く・食べるなど ほかのことをした時は かまえない）
     this.blocking = !!this.armor[4] && input.useHeld && !canEat && !bowOk && this.noBlockT <= 0;
     }
-    this.blockK += ((this.blocking ? 1 : 0) - this.blockK) * Math.min(1, dt * 14);
+    WAZA.frame(dt); this.blockK += ((this.blocking ? 1 : 0) - this.blockK) * Math.min(1, dt * 14);
   }
   // 矢をはなつ。t＝引いた秒数（1秒でいっぱい）
   shootBow(t) {
@@ -514,7 +514,7 @@ class Player {
     if (this.fx.str > 0) dmg += 3;   // 「ちからの くすり」
     const crit = this.vy < -0.5 && !this.onGround && !this.inWater && !this.flying;
     if (crit) dmg *= 1.5;
-    dmg = ANA.atk(e, dmg, crit, tool);
+    dmg = WAZA.dmg(e, ANA.atk(e, dmg, crit, tool), crit, tool);
     if (this.mode === 1) dmg = Math.max(dmg, 12);
     this.swing(); this.cool = tool && tool.cool ? tool.cool : 0.32; if (tool && tool.slam) sfx('swing', 0.9);
     e.pk = 1;   // 人が たたいた（たおれた時に 経験値が出る）
@@ -525,7 +525,7 @@ class Player {
       fxPuff(e.x + (this.x - e.x) * 0.25, e.y + e.h * 0.62, e.z + (this.z - e.z) * 0.25, kill ? 12 : 6, 1, 0.95, 0.75, { glow: true, speed: kill ? 5 : 3, life: 0.22, size: 0.07, up: 0.2, grav: 0, spread: 0.1 });
       if (crit) fxPuff(e.x, e.y + e.h * 0.7, e.z, 10, 1, 0.9, 0.3, { glow: true, speed: 3, life: 0.4, size: 0.06 });
       if (tool && tool.type !== 'lighter' && tool.type !== 'shears' && tool.type !== 'bow') this.wearHeld(tool.type === 'sword' ? 1 : 2);
-      this.exh += 0.1; ANA.hit(e, dmg, tool);
+      this.exh += 0.1; ANA.hit(e, dmg, tool); WAZA.hit(e, dmg, crit, tool);
     }
   }
   // 友だちへの攻撃（ルールでオンのときだけ）
@@ -858,6 +858,8 @@ class Player {
     if (!raw && this.blocking && this.armor[4]) {   // 盾：前から来たものは ふせぐ（盾が すりへる）
       const dx = fromX - this.x, dz = fromZ - this.z, dl = Math.hypot(dx, dz);
       if (dl > 0.05 && (dx * -Math.sin(this.yaw) + dz * -Math.cos(this.yaw)) / dl > 0.1) {
+        if (WAZA.ok()) { WAZA.mikiri(fromX, fromZ); this.stat('block', 0); return 'block'; }
+        WAZA.guard();
         const a = this.armor[4], un = unbrLv(a.id, a.d || 0); if (!(un && Math.random() < un / (un + 1))) a.d = (a.d || 0) + 1 + Math.floor(amount); this.invDirty = true;
         if (itemDmg(a.d) >= ITEMS[a.id].armor.dur) { this.armor[4] = null; this.blocking = false; sfx('toolbreak'); ui.toast('盾 がこわれた'); }
         if (kb) { this.vx -= dx / dl * kb * 0.25; this.vz -= dz / dl * kb * 0.25; }
@@ -874,7 +876,7 @@ class Player {
       for (let i = 0; i < 4; i++) { const a = this.armor[i]; if (a) { const un = unbrLv(a.id, a.d || 0); if (!(un && Math.random() < un / (un + 1))) a.d = (a.d || 0) + 1; if (itemDmg(a.d) >= ITEMS[a.id].armor.dur) { this.armor[i] = null; sfx('toolbreak'); ui.toast(itemName(a.id) + ' がこわれた'); } } }
       this.invDirty = true;
     }
-    this.hp -= amount; this.hurtT = 10; this.exh += 0.1; if (game.inBed) game.wake();
+    WAZA.hurt(); this.hp -= amount; this.hurtT = 10; this.exh += 0.1; if (game.inBed) game.wake();
     if (kb) { const dx = this.x - fromX, dz = this.z - fromZ, d = Math.hypot(dx, dz) || 1; this.vx += dx / d * kb; this.vz += dz / d * kb; this.vy = Math.max(this.vy, 4.2); this.onGround = false; }
     game.camKick = 1; ui.hurtFlash(); sfx('hurt'); ui.bumpHearts();
     if (this.hp <= 0) { this.hp = 0; this.die(source); }

@@ -561,6 +561,7 @@ function mobTick(world, e) {
     e.burnT--; if (fl === 1 || d.fireproof) e.burnT = 0;
     else { if (e.age % 2 === 0) fxPuff(e.x + (Math.random() - 0.5) * e.hw * 2, e.y + Math.random() * e.h, e.z + (Math.random() - 0.5) * e.hw * 2, 1, 1, 0.55 + Math.random() * 0.3, 0.15, { glow: true, speed: 0.3, life: 0.5, size: 0.08, up: 1.2, grav: 0 }); if (e.burnT % 20 === 0) { e.hurt = 0; hurtMob(e, 1, e.x, e.z, 0); if (e.hp <= 0) return; } }
   }
+  if (WAZA.tick(world, e)) return;   // 見切られて ふらついている
   const T = mobTarget(e);   // いちばん近い人をねらう
   const pdx = T.x - e.x, pdy = T.y - e.y, pdz = T.z - e.z, pdist = Math.hypot(pdx, pdz), pd3 = Math.hypot(pdx, pdy, pdz);
   const canTarget = d.hostile && !T.dead && T.mode === 0 && game.diff > 0;
@@ -771,7 +772,8 @@ function arrowTick(world, e) {
     e.x = nx; e.y = ny; e.z = nz;
     if (!e.spent && (e.dark === 5 || e.trap || (e.foreign && game.rules.pvp)) && !player.dead && Math.abs(player.x - e.x) < 0.42 && Math.abs(player.z - e.z) < 0.42 && e.y > player.y - 0.1 && e.y < player.y + 1.9) {
       const res = player.damage(e.dmg * (e.dark === 5 ? DIFF_DMG[game.diff] : 1), e.x - e.vx, e.z - e.vz, 3, e.dark === 6 && e.by ? e.by : SHOT_SRC[e.dark]);
-      if (res === 'block') { e.vx *= -0.25; e.vz *= -0.25; e.vy = 3; e.dark = 5; e.dmg = 0; e.spent = true; }   // 盾で はじいた
+      if (res === 'block' && WAZA.up === 9 && e.dark === 5 && !e.foreign) { e.vx *= -1.02; e.vz *= -1.02; e.vy *= -1; e.dark = 6; e.dmg = 7; e.noPick = true; e.ox = player.x; e.oz = player.z; e.age = 0; }
+      else if (res === 'block') { e.vx *= -0.25; e.vz *= -0.25; e.vy = 3; e.dark = 5; e.dmg = 0; e.spent = true; }   // 盾で はじいた
       else e.dead = true;
       return;
     }

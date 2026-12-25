@@ -43,6 +43,7 @@ p { margin: 0 0 8px; }
 #hud.off { display: none; }
 #cross { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; mix-blend-mode: difference; }
 #cross::before, #cross::after { content: ""; position: absolute; background: #fff; }
+#waza { position: absolute; left: 50%; top: 50%; margin: 16px 0 0 -15px; width: 30px; display: flex; gap: 3px; } #waza.w0 { visibility: hidden; } #waza i { flex: 1; height: 4px; background: #000a; outline: 1px solid #000; } #waza.w1 i:nth-child(1), #waza.w2 i:nth-child(-n+2) { background: #ffd34a; } #waza.w2 i:nth-child(3) { animation: wz .3s steps(2) infinite; } @keyframes wz { to { background: #fff; } }
 #cross::before { left: 10px; top: 2px; width: 2px; height: 18px; }
 #cross::after { left: 2px; top: 10px; width: 18px; height: 2px; }
 #tl { position: absolute; left: var(--gl); top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none; }
@@ -386,6 +387,7 @@ kbd { font-family: var(--font-display); background: var(--slot); border: 2px sol
   <div id="vfx"><div id="fxWater"></div><div id="fxLava"></div><div id="fxDark"></div><div id="fxGate"></div><div id="fxHurt"></div><div id="fxFlash"></div><div id="fxFade"></div></div>
   <div id="hud" class="off">
     <div id="cross"></div>
+    <div id="waza" class="w0"><i></i><i></i><i></i></div>
     <div id="tl"><div id="info"></div>
     <div id="goal" hidden></div></div>
     <canvas id="mini" width="112" height="112" hidden></canvas>

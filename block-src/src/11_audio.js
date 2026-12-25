@@ -139,6 +139,9 @@ const audio = {
       case 'eat': N(0.07, 'bandpass', 1100 * r, 700, 1.5, 0.5); T(0.04, 'square', 140 * r, 100, 0.1); break;
       case 'burp': T(0.28, 'sawtooth', 120, 68, 0.3, 0.02, [18, 14]); break;
       case 'hit': N(0.09, 'bandpass', 900 * r, 380, 1, 0.65, 0.001); T(0.09, 'sine', 190, 70, 0.65, 0.001); N(0.025, 'highpass', 3500, 5000, 1, 0.25, 0.001); break;
+      case 'mikiri': T(0.5, 'sine', 1760, 1760, 0.3, 0.001, [9, 8]); T(0.35, 'sine', 2637, 2640, 0.2, 0.001, null, 0.02); T(0.12, 'square', 880, 1320, 0.1, 0.001); N(0.06, 'highpass', 5000, 8000, 1, 0.4, 0.001); break;
+      case 'kuzushi': T(0.22, 'sine', 160, 42, 0.95, 0.001); N(0.16, 'lowpass', 1800, 300, 1, 0.7, 0.001); T(0.16, 'triangle', 660, 990, 0.25, 0.002, null, 0.03); break;
+      case 'nagi': N(0.24, 'bandpass', 700, 4200, 1.1, 0.55, 0.02); T(0.2, 'sawtooth', 220, 520, 0.09, 0.02); break;
       case 'swing': N(0.13, 'bandpass', 1900, 500, 0.7, 0.2, 0.03); break;
       case 'splash': N(0.4, 'bandpass', 1300, 300, 0.8, 0.5, 0.01); N(0.2, 'highpass', 3000, 5000, 0.7, 0.2, 0.01, 0.05); break;
       case 'swim': N(0.3, 'bandpass', 700 * r, 300, 0.8, 0.35, 0.05); break;

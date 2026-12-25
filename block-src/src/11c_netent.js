@@ -208,6 +208,7 @@ net.onDm = function (raw) {
   const from = this.peers.get(m.f);
   switch (m.t) {
     case 'hit': { const e = ownEnt(m.n); if (e && e.kind === 'mob' && e.hurt <= 5) { e.hurt = 0; e.lastBy = m.f; e.pk = 1; e.hb = clamp(m.b | 0, 0, 200); e.hl = clamp(m.l | 0, 0, 3); hurtMob(e, +m.d || 1, +m.x || 0, +m.z || 0, m.k); } break; }   // たたいた側で間隔は見ているので、こちらでは少しゆるく受け付ける
+    case 'stun': { const e = ownEnt(m.n); if (e && e.kind === 'mob' && e.hp > 0) WAZA.stun(e, clamp(m.k | 0, 0, 40)); break; }
     case 'dmg': if (!player.dead) player.damage(+m.a || 0, +m.x || 0, +m.z || 0, +m.k || 0, String(m.s || '')); break;
     case 'pvp': if (game.rules.pvp && !player.dead) player.damage(+m.a || 0, +m.x || 0, +m.z || 0, +m.k || 0, from ? from.name : 'だれか'); break;
     case 'ride': {   // ほかの人が、自分の動かしている乗り物・ウマに 乗りたい：ゆずる（こちらの一覧から消して、記録を わたす）
