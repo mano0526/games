@@ -117,7 +117,7 @@ const SURF = /* glsl */`
    float rim=smoothstep(.46,.60,I)*(1.-smoothstep(.62,.92,I)*.35); float rip=vn(vec3(vW.xz*3.2+vW.y*2.,uT*.35*wt))*.5+vn(vec3(vW.xz*7.5-vW.y*5.,uT*.5*wt+4.))*.25;
    gH=rim*.030+rip*mix(.004,.013,wt)+(1.-c)*0.; gHs=c*smoothstep(17.,5.,length(vViewPosition)); gCav=mix(1.,.40,c); 
    float sw=vn(vW*2.3+k.b*.7); vec3 ia=mix(uInkA*.62,uInkA*1.35+vec3(.0,.05,.03),sw); ia=mix(ia,vec3(.05,.10,.30),smoothstep(.55,.9,vn(vW*1.1+20.))*.35);
-   vec3 ib=mix(uInkB*.45,uInkB*1.6,sw); float fz=pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),2.); ib+=vec3(.09,.10,.02)*fz*wt*(.5+.5*sin(sw*22.+vec3(0,2,4)));
+   vec3 ib=mix(uInkB*.45,uInkB*1.6,sw); float fz=pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),2.); ib*=mix(.22,1.,smoothstep(.50,.80,Bk))*mix(.55,1.12,smoothstep(.35,.62,vn(vW*1.7+5.))); ib+=vec3(.09,.10,.02)*fz*wt*(.5+.5*sin(sw*22.+vec3(0,2,4)));
    vec3 ic=mix(ib,ia,ca/max(c,1e-3)); ic*=mix(.86,1.,wt)*mix(.8,1.06,rim); float gr=vn(vW*9.); ic*=mix(1.,.90+.16*gr,dry*.8);
    alb=mix(alb,ic,c*.97); gR=mix(gR,mix(mix(.085,.15,rip),.46+.14*gr,dry),c); gMt*=1.-c; gNm.xy*=1.-c*mix(.93,.55,dry);
    float sp=smoothstep(.84,.94,vn(vW*5.))*smoothstep(.4,.6,vn(vec3(vW.xz*1.3,uT*.5))); gEm+=uGlowA*ca*(.045+.30*exp(-age*1.6)+sp*.42*(1.-dry*.55)+rim*(1.-smoothstep(.5,.66,I))*.10)*uGl; } }
