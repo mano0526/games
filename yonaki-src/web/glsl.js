@@ -168,6 +168,9 @@ void main(){
 #if defined(LMAP)||defined(PV)
 #ifdef LMAP
  ind=texture(tLm,vLm).rgb;ind=ind*ind*ind*uLx;if(uDay>0.){vec3 d=texture(tLd,vLm).rgb;d=d*d*d*uLy;if(uRain>0.){float k=outside(vP);vec3 e=max(d-ind,0.);d=mix(d,min(ind,d)+ovc(e,mix(.02,.25,k),mix(.09,.95,k)),uRain);}ind=mix(ind,d,uDay);}
+#ifdef WAIN
+ if(vP.y<(vP.z>4.&&vP.x<-.2&&vP.x>-2.55?.86:.985))ind*=.03;   // 腰板の 裏：すき間から 明るい 漆喰が 見えないように
+#endif
 #ifdef STL
  if(uMo>0.){vec3 m=texture(tLo,vLm).rgb;m=m*m*m*uLo;ind+=mfar(vP.x)*m.r+mnear(vP.x)*m.g+uMs[9].rgb*m.b;}
 #endif

@@ -3,7 +3,7 @@ import * as ICHI from './ichi.js';import * as MA from './machi.js';import * as D
 const Q_=new URLSearchParams(location.search),TEST=Q_.has('test');const $=q=>document.querySelector(q);const KEY='yonaki1',SK='yonaki_set';
 const set=Object.assign({q:matchMedia('(pointer:coarse)').matches?0:1,sens:1,inv:0,mb:1,bob:1,big:0,guide:1,vm:.8,vb:.55,vs:.9,cap:1},JSON.parse(localStorage.getItem(SK)||'{}'));if(Q_.has('q'))set.q=+Q_.get('q');
 const au=new Audio_();const cv=$('#c');
-export const G={set,au,V,KEY,DECO};window.__y=G;
+export const G={set,au,V,KEY,DECO};window.__y=G;G.T_=T;
 G.saveSet=()=>{localStorage.setItem(SK,JSON.stringify(set));au.vol={m:set.vm,b:set.vb,s:set.vs};au.apply();document.body.classList.toggle('big',!!set.big)};
 const sv=G.sv=new Save();
 // 自動の 記録：客が いない 時だけ（営業の 途中で 閉じたら、その部の 始めから）

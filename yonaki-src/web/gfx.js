@@ -41,6 +41,7 @@ export class Gfx{
   if(grp==='item'){d.VCOL=1;d.SOUPY=1;if(!me)d.SOFT=1}
   if(name==='i_mesh'||name==='mesh'||name==='i_gyb')d.ATEST='.5';
   if(/^shut\d/.test(name))d.SHUT=1;if(/^sign\d/.test(name)){d.SGN=1;u.uSg=f(0)}
+  if(name==='plaster'){d.WAIN=1}
   let o={side};if(name==='noren'&&grp==='dyn'){d.SWAY=1;u.uSw=f(new T.Vector4(2.24,.55,1,0));this.noren=u.uSw.value}
   if(name.startsWith('lantern')&&grp==='dyn'){d.SWAY=1;u.uSw=f(new T.Vector4(2.6,2.2,.6,0))}
   const m=this.shader(d,u,o);m.name=name;return this.M[key]=m}

@@ -62,8 +62,12 @@ const LIGHT = /* glsl */`
  radiance += r*mix(so*so,so,.5+.5*material.roughness)*gCav; }
 #endif`;
 // 塗れる面・飾り・小物・道具 の色の決め方
+// カメラに 近い 体と道具：消さずに うすく のこす（すぐ目の前だけ 消す）
+const GHOST = 'float gd=length(vViewPosition), gk=(smoothstep(1.7,1.1,gd)*.6+smoothstep(.75,.5,gd)*.45)*uNr; vec2 gq=mod(floor(gl_FragCoord.xy),4.); float gx=mod(gq.x*2.+gq.y*3.,4.)*4.+mod(gq.x+gq.y*2.,4.); if((gx+.5)/16.<gk) discard;';
 const SURF = /* glsl */`
-#if defined(LIT)
+#if defined(GEAR)
+ ${GHOST}
+#elif defined(LIT)
  { float cd=length(vViewPosition); if(cd<uNear){ float k=smoothstep(uNear,uNear*.88,cd)*1.02; vec2 bq=mod(floor(gl_FragCoord.xy),4.); float bx=mod(bq.x*2.+bq.y*3.,4.)*4.+mod(bq.x+bq.y*2.,4.); if((bx+.5)/16.<k) discard; } }
 #endif
  vec3 wn=normalize(vWN); vec2 ua=vUA; vec3 alb; vec3 nr; float big=vn(vW*.42+3.);
@@ -128,7 +132,7 @@ const SURF = /* glsl */`
 #endif
  diffuseColor.rgb=alb;`;
 const SQUID = /* glsl */`
- { float k=smoothstep(1.7,1.15,length(vViewPosition))*1.02; vec2 bq=mod(floor(gl_FragCoord.xy),4.); float bx=mod(bq.x*2.+bq.y*3.,4.)*4.+mod(bq.x+bq.y*2.,4.); if((bx+.5)/16.<k*uNr) discard; }
+ ${GHOST}
  alb=texture2D(uC,vUA).rgb; nr=texture2D(uN,vUA).rgb; vec3 mm=texture2D(uM,vUA).rgb; gNm=vec3(nr.xy*2.-1.,1.); gR=nr.b; gMt=mm.b*0.; alb=mix(alb,alb*uCoat,mm.g); gSkin=vX.g;
  float gw=mm.g*0.; { float bl=.55+.45*sin(uT*2.1+vW.y*9.); float ph=smoothstep(.18,.5,alb.b-alb.r)*vX.g; gEm+=uGlowA*ph*(1.1+1.6*uPow)*bl; } gNm.xy*=mix(1.,.38,gSkin); gR=mix(gR,gR*.55,gSkin); gAO=mix(.55,1.,smoothstep(-.6,.6,normalize(vWN).y));
  { float k=1.-smoothstep(uSoak-.12,uSoak+.12,vOP.y+(vn(vW*14.)-.5)*.3); alb=mix(alb,uInkA*1.1,k*.85); gR=mix(gR,.07,k); gEm+=uGlowA*k*.10; }
