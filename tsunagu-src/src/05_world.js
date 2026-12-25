@@ -31,6 +31,9 @@ float fbs(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*nz2(p);p=mat2(1.6,1.
 vec3 skyC(vec3 n,vec3 top,vec3 bot,vec3 sd,vec3 sc,float na){float y=max(n.y,0.);vec3 c=mix(bot,top,1.-exp(-y*3.6));c=mix(c,bot*1.12,exp(-y*11.)*.55);float s=max(dot(n,sd),0.);c+=sc*(pow(s,6.)*.10+pow(s,60.)*.35+pow(s,600.)*1.2)*(1.-na);return c;}
 vec4 cloud(vec3 n,float t,float cov,vec3 sd,vec3 sc,vec3 top,vec3 bot,float na){if(n.y<.015)return vec4(0.);sc=mix(sc,vec3(.34,.42,.62),na);sd.xz*=1.-2.*smoothstep(.45,.55,na);vec2 p=n.xz/(n.y+.13)*1.05+vec2(t*.0045,t*.002);float w=fbs(p*.7+9.);float d=fbs(p+w*.55);float a=smoothstep(cov-.02,cov+.26,d);if(a<=0.)return vec4(0.);float d2=fbs(p+w*.55+sd.xz*.13);float li=clamp(.55+(d-d2)*3.2,0.,1.);float th=smoothstep(cov,cov+.5,d);vec3 sh=mix(top*.75+bot*.35,vec3(dot(bot,vec3(.33)))*.8,.5);vec3 c=mix(sh,sc*1.25+bot*.2,li*(1.-th*.55))*mix(1.,.16,na);float s=max(dot(n,sd),0.);c+=sc*pow(s,14.)*(1.-th)*.7*(1.-na);a*=smoothstep(.015,.13,n.y);return vec4(mix(bot,c,smoothstep(.02,.3,n.y)),a*.94);}
 `;
+// オーロラ：うすい 幕を 下から 上へ 13枚 かさねて のぞく（ひだは ゆっくり 流れる）
+const AURGL = `vec3 aurora(vec3 n,float t){if(n.y<.03)return vec3(0.);vec3 s=vec3(0.);float j=hs(floor(gl_FragCoord.xy))*mix(.35,.9,smoothstep(.1,.4,n.y)),ex=mix(3.5,14.,smoothstep(.08,.5,n.y));for(int i=0;i<13;i++){float u=(float(i)+j)/13.,h=1.+u*.75;vec2 p=n.xz/(n.y+.1)*h;float w=nz2(p*.55+vec2(t*.012,3.))*2.6+nz2(p*1.7+vec2(-t*.03,7.))*.7;float l=abs(fract(p.y*.42+w*.36+p.x*.1)-.5)*2.;float b=pow(1.-l,ex)*mix(.5,1.,smoothstep(.08,.5,n.y));float ray=.45+.75*nz2(vec2(p.x*7.+w*3.,t*.16));float f=smoothstep(0.,.1,u)*exp(-u*2.6);s+=mix(vec3(.08,.95,.42),mix(vec3(.12,.5,.8),vec3(.62,.14,.75),smoothstep(.35,1.,u)),smoothstep(.12,.55,u))*b*ray*f;}return s*.2*smoothstep(.03,.24,n.y)*(1.-.45*smoothstep(.6,1.,n.y));}
+`;
 const DAYLEN = 780; // 1日 13分（夜は 約4分）
 const W = {
   isles: [], bridges: [], nodes: [], t: .3, day: 1, night: 0, hash: new Map(), wind: { value: 0 },
@@ -153,12 +156,13 @@ const W = {
   // --- 空と 光 ---
   makeSky() {
     const s = this.scene; this.sun = new T.DirectionalLight(0xfff2d8, 3); this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); const c = this.sun.shadow.camera; c.left = c.bottom = -34; c.right = c.top = 34; c.near = 1; c.far = 170; this.sun.shadow.bias = -.0006; this.sun.shadow.normalBias = .06; this.sun.shadow.radius = 2.2; s.add(this.sun, this.sun.target); this.hemi = new T.HemisphereLight(0xcfe8ff, 0x6a5a40, .3); s.add(this.hemi); s.fog = new T.FogExp2(0x9fd0ea, .0032);
-    this.skyU = { top: { value: new T.Color() }, bot: { value: new T.Color() }, sunC: { value: new T.Color() }, sunD: { value: new T.Vector3() }, nightA: { value: 0 }, t: this.wind, cov: { value: .5 } };
-    this.skyM = env => new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: this.skyU, defines: env ? { ENV: 1 } : {}, vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 d;uniform vec3 top,bot,sunD,sunC;uniform float nightA,t,cov;${SKYGL}
+    this.skyU = { top: { value: new T.Color() }, bot: { value: new T.Color() }, sunC: { value: new T.Color() }, sunD: { value: new T.Vector3() }, nightA: { value: 0 }, t: this.wind, cov: { value: .5 }, au: { value: 0 } };
+    this.skyM = env => new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: this.skyU, defines: env ? { ENV: 1 } : {}, vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 d;uniform vec3 top,bot,sunD,sunC;uniform float nightA,t,cov,au;${SKYGL}${AURGL}
       void main(){vec3 n=normalize(d);vec3 c=skyC(n,top,bot,sunD,sunC,nightA);float s=dot(n,sunD);
       #ifndef ENV
       c+=sunC*14.*smoothstep(.99955,.9998,s)*(1.-nightA);float m=dot(n,-sunD);vec3 mo=-sunD;c=mix(c,vec3(.95,.93,.82)*(.75+.35*nz2(n.xy*90.)),smoothstep(.99965,.9998,m)*nightA);vec3 nq=n*150.,q=floor(nq),fq=fract(nq)-.5;float h1=hs(q.xy+q.z*17.),h2=hs(q.zy+q.x*31.+5.),mg=pow(h2,5.);vec2 off=(vec2(hs(q.xz+3.),hs(q.yx+9.))-.5)*.4;float sd_=length(cross(fq-vec3(off,off.x-off.y),n));float st=step(.986,h1)*exp(-sd_*sd_*mix(260.,70.,mg))*(.35+mg*2.2)*(.75+.25*sin(t*(2.+h2*5.)+h1*900.))*nightA*smoothstep(.02,.3,n.y);c+=st*mix(vec3(1.,.82,.62),vec3(.72,.84,1.),hs(q.yz+1.));
       #endif
+      if(au>0.)c+=aurora(n,t)*au;
       vec4 k=cloud(n,t,cov,sunD,sunC,top,bot,nightA);c=mix(c,k.rgb,k.a);
       #ifdef ENV
       c*=.74;
