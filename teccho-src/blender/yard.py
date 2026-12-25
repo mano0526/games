@@ -419,11 +419,11 @@ def bounds3():
             for q in np.linspace(-2.3,2.3,19): seg((x,y+q,.25),(x,y+q,2.55),.011,'steel',(.42,.44,.44),6)
             box((x-s*.05,y,1.42),(.03,1.3,.42),'paint',(.62,.09,.05),.006,lm=False)
         solid((s*(XB+.25),0,4),(.3,56,9))
-def house(x,y,w,d,h,yaw,t):
+def house(x,y,w,d,h,yaw,t,wm='plaster',rm=None):
     with at(T(x,y,0,yaw),lm=True,dens=.16,far=True):
-        box((0,0,h/2),(w,d,h),'plaster' if t%3 else 'siding',[(.85,.82,.75),(.78,.72,.62),(.66,.60,.52)][t%3],.02,skip='b',step=5); r=d*.30
-        for s in(-1,1): P=np.array([[(a,s*(d/2+.6)*b,h+r*(1-b)-.02) for a in(-w/2-.5,0,w/2+.5)] for b in(0,1)]); patch('corr' if t%2 else 'hull',P,P[...,:2],[(.09,.095,.105),(.15,.062,.042),(.10,.11,.12)][t%3],0,None,(w,d*.6),flip=s>0); patch('plank',P-[0,0,.06],P[...,:2],(.3,.28,.26),0,None,(w,d*.6),flip=s<0)
-        for s in(-1,1): P=np.array([[(s*w/2,b*d/2,h+v*r*(1-abs(b))) for b in(-1,0,1)] for v in(0,1)]); patch('plaster',P,P[...,1:],(.75,.70,.62),0,np.broadcast_to(np.array([s,0.,0]),P.shape),(d,r),flip=s<0)
+        box((0,0,h/2),(w,d,h),wm if t%3 else 'siding',[(.85,.82,.75),(.78,.72,.62),(.66,.60,.52)][t%3],.02,skip='b',step=5); r=d*.30
+        for s in(-1,1): P=np.array([[(a,s*(d/2+.6)*b,h+r*(1-b)-.02) for a in(-w/2-.5,0,w/2+.5)] for b in(0,1)]); patch(rm or('corr' if t%2 else 'hull'),P,P[...,:2],[(.95,.97,1.),(1.35,1.,.86),(.8,.84,.9)][t%3] if rm else [(.09,.095,.105),(.15,.062,.042),(.10,.11,.12)][t%3],0,None,(w,d*.6),flip=s>0); patch('plank',P-[0,0,.06],P[...,:2],(.3,.28,.26),0,None,(w,d*.6),flip=s<0)
+        for s in(-1,1): P=np.array([[(s*w/2,b*d/2,h+v*r*(1-abs(b))) for b in(-1,0,1)] for v in(0,1)]); patch(wm,P,P[...,1:],(.75,.70,.62),0,np.broadcast_to(np.array([s,0.,0]),P.shape),(d,r),flip=s<0)
         for s in(-1,1):
             for i in range(int(w/2.6)):
                 for j in range(int(h/2.7)): q=(-w/2+1.5+i*2.6,s*(d/2+.02),1.5+j*2.7); box(q,(1.4,.05,1.1),'glass2',(.06,.07,.08),.01,lm=False); box((q[0],q[1]+s*.03,q[2]-.6),(1.6,.10,.08),'plank',(.6,.56,.5),.01,lm=False)

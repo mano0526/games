@@ -171,10 +171,10 @@ def car(front,back):
         y=s*W; box((0,y,1.42),(L,.05,.90),'paint',BC,.01,lm=False); box((0,y+s*.005,1.72),(L,.05,.20),'paint',ST,.01,lm=False); box((0,y,3.08),(L,.05,.44),'paint',BC,.01,lm=False)
         for i in range(4):
             c=-L/2+1.7+i*(L-3.4)/3      # 戸
-            for q in(-1,1): box((c+q*.36,y+s*.012,1.95),(.70,.05,1.82),'steel',(.54,.55,.55),.02,lm=False); box((c+q*.36,y+s*.045,2.42),(.44,.012,.72),'lampw',(.13,.125,.105),.004,lm=False)
+            for q in(-1,1): box((c+q*.36,y+s*.012,1.95),(.70,.05,1.82),'steel',(.54,.55,.55),.02,lm=False); box((c+q*.36,y+s*.045,2.42),(.44,.012,.72),'lampw',(.05,.047,.038),.004,lm=False)
             for q in(-.74,0,.74): box((c+q,y+s*.045,1.95),(.03,.02,1.84),'black',(.02,.02,.02),.003,lm=False)
         for i in range(3):
-            c=-L/2+1.7+(i+.5)*(L-3.4)/3; w=(L-3.4)/3-1.62; box((c,y+s*.004,2.42),(w,.05,.88),'black',(.03,.03,.032),.02,lm=False); [box((c+q*w/4,y+s*.033,2.42),(w/2-.10,.012,.74),'lampw',(.13,.125,.105),.004,lm=False) for q in(-1,1)]
+            c=-L/2+1.7+(i+.5)*(L-3.4)/3; w=(L-3.4)/3-1.62; box((c,y+s*.004,2.42),(w,.05,.88),'black',(.03,.03,.032),.02,lm=False); [box((c+q*w/4,y+s*.033,2.42),(w/2-.10,.012,.74),'lampw',(.05,.047,.038),.004,lm=False) for q in(-1,1)]
         for e in(-1,1): box((e*(L/2-.42),y,2.42),(.84,.05,.90),'paint',BC,.01,lm=False)
     A,Bb=np.meshgrid(np.linspace(-L/2,L/2,8),np.linspace(-1,1,13)); th=Bb*math.pi/2; z=3.28+.36*np.cos(th)**.7; yy=W*np.sin(th); mesh('paint',np.stack([A,yy,z],-1).reshape(-1,3),(lambda i:np.concatenate([np.c_[i,i+1,i+9],np.c_[i,i+9,i+8]]))((np.arange(12)[:,None]*8+np.arange(7)[None]).ravel()),np.stack([A,yy],-1).reshape(-1,2),(.42,.43,.42))
     for x in(-L*.28,L*.28): box((x,0,3.72),(2.4,1.5,.22),'paint',(.38,.39,.38),.04,lm=False)
