@@ -14,7 +14,7 @@ export const mvName=(key,id)=>FIGHTERS[key]?.m[id]?.name||{n1:'よわ1',n2:'よ�
 // 手順の見せ方：地上の技の次が 空中の技なら「ジャンプ」を はさむ
 export function steps(seq){return seq.map((id,i)=>({id,j:AIR.has(id)&&(i===0||!AIR.has(seq[i-1])&&!['Up'].includes(seq[i-1])),air:AIR.has(id),t:HOW[id]||['?']}));}
 const free=f=>f.st==='idle'||f.st==='run'||f.st==='air'||f.st==='guard'&&!(f.gstun>0)||f.st==='ledge';
-const unz=s=>{const o=[];for(const p of s.split(';')){const [n,x,y,b]=p.split(',');const v={...NOIN,x:+x||0,y:+y||0};for(const k of b||'')v[k]=1;for(let i=0;i<(+n||1);i++)o.push(v);}return o;};
+export const unz=s=>{const o=[];for(const p of s.split(';')){const [n,x,y,b]=p.split(',');const v={...NOIN,x:+x||0,y:+y||0};for(const k of b||'')v[k]=1;for(let i=0;i<(+n||1);i++)o.push(v);}return o;};
 export const zip=L=>{const o=[];let p='',n=0;const put=()=>{if(n)o.push(n+','+p);};for(const v of L){const q=`${v.x||''},${v.y||''},${'abjgs'.split('').filter(k=>v[k]).join('')}`;if(q===p)n++;else{put();p=q;n=1;}}put();return o.join(';');};
 export class Lab{
  constructor(M,o,done){this.M=M;this.o=o;this.done=done;this.rec=null;this.recOn=false;this.pi=0;this.rt=0;this.bar=[[],[]];this.idle=0;this.adv=null;this.hit=null;this.log=[];this.cb={n:0,d:0,max:0,maxd:0,t:0};this.dr=null;this.ad=0;this.st0='';this.adT=0;this.pathP=null;this.place();this.save=M.snap();this.s0=this.save;}

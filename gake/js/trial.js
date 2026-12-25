@@ -38,3 +38,15 @@ export class Trial{
 }
 export const starOf=(i,s)=>s==null?0:s<=TRIALS[i].star[0]?3:s<=TRIALS[i].star[1]?2:1;
 export const trialRun=(i,key,o={})=>{const d=TRIALS[i],K=['kurogane','shigure','hibana','nagi','misaki'],q=K.filter(k=>k!==key);return{pl:[{key,team:0,...o},...d.foes.map((f,j)=>({key:f.key||q[j%3],cpu:f.cpu,col:f.key===key?1:0,team:d.team?1:j+1}))],opt:{train:true,items:d.items||0,team:0}};};
+
+// 六十秒組手：3人が つぎつぎ 来る。崖ぎわの力で 倒すと 2点。倒すほど 相手は 手ごわく、早く もどる
+export const RUSH={k:'rush',n:'六十秒組手',d:'60秒で 何人 ふっとばせるか。崖ぎわの力で 倒すと 2点',unit:'点',lim:60};
+export class Rush{
+ constructor(M){this.d=RUSH;this.M=M;this.n=0;this.ko=0;this.ed=0;this.t=0;this.end=0;this.last=-999;}
+ input(){return null;}
+ step(){if(this.end)return;const M=this.M;for(const e of M.ev){if(e.k==='hit'&&e.f===0)this.e=e.edge;if(e.k==='ko'&&e.f){const by=e.by===0;if(by){const p=this.e>.25?2:1;this.n+=p;this.ko++;if(p>1)this.ed++;this.pop=1;this.big=p>1;}}if(e.k==='ko'&&!e.f){this.n=Math.max(0,this.n-1);this.pop=1;this.big=0;}}
+  if(M.stop<=0)for(const f of M.f){if(f.st==='respawn'){if(f.t>(f.i?20:30))f.t=171;}else if(f.i){f.hibi=Math.max(f.hibi,this.ko<6?70:this.ko<14?55:40);f.cpu=Math.min(4,1+(this.ko/6|0));}}
+  if(++this.t>=this.d.lim*60)this.end=1;}
+ get sec(){return this.t/60;}
+}
+export const rushRun=(key,o={})=>{const q=['kurogane','shigure','hibana','nagi','misaki'].filter(k=>k!==key);return{pl:[{key,team:0,...o},...[0,1,2].map(j=>({key:q[(j+(Date.now()/1000|0))%q.length],cpu:1,team:1}))],opt:{train:true,items:0,gim:0,team:0}};};
