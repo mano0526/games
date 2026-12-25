@@ -42,7 +42,7 @@ export class Gfx{
  glass(name){const k=this.J.mat[name]||{};const thick=k.thick;return this.M['g'+name]??=this.shader(thick?{THICK:1}:{PANE:1},{...this.D,uTint:{value:new T.Vector3(...(k.tint||[1,1,1]))},uK:{value:new T.Vector4()}},{fs:G.FS_GLASS,side:thick?T.FrontSide:T.DoubleSide,m:{transparent:true,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor}})}
  world(s){s.updateMatrixWorld(true);const L=[];s.traverse(o=>o.isMesh&&L.push(o));this.part={};for(const o of L){let nm=o.name,p=o;while(p&&!/~/.test(p.name))p=p.parent;const [mn,kind,grp]=(p?p.name:nm).split('~');const real=grp.replace(/_\d+$/,'').replace(/\.\d+$/,'');const m=o.material.name;const isg=this.J.mat[m]&&this.J.mat[m].alpha===2;
    const g=o.geometry;const q=new T.Mesh(g,isg?this.glass(m):this.mat(m,kind==='lm'?'lm':kind==='pv'?'pv':'nb',kind==='lm'?real:real));q.matrixAutoUpdate=false;q.matrix.copy(o.matrixWorld);q.userData={m,grp:real,kind,cast:!isg&&real!=='em'&&!/bulb|winw|sky/.test(m)};
-   (this.part[real]??=[]).push(q);if(real.startsWith('stool')){q.visible=false}
+   (this.part[real]??=[]).push(q);if(/^(stool|up)/.test(real)){q.visible=false}
    if(isg){(real==='doorgl'?this.tr:this.tr).add(q)}else if(real==='door'||real==='dyn')this.dy.add(q);else this.st.add(q)}
   const sk=new T.Mesh(new T.BoxGeometry(100,100,100),this.shader({},{},{fs:G.FS_SKY,side:T.BackSide,m:{depthWrite:false}}));sk.renderOrder=90;sk.frustumCulled=false;this.sky=sk;this.st.add(sk);
   // 引き戸は まとめて 横へ動かす

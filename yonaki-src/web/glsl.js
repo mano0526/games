@@ -119,11 +119,12 @@ void main(){vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec3 V=normalize(cam
 #else
  ind=vCol*vCol*vCol*mix(uLx,uLy,uDay);
 #endif
+vec3 i0=ind;
 #ifdef TEXN
  {vec3 a=probe(vP,N),b=probe(vP,Ng);ind*=clamp((lum(a)+.02)/(lum(b)+.02),.6,1.5);}
 #endif
  float dv[NL];for(int i=0;i<NL;i++){dv[i]=1.;float a=att(i,vP,L);float n=dot(Ng,L);if(a*n>.002){float v=sh1(tSd,i,vP,Ng,.012,.0006);if(v<1.){float s=sh1(tSh,i,vP,Ng,.006,.0008);ind-=uLC[i]*a*n/PI*s*(1.-v);}dv[i]=v;}}
- ind=max(ind,vec3(0.));
+ ind=max(ind,i0*.30);
 #ifdef TEXN
  for(int i=0;i<NL;i++){float a=att(i,vP,L);if(a>.02&&dot(Ng,L)>.02)ind*=mix(1.,clamp(max(dot(N,L),0.)/dot(Ng,L),.35,1.8),.22);}
 #endif
@@ -185,7 +186,7 @@ void main(){if(fragZ()>sceneZ()+.004)discard;vec3 N=normalize(vN);vec3 V=normali
  // 結露と 手あか：下と すみが くもる
  float g=0.;vec3 add=vec3(0.);
 #ifdef PANE
- float y=clamp((1.55-vP.y)/1.1,0.,1.);float n=fbm(vP.xy*3.1+vP.zz*2.);g=smoothstep(.25,1.05,y*.8+n*.55)*.34+.03;float dr=smoothstep(.75,.98,vn(vec2(vP.x*46.+vP.z*46.,vP.y*1.6+floor(vP.x*46.)*3.7)))*smoothstep(.2,.8,y);g*=1.-dr*.6;add=(probe(vP-vec3(0.,0.,.25),vec3(0.,0.,-1.))+probe(vP+vec3(0.,0.,.5),vec3(0.,0.,1.)))*.45*g;
+ float y=clamp((1.55-vP.y)/1.1,0.,1.);float n=fbm(vP.xy*3.1+vP.zz*2.);g=smoothstep(.25,1.05,y*.8+n*.55)*.34+.03;float dr=smoothstep(.75,.98,vn(vec2(vP.x*46.+vP.z*46.,vP.y*1.6+floor(vP.x*46.)*3.7)))*smoothstep(.2,.8,y);g*=1.-dr*.6;add=(probe(vP-vec3(0.,0.,.25),vec3(0.,0.,-1.))+probe(vP+vec3(0.,0.,.5),vec3(0.,0.,1.)))*(.45+uDay*.75)*g;
 #endif
  vec3 R=reflect(-V,N);vec3 c=env(R,.03,vP)*f;vec3 L;for(int i=0;i<NL;i++){float a=att(i,vP,L);c+=uLC[i]*a*spec(N,V,L,.10,vec3(.04))*.5;}
 #ifdef THICK

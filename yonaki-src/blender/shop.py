@@ -212,8 +212,8 @@ for i, y in enumerate((-.72, -.42)): sheet(f'shikishi{i}', .24, .27, (X1 - .012,
 sheet('shikishi2', .24, .27, (X1 - .012, -1.02, 1.99), -math.pi / 2, curl=.002, ry=-.02); box('dwood', X0, -.99, 1.40, X0 + .018, -.51, 1.75, bev=.004); sheet('kyoka', .43, .31, (X0 + .020, -.75, 1.575), math.pi / 2, curl=0)
 # 券売機（入って 右のかべ）
 with at((X1 - .22, -2.62, 0), -math.pi / 2):
-    box('cream', -.27, -.20, .10, .27, .20, 1.62, bev=.012, seg=3); box('black', -.25, -.18, 0, .25, .18, .10, bev=.003); sheet('kenbaiki', .50, .75, (0, -.2025, 1.20), curl=0); box('cream', -.262, -.215, 1.585, .262, -.198, 1.605, bev=.003); box('black', -.16, -.212, .62, .16, -.20, .76, bev=.004); box('chrome', -.17, -.226, .60, .17, -.198, .622, bev=.004); sheet('koshou', .20, .142, (.115, -.2065, .905), curl=.004, ry=.05); lathe('chrome', [(0, 0), (.014, 0), (.014, .006), (.006, .008), (0, .006)], (0, 0, 0), 18).matrix_world = at.st[-1] @ Matrix.Translation((.20, -.201, .50)) @ Euler((math.pi / 2, 0, 0)).to_matrix().to_4x4()
-ph('potted_plant_02', (-2.55, -2.85, 0), .6, 1.0); ph('trashbag', (-2.60, .95, 0), .4, .62)
+    box('cream', -.27, -.20, .10, .27, .20, 1.62, bev=.012, seg=3); box('black', -.25, -.18, 0, .25, .18, .10, bev=.003); sheet('kenbaiki', .50, .75, (0, -.2025, 1.20), curl=0); box('cream', -.262, -.215, 1.585, .262, -.198, 1.605, bev=.003); box('black', -.16, -.212, .62, .16, -.20, .76, bev=.004); box('chrome', -.17, -.226, .60, .17, -.198, .622, bev=.004); sheet('koshou', .20, .142, (.115, -.2065, .905), curl=.004, ry=.05, g='up0_pay'); lathe('chrome', [(0, 0), (.014, 0), (.014, .006), (.006, .008), (0, .006)], (0, 0, 0), 18).matrix_world = at.st[-1] @ Matrix.Translation((.20, -.201, .50)) @ Euler((math.pi / 2, 0, 0)).to_matrix().to_4x4()
+ph('potted_plant_02', (-2.55, -2.85, 0), .6, 1.0); ph('trashbag', (-2.60, 1.40, 0), .4, .55)
 box('steel', X0 + .01, .35, 1.30, X0 + .24, 1.25, 1.322, bev=.004); [ph(n, (X0 + .13, y, 1.322), r, s) for n, y, r, s in (('all_purpose_cleaner', .50, 1.4, .8), ('bleach_bottle', .68, 1.2, .85), ('tea_set_01', .98, 1.5, .55))]
 # 傘立て
 with at((.02, -3.10, 0)):
@@ -292,6 +292,26 @@ for i, x in enumerate((-2.3, -1.65, -1.0, -.35)): lantern(x, -3.02, 2.42, .42, '
 for i in range(8):   # 品書きの札
     mat(f'menu{i}', ct=f'menu{i}', ro=(1, .85), dirt=.2)
     if i in (0, 1, 4, 5, 6, 7): k = (0, 1, 9, 9, 4, 5, 6, 7)[i]; sheet(f'menu{i}', .135, .54, (X0 + .012, -.16 - (k if k < 2 else k - 2) * .17, 2.22), math.pi / 2, curl=.012, ry=rnd.uniform(-.02, .02))
+# ---------------- 買うと 店に 見える物（ゲームで 出し入れ） ----------------
+mat('led', tint=(1, .1, .05), em=5, emc=(1, .10, .04), dirt=0); mat('ledg', tint=(.1, 1, .4), em=4, emc=(.10, 1, .38), dirt=0)
+with at((-1.63, 1.96, 0), g='up_wash'):   # 食器洗い機：流しの下の 扉
+    box('steel', -.34, -.372, .13, .34, -.338, .57, bev=.008, seg=3); box('black', -.31, -.377, .50, .31, -.370, .55, bev=.002); tube('chrome', curve([(-.24, -.372, .46), (-.24, -.405, .455), (.24, -.405, .455), (.24, -.372, .46)], 18), .009, 10); box('ledg', .20, -.3785, .518, .225, -.376, .532, bev=0); box('led', .245, -.3785, .518, .27, -.376, .532, bev=0)
+    for i in range(6): box('black', -.27 + i * .03, -.3745, .17, -.255 + i * .03, -.371, .25, bev=0)
+with at((-.72, 2.255, 1.16), g='up_moni'):   # ゆで時計
+    box('black', -.33, -.030, -.055, .33, .012, .055, bev=.008, seg=3); box('steel', -.34, .004, -.065, .34, .016, .065, bev=.003)
+    for i in range(6):
+        for d, sg in ((0, (1, 1, 1, 0, 1, 1, 1)), (1, (1, 1, 0, 1, 0, 1, 1))):   # 7本の 光る棒
+            x = -.285 + i * .108 + d * .030; w, h = .009, .016
+            for q, on in zip(((-w, h * 2, w, h * 2), (-w, h, -w, h), (w, h, w, h), (-w, 0, w, 0), (-w, -h, -w, -h), (w, -h, w, -h), (-w, -h * 2, w, -h * 2)), sg):
+                if on: v = q[1] in (h, -h); box('led', x + q[0] - (.0016 if v else 0), -.0325, q[1] - (h * .8 if v else .0016), x + q[2] + (.0016 if v else 0), -.0295, q[3] + (h * .8 if v else .0016), bev=0)
+with at((X0 + .02, .36, 0), g='up_fridge'):   # もう1台の 冷蔵庫
+    box('steel', 0, 0, .09, .42, .80, .86, bev=.008, dens=.9); box('steeld', .02, .02, 0, .40, .78, .09, bev=.003)
+    for a, b in ((.01, .395), (.405, .79)): box('steel', .418, a, .13, .452, b, .82, bev=.010, seg=3); tube('chrome', curve([(.452, (a + b) / 2 - .11, .74), (.488, (a + b) / 2 - .10, .74), (.488, (a + b) / 2 + .10, .74), (.452, (a + b) / 2 + .11, .74)], 14), .008, 10)
+    box('ledg', .4515, .05, .795, .4535, .075, .805, bev=0)
+with at((2.13, .26, .862), .10, g='up_knife'):   # まな板と 包丁
+    box('lwood', -.115, -.075, 0, .115, .155, .022, bev=.004); K_ = [(-.012, -.045), (.026, -.05), (.030, -.02), (.028, .08), (.012, .125), (-.012, .135)]; add('ha', [(x, y, .0235) for x, y in K_] + [(x, y, .0250 if x < 0 else .0240) for x, y in K_], [tuple(range(6, 12)), (5, 4, 3, 2, 1, 0)] + [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)], 'chrome', [[(x * 4, y * 4) for x, y in K_], [(x * 4, y * 4) for x, y in K_[::-1]]] + [[(0, 0)] * 4] * 6, smooth=False); box('dwood', -.013, -.165, .023, .010, -.045, .041, bev=.006, seg=3)
+lantern(-2.62, SY - .42, 1.86, 1.55, g='up_lamp')   # 大きな 赤ちょうちん
+with at((X1 - .22, -2.62, 0), -math.pi / 2, g='up_pay'): box('black', .02, -.222, .82, .21, -.200, .985, bev=.006, seg=3); box('chrome', .045, -.226, .865, .185, -.220, .885, bev=.002); box('ledg', .045, -.2245, .945, .185, -.2215, .957, bev=0)
 if __name__ == '__main__':
     w = bpy.data.worlds.new('w'); sc.world = w; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.10, .17, .36, 1); bg.inputs[1].default_value = .035
     json.dump(dict(light=LIGHT, pan=PAN, mat=MAT, lp=LP), open(f'{S}/lights.json', 'w')); bpy.ops.wm.save_as_mainfile(filepath=f'{S}/shop.blend'); print('物', len(OBJ), '三角', sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in OBJ))

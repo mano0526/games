@@ -34,7 +34,7 @@ if W == 'geo':
             for n in me.materials[0].node_tree.nodes:
                 if n.type == 'MAPPING': n.inputs['Scale'].default_value = (1, 1, 1)
         ar = sum(p.area for p in me.polygons); small = ar < .10 and len(me.vertices) > 60 or m.startswith('bowl')
-        kind = 'lm' if g in ('in', 'st') and not small else 'pv' if g in ('in', 'st') or g.startswith('stool') else 'nb'
+        kind = 'lm' if g in ('in', 'st') and not small else 'pv' if g in ('in', 'st') or g.startswith(('stool', 'up')) else 'nb'
         G.setdefault((m, kind, g) + ((o['dens'],) if kind == 'lm' else ()), []).append(o)
     out = {}
     for k, L in G.items():
@@ -75,7 +75,7 @@ def tgt(L, a):
         for m in o.data.materials:
             nt = m.node_tree; n = nt.nodes.get('BT') or nt.nodes.new('ShaderNodeTexImage'); n.name = 'BT'; n.image = a; nt.nodes.active = n
         o.data.uv_layers.active = o.data.uv_layers['LM']; o.data.uv_layers['UVMap'].active_render = True
-def hide_dyn(): [setattr(o, 'hide_render', True) for o in ME if K(o)[2] in ('dyn',) or K(o)[2].startswith('stool')]
+def hide_dyn(): [setattr(o, 'hide_render', True) for o in ME if K(o)[2] in ('dyn',) or K(o)[2].startswith(('stool', 'up'))]
 if W == 'lm':
     g, R, spp = sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); hide_dyn(); L = [o for o in ME if K(o)[1] == 'lm' and K(o)[2] == g]; a = img(R); tgt(L, a); sel(L); c.samples = spp; c.seed = int(os.environ.get('SEED', 0)); bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, uv_layer='LM', margin=0, use_clear=False); q = rd(a, R); np.save(f"{S}/lm_{g}{TOD}{os.environ.get('SEED', '')}.npy", q); k = q.sum(-1) > 0; print('lm', g, '埋まり', k.mean().round(3), q[k].mean(0), np.percentile(q[k].max(-1), [50, 90, 99]), round(time.time() - t0))
 if W == 'mask':   # すきまの よごれ・角の すれ・しみ を 1枚に
@@ -92,7 +92,7 @@ if W == 'pv':
         sel(L); bpy.ops.object.bake(type='DIFFUSE', pass_filter=f, target='VERTEX_COLORS'); r = {}
         for o in L: q = np.zeros(len(o.data.vertices) * 4, np.float32); o.data.color_attributes['bk'].data.foreach_get('color', q); r[o.name] = q.reshape(-1, 4)[:, :3].copy()
         return r
-    ST = [o for o in P if K(o)[2].startswith('stool')]; NS = [o for o in P if o not in ST]; res = bk(NS, {'DIRECT', 'INDIRECT'}); [res.update(bk([o], {'DIRECT', 'INDIRECT'})) for o in ST]; print('pv', len(P), round(time.time() - t0), flush=True)
+    ST = [o for o in P if K(o)[2].startswith(('stool', 'up'))]; NS = [o for o in P if o not in ST]; res = bk(NS, {'DIRECT', 'INDIRECT'}); [res.update(bk([o], {'DIRECT', 'INDIRECT'})) for o in ST]; print('pv', len(P), round(time.time() - t0), flush=True)
     I = bk(B, {'INDIRECT'}); [setattr(l, 'hide_render', True) for l in bpy.data.objects if l.type == 'LIGHT' and l.get('rt')]; D = bk(B, {'DIRECT'}); res.update({k: I[k] + D[k] for k in I}); np.savez(f'{S}/pv{TOD}.npz', **res); print('格子', round(time.time() - t0))
 if W == 'env':
     [setattr(o, 'hide_render', True) for o in ME if K(o)[2] == 'em' and K(o)[0] == 'bulb']; c.samples = 48; c.use_denoising = True; k = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(k); sc.camera = k; k.data.type = 'PANO'; k.data.panorama_type = 'EQUIRECTANGULAR'; k.rotation_euler = (math.pi / 2, 0, 0); sc.render.resolution_x, sc.render.resolution_y = 1024, 512; sc.render.image_settings.file_format = 'HDR'
