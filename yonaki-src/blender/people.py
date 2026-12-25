@@ -27,10 +27,54 @@ P = {
  'rin': dict(h=1.57, t=T('female', 0, {SL: .5, AV: .5}, eyes__eye_scale_incr=.45, eyes__eye_height2_incr=.2, head__head_oval=.3, nose__nose_point_up=.3, chin__chin_width_decr=.4, mouth__mouth_scale_horiz_decr=.2), skin='young_asian_female', hair='ponytail01', hc=(.13, .085, .062), cl=('female_casualsuit01', (1, 1, 1)), sh='shoes04', brow='eyebrow012', bc=(.13, .09, .07)),
  'saeki': dict(h=1.78, t=T('male', .15, {SL: .7, AV: .3}, head__head_oval=.6, nose__nose_scale_horiz_decr=.35, cheek__cheek_inner_decr=.4, eyes__eye_height2_decr=.1, chin__chin_height_incr=.3), skin='young_asian_male', hair='culturalibre_hair_02', hc=(.075, .062, .055), cl=('male_casualsuit01', (.72, .68, .66)), sh='shoes02', brow='eyebrow011', bc=(.10, .08, .07), acc='glass'),
 }
+# 店員（いっしょに 働く人と アルバイト）。前かけと はちまきの 色は 画面の がわで かえる
+P['ten_m'] = dict(h=1.72, t=T('male', .05, {AV: .7, ST: .3}, head__head_oval=.3, eyes__eye_scale_incr=.2, nose__nose_scale_horiz_decr=.15, chin__chin_width_decr=.1, mouth__mouth_angles_up=.2), skin='young_asian_male', hair='short02', hc=(.075, .06, .052), cl=('male_casualsuit04', (1, 1, 1)), tex='outfit_ten_m', sh='shoes02', brow='eyebrow010', bc=(.09, .075, .065), apron=1)
+P['ten_f'] = dict(h=1.60, t=T('female', .05, {AV: .7, SL: .3}, eyes__eye_scale_incr=.35, head__head_round=.25, chin__chin_width_decr=.3, mouth__mouth_angles_up=.3, nose__nose_scale_horiz_decr=.25, mouth__mouth_scale_horiz_decr=.1), skin='young_asian_female', hair='ponytail01', hc=(.10, .07, .055), cl=('female_casualsuit01', (1, 1, 1)), tex='outfit_ten_f', sh='shoes02', brow='eyebrow012', bc=(.12, .085, .07), apron=1)
 P['me'] = dict(h=1.73, t=T('male', .2, {AV: .7, ST: .3}), skin='young_asian_male', arms=1)   # 店主の うで（自分の目線）
 E_ = 'expression/units/asian/'; LR = lambda n: [f'{E_}{n.replace("*", s)}' for s in ('left', 'right')]
 MORPH = {'smile': [(E_ + 'mouth-corner-puller', .9)] + [(q, .30) for q in LR('eye-*-slit')], 'blink': [(q, 1.) for q in LR('eye-*-closure')], 'open': [(E_ + 'mouth-open', .75)], 'frown': [(E_ + 'mouth-depression', .7)] + [(q, .9) for q in LR('eyebrows-*-down')], 'wow': [(q, 1.) for q in LR('eyebrows-*-up')] + [(q, .6) for q in LR('eye-*-opened-up')], 'purse': [(E_ + 'mouth-pursing', .9)]}
 CAT = json.load(open(os.environ['MH'].rstrip('/') + '/catalog.json'))
+def apron(X, F, W, H, q, mesh, mat, sc):   # 胸あてつきの 前かけ：体に そわせてから 布の計算で たらす
+    from scipy.spatial import cKDTree; from mathutils.bvhtree import BVHTree
+    zw = H['spine03'][2] + .035; zc = H['spine01'][2] + .075; zk = H['lowerleg01.L'][2] + .02; ax = lambda z: float(np.median(X[np.abs(X[:, 2] - z) < .03][:, 1])); tr = BVHTree.FromPolygons(X.tolist(), [list(map(int, f)) for f in F]); nu, nv = 56, 74; V_ = np.zeros((nv + 1, nu + 1, 3))
+    c0 = np.array([0, ax(zw), 0])
+    for j in range(nv + 1):
+        v = j / nv; z = zc + (zk - zc) * v; b = z > zw   # b＝胸あて
+        k = np.clip((zw + .055 - z) / .085, 0, 1); k = k * k * (3 - 2 * k); vb = np.clip((zc - z) / (zc - zw), 0, 1); xb = .128 + .030 * vb ** 2
+        for i in range(nu + 1):
+            u_ = i / nu * 2 - 1; hf = tr.ray_cast(Vector((u_ * xb, -1, z)), Vector((0, 1, 0)), 1.2); yb = (hf[0].y if hf[0] else c0[1]) - c0[1]; a = (1 - k) * math.atan2(u_ * xb, -yb) + k * u_ * 1.62; d = Vector((math.sin(a), -math.cos(a), 0)); o = Vector((0, c0[1], z)); h = tr.ray_cast(o + d * .6, -d, .6); r = .6 - h[3] if h[0] else 0; V_[j, i] = (a, r, z)
+    r = V_[..., 1].copy(); lo = V_[:, 0, 2] < zw + .012; r[lo] = np.maximum.accumulate(r[lo], 0)
+    import cv2; r = np.maximum(cv2.GaussianBlur(cv2.dilate(r, np.ones((3, 5))), (0, 0), 2.2), r) + .010; A = V_[..., 0]; Q_ = np.stack([np.sin(A) * r, c0[1] - np.cos(A) * r, V_[..., 2]], -1); n = (nu + 1) * (nv + 1); P_ = Q_.reshape(-1, 3); f_ = [[j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i] for j in range(nv) for i in range(nu)]
+    # 布の計算
+    me = bpy.data.meshes.new('ap'); me.from_pydata(P_.tolist(), [], f_); ob = bpy.data.objects.new('ap', me); sc.collection.objects.link(ob); bd = bpy.data.meshes.new('bd'); bd.from_pydata(X.tolist(), [], [list(map(int, f)) for f in F]); bo = bpy.data.objects.new('bd', bd); sc.collection.objects.link(bo); cm = bo.modifiers.new('c', 'COLLISION'); bo.collision.thickness_outer = .006; bo.collision.cloth_friction = 12
+    g = ob.vertex_groups.new(name='pin'); jw = int(round((zc - zw) / (zc - zk) * nv)); g.add([i for i in range(nu + 1)] + [jw * (nu + 1) + i for i in range(nu + 1)] + [(jw + 1) * (nu + 1) + i for i in range(nu + 1)], 1, 'REPLACE'); m = ob.modifiers.new('c', 'CLOTH'); s = m.settings; s.quality = 7; s.mass = .28; s.tension_stiffness = s.compression_stiffness = 25; s.shear_stiffness = 8; s.bending_stiffness = .9; s.vertex_group_mass = 'pin'; s.shrink_min = -.012; m.collision_settings.distance_min = .006; m.point_cache.frame_end = 45; sc.frame_start = 1; sc.frame_end = 45
+    for f in range(1, 46): sc.frame_set(f)
+    e = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).data; Y = np.zeros(n * 3); e.vertices.foreach_get('co', Y); Y = Y.reshape(-1, 3); sc.frame_set(1); bpy.data.objects.remove(ob); bpy.data.objects.remove(bo)
+    # 重み：近い服から。ひざの方は 左右の足を まぜて なめらかに
+    T_ = cKDTree(X); d, ix = T_.query(Y, 12); w = 1 / (d + .01); w /= w.sum(1, keepdims=True); WA = (W[ix] * w[..., None]).sum(1); WA = WA.reshape(nv + 1, nu + 1, -1); 
+    for _ in range(14): B = np.pad(WA, ((1, 1), (1, 1), (0, 0)), 'edge'); WA = (B[1:-1, 1:-1] * 2 + B[:-2, 1:-1] + B[2:, 1:-1] + B[1:-1, :-2] + B[1:-1, 2:]) / 6
+    WA = WA.reshape(n, -1); nm = {b: i for i, b in enumerate(q['bn'])}; tl, tr_ = nm['thighL'], nm['thighR']; sw = WA[:, tl] + WA[:, tr_] + WA[:, nm['shinL']] + WA[:, nm['shinR']]; low = np.clip((zw - Y[:, 2]) / (zw - zk), 0, 1); s = np.clip(Y[:, 0] / .16, -1, 1); sw = np.maximum(sw, low * .9); rest = np.ones(n) - sw; o_ = WA.copy(); o_[:, [tl, tr_, nm['shinL'], nm['shinR']]] = 0; o_ /= np.maximum(o_.sum(1, keepdims=True), 1e-6); o_[o_.sum(1) < .5, nm['hips']] = 1; WA = o_ * rest[:, None]; WA[:, tl] = sw * (.5 + .5 * s); WA[:, tr_] = sw * (.5 - .5 * s)
+    uv = np.stack([(Q_[..., 0] * 0 + A * .165) / .35, (zc - V_[..., 2]) / .35], -1).reshape(-1, 2); th = .0022; e1 = np.gradient(Y.reshape(nv + 1, nu + 1, 3), axis=0); e2 = np.gradient(Y.reshape(nv + 1, nu + 1, 3), axis=1); N_ = np.cross(e1, e2).reshape(-1, 3); N_ /= np.linalg.norm(N_, axis=1, keepdims=True) + 1e-9; N_ *= np.sign((N_ * (Y - [0, c0[1], 0]) * [1, 1, 0]).sum(1))[:, None]
+    L = [Y + N_ * th, Y]; VV = np.concatenate(L); ed = [i for i in range(nu + 1)] + [j * (nu + 1) + nu for j in range(1, nv + 1)] + [nv * (nu + 1) + i for i in range(nu - 1, -1, -1)] + [j * (nu + 1) for j in range(nv - 1, -1, -1)]; FF = [f[::-1] for f in f_] + [[i + n for i in f] for f in f_] + [[ed[k], ed[k + 1], ed[k + 1] + n, ed[k] + n] for k in range(len(ed) - 1)]; UU = np.concatenate([uv, uv]); WW = np.concatenate([WA, WA])
+    # ひも：腰を ひとまわり、首へ 2本
+    def strap(P_, hw, up):
+        k = len(P_); T3 = np.gradient(P_, axis=0); T3 /= np.linalg.norm(T3, axis=1, keepdims=True); v0 = []; 
+        for sg in (-1, 1): v0.append(P_ + up * (sg * hw))
+        return np.concatenate(v0), [[i, i + 1, k + i + 1, k + i] for i in range(k - 1)]
+    a = np.linspace(-math.pi, math.pi, 73); R_ = []
+    for t in a: d_ = Vector((math.sin(t), -math.cos(t), 0)); h = tr.ray_cast(Vector((0, c0[1], zw)) + d_ * .6, -d_, .6); R_.append(.6 - h[3])
+    R_ = np.maximum(cv2.GaussianBlur(np.array(R_, 'f4')[None], (0, 0), 1.5)[0], np.array(R_)) + np.where(np.abs(a) < 1.70, .0165, .008); w1, f1 = strap(np.stack([np.sin(a) * R_, c0[1] - np.cos(a) * R_, np.full(73, zw)], 1), .016, np.array([0, 0, 1.]))
+    parts = [(w1, f1)]; nk = H['neck01']
+    for sg, i0 in ((1, nu - 1), (-1, 1)):
+        p0 = Y[i0]; p2 = np.array([sg * .015, nk[1] + .070, nk[2] - .022]); L_ = []
+        for t in np.linspace(0, 1, 26):
+            c = np.array([sg * (.052 * math.sin(min(1, t * 1.35) * math.pi / 2) if t < .74 else .052 * (1 - (t - .74) / .26 * .8)) + p0[0] * (1 - t) * .55, p0[1] + (p2[1] - p0[1]) * t ** 1.7, p0[2] + (p2[2] + .012 - p0[2]) * math.sin(min(t * 1.18, 1) * math.pi / 2)]); near = tr.find_nearest(Vector(c)); 
+            if near[0] is not None and (Vector(c) - near[0]).dot(near[1]) < .006: c = np.array(near[0] + near[1] * .006)
+            L_.append(c)
+        L_ = np.array(L_); parts.append(strap(L_, .008, np.array([1., 0, 0])))
+    for v0, f0 in parts:
+        k = len(VV); d, ix = T_.query(v0, 6); ww = W[ix].mean(1); VV = np.concatenate([VV, v0]); FF += [[i + k for i in f] for f in f0]; m_ = len(v0) // 2; UU = np.concatenate([UU, np.stack([np.tile(np.linspace(0, 3, m_), 2), np.repeat([0, .1], m_)], 1)]); WW = np.concatenate([WW, ww])
+    mesh('apron', VV, FF, FF, UU, WW, mat('apron', None, (.06, .08, .16), ro=.9)); print('前かけ', len(VV))
 def build(who):
     q = P[who]; bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; meta, A, V = base(); NV = len(V)
     for k, w in q['t'].items(): add(V, k, w)
@@ -49,7 +93,7 @@ def build(who):
         for f in range(1, 6):
             for j in range(1, 4): bone(f'f{f}{j}{s}', 'hand' + s if j == 1 else f'f{f}{j-1}{s}', H[f'finger{f}-{j}{m}'], Q[f'finger{f}-{j}{m}'], f'finger{f}-{j}{m}')
         bone('thigh' + s, 'hips', H['upperleg01' + m], H['lowerleg01' + m], 'upperleg01' + m, 'pelvis' + m); bone('shin' + s, 'thigh' + s, H['lowerleg01' + m], H['foot' + m], 'lowerleg01' + m); bone('foot' + s, 'shin' + s, H['foot' + m], H['toe2-1' + m], 'foot' + m)
-    ID = {b[0]: i for i, b in enumerate(BN)}; own = []
+    ID = {b[0]: i for i, b in enumerate(BN)}; q['bn'] = [b[0] for b in BN]; own = []
     for b in MB:
         n = b['name']
         while n not in MP: n = MB[MI[n]]['parent']
@@ -102,7 +146,8 @@ def build(who):
             k1 = (n_ + 1) * (m_ + 1); [F_.append([n_ * (m_ + 1) + j, n_ * (m_ + 1) + j + 1, k1 + n_ * (m_ + 1) + j + 1, k1 + n_ * (m_ + 1) + j][::-1]) for j in range(m_)]; mesh('sleeve' + s_, np.array(V_), F_, F_, np.array(U_), np.array(W_), mat('sleeve' + s_, None, (.030, .042, .085)))
         mj = {}; [m.node_tree.nodes.clear() for m in bpy.data.materials]; bpy.ops.export_scene.gltf(filepath=f'{S}/ppl/{who}.glb', export_format='GLB', export_yup=True, export_skins=True, export_animations=False, export_normals=True); json.dump({'skin': dict(tex=f"skin_{q['skin']}.jpg", col=[1, 1, 1], nt='')}, open(f'{S}/ppl/{who}.json', 'w')); bpy.ops.wm.save_as_mainfile(filepath=f'{S}/ppl/{who}.blend'); print(who, os.path.getsize(f'{S}/ppl/{who}.glb') >> 10, 'KB'); return
     item = lambda c, i: next(x for x in CAT[c] if x['id'] == i); dead = np.zeros(NV, bool)
-    cm, E, X, XM, W, F, U, uv = proxy('outfit_' + q['cl'][0]); mt = item('outfits', q['cl'][0])['material']; dead[E['deleteVerts']] = True; dl = mt['diffuse']; so = dl.rsplit('.', 1); so = so[0] + '_solid.' + so[1]; use = so if q.get('solid') and os.path.exists(TX + so) else dl; mesh('cloth', X, F, U, uv, W, mat('cloth', use, q['cl'][1], mt.get('normal') or use.rsplit('.', 1)[0] + '_normal.jpg', ro=.85))
+    cm, E, X, XM, W, F, U, uv = proxy('outfit_' + q['cl'][0]); mt = item('outfits', q['cl'][0])['material']; dead[E['deleteVerts']] = True; dl = mt['diffuse']; so = dl.rsplit('.', 1); so = so[0] + '_solid.' + so[1]; use = so if q.get('solid') and os.path.exists(TX + so) else dl; use, mt = (q['tex'] + '.jpg', {}) if q.get('tex') else (use, mt)
+    XC, FC_, WC = X.copy(), F, W.copy(); mesh('cloth', X, F, U, uv, W, mat('cloth', use, q['cl'][1], mt.get('normal') or use.rsplit('.', 1)[0] + '_normal.jpg', ro=.85))
     _, E, X, XM, W, F, U, uv = proxy('shoes_' + q['sh']); mt = item('shoes', q['sh'])['material']; dead[E['deleteVerts']] = True; mesh('shoe', X, F, U, uv, W, mat('shoe', mt['diffuse'], (.8, .8, .8), None, ro=.4))
     BF, BU = faces(A); keep = [f[0] < 13380 and not all(dead[i] for i in f) for f in BF]; mesh('skin', pt(V), BF, BU, A['uvs'].reshape(-1, 2), fold(W0), mat('skin', f"skin_{q['skin']}.jpg", (1, 1, 1), ro=.45), {k: pt(v) for k, v in VM.items()}, keep)
     _, E, X, XM, W, F, U, uv = proxy('eyes_high-poly'); mesh('eye', X, F, U, uv, W, mat('eye', 'eyes_blackbrown.png' if q['h'] > 1.6 else 'eyes_darkbrown.png', ro=.08, alpha=True), XM)
@@ -110,6 +155,7 @@ def build(who):
     _, E, X, XM, W, F, U, uv = proxy('eyelashes_eyelashes0' + ('2' if 'female' in q['skin'] else '1')); mesh('lash', X, F, U, uv, W, mat('lash', f"eyelashes_eyelashes0{'2' if 'female' in q['skin'] else '1'}.png", (.05, .04, .04), alpha=True, ro=.8), XM)
     _, E, X, XM, W, F, U, uv = proxy('teeth_teeth_base'); mesh('teeth', X, F, U, uv, W, mat('teeth', 'teeth_teeth_base.png', (.8, .74, .66), ro=.2), XM)
     hm, E, X, XM, W, F, U, uv = proxy('hair_' + q['hair']); mt = item('hair', q['hair'])['material']; dy = mt['diffuse'].rsplit('.', 1)[0] + '_dye.png'; mesh('hair', X, F, U, uv, W, mat('hair', dy if os.path.exists(TX + dy) else mt['diffuse'], tuple(c * (.55 if max(q['hc']) < .3 else 1.05) for c in q['hc']), alpha=True, ro=.5))
+    if q.get('apron'): apron(XC, FC_, WC, H, q, mesh, mat, sc)
     hz = pt(V[:13380])[:, 2].max(); rig['info'] = json.dumps(dict(h=q['h'], skin=q['skin'])); 
     if q.get('acc') == 'glass':   # めがね：細い金属の わく
         import bmesh; e = [(H['eye.L'] + 0), (H['eye.R'] + 0)]; V_, F_ = [], []; from math import cos, sin, pi

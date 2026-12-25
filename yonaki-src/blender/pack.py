@@ -2,7 +2,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, json, numpy as np, cv2, glob; from PIL import Image
 S = os.environ['S']; D = sys.argv[1]; W = sys.argv[2:]; os.makedirs(D + '/t', exist_ok=True)
-MJ = json.load(open(f'{S}/lights.json'))['mat']; IJ = json.load(open(f'{S}/items.json')) if os.path.exists(f'{S}/items.json') else {}
+MJ = json.load(open(f'{S}/lights.json'))['mat']; IJ = json.load(open(f'{S}/items.json')) if os.path.exists(f'{S}/items.json') else {}; IJ.update(json.load(open(f'{S}/furn.json')) if os.path.exists(f'{S}/furn.json') else {})
 def fillhole(a, ok):   # 島の外を まわりの色で うめる（引いて 押しもどす）
     L = [(a * ok[..., None], ok.astype(np.float32))]
     while min(L[-1][1].shape) > 2: x, w = L[-1]; h, k = w.shape; L.append((cv2.resize(x, (k // 2, h // 2), interpolation=cv2.INTER_AREA), cv2.resize(w, (k // 2, h // 2), interpolation=cv2.INTER_AREA)))
