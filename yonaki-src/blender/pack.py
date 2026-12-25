@@ -2,7 +2,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, json, numpy as np, cv2, glob; from PIL import Image
 S = os.environ['S']; D = sys.argv[1]; W = sys.argv[2:]; os.makedirs(D + '/t', exist_ok=True)
-MJ = json.load(open(f'{S}/lights.json'))['mat']; IJ = json.load(open(f'{S}/items.json')) if os.path.exists(f'{S}/items.json') else {}
+MJ = json.load(open(f'{S}/lights.json'))['mat']; IJ = json.load(open(f'{S}/items.json')) if os.path.exists(f'{S}/items.json') else {}; IJ.update(json.load(open(f'{S}/furn.json')) if os.path.exists(f'{S}/furn.json') else {})
 def fillhole(a, ok):   # 島の外を まわりの色で うめる（引いて 押しもどす）
     L = [(a * ok[..., None], ok.astype(np.float32))]
     while min(L[-1][1].shape) > 2: x, w = L[-1]; h, k = w.shape; L.append((cv2.resize(x, (k // 2, h // 2), interpolation=cv2.INTER_AREA), cv2.resize(w, (k // 2, h // 2), interpolation=cv2.INTER_AREA)))
@@ -66,7 +66,8 @@ def nr(n, r, R, out):   # 向き（赤緑）＋粗さ（青）
     a[..., 2] = g(r)[..., 0 if len(r) else 0] if r else 128; Image.fromarray(a).save(out, quality=88, method=5)
 BIG = {'concrete_floor_worn_001', 'plastered_wall_02', 'long_white_tiles', 'dirty_tiles', 'plywood'}
 if 'tex' in W:
-    A = {**MJ, **IJ}; done = set(); T = {}
+    A = {**MJ, **IJ}; done = set(); T = {}; ONLY = os.environ.get('NEW', '').split(',') if os.environ.get('NEW') else None   # NEW=名前,… で その絵だけ
+    if ONLY: A = {m: k for m, k in A.items() if k['ct'] in ONLY or k['tex'] in ONLY}; T = json.load(open(f'{S}/tex.json'))
     for m, k in A.items():
         if k['tex'] and k['tex'] not in done: t = k['tex']; done.add(t); p = f'{S}/tex/{t}/'; R = 2048 if t in BIG else 1024; Image.open(p + 'c_2k.jpg').convert('RGB').resize((R, R), Image.LANCZOS).save(f'{D}/t/{t}_c.webp', quality=86, method=5); nr(p + 'n_2k.jpg', p + 'r_2k.jpg', R, f'{D}/t/{t}_n.webp'); T[t] = 2
         c = k['ct']

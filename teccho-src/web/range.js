@@ -4,6 +4,9 @@ import {cl,mix} from './phys.js';
 const SLOT=[[0,0],[1.9,0],[-1.9,0],[3.8,0],[-3.8,0],[0,-1.1]];
 export const BW=.56,BH=1.15,BY=.62; // 的の はば・高さ・下のふちの 高さ
 export const QN=20;
+// 早撃ち競争：的が 1つずつ 出る。1人 1つの的に 1回だけ 点（体1・頭3、いちばん 早い人に +1、さいごの RL つは 2倍）。
+// 早さは「自分の画面に 出てから」で くらべるので、回線の おそい人も 損を しない
+export const RN=12,RL=3;const RG=.35;
 // 的の 絵と 当たり方は 同じ形：頭は 本物の敵の 当たりと 同じ大きさ
 export const part=(u,v)=>(u/.13)**2+((v-.97)/.155)**2<1?'h':Math.abs(u)<.225-(v>.70?((v-.70)/.12)**2*.12:0)&&v>.10&&v<.84?'b':'';
 // いちばん 長く まっすぐ 見通せる 平らな所（場所ごとに 1回だけ さがす）。見通しは 本当に 弾が 通るかで 調べる
@@ -25,15 +28,29 @@ export class Lane{
  ray(o,d,mx){let r=null;for(const b of this.B){if(b.up<.75)continue;const k=d[0]*b.n[0]+d[2]*b.n[1];if(k>-.05)continue;const t=((b.x-o[0])*b.n[0]+(b.z-o[2])*b.n[1])/k;if(t<=0||t>=(r?r.d:mx))continue;const X=o[0]+d[0]*t-b.x,Z=o[2]+d[2]*t-b.z,u=X*b.t[0]+Z*b.t[1],v=o[1]+d[1]*t-b.y-BY;if(Math.abs(u)<BW/2&&v>0&&v<BH)r={d:t,b,u,v}}return r}
  // だれの 弾でも：穴と 命中率（rs＝撃った・当たった・頭）
  tally(m,hits,far){const r=m.rs||(m.rs=[0,0,0]);r[0]++;let a=0,k=0;for(const h of hits){const b=h.w&&h.w.bd;if(!b)continue;const p=part(h.w.u,h.w.v);if(p)a=1;if(p==='h')k=1;if(far){if(b.H.length>=60)b.H=[];b.H.push([h.w.u,h.w.v]);b.kn=1}}r[1]+=a;r[2]+=k;this.ver++}
- fired(m,W,hits){this.sh++;this.tally(m,hits);let q=null,dm=0,hd=0;for(const h of hits){const b=h.w&&h.w.bd;if(!b)continue;const p=h.w.part=part(h.w.u,h.w.v),F=W.fall;const k=mix(1,F[2],cl((h.d-F[0])/(F[1]-F[0])));if(b.H.length>=60)b.H=[];b.H.push([h.w.u,h.w.v]);b.M.push([h.w.u,h.w.v]);if(b.M.length>30)b.M.shift();b.kn=1;if(!q||b===q.b)q={b,d:h.d,k,p:q&&q.p==='h'?'h':p||q&&q.p||''};if(p){dm+=W.dmg*k*(p==='h'?W.head:1);if(p==='h')hd=1}}this.ver++;if(!q)return;if(dm)this.on++;const n1=Math.ceil(100/(W.dmg*q.k*W.pel)-1e-6),nh=Math.ceil(100/(W.dmg*q.k*W.head*W.pel)-1e-6);this.last={b:q.b,d:q.d,dm:Math.min(999,dm),p:hd?'h':q.p,n:n1,nh,ms:Math.round((n1-1)*60000/W.rpm),w:m.w,g:this.group(q.b,W.pel>1?W.pel:10),pel:W.pel}}
+ fired(m,W,hits){for(const h of hits)if(h.w&&h.w.bd){h.w.u=Math.round(h.w.u*1e3)/1e3;h.w.v=Math.round(h.w.v*1e3)/1e3}/* 通信で 送る 細かさに そろえる（ふちの 1発が 人によって 当たり・外れに 分かれていた） */this.sh++;this.tally(m,hits);if(this.R)this.rhit(m,hits,this.R.t+(this.R.q==='down'?this.R.d0||0:0));let q=null,dm=0,hd=0;for(const h of hits){const b=h.w&&h.w.bd;if(!b)continue;const p=h.w.part=part(h.w.u,h.w.v),F=W.fall;const k=mix(1,F[2],cl((h.d-F[0])/(F[1]-F[0])));if(b.H.length>=60)b.H=[];b.H.push([h.w.u,h.w.v]);b.M.push([h.w.u,h.w.v]);if(b.M.length>30)b.M.shift();b.kn=1;if(!q||b===q.b)q={b,d:h.d,k,p:q&&q.p==='h'?'h':p||q&&q.p||''};if(p){dm+=W.dmg*k*(p==='h'?W.head:1);if(p==='h')hd=1}}this.ver++;if(!q)return;if(dm)this.on++;const n1=Math.ceil(100/(W.dmg*q.k*W.pel)-1e-6),nh=Math.ceil(100/(W.dmg*q.k*W.head*W.pel)-1e-6);this.last={b:q.b,d:q.d,dm:Math.min(999,dm),p:hd?'h':q.p,n:n1,nh,ms:Math.round((n1-1)*60000/W.rpm),w:m.w,g:this.group(q.b,W.pel>1?W.pel:10),pel:W.pel}}
  // まとまり：最後の n発の いちばん はなれた 2つの 間（cm）
  group(b,n){const L=b.M.slice(-n);let g=0;for(let i=0;i<L.length;i++)for(let j=0;j<i;j++)g=Math.max(g,Math.hypot(L[i][0]-L[j][0],L[i][1]-L[j][1]));return {n:L.length,cm:g*100}}
  // 紙を 新しくして、的の 動きを かえる：0 止まる／1 左右に 動く／2 出たり 消えたり
- sk(m){const n=(this.mv+1)%3;if(this.G.cl)this.G.net.send('H',['q',n]);else this.set(n,m)}
- set(n,m){this.put(n);this.G.ev('lnew',{mv:n,m})}
- put(n){this.mv=n;this.tm=0;for(const b of this.B){b.H=[];b.M=[]}this.last=null;this.sh=this.on=0;for(const m of this.G.men)m.rs=[0,0,0];this.ver++}
+ get busy(){return !!(this.R&&this.R.q!=='end')}
+ sk(m){if(this.busy)return;const n=(this.mv+1)%3;if(this.G.cl)this.G.net.send('H',['q',n]);else this.set(n,m)}
+ set(n,m){if(this.busy)return;this.put(n);this.G.ev('lnew',{mv:n,m})}
+ put(n){this.mv=n;if(n!==3)this.R=null;this.tm=0;for(const b of this.B){b.H=[];b.M=[]}this.last=null;this.sh=this.on=0;for(const m of this.G.men)m.rs=[0,0,0];this.ver++}
  li(m){const A=['','su','ex','he'].filter(a=>!(m.w==='sm'&&a==='su'));const c=m.att[m.w]||'';m.att={...m.att,[m.w]:A[(A.indexOf(c)+1)%A.length]};const W=this.G.wp(m);m.am[m.w].m=Math.min(W.mag,m.am[m.w].m);if(!m.rl)m.am[m.w].m=W.mag;this.ver++;if(this.G.cl)this.G.net.send('H',['a',m.w,m.att[m.w]]);this.G.ev('latt',{m,w:m.w,a:m.att[m.w]})}
- step(dt=1/60){fill(this.G);this.tm+=dt;for(const b of this.B){b.kn=Math.max(0,b.kn-dt*5);const o=this.mv===1?Math.sin(this.tm*1.9+b.i*1.7)*.6*Math.min(1,this.tm*2):0;b.x=b.x0+b.t[0]*o;b.z=b.z0+b.t[1]*o;const c=(this.tm+b.i*1.3)%3.4,w=this.mv===2&&c>2?0:1;b.up+=Math.max(-dt*6,Math.min(dt*6,w-b.up))}}}
+ // 競争：始める（だれでも）→ rset が 全員の 端末で 同じ 場面に する
+ rgo(m){if(this.busy)return 0;if(this.G.cl)this.G.net.send('H',['q',3]);else{this.bag=[];this.say({q:'cnt',n:0,b:-1,d:3,S:{},m})}return 1}
+ say(e){this.rset(e);this.G.ev('race',e)}
+ rset(e){const o=this.R;if(e.q==='cnt'){this.put(3);this.R={S:{}}}const R=this.R;if(!R)return;if(e.q==='down')R.d0=Math.min(R.t,R.d);Object.assign(R,{q:e.q,n:e.n,b:e.b,d:e.d,t:0});if(e.q==='up')R.got={};if(e.S)R.S=e.S;if(e.L)R.L=e.L;R.lc=9;this.ver++}
+ // 当たった：いちばん よい所の 点。pt＝的に 出てからの 秒
+ rhit(m,hits,pt){const R=this.R;if(!R||(R.q!=='up'&&R.q!=='down')||R.got[m.nid||0])return;let p=0;for(const h of hits){const b=h.w&&h.w.bd;if(!b||b.i!==R.b)continue;const q=part(h.w.u,h.w.v);p=Math.max(p,q==='h'?3:q==='b'?1:0)}if(!p)return;const T=R.q==='up'?R.t:R.d0+R.t;const g=R.got[m.nid||0]={p,t:Math.max(.05,Math.min(T,Math.max(T-.6,typeof pt==='number'&&isFinite(pt)?pt:T)))};this.ver++;if(m===this.G.me)this.G.ev('rmy',{p:p*(R.n>RN-RL?2:1),t:g.t})}
+ race(dt){const R=this.R,G=this.G;if(!R)return;R.t+=dt;if(R.q==='cnt'){const c=Math.ceil(R.d-R.t);if(c!==R.lc&&c>0){R.lc=c;G.ev('count',{c})}}if(G.cl)return;
+  if(R.q==='up'){const L=G.men.filter(m=>!m.gone&&m.alive);if(R.t>=R.d||L.every(m=>R.got[m.nid||0]))this.say({q:'down',n:R.n,b:R.b,d:RG})}
+  else if(R.t<R.d)return;
+  else if(R.q==='down'){const x=R.n>RN-RL?2:1,ids=Object.keys(R.got).sort((a,b)=>R.got[a].t-R.got[b].t),S={...R.S},L=ids.map((i,j)=>{const v=(R.got[i].p+(j?0:1))*x;S[i]=(S[i]||0)+v;return [+i,v,Math.round(R.got[i].t*100)/100,j?0:1]});this.say({q:'res',n:R.n,b:-1,d:R.n===RN-RL?1.9:.8+Math.random()*.9,L,S})}
+  else if(R.q==='end')this.set(0);
+  else if(R.n>=RN)this.say({q:'end',n:R.n,b:-1,d:9,S:R.S});
+  else{if(!this.bag.length)this.bag=this.B.map(b=>b.i).sort(()=>Math.random()-.5);let b=this.bag.pop();if(b===R.lb&&this.bag.length){this.bag.unshift(b);b=this.bag.pop()}R.lb=b;this.say({q:'up',n:R.n+1,b,d:2.3+this.B[b].d*.02})}}
+ step(dt=1/60){fill(this.G);this.tm+=dt;this.race(dt);const RC=this.R;for(const b of this.B){b.kn=Math.max(0,b.kn-dt*5);const o=this.mv===1?Math.sin(this.tm*1.9+b.i*1.7)*.6*Math.min(1,this.tm*2):0;b.x=b.x0+b.t[0]*o;b.z=b.z0+b.t[1]*o;const c=(this.tm+b.i*1.3)%3.4,w=this.mv===2&&c>2||RC&&RC.q!=='end'&&!(RC.q==='up'&&RC.b===b.i)?0:1;b.up+=Math.max(-dt*6,Math.min(dt*6,w-b.up))}}}
 const fill=G=>{G.left=0;const m=G.me;if(!m||!m.alive)return;for(const w of m.kit)m.am[w].r=Math.max(m.am[w].r,G.wp(m,w).mag*3);if(m.gn.f<2&&m.gT<=0)m.gn.f=2;if(m.gn[m.spk]<2&&m.gT<=0)m.gn[m.spk]=2};
 export class Quick{
  constructor(G){this.G=G;this.kind='quick';this.done={};this.init()}
