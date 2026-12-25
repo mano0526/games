@@ -8,7 +8,7 @@ const GAIN={kill:12,head:3,as:5,die:5,cap:9};
 export class Support{
  constructor(G){this.G=G;this.A=[];this.rv=[0,0];this.id=1e6}
  clear(){this.A=[];this.rv=[0,0];for(const m of this.G.men){m.mo=0;m.supL=0}}
- on(m){const G=this.G;return !G.arms&&!m.dummy&&!(G.wave&&m.team)}
+ on(m){const G=this.G;return !G.arms&&G.law.sp&&!(G.siege&&G.siege.duel)&&!m.dummy&&!(G.wave&&m.team)}
  add(m,k){if(!m||!this.on(m))return;const c=SUP[m.sup].c,o=m.mo||0;m.mo=Math.min(c,o+GAIN[k]*(this.G.wave?.45:1));if(o<c&&m.mo>=c)this.G.ev('supok',{m})}
  roof(x,y,z){return this.G.ph.ray(x,y+.4,z,x+.01,y+30,z,0)<1}
  aim(m){const G=this.G,o=[m.x,m.y+m.eye,m.z],d=m.dir();const h=G.nd.ray(o,d,60);if(!h)return null;const p={x:o[0]+d[0]*(h.d-.25),y:0,z:o[2]+d[2]*(h.d-.25)};p.y=G.ph.ground(p.x,p.z,o[1]+d[1]*h.d+.3);if(p.y<-1||this.roof(p.x,p.y,p.z))return {bad:1,...p};return p}
