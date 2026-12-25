@@ -137,7 +137,7 @@ const W = {
   // 木・岩・建物に ぶつかったら 外へ 押し出す
   collide(p, r, skipB) {
     if (p.x > 1200) { Cave.clampIn(p, r); return; } for (const o of Game.mouths) { const q = Math.hypot(p.x - o.pos.x, p.z - o.pos.z), m = 1.95 + r; if (q < m && q > .001 && p.y < o.pos.y + 2.5) { p.x = o.pos.x + (p.x - o.pos.x) / q * m; p.z = o.pos.z + (p.z - o.pos.z) / q * m; } }
-    this.near(p.x, p.z, r + 1.6, (n, q) => { const R = PROP[n.k].r * n.s; if (!R) return; if (p.y > this.ny(n) + 3) return; const m = R + r; if (q < m && q > .001) { p.x = this.nx(n) + (p.x - this.nx(n)) / q * m; p.z = this.nz(n) + (p.z - this.nz(n)) / q * m; } });
+    this.near(p.x, p.z, r + 1.6, (n, q) => { const R = PROP[n.k].r * n.s; if (!R) return; if (p.y > this.ny(n) + 3 || p === P.pos && P.fl && n === Kake.last) return; const m = R + r; if (q < m && q > .001) { p.x = this.nx(n) + (p.x - this.nx(n)) / q * m; p.z = this.nz(n) + (p.z - this.nz(n)) / q * m; } });
     if (!skipB && typeof Base !== 'undefined') for (const b of Base.list) { const D = BLD[b.k]; if (D.walk) continue; const q = Math.hypot(p.x - b.x, p.z - b.z), m = D.r * .85 + r; if (q < m && q > .001 && p.y < b.y + 2.6) { p.x = b.x + (p.x - b.x) / q * m; p.z = b.z + (p.z - b.z) / q * m; } }
     const I = this.isles[1]; if (I.joined) { const q = Math.hypot(p.x - I.cx, p.z - I.cz), m = 4 + r; if (q < m && q > .001) { p.x = I.cx + (p.x - I.cx) / q * m; p.z = I.cz + (p.z - I.cz) / q * m; } }
   },
