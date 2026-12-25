@@ -285,7 +285,7 @@ const game = {
     ui.dayBanner(tr || this.world.dim ? DIM_NAMES[this.world.dim] : this.world.day + '日目');
     if (tr) this.onArrive(tr);
     if (this.isNew) {
-      const tips = player.mode === 0 ? ['ようこそ！ まずは木をなぐって原木を集めよう', '次の目標は「開拓ノート」で見られます'] : ['クリエイティブへようこそ。持ち物を開くと全部のブロックを選べます'];
+      const tips = player.mode === 0 ? ['ようこそ！ まずは木をなぐって原木を集めよう', '左上の「めあて」に つぎに やることが 出ます'] : ['クリエイティブへようこそ。持ち物を開くと全部のブロックを選べます'];
       tips.push(touchSt.touchUsed ? '左下で歩く・画面をなぞって見回す・長押しでこわす・タップで置く' : '操作に迷ったら Esc を押して「遊び方」を見てください');
       tips.forEach((t, i) => setTimeout(() => { if (this.state === 'playing') ui.toast(t, 5.5); }, 1200 + i * 6000));
     }
@@ -396,7 +396,7 @@ const game = {
   unlock(id) {
     if (this.ach[id] || this.isDemo || player.mode === 1) return;
     this.ach[id] = 1;
-    const a = ACHS.find(o => o.id === id); if (a) ui.achievement(a.title, a.icon);
+    const a = ACHS.find(o => o.id === id); if (a) ui.achievement(a.title, a.icon); GOAL.done(id); if (player.goal === id) player.goal = '';
   },
   onInventory() { for (const s of player.inv) if (s && ACH_ITEM[s.id]) this.unlock(ACH_ITEM[s.id]); },
   onCraft(r) { player.stats.crafted++; if (ACH_CRAFT[r.out]) this.unlock(ACH_CRAFT[r.out]); },
@@ -785,5 +785,5 @@ function startApp(data) {
   game.boot();
 }
 try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => { if (game.world && !game.isDemo) { game.save(); return { resume: game.online ? '@' + net.code : game.worldId }; } return {}; }); } catch (e) { }
-window.__kk = { ANA, ANA_BO, VIL, VLV, COOK, CK, DISHES, CUISINE, HOME, kaguParts, sites, FLUID0: (x, y, z) => fluidAt(game.world, x, y, z), takara, SEA_FISH, seaSpawn, HEARTH, RAID, DECO, KARA, KM, fishing, FISH, sortStacks, pickW, SPAWN_NIGHT, SPAWN_RED, SPAWN_CAVE, NIGHT, nightKind, SONGS, SHAPE, GFX, FAR, farUpdate, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
+window.__kk = { ACHS, GOAL, GOAL_MAKE, GOAL_SEQ, ANA, ANA_BO, VIL, VLV, COOK, CK, DISHES, CUISINE, HOME, kaguParts, sites, FLUID0: (x, y, z) => fluidAt(game.world, x, y, z), takara, SEA_FISH, seaSpawn, HEARTH, RAID, DECO, KARA, KM, fishing, FISH, sortStacks, pickW, SPAWN_NIGHT, SPAWN_RED, SPAWN_CAVE, NIGHT, nightKind, SONGS, SHAPE, GFX, FAR, farUpdate, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(startApp); else startApp((window.claude && window.claude.hot && window.claude.hot.data) || {});

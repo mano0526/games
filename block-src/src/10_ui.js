@@ -5,7 +5,7 @@ const KEY_DEF = { fwd: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 
   hot1: 'Digit1', hot2: 'Digit2', hot3: 'Digit3', hot4: 'Digit4', hot5: 'Digit5', hot6: 'Digit6', hot7: 'Digit7', hot8: 'Digit8', hot9: 'Digit9' };
 const KEY_ACTS = [['fwd', '前へ進む'], ['back', '後ろへ下がる'], ['left', '左へ'], ['right', '右へ'], ['jump', 'ジャンプ（2回で飛ぶ／おりる）'], ['sneak', 'しゃがむ（飛んでいるときは下がる）'], ['sprint', '走る'], ['inv', '持ち物をひらく'], ['drop', '持っている物を1つ捨てる'],
   ['view', '視点を切りかえる'], ['map', '地図'], ['info', '座標の表示を切りかえる'], ['hot1', '持ち物らん 1'], ['hot2', '持ち物らん 2'], ['hot3', '持ち物らん 3'], ['hot4', '持ち物らん 4'], ['hot5', '持ち物らん 5'], ['hot6', '持ち物らん 6'], ['hot7', '持ち物らん 7'], ['hot8', '持ち物らん 8'], ['hot9', '持ち物らん 9']];
-const SET_DEF = { viewDist: 8, gfx: -1, quality: 1, fov: 75, bright: 3, autoQ: false, fpsCap: 0, clouds: true, farView: true, rainFx: true, fancyLeaves: true, particles: 2, bobbing: true, handShow: true, hudScale: 1, showInfo: true, showFps: false, nameTags: true, view: 0, minimap: true,
+const SET_DEF = { viewDist: 8, gfx: -1, quality: 1, fov: 75, bright: 3, autoQ: false, fpsCap: 0, clouds: true, farView: true, rainFx: true, fancyLeaves: true, particles: 2, bobbing: true, handShow: true, hudScale: 1, showInfo: true, showFps: false, nameTags: true, view: 0, goal: true, minimap: true,
   sens: 12, touchSens: 12, invertY: false, autoJump: false, sprintTap: true, sneakToggle: false, swapMouse: false, touchSize: 1, holdMs: 330,
   master: 10, sfx: 7, music: 5, touchInit: false, look: [0, 0, 0, 1, 0] };
 const settings = Object.assign({}, SET_DEF, { look: SET_DEF.look.slice(), keys: Object.assign({}, KEY_DEF) });
@@ -54,6 +54,7 @@ const SET_TABS = [
     { k: 'handShow', t: 'tog', name: '手と持ち物を表示' },
     { k: 'hudScale', t: 'range', name: '持ち物らんの大きさ', min: 0.8, max: 1.3, step: 0.1, fmt: v => Math.round(v * 100) + '%' },
     { k: 'showInfo', t: 'tog', name: '座標・時刻の表示' },
+    { k: 'goal', t: 'tog', name: 'めあて', desc: '画面の左上に、つぎに やることと いる物を出します。開拓ノートの目標を押すと、それを めあてにできます' },
     { k: 'minimap', t: 'tog', name: '小さな地図', desc: '画面のすみに まわりの地図を出します。押すと大きな地図が開きます' },
     { k: 'showFps', t: 'tog', name: 'コマ数の表示' },
     { k: 'nameTags', t: 'tog', name: '友だちの名前の札' },
@@ -169,6 +170,7 @@ const ui = {
     else if (this.achT < 0) { this.achT = Math.min(0, this.achT + dt); }
     else if (this.achQ.length) { const a = this.achQ.shift(); $('achText').textContent = a.title; $('achIcon').style.backgroundImage = 'url(' + ICON_URL[a.icon] + ')'; const el = $('ach'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); this.achT = 4.2; sfx('achieve'); }
     if (this.screen === 'furnace') this.paintFurnace();
+    GOAL.frame(dt);
   },
   paintHotbar() { const ch = $('hotbar').children; for (let i = 0; i < 9; i++) this.paintSlot(ch[i], player.inv[i]); },
   showHeldName() { const s = player.held(), el = $('heldname'); if (!s) { el.classList.remove('on'); return; } const en = enchList(s.id, s.d); el.textContent = itemName(s.id) + (en.length ? '（' + en.join('・') + '）' : ''); el.classList.add('on'); this.heldT = en.length ? 2.6 : 1.6; },
@@ -422,7 +424,7 @@ const ui = {
     if (this.noteTab === 'fish') { this.paintFishDex(box); this.showMenu('mNotes', true, true); return; }
     for (const a of ACHS) {
       const ok = !!game.ach[a.id]; if (ok) done++;
-      const el = document.createElement('div'); el.className = 'note' + (ok ? ' done' : '') + (!ok && next ? ' next' : '');
+      const el = document.createElement('div'); el.className = 'note' + (ok ? ' done' : '') + (!ok && next ? ' next' : '') + (!ok && player.goal === a.id ? ' pin' : ''); el.dataset.id = a.id;
       let hint = a.hint;
       if (a.id === 'village' && !ok && game.world) {
         const V = game.villageNear(player.x, player.z);
@@ -433,12 +435,13 @@ const ui = {
         const f = nearestFort(game.world.seed, player.x, player.z);
         if (f) { const dx = f.x - player.x, dz = f.z - player.z, dir = compass8(dx, dz); hint += '。いちばん近いのは ' + dir + 'へ 約' + Math.round(Math.hypot(dx, dz) / 10) * 10 + 'ブロック（高さ ' + FORT_Y + '）'; }
       }
-      el.innerHTML = '<div><strong>' + esc(a.title) + '</strong><span class="dim">' + esc(hint) + '</span></div>'; box.appendChild(el);
+      el.innerHTML = '<div>' + (!ok && player.goal === a.id ? '<span class="pinb">めあて</span>' : '') + '<strong>' + esc(a.title) + '</strong><span class="dim">' + esc(hint) + '</span></div>'; box.appendChild(el);
       if (!ok) next = false;
     }
-    $('notesHead').textContent = ACHS.length + 'こ中 ' + done + 'こ達成。金色のわくが次の目標です';
+    $('notesHead').textContent = ACHS.length + 'こ中 ' + done + 'こ達成。押した目標を 画面の「めあて」に 出せます';
     this.showMenu('mNotes', true, true);
-    const n = box.querySelector('.next'); if (n) n.scrollIntoView({ block: 'center' });
+    const n = box.querySelector('.pin') || box.querySelector('.next'); if (!box._g) { box._g = 1; box.addEventListener('click', (e) => { const q = e.target.closest('.note'); if (q && q.dataset.id) GOAL.pick(q.dataset.id); }); }
+    if (n) n.scrollIntoView({ block: 'center' });
   },
   renderWorlds(list, canSave) {
     const box = $('worldList'); box.innerHTML = '';

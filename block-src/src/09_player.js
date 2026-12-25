@@ -9,7 +9,7 @@ class Player {
     this.onGround = false; this.hitH = false; this.mode = 0; this.flying = false;
     this.hp = 20; this.food = 20; this.sat = 5; this.exh = 0; this.air = 300; this.dead = false;
     this.inv = new Array(36).fill(null); this.armor = [null, null, null, null, null]; this.sel = 0; this.cursor = null; this.pack = []; this.sit = null;   // 防具4つ＋盾
-    this.spawn = null; this.brk = null; this.brkDelay = 0; this.digN = 0; this.digT = 0; this.ana = null; this.anaB = 0; this.vil = {}; this.ask = {}; this.fish = {}; this.ate = {}; this.dish = {}; this.swingT = 0; this.cool = 0; this.useCool = 0; this.eating = 0; this.eatSnd = 0; this.equipT = 0;
+    this.spawn = null; this.brk = null; this.brkDelay = 0; this.digN = 0; this.digT = 0; this.goal = ''; this.ana = null; this.anaB = 0; this.vil = {}; this.ask = {}; this.fish = {}; this.ate = {}; this.dish = {}; this.swingT = 0; this.cool = 0; this.useCool = 0; this.eating = 0; this.eatSnd = 0; this.equipT = 0;
     this.sneaking = false; this.sprinting = false; this.inWater = false; this.inLava = false; this.headIn = 0;
     this.fallDist = 0; this.hurtT = 0; this.regenT = 0; this.starveT = 0; this.stepAcc = 0; this.bob = 0; this.bobAmp = 0; this.jumpCd = 0;
     this.target = null; this.targetMob = null; this.ray = [0, 0, -1]; this.eyeOff = 1.62; this.invDirty = true; this.deathPos = null; this.lastSel = -1;
@@ -890,7 +890,7 @@ class Player {
   serialize() {
     const day = game.world ? game.world.day : 0, tr = {}; for (const k in this.trades) if (this.trades[k][0] === day) tr[k] = this.trades[k];   // きょうの分だけ のこす
     const ak = {}; for (const k in this.ask) if (day - this.ask[k][0] < 5) ak[k] = this.ask[k];
-    return { ana: this.ana, anaB: this.anaB, trades: tr, vil: this.vil, ask: ak, ride: this.ride, x: this.x, y: this.y, z: this.z, yaw: this.yaw, pitch: this.pitch, hp: this.hp, food: this.food, sat: this.sat, air: this.air, inv: this.inv, pack: this.pack, ate: Object.keys(this.ate).map(Number), dish: Object.keys(this.dish).map(Number), armor: this.armor, sel: this.sel, spawn: this.spawn, flying: this.flying, stats: this.stats, dead: this.dead, deathPos: this.deathPos, xpLv: this.xpLv, xpPt: this.xpPt, enchSeed: this.enchSeed, fx: this.fx, fish: this.fish };
+    return { goal: this.goal, ana: this.ana, anaB: this.anaB, trades: tr, vil: this.vil, ask: ak, ride: this.ride, x: this.x, y: this.y, z: this.z, yaw: this.yaw, pitch: this.pitch, hp: this.hp, food: this.food, sat: this.sat, air: this.air, inv: this.inv, pack: this.pack, ate: Object.keys(this.ate).map(Number), dish: Object.keys(this.dish).map(Number), armor: this.armor, sel: this.sel, spawn: this.spawn, flying: this.flying, stats: this.stats, dead: this.dead, deathPos: this.deathPos, xpLv: this.xpLv, xpPt: this.xpPt, enchSeed: this.enchSeed, fx: this.fx, fish: this.fish };
   }
   load(o) {
     for (const k of ['x', 'y', 'z', 'yaw', 'pitch', 'hp', 'food', 'sat', 'air', 'sel', 'spawn', 'flying', 'deathPos', 'xpLv', 'xpPt', 'enchSeed']) if (o[k] !== undefined) this[k] = o[k];
@@ -900,7 +900,7 @@ class Player {
     if (Array.isArray(o.pack)) this.pack = o.pack.slice(0, 27).map(s => s && ITEMS[s.id] ? { id: s.id, n: s.n, d: s.d || 0 } : null);
     if (o.armor) this.armor = o.armor.map(s => s ? { id: s.id, n: s.n, d: s.d || 0 } : null); while (this.armor.length < 5) this.armor.push(null);   // 昔のセーブには 盾のマスがない
     if (o.stats) Object.assign(this.stats, o.stats);
-    this.anaB = clamp(o.anaB | 0, 0, 9999); this.ana = null; { const a = o.ana; if (a && a.f > 0 && Array.isArray(a.bag) && a.bo) this.ana = { d: a.d | 0, f: a.f | 0, bag: a.bag.filter(q => Array.isArray(q) && ITEMS[q[0]] && q[1] > 0).map(q => [q[0] | 0, q[1] | 0]), bo: Object.assign({}, a.bo) }; }
+    this.goal = typeof o.goal === 'string' && ACHS.some(a => a.id === o.goal) ? o.goal : ''; this.anaB = clamp(o.anaB | 0, 0, 9999); this.ana = null; { const a = o.ana; if (a && a.f > 0 && Array.isArray(a.bag) && a.bo) this.ana = { d: a.d | 0, f: a.f | 0, bag: a.bag.filter(q => Array.isArray(q) && ITEMS[q[0]] && q[1] > 0).map(q => [q[0] | 0, q[1] | 0]), bo: Object.assign({}, a.bo) }; }
     this.vil = {}; if (o.vil && typeof o.vil === 'object') for (const k in o.vil) { const r = o.vil[k]; if (Array.isArray(r)) this.vil[k] = [clamp(r[0] | 0, 0, 999), clamp(r[1] | 0, 0, 4)]; }
     this.ask = {}; if (o.ask && typeof o.ask === 'object') for (const k in o.ask) { const r = o.ask[k]; if (Array.isArray(r) && r.length === 4) this.ask[k] = r.map(n => n | 0); }
     this.ate = {}; this.dish = {}; for (const k of ['ate', 'dish']) if (Array.isArray(o[k])) for (const i of o[k]) if (ITEMS[i]) this[k][i] = 1;
