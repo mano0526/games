@@ -3,7 +3,7 @@ import bpy,sys,os,numpy as np,time; S=os.environ['TS']; W=sys.argv[1]; X=os.envi
 bpy.ops.wm.open_mainfile(filepath=f'{S}/scene.blend'); sc=bpy.context.scene; sc.render.engine='CYCLES'; c=sc.cycles; c.samples=SPP; c.max_bounces=5; c.diffuse_bounces=4; c.glossy_bounces=1; c.transparent_max_bounces=6; c.sample_clamp_indirect=4; c.caustics_reflective=False; c.caustics_refractive=False; c.use_adaptive_sampling=False; sc.render.use_persistent_data=True
 if X=='n': # 月夜：太陽を 月に、空を 夜の雲に
     import math; from mathutils import Vector; J=__import__('json').load(open(f'{S}/tod_n.json')); o=bpy.data.objects['sun']; o.data.energy=J['e']; o.data.color=J['c']; o.data.angle=.02; o.rotation_euler=(-Vector(J['sun'])).to_track_quat('-Z','Y').to_euler(); nt=sc.world.node_tree; [setattr(n,'image',bpy.data.images.load(f'{S}/hdrn/sky_n.hdr')) for n in nt.nodes if n.type=='TEX_ENVIRONMENT']; nt.nodes['Background'].inputs[1].default_value=J['sky']
-E=['decal','glass','glass2','mesh','lampw','lampc','lampr','black']; ob=[o for o in bpy.data.objects if o.type=='MESH' and '__' in o.name]; ob=[o for o in ob if o.name.endswith('__lm' if W=='lm' else '__pv')]; ls=[o for o in bpy.data.objects if o.type=='LIGHT']
+E=['decal','decal2','glass','glass2','mesh','lampw','lampc','lampr','black']; ob=[o for o in bpy.data.objects if o.type=='MESH' and '__' in o.name]; ob=[o for o in ob if o.name.endswith('__lm' if W=='lm' else '__pv')]; ls=[o for o in bpy.data.objects if o.type=='LIGHT']
 def sel():
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in ob]; bpy.context.view_layer.objects.active=ob[0]
 if W=='lm':

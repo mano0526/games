@@ -28,6 +28,9 @@ if 'nogeo' not in sys.argv:
         if k=='lm': Q=geo[f'{nm}|Q']; A['lm']=('u16',np.round(np.clip(Q,0,1)*65535).astype('u2'))
         else: L=fill(pv[nm],P,N) if nm in pv else np.ones_like(P)*.1; A['bk']=u8(np.c_[c3(L,PM),np.ones(len(P))]); pvn is not None and A.update(bkn=u8(np.c_[c3(fill(pvn[nm],P,N),PMN),np.ones(len(P))]))
         mesh(nm,F=F,**A)
+    if os.path.exists(f'{S}/mv.npz'):
+        z=np.load(f'{S}/mv.npz')
+        for k in sorted({q.rsplit('|',1)[0] for q in z.files}): P,N,U,T,E,F=[z[f'{k}|{a}'] for a in 'PNUTEF']; mesh('mv_'+k.replace('|','__'),F=F,pos=('f3',g3(P)),nor=nq(g3(N)),uv=('f2',U.astype('f4')),tint=u8(np.c_[np.clip(T,0,1)**(1/2.2),np.clip(E,0,1)]))
     bz=np.load(f'{S}/brk.npz')
     for k in sorted(set() if J.get('cfg',{}).get('map') else {'|'.join(q.split('|')[:3]) for q in bz.files}): n,i,mt=k.split('|'); P,N,U,F=[bz[f'{k}|{a}'] for a in 'PNUF']; mesh(f'brk_{n}__{mt}',F=F,pos=('f3',g3(P)),nor=nq(g3(N)),uv=('f2',U.astype('f4')),tint=u8(np.c_[np.ones((len(P),3)),np.zeros(len(P))]))
 # 光の格子
@@ -65,7 +68,7 @@ def lmpack(X):
     a=np.load(f'{S}/lm{X}.npy'); ok=a.sum(-1)>0; a=oidn(a); LM=float(np.percentile(a[ok].max(-1),99.7)); im=(np.clip(a/LM,0,1)**(1/3)*255).round().astype('u1')
     k=np.ones((3,3),np.uint8); bad=~ok; f=im.copy()
     for _ in range(3): d=cv2.dilate(f*(~bad)[...,None].astype('u1'),k); f[bad]=d[bad]; bad&=~(cv2.dilate((~bad).astype('u1'),k)>0)
-    e='_h' if MP=='hall' else ('_yn' if X else '_y') if MP=='yard' else ('_dn' if X else '_d') if DOCK else '_n' if X else ''; Image.fromarray(f).save(f'{D}/t/lm{e}.avif',quality=84,speed=6,subsampling='4:4:4'); Image.fromarray(cv2.resize(f,(2048,2048),interpolation=cv2.INTER_AREA)).save(f'{D}/t/lm2{e}.avif',quality=82,speed=6,subsampling='4:4:4'); json.dump(LM,open(f'{S}/lmmax{X}.json','w')); print('LM max',X,LM,os.path.getsize(f'{D}/t/lm{e}.avif'))
+    e={'metro':'_m','quarry':'_q','slope':'_s'}[MP]+('n' if X else '') if MP in('metro','quarry','slope') else '_h' if MP=='hall' else ('_yn' if X else '_y') if MP=='yard' else ('_dn' if X else '_d') if DOCK else '_n' if X else ''; Image.fromarray(f).save(f'{D}/t/lm{e}.avif',quality=84,speed=6,subsampling='4:4:4'); Image.fromarray(cv2.resize(f,(2048,2048),interpolation=cv2.INTER_AREA)).save(f'{D}/t/lm2{e}.avif',quality=82,speed=6,subsampling='4:4:4'); json.dump(LM,open(f'{S}/lmmax{X}.json','w')); print('LM max',X,LM,os.path.getsize(f'{D}/t/lm{e}.avif'))
 if 'nolm' not in sys.argv: [lmpack(X) for X in ('','n') if os.path.exists(f'{S}/lm{X}.npy') and (X or 'n' not in sys.argv)]
 if prn: tn=json.load(open(f'{S}/tod_n.json')); meta['night']=dict(probe=prn,sun=L3(tn['sun']),sunc=[c*tn['e'] for c in tn['c']],sky=tn['sky'],lmmax=json.load(open(f'{S}/lmmaxn.json')) if os.path.exists(f'{S}/lmmaxn.json') else 1)
 meta['lmmax']=json.load(open(f'{S}/lmmax.json')) if os.path.exists(f'{S}/lmmax.json') else 1
