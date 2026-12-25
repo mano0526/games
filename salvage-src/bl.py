@@ -1,6 +1,6 @@
 # 形づくりの共通部品（numpy で面をためて Blender の物にする）。座標は three.js（y が上）で書き、Blender に入れるとき (x,-z,y) にする
 import numpy as np, math, os
-S = '/tmp/claude-0/s/856406335250/scratchpad'; PH = S + '/ph'; STG = int(os.environ.get('STG', '1')); WK = S + ('/work' if STG == 1 else '/work2')  # 場所ごとの 作業フォルダー
+S = '/tmp/claude-0/s/856406335250/scratchpad'; PH = S + '/ph'; STG = int(os.environ.get('STG', '1')); WK = S + ('/work' if STG == 1 else '/work%d' % STG)  # 場所ごとの 作業フォルダー
 rng = np.random.default_rng(7)
 def rotY(a): c, s = math.cos(a), math.sin(a); return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
 def rotX(a): c, s = math.cos(a), math.sin(a); return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])

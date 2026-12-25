@@ -1,7 +1,7 @@
 # 間接光を焼いて ゲーム用のデータに書き出す：python bake.py [サンプル]
 import sys, bpy, numpy as np, json, os, math, time, cv2
 sys.path.insert(0, '.'); from bl import S, WK, SUND, SUNC
-SPP = int(sys.argv[1]) if len(sys.argv) > 1 else 48; LM = 2048; from bl import STG; OUT = '../salvage/' + ('s2/' if STG == 2 else ''); os.makedirs(OUT + 'mdl', exist_ok=True); os.makedirs(OUT + 'tex', exist_ok=True)
+SPP = int(sys.argv[1]) if len(sys.argv) > 1 else 48; LM = 2048; from bl import STG; OUT = '../salvage/' + ('s%d/' % STG if STG > 1 else ''); os.makedirs(OUT + 'mdl', exist_ok=True); os.makedirs(OUT + 'tex', exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=WK + '/stage.blend'); s = bpy.context.scene; O = bpy.data.objects
 import bmesh
 o = O['paintable']; bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); bad = [f for f in bm.faces if f.normal.z < -.3 or max(v.co.z for v in f.verts) < -2.2]; bmesh.ops.delete(bm, geom=bad, context='FACES'); bm.to_mesh(o.data); bm.free(); print('del', len(bad), 'keep', len(o.data.polygons))

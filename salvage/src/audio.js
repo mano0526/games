@@ -29,6 +29,7 @@ export const SND = {
       case 'killb': N(800, 90, .7, .9, 'lowpass', .9); O(180, 40, .6, .7, 'sawtooth'); O(784, 1568, .3, .2, 'triangle', .06); N(3000, 500, .5, .3, 'bandpass', 1, .08); break;
       case 'clang': for (const [f, g] of [[523, .16], [1187, .14], [1873, .10], [2840, .07]]) O(f * r, f * r * .99, .34, g, 'triangle'); N(5000, 2000, .04, .4, 'bandpass', 1); break;
       case 'break': for (const f of [211, 487, 911, 1630, 2410]) O(f * r, f * .8, .7, .14, 'square'); N(2600, 200, .5, .7, 'bandpass', .6); break;
+      case 'jam': O(150, 60, .5, .4, 'sawtooth'); N(1800, 300, .35, .4, 'bandpass', 2); O(700, 660, .16, .12, 'square', .12); O(700, 660, .16, .12, 'square', .36); break;
       case 'pick': O(880, 1320, .10, .22, 'triangle'); O(1760, 2640, .12, .10, 'sine', .04); break;
       case 'egg': O(1568 * r, 1568 * r, .12, .06, 'sine'); break;
       case 'throw': N(700, 1900, .12, .14, 'bandpass', 1.2); break;

@@ -46,7 +46,7 @@ if LA.ID == 1:
     for x, z, yaw, y in ((-9, 6.09, 0, 2.55), (3.2, 6.1, 0, 2.5), (-12.1, 2.6, 90, 2.5), (12.1, -1.9, 90, 2.4), (-21.1, 4.2, 90, .75), (-21.1, 6.9, 90, .7), (21.1, -2, 90, .75), (21.1, -4.2, 90, .7), (9.6, 15.1, 0, .7), (12.2, 15.1, 0, .75), (13.1, -10.4, 90, 2.4), (13.1, -12.9, 90, 2.3), (-6, 22.08, 0, -.3), (3, 22.08, 0, -.35), (26.08, 6, 90, -.3)): put('old_tyre', x, y - .3, z, yaw + rng.uniform(-6, 6), 1.15, roll=rng.uniform(0, 360) * 0 + .01)
     put('old_tyre', -12.4, 1.41, 12.2, 0, 1, pitch=0); put('old_tyre', -1.4, .1, -15.9, 30, 1.1, pitch=90); put('old_tyre', -1.36, .28, -15.85, 80, 1.1, pitch=88)
     for x, y, z, yaw in ((-12, 7.9, -8.2, 180), (-20.5, 6.2, 8.4, 160), (20.7, 6.2, 8.6, 200), (0, 5.2, 15.1, 180)): put('security_light', x, y, z, yaw)
-else: exec(compile(open('props2.py').read(), 'props2.py', 'exec'))
+else: exec(compile(open('props%d.py' % LA.ID).read(), 'props%d.py' % LA.ID, 'exec'))
 for n in list(src): bpy.data.objects.remove(src[n])
 for n, L in inst.items():
     bpy.ops.object.select_all(action='DESELECT')

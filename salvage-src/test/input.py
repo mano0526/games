@@ -2,7 +2,7 @@
 import sys, json; from shot import *
 k = sys.argv[1]; ok = lambda n, v, d='': print('○' if v else '×', n, d)
 with sync_playwright() as p:
-    b, g, errs = open_page(p, 'salvage.html?manual=1&q=low' + ('&st=1' if '--s2' in sys.argv else ''), 812 if k == 'touch' else 640, 375 if k == 'touch' else 360, k == 'touch'); g.wait_for_function('window.__sv&&(__sv.ready||__sv.err)', timeout=90000)
+    b, g, errs = open_page(p, 'salvage.html?manual=1&q=low' + ('&st=1' if '--s2' in sys.argv else '&st=2' if '--s3' in sys.argv else ''), 812 if k == 'touch' else 640, 375 if k == 'touch' else 360, k == 'touch'); g.wait_for_function('window.__sv&&(__sv.ready||__sv.err)', timeout=90000)
     g.evaluate("()=>{__sv.V.render=()=>{};window.st=n=>{for(let i=0;i<n;i++)__sv.step(1/60)};window.me=()=>{const s=__sv.sim.P[0];return {x:s.p.x,y:s.p.y,z:s.p.z,ink:s.ink,sub:s.sub,sw:s.swim}}}"); st = lambda n: g.evaluate(f'st({n})'); me = lambda: g.evaluate('me()'); S = lambda: g.evaluate('__sv.state')
     if k == 'kb':
         g.click('#go'); st(30); ok('出港で はじまる', S() == 'play'); a = me(); g.keyboard.down('w'); st(40); m = me(); g.keyboard.up('w'); ok('W で 前へ', abs(m['z'] - a['z']) > 1, m); g.mouse.move(320, 180); g.mouse.down(); st(40); g.mouse.up(); n = me(); ok('左クリックで うつ', n['ink'] < m['ink'], n['ink']); g.keyboard.down('Shift'); st(30); n = me(); ok('左シフトで もぐる', n['sw'], n); g.keyboard.up('Shift'); st(20); g.keyboard.down(' '); st(8); g.keyboard.up(' '); n = me(); ok('スペースで とぶ', n['y'] > 3.5, n['y']); st(40); g.keyboard.press('Escape'); st(2); ok('Esc で ひとやすみ', S() == 'pause'); g.keyboard.press('Escape'); st(2); ok('Esc で もどる', S() == 'play')

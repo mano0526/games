@@ -1,10 +1,10 @@
 // 乾ドックの仕掛け「吊り荷」：塔クレーンの うでが 潮ごとに まわり、墨だるの束を つるす。うごきの計算は sim.js の stepL
 import * as T from 'three'; import { mk } from './materials.js'; import { TX } from './stage.js'; import { damp, dampA, clamp } from './util.js';
 const M4 = new T.Matrix4(), V = (x, y, z) => new T.Vector3(x, y, z), UP = V(0, 1, 0);
-function join(L) { // 形を 1つに まとめる
+export function join(L) { // 形を 1つに まとめる
   const A = { position: [], normal: [], uv: [] }; for (const [g0, m] of L) { const g = g0.toNonIndexed(); if (m) g.applyMatrix4(m); for (const k in A) for (const v of g.attributes[k].array) A[k].push(v); } const g = new T.BufferGeometry(); for (const k in A) g.setAttribute(k, new T.Float32BufferAttribute(A[k], k === 'uv' ? 2 : 3)); return g;
 }
-const at = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().makeRotationFromEuler(new T.Euler(rx, ry, rz)).setPosition(x, y, z), rod = (a, b, r, n = 7) => { const d = b.clone().sub(a), l = d.length(), g = new T.CylinderGeometry(r, r, l, n); return [g, new T.Matrix4().compose(a.clone().addScaledVector(d, .5), new T.Quaternion().setFromUnitVectors(UP, d.divideScalar(l)), V(1, 1, 1))]; };
+export const at = (x, y, z, rx = 0, ry = 0, rz = 0) => new T.Matrix4().makeRotationFromEuler(new T.Euler(rx, ry, rz)).setPosition(x, y, z), rod = (a, b, r, n = 7) => { const d = b.clone().sub(a), l = d.length(), g = new T.CylinderGeometry(r, r, l, n); return [g, new T.Matrix4().compose(a.clone().addScaledVector(d, .5), new T.Quaternion().setFromUnitVectors(UP, d.divideScalar(l)), V(1, 1, 1))]; };
 export class Crane {
   constructor(root, [mx, mz]) {
     const mat = (n, t, mul, p) => mk({ name: n, c: TX[t][0], n: TX[t][1], mul, p, def: { DYN: 1 } }), add = (g, m, par) => { const q = new T.Mesh(g, m); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; par.add(q); return q; };

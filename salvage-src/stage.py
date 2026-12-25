@@ -165,12 +165,13 @@ def lattice(a, b, w0, w1, seg, up=(0, 1, 0), m='mast', t=.09):
     for i in range(seg):
         for k in range(4):
             p, q = S4[k], S4[(k + 1) % 4]; D.beam(c(i, *p), c(i + 1, *q) if (i + k) % 2 else c(i + 1, *p) * 0 + c(i + 1, *q), t * .55, t * .55, m, tint(.12), kind='L'); D.beam(c(i, *p), c(i, *q), t * .5, t * .5, m, tint(.12), kind='L')
-MX, MZ = BY['CR']['c']; lattice((MX, 3.4, MZ), (MX, 19, MZ), 1.6, 1.5, 13); D.box((MX, 3.5, MZ), (2.5, .22, 2.5), 'beam', b=.03)
-JD = np.array([-.91, 0, .41]) if LA.ID == 1 else np.array([.55, 0, -.835]); JA = np.array([MX, 19.6, MZ]); lattice(JA - JD * 6, JA + JD * 20, 1.1, .7, 20); lattice((MX, 19, MZ), (MX, 23, MZ), 1.1, .3, 4)
-for q in (19, 11, 4): D.tube([(MX, 23, MZ), JA + JD * q + [0, .4, 0]], .022, 'galv', n=5)
-D.tube([(MX, 23, MZ), JA - JD * 5.6 + [0, .4, 0]], .03, 'galv', n=5)
-for k in range(3): D.box((0, 0, 0), (1.5, 1.5, .5), 'conc', tint(.1), R=rotY(math.atan2(JD[0], JD[2])), T=JA - JD * (5.4 - k * .56) - [0, .8, 0], b=.04)
-CB = JA + JD * 1.6 - [0, 1.5, 0]; Rj = rotY(math.atan2(JD[0], JD[2])); D.box((0, 0, 0), (1.3, 1.7, 1.6), 'mast', R=Rj, T=CB, b=.05); D.box((0, .15, .3), (1.34, .9, 1.1), 'glass', R=Rj, T=CB, b=.03); D.box((0, .9, 0), (1.5, .08, 1.8), 'mast', R=Rj, T=CB, b=.02)
+if 'CR' in BY:
+    MX, MZ = BY['CR']['c']; lattice((MX, 3.4, MZ), (MX, 19, MZ), 1.6, 1.5, 13); D.box((MX, 3.5, MZ), (2.5, .22, 2.5), 'beam', b=.03)
+    JD = np.array([-.91, 0, .41]) if LA.ID == 1 else np.array([.55, 0, -.835]); JA = np.array([MX, 19.6, MZ]); lattice(JA - JD * 6, JA + JD * 20, 1.1, .7, 20); lattice((MX, 19, MZ), (MX, 23, MZ), 1.1, .3, 4)
+    for q in (19, 11, 4): D.tube([(MX, 23, MZ), JA + JD * q + [0, .4, 0]], .022, 'galv', n=5)
+    D.tube([(MX, 23, MZ), JA - JD * 5.6 + [0, .4, 0]], .03, 'galv', n=5)
+    for k in range(3): D.box((0, 0, 0), (1.5, 1.5, .5), 'conc', tint(.1), R=rotY(math.atan2(JD[0], JD[2])), T=JA - JD * (5.4 - k * .56) - [0, .8, 0], b=.04)
+    CB = JA + JD * 1.6 - [0, 1.5, 0]; Rj = rotY(math.atan2(JD[0], JD[2])); D.box((0, 0, 0), (1.3, 1.7, 1.6), 'mast', R=Rj, T=CB, b=.05); D.box((0, .15, .3), (1.34, .9, 1.1), 'glass', R=Rj, T=CB, b=.03); D.box((0, .9, 0), (1.5, .08, 1.8), 'mast', R=Rj, T=CB, b=.02)
 if LA.ID == 1:
     for x in (-8.25, 4.25):  # 天井クレーンの レールと柱
         D.beam((x, 6.05, 8.6), (x, 6.05, 15.4), .26, .4, 'beam', tint(.1), kind='I')
@@ -193,7 +194,6 @@ if LA.ID == 1:
     for p in ((-20.4, 1.4, 8.3), (-11.3, 1.4, 14.4), (13.2, 1.4, 14.4), (20.3, 1.4, -5.3), (12.3, 3.4, -13.8), (-11.3, 3.4, -7.3), (20.4, 1.4, 8.3), (-20.4, 1.4, -8.3)): bollard(*p)
 if LA.ID == 1:
     rope(cat((-20.4, 1.65, 8.3), (-22, .8, 9.4), .3)); rope(cat((13.2, 1.65, 14.4), (12.4, .8, 16.2), .3)); rope(cat((20.3, 1.65, -5.3), (18.4, .8, -7), .3))
-top = JA + JD * 3
 if LA.ID == 1:
     rope(cat((-12, 8.2, -8.4), (MX - .7, 9.6, MZ - .7), 1.5, 40), .02, 'cable'); rope(cat((-12, 8.2, -8.4), (-20.6, 6.4, 8.6), 1.1, 30), .02, 'cable'); rope(cat((MX + .7, 10.5, MZ), (20.8, 6.4, 8.8), 1.4, 34), .02, 'cable')
 if LA.ID == 1:
@@ -274,7 +274,7 @@ def farcrane(x, z, yaw, k):  # 橋形クレーン
     lattice(q(0, 23, -14), q(0, 24.5, 30), 3 * k, 2 * k, 16, m='fhull', t=.4 * k); lattice(q(0, 23, 0), q(0, 33, 0), 2.4 * k, .8 * k, 4, m='fhull', t=.35 * k); F.tube([q(0, 33, 0), q(0, 25, 26)], .1 * k, 'cable', n=4); F.tube([q(0, 33, 0), q(0, 24, -13)], .1 * k, 'cable', n=4); F.box(q(0, 21, 3), (3 * k, 2 * k, 3 * k), 'fconc', b=.1, scale=5); D = keep
 if LA.ID == 1:
     farcrane(-88, -30, 1.2, 1.15); farcrane(-104, -8, 1.0, 1.15); farcrane(80, -62, -.7, 1.1)
-if LA.ID == 2: exec(compile(open('decor2.py').read(), 'decor2.py', 'exec'))
+if LA.ID > 1: exec(compile(open('decor%d.py' % LA.ID).read(), 'decor%d.py' % LA.ID, 'exec'))
 # ---------- 浮き足場（1つ作って3か所で使う）
 Q = Geo(); kd = D; D = Q
 for x, dx in split(5, .26): Q.box((0, 0, 0), (dx - .014, .06, 6 - r(0, .06)), 'plank', tint(.28), R=rotZ(r(-.012, .012)), T=(x, -.03 + r(-.006, .004), r(-.02, .02)), b=.01, scale=1.7)
@@ -289,7 +289,7 @@ if __name__ == '__main__':
     import bpy; mode = sys.argv[1] if len(sys.argv) > 1 else 'preview'; s = reset()
     M = dict(deck=pbr('deck', 'metal_plate_02', (1.15, 1.12, 1.1), (.05, .8), .35), checker=pbr('checker', 'metal_plate', (1.25, 1.1, 1.05), (0, .85), .45, sat=.55), hull=pbr('hull', 'rusty_metal_04', (1, .95, .92), (0, .9), .25), beam=pbr('beam', 'rust_coarse_01', (.9, .9, .9), (0, .95), .2), plank=pbr('plank', 'weathered_brown_planks', (1.1, 1.05, 1), (.05, .95)), dark=pbr('dark', 'rust_coarse_01', (.3, .3, .3)), conc=pbr('conc', 'concrete_floor_damaged_01', (1.25, 1.2, 1.15), (0, .85)), paint=pbr('paint', 'rusty_metal_sheet', (2.3, 2.3, 2.3), (0, .75), .1), tank=pbr('tank', 'rusty_metal_02', (.75, .74, .7), (0, .75), .3), galv=pbr('galv', 'rusty_metal_sheet', (1, 1, 1), (0, .6), .7), mast=pbr('mast', 'rusty_painted_metal', (1.5, 1.25, .5), (0, .8), .2), rail=pbr('rail', 'rusty_painted_metal', (1.9, 1.7, .7), (0, .8), .2), rope=pbr('rope', 'hessian_230', (.55, .5, .42)), cable=pbr('cable', 'rust_coarse_01', (.12, .12, .12)), net=pbr('net', 'hessian_230', (.25, .4, .33), double=True), barn=pbr('barn', 'concrete_wall_008', (1.2, 1.15, 1.0), water=False), fconc=pbr('fconc', 'concrete_wall_008', (.75, .72, .68)), fhull=pbr('fhull', 'rusty_metal_04', (1, 1, 1), (.1, 1), .1), barrel=pbr('barrel', 'rusty_metal_sheet', (2.2, 2.2, 2.2), (0, .7), .2))
     M['float'] = pbr('float', 'rusty_metal_sheet', (1.5, 1.5, 1.5), (0, .55), water=False)
-    for n, c, e in (('glow', (.05, .8, 1), 4), ('glass', (.02, .03, .035), 0)):
+    for n, c, e in (('glow', (.05, .8, 1), 4), ('warm', (1, .55, .2), 6), ('glass', (.02, .03, .035), 0)):
         m = bpy.data.materials.new(n); m.use_nodes = True; b = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (*c, 1); b.inputs['Roughness'].default_value = .08; b.inputs['Emission Color'].default_value = (*c, 1); b.inputs['Emission Strength'].default_value = e; M[n] = m
     # 網の抜き絵
     import cv2

@@ -7,7 +7,7 @@ const RING = 24, GAP = .1, LATE = .24, r3 = v => typeof v === 'number' ? Math.ro
 const Z = { mx: 0, mz: 0, fire: false, swim: false, jump: false, at: null };
 // 自分のキャラの できごと（どの端末からも 送る）／世界の できごと（部屋主だけ 送る）
 const OWN = new Set(['ink', 'fire', 'wind', 'dive', 'rise', 'plop', 'jump', 'land', 'roll', 'down', 'splash', 'revive', 'toss', 'blast', 'sp', 'spw', 'ray', 'whirl', 'slop', 'sig']);
-const WLD = new Set(['hit', 'clang', 'break', 'kill', 'boom', 'rope', 'pick', 'egg', 'throw', 'deliver', 'quota', 'snarl', 'bite', 'bell', 'rear', 'dash', 'thud', 'gurgle', 'fuse', 'spit', 'bash', 'slam', 'roar', 'horde', 'big', 'boss', 'start', 'clear', 'tide', 'gone', 'foam', 'gunB', 'ldc', 'ldf']);
+const WLD = new Set(['hit', 'clang', 'break', 'kill', 'boom', 'rope', 'pick', 'egg', 'throw', 'deliver', 'quota', 'snarl', 'bite', 'bell', 'rear', 'dash', 'thud', 'gurgle', 'fuse', 'spit', 'bash', 'slam', 'roar', 'horde', 'big', 'boss', 'start', 'clear', 'tide', 'gone', 'foam', 'gunB', 'ldc', 'ldf', 'jam', 'load']);
 const enc = a => a.map(v => Array.isArray(v) ? v.map(r3) : v && typeof v === 'object' ? '@' + v.id : r3(v));
 class Track { // 届いた記録を 少しおくれて なめらかに読む
   constructor() { this.a = []; }
@@ -72,7 +72,7 @@ export class Client extends NetSim {
     for (const s of this.P) if (s === me) { const c = s.carry; s.I = In[s.i] || Z; this.stepP(s, s.I, dt); if (!s.down) s.carry = c; } else this.netP(s, dt);
     if (!me.sub && !me.down) { for (const b of this.P) { if (b === me || b.sub) continue; const x = me.p.x - b.p.x, z = me.p.z - b.p.z, d = Math.hypot(x, z); if (d < .5 && d > .001 && Math.abs(me.p.y - b.p.y) < 1) { me.p.x += x / d * (.5 - d) * .4; me.p.z += z / d * (.5 - d) * .4; } } }
     { const g = this.goal, p = me.p; if (Math.abs(p.y - g.y) < 1.1 && (this.phase === 'play' || this.phase === 'ready')) { const x = p.x - g.x, z = p.z - g.z, u = 1.32 - Math.abs(x), v = 1 - Math.abs(z); if (u > 0 && v > 0) u < v ? p.x += Math.sign(x || 1) * u : p.z += Math.sign(z || 1) * v; } }
-    this.foes(dt); this.stepL(dt); this.stepB(dt); this.stepO(dt); this.stepV(dt); const all = this.P; this.P = [me]; this.solo = 1; this.stepS(dt); this.stepR(dt); this.solo = 0; this.P = all; for (const g of this.eg) { const k = 1 - Math.exp(-14 * dt); g.x += (g.tx - g.x) * k; g.y += (g.ty - g.y) * k; g.z += (g.tz - g.z) * k; }
+    this.foes(dt); this.stepC(dt); this.stepL(dt); this.stepB(dt); this.stepO(dt); this.stepV(dt); const all = this.P; this.P = [me]; this.solo = 1; this.stepS(dt); this.stepR(dt); this.solo = 0; this.P = all; for (const g of this.eg) { const k = 1 - Math.exp(-14 * dt); g.x += (g.tx - g.x) * k; g.y += (g.ty - g.y) * k; g.z += (g.tz - g.z) * k; }
   }
   stepS(dt) { this.nf = 1; super.stepS(dt); this.nf = 0; }
   foes(dt) { const t = now(); this.E = this.E.filter(e => !e.dead && !(e.gone && t > e.gone + .4)); for (const e of this.E) { e.age += dt; e.flash = Math.max(0, e.flash - dt * 7); const q = e.tl.get(); if (!q) continue; const [A, B, u, h] = q, v = Math.min(1, u), x = e.p.x, z = e.p.z; e.p.x = lerp(A[2], B[2], u); e.p.y = lerp(A[3], B[3], u); e.p.z = lerp(A[4], B[4], u); e.yaw = A[5] + wrap(B[5] - A[5]) * v; e.vx = (B[2] - A[2]) / (h || GAP); e.vz = (B[4] - A[4]) / (h || GAP); if (e.st !== B[6]) { e.st = B[6]; e.t = B[7]; } else e.t = A[6] === B[6] ? lerp(A[7], B[7], u) : e.t + dt; e.jaw = lerp(A[8], B[8], v); e.ink = B[9]; e.climb = B[11] & 1; e.gr = B[11] & 2 ? 1 : 0; e.wet = B[11] & 4 ? 1 : 0; e.bs = lerp(A[13], B[13], v); } }

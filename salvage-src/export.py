@@ -1,7 +1,7 @@
 # ゲーム用の書き出し：形（.bin）と 絵（.webp/.jpg）。python export.py stage tex props
 import sys, bpy, numpy as np, json, os, math, cv2
 sys.path.insert(0, '.'); from bl import S, WK, PH
-from bl import STG; OUT = '../salvage/' + ('s2/' if STG == 2 else ''); os.makedirs(OUT + 'mdl', exist_ok=True); os.makedirs(OUT + 'tex', exist_ok=True)
+from bl import STG; OUT = '../salvage/' + ('s%d/' % STG if STG > 1 else ''); os.makedirs(OUT + 'mdl', exist_ok=True); os.makedirs(OUT + 'tex', exist_ok=True)
 def packgeo(groups, path):
     """groups: [dict(name, mat, pos, nor, uv, [uv2], [tint], [lit], [x], idx)] → .bin（先頭に JSON）"""
     blob = b''; meta = []
@@ -77,7 +77,7 @@ if __name__ == '__main__':
         # 空：RGBE を PNG 2枚にせず、対数で 8bit 化した jpg（明るさの幅 0.02〜64）
         a = cv2.imread(WK + '/sky4k.hdr', -1); e = np.clip((np.log2(np.maximum(a, 1e-6)) + 6) / 12, 0, 1); sv((e * 255 + .5).astype('u1'), 'tex/sky.webp', 96)
 # 1つ目の場所と 同じ絵は 置かない（ゲームは tex/ の物を 共用する）
-if STG == 2:
+if STG > 1:
     import filecmp
     for f in os.listdir(OUT + 'tex'):
         if os.path.exists('../salvage/tex/' + f) and filecmp.cmp(OUT + 'tex/' + f, '../salvage/tex/' + f, False): os.remove(OUT + 'tex/' + f)
