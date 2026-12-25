@@ -24,4 +24,5 @@ with sync_playwright() as p:
     for i in range(80):
         g.evaluate('st(6)'); g.wait_for_timeout(60)
         if g.evaluate('__sv.state') == 'end': break
-    g.wait_for_timeout(1500); look('4res'); print('エラー', errs[:4]); b.close()
+    g.wait_for_timeout(1500); look('4res')
+    g.evaluate("()=>{__sv.start(0,1);st(120);const s=__sv.sim;s.wave=28;s.total=1450;s.res=[...Array(28)].map((_,i)=>({got:60+i,need:42+i,ok:true})).concat({got:21,need:70,ok:false});s.score.forEach((q,i)=>{q.d=360+i;q.b=225+i;q.k=1840;q.r=130+i;q.dn=9});const r=__sv.rec();for(const w of [0,4,6])r.m[w]+=30;s.fin(false,'quota')}"); g.evaluate('()=>st(200)'); g.wait_for_timeout(2500); look('5night'); print('エラー', errs[:4]); b.close()
