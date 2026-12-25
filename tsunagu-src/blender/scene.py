@@ -202,4 +202,12 @@ if '--nofog' not in sys.argv:
 # --- カメラ：35mm、肩ごし ---
 c = D.cameras.new('cam'); c.lens = 35; c.sensor_width = 36; co = link(D.objects.new('cam', c)); co.location = (.42, 2.75, 1.82); tg = Vector((.24, -3.0, .95)); co.rotation_euler = (tg - co.location).to_track_quat('-Z', 'Y').to_euler(); c.dof.use_dof = True; c.dof.focus_distance = 6.1; c.dof.aperture_fstop = 3.2; scn.camera = co
 co.keyframe_insert('location', frame=1); co.location.x += .012; co.keyframe_insert('location', frame=2); scn.frame_set(1); scn.render.motion_blur_shutter = .35
-render(out, WW, HH, SPP, .04 if FAST else .01, exposure=float(os.environ.get('EXPO', '0.2')), blur=not FAST)
+go = lambda f: render(f, WW, HH, SPP, .04 if FAST else .01, exposure=float(os.environ.get('EXPO', '0.2')), blur=not FAST)
+N = int(os.environ.get('STRIPS', '0'))
+if not N: go(out)
+else:   # 帯に 分けて 1本ずつ 残す（止まっても、もう一度 動かせば 続きから）。つなぐのは strips.py
+    import time
+    for i in range(N):
+        f = f'{out[:-4]}_{N}_{i:02d}.png'
+        if os.path.exists(f): continue
+        r = scn.render; r.use_border = True; r.use_crop_to_border = False; p_ = 32 / WW; r.border_min_x = max(0, i / N - p_); r.border_max_x = min(1, (i + 1) / N + p_); r.border_min_y = 0; r.border_max_y = 1; t0 = time.time(); go(f[:-4] + '.tmp.png'); os.replace(f[:-4] + '.tmp.png', f); print('帯', i, round(time.time() - t0), '秒', flush=True)
