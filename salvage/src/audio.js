@@ -53,6 +53,8 @@ export const SND = {
       case 'whirl': N(260, 900, 4, .7, 'bandpass', 1.6, 0, .6, 1); O(60, 120, 4, .4, 'sine', 0, .6); N(1400, 500, 3.6, .22, 'bandpass', 3, .2, .8); break;
       case 'tock': O(980 * r, 620, .08, .3, 'triangle'); N(2600, 1200, .04, .25, 'bandpass', 2); break;
       case 'blast': O(130 * r, 34, .55, 1.0); N(1700, 120, .55, .95, 'lowpass', .8); N(5200, 1200, .16, .4, 'bandpass', .6); N(700, 2400, .35, .25, 'bandpass', 2, .06, .05); O(520, 120, .16, .35, 'triangle'); break;
+      case 'steal': O(880, 440, .18, .2, 'square'); O(660, 330, .22, .2, 'square', .16); N(2400, 900, .2, .2, 'bandpass', 3); break;
+      case 'dome': [262, 392, 523, 659].forEach((f, i) => O(f, f * 1.003, 2.2, .14, 'sine', i * .08, .06)); N(300, 1600, .6, .3, 'bandpass', 1.2); break;
       case 'spok': [784, 1047, 1319, 1568].forEach((f, i) => { O(f, f, .5, .16, 'triangle', i * .06); O(f * 2, f * 2, .3, .06, 'sine', i * .06); }); break;
       case 'sp': O(98, 392, .5, .5, 'sawtooth', 0, .02); O(196, 784, .5, .3, 'square', .04, .02); N(400, 5200, .5, .5, 'bandpass', 1, 0, .2); [523, 784, 1047].forEach((f, i) => O(f, f, .9, .2, 'triangle', .28 + i * .02)); break;
       case 'ray': O(220 * r, 180, .16, .22, 'sawtooth'); O(1760 * r, 1300, .14, .10, 'triangle'); N(4200, 1800, .15, .25, 'bandpass', .7); break;
