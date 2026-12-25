@@ -1,6 +1,7 @@
 /* 勝敗を決める計算だけ。描画・音・時計・乱数は使わない（あとでオンラインにするとき 両方の端末で同じ結果にするため）。
    長さは 1/1000 m の整数、時間は 1/60 秒のコマ。状態 S は JSON にできる物だけで持つ。 */
 export const L=1,R=2,U=4,D=8,P1=16,P2=32,P3=64,SP=128,TH=256,IM=512,PA=1024,AS=2048,K1=4096,K2=8192,K3=16384; // クラシック：P1〜3＝弱中強パンチ、K1〜3＝弱中強キック／モダン：P1〜3＝弱中強
+export const OPEN=3000; // 開幕の間合い(mm)。測った結果：2500 だと 前ステップ1回で 小パンチまで とどく（近すぎ）。3000 なら 長い技だけ とどく
 export const WALL=4600,ROUND=99*60,BAR=1000,DMAX=6000,SLV=10000,SMAX=30000;
 const BODY=430,GRAV=12,HB=330; // からだの半分のはば／重力／やられ判定の半分のはば
 
@@ -82,7 +83,7 @@ const nf=(c,x,f)=>({c,x,y:0,vx:0,vy:0,f,hp:CH[c].hp,dg:DMAX,bo:0,st:'idle',t:0,m
   buf:'',bk:0,bd:0,bt:0,bas:0,prev:0,used:0,dealt:0,lh:-999,pw:100,arm:0,rb:0,cv:0,rt:'',ri:0,rq:0,h:[],dt:0,dd:0,ps:0,pt:0,lo:0,aid:0,la:0,an:0,ex:100,ti:0,sl:1});
 export const TC={hp:1,dg:1,sg:1,ct:0}; // 練習の設定：体力を もどす／気力へらない／超必殺ゲージ満タン／ct 0ふつう 1カウンター 2スキに命中
 export function newMatch(c0,c1,need=2,training=0,md=[1,1]){const S={fr:0,need,tr:training?1:0,tc:{...TC},md:[...md],win:[0,0],rd:0,ev:[],f:[],sg:[0,0],id:1};S.cs=[c0,c1];round(S);return S}
-function round(S){S.rd++;S.ph='intro';S.pt=0;S.stop=0;S.time=ROUND;S.last=-1;S.pr=[];S.f=[nf(S.cs[0],-1250,1),nf(S.cs[1],1250,-1)]}
+function round(S){S.rd++;S.ph='intro';S.pt=0;S.stop=0;S.time=ROUND;S.last=-1;S.pr=[];S.f=[nf(S.cs[0],-OPEN/2,1),nf(S.cs[1],OPEN/2,-1)]}
 const set=(p,st)=>{p.st=st;p.t=0};
 const FREE={idle:1,walkF:1,walkB:1,crouch:1,pg:1};
 export const isFree=p=>!!FREE[p.st];
