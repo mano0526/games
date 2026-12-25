@@ -2,7 +2,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, json, numpy as np, cv2, glob; from PIL import Image
 S = os.environ['S']; D = sys.argv[1]; W = sys.argv[2:]; os.makedirs(D + '/t', exist_ok=True)
-MJ = json.load(open(f'{S}/lights.json'))['mat']; IJ = json.load(open(f'{S}/items.json')) if os.path.exists(f'{S}/items.json') else {}; IJ.update(json.load(open(f'{S}/furn.json')) if os.path.exists(f'{S}/furn.json') else {})
+MJ = json.load(open(f'{S}/lights.json'))['mat']; IJ = json.load(open(f'{S}/items.json')) if os.path.exists(f'{S}/items.json') else {}; IJ.update(json.load(open(f'{S}/furn.json')) if os.path.exists(f'{S}/furn.json') else {}); IJ.update(json.load(open(f'{S}/street.json')) if os.path.exists(f'{S}/street.json') else {})
 def fillhole(a, ok):   # 島の外を まわりの色で うめる（引いて 押しもどす）
     L = [(a * ok[..., None], ok.astype(np.float32))]
     while min(L[-1][1].shape) > 2: x, w = L[-1]; h, k = w.shape; L.append((cv2.resize(x, (k // 2, h // 2), interpolation=cv2.INTER_AREA), cv2.resize(w, (k // 2, h // 2), interpolation=cv2.INTER_AREA)))
@@ -51,6 +51,16 @@ if 'geo' in W:
                 ok = bad & (c > 0); a[ok] = s[ok] / c[ok][:, None, None]; bad &= ~ok
             g[n + t] = dict(dim=[q['x'][2], q['y'][2], len(q['z'])], **q); np.moveaxis(np.concatenate([a, np.ones((*a.shape[:-1], 1))], -1), 3, 0).astype('f2').tofile(f'{D}/pb_{n}{t}.bin'); print(n, t, a.mean((0, 1, 2)).round(3).tolist(), bad.sum())
     json.dump(dict(mx=mx, grid=g), open(f'{S}/geo.json', 'w'))
+if 'op' in W:   # 商店街の 灯り：R 向かい・G ならび・B 提灯。と、店の 中の 絵
+    from dn import oidn; L = []
+    ok = np.load(f'{S}/lm_st.npy').sum(-1) > 0
+    for i in range(3): a = np.load(f'{S}/lm_stop{i}.npy'); a = oidn(fillhole(a, ok).astype(np.float32)); L.append(a.mean(-1))
+    a = np.stack(L, -1); print([float(np.percentile(a[ok][:, i], 99.8)) for i in range(3)]); m = float(np.percentile(a[ok].max(-1), 99.8)); Image.fromarray((np.clip(a / m, 0, 1) ** (1 / 3) * 255 + .5).astype('u1')[::-1]).save(f'{D}/t/lm_sto.webp', quality=92, method=5); q = json.load(open(f'{S}/lm.json')); q['sto'] = m; json.dump(q, open(f'{S}/lm.json', 'w'))
+if 'rm' in W:
+    os.environ['OPENCV_IO_ENABLE_OPENEXR'] = '1'; import OpenEXR; Q = {}
+    for f in sorted(glob.glob(f'{S}/m_*.exr')):
+        k = os.path.basename(f)[2:-4]; e = OpenEXR.File(f).channels(); a = (e['RGB'].pixels if 'RGB' in e else e['RGBA'].pixels[..., :3] if 'RGBA' in e else np.stack([e[c].pixels for c in 'RGB'], -1)).astype('f4'); l = a.mean(-1); m = float(np.median(l)) * 5.5 + 1e-4; a = a / m; a = np.where(a > .6, .6 + .4 * (1 - np.exp(-(a - .6) / .4)), a); Image.fromarray((np.clip(a, 0, 1) ** (1 / 2.2) * 255 + .5).astype('u1')).save(f'{D}/t/rm_{k}.webp', quality=88, method=5); Q[k] = json.load(open(f'{S}/m_{k}.json')); print(k, round(m, 3))
+    json.dump(Q, open(f'{S}/rm.json', 'w'))
 if 'lm' in W:
     from dn import oidn; Q = {}
     for g in ('in', 'st'):
@@ -118,4 +128,4 @@ if 'ppl' in W:   # 客の 絵（同じ物は 1まい）
     json.dump(A, open(f'{S}/pp.json', 'w')); print('客', len(A), '絵', len(done))
 if 'json' in W:
     r = lambda f: json.load(open(f'{S}/{f}.json')) if os.path.exists(f'{S}/{f}.json') else {}; keep = ('tex', 'ct', 'tint', 'ro', 'me', 'ns', 'dirt', 'dc', 'wear', 'wc', 'em', 'emc', 'alpha', 'coat', 'sss', 'thick'); DEF = dict(me=0, ns=1., wear=0, em=0, alpha=0, coat=0, sss=0, tex=None, ct=None)
-    J = dict(mat={m: {a: v for a, v in k.items() if a in keep and DEF.get(a, '') != v} for m, k in {**MJ, **{'i_' + a: b for a, b in IJ.items()}}.items()}, light=[l for l in json.load(open(f'{S}/lights.json'))['light']], geo=r('geo'), lm=r('lm'), tex=r('tex'), pm=r('pm'), env=r('env'), ppl=r('pp'), pan=json.load(open(f'{S}/lights.json'))['pan']); json.dump(J, open(f'{D}/world.json', 'w'), ensure_ascii=False, separators=(',', ':')); print('json', os.path.getsize(f'{D}/world.json') >> 10, 'KB')
+    J = dict(mat={m: {a: v for a, v in k.items() if a in keep and DEF.get(a, '') != v} for m, k in {**MJ, **{'i_' + a: b for a, b in IJ.items()}}.items()}, light=[l for l in json.load(open(f'{S}/lights.json'))['light']], geo=r('geo'), lm=r('lm'), rm=r('rm'), tex=r('tex'), pm=r('pm'), env=r('env'), ppl=r('pp'), pan=json.load(open(f'{S}/lights.json'))['pan']); json.dump(J, open(f'{D}/world.json', 'w'), ensure_ascii=False, separators=(',', ':')); print('json', os.path.getsize(f'{D}/world.json') >> 10, 'KB')

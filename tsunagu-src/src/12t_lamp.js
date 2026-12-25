@@ -42,4 +42,4 @@ const Lamp = {
 { const wd = Cr.wild; Cr.wild = function (e, dt, night, q) { if (Lamp.lure(e, dt, night, q)) return; return wd.call(this, e, dt, night, q); };
   const rt = Catch.rate; Catch.rate = function (e) { const o = rt.call(this, e); if (e.gaz > 0) o.r *= LA.pow; return o; };
   const bg = Catch.begin; Catch.begin = function (e, k) { const z = e.gaz > 0; bg.call(this, e, k); if (z) { e.gaz = 1; Fx.num(e.pos, '見とれていた！', '#ffc070', 1.3, e.hh + .9); } }; }
-QUESTS.push({ t: '夜に ちょうちんを ともし、夜の シマモノを さそう', h: 'lamp', on: 'lure', n: 1, rw: { rope2: 4, g_bolt: 3 }, tip: 'モリモリ島の ホタビや フクロワは 灯りに 見とれる。走ると にげる' });
+QUESTS.push({ t: '夜に ちょうちんを ともし、夜の シマモノを さそう', h: 'lamp', on: 'lure', n: 1, rw: { rope2: 4, g_bolt: 3 }, tip: '夜だけ 出る フトモンガは 灯りに 見とれる。走ると にげる' });
