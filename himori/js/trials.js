@@ -100,3 +100,10 @@ export const FIT=[{n:'藍',need:0},
  {n:'金の夜明け',need:26,p:{c1:0x6b5426,c2:0x2e2419,lace:0x8a6a26,cord:0xd8b45a,lq:0x3a2a14,sash:0x7a1f16,col:0xe6d8b0},cape:0xb8954a,tr:[1.35,1.05,.55]},
  // 「完」を見た人だけ
  {n:'先代の白',need:9999,p:{c1:0xbdb6a6,c2:0x8f897c,lace:0xb3aa95,cord:0xd8b45a,lq:0x2a2622,sash:0x7a1f16,col:0xe6dfce},cape:0xcfc7b4,tr:[1.3,1.15,.8]}];
+// 今日の一本：日付から 顔ぶれ・空・護り札・場所が決まる（だれが遊んでも その日は同じ）。休んでも 何も減らない
+export const DNM={bandit:'野盗',spear:'槍',archer:'弓',brute:'金棒',ronin:'浪人',shinobi:'忍び',sohei:'僧兵',twin:'双子',tate:'盾',hiya:'火矢'};
+export function dayT(d=new Date()){const y=d.getFullYear(),m=d.getMonth()+1,dd=d.getDate(),day=y*10000+m*100+dd;let s=day*2654435761>>>0;const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};for(let i=0;i<4;i++)r();
+ const sky=r()*4|0,C={bandit:1,spear:1.6,archer:1.7,ronin:1.8,shinobi:2.1,brute:3.2,sohei:2.6,tate:2,hiya:2},ks=Object.keys(C).filter(k=>k!=='hiya'||sky===3).filter(k=>k!=='bandit');const pick=[];while(pick.length<3){const k=ks[r()*ks.length|0];if(!pick.includes(k))pick.push(k)}
+ const wave=(b,first)=>{const o=[];while(o.length<4){const c=[...pick,'bandit'].filter(k=>C[k]<=b&&(k==='bandit'||o.filter(q=>q===k).length<2));if(!c.length)break;const k=first&&!o.length&&C[first]<=b?first:c[r()*c.length|0];o.push(k);b-=C[k]}return o.map((k,i)=>[k,(i%2?1:-1)*(o.length>1?1.7+1.4*(i>>1):0),k==='archer'||k==='hiya'?8.5:4+(i>>1)*1.6])};
+ const w=[wave(3.3,pick[0]),wave(4.8,pick[1]),wave(6.4,pick[2])];if(r()<.3)w[2]=[['twin',-1.6,4],['twin',1.6,4],[pick[0],0,pick[0]==='archer'||pick[0]==='hiya'?8.5:6]];
+ return{k:'day',day,n:'今日の 一本',dt:`${m}月${dd}日`,a:[1,3,4][r()*3|0],w,fu:r(),time:32,sky,...[{},{night:1},{snow:r()<.4?2:1},{fire:1}][sky]}}
