@@ -174,4 +174,4 @@ body:has(#gift:not([hidden])) #tool{top:14%!important}
 /* 壁の のぼり方：上向きの 矢印が はねる */
 #mk .wup svg{animation:wup .6s infinite ease-in-out}@keyframes wup{50%{transform:translateY(-35%)}}
 /* いま 効く：水色に 光って はねる */
-#mk .wk svg{animation:wup .35s infinite ease-in-out;background:#16a9c4;border-radius:50%;padding:.15em;box-shadow:0 0 0 .22em #fff,0 0 1.4em #5fe3f2}#mk .far.wk svg{width:calc(4.6*var(--s));height:calc(4.6*var(--s))}
+#mk .wk svg{animation:wup .35s infinite ease-in-out;background:#c01f78;border-radius:50%;padding:.15em;box-shadow:0 0 0 .22em #fff,0 0 1.4em #ff5cb4}#mk .far.wk svg{width:calc(4.6*var(--s));height:calc(4.6*var(--s))}
