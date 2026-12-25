@@ -5,6 +5,7 @@ export const HARB={map:'port',b:[-37.6,37.6,-16.6,27.2],nb:[-37.5,37.5,-16.5,27]
 export class Phys{
  constructor(col,ramp,C){this.C=C||HARB;this.B=col.map((c,i)=>{const [x,y,z,hx,hy,hz,a,k]=c;return {i,x,y,z,hx,hy,hz,c:Math.cos(a),s:Math.sin(a),k,lo:y-hy,hi:y+hy,r:Math.hypot(hx,hz),on:1}});this.L=ramp.filter(r=>r[7]).map(r=>{const [ax,ay,az,bx,by,bz]=r,l=Math.hypot(bx-ax,bz-az);return {ax,ay,az,bx,by,bz,dx:(bx-ax)/l,dz:(bz-az)/l}});/* はしご：下の足もと a → 上の足もと b */this.R=ramp.filter(r=>!r[7]).map(r=>{const [ax,ay,az,bx,by,bz,w]=r;const dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz);return {ax,ay,az,by,dx:dx/l,dz:dz/l,l,w:w/2}});
   this.G=new Map();const s=2;for(const b of this.B)for(let i=Math.floor((b.x-b.r-.5)/s);i<=Math.floor((b.x+b.r+.5)/s);i++)for(let j=Math.floor((b.z-b.r-.5)/s);j<=Math.floor((b.z+b.r+.5)/s);j++){const k=i*1000+j;let l=this.G.get(k);if(!l)this.G.set(k,l=[]);l.push(b)}
+  /* 見通し用の 写し（あとから 足した 物は 入らない） */this.Q=new Map([...this.G].map(([k,l])=>[k,l.slice()]));this.n0=this.B.length;this.qs=new Int32Array(this.n0);this.qn=0;
   /* 動く 大きな箱（電車）：いつもは 消えていて、通る間だけ 弾と 見通しを さえぎる */const q=this.C.train;this.tb=null;if(q)this.B.push(this.tb={i:-1,x:0,y:q.h/2+.2,z:0,hx:q.L/2,hy:q.h/2-.2,hz:q.w,c:1,s:0,k:9,lo:.4,hi:q.h,r:Math.hypot(q.L/2,q.w),on:0})}
  // 電車に 当たるまでの 距離（なければ 0）
  trHit(o,d,mx){const b=this.tb;if(!b||!b.on)return 0;let a=0,c=mx,ax=0;for(let i=0;i<3;i++){const p=o[i]-[b.x,b.y,b.z][i],h=[b.hx,b.hy,b.hz][i],v=d[i];if(Math.abs(v)<1e-9){if(Math.abs(p)>h)return 0;continue}let m=(-h-p)/v,n=(h-p)/v;if(m>n)[m,n]=[n,m];if(m>a){a=m;ax=i}c=Math.min(c,n);if(a>c)return 0}if(a<=0)return 0;const n=[0,0,0];n[ax]=-Math.sign(d[ax]);return {d:a,n}}
@@ -24,10 +25,15 @@ export class Phys{
  ladAt(x,z,y,vx,vz){for(const l of this.L){const u=vx*l.dx+vz*l.dz;if(y>l.by-.5){/* 上から おりる */if(y<l.by+.4&&u<-.5&&Math.hypot(x-(l.bx+l.ax)/2,z-(l.bz+l.az)/2)<.62&&(x-l.bx)*l.dx+(z-l.bz)*l.dz>-1.1)return l}else if(y>l.ay-.4&&u>.5&&Math.hypot(x-l.ax,z-l.az)<.5)return l}return null}
  // 見通し：さえぎられる所までの わりあい（1＝通る）
  // 返すのは 距離ではなく、a→b の 何割で 当たったか（0〜1。1＝当たらない）
- ray(ax,ay,az,bx,by,bz,sight=1){const dx=bx-ax,dy=by-ay,dz=bz-az;let t=1;for(const b of this.B){if(!b.on||(sight&&(b.k===1||b.k===2||b.k===3)))continue;
+ // 通り道の ます（2m）に かかる 箱だけ 調べる。ぜんぶ 調べていた時と 同じ 答え（確かめは test/ray.mjs）
+ ray(ax,ay,az,bx,by,bz,sight=1){const dx=bx-ax,dy=by-ay,dz=bz-az,L=dx*dx+dz*dz,B=this.B,qs=this.qs,n=++this.qn;let t=1;
+  const i0=Math.floor(Math.min(ax,bx)/2),i1=Math.floor(Math.max(ax,bx)/2);for(let i=i0;i<=i1;i++){let z0=az,z1=bz;if(i0!==i1){let u=(i*2-ax)/dx,v=(i*2+2-ax)/dx;if(u>v)[u,v]=[v,u];u=cl(u);v=cl(v);z0=az+dz*u;z1=az+dz*v}if(z0>z1)[z0,z1]=[z1,z0];
+   for(let j=Math.floor((z0-.01)/2),j1=Math.floor((z1+.01)/2);j<=j1;j++){const l=this.Q.get(i*1000+j);if(l)for(const b of l){if(qs[b.i]===n)continue;qs[b.i]=n;t=this.ray1(b,ax,ay,az,dx,dy,dz,L,t,sight)}}}
+  for(let i=this.n0;i<B.length;i++)t=this.ray1(B[i],ax,ay,az,dx,dy,dz,L,t,sight);return t}
+ ray1(b,ax,ay,az,dx,dy,dz,L,t,sight){if(!b.on||(sight&&(b.k===1||b.k===2||b.k===3)))return t;
    // 大まかに
-   const px=b.x-ax,pz=b.z-az;const L=dx*dx+dz*dz;const q=L>1e-9?cl((px*dx+pz*dz)/L):0;const ex=px-dx*q,ez=pz-dz*q;if(ex*ex+ez*ez>b.r*b.r)continue;
-   const ox=-px*b.c+pz*b.s,oz=-px*b.s-pz*b.c,ux=dx*b.c-dz*b.s,uz=dx*b.s+dz*b.c,oy=ay-b.y;let a=0,c=t;let ok=1;for(const [o,d,h] of[[ox,ux,b.hx],[oy,dy,b.hy],[oz,uz,b.hz]]){if(Math.abs(d)<1e-9){if(Math.abs(o)>h){ok=0;break}continue}let m=(-h-o)/d,n=(h-o)/d;if(m>n)[m,n]=[n,m];a=Math.max(a,m);c=Math.min(c,n);if(a>c){ok=0;break}}if(ok&&a<t)t=a}return t}
+   const px=b.x-ax,pz=b.z-az;const q=L>1e-9?cl((px*dx+pz*dz)/L):0;const ex=px-dx*q,ez=pz-dz*q;if(ex*ex+ez*ez>b.r*b.r)return t;
+   const ox=-px*b.c+pz*b.s,oz=-px*b.s-pz*b.c,ux=dx*b.c-dz*b.s,uz=dx*b.s+dz*b.c,oy=ay-b.y;let a=0,c=t;let ok=1;for(const [o,d,h] of[[ox,ux,b.hx],[oy,dy,b.hy],[oz,uz,b.hz]]){if(Math.abs(d)<1e-9){if(Math.abs(o)>h){ok=0;break}continue}let m=(-h-o)/d,n=(h-o)/d;if(m>n)[m,n]=[n,m];a=Math.max(a,m);c=Math.min(c,n);if(a>c){ok=0;break}}if(ok&&a<t)t=a;return t}
  los(a,b){return this.ray(a[0],a[1],a[2],b[0],b[1],b[2])>=.999}
 }
 // 歩ける所の 網
