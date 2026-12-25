@@ -36,6 +36,8 @@ def kl(i): return mix((thump(260, 70, .2, 40, .045), .9, 0), (spit(.16, 260, 320
 add('kill', -19, *many(kl, 3))
 add('killb', -13, mix((thump(150, 32, .9, 14, .22), 1, 0), (cut(rec(P + 'BDrumNewhit_v7_rr1*'), 1.0, .5), .8, 0), (spit(.7, 150, 3600, .12), .8, 0), (wet(.9, 150, 200, 2300), .7, .05), (cut(rec(P + 'cymbal-crashshort*'), .9, .6), .22, 0), (GL(1, 1.2), .3, .10), (GL(1.5, 1.2), .3, .18), (GL(2, 1.2), .3, .26)))
 add('clang', -21, *many(lambda i: mix((cut(rt(rec(P + 'Anvil_Hit1_v%d*' % (i + 1)), .8 + .1 * i), .5, .35), 1, 0), (spit(.03, 2500, 9000, .006), .3, 0)), 3))
+add('glass', -16, *many(lambda i: mix((cut(rt(rec(M1 + 'glass_break2*'), 1.1 + .12 * i), .9, .5), 1, 0), (thump(420, 160, .08), .5, 0), (GL(1.7 + .2 * i, .3), .35, .02)), 2))
+add('bellx', -15, mix((cut(rt(rec(P + 'BrakeDrum1_Hammer_v3*'), .62), 1.4, .9), 1, 0), (cut(rt(rec(P + 'Anvil_Hit1_v3*'), .7), .8, .5), .6, .01), (cut(rec(M1 + 'glass_break2*'), .6, .4), .3, .03), (thump(140, 50, .3), .7, 0)))
 add('break', -15, mix((cut(rt(rec(P + 'Anvil_Hit1_v3*'), .55), 1.0, .6), .9, 0), (cut(rt(rec(P + 'BrakeDrum1_Hammer_v3*'), .7), 1.0, .6), .7, .03), (cut(rec(M1 + 'glass_break2*'), 1.0, .4), .45, .02), (thump(120, 40, .4), .8, 0), (cut(rt(rec(P + 'BrakeDrum1_Hammer_v1*'), 1.1), .5, .3), .35, .30), (cut(rt(rec(P + 'BrakeDrum1_Hammer_v1*'), 1.3), .5, .3), .22, .46)))
 add('jam', -20, mix((cut(rt(rec(P + 'Ratchet1-Fast*'), .7), .45, .1), .8, 0), (thump(130, 50, .3), .7, 0), (spit(.5, 1500, 7000, .15, .05), .4, .1)))
 add('bash', -17, mix((cut(rt(rec(P + 'BrakeDrum1_Hammer_v3*'), .6), .7, .4), .7, 0), (thump(100, 36, .35, 24, .09), 1, 0)))

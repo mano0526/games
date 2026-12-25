@@ -73,6 +73,7 @@ export const SND = {
       case 'kill': N(1200, 200, .30, .55, 'lowpass', 1); O(520 * r, 90, .24, .32, 'triangle'); O(1046, 1568, .14, .14, 'sine', .03); N(4200, 900, .22, .16, 'bandpass', 2, .05); break;
       case 'killb': N(800, 90, .7, .9, 'lowpass', .9); O(180, 40, .6, .7, 'sawtooth'); O(784, 1568, .3, .2, 'triangle', .06); N(3000, 500, .5, .3, 'bandpass', 1, .08); break;
       case 'clang': for (const [f, g] of [[523, .16], [1187, .14], [1873, .10], [2840, .07]]) O(f * r, f * r * .99, .34, g, 'triangle'); N(5000, 2000, .04, .4, 'bandpass', 1); break;
+      case 'glass': for (const f of [2100, 3170, 4400, 5900]) O(f * r, f * .97, .3, .1, 'triangle'); N(6000, 3000, .2, .5, 'highpass', 1); break; case 'bellx': for (const f of [311, 740, 1290, 1930]) O(f * r, f * .9, .9, .14, 'triangle'); N(2600, 300, .3, .6, 'bandpass', .8); break;
       case 'break': for (const f of [211, 487, 911, 1630, 2410]) O(f * r, f * .8, .7, .14, 'square'); N(2600, 200, .5, .7, 'bandpass', .6); break;
       case 'jam': O(150, 60, .5, .4, 'sawtooth'); N(1800, 300, .35, .4, 'bandpass', 2); O(700, 660, .16, .12, 'square', .12); O(700, 660, .16, .12, 'square', .36); break;
       case 'pick': O(880, 1320, .10, .22, 'triangle'); O(1760, 2640, .12, .10, 'sine', .04); break;
