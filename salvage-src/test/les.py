@@ -9,5 +9,5 @@ with sync_playwright() as p:
         g.evaluate("()=>{document.querySelector('#ot').click();document.querySelector('#les1').click()}"); g.evaluate(f"()=>document.querySelector('#l{k}').click()")
         r = g.evaluate("""()=>{const S=__sv.sim,st=S.step.bind(S);S.step=(d,I)=>{const q=S.o.human[0];I[q]=window.__think(S,S.P[q],d);st(d,I)};
           let i=0,n=0;const t=[];for(;i<5400;i++){__sv.step(1/60);const m=document.querySelectorAll('#les li.y').length;if(m>n){n=m;t.push((i/60).toFixed(0)+'秒:'+m)}if(document.querySelector('#les p'))break}
-          return [document.querySelector('#les h3').textContent,document.querySelector('#les p')?'○':'×',t.join(' '),'次',document.querySelector('#les button')?.textContent||'']}"""); print(*r, flush=True)
+          return [document.querySelector('#les h3').textContent,document.querySelector('#les p')?'○':'×',S.boss?'のこり'+Math.round(S.boss.hp)+' st'+S.boss.st:'',S.P[S.o.human[0]].w,t.join(' '),'次',document.querySelector('#les button')?.textContent||'']}"""); print(*r, flush=True)
     print('エラー', errs)
