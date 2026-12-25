@@ -3,7 +3,8 @@
 export const DT=1/60;
 // ステージ：half＝はしまで、edge0＝ここから外が 崖ぎわ、pil＝足場の下の 柱の太さ、bell＝大鐘（たたくと 鳴らした人以外を 外へ おし出す）
 export const STAGES=[{key:'bridge',name:'潮鳴りの石橋',desc:'広い・動くリフト',short:'石橋',half:11,pil:5.9,plats:[{x:-6.4,y:2.9,w:4.6},{x:1.9,y:5.4,w:4.4},{x:8.3,y:2.8,w:2.9,lift:1}],blast:{x:21,top:16.5,bot:-12},edge0:7.2},
- {key:'bell',name:'雪夜の鐘楼',desc:'せまい・大鐘が おし出す',short:'鐘楼',half:9.5,pil:5.9,plats:[{x:-6,y:2.9,w:3.8},{x:6,y:2.9,w:3.8}],blast:{x:19.5,top:16.5,bot:-12},edge0:5.9,bell:{x:0,y:6.05,r:.95,hh:.75,cd:540,v:27,push:13}}];
+ {key:'bell',name:'雪夜の鐘楼',desc:'せまい・大鐘が おし出す',short:'鐘楼',half:9.5,pil:5.9,plats:[{x:-6,y:2.9,w:3.8},{x:6,y:2.9,w:3.8}],blast:{x:19.5,top:16.5,bot:-12},edge0:5.9,bell:{x:0,y:6.05,r:.95,hh:.75,cd:540,v:27,push:13}},
+ {key:'mesa',name:'朝焼けの一枚岩',desc:'平ら・台も仕掛けも なし',short:'一枚岩',half:9,pil:4.6,plats:[],blast:{x:19.5,top:16,bot:-12},edge0:5.4}];
 export const liftY=t=>3.45+1.35*Math.sin(t*DT*.62);
 // 攻撃の表：st 出るまで／ac 当たる間／rec すき、d ひび、a 角度（度）、b ふっとび土台、g ふっとび伸び
 // hb=[前, 高さ, 半径]（複数可）、mv=[コマ,前,上] の勢い、anim=動きの名前

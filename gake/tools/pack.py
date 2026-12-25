@@ -15,7 +15,8 @@ def img(names,out,q):
             im=premul(Image.open(p)); im.save(os.path.join(D,out),quality=q,method=6,exact=True); s=im.resize((im.width//2,im.height//2),Image.LANCZOS); s.save(os.path.join(D,out.replace('.webp','_s.webp')),quality=q,method=6,exact=True); print(n,im.size,os.path.getsize(os.path.join(D,out))//1024,'KB'); return
 img(['far_hi.png','far_mid.png','far_lo.png'],'far.webp',90); img(['stage_hi.png','stage_mid.png','stage_lo.png'],'stage.webp',90)
 img(['far2_hi.png','far2_mid.png','far2_lo.png'],'far2.webp',90); img(['stage2_hi.png','stage2_mid.png','stage2_lo.png'],'stage2.webp',90)
-for f in('stage.glb','env.hdr','stage2.glb','env2.hdr'):
+img(['far3_hi.png','far3_mid.png','far3_lo.png'],'far3.webp',90); img(['stage3_hi.png','stage3_mid.png','stage3_lo.png'],'stage3.webp',90)
+for f in('stage.glb','env.hdr','stage2.glb','env2.hdr','stage3.glb','env3.hdr'):
     if os.path.exists(S+'/'+f): shutil.copy(S+'/'+f,D)
 for k in('kurogane','shigure','hibana','nagi','lift','bell'):
     d=os.path.join(S,k)

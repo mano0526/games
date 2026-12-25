@@ -141,7 +141,7 @@ function begin(){over=0;names=[];M=new Match(run.pl,run.opt);faceOf(M.f);G.setFi
 // 表示用の顔：色ちがいは 使う時に1回だけ撮る
 function faceOf(L){for(const f of L){const k=f.key+(f.col||0);if(!portr[k])portr[k]=f.col?G.portraits([f.key],f.col)[f.key]:portr[f.key];}}
 function bg(){ // タイトルの うしろでは COM同士が 闘う
- if(M?.demo&&G.sets[1]||run)G.setStage(G.sets[1]?1-G.sid:0);
+ if(M?.demo||run){let n=G.sid;do n=(n+1)%STAGES.length;while(!G.sets[n]);G.setStage(n);}
  const a=[...KEYS].sort(()=>Math.random()-.5);M=new Match([{key:a[0],cpu:3},{key:a[1],cpu:3}],{train:true,stage:G.sid});M.demo=1;G.setFighters(M.f);cams=null;run=null;intro=0;over=0;}
 function pause(){if(scr==='play'&&!over){AU.ui('ok');show('pause');}}
 // ---- メニューの操作（キー・コントローラー共通） ----
@@ -208,4 +208,4 @@ function loop(t){requestAnimationFrame(loop);let dt=(t-lastT)/1000;lastT=t;if(!(
  if(set.auto&&document.visibilityState==='visible'){ft+=(dt*1000-ft)*.04;if(ft>21&&t-slow>2500&&G.scaleK>.5){G.scaleK*=.85;slow=t;G.size();}else if(ft<17.2&&t-slow>14000&&G.scaleK<1&&!loop.up){loop.up=1;G.scaleK=Math.min(1,G.scaleK/.9);slow=t;G.size();}}}
 window.__gk={G,TRIALS,get T(){return T;},get M(){return M;},get scr(){return scr;},act,show,start,setRun(r){run=r;},step,SEL:()=>SEL,FIGHTERS,STAGES,selShow,flourish};
 (async()=>{show('load');vols();G.q=set.q;try{await G.load(p=>{const b=ui.querySelector('.load b');if(b)b.style.width=p*100+'%';});}catch(e){console.error(e);ui.innerHTML=`<div class="load"><p>読みこみに 失敗しました。通信を たしかめて、もう一度 開いてください。</p></div>`;return;}
- G.setQ(set.q);resize();portr=G.portraits(KEYS);bg();show('title');AU.music('menu');setTimeout(()=>G.loadStage(1).catch(()=>{}),1500);requestAnimationFrame(t=>{lastT=t;loop(t);});if(window.NetDB&&NetDB.hub.isHost)setTimeout(()=>act('vs'),300);})();
+ G.setQ(set.q);resize();portr=G.portraits(KEYS);bg();show('title');AU.music('menu');setTimeout(async()=>{for(let i=1;i<STAGES.length;i++)await G.loadStage(i).catch(()=>{});},1500);requestAnimationFrame(t=>{lastT=t;loop(t);});if(window.NetDB&&NetDB.hub.isHost)setTimeout(()=>act('vs'),300);})();

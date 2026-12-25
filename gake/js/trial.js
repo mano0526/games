@@ -15,14 +15,14 @@ export const TRIALS=[
   tick(T){const M=T.M,a=M.f[0],f=M.f[1];quick(f);a.hibi=0;a.guard=Math.max(a.guard,60);},
   foe(T,f){const a=me(T),d=a.x-f.x,o={...NOIN};T.c=(T.c||60)-1;if(a.st==='respawn'||a.st==='hit')return o;if(f.st==='idle'||f.st==='run'){if(Math.abs(d)>1.9){o.x=Math.sign(d);if(Math.abs(d)<2.6)o.x*=.6;}else if(Math.sign(d)!==f.dir&&Math.abs(d)>.2)o.x=Math.sign(d)*.5;else if(T.c<=0){o.s=1;T.c=70;}}return o;},
   ev(e,T){if(e.k==='parry'&&e.f===0)T.add();if(e.k==='hit'&&e.o===0)T.say();}},
- {k:'combo',n:'つなげて 3連',d:'間を あけずに 3回つづけて当てる。それを 4回',unit:'回',need:4,lim:60,star:[14,26],st:0,foes:[{cpu:0}],
+ {k:'combo',n:'つなげて 3連',d:'間を あけずに 3回つづけて当てる。それを 4回',unit:'回',need:4,lim:60,star:[14,26],st:2,foes:[{cpu:0}],
   tick(T){const f=T.M.f[1];quick(f);f.hibi=Math.min(f.hibi,12);},ev(e,T){if(e.k==='hit'&&e.f===0&&e.combo===3){T.add();me(T).combo=0;}}},
  {k:'back',n:'崖っぷちの帰還',d:'外へ とばされた所から 6回 もどる。だんだん 遠くなる',unit:'回',need:6,lim:50,star:[14,20],st:0,foes:[],
   tick(T){const M=T.M,f=me(T);if(T.g){const ok=f.ground!==null||f.st==='ledge';if(ok&&f.t>6){T.add();T.g=0;T.p=T.n>=6?999:22;}else if(f.st==='respawn'){T.g=0;T.p=10;T.say('もういちど');}}
    else if((T.p=(T.p??1)-1)<=0){const s=T.s=-(T.s||-1);T.g=1;Object.assign(f,{x:s*(M.S.half+3.4+T.n*.55),y:2.4,vx:s*3,vy:3,kx:0,ky:0,ground:null,st:'air',t:0,jumps:1,free:false,airdodge:false,inv:0,ledgeCd:0,move:null,dir:-s,charging:false,buf:{}});M.ev.push({k:'launch',f:0,x:f.x,y:f.y});}},ev(){}},
  {k:'bell',n:'大鐘を鳴らせ',d:'灯った鐘を たたいて、相手を 合わせて 5人 おし出す',unit:'人',need:5,lim:60,star:[15,26],st:1,foes:[{cpu:1},{cpu:1},{cpu:1}],team:1,
   tick(T){const M=T.M;for(const f of M.f)if(f.i)quick(f);if(M.bell.cd>150)M.bell.cd=150;},ev(e,T){if(e.k==='bell')T.by=e.f;if(e.k==='bellhit'&&e.f&&T.by===0)T.add();}},
- {k:'dare',n:'崖ぎわの挑発',d:'守り中に 上で 挑発。左の崖と 右の崖で かわりばんこに 4回 やりきる',tip:'反対の 崖ぎわで！',unit:'回',need:4,lim:60,star:[17,28],st:0,foes:[{cpu:2}],
+ {k:'dare',n:'崖ぎわの挑発',d:'守り中に 上で 挑発。左の崖と 右の崖で かわりばんこに 4回 やりきる',tip:'反対の 崖ぎわで！',unit:'回',need:4,lim:60,star:[17,28],st:2,foes:[{cpu:2}],
   tick(T){quick(T.M.f[1]);},ev(e,T){if(e.k==='taunt'&&e.f===0&&e.ok){const s=Math.sign(e.x);if(e.edge>.25&&s!==T.sd){T.sd=s;T.add();}else T.say();}}},
  {k:'crowd',n:'3人がかり',d:'手を組んだ3人を 合わせて 5回 場外へ',unit:'人',need:5,lim:120,star:[45,75],st:0,foes:[{cpu:1},{cpu:1},{cpu:1}],team:1,items:1,
   tick(T){for(const f of T.M.f)if(f.i){quick(f);if(f.st!=='respawn')f.hibi=Math.max(f.hibi,55);}},ev(e,T){if(e.k==='ko'&&e.f&&e.by===0)T.add();}}];
