@@ -270,6 +270,8 @@
 - **画面を 足したり 変えたら、必ず スマホの 縦と横で 見る**：`phoneui`（15画面。390×780 と 844×390。はみ出し・小さいボタン・小さい字を 数えて 出す。ONLY=名前,…）。「とじる」が 画面の外に あったのに 21版まで 気づかなかった。`.box` の 最後の `.btns` は、低い画面で 下に 固定される。
 - 空の島の 底は `Land.ground(5, 1)`（草の 照り返しを うけない 別の材質）。遠くの かすみは 04b_land.js の 先頭で `T.ShaderChunk.fog_fragment` を 書きかえている（晴れの日だけ 青く しずむ）。絵の試験 `wall`（始まりの場所から）・`sea`（海ごし。TM=時刻 K=島）・`cliff`。
 - 話す時の 反射板の光は `Art.fill`（03b_art.js の `rmat` に `fill: 1` の 物＝人の体だけ。灯りは 足していない）。遠くの葉の 粒と すき間は 04b_land.js の `fa_`／`nf_`（もみは 効きを 弱くしてある）。
+- **画質「高」も 必ず 試す**：後処理で 奥行きの絵を 読む物を 足したら、書きこみ先（`renderTarget2`）と 同じ絵に ならないようにする（高だけ 真っ黒に なっていた）。play.js は 場面の おわりに 断り（getError）と 明るさを 見る。原因さがしは `hipass`（後処理を 1つずつ 止める）。
+- 葉の ふちは `Land.a2`（1＝4つの点で とかす。高画質は 0）。この版の three.js は `alphaToCoverage` だけでは 効かない（透け具合を 1に もどすため、`opaque_fragment` を 書きかえてある）。ちらつきは `chira` で 撮って `test/chira.js` で 数える。前の版と 比べる時は `PAGE=前のtsunagu.html`。
 - **なじみ**（12j_bond.js `Bond`）：相棒を なでる・いっしょに 戦うと `mon.bd` が ふえる（段は `Bond.lv(m)`、境目 `BOND_AT`）。**「きずな」は ★を 上げる 別の しくみ。`Ent.bd` は 燃える量で 別物。** 手を 置く所は `Bond.probe`（体の点を 約4000 ひろって 測る。光線 Raycaster は 遅くて 使えない）。なでている間は `Game.cine=2`。試験 `bond`（SP=名前,…）。
 - 早送りの試験（run・mem・count）は 文字を かくし 音を 消して 動かす（play.js。しないと 描画待ちが たまって 記憶容量が あふれ、40分ぶんで 落ちる）。文字も 要る時は `DOM=1`、音は `SND=1`。いまは 95分ぶんが 約2分。
 - **島の人**（12i_folk.js `Folk`・`FOLK`・画面 13d_folkui.js）：島ごとに1人、頼み4つ（種類は 先頭の説明）。保存 `s.folk`＝{島:すんだ数}、服の色 `s.look.coat`。体は `Art.hero({who,coat})`、データは `assets/{kinu,sugi,natsume,yukiwa,tetsu,hoshimi}.bin`＝`WHO=名前 hero_mh.py`（体つき・髪・ひげの表は `blender/folk_mh.py`。WHO なしなら 主人公が 前と1バイトも 変わらない＝必ず cmp で確かめる）。近づいた時に `Body.one` で読む。`UI.open==='folk'` の間だけ 止まっている世界で `Folk.tick`（人とカメラ）を 動かす。ほかの画面で `Game.later` は 進まないので `setTimeout` を使う。試験 `folk`（しくみ。SH=0,1 UP=1 で 絵）・`folkface`（WH=人 V=012 向き）・`folkui`・`mem`（1分ごとの 物の数）。
