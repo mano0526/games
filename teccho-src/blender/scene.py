@@ -66,6 +66,7 @@ ax=[((1,0,0),(0,1,0),(0,0,1)),((-1,0,0),(0,-1,0),(0,0,1)),((0,1,0),(-1,0,0),(0,0
 cube=np.array([[np.array(n)*r+np.array(u)*r*a+np.array(v)*r*b for a,b in((-1,-1),(1,-1),(1,1),(-1,1))] for n,u,v in ax]).reshape(-1,3); V=(gp[:,None]+cube[None]).reshape(-1,3); f=np.array([[k*4,k*4+1,k*4+2] for k in range(6)]+[[k*4,k*4+2,k*4+3] for k in range(6)]); F=(np.arange(len(gp))[:,None,None]*24+f[None]).reshape(-1,3); N=np.tile(np.repeat(np.array([a[0] for a in ax],float),4,0),(len(gp),1))
 G['probe','pv']=[dict(P=V,N=N,U=V[:,:2]*0,F=F,T=np.ones((len(V),3)),E=np.zeros(len(V)),far=False)]
 out={}
+TM=dict(inn=(4.2,5.4,7.6),innf=(2.9,4.,6.))   # 訓練場の ぬった壁と 床：gfx.js の kind と 同じ数
 def mk(key,L):
     n=0; F=[]
     for d in L: F.append(d['F']+n); n+=len(d['P'])
@@ -78,7 +79,7 @@ def mk(key,L):
     me.vertices.add(len(P)); me.vertices.foreach_set('co',P.astype(np.float32).ravel()); me.loops.add(len(F)*3); me.loops.foreach_set('vertex_index',F.ravel().astype(np.int32)); me.polygons.add(len(F)); me.polygons.foreach_set('loop_start',np.arange(len(F),dtype=np.int32)*3); me.polygons.foreach_set('use_smooth',np.ones(len(F),bool)); me.update(calc_edges=True)
     f=F.ravel(); uv=me.uv_layers.new(name='UVMap'); uv.data.foreach_set('uv',U[f].astype(np.float32).ravel())
     if Q is not None: q=me.uv_layers.new(name='LM'); q.data.foreach_set('uv',Q[f].astype(np.float32).ravel())
-    c=me.color_attributes.new('tint','FLOAT_COLOR','POINT'); c.data.foreach_set('color',np.c_[T,np.ones(len(T))].astype(np.float32).ravel()); me.normals_split_custom_set_from_vertices(N.astype(np.float32).tolist())
+    c=me.color_attributes.new('tint','FLOAT_COLOR','POINT'); c.data.foreach_set('color',np.c_[T*np.array(TM.get(key[0],(1,1,1))),np.ones(len(T))].astype(np.float32).ravel()); me.normals_split_custom_set_from_vertices(N.astype(np.float32).tolist())
     o=bpy.data.objects.new(nm,me); bpy.context.collection.objects.link(o); out[nm]=dict(P=P.astype('f4'),N=N.astype('f4'),U=U.astype('f4'),T=T.astype('f4'),E=E.astype('f4'),F=F.astype('u4'),**({'Q':Q.astype('f4')} if Q is not None else {})); return o
 def mat(n):
     m=bpy.data.materials.new(n); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']; ln=nt.links.new; tn=nt.nodes.new('ShaderNodeVertexColor'); tn.layer_name='tint'

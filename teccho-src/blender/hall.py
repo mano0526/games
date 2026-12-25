@@ -2,20 +2,20 @@
 from map import *
 import lib
 W2=5.05; X0,X1=-24.15,24.15; H=3.5; CX=-17.4; ST=-18.05; LANE=[(5,3.8),(10,1.9),(20,0.),(30,-1.9),(40,-3.8)]
-CON=(1.12,1.16,1.20); LOWC=(.34,.43,.43); UPC=(1.18,1.18,1.14); NEU=[1.,.90,.76]; WIN=[(1.1,3.1,1.95,3.0),(3.9,5.9,1.95,3.0)]
+CON=(.95,.97,1.); LOWC=(.30,.42,.42); UPC=(1.,.98,.93); NEU=[1.,.90,.76]; WIN=[(1.1,3.1,1.95,3.0),(3.9,5.9,1.95,3.0)]
 def flat(x0,x1,y0,y1,mat,z,tint,st=1.,up=1,uo=(0,0)):
     A,C=np.meshgrid(np.linspace(x0,x1,max(1,int((x1-x0)/st))+1),np.linspace(y0,y1,max(1,int((y1-y0)/st))+1)); patch(mat,np.stack([A,C,A*0+z],-1),np.stack([A+uo[0],C+uo[1]],-1),tint,0,np.broadcast_to(z3*up,(*A.shape,3)),(x1-x0,y1-y0),flip=up<0)
 def tubeL(x,y,z,l,ax=0,c=(1.,.95,.86)):   # 天井の 蛍光灯（2本）
     s=(l,.24,.05) if ax==0 else(.24,l,.05); box((x,y,z),s,'paint',WHT,.008,lm=False)
     for o in(-.06,.06): a=(x-l/2+.05,y+o,z-.045) if ax==0 else(x+o,y-l/2+.05,z-.045); b=(x+l/2-.05,y+o,z-.045) if ax==0 else(x+o,y+l/2-.05,z-.045); seg(a,b,.017,'lampw',c,8,.6)
 def shell():
-    flat(X0,X1,-W2,W2,'conc',0,CON); flat(X0,X1,-W2,W2,'conw',H,(1.0,1.0,.98),up=-1); box((0,0,H+.32),(X1-X0+.6,W2*2+.6,.3),'conc',CON,.01,skip='b',step=6,lm=False)
+    flat(X0,X1,-W2,W2,'innf',0,CON); flat(X0,X1,-W2,W2,'inn',H,(1.,1.,.98),up=-1); box((0,0,H+.32),(X1-X0+.6,W2*2+.6,.3),'conc',CON,.01,skip='b',step=6,lm=False)
     [solid((0,q*11.2,2.),(49,12,4.)) for q in(-1,1)]; solid((0,0,-.25),(49,11,.5)); solid((0,0,H+.2),(49,11,.4))
     t=.3; ha=W2+t/2; k=dict(tint=(.6,.6,.6),step=1.6)
     for z0,z1,c in((0,1.25,LOWC),(1.25,H,UPC)):
-        wall((X0-t,-ha),(X1+t,-ha),z0,z1,t,'conw','conw',[(a+t,b+t,c0,c1) for a,b,c0,c1 in WIN] if z0 else (),tin=c,top=False,**k); wall((X1+t,ha),(X0-t,ha),z0,z1,t,'conw','conw',tin=c,top=False,**k)
-        wall((X1+t/2,-ha),(X1+t/2,ha),z0,z1,t,'conw','conw',tin=(.4,.4,.4),top=False,**k); wall((X0-t/2,ha),(X0-t/2,-ha),z0,z1,t,'conw','brickw',tin=(.78,.74,.70),top=False,**k)
-    for s in(-1,1): box((0,s*(W2-.012),1.25),(X1-X0,.024,.07),'paint',ORG,.005,step=2); box((0,s*(W2-.015),.06),(X1-X0,.03,.12),'steel',DK,.005,step=2)
+        wall((X0-t,-ha),(X1+t,-ha),z0,z1,t,'conw','inn',[(a+t,b+t,c0,c1) for a,b,c0,c1 in WIN] if z0 else (),tin=c,top=False,**k); wall((X1+t,ha),(X0-t,ha),z0,z1,t,'conw','inn',tin=c,top=False,**k)
+        wall((X1+t/2,-ha),(X1+t/2,ha),z0,z1,t,'conw','conw',tin=(.4,.4,.4),top=False,**k); wall((X0-t/2,ha),(X0-t/2,-ha),z0,z1,t,'conw','inn',tin=c,top=False,**k)
+    for s in(-1,1): box((0,s*(W2-.012),1.25),(X1-X0,.024,.07),'inn',(1.,.34,.06),.005,step=2); box((0,s*(W2-.015),.06),(X1-X0,.03,.12),'steel',DK,.005,step=2)
     for a,b,c0,c1 in WIN: window(X0+(a+b)/2,-ha,(c0+c1)/2,b-a,c1-c0,0,4,2,0)
 def trap():   # 弾を 受ける 奥の 壁：ななめの 鉄板と ゴムの 山
     for i in range(6):
@@ -29,7 +29,7 @@ def lanes():
     for y in(-4.75,-2.85,-.95,.95,2.85,4.75):
         for x in(-.18,.18): box((CX+x,y,.45),(.06,.06,.90),'steel',DK,.005,lm=False)
         box((CX,y,1.10),(.44,.03,.29),'plank',(.62,.50,.37),.006,lm=False)
-    box((CX+.12,0,.42),(.03,W2*2,.70),'corr' if 0 else 'paint',(.20,.25,.25),.004,step=1.2)
+    box((CX+.12,0,.42),(.03,W2*2,.70),'inn',(.30,.42,.42),.004,step=1.2)
     box((ST-.75,0,.004),(.09,W2*2,.008),'yellow',(1,1,1),.001,skip='b',step=1.5)
     for y in(-2.85,-.95,.95,2.85): dquad('lw',((CX+22)/2+.2,y,.004),(1,0,0),(0,1,0),39.,.05,.004,40)
     for d in(5,10,15,20,25,30,35,40): 
@@ -42,13 +42,13 @@ def ceil():
     for x in np.arange(-22,23,4.): ibeam((x,-W2,H-.14),(x,W2,H-.14),.14,.24,'steel',(.24,.27,.27))
     for x in(-8.6,2.6):   # 音と はね弾を ふせぐ 板
         with at(T(x,0,3.05,0,.55)): box((0,0,0),(.62,W2*2-.1,.05),'plank',(.95,.86,.74),.006,step=1.)
-    P=np.array([(-23.6,4.35,3.05),(-10,4.35,3.05),(6,4.35,3.05),(23.2,4.35,3.05)]); tube([P[0]+(P[-1]-P[0])*q for q in np.linspace(0,1,40)],.19,'paint',(.50,.52,.52),20)
-    for x in np.arange(-22.6,23,2.): tube([(x-.03,4.35,3.05),(x+.03,4.35,3.05)],.205,'steel',STL,20)
+    P=np.array([(-23.6,4.80,3.2),(-10,4.80,3.2),(6,4.80,3.2),(23.2,4.80,3.2)]); tube([P[0]+(P[-1]-P[0])*q for q in np.linspace(0,1,40)],.16,'paint',(.50,.52,.52),20)
+    for x in np.arange(-22.6,23,2.): tube([(x-.03,4.80,3.2),(x+.03,4.80,3.2)],.175,'steel',STL,20)
     for z,r in((3.2,.022),(3.12,.014),(3.05,.014)): seg((-23.9,-W2+.07,z),(23.6,-W2+.07,z),r,'steel',STL,8,1.2)
     for x in np.arange(-22.,23,2.):
         for y in(-2.85,.95): tubeL(x,y,H-.33,1.5)
     for x in(-20.4,): [bulk(x,y,H-.05,120) for y in(-2.6,2.6)]
-    for d,y in LANE: fl(ST+d-1.9,y,2.95,1.,0,-.95,NEU,70,50)
+    for d,y in LANE: fl(ST+d-1.7,y+.95*(-1 if y>0 else 1),3.12,1.,-.45*(-1 if y>0 else 1),-1.,NEU,70,50)
     for x in(-6.3,5.,15.5): bulk(x,-.4,H-.05,90)
 def bulk(x,y,z,e):
     lamp(x,y,z-.24,0,.02,-1,NEU,e,82,'hang'); seg((x,y,z+.02),(x,y,z-.12),.02,'steel',DK,8); tube([(x,y,z-.10),(x,y,z-.12),(x,y,z-.20)],[.05,.17,.19],'steel',(.10,.16,.15),24); tube([(x,y,z-.15),(x,y,z-.205)],[.06,.085],'lampw',NEU,14,cap=True)
