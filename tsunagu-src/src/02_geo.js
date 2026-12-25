@@ -20,6 +20,7 @@ class Builder {
     this.nv += P.count; this.f_ = this.g_ = 0; return this;
   }
   s(b, c, x, y, z, rx, ry, rz, rot, c2) { const mx = Math.max(rx, ry || rx, rz || rx), big = mx > .2; _c.set(c); const lu = _c.r * .3 + _c.g * .6 + _c.b * .1; this.f_ = mx >= .1 && lu > .008 ? 1 : 0; this.g_ = mx < .13 && (lu < .03 || lu > .85) ? 1 : 0; return this.add(b, big ? prim('S', () => new T.SphereGeometry(1, 26, 18)) : prim('s', () => new T.SphereGeometry(1, 14, 10)), c, x, y, z, rx, ry === undefined ? rx : ry, rz === undefined ? rx : rz, rot, c2); }
+  eye(b, c, x, y, z, rx, ry, rz, rot) { this.f_ = 0; this.g_ = 1; return this.add(b, prim('S', () => new T.SphereGeometry(1, 26, 18)), c, x, y, z, rx, ry, rz, rot); }
   c(b, c, x, y, z, r1, r2, h, rot, seg = 14, c2) { this.f_ = this.skin && r2 > .06 && /^(l|a)\d/.test(b) ? 1 : 0; return this.add(b, prim('c' + (r1 / r2).toFixed(2) + seg, () => new T.CylinderGeometry(r1 / r2, 1, 1, seg)), c, x, y, z, r2, h, r2, rot, c2); }
   k(b, c, x, y, z, r, h, rot, seg = 8, c2) { return this.add(b, prim('k' + seg, () => new T.ConeGeometry(1, 1, seg)), c, x, y, z, r, h, r, rot, c2); }
   x(b, c, x, y, z, w, h, d, rot, c2) { return this.add(b, prim('x', () => new T.BoxGeometry(1, 1, 1)), c, x, y, z, w, h, d, rot, c2); }

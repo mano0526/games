@@ -93,7 +93,7 @@ sp('dotekabuto', 'ドテカブト', 'earth', 0, { st: [230, 26, 30, 6], temper: 
 sp('morikame', 'モリカメ', 'leaf', 1, { st: [280, 28, 40, 5], temper: 2, w: { farm: 4, chop: 3 }, boss: 1, sk: 'grove', rk: 1450, size: 2.1, ride: 'run', rideSpd: 12, drop: {}, d: 'モリモリ島の ヌシ。背中の 木は 島で いちばん 古い。' });
 sp('oohasami', 'オオハサミ', 'earth', 2, { st: [240, 38, 36, 7], temper: 2, w: { chop: 4, mine: 3 }, boss: 2, sk: 'pincer', rk: 1480, size: 2, ride: 'run', rideSpd: 16, drop: {}, d: 'カラカラ島の ヌシ。はさみの 手入れだけは かかさない。' });
 sp('yukioroshi', 'ユキオロシ', 'ice', 3, { st: [320, 36, 40, 6.4], temper: 2, w: { haul: 4, water: 3 }, boss: 3, sk: 'avalanche', rk: 1510, size: 2.1, ride: 'run', rideSpd: 15, drop: {}, d: 'シンシン島の ヌシ。くしゃみで 山の 雪が ぜんぶ 落ちる。' });
-sp('funkazan', 'フンカザン', 'fire', 4, { st: [300, 46, 38, 6.6], temper: 2, w: { fire: 4, mine: 4 }, boss: 4, sk: 'erupt', rk: 1540, size: 2.1, ride: 'run', rideSpd: 16, drop: {}, d: 'グラグラ島の ヌシ。頭の 火山は きげんの 目じるし。' });
+sp('funkazan', 'フンカザン', 'fire', 4, { st: [310, 41, 38, 6.6], temper: 2, w: { fire: 4, mine: 4 }, boss: 4, sk: 'erupt', rk: 1540, size: 2.1, ride: 'run', rideSpd: 16, drop: {}, d: 'グラグラ島の ヌシ。頭の 火山は きげんの 目じるし。' });
 sp('tsunagami', 'ツナガミ', 'none', 5, { st: [340, 50, 42, 9], temper: 2, w: { hand: 4, bolt: 4, haul: 4 }, boss: 5, fly: 1, sk: 'ropes', rk: 1600, size: 2, ride: 'fly', rideSpd: 24, drop: {}, d: '島と 島を つないでいた 綱の 神さま。からまって 自分を わすれていた。' });
 const NWILD = SPL.filter(k => SP[k].boss === undefined);
 
@@ -118,10 +118,10 @@ const REC = [
   { id: 'rope3', out: 2, c: { steel: 1, thread: 5 }, lv: 18, at: 'bench', t: 12, w: 'hand' },
   { id: 'rope4', out: 2, c: { star: 2, thread: 8 }, lv: 36, at: 'bench', t: 16, w: 'hand' },
   { id: 'baked', out: 1, c: { berry: 2 }, lv: 2, at: 'pot', t: 4, w: 'fire' }, { id: 'bread', out: 1, c: { wheat: 3 }, lv: 9, at: 'pot', t: 8, w: 'fire' }, { id: 'omelet', out: 1, c: { egg: 2, berry: 1 }, lv: 6, at: 'pot', t: 8, w: 'fire' }, { id: 'stew', out: 1, c: { veg: 3, milk: 1 }, lv: 24, at: 'pot', t: 12, w: 'fire' }, { id: 'cake', out: 1, c: { wheat: 4, egg: 3, berry: 5 }, lv: 12, at: 'pot', t: 14, w: 'fire' },
-  { id: 'iron', out: 1, c: { ore: 2 }, lv: 9, at: 'furnace', t: 6, w: 'fire' }, { id: 'glass', out: 1, c: { sand: 3 }, lv: 15, at: 'furnace', t: 6, w: 'fire' }, { id: 'steel', out: 1, c: { iron: 2, coal: 2 }, lv: 17, at: 'furnace', t: 10, w: 'fire' }
+  { id: 'iron', out: 1, c: { ore: 2 }, lv: 9, at: 'furnace', t: 5, w: 'fire' }, { id: 'glass', out: 1, c: { sand: 3 }, lv: 15, at: 'furnace', t: 6, w: 'fire' }, { id: 'steel', out: 1, c: { iron: 1, coal: 2 }, lv: 17, at: 'furnace', t: 8, w: 'fire' }
 ];
 const BIGROPE = [ // 島を 引きよせる 大綱（次の 島の 番号 −1）
-  { c: { proof0: 1, fiber: 40, wood: 40 } }, { c: { proof1: 1, thread: 40, iron: 15 } }, { c: { proof2: 1, thread: 60, steel: 15 } }, { c: { proof3: 1, thread: 80, steel: 25, crystal: 20 } }, { c: { proof4: 1, thread: 100, steel: 40, g_fire: 20 } }
+  { c: { proof0: 1, fiber: 40, wood: 40 } }, { c: { proof1: 1, thread: 25, iron: 8 } }, { c: { proof2: 1, thread: 28, steel: 7 } }, { c: { proof3: 1, thread: 32, steel: 10, crystal: 12 } }, { c: { proof4: 1, thread: 36, steel: 14, g_fire: 10 } }
 ];
 
 // 建物。r = 当たりの半径、w = しごと、cap = はたらける数

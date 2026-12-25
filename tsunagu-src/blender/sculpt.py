@@ -9,6 +9,8 @@ def fuse_mesh(V, F, vox, smooth, tris):
 def pack(v, n, c, k, si, sw, f):
     s = float(np.abs(v).max()) or 1; q = lambda a, m, t: np.clip(np.round(a * m), -m if t[0] == 'i' else 0, m).astype(t).tobytes(); w = np.round(sw / sw.sum(1, keepdims=True) * 255).astype(int); w[:, 0] += 255 - w.sum(1)
     parts = [q(v / s, 32767, 'i2'), f.astype('u2').tobytes()]; parts[1] += b'\0' * (-(len(parts[0]) + len(parts[1])) % 4); parts += [q(n, 127, 'i1'), q(np.sqrt(np.clip(c, 0, 1)), 255, 'u1'), q(k, 255, 'u1'), si.astype('u1').tobytes(), w.clip(0, 255).astype('u1').tobytes()]; b = b''.join(parts); return b + b'\0' * (-len(b) % 4), dict(n=len(v), f=len(f), s=round(s, 5))
+def natural(c, k, n):   # 絵の具の 色を 動物の 色へ：あざやかさを おさえ、まぶしい 白を なくし、背中を こく 腹を うすく
+    e = (k[:, 1:2] > .5); l = c @ np.array([.3, .59, .11]); l = l[:, None]; mx = c.max(1, keepdims=True); s = (mx - c.min(1, keepdims=True)) / (mx + 1e-4); q = l + (c - l) * (1 - .3 * s); q = q * np.array([1.03, .98, .9]); q = q * (.62 / np.maximum(q.max(1, keepdims=True), .62)); q *= 1 - .22 * np.clip(n[:, 1:2], 0, 1) + .06 * np.clip(-n[:, 1:2], 0, 1); return np.where(e, c, np.clip(q, 0, 1))
 def weld(v, n, c, k, si, f):  # 使っていない点を のぞく
     u, inv = np.unique(f.ravel(), return_inverse=True); return v[u], n[u], c[u], k[u], si[u], inv.reshape(-1, 3)
 def model(name, M):
@@ -25,7 +27,8 @@ def model(name, M):
         else: rest.append(tri)
     furry = any(p.get('f') and p['k'] == 's' for p in M['pr'])
     for p in M['pr']:
-        if furry and p['k'] in ('c', 'tube') and p['s'][0] > .04: K[p['v'][0]:p['v'][1], 0] = 1
+        if furry and p['k'] in ('c', 'tube') and p['s'][0] > .04 and not (p['k'] == 'tube' and M['bones'][p['b']] == 'head'):   # 角と きばに 毛は はえない
+            K[p['v'][0]:p['v'][1], 0] = 1
     outs = []; sig = .035 * size
     if fv:
         vox = size / 100; v, n, f = fuse_mesh(np.concatenate(fv), np.concatenate(ff), vox, 7, 4200 if size > 2.2 else 3000); ix = np.concatenate([np.arange(a, b) for a, b in src]); pt = P[ix]; # 面の 内がわに ある 点は 見ない
@@ -47,7 +50,7 @@ def model(name, M):
     for t in outs:
         for i in range(7): out[i].append(t[i] + (o if i == 6 else 0))
         o += len(t[0])
-    v, n, c, k, si, sw, f = [np.concatenate(x) for x in out]; n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-6); print(name, 'fuse', len(src), '/', len(M['pr']), 'v', len(v), 'f', len(f)); return pack(v, n, c, k, si, sw, f)
+    v, n, c, k, si, sw, f = [np.concatenate(x) for x in out]; n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-6); c = natural(c, k, n); print(name, 'fuse', len(src), '/', len(M['pr']), 'v', len(v), 'f', len(f)); return pack(v, n, c, k, si, sw, f)
 if __name__ == '__main__':
     reset(); A = json.load(open(sys.argv[1])); head, blob_, off = {}, [], 0
     for k in (sys.argv[3:] or A): b, h = model(k, A[k]); h['o'] = off; head[k] = h; off += len(b); blob_.append(b)
