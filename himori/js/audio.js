@@ -1,4 +1,5 @@
 // 音：ぜんぶその場で作る。大事な音（見切りの合図・当たり）を大きく、まわりの音は控えめに
+import {U} from './gfx.js';
 let A=null,out,mas,nb,rev,amb={},mus={},pan;const now=()=>A.currentTime;
 export const Snd={vol:.8,mute:0,
  init(){if(A){A.state==='suspended'&&A.resume();return}try{A=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
@@ -22,6 +23,8 @@ export const Snd={vol:.8,mute:0,
  clang(k=1,p=0){for(const [f,g,d] of[[2380,.17,.7],[3170,.12,.55],[4630,.08,.4],[6020,.05,.3],[1290,.09,.35]])this.o(f*(1+Math.random()*.02),f*.995,d,g*k,{type:'triangle',pan:p,rv:.55,a:.0008});this.n(6000,2500,.05,.45*k,{q:.4,pan:p});this.o(230,90,.08,.3*k,{pan:p})},
  jizo(){[523,659,784,1047].forEach((f,i)=>this.o(f,f,1.8,.07,{at:i*.13,rv:.95,type:'sine',a:.01}));this.o(1568,1560,2.4,.04,{rv:.95,at:.5})},
  notice(p=0){this.o(740,1180,.12,.13,{type:'triangle',pan:p,rv:.3})},
+ quiet(){[1568,2093,2637,3136].forEach((f,i)=>this.o(f,f*.5,1.9,.045,{at:i*.05,rv:.95,a:.02}));this.n(3200,200,.9,.16,{q:.6,a:.03,rv:.7})},
+ wind(){this.n(300,900,2.6,.30,{q:.8,a:.9,rv:.4});this.n(1400,500,3.0,.12,{q:1.4,a:1.1,rv:.4})},
  broke(p=0){this.clang(.8,p);this.taiko(1.1,.02);this.o(140,38,.5,.5,{pan:p,rv:.4});this.n(2600,240,.34,.34,{q:.5,pan:p,rv:.4})},
  waza(k){this.n(300,1600,.40,.26,{q:.8,a:.06,rv:.4});this.o(k==='getsu'?196:k==='ama'?262:147,k==='getsu'?392:k==='ama'?523:294,.45,.16,{type:'triangle',rv:.7});this.taiko(.8)},
  block(p=0){this.clang(.42,p);this.n(800,300,.08,.3,{pan:p})},
@@ -31,7 +34,7 @@ export const Snd={vol:.8,mute:0,
  sheath(){this.n(2400,5200,.16,.10,{q:2,a:.05});this.o(2100,2050,.10,.09,{type:'triangle',at:.17,rv:.4});this.n(3800,1800,.03,.26,{at:.17,rv:.3})},
  draw(){this.n(3000,7200,.16,.12,{q:2.5,a:.03,rv:.4});this.o(3300,3500,.4,.03,{rv:.6})},
  ready(){this.o(1760,1760,.5,.06,{rv:.7});this.o(2637,2637,.4,.04,{rv:.7})},
- step(k=1,p=0,far=1){const w=(this.rain||0)>.2;this.n(w?1300:900,w?500:350,.06,.10*k*far,{q:.8,pan:p,a:.004});if(w)this.n(3600,5200,.07,.035*k*far,{q:1.2,pan:p,at:.018});this.o(95,52,.06,.14*k*far,{pan:p})},
+ step(k=1,p=0,far=1){if(U.uSnow.value>.4){this.n(2300,1100,.10,.09*k*far,{q:1.4,pan:p,a:.012});this.n(5200,3000,.06,.04*k*far,{q:1.6,pan:p,at:.03});this.o(88,50,.06,.10*k*far,{pan:p});return}const w=(this.rain||0)>.2;this.n(w?1300:900,w?500:350,.06,.10*k*far,{q:.8,pan:p,a:.004});if(w)this.n(3600,5200,.07,.035*k*far,{q:1.2,pan:p,at:.018});this.o(95,52,.06,.14*k*far,{pan:p})},
  fall(p=0){this.o(92,38,.26,.55,{pan:p,rv:.2});this.n(500,140,.24,.32,{q:.6,pan:p});this.n(2200,700,.30,.12,{at:.02,pan:p})},
  hurt(k=1){this.o(130,42,.24,.7*k);this.n(900,180,.16,.5*k,{q:.6});this.n(3000,500,.08,.26*k)},
  dodge(){this.n(480,1500,.16,.16,{q:.8,a:.04});this.n(1500,500,.15,.08,{at:.1})},

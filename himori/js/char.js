@@ -1,7 +1,7 @@
 // 侍と敵：骨、歩きの混合（実写モーション）、手足のIK、布、倒れ方
 import {FIT} from './trials.js';
 import * as T from 'three';
-import {mat,tex} from './gfx.js';
+import {mat as mat0,tex} from './gfx.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),QT=()=>new T.Quaternion();
 const D=Math.SQRT1_2,A=.178;
 const JD=[['hips',null,0,.95,0],['spine','hips',0,1.06,-.012],['chest','spine',0,1.22,-.02],['neck','chest',0,1.475,-.03],['head','neck',0,1.565,-.012]];
@@ -17,6 +17,7 @@ const angD=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.
 function frame(d,r,out){const x=v1.copy(r).addScaledVector(d,-r.dot(d)).normalize(),z=v2.crossVectors(d,x);m1.makeBasis(d,x,z);return out.setFromRotationMatrix(m1)}
 const seg={};for(const s of['L','R']){for(const [a,b,rf] of[['arm','fore',V(0,-.35,-1)],['fore','hand',V(0,-.35,-1)],['thigh','shin',V(0,0,1)],['shin','foot',V(0,0,1)]]){const d=RP[BI[b+s]].clone().sub(RP[BI[a+s]]);const l=d.length();d.normalize();seg[a+s]={l,i:frame(d,rf,QT()).clone().invert()}}}
 // ---------- 素材 ----------
+const mat=o=>mat0({snow:o.skin?0:.42,...o}); // 人の上の雪は うすく
 const PAL={ // 着物 / 袴 / 威し糸 / 紐 / 鎧の色
  hero:{c1:0x343d4b,c2:0x33302d,lace:0x2b384e,cord:0x9c2018,lq:0x15161a,sash:0x5c1712,col:0xcfc6b0,sk:0xb98a68},
  bandit:{c1:0x4a4336,c2:0x3a342a,lace:0x443322,cord:0x3a2a1c,lq:0x1c1714,sash:0x6b5a42,col:0x7c6e58,sk:0xa87a58},
@@ -24,7 +25,8 @@ const PAL={ // 着物 / 袴 / 威し糸 / 紐 / 鎧の色
  archer:{c1:0x7d6a42,c2:0x453c30,lace:0x5a4a2a,cord:0x7a2a1a,lq:0x241c14,sash:0x2c3a30,col:0x9a8c6c,sk:0xa87a58},
  brute:{c1:0x55302a,c2:0x2b2622,lace:0x5b1e18,cord:0x6d5a3a,lq:0x20140f,sash:0x7c5c2c,col:0x6b5a48,sk:0x9c6c4c},
  boss:{c1:0x2a1717,c2:0x1d1a1a,lace:0x7a130f,cord:0xb8933c,lq:0x2a0f0d,sash:0xb08a3a,col:0x2b2020,sk:0x9c7c66}};
-PAL.ronin={c1:0x8a8460,c2:0x5a4436,lace:0x6a5a44,cord:0x8a8474,lq:0x1c1a18,sash:0x8a8068,col:0xb0a68e,sk:0xa87a58};PAL.shinobi={c1:0x1a1c22,c2:0x17181c,lace:0x22242a,cord:0x5a1a14,lq:0x101012,sash:0x5a1a14,col:0x202228,sk:0x9c7050};PAL.kage={c1:0xa39f98,c2:0x1a1a1e,lace:0x26262b,cord:0xb8b4ac,lq:0x0b0b0d,sash:0x2a2a30,col:0x18181b,sk:0x8d8a86};FIT.forEach((f,i)=>{if(i)PAL['hero'+i]={...PAL.hero,...f.p}});
+PAL.ronin={c1:0x8a8460,c2:0x5a4436,lace:0x6a5a44,cord:0x8a8474,lq:0x1c1a18,sash:0x8a8068,col:0xb0a68e,sk:0xa87a58};PAL.shinobi={c1:0x1a1c22,c2:0x17181c,lace:0x22242a,cord:0x5a1a14,lq:0x101012,sash:0x5a1a14,col:0x202228,sk:0x9c7050};PAL.kage={c1:0xa39f98,c2:0x1a1a1e,lace:0x26262b,cord:0xb8b4ac,lq:0x0b0b0d,sash:0x2a2a30,col:0x18181b,sk:0x8d8a86};PAL.sohei={c1:0xa8a294,c2:0x2a2622,lace:0x3a3630,cord:0x8a6a2a,lq:0x191613,sash:0x6a4a1c,col:0xcac3b2,sk:0xa87a58};PAL.twin={c1:0x5e2230,c2:0x201c22,lace:0x5a2a34,cord:0xc9b27a,lq:0x17151a,sash:0x1c1a20,col:0xb8a890,sk:0xb08864};PAL.shiro={c1:0xb6bcc4,c2:0x6d7480,lace:0x7f9ab8,cord:0xd6dbe2,lq:0x3a414c,sash:0x35506e,col:0xd8dde4,sk:0xa9b0b8};
+FIT.forEach((f,i)=>{if(i)PAL['hero'+i]={...PAL.hero,...f.p}});
 const BR={};for(const k in PAL){BR[k]={};for(const c in PAL[k]){const o=new T.Color(PAL[k][c]);const m=c==='sk'?1.25:c==='lq'?2.2:c==='col'?1.1:c==='lace'?1.35:1.8;o.multiplyScalar(m);if(c!=='sk'){const g=o.r*.3+o.g*.5+o.b*.2;o.lerp(new T.Color(g,g,g),c==='cord'?.1:.28)}BR[k][c]=o}}
 const MC={};
 function mats(kind,names){const p=BR[kind];const f=k=>{switch(k){
@@ -68,13 +70,16 @@ MV.stab=C({w:.13,a:.07,r:1.1,mv:.3,hit:2,arc:.5,heavy:1,k:[K(0,[-.22,1.12,-.06],
 MV.getsu=C({w:.20,a:.30,r:.42,mv:.2,hit:3.0,arc:3.2,heavy:1,k:[K(0,[-.30,1.08,-.04],[-.88,.0,-.46],[-.5,0,.9],[-1.0,.10,0],[0,-.17,-.05],2),K(.35,[-.02,1.06,.50],[-.25,-.02,.96],[.96,0,.25],[-.1,.14,0],[0,-.20,.06],0),K(1,[.10,1.06,.48],[.35,.0,.93],[.93,0,-.35],[.35,.14,0],[0,-.20,.08],1)]});
 MV.ama=C({w:.17,a:.17,r:.44,mv:5.4,hit:1.9,arc:.75,heavy:1,k:[K(0,[-.24,1.14,-.10],[.10,.0,1],[0,-1,0],[-.98,.10,0],[0,-.19,-.12],2),K(.3,[-.03,1.20,.56],[.02,.0,1],[0,-1,0],[-.20,.28,0],[0,-.20,.24],1),K(1,[-.02,1.20,.60],[.02,.0,1],[0,-1,0],[-.15,.30,0],[0,-.20,.26],1)]});
 MV.tomoshi=C({w:.24,a:.20,r:.22,mv:0,hit:0,arc:0,k:[K(0,[.02,1.16,.36],[.92,.30,.10],[0,.2,1],[.1,.05,0],[0,-.08,0],2),K(1,[-.10,1.24,.36],[-.35,.86,.30],[-.2,-.2,1],[-.2,0,0],[0,-.05,0],0)]});
+// 僧兵の返し薙ぎ・振りおろし、双子の踏みこみ、白鬼の吹雪の一刀
+{const s=MV.sweep.k,o=(a,t,ez)=>({...a,t,ez});MV.sw2=C({w:.36,a:.17,r:.66,mv:.9,hit:2.9,arc:1.8,k:[o(s[2],0,2),o(s[1],.5,1),o(s[0],1,1)]})}
+MV.y4=C({w:.92,a:.13,r:1.0,mv:1.6,hit:3.0,arc:.6,red:1,heavy:1,of:'smash'});MV.t1=C({w:.60,a:.12,r:.62,mv:2.4,hit:2.25,arc:.9,of:'s1'});MV.w1=C({w:.90,a:.13,r:1.0,mv:5.2,hit:2.9,arc:1.7,one:1,heavy:1,of:'iai'});MV.shizu=C({w:.24,a:.20,r:.22,mv:0,hit:0,arc:0,of:'tomoshi'});
 for(const k in MV)if(MV[k].of)MV[k].k=MV[MV[k].of].k;
 const GRIP={R:V(),L:V()},HQ={};for(const s of['L','R']){const x=s==='L'?1:-1;const d=V(x*D,-D,0),i=V(-x*D,-D,0);GRIP[s]=d.clone().multiplyScalar(.088).addScaledVector(i,.020);const z=V(0,0,1),y=d.clone().negate();m1.makeBasis(V().crossVectors(y,z),y,z);HQ[s]=QT().setFromRotationMatrix(m1).invert()}
 const withCol=g=>{g.setAttribute('col',new T.BufferAttribute(new Float32Array(g.attributes.position.count*4).map((v,i)=>i%4===0?1:i%4===1?.3:i%4===2?.5:0),4));return g};
 let AG=null;/** 矢：+Z が矢じり、原点が筈（はず） */
 export function arrowMesh(){if(!AG){const sh=new T.CylinderGeometry(.0042,.0042,.86,6);sh.rotateX(Math.PI/2);sh.translate(0,0,.43);const hd=new T.ConeGeometry(.010,.07,4);hd.rotateX(Math.PI/2);hd.translate(0,0,.89);const ft=new T.PlaneGeometry(.018,.13);ft.rotateX(Math.PI/2);ft.translate(.012,0,.10);AG=[[sh,mat({color:0x9a7d4e,wet:.4})],[hd,mat({tex:'metal',s:4,metal:.85,tint:0x8d8a86})]];const fm=mat({color:0xe6dfd0,double:1,wet:.3});for(let i=0;i<3;i++){const g=ft.clone();g.rotateZ(i*2.094);AG.push([g,fm])}for(const a of AG)if(!a[0].attributes.col)a[0].setAttribute('col',new T.BufferAttribute(new Float32Array(a[0].attributes.position.count*4).fill(.9).map((v,i)=>i%4===0?1:i%4===2?.5:i%4===3?0:.1),4))}const g=new T.Group();for(const [a,m] of AG){const e=new T.Mesh(a,m);e.castShadow=true;e.frustumCulled=false;g.add(e)}return g}
 export class Char{
-  constructor(kind,stage,opt={}){this.kind=kind;this.st=stage;this.scale=opt.scale||1;const pk=kind==='hero'&&opt.fit?'hero'+opt.fit:kind;this.fit=opt.fit||0;const g=stage.chars[{archer:'bandit',ronin:'bandit',shinobi:'bandit',kage:'hero'}[kind]||kind];this.root=new T.Group();stage.sc.add(this.root);
+  constructor(kind,stage,opt={}){this.kind=kind;this.st=stage;this.scale=opt.scale||1;const pk=kind==='hero'&&opt.fit?'hero'+opt.fit:kind;this.fit=opt.fit||0;const g=stage.chars[{archer:'bandit',ronin:'bandit',shinobi:'bandit',kage:'hero',sohei:'spear',twin:'bandit',shiro:'boss'}[kind]||kind];this.root=new T.Group();stage.sc.add(this.root);
     this.b=BN.map((n,i)=>{const b=new T.Bone();b.position.copy(RL[i]);return b});PA.forEach((p,i)=>{if(p>=0)this.b[p].add(this.b[i])});this.root.add(this.b[0]);this.root.scale.setScalar(this.scale);
     const inv=RP.map(p=>new T.Matrix4().makeTranslation(-p.x,-p.y,-p.z));this.sk=new T.Skeleton(this.b,inv);const m=this.mesh=new T.SkinnedMesh(g,mats(pk,g.userData.m));m.bind(this.sk,new T.Matrix4());m.frustumCulled=false;m.castShadow=m.receiveShadow=true;this.root.add(m);
     this.gq=BN.map(()=>QT());this.gp=BN.map(()=>V());this.lq=BN.map(()=>QT());
@@ -85,7 +90,7 @@ export class Char{
     const bow=this.bow=this.wep==='yumi';this.gripR=bow?0:this.wep==='yari'?-.42:this.wep==='kanabo'?-.10:-.050;this.gripL=bow?0:this.wep==='yari'?.12:this.wep==='kanabo'?-.30:-.185;this.off=bow?0:this.wep==='yari'?-.15:this.wep==='kanabo'?-.2:-.115;
     if(bow)this.mkBow();this.tip=bow?.25:this.wep==='yari'?1.62:this.wep==='kanabo'?1:this.wep==='nodachi'?1.02:.72;this.bs=bow?-.05:this.wep==='yari'?1.35:.12;
     this.drawn=1;this.look=null;this.lk=[0,0];this.rag=null;this.imp=V();this.impV=V();this.sp={};for(const k of['kusF','kusB','kusL','kusR','sodeL','sodeR','saya'])this.sp[k]={p:null,v:V()};this.wp=V();this.wq=QT();this.first=1;this.carry=0;this.crouch=0;
-    if(kind==='hero'||kind==='boss'||kind==='kage')this.cape=new Cape(this,stage,kind)}
+    if(kind==='hero'||kind==='boss'||kind==='kage'||kind==='shiro')this.cape=new Cape(this,stage,kind)}
   mkBow(){const m=mat({color:0xcfc4a8,wet:.3}),g=new T.CylinderGeometry(.0024,.0024,1,5);g.rotateX(Math.PI/2);g.setAttribute('col',new T.BufferAttribute(new Float32Array(g.attributes.position.count*4).map((v,i)=>i%4===0?1:0),4));this.str=[0,1].map(()=>{const e=new T.Mesh(g,m);e.frustumCulled=false;this.sword.add(e);return e});this.arw=arrowMesh();this.arw.visible=false;this.sword.add(this.arw);this.pull=0;
     // 箙（えびら）：腰の矢入れ
     const q=new T.Group(),bx=new T.Mesh(withCol(new T.CylinderGeometry(.052,.044,.34,10)),mat({tex:'lacq',s:2,tint:0x6a4028,wear:0xa08060,wk:.7}));q.add(bx);for(let i=0;i<7;i++){const a=arrowMesh();a.rotation.x=Math.PI/2;a.position.set(Math.cos(i*2.4)*.026,.58,Math.sin(i*2.4)*.026);a.rotation.z=(i-3)*.03;q.add(a)}q.position.set(-.13,.16,-.20);q.rotation.set(-.35,0,.42);q.traverse(e=>{e.castShadow=true;e.frustumCulled=false});this.b[BI.hips].add(q)}
@@ -232,13 +237,13 @@ export class Char{
 }
 // ---------- 布（肩かけ）：格子の点を実際に引っぱり合わせる ----------
 class Cape{
-  constructor(ch,st,kind){this.ch=ch;const nx=this.nx=13,ny=this.ny=18;this.W=kind==='boss'?.62:.50;this.H=kind==='boss'?1.05:.80;const n=nx*ny;this.p=new Float32Array(n*3);this.o=new Float32Array(n*3);const g=this.g=new T.BufferGeometry();
+  constructor(ch,st,kind){this.ch=ch;const nx=this.nx=13,ny=this.ny=18;this.W=(kind==='boss'||kind==='shiro')?.62:.50;this.H=(kind==='boss'||kind==='shiro')?1.05:.80;const n=nx*ny;this.p=new Float32Array(n*3);this.o=new Float32Array(n*3);const g=this.g=new T.BufferGeometry();
     this.fx=(nx-1)*3+1;this.fy=(ny-1)*3+1;const N=this.fx*this.fy;this.P=new Float32Array(N*3);g.setAttribute('position',new T.BufferAttribute(this.P,3));this.Nn=new Float32Array(N*3);g.setAttribute('normal',new T.BufferAttribute(this.Nn,3));const u=new Float32Array(N*2),c=new Uint8Array(N*4);for(let j=0;j<this.fy;j++)for(let i=0;i<this.fx;i++){const k=j*this.fx+i;u[k*2]=i/(this.fx-1)*this.W;u[k*2+1]=1-j/(this.fy-1)*this.H;const e=Math.max(Math.abs(i/(this.fx-1)-.5)*2,j/(this.fy-1));c[k*4]=225;c[k*4+1]=e>.94?200:0;c[k*4+2]=90;c[k*4+3]=j/(this.fy-1)*190}g.setAttribute('uv',new T.BufferAttribute(u,2));g.setAttribute('col',new T.BufferAttribute(c,4,true));const ix=[];
     const rn=(i,j)=>{const s=Math.sin(i*12.9+j*78.2)*43758.5;return s-Math.floor(s)};const tear=i=>{const x=i/3;return .86+.10*Math.sin(x*1.7+1)+.05*Math.sin(x*4.1)-.16*Math.pow(rn(i>>1,3),3)};
     this.te=Array.from({length:this.fx},(_,i)=>Math.min(.995,tear(i)+.05+(rn(i,9)-.5)*.045));for(let j=0;j<this.fy-1;j++)for(let i=0;i<this.fx-1;i++){const a=j*this.fx+i;ix.push(a,a+this.fx,a+1,a+1,a+this.fx,a+this.fx+1)}g.setIndex(ix);
-    const m=mat({tex:'fabric',s:5,tint:kind==='boss'?0x6e1810:kind==='kage'?0x2c2c31:(ch.fit&&FIT[ch.fit].cape)||0x857860,double:1,vary:.4,wet:.75,fuzz:1,wear:0x6a6458,wk:.4});this.m=new T.Mesh(g,m);this.m.frustumCulled=false;this.m.castShadow=this.m.receiveShadow=true;st.sc.add(this.m);this.t=Math.random()*9;this.init=0;this.kind=kind;
+    const m=mat({tex:'fabric',s:5,tint:kind==='shiro'?0xb9c2cc:kind==='boss'?0x6e1810:kind==='kage'?0x2c2c31:(ch.fit&&FIT[ch.fit].cape)||0x857860,double:1,vary:.4,wet:.75,fuzz:1,wear:0x6a6458,wk:.4});this.m=new T.Mesh(g,m);this.m.frustumCulled=false;this.m.castShadow=this.m.receiveShadow=true;st.sc.add(this.m);this.t=Math.random()*9;this.init=0;this.kind=kind;
     // 留める点：左肩の前 → 背中 → 右の首もと
-    this.an=[];for(let i=0;i<nx;i++){const u=i/(nx-1);const a=kind==='boss'?-1.45+2.9*u:-.95+2.75*u;this.an.push(V(Math.sin(a)*(kind==='boss'?.165:.150),1.462-.020*Math.cos(a*1.1)-(Math.abs(a)>1?.02*(Math.abs(a)-1):0)-(kind==='boss'?.02:0),-Math.cos(a)*(.128+.020*Math.sin(i*1.75))-.045))}}
+    this.an=[];for(let i=0;i<nx;i++){const u=i/(nx-1);const a=(kind==='boss'||kind==='shiro')?-1.45+2.9*u:-.95+2.75*u;this.an.push(V(Math.sin(a)*((kind==='boss'||kind==='shiro')?.165:.150),1.462-.020*Math.cos(a*1.1)-(Math.abs(a)>1?.02*(Math.abs(a)-1):0)-((kind==='boss'||kind==='shiro')?.02:0),-Math.cos(a)*(.128+.020*Math.sin(i*1.75))-.045))}}
   update(dt,wd){const ch=this.ch,S=ch.scale,nx=this.nx,ny=this.ny,p=this.p,o=this.o,ci=BI.chest,Q=ch.gq[ci],C=ch.gp[ci];const a=this.an.map(v=>v.clone().sub(RP[ci]).multiplyScalar(S).applyQuaternion(Q).add(C));const dx=this.W*S/(nx-1),dy=this.H*S/(ny-1);
     const dn=V(0,-1,-.05);if(!this.init||V(p[0],p[1],p[2]).distanceTo(a[0])>1.5){this.init=1;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=(j*nx+i)*3;const v=a[i].clone().addScaledVector(dn,j*dy);p[k]=o[k]=v.x;p[k+1]=o[k+1]=v.y;p[k+2]=o[k+2]=v.z}}
     if(this.C0){const m=.80;const ex=(C.x-this.C0.x)*m,ey=(C.y-this.C0.y)*m,ez=(C.z-this.C0.z)*m;for(let k=0;k<p.length;k+=3){p[k]+=ex;o[k]+=ex;p[k+1]+=ey;o[k+1]+=ey;p[k+2]+=ez;o[k+2]+=ez}this.C0.copy(C)}else this.C0=C.clone();const top=a[0].y+.03*S;

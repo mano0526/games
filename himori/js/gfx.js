@@ -7,7 +7,8 @@ export const Q={ // 画質
   ultra:{sd:40,px:1.34,shadow:4096,ao:2,vol:28,ssr:36,grass:1.25,far:120,msaa:4,lights:8,rain:1.3,bloom:1,mb:1,pom:14}};
 export const U={ // 全素材で共有する値
   uT:{value:0},uWet:{value:1},uRain:{value:1},uWind:{value:new T.Vector4(.8,0,.6,1)},uNoise:{value:null},uMossD:{value:null},uMossN:{value:null},
-  uPrev:{value:null},uPrevD:{value:null},uPrevVP:{value:new T.Matrix4()},uPrevInvP:{value:new T.Matrix4()},uSSR:{value:0},uSun:{value:new T.Vector3(0,1,0)},uSunC:{value:new T.Color()},uHero:{value:new T.Vector3()}};
+  uPrev:{value:null},uPrevD:{value:null},uPrevVP:{value:new T.Matrix4()},uPrevInvP:{value:new T.Matrix4()},uSSR:{value:0},uSun:{value:new T.Vector3(0,1,0)},uSunC:{value:new T.Color()},uHero:{value:new T.Vector3()},uSnow:{value:0},uTrk:{value:null}};
+export const TRK=40; // 足あとの絵が受けもつ広さ（m）。くり返して使う
 const loader=new T.TextureLoader();let aniso=8;
 // 実写スキャンの素材（Poly Haven）は画質で大きさを変える。無ければ一段下を使う
 const PHS=/^(wood|beam|thatch|wall|stone|bark|mud|gravel|litter|moss|fabric)_/,P4=/^((wood|stone|thatch)_[dn])$/;let res=1;const SITE=/himori\.html$/.test(location.pathname);export const setRes=r=>{res=SITE?r:Math.min(r,2)}; // 単独のページ（SITE でない）には 4K と .z を置いていない
@@ -16,7 +17,7 @@ export const texs={};export const prog={n:0,d:0};
 export function tex(n,srgb,rep=true){if(texs[n])return texs[n];prog.n++;const t=loader.load(path(n),()=>{prog.d++},undefined,()=>{const im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true;prog.d++};im.onerror=()=>{prog.d++;console.warn('絵なし',n)};im.src=path(n,2)});if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=aniso;return texs[n]=t}
 const pbr=n=>({d:tex(n+'_d.webp',1),n:tex(n+'_n.webp'),r:tex(n+'_r.webp')});
 export const HEAD=`
-uniform float uT,uWet,uRain;uniform sampler2D uNoise,uMossD;uniform vec3 uSun,uSunC;
+uniform float uT,uWet,uRain,uSnow;uniform sampler2D uNoise,uMossD;uniform vec3 uSun,uSunC;
 varying vec4 vC;varying vec3 vW,vWN,vP;varying float vR;varying vec2 vB;
 float wetK;`;
 const VH=`attribute vec4 col;varying vec4 vC;varying vec3 vW,vWN,vP;varying float vR;varying vec2 vB;uniform float uT;uniform vec4 uWind;uniform vec3 uHero;`;
@@ -26,7 +27,7 @@ export function mat(o){
   const m=new T.MeshStandardMaterial({map:o.map||t.d||null,normalMap:o.nmap||t.n||null,color:o.color??0xffffff,metalness:o.metal??0,roughness:1,side:o.double?T.DoubleSide:T.FrontSide,alphaTest:o.leaf||o.cut?.42:0,envMapIntensity:o.env??1});
   if(m.normalMap)m.normalScale.set(o.ns??1,o.ns??1);if(o.leaf||o.cut)m.alphaToCoverage=true;
   if(o.emissive){m.emissive=new T.Color(o.emissive);m.emissiveIntensity=o.ei??1;}
-  const un={uTR:{value:t.r||null},uRo:{value:o.rough??1},uMoss:{value:o.moss??0},uWear:{value:new T.Color(o.wear??0x000000)},uWk:{value:o.wear===undefined?0:(o.wk??1)},uWetM:{value:o.wet??1},uVar:{value:o.vary??.28},uS:{value:o.s??1},uTint:{value:new T.Color(o.tint??0xffffff)},uMask:{value:o.mask||null},uTint2:{value:new T.Color(o.tint2??0xffffff)},uGlow:{value:o.glow??0},uTr:{value:o.trans??.6}};
+  const un={uTR:{value:t.r||null},uRo:{value:o.rough??1},uMoss:{value:o.moss??0},uWear:{value:new T.Color(o.wear??0x000000)},uWk:{value:o.wear===undefined?0:(o.wk??1)},uWetM:{value:o.wet??1},uVar:{value:o.vary??.28},uS:{value:o.s??1},uTint:{value:new T.Color(o.tint??0xffffff)},uMask:{value:o.mask||null},uTint2:{value:new T.Color(o.tint2??0xffffff)},uGlow:{value:o.glow??0},uTr:{value:o.trans??.6},uSnM:{value:o.snow??(o.skin||o.sway||o.lantern||o.emissive?0:1)}};
   m.userData.u=un;
   m.defines={...(m.defines||{}),...(t.r?{HR:1}:{}),...(o.leaf?{LEAF:1}:{}),...(o.sway?{SWAY:1}:{}),...(o.mask?{MASK:1}:{}),...(o.wear!==undefined?{WEAR:1}:{}),...(o.moss?{MOSS:1}:{}),...(o.skin?{NOB:1}:{}),...(o.lantern?{LANT:1}:{}),...(o.fuzz?{FUZZ:1}:{})};
   m.customProgramCacheKey=()=>'hm'+JSON.stringify(m.defines);
@@ -60,7 +61,7 @@ export function mat(o){
       vB=uv;`);
     let f=s.fragmentShader;
     f=f.replace('#include <common>','#include <common>\n'+HEAD+`float vh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(vh(i),vh(i+vec2(1.,0.)),f.x),mix(vh(i+vec2(0.,1.)),vh(i+1.),f.x),f.y);}
-uniform sampler2D uTR,uMask;uniform float uRo,uMoss,uWk,uWetM,uVar,uS,uGlow,uTr;uniform vec3 uWear,uTint,uTint2;vec2 bu;vec3 hr;float mossK;float foldK=1.;`)
+uniform sampler2D uTR,uMask;float snK=0.,metalK=0.;uniform float uSnM,uRo,uMoss,uWk,uWetM,uVar,uS,uGlow,uTr;uniform vec3 uWear,uTint,uTint2;vec2 bu;vec3 hr;float mossK;float foldK=1.;`)
     .replace('#include <map_fragment>',`
       bu=vB*uS;
       #if !defined(LEAF)&&!defined(SWAY)&&!defined(NOB)
@@ -100,6 +101,13 @@ uniform sampler2D uTR,uMask;uniform float uRo,uMoss,uWk,uWetM,uVar,uS,uGlow,uTr;
         wetK=uWet*.6;
       #endif
       diffuseColor.rgb*=mix(1.,.52,wetK*(hr.g));
+      if(uSnow*uSnM>.0){ // 雪：上を向いた面に積もる。軒の下（vC.r が暗い所）には積もらない
+        #ifdef LEAF
+          snK=smoothstep(.40,.62,nf.r*.55+nz.b*.35+abs(gn.y)*.30+(vR-.5)*.25)*.92;
+        #else
+          float up2=gn.y+(nf.g-.5)*.55+(hr.b-.5)*.30;snK=smoothstep(.42,.72,up2)*smoothstep(.18,.45,vC.r);snK=max(snK,smoothstep(.62,.80,nf.b+.25*gn.y)*.35*smoothstep(-.1,.3,gn.y));
+        #endif
+        snK*=uSnow*uSnM;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.79,.86)*(.90+.16*nf.a),snK);wetK*=1.-snK;mossK*=1.-snK;}
       `)
     .replace('#include <roughnessmap_fragment>',`float roughnessFactor=clamp(hr.g*uRo,.045,1.);
       #ifdef WEAR
@@ -110,9 +118,11 @@ uniform sampler2D uTR,uMask;uniform float uRo,uMoss,uWk,uWetM,uVar,uS,uGlow,uTr;
       #ifdef LEAF
         roughnessFactor=mix(.62,.30,wetK);
       #endif
+      roughnessFactor=mix(roughnessFactor,.88,snK);metalK=snK;
       #ifdef FUZZ
         roughnessFactor=clamp(.80+.18*(hr.g-.5)-.16*wetK*smoothstep(.5,.75,nf.b),.55,1.);
       #endif`)
+    .replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*(1.-metalK);')
     .replace('#include <normal_fragment_maps>',(T.ShaderChunk.normal_fragment_maps).replaceAll('vNormalMapUv','bu')+`
       #ifdef USE_NORMALMAP
         normal=normalize(mix(normal,nonPerturbedNormal,wetK*.28*step(.6,wetK)));
@@ -128,7 +138,7 @@ uniform sampler2D uTR,uMask;uniform float uRo,uMoss,uWk,uWetM,uVar,uS,uGlow,uTr;
     .replace('#include <aomap_fragment>',`{ float ao=vC.r*mix(1.,hr.r,.8)*mix(.55,1.,foldK);ao=mix(ao,1.,uGlow);reflectedLight.indirectDiffuse*=ao;float sN=saturate(dot(geometryNormal,geometryViewDir));reflectedLight.indirectSpecular*=saturate(pow(sN+ao,exp2(-16.*roughnessFactor-1.))-1.+ao)*smoothstep(.0,.5,vC.r);reflectedLight.directDiffuse*=mix(1.,hr.r,.45);reflectedLight.directSpecular*=mix(hr.r,1.,.4); }`)
     .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
       #ifdef LEAF
-        { float bk=pow(saturate(dot(-geometryViewDir,normalize((viewMatrix*vec4(uSun,0.)).xyz))*.5+.5),2.5);reflectedLight.directDiffuse+=diffuseColor.rgb*diffuseColor.rgb*uSunC*(.10+bk*.9)*uTr*smoothstep(.1,.7,vC.r)*vec3(1.6,1.25,.7);float fd=smoothstep(6.,26.,length(vW-cameraPosition));reflectedLight.directSpecular*=.34*(1.-.65*fd);reflectedLight.indirectSpecular*=1.-.55*fd; }
+        { float bk=pow(saturate(dot(-geometryViewDir,normalize((viewMatrix*vec4(uSun,0.)).xyz))*.5+.5),2.5);reflectedLight.directDiffuse+=diffuseColor.rgb*diffuseColor.rgb*uSunC*(.10+bk*.9)*uTr*(1.-snK*.85)*smoothstep(.1,.7,vC.r)*vec3(1.6,1.25,.7);float fd=smoothstep(6.,26.,length(vW-cameraPosition));reflectedLight.directSpecular*=.34*(1.-.65*fd);reflectedLight.indirectSpecular*=1.-.55*fd; }
       #endif
       #ifdef FUZZ
         reflectedLight.directDiffuse+=diffuseColor.rgb*pow(1.-saturate(dot(geometryNormal,geometryViewDir)),2.5)*.16;reflectedLight.directSpecular*=.25;reflectedLight.indirectSpecular*=.35;
@@ -149,12 +159,12 @@ export class Post{
     const M=(f,u,d)=>new T.ShaderMaterial({vertexShader:FSV,fragmentShader:f,uniforms:u,defines:d||{},depthTest:false,depthWrite:false,blending:T.NoBlending});
     this.fr={value:0};
     // 接触影つきのAO（画面空間）
-    this.ao=M(`varying vec2 v;${DP}uniform mat4 P;uniform vec3 sunV;uniform float fr;
-      void main(){float d=rawD(v);if(d>=1.){gl_FragColor=vec4(1.);return;}vec3 p=vp(v,d);
-      vec2 e=px;vec3 r=vp(v+vec2(e.x,0.),rawD(v+vec2(e.x,0.)))-p,l=p-vp(v-vec2(e.x,0.),rawD(v-vec2(e.x,0.))),u=vp(v+vec2(0.,e.y),rawD(v+vec2(0.,e.y)))-p,b=p-vp(v-vec2(0.,e.y),rawD(v-vec2(0.,e.y)));
+    this.ao=M(`varying vec2 v;${DP}uniform mat4 P;uniform vec3 sunV;uniform float fr;vec2 sn(vec2 q){vec2 z=vec2(textureSize(tD,0));return (floor(q*z)+.5)/z;} // 深さの画素の中心にそろえる（ずれると縞になる）
+      void main(){vec2 v0=sn(v+px*.01);float d=rawD(v0);if(d>=1.){gl_FragColor=vec4(1.);return;}vec3 p=vp(v0,d);
+      vec2 e=px;vec3 r=vp(v0+vec2(e.x,0.),rawD(v0+vec2(e.x,0.)))-p,l=p-vp(v0-vec2(e.x,0.),rawD(v0-vec2(e.x,0.))),u=vp(v0+vec2(0.,e.y),rawD(v0+vec2(0.,e.y)))-p,b=p-vp(v0-vec2(0.,e.y),rawD(v0-vec2(0.,e.y)));
       vec3 dx=abs(r.z)<abs(l.z)?r:l,dy=abs(u.z)<abs(b.z)?u:b;vec3 n=normalize(cross(dx,dy));
       float rnd=ign(gl_FragCoord.xy+fr*5.588),o=0.;float R=min(.32/-p.z*P[1][1]*.5,.14);
-      for(int i=0;i<NS;i++){float a=(float(i)+rnd)*2.399963,rr=sqrt((float(i)+.5)/float(NS))*R;vec2 q=v+vec2(cos(a)*rr*px.x/px.y,sin(a)*rr);vec3 s=vp(q,rawD(q))-p;float L=dot(s,s);o+=max(0.,dot(n,s)-.012+p.z*.0006)/(L+.006)*smoothstep(.55,.10,sqrt(L))*.42;}
+      for(int i=0;i<NS;i++){float a=(float(i)+rnd)*2.399963,rr=sqrt((float(i)+.5)/float(NS))*R;vec2 q=v0+vec2(cos(a)*rr*px.x/px.y,sin(a)*rr);q=sn(q);vec3 s=vp(q,rawD(q))-p;float L=dot(s,s);o+=max(0.,dot(n,s)-.012+p.z*.0006)/(L+.006)*smoothstep(.55,.10,sqrt(L))*.42;}
       float ao=clamp(1.-o*2.6/float(NS)*1.5,0.,1.);
       float c=1.;vec3 q=p+n*.012;float st=.34/float(CS);for(int i=1;i<=CS;i++){vec3 s=q+sunV*st*(float(i)-.6*rnd);vec4 h=P*vec4(s,1.);vec2 w=h.xy/h.w*.5+.5;float z=vp(w,rawD(w)).z;float df=z-s.z;if(df>.012&&df<.22){c=float(i)/float(CS)*.65;break;}}
       gl_FragColor=vec4(ao,mix(c,1.,smoothstep(14.,26.,-p.z)),-p.z,1.);}`,{...this.c,sunV:{value:new T.Vector3()},fr:this.fr},{NS:8,CS:8});

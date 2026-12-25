@@ -26,7 +26,8 @@ export class Fx{
   // 刀の火
   flame(a,b,n=3){for(let i=0;i<n;i++){const p=a.clone().lerp(b,RR(.05,1)),h=R();this.add(p,V(RR(-.25,.25),RR(.2,1.0),RR(-.25,.25)),{l:RR(.10,.30),w:RR(.008,.026),g:-3.2,k:.045,c:[7,1.7+h*1.8,.25+h*.3],a:.75,d:1.2})}}
   flash(p,k,c=0xffc890){this.fl.position.copy(p);this.fl.color.set(c);this.fk=k}
-  water(p,n=18,dir=V(),k=1){for(let i=0;i<n;i++){const v=V(RR(-1,1),RR(.3,1.4),RR(-1,1)).multiplyScalar(RR(.7,2.4)*k).addScaledVector(dir,RR(.4,2.4));this.add(p.clone().add(V(RR(-.12,.12),RR(-.1,.1),RR(-.12,.12))),v,{l:RR(.25,.6),w:RR(.004,.011),g:9.8,k:.020,c:[.55,.62,.72],a:.55,d:.8})}}
+  water(p,n=18,dir=V(),k=1){if(U.uSnow.value>.4){// 雪けむり
+      for(let i=0;i<n;i++){const v=V(RR(-1,1),RR(.1,1.1),RR(-1,1)).multiplyScalar(RR(.5,1.9)*k).addScaledVector(dir,RR(.3,1.8));this.add(p.clone().add(V(RR(-.14,.14),RR(-.08,.1),RR(-.14,.14))),v,{l:RR(.3,.9),w:RR(.008,.030),g:3.2,k:.004,c:[.78,.86,.98],a:.6,d:2.4})}return}for(let i=0;i<n;i++){const v=V(RR(-1,1),RR(.3,1.4),RR(-1,1)).multiplyScalar(RR(.7,2.4)*k).addScaledVector(dir,RR(.4,2.4));this.add(p.clone().add(V(RR(-.12,.12),RR(-.1,.1),RR(-.12,.12))),v,{l:RR(.25,.6),w:RR(.004,.011),g:9.8,k:.020,c:[.55,.62,.72],a:.55,d:.8})}}
   leaves(p,n=26,dir=V(),k=1){for(let i=0;i<n;i++){const e=this.q[this.j=(this.j+1)%this.M];e.x=p.x+RR(-.2,.2);e.y=p.y+RR(-.35,.35);e.z=p.z+RR(-.2,.2);const v=V(RR(-1,1),RR(-.2,1.5),RR(-1,1)).multiplyScalar(RR(.8,3.2)*k).addScaledVector(dir,RR(.5,4.2)*k);e.vx=v.x;e.vy=v.y;e.vz=v.z;e.l=e.L=RR(2.2,4.6);e.s=RR(.055,.115);e.r1=R()*6;e.r2=R()*6;e.w1=RR(-9,9);e.w2=RR(-7,7);e.u=R()<.3?.25:0}}
   // 見切り・攻撃の合図。f は毎フレーム場所を返す
   glint(f,red,d=.36){const g=this.gl[this.gi=(this.gi+1)%6];g.t=g.d=d;g.f=f;g.m.uniforms.c.value.setRGB(...(red?[1,.05,.02]:[.75,.88,1]));g.red=red;g.s.visible=true}
