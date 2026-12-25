@@ -168,7 +168,7 @@ const map = {
     }
     // 村（歩いて 広場を見た所だけ）：井戸の形
     if (game.world && !game.world.dim) {
-      const g = game.world.genOf(3, 0), vx0 = Math.floor(x0 / VIL_CELL), vx1 = Math.floor((x0 + W / sc) / VIL_CELL), vz0 = Math.floor(z0 / VIL_CELL), vz1 = Math.floor((z0 + H / sc) / VIL_CELL);
+      const g = game.world.genOf(game.world.vilGv, 0), vx0 = Math.floor(x0 / VIL_CELL), vx1 = Math.floor((x0 + W / sc) / VIL_CELL), vz0 = Math.floor(z0 / VIL_CELL), vz1 = Math.floor((z0 + H / sc) / VIL_CELL);
       if ((vx1 - vx0 + 1) * (vz1 - vz0 + 1) <= 64) for (let vz = vz0; vz <= vz1; vz++) for (let vx = vx0; vx <= vx1; vx++) {
         const V = g.village(vx, vz); if (!V || !this.has(V.x >> 4, V.z >> 4) || !game.vilOK(V)) continue;
         const q = P(V.x + 0.5, V.z + 0.5, false); if (!inside(q)) continue;

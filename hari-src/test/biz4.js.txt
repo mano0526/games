@@ -1,0 +1,12 @@
+// 金のわら・力6種・ことしの決まり・印
+const out=[],ck=(n,v)=>out.push((v?'OK ':'NG ')+n);const Z=g.bz,SV=g.SV;const go=async(tier)=>{Z.stop();localStorage.removeItem('hari_biz1');SV.tier=tier;await g.start('biz');g.intro=0;S(3)};
+const dig=()=>{g.hu.place(-.1,1.7,Math.PI);g.rch=g.low=g.work=0;g.fixP=g.ca0=null;g.yaw=Math.PI;g.pitch=.5;S(20);g.digDown();let n=0;while(g.ch<1.05&&n++<90)S(1);g.digUp();S(40)};
+await go(0);let B=Z.B;ck('1周目は 決まりなし',!B.card&&B.tw==null);B.tut=4;B.lv={tool:2,bag:3};Z.look();
+Z.gdT=0;S(2);ck('金のわらが 出る',!!Z.gd);if(Z.gd){g.hu.place(-.1,1.7,Math.PI);g.yaw=Math.PI;g.pitch=.5;S(20);const y0=B.yen;Z.gd.x=g.aim?g.aim.x:Z.gd.x;const h=g.cam.position,d=g.dir;Z.gd.x=h.x+d.x*g.hit;Z.gd.z=h.z+d.z*g.hit;dig();ck('掘りあてると お金と 風 +'+(B.yen-y0),B.yen-y0>=60&&B.gu===Z.GM)}
+Z.gdT=0;S(2);const had=!!Z.gd;S(60*15);ck('14秒で きえる',had&&!Z.gd);
+const m0=Z.GM;B.pk={gale:1};ck('風よび '+m0+'→'+Z.GM,Z.GM===m0-2);
+B.pk={twin:1};Z.tk=0;let v=[];for(let i=0;i<12&&Z.tk<4;i++){const o=B.load+B.out,t=Z.tk;dig();if(Z.tk===t)continue;v.push(Math.round(B.load+B.out-o));B.load=0;B.ly=[0,0,0]}ck('二度ざらい '+v,Z.tk===4&&v[3]>v[2]*1.4);
+B.pk={spin:1};g.hu.place(-.1,1.9,0);g.yaw=0;S(5);B.gu=Z.GM;const o1=B.out;Z.gust();S(150);ck('つむじ風は 背を向けても とばす '+(B.out-o1).toFixed(0),B.out>o1+10);
+ck('印の 数えかた '+JSON.stringify(Z.goals().map(q=>!!q[1])),Z.goals().length===3&&Z.goals()[0][1]);
+for(const k of ['kaze','ude','kara','furu','kane']){await go(1);B=Z.B;ck('2周目は えらぶ',B.card&&B.card.length===3&&g.hold);B.card=[k];Z.cards();const b=document.querySelector('#cards button');b.click();S(3);ck(k+' に きまる',B.tw===k&&!B.card&&!g.hold);if(k==='kara')ck('つり手 1台',B.lv.claw===1);if(k==='ude'){B.yen=1e6;Z.open();const e=document.querySelector('.cd[data-b=claw]');e.click();ck('つり手は 買えない',!B.lv.claw);Z.close()}B.tut=4;for(let i=0;i<3&&!(B.load+B.out);i++)dig();ck(k+' 掘れる',B.load+B.out>0&&isFinite(B.yen))}
+SV.tier=0;return out.join('\n')

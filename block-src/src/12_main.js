@@ -110,6 +110,13 @@ const storage = {
 
 // 世界のルール（世界を作るときと、メニューの「世界のルール」で変えられる）
 const RULES = [{ k: 'keep', name: '力尽きても持ち物を落とさない' }, { k: 'mobs', name: '敵が出る' }, { k: 'day', name: 'ずっと昼' }, { k: 'grief', name: 'ボスがブロックをこわす' }, { k: 'pvp', name: '友だちへの攻撃' }];
+// 手に持った たいまつなどの明かり（まわりを てらす。絵だけの明かりで、敵が出る・出ないには関係しない）
+function handLight() {
+  const h = player.held(); let l = h && h.id && isBlk(h.id) ? LEMIT[h.id] : 0;
+  if (player.dead) l = 0;
+  const f = GFX.held, k = l * 0.8 * (0.94 + 0.06 * Math.sin(R.time * 9.1) * Math.sin(R.time * 5.3)); f[3] += (k - f[3]) * Math.min(1, GFX.dt * 10); if (f[3] < 0.05) f[3] = 0;
+  f[0] = 1; f[1] = 0.62; f[2] = 0.3; R.handGlow = l ? 0.5 : 0;
+}
 const game = {
   state: 'boot', world: null, isDemo: false, worldId: null, name: '', diff: 2, ach: {}, ended: false, boss: null,
   gates: new Map(), limbo: [[], [], []], arrive: null, soraDone: false, soraT: 0,   // 門の一覧／べつの世界に置いてきた落とし物とボス／移動のとちゅう／ソラのはてのボスをたおしたか
@@ -126,6 +133,7 @@ const game = {
     this.name = m.name; this.diff = m.diff; this.rules = Object.assign(this.defaultRules(m.diff), m.rules || {}); this.soraDone = !!m.sora;
     if (ui.menu === 'mRules') ui.paintRules();
   },
+  hitStop(t) { this.stopT = Math.max(this.stopT || 0, t); },
   camKick: 0, shake: 0, fps: 0, debug: false, acc: 0, last: 0, frames: 0, fpsT: 0, saveT: 0, pausedAt: 0, saveChain: Promise.resolve(),
   cam: { x: 0, y: 80, z: 0, yaw: 0, pitch: 0, fov: 75, roll: 0 }, worldSpawn: { x: 0.5, y: 70, z: 0.5 }, needSafeSpot: 0, titlePos: null, titleAng: 0, loadT: 0, endT: 0, resumeId: null,
 
@@ -224,7 +232,7 @@ const game = {
   },
   beginWorld(meta, chunks) {
     this.disposeWorld();
-    WX.reset();
+    WX.reset(); NIGHT.reset();
     const w = this.world = new World(meta.seed, chunks); _activeWorld = w; w.onUnload = freeChunkMeshes; w.onMark = (x, y, z, o) => { spawnSato(x, y, z, o); };
     w.setGen(meta.gv0 || 1, meta.rgv ? new Map(Object.entries(meta.rgv)) : null);
     w.day = meta.day || 1; w.time = meta.time || 0; w.tick = meta.tick || 0;
@@ -516,7 +524,7 @@ const game = {
       if (g && w.getBlock(g.x, g.y, g.z) !== B.homura_gate) { this.gateDel(g.id); g = null; }   // 前にあった門が こわされていた
       if (!g) { g = buildGate(w, a.tx, a.ty, a.tz); this.gateAdd(w.dim, g.x, g.y, g.z); }
       const ax = w.getMeta(g.x, g.y, g.z) & 1;
-      player.x = g.x + 0.5; player.z = g.z + 0.5; player.y = g.y + 0.01;   // マスのまんなかに立つ（マスのさかい目ちょうどに立つと、面のすき間が線に見える） player.yaw = ax ? Math.PI / 2 : 0; player.pitch = 0;
+      player.x = g.x + 0.5; player.z = g.z + 0.5; player.y = g.y + 0.01; player.yaw = ax ? Math.PI / 2 : 0; player.pitch = 0;   // マスのまんなかに立つ（マスのさかい目ちょうどに立つと、面のすき間が線に見える）
       player.vx = player.vy = player.vz = 0; player.gateWait = true;
     } else if (a.kind === 'home' && a.bed && player.spawn) {
       const sp = player.spawn;
@@ -549,13 +557,13 @@ const game = {
     const w = this.world; let gv;
     if (w.net) gv = w.gv0 >= 3 ? 3 : w.isLoaded(V.x, V.z) ? w.genVer(V.x >> 4, V.z >> 4) : 0;
     else if (!w.rgv) gv = w.gv0;
-    else gv = w.rgv.get(w.pre + (V.x >> 6) + ',' + (V.z >> 6)) || GEN_CUR;
+    else gv = w.rgv.get(w.pre + (V.x >> 6) + ',' + (V.z >> 6)) || genNew(w.gv0);
     return gv >= 3;
   },
   // いちばん近い村（まだ行っていない所も ふくむ）
   villageNear(x, z) {
     const w = this.world; if (!w || w.dim) return null;
-    const g = w.genOf(3, 0), vx = Math.floor(x / VIL_CELL), vz = Math.floor(z / VIL_CELL); let best = null, bd = 1e18;
+    const g = w.genOf(w.vilGv, 0), vx = Math.floor(x / VIL_CELL), vz = Math.floor(z / VIL_CELL); let best = null, bd = 1e18;
     for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {   // 昔の世界では 近くの村が「ない」ことがあるので、その先の村も さがす
       const V = g.village(vx + dx, vz + dz); if (!V || !this.vilOK(V)) continue;
       const d = (V.x - x) * (V.x - x) + (V.z - z) * (V.z - z); if (d < bd) { bd = d; best = V; }
@@ -610,7 +618,7 @@ const game = {
     tickEntities(w);
     // ボスがたおれたかは、ここ（生き物を動かしたすぐ後）で見る。あとの「ボスがいなければ出す」より先に見ないと、たおした瞬間に 次のボスが出てしまう
     if (this.boss && this.boss.dead) { if (this.boss.hp <= 0) this.bossDefeated(this.boss.type); else { this.boss = null; this.bossLost = 120; } }   // 倒した以外で消えた＝ほかの人の端末に移った
-    WX.tick(w);
+    WX.tick(w); NIGHT.tick(w);
     if (w.tick % 20 === 0) { spawnCycle(w); if (w.dim) this.dimTick(); else if (!this.ach.village && w.tick % 60 === 0) { const V = this.villageNear(player.x, player.z); if (V && Math.abs(V.x - player.x) < V.rad && Math.abs(V.z - player.z) < V.rad) { this.unlock('village'); ui.toast('村を見つけた！ サトビトに「使う」で 物を こうかんできる', 7); } } if (!this.ach.dog && w.tick % 100 === 0) { const me = meId(); for (const e of ents) if (e.type === 'dog' && e.tamer === me) { this.unlock('dog'); break; } } }
     if (w.tick % 10 === 0) map.mark();
     player.tick(); net.tick();
@@ -625,6 +633,7 @@ const game = {
     if (!(dt > 0)) dt = 0.016;
     this.frames++; this.fpsT += Math.min(dt, 2);
     // 重いときは自動で軽くする：2秒ごとに様子を見て、画質→見える距離の順に下げる。軽くなったら少しずつもどす
+    if (this.state === 'playing') gfxAuto(dt); else GFX.dt = Math.min(dt, 0.1);
     if (settings.autoQ && this.state === 'playing') {
       this.aqT = (this.aqT || 0) + Math.min(dt, 2); this.aqN = (this.aqN || 0) + 1;
       if (this.aqT >= 2) {
@@ -637,10 +646,11 @@ const game = {
       }
     }
     if (dt > 0.1) dt = 0.1;
+    if (this.stopT > 0) { this.stopT -= dt; if (!this.online) dt *= 0.06; }   // ヒットストップ（みんなの世界では 時計が ずれるので しない）
     if (this.fpsT >= 0.5) { this.fps = Math.round(this.frames / this.fpsT); this.frames = 0; this.fpsT = 0; }
     R.time += dt;
     const w = this.world; if (!w || R.lost) return;
-    WX.frame(w, dt);
+    WX.frame(w, dt); NIGHT.frame(w, dt);
     const cam = this.cam, vd = Math.min(settings.viewDist, this.dynDist, w.dim === 1 ? 6 : 99);   // ホムラの底は もやで遠くが見えないので、読みこむ広さもしぼる（洞くつだらけで面が多いため）
     if (this.state === 'title') {
       this.titleAng += dt * 0.045; w.time = (w.time + dt * 30) % 24000; if (w.time > 10500) w.time = 500;
@@ -681,7 +691,7 @@ const game = {
       updateParticles(w, dt);
       this.camKick = Math.max(0, this.camKick - dt * 3); this.shake = Math.max(0, this.shake - dt * 0.8);
       if (this.endT > 0) { this.endT -= dt; if (this.endT <= 0) { if (player.dead || this.state !== 'playing' || ui.screen) this.endT = 1; else this.showEnding(); } }   // 力つきている間・画面を開いている間は待つ
-      audio.tickMusic(w.dim ? true : w.isNight());
+      soundScene(w, dt);
     }
     net.frame(dt);
     w.stream(player.x, player.z, vd, 4);
@@ -693,7 +703,7 @@ const game = {
     if (net.on) drawPeers(w, cam);
     if (player.ride && !player.dead && this.state !== 'loading') drawRide(w, rideCode(player), player.ride.yaw, player.x, player.y, player.z, cam, player.ride.walk, player.ride.walkAmp);   // 自分の乗り物（自分の目線でも 見える）
     if (settings.view && !player.dead && this.state !== 'loading') drawSelf(w, cam);
-    WX.draw(w, cam);
+    WX.draw(w, cam); NIGHT.draw(w, cam, dt);
     drawParticles(w, cam);
     const t = player.target;
     if (t && this.state === 'playing' && !ui.screen && !player.dead) {
@@ -701,8 +711,12 @@ const game = {
       const x0 = t.x + b[0] - e - cam.x, y0 = t.y + b[1] - e - cam.y, z0 = t.z + b[2] - e - cam.z, x1 = t.x + b[3] + e - cam.x, y1 = t.y + b[4] + e - cam.y, z1 = t.z + b[5] + e - cam.z;
       addBoxLines(dynLine, x0, y0, z0, x1, y1, z1, 0, 0, 0, 0.55);
       if (player.brk && player.brk.p > 0) addLayerBox(dynCrack, x0, y0, z0, x1, y1, z1, TEX['crack_' + clamp(Math.floor(player.brk.p * 8), 0, 7)], 1, 1, 1, 1);
+      if (player.brk && player.brk.sp && player.brk.p < 1) digSpotDraw(t, player.brk.sp);
     }
     if (settings.handShow && !settings.view) player.drawHand(w);
+    handLight();
+    // 自分の目線のとき：自分の体は 見えないけれど、影だけは 地面に落とす（ならびの いちばん後ろに足して、影の絵だけに使う）
+    if (GFX.lv > 0 && !settings.view && !player.dead && !this.inBed) { const mk = [dynEnt.n, dynTex.n, dynCol.n]; drawSelf(w, cam); R.ownMark = mk; }
     const skip = R.skip; if (map.open) R.skip = true;   // 大きな地図を開いている間は 3Dの絵を描かない（軽くするため）
     renderFrame(w, cam, vd, player.headIn, !player.dead && !this.inBed);
     R.skip = skip;
@@ -713,6 +727,28 @@ const game = {
     if (map.open) map.drawFull(); else if (map.frame % 3 === 0) map.drawMini();
   }
 };
+// いまの場面（昼・夜・洞窟）を見て、曲と まわりの音を きめる
+const _snd = { cave: false, ct: 0, at: 0, fall: 0 };
+function soundScene(w, dt) {
+  const px = Math.floor(player.x), py = Math.floor(player.eyeY()), pz = Math.floor(player.z);
+  _snd.at -= dt;
+  if (_snd.at <= 0) {
+    _snd.at = 1;
+    const sky = w.getLightRaw(px, clamp(py, 0, CH - 1), pz) >> 4, g = w.dim ? null : w.genOf(w.genVer(px >> 4, pz >> 4) || w.vilGv), deep = !!g && sky < 4 && py < g.column(px, pz) - 3;   // 地面より下で 空の光が とどかない＝洞窟（家の中は ちがう）
+    _snd.ct = clamp(_snd.ct + (deep ? 1 : -1), 0, 4); if (_snd.ct >= 3) _snd.cave = true; else if (_snd.ct <= 0) _snd.cave = false;   // 出入りのたびに 曲が ぱたぱた 変わらないように
+    let wood = 0, fall = 0;
+    for (let i = 0; i < 40; i++) { const x = px + rnd(21) - 10, y = py + rnd(17) - 5, z = pz + rnd(21) - 10, id = w.getBlock(x, y, z); if (ISLEAF[id]) wood++; else if (id === B.water && (w.getMeta(x, y, z) & 8)) fall++; }
+    _snd.fall = _snd.fall * 0.6 + Math.min(1, fall * 0.8) * 0.4;
+    audio.ambient({ cave: deep, night: w.isNight(), wood: Math.min(1, wood / 7), high: clamp((player.y - 66) / 36, 0, 1), rain: WX.amt > 0.2 && !WX.dry, dim: w.dim, fall: _snd.fall, under: player.headIn === 1 });
+  }
+  audio.tickMusic(w.dim === 1 ? 'cave' : w.dim === 2 ? 'night' : _snd.cave ? 'cave' : w.isNight() ? 'night' : 'day', w.dim === 1 ? -3 : w.dim === 2 ? 5 : 0);
+}
+// 急所の光：面の上の 小さな四角（ドットの大きさに そろえる）が またたく
+function digSpotDraw(t, s) {
+  const k = 0.55 + 0.45 * Math.sin((R.time - s.t) * 9), q = Math.min(1, (R.time - s.t) * 6), o = 0.012;
+  const put = (h, r, g, b) => { const a = (Math.floor(s.u * 16) + 0.5) / 16, c = (Math.floor(s.v * 16) + 0.5) / 16, P = (u, v) => { const x = s.nx ? (s.nx > 0 ? 1 + o : -o) : u, y = s.ny ? (s.ny > 0 ? 1 + o : -o) : v, z = s.nz ? (s.nz > 0 ? 1 + o : -o) : s.ny ? v : u; dynGlow.v(t.x + x - game.cam.x, t.y + y - game.cam.y, t.z + z - game.cam.z, 0, 0, 0, r, g, b, 1); }; P(a - h, c - h); P(a + h, c - h); P(a + h, c + h); P(a - h, c + h); P(a - h, c + h); P(a + h, c + h); P(a + h, c - h); P(a - h, c - h); };
+  put(1.5 / 16, 0.5 * k * q, 0.34 * k * q, 0.1 * k * q); put(0.5 / 16, 0.9 * q, 0.75 * q, 0.35 * q);
+}
 function onContextLost() { game.save(); ui.error('3D表示が止まってしまいました。ページを読みこみ直すと、セーブしたところから続けられます。'); }
 
 // 開いたままページが更新されたときに、同じ世界へもどれるようにする
@@ -721,5 +757,5 @@ function startApp(data) {
   game.boot();
 }
 try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => { if (game.world && !game.isDemo) { game.save(); return { resume: game.online ? '@' + net.code : game.worldId }; } return {}; }); } catch (e) { }
-window.__kk = { get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
+window.__kk = { pickW, SPAWN_NIGHT, SPAWN_RED, SPAWN_CAVE, NIGHT, nightKind, SONGS, SHAPE, GFX, FAR, farUpdate, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(startApp); else startApp((window.claude && window.claude.hot && window.claude.hot.data) || {});

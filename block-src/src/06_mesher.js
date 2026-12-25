@@ -260,7 +260,13 @@ function meshSection(world, c, sy) {
           if (id === 40) layer = TL_TALL[BIOME_TINT[biome[(z << 4) | x]]];
           const hsh = hash3(wx0 + x, wy0 + y, wz0 + z, 77);
           const jx = id === 72 ? 0 : ((hsh & 7) - 3), jz = id === 72 ? 0 : (((hsh >> 3) & 7) - 3);
-          const a = 2, b = 14, fl = id === 72 ? 0 : [0, 0, 1, 1];
+          const stiff = id === 72 || (id >= 723 && id <= 725) || id === 728, a = 2, b = 14, fl = stiff ? 0 : id === 727 ? [1, 1, 0, 0] : [0, 0, 1, 1];
+          if (id >= 723 && id <= 727) {   // つらら・水晶：天井から さがる物は 上下のつながりを そろえるため ずらさない。水晶は 床がなければ さかさ
+            const inv = id === 725 && !OPAQUE[mB[pi - 324]], u = inv ? [0, 0, 16, 0, 16, 16, 0, 16] : [0, 16, 16, 16, 16, 0, 0, 0], sb = id === 723 || id === 724 ? blk : Math.max(blk, 200);
+            quadP(mbC, [bx + a, by, bz + a, bx + b, by, bz + b, bx + b, by + 16, bz + b, bx + a, by + 16, bz + a], layer, u, sky, sb, 235, fl, 0, true);
+            quadP(mbC, [bx + a, by, bz + b, bx + b, by, bz + a, bx + b, by + 16, bz + a, bx + a, by + 16, bz + b], layer, u, sky, sb, 235, fl, 0, true);
+            break;
+          }
           quadP(mbC, [bx + a + jx, by, bz + a + jz, bx + b + jx, by, bz + b + jz, bx + b + jx, by + 16, bz + b + jz, bx + a + jx, by + 16, bz + a + jz], layer, [0, 16, 16, 16, 16, 0, 0, 0], sky, blk, 235, fl, 0, true);
           quadP(mbC, [bx + a + jx, by, bz + b + jz, bx + b + jx, by, bz + a + jz, bx + b + jx, by + 16, bz + a + jz, bx + a + jx, by + 16, bz + b + jz], layer, [0, 16, 16, 16, 16, 0, 0, 0], sky, blk, 235, fl, 0, true);
           break;
@@ -299,6 +305,15 @@ function meshSection(world, c, sy) {
             quadP(buf, [bx, by + h01, bz + 16, bx + 16, by + h11, bz + 16, bx + 16, by + h10, bz, bx, by + h00, bz], layer, [0, 16, 16, 16, 16, 0, 0, 0], ls, lb, 255, fl, anim, isW);
           }
           const nbm = mB[pi - 324];
+          // 水の底の 海草とコンブ（絵だけの かざり。水のブロックのままなので、流れや泳ぎに えいきょうしない）
+          if (isW && full && meta === 0 && (nbm === 9 || nbm === 10 || nbm === 3 || nbm === 38) && wy0 + y < 64) {
+            const X = wx0 + x, Z = wz0 + z, pt = hash2(X >> 3, Z >> 3, 0x5EA) & 255, hh = hash2(X, Z, 0x5EB), dep = wy0 + y < 48 ? 48 - (wy0 + y) : 1;
+            const kelp = dep >= 5 && pt < 70 && (hh & 7) < 2, grass = !kelp && (hh & 255) < (pt < 150 ? 90 : 14);
+            if (kelp || grass) {
+              const n = kelp ? Math.min(dep - 2, 2 + ((hh >>> 8) % 9)) : 1, ly = kelp ? TEX.konbu : TEX.umikusa, jx = ((hh >>> 12) & 7) - 3, jz = ((hh >>> 15) & 7) - 3;
+              for (let k = 0; k < n; k++) for (const [ax, az, cx2, cz2] of [[2, 2, 14, 14], [2, 14, 14, 2]]) { const yy = by + k * 16; quadP(mbC, [bx + ax + jx, yy, bz + az + jz, bx + cx2 + jx, yy, bz + cz2 + jz, bx + cx2 + jx, yy + 16, bz + cz2 + jz, bx + ax + jx, yy + 16, bz + az + jz], ly, [0, 16, 16, 16, 16, 0, 0, 0], sky, blk, 235, k ? 1 : [0, 0, 1, 1], 0, true); }
+            }
+          }
           if (nbm !== id && !OPAQUE[nbm]) quadP(buf, [bx, by, bz, bx + 16, by, bz, bx + 16, by, bz + 16, bx, by, bz + 16], layer, [0, 16, 16, 16, 16, 0, 0, 0], ls, lb, 128, fl, anim);
           const side = (f, ha, hb, p0x, p0z, p1x, p1z) => {
             const nb = mB[pi + NOFF[f]];

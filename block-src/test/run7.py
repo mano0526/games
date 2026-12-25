@@ -37,8 +37,8 @@ async def main():
       for (const m of ['stone','wood','grass','leaf','dirt','sand','gravel','glass','cloth','snow','metal','water']) for (const h of ['dig','break','place','step']) names.push(h + '_' + m);
       for (const v of ['sheep','pig','cow','chicken','shade','rock','wisp','king']) for (const h of ['say','hurt','die']) names.push(h + '_' + v);
       let n = 0; for (const nm of names) {{ k.audio.last = {{}}; k.audio.play(nm, 1, 0.2); n++; }}
-      k.audio.mus.restUntil = 0; for (let i = 0; i < 40; i++) {{ k.audio.tickMusic(i % 2 === 0); if (k.audio.mus.piece) k.audio.mus.nextBar = k.audio.ctx.currentTime; }}
-      return [n, k.audio.ctx.state, !!k.audio.mus.piece]; }}""")
+      for (let i = 0; i < 40; i++) k.audio.tickMusic(['day', 'night', 'cave'][i % 3]);
+      return [n, k.audio.ctx.state, !!k.audio.scene.th]; }}""")
     print('audio', r)
     # ダメージ → 死亡 → 復活
     await s.ev(f"() => {{ const p = {K}.player; p.damage(7, p.x + 1, p.z, 5, 'ヨルカゲ'); }}"); await s.wait(250); await s.shot('hurt')
