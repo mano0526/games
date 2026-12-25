@@ -1,6 +1,6 @@
 # 形づくりの共通部品（numpy で面をためて Blender の物にする）。座標は three.js（y が上）で書き、Blender に入れるとき (x,-z,y) にする
 import numpy as np, math, os
-S = '/tmp/claude-0/s/856406335250/scratchpad'; PH = S + '/ph'
+S = '/tmp/claude-0/s/856406335250/scratchpad'; PH = S + '/ph'; STG = int(os.environ.get('STG', '1')); WK = S + ('/work' if STG == 1 else '/work2')  # 場所ごとの 作業フォルダー
 rng = np.random.default_rng(7)
 def rotY(a): c, s = math.cos(a), math.sin(a); return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
 def rotX(a): c, s = math.cos(a), math.sin(a); return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
@@ -181,10 +181,11 @@ def pbr(name, tex, tint=(1, 1, 1), rough=(0, 1), metal=0., water=True, nstr=1., 
 def sky(strength=1., sun=4., sunang=1.2):
     """夕焼けの空と 太陽。three の空と 同じ向き（太陽が -z、少し左）"""
     import bpy
-    s = bpy.context.scene; w = bpy.data.worlds.new('W'); s.world = w; w.use_nodes = True; N = w.node_tree.nodes; K = w.node_tree.links; bg = next(n for n in N if n.type == 'BACKGROUND'); e = N.new('ShaderNodeTexEnvironment'); e.image = img(S + '/work/sky.hdr', False); e.image.colorspace_settings.name = 'Linear Rec.709'; K.new(e.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = strength
+    s = bpy.context.scene; w = bpy.data.worlds.new('W'); s.world = w; w.use_nodes = True; N = w.node_tree.nodes; K = w.node_tree.links; bg = next(n for n in N if n.type == 'BACKGROUND'); e = N.new('ShaderNodeTexEnvironment'); e.image = img(WK + '/sky.hdr', False); e.image.colorspace_settings.name = 'Linear Rec.709'; K.new(e.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = strength
     # Blender の貼り方と three の貼り方の差をあわせる
     tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (0, 0, math.pi); K.new(tc.outputs['Generated'], mp.inputs[0]); K.new(mp.outputs[0], e.inputs[0])
     l = bpy.data.lights.new('Sun', 'SUN'); l.energy = sun; l.color = SUNC; l.angle = math.radians(sunang); o = bpy.data.objects.new('Sun', l); s.collection.objects.link(o)
     from mathutils import Vector
     o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector((SUND[0], -SUND[2], SUND[1])).to_track_quat('Z', 'Y'); return o
-SUNC = (1., .55, .26); _a = math.radians(-108); _e = math.radians(11); SUND = np.array([math.cos(_a) * math.cos(_e), math.sin(_e), math.sin(_a) * math.cos(_e)])  # 太陽のある向き（three座標）
+import layout as _L
+SUNC = tuple(_L.SUN['col']); _a = math.radians(_L.SUN['az']); _e = math.radians(_L.SUN['el']); SUND = np.array([math.cos(_a) * math.cos(_e), math.sin(_e), math.sin(_a) * math.cos(_e)])  # 太陽のある向き（three座標）

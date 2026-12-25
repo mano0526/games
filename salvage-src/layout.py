@@ -1,6 +1,7 @@
 # 夕凪サルベージ：ステージの配置表（当たり判定と 形づくりの 両方が これを使う）
 # 座標は three.js と同じ（x 右・y 上・z 手前）。単位 m
 import json, os
+ID = int(os.environ.get('STG', '1'))  # 場所の番号
 TIDE = dict(low=-1.2, mid=0.4, high=2.0)
 B = []  # solids
 def box(n, cx, cz, sx, sz, y0, y1, yaw=0, kind='deck', **k): B.append(dict(n=n, t='box', c=[cx, cz], s=[sx, sz], y=[y0, y1], yaw=yaw, kind=kind, **k))
@@ -32,5 +33,7 @@ RAILS = [  # 手すり [x0,z0,x1,z1,y]
 SPAWN = [[-10, 26], [6, 26], [-29, 2], [-28, -10], [-8, -22], [6, -21], [21, -13], [30, 4], [21, 17]]
 GOAL = dict(low=[-2, 12.2, 1.4], mid=[1.2, 1.6, 3.4], high=[-1, -1.4, 3.4])
 START = [[-0.9, 0.6], [-2.2, -0.6], [3.4, 0.2], [-3.6, 0.8]]
-def dump(p): json.dump(dict(tide=TIDE, solids=B, pont=PONT, rails=RAILS, spawn=SPAWN, goal=GOAL, start=START), open(p, 'w'), separators=(',', ':'))
-if __name__ == '__main__': dump(os.path.join(os.path.dirname(__file__), '../salvage/layout.json'))
+SUN = dict(az=-108, el=11, col=[1, .55, .26], i=5.2)
+if ID == 2: B.clear(); exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'layout2.py')).read())
+def dump(p): json.dump(dict(tide=TIDE, solids=B, pont=PONT, rails=RAILS, spawn=SPAWN, goal=GOAL, start=START, sun=SUN), open(p, 'w'), separators=(',', ':'))
+if __name__ == '__main__': dump(os.path.join(os.path.dirname(__file__), '../salvage/' + ('s2/' if ID == 2 else '') + 'layout.json'))

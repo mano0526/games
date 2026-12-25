@@ -270,8 +270,8 @@ if __name__ == '__main__':
         m = bpy.data.materials.new(n); m.use_nodes = True; b = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (*c, 1); b.inputs['Roughness'].default_value = .08; b.inputs['Emission Color'].default_value = (*c, 1); b.inputs['Emission Strength'].default_value = e; M[n] = m
     # 網の抜き絵
     import cv2
-    W = 512; a = np.zeros((W, W), 'f4'); yy, xx = np.mgrid[0:W, 0:W] / W * 5; q1 = np.abs(((xx + yy) % 1) - .5); q2 = np.abs(((xx - yy) % 1) - .5); a = ((np.minimum(q1, q2) < .055) | ((q1 < .12) & (q2 < .12))).astype('f4'); cv2.imwrite(S + '/work/net.png', cv2.GaussianBlur(a, (0, 0), 1.2) * 255)
-    m = M['net']; N = m.node_tree.nodes; t = N.new('ShaderNodeTexImage'); t.image = img(S + '/work/net.png', False); m.node_tree.links.new(t.outputs[0], next(x for x in N if x.type == 'BSDF_PRINCIPLED').inputs['Alpha'])
+    W = 512; a = np.zeros((W, W), 'f4'); yy, xx = np.mgrid[0:W, 0:W] / W * 5; q1 = np.abs(((xx + yy) % 1) - .5); q2 = np.abs(((xx - yy) % 1) - .5); a = ((np.minimum(q1, q2) < .055) | ((q1 < .12) & (q2 < .12))).astype('f4'); cv2.imwrite(WK + '/net.png', cv2.GaussianBlur(a, (0, 0), 1.2) * 255)
+    m = M['net']; N = m.node_tree.nodes; t = N.new('ShaderNodeTexImage'); t.image = img(WK + '/net.png', False); m.node_tree.links.new(t.outputs[0], next(x for x in N if x.type == 'BSDF_PRINCIPLED').inputs['Alpha'])
     dn = [i for i, fc in enumerate(P.f) if False]
     op = P.obj('paintable', M); od = D.obj('detail', M); of = F.obj('far', M); oq = Q.obj('pontoon', M); print('faces', len(P.f), len(D.f), len(F.f), len(Q.f))
-    sky(); bpy.ops.wm.save_as_mainfile(filepath=S + '/work/stage.blend')
+    sky(); bpy.ops.wm.save_as_mainfile(filepath=WK + '/stage.blend')

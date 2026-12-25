@@ -1,8 +1,8 @@
 # 間接光を焼いて ゲーム用のデータに書き出す：python bake.py [サンプル]
 import sys, bpy, numpy as np, json, os, math, time, cv2
-sys.path.insert(0, '.'); from bl import S, SUND, SUNC
-SPP = int(sys.argv[1]) if len(sys.argv) > 1 else 48; LM = 2048; OUT = '../salvage/'
-bpy.ops.wm.open_mainfile(filepath=S + '/work/stage.blend'); s = bpy.context.scene; O = bpy.data.objects
+sys.path.insert(0, '.'); from bl import S, WK, SUND, SUNC
+SPP = int(sys.argv[1]) if len(sys.argv) > 1 else 48; LM = 2048; from bl import STG; OUT = '../salvage/' + ('s2/' if STG == 2 else ''); os.makedirs(OUT + 'mdl', exist_ok=True); os.makedirs(OUT + 'tex', exist_ok=True)
+bpy.ops.wm.open_mainfile(filepath=WK + '/stage.blend'); s = bpy.context.scene; O = bpy.data.objects
 import bmesh
 o = O['paintable']; bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); bad = [f for f in bm.faces if f.normal.z < -.3 or max(v.co.z for v in f.verts) < -2.2]; bmesh.ops.delete(bm, geom=bad, context='FACES'); bm.to_mesh(o.data); bm.free(); print('del', len(bad), 'keep', len(o.data.polygons))
 bpy.context.view_layer.objects.active = o; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True)
@@ -23,7 +23,7 @@ def both(vt, read):
     bake(vt, True, True); A = read(); bg.inputs[1].default_value = 0; sp = s.cycles.samples; s.cycles.samples = 16; bake(vt, True, False); B = read(); bg.inputs[1].default_value = 1; s.cycles.samples = sp; return np.maximum(A - B, 0)
 t = time.time(); sel(o)
 def rd(): p = np.empty(LM * LM * 4, 'f'); im.pixels.foreach_get(p); return p.reshape(LM, LM, 4)[..., :3].copy()
-L = both(False, rd); print('lm', time.time() - t, 'mean', L[L.sum(-1) > 0].mean(), 'p99', np.percentile(L, 99)); np.save(S + '/work/lm.npy', L)
+L = both(False, rd); print('lm', time.time() - t, 'mean', L[L.sum(-1) > 0].mean(), 'p99', np.percentile(L, 99)); np.save(WK + '/lm.npy', L)
 vl = {}
 sun.hide_render = False
 for x in vobj + [O['pontoon']]:
@@ -33,6 +33,6 @@ for x in vobj + [O['pontoon']]:
     c = me.color_attributes.new('Li', 'FLOAT_COLOR', 'POINT'); me.color_attributes.active_color = c; sel(x); s.cycles.samples = SPP
     def rv(c=c, me=me): p = np.empty(len(me.vertices) * 4, 'f'); me.color_attributes['Li'].data.foreach_get('color', p); return p.reshape(-1, 4)[:, :3].copy()
     vl[x.name] = both(True, rv); print(x.name, round(time.time() - t), vl[x.name].mean())
-np.savez(S + '/work/vl.npz', **vl)
+np.savez(WK + '/vl.npz', **vl)
 O['pontoon'].location = (0, 0, 0); bpy.data.objects.remove(sea)
-bpy.ops.wm.save_as_mainfile(filepath=S + '/work/stage_uv.blend')
+bpy.ops.wm.save_as_mainfile(filepath=WK + '/stage_uv.blend')

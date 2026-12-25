@@ -1,7 +1,7 @@
 # ゲーム用の書き出し：形（.bin）と 絵（.webp/.jpg）。python export.py stage tex props
 import sys, bpy, numpy as np, json, os, math, cv2
-sys.path.insert(0, '.'); from bl import S, PH
-OUT = '../salvage/'
+sys.path.insert(0, '.'); from bl import S, WK, PH
+from bl import STG; OUT = '../salvage/' + ('s2/' if STG == 2 else ''); os.makedirs(OUT + 'mdl', exist_ok=True); os.makedirs(OUT + 'tex', exist_ok=True)
 def packgeo(groups, path):
     """groups: [dict(name, mat, pos, nor, uv, [uv2], [tint], [lit], [x], idx)] → .bin（先頭に JSON）"""
     blob = b''; meta = []
@@ -34,11 +34,11 @@ def geom(o, lit=None, uv2=None, extra=None, tscale=1.):
     return out
 def sv(a, p, q=88): cv2.imwrite(OUT + p, a, [cv2.IMWRITE_JPEG_QUALITY, q] if p.endswith('jpg') else [cv2.IMWRITE_WEBP_QUALITY, q]); return os.path.getsize(OUT + p)
 if __name__ == '__main__':
-    if 'stage' in sys.argv or 'props' in sys.argv: bpy.ops.wm.open_mainfile(filepath=S + '/work/stage_uv.blend'); vl = np.load(S + '/work/vl.npz'); O = bpy.data.objects
+    if 'stage' in sys.argv or 'props' in sys.argv: bpy.ops.wm.open_mainfile(filepath=WK + '/stage_uv.blend'); vl = np.load(WK + '/vl.npz'); O = bpy.data.objects
     if 'stage' in sys.argv:
         G = geom(O['paintable'], uv2='LM', tscale=.5); [g.pop('lit', 0) for g in G]; packgeo(G, OUT + 'mdl/stage.bin')
         for n in ('detail', 'far', 'pontoon'): packgeo(geom(O[n], vl[n], tscale=.5), OUT + f'mdl/{n}.bin')
-        lm = np.load(S + '/work/lm.npy'); mask = lm.sum(-1) > 1e-5  # ざらつきを消す（端をまたがない ぼかし＋ OIDN のかわりの 非局所平均）
+        lm = np.load(WK + '/lm.npy'); mask = lm.sum(-1) > 1e-5  # ざらつきを消す（端をまたがない ぼかし＋ OIDN のかわりの 非局所平均）
         x = np.clip(np.sqrt(lm / 4), 0, 1).astype('f4'); from scipy import ndimage as ni
         idx = ni.distance_transform_edt(~mask, return_distances=False, return_indices=True); x = x[idx[0], idx[1]]; x = cv2.medianBlur(x, 5); y = x.copy()
         for _ in range(3): y = cv2.bilateralFilter(y, 9, .055, 3.2)
@@ -73,6 +73,6 @@ if __name__ == '__main__':
         T = dict(deck=('metal_plate_02', 1), checker=('metal_plate', .55), hull=('rusty_metal_04', 1), beam=('rust_coarse_01', 1), plank=('weathered_brown_planks', 1), conc=('concrete_floor_damaged_01', 1), paint=('rusty_metal_sheet', 1), tank=('rusty_metal_02', 1), mast=('rusty_painted_metal', 1), rope=('hessian_230', 1), fconc=('concrete_wall_008', 1))
         for k, (n, sat) in T.items():
             d = f'{PH}/tex/{n}/'; r = 2048 if k in ('deck', 'plank', 'hull', 'conc', 'checker') else 1024; R = lambda f: cv2.resize(cv2.imread(d + f), (r, r), interpolation=cv2.INTER_AREA); c = R('Diffuse.jpg').astype('f4'); g = c.mean(2, keepdims=True); c = g + (c - g) * sat; nn = R('nor_gl.jpg'); a = R('arm.jpg') if os.path.exists(d + 'arm.jpg') else np.full((r, r, 3), 150, 'u1'); ao = a[..., 2:3].astype('f4') / 255; print(k, 'albedo', (c.mean((0, 1)) / 255).round(2)[::-1], 'metal', a[..., 0].mean() / 255, 'rough', a[..., 1].mean() / 255, sv(np.clip(c * (.35 + .65 * ao), 0, 255).astype('u1'), f'tex/{k}_c.jpg', 85), sv(np.dstack([a[..., 1], nn[..., 1], nn[..., 2]]), f'tex/{k}_n.jpg', 85))
-        net = cv2.imread(S + '/work/net.png', 0); cv2.imwrite(OUT + 'tex/net.png', net)
+        net = cv2.imread(WK + '/net.png', 0); cv2.imwrite(OUT + 'tex/net.png', net)
         # 空：RGBE を PNG 2枚にせず、対数で 8bit 化した jpg（明るさの幅 0.02〜64）
-        a = cv2.imread(S + '/work/sky4k.hdr', -1); e = np.clip((np.log2(np.maximum(a, 1e-6)) + 6) / 12, 0, 1); sv((e * 255 + .5).astype('u1'), 'tex/sky.webp', 96)
+        a = cv2.imread(WK + '/sky4k.hdr', -1); e = np.clip((np.log2(np.maximum(a, 1e-6)) + 6) / 12, 0, 1); sv((e * 255 + .5).astype('u1'), 'tex/sky.webp', 96)
