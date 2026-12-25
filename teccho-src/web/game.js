@@ -51,8 +51,9 @@ export class Game{
    if(m!==me){this.net.pup(m,dt);m.inv-=dt;m.fl=(m.fl||0)-dt;continue}m.wT=0;if(m.in.sk&&!m.supL)this.sup.use(m);m.supL=m.in.sk;if(m.in.li&&!m.liL){m.li=m.li?0:1;this.ev('light',{m})}m.liL=m.in.li;m.fl=(m.fl||0)-dt;if(this.tod){m.ltT=(m.ltT||0)-dt;if(m.ltT<=0){m.ltT=.18;m.lt=this.lit(m)}}else m.lt=1;if(!play){m.in.mx=m.in.mz=0;m.in.fire=m.in.jump=0;m.in.gr=m.in.sp=m.in.ml=0}this.move(m,dt);this.gun(m,dt);m.inv-=dt}
   this.net.step(dt)}
 
+ get rain(){return !!(this.C.rain&&this.law&&this.law.wx)}   // 雨は「きまり」で えらんだ時だけ
  // 時雨：1分に1度ほど 強い雨。見えにくく、足音も消える（攻めるか まつか）
- weather(dt){if(this.C.tide)return this.tideStep(dt);this.sqT-=dt;if(this.sqT<=0){if(this.sqOn){this.sqOn=0;this.sqT=rnd(42,58);this.ev('squall',{on:0})}else{this.sqOn=1;this.sqT=15;this.ev('squall',{on:1})}}this.sq+=((this.sqOn?1:0)-this.sq)*Math.min(1,dt*.8)}
+ weather(dt){if(this.C.tide)return this.tideStep(dt);if(!this.rain){this.sqOn=0;this.sq=0;return}this.sqT-=dt;if(this.sqT<=0){if(this.sqOn){this.sqOn=0;this.sqT=rnd(42,58);this.ev('squall',{on:0})}else{this.sqOn=1;this.sqT=15;this.ev('squall',{on:1})}}this.sq+=((this.sqOn?1:0)-this.sq)*Math.min(1,dt*.8)}
  // 満ち潮：ときどき ドックの底に 水が入る。足が遅くなり、水音で 場所が知れる（近道ほど あぶない）
  tideStep(dt){this.sqT-=dt;const H=this.C.tide[4];if(!this.tdP){if(this.sqT<=0){this.tdP=1;this.tdT=0;this.sqT=1e8;this.ev('tide',{p:1});for(const m of this.men)if(m.cpu&&m.alive)m.ai.dry=rnd(.3,2.2)}else this.tide=Math.max(0,this.tide-dt*H/7);return}this.tdT+=dt;if(this.tdP===1&&this.tdT>4.5){this.tdP=2;this.ev('tide',{p:2})}if(this.tdP===2){this.tide=Math.min(H,this.tide+dt*H/6);if(this.tdT>25){this.tdP=0;this.sqT=rnd(40,55);this.ev('tide',{p:0})}}}
  // 警報を聞いた COM は 底から 上がる（弱いCOMは 聞きのがす事もある）
