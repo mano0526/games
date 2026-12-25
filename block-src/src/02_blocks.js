@@ -301,6 +301,7 @@ _kg(756, 'tana', 'かざりだな', { wall: true, support: 'wall', interact: 'ka
 _kg(758, 'tokei', '柱時計', { wall: true, support: 'wall', tex: 'planks_spruce' }); _kg(759, 'ueki', '植木ばち', { solid: true, interact: 'kazaru', ent: 'chest', tex: 'terracotta', sound: 'stone', hard: 0.4 });
 _kg(760, 'dai', 'かざり台', { solid: true, interact: 'kazaru', ent: 'chest', tex: 'stone_bricks', sound: 'stone', tool: 'pick', hard: 1.5 });
 _kg(761, 'nabe', 'なべ', { solid: true, interact: 'nabe', ent: 'chest', tex: 'smooth_stone', sound: 'stone', tool: 'pick', hard: 1.5, light: 10 });   // 09d_cook.js
+_kg(762, 'ooana', 'ためしの大穴', { solid: true, interact: 'ooana', tex: 'stone_bricks', sound: 'stone', tool: 'pick', hard: 2, light: 7 });   // 10h_ana.js
 for (let i = 0; i < NB; i++) if (BLOCKS[i] && typeof BLOCKS[i].drop === 'string') BLOCKS[i].drop = B[BLOCKS[i].drop];
 
 // ブロックをそのままアイテムとしても登録（持てないものは除く）
@@ -446,6 +447,10 @@ const TOOL_TYPES = [
 TOOL_MATS.forEach((m, mi) => TOOL_TYPES.forEach((t, ti) => {
   defItem(300 + mi * 5 + ti, m.k + '_' + t.k, m.n + t.n, { stack: 1, tool: { type: t.k, tier: m.tier, speed: m.speed, dur: m.dur, dmg: t.dmg + mi, mat: m.k } });
 }));
+// 大穴の 特別な武器（10h_ana.js）：強さを ならさず、それぞれ 使いどころを かえる
+defItem(424, 'kazakiri', '風切りの小太刀', { stack: 1, tool: { type: 'sword', tier: 3, speed: 2, dur: 700, dmg: 3.5, mat: 'iron', cool: 0.13, quick: true }, tip: 'とても はやく ふれる' });
+defItem(425, 'oozuchi', '大岩のつち', { stack: 1, tool: { type: 'sword', tier: 3, speed: 2, dur: 500, dmg: 15, mat: 'stone', cool: 1.25, slam: true }, tip: 'おそいが、まわりの敵も ふきとばす' });
+defItem(426, 'hoshigari', '星がりのカマ', { stack: 1, tool: { type: 'sword', tier: 4, speed: 2, dur: 900, dmg: 8, mat: 'diamond', cool: 0.42, drain: true }, tip: '敵を たおすと ハート1つ もどる' });
 const ARMOR_MATS = [
   { k: 'iron', n: '鉄', def: [2, 6, 5, 2], dur: [165, 240, 225, 195], mat: 259 },
   { k: 'diamond', n: 'ダイヤ', def: [3, 8, 6, 3], dur: [363, 528, 495, 429], mat: 261 }
@@ -567,6 +572,7 @@ shaped(B.isu, 2, ['P  ', 'PPP', 'S S'], { P: '#planks', S: I.stick }, 'build'); 
 shaped(B.tana, 2, ['PPP', 'S S'], { P: '#planks', S: I.stick }, 'build'); shaped(B.gaku, 2, ['SSS', 'SWS', 'SSS'], { S: I.stick, W: '#wool' }, 'build'); shaped(B.tokei, 1, ['PPP', 'PGP', 'PIP'], { P: '#planks', G: I.gold_ingot, I: I.iron_ingot }, 'build');
 shaped(B.ueki, 2, ['C C', ' C '], { C: I.brick }, 'build'); shaped(B.dai, 2, ['BBB', ' B ', 'BBB'], { B: B.stone_bricks }, 'build');
 shaped(I.shoiko, 1, ['TWT', 'SCS', 'SSS'], { T: I.string, W: '#wool', S: I.stick, C: B.chest }, 'tool'); shaped(I.shoiko2, 1, ['TWT', 'ICI', 'IWI'], { T: I.string, W: '#wool', I: I.iron_ingot, C: B.chest }, 'tool'); shaped(I.shoiko3, 1, ['TWT', 'JCJ', 'JDJ'], { T: I.string, W: '#wool', J: I.jade, D: I.diamond, C: B.chest }, 'tool');
+shaped(B.ooana, 1, ['CIC', 'IJI', 'CIC'], { C: B.stone_bricks, I: I.iron_ingot, J: I.jade }, 'tool');
 shaped(B.nabe, 1, ['C C', 'CCC', ' F '], { C: B.cobble, F: B.campfire }, 'food');
 shaped(B.sign, 3, ['PPP', 'PPP', ' S '], { P: '#planks', S: I.stick }, 'build');
 // ---- 明かり・かざり ----

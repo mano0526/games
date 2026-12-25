@@ -344,8 +344,8 @@ function updateSky(world) {
   if (world.dim === 1) {   // ホムラの底：空はなく、赤黒いもや
     sk0.day = 0; sk0.night = 0; sk0.zen = sk0.hor = sk0.fog = [0.27, 0.065, 0.04]; sk0.light = [0.3, 0.3, 0.3]; sk0.sun = [0, -1, 0]; sk0.glow = [0, 0, 0]; R.minLight = mb + 0.27; return;
   }
-  if (world.dim === 2) {   // ソラのはて：ずっと夜の空。うすむらさきの明かり
-    sk0.day = 0; sk0.night = 1; sk0.zen = [0.025, 0.012, 0.06]; sk0.hor = sk0.fog = [0.085, 0.05, 0.15]; sk0.light = [0.6, 0.55, 0.78]; sk0.sun = [0.35, -0.8, 0.48]; sk0.glow = [0, 0, 0]; R.minLight = mb + 0.07; return;
+  if (world.dim >= 2) {   // ソラのはて：ずっと夜の空。うすむらさきの明かり
+    sk0.day = 0; sk0.night = 1; sk0.zen = [0.025, 0.012, 0.06]; sk0.hor = sk0.fog = [0.085, 0.05, 0.15]; sk0.light = [0.6, 0.55, 0.78]; sk0.sun = [0.35, -0.8, 0.48]; sk0.glow = [0, 0, 0]; R.minLight = mb + (world.dim === 3 ? 0.2 : 0.07); return;
   }
   const ang = world.time / 24000 * Math.PI * 2, s = Math.sin(ang), day = world.dayFactor();
   const dusk = Math.max(0, 1 - Math.abs(s) / 0.32);

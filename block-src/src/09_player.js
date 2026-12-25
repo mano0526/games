@@ -9,7 +9,7 @@ class Player {
     this.onGround = false; this.hitH = false; this.mode = 0; this.flying = false;
     this.hp = 20; this.food = 20; this.sat = 5; this.exh = 0; this.air = 300; this.dead = false;
     this.inv = new Array(36).fill(null); this.armor = [null, null, null, null, null]; this.sel = 0; this.cursor = null; this.pack = []; this.sit = null;   // 防具4つ＋盾
-    this.spawn = null; this.brk = null; this.brkDelay = 0; this.digN = 0; this.digT = 0; this.vil = {}; this.ask = {}; this.fish = {}; this.ate = {}; this.dish = {}; this.swingT = 0; this.cool = 0; this.useCool = 0; this.eating = 0; this.eatSnd = 0; this.equipT = 0;
+    this.spawn = null; this.brk = null; this.brkDelay = 0; this.digN = 0; this.digT = 0; this.ana = null; this.anaB = 0; this.vil = {}; this.ask = {}; this.fish = {}; this.ate = {}; this.dish = {}; this.swingT = 0; this.cool = 0; this.useCool = 0; this.eating = 0; this.eatSnd = 0; this.equipT = 0;
     this.sneaking = false; this.sprinting = false; this.inWater = false; this.inLava = false; this.headIn = 0;
     this.fallDist = 0; this.hurtT = 0; this.regenT = 0; this.starveT = 0; this.stepAcc = 0; this.bob = 0; this.bobAmp = 0; this.jumpCd = 0;
     this.target = null; this.targetMob = null; this.ray = [0, 0, -1]; this.eyeOff = 1.62; this.invDirty = true; this.deathPos = null; this.lastSel = -1;
@@ -406,7 +406,7 @@ class Player {
   shootBow(t) {
     const pw = Math.min(1, t), k = pw * pw * 0.6 + pw * 0.4, sp = 14 + 36 * k, dmg = Math.max(1, Math.round(2 + 7 * k)), r = this.ray;
     const bd = this.held() ? this.held().d : 0, ep = enchOf(bd, 0);   // 「つよ弓」「火の矢」
-    const s = spawnShot(this.x + r[0] * 0.4, this.eyeY() - 0.1 + r[1] * 0.4, this.z + r[2] * 0.4, r[0] * sp, r[1] * sp + 1.2, r[2] * sp, ep ? Math.round(dmg * (1 + 0.25 * (ep + 1))) : dmg, 6);
+    const s = spawnShot(this.x + r[0] * 0.4, this.eyeY() - 0.1 + r[1] * 0.4, this.z + r[2] * 0.4, r[0] * sp, r[1] * sp + 1.2, r[2] * sp, Math.round((ep ? dmg * (1 + 0.25 * (ep + 1)) : dmg) * (1 + 0.25 * ANA.n('atk'))), 6);
     s.flame = enchOf(bd, 1);
     s.ox = this.x; s.oz = this.z; s.noPick = this.mode === 1; netShot(s);
     if (this.mode !== 1) this.consumeSpec(I.arrow, 1);
@@ -425,7 +425,7 @@ class Player {
   }
   breakStep(world, dt) {
     const t = this.target, b = BLOCKS[t.id];
-    if (b.hard < 0) { this.brk = null; if (input.breakPressed) { this.swing(); sfx('dig_stone', 0.4); } return; }
+    if (b.hard < 0 || world.dim === 3) { this.brk = null; if (input.breakPressed) { this.swing(); sfx('dig_stone', 0.4); } return; }
     if (this.mode === 1) { if (this.cool <= 0) { this.finishBreak(world, t); this.cool = 0.2; this.swing(); } return; }
     if (this.brkDelay > 0 && b.hard > 0) return;
     if (!this.brk || this.brk.x !== t.x || this.brk.y !== t.y || this.brk.z !== t.z) this.brk = { x: t.x, y: t.y, z: t.z, p: 0, s: 0 };
@@ -498,8 +498,9 @@ class Player {
     if (this.fx.str > 0) dmg += 3;   // 「ちからの くすり」
     const crit = this.vy < -0.5 && !this.onGround && !this.inWater && !this.flying;
     if (crit) dmg *= 1.5;
+    dmg = ANA.atk(e, dmg, crit, tool);
     if (this.mode === 1) dmg = Math.max(dmg, 12);
-    this.swing(); this.cool = 0.32;
+    this.swing(); this.cool = tool && tool.cool ? tool.cool : 0.32; if (tool && tool.slam) sfx('swing', 0.9);
     e.pk = 1;   // 人が たたいた（たおれた時に 経験値が出る）
     e.hb = enchOf(ed, 1) * 60; e.hl = enchOf(ed, 3);
     if (hurtMob(e, dmg, this.x, this.z, (this.sprinting ? 8 : 5.5) + enchOf(ed, 2) * 3)) {
@@ -508,7 +509,7 @@ class Player {
       fxPuff(e.x + (this.x - e.x) * 0.25, e.y + e.h * 0.62, e.z + (this.z - e.z) * 0.25, kill ? 12 : 6, 1, 0.95, 0.75, { glow: true, speed: kill ? 5 : 3, life: 0.22, size: 0.07, up: 0.2, grav: 0, spread: 0.1 });
       if (crit) fxPuff(e.x, e.y + e.h * 0.7, e.z, 10, 1, 0.9, 0.3, { glow: true, speed: 3, life: 0.4, size: 0.06 });
       if (tool && tool.type !== 'lighter' && tool.type !== 'shears' && tool.type !== 'bow') this.wearHeld(tool.type === 'sword' ? 1 : 2);
-      this.exh += 0.1;
+      this.exh += 0.1; ANA.hit(e, dmg, tool);
     }
   }
   // 友だちへの攻撃（ルールでオンのときだけ）
@@ -519,7 +520,7 @@ class Player {
     net.dm(p.pid, { t: 'pvp', a: dmg, x: r2(this.x), z: r2(this.z), k: this.sprinting ? 8 : 5.5 });
     if (tool) this.wearHeld(tool.type === 'sword' ? 1 : 2);
   }
-  onKill(e) { this.stats.kills++; VIL.kill(e.type); this.stat('kill', e.type); }
+  onKill(e) { this.stats.kills++; VIL.kill(e.type); ANA.kill(e); this.stat('kill', e.type); }
   // 動物に 手に持った物を使う（えさ・ハサミ・バケツ・染料・おすわり）
   useOnMob(e, act, it) {
     if (act === 'ride') {
@@ -547,6 +548,7 @@ class Player {
     if (this.targetMob) { const act = mobUse(this.targetMob, it); if (act) return this.useOnMob(this.targetMob, act, it); }
     if (t && !this.sneaking) { const b = BLOCKS[t.id]; if (b.interact) { this.swing(); this.interactBlock(world, t, b.interact); return true; } }
     if (!it) return false;
+    if (world.dim === 3 && (isBlk(it.id) || def.bucket || def.vehicle || (def.tool && def.tool.type === 'lighter'))) { ui.toast('大穴の中では 置けない', 1.5); return false; }
     if (def.tool && def.tool.type === 'lighter') return t ? this.useLighter(world, t) : false;
     if (ITEMS[it.id].pack) { HOME.wear(it); return true; }
     if (it.id === I.takara_map) { takara.read(); return true; }
@@ -772,6 +774,7 @@ class Player {
     } else if (kind === 'trap') { world.setBlock(t.x, t.y, t.z, t.id, t.meta ^ 4, 1); sfxAt('door', t.x, t.y, t.z); }
     else if (kind === 'hearth') { ui.open('hearth', null, t); sfx('click'); }
     else if (kind === 'lever' || kind === 'button' || kind === 'okure' || kind === 'otobako') KARA.touch(world, t, kind, this);
+    else if (kind === 'ooana') ANA.open(t);
     else if (kind === 'nabe') COOK.use(world, t);
     else if (kind === 'kazaru') HOME.put(world, t); else if (kind === 'sit') HOME.sit(world, t);
     else if (kind === 'sign') ui.editSign(t.x, t.y, t.z);
@@ -846,6 +849,7 @@ class Player {
         return 'block';
       }
     }
+    amount *= Math.pow(0.85, ANA.n('def')) * (game.world.dim === 3 && !raw && player.ana ? Math.min(2.2, 1 + (player.ana.f - 1) * 0.05) * (1 + 0.3 * ANA.n('yoku')) : 1);   // 大穴は 深いほど 痛い
     if (!raw) {
       amount *= 1 - Math.min(20, this.armorPoints()) * 0.04;
       let prot = 0; for (let i = 0; i < 4; i++) if (this.armor[i]) prot += enchOf(this.armor[i].d || 0, 0);   // 「まもり」：1レベルごとに 4% へる（64%まで）
@@ -862,8 +866,8 @@ class Player {
     if (this.ride) this.dismount(); this.gliding = false; this.sit = null;
     this.dead = true; this.stats.deaths++; this.burnT = 0; this.gateT = 0; this.drawT = 0; this.autoBow = 0; this.blocking = false; this.webT = 0; for (const k in this.fx) this.fx[k] = 0;
     this.deathPos = { x: Math.floor(this.x), y: Math.floor(this.y), z: Math.floor(this.z) };
-    let dropped = false;
-    if (!game.rules.keep) {
+    let dropped = false; const inAna = game.world.dim === 3, anaMsg = inAna ? ANA.lost() : '';
+    if (!game.rules.keep && !inAna) {
       const all = this.inv.concat(this.armor, this.pack);
       for (const s of all) if (s) { const e = spawnDrop(this.x, this.y + 0.6, this.z, s.id, s.n, s.d || 0, (Math.random() - 0.5) * 4, 3 + Math.random() * 2, (Math.random() - 0.5) * 4, 40); if (e) e.life = 12000; dropped = true; }
       this.inv.fill(null); this.pack.fill(null); this.armor = [null, null, null, null, null];
@@ -872,7 +876,7 @@ class Player {
     this.invDirty = true; this.brk = null;
     if (ui.screen) ui.close(true);   // 持ち物や地図を開いたままにしない
     sfx('death');
-    ui.showDeath(DEATH_MSG[source] || (source ? source + ' にやられてしまった' : '力尽きてしまった'), dropped);
+    ui.showDeath(DEATH_MSG[source] || (source ? source + ' にやられてしまった' : '力尽きてしまった') + (anaMsg ? '。' + anaMsg : ''), dropped);
   }
   respawn() {
     const world = game.world;
@@ -886,7 +890,7 @@ class Player {
   serialize() {
     const day = game.world ? game.world.day : 0, tr = {}; for (const k in this.trades) if (this.trades[k][0] === day) tr[k] = this.trades[k];   // きょうの分だけ のこす
     const ak = {}; for (const k in this.ask) if (day - this.ask[k][0] < 5) ak[k] = this.ask[k];
-    return { trades: tr, vil: this.vil, ask: ak, ride: this.ride, x: this.x, y: this.y, z: this.z, yaw: this.yaw, pitch: this.pitch, hp: this.hp, food: this.food, sat: this.sat, air: this.air, inv: this.inv, pack: this.pack, ate: Object.keys(this.ate).map(Number), dish: Object.keys(this.dish).map(Number), armor: this.armor, sel: this.sel, spawn: this.spawn, flying: this.flying, stats: this.stats, dead: this.dead, deathPos: this.deathPos, xpLv: this.xpLv, xpPt: this.xpPt, enchSeed: this.enchSeed, fx: this.fx, fish: this.fish };
+    return { ana: this.ana, anaB: this.anaB, trades: tr, vil: this.vil, ask: ak, ride: this.ride, x: this.x, y: this.y, z: this.z, yaw: this.yaw, pitch: this.pitch, hp: this.hp, food: this.food, sat: this.sat, air: this.air, inv: this.inv, pack: this.pack, ate: Object.keys(this.ate).map(Number), dish: Object.keys(this.dish).map(Number), armor: this.armor, sel: this.sel, spawn: this.spawn, flying: this.flying, stats: this.stats, dead: this.dead, deathPos: this.deathPos, xpLv: this.xpLv, xpPt: this.xpPt, enchSeed: this.enchSeed, fx: this.fx, fish: this.fish };
   }
   load(o) {
     for (const k of ['x', 'y', 'z', 'yaw', 'pitch', 'hp', 'food', 'sat', 'air', 'sel', 'spawn', 'flying', 'deathPos', 'xpLv', 'xpPt', 'enchSeed']) if (o[k] !== undefined) this[k] = o[k];
@@ -896,6 +900,7 @@ class Player {
     if (Array.isArray(o.pack)) this.pack = o.pack.slice(0, 27).map(s => s && ITEMS[s.id] ? { id: s.id, n: s.n, d: s.d || 0 } : null);
     if (o.armor) this.armor = o.armor.map(s => s ? { id: s.id, n: s.n, d: s.d || 0 } : null); while (this.armor.length < 5) this.armor.push(null);   // 昔のセーブには 盾のマスがない
     if (o.stats) Object.assign(this.stats, o.stats);
+    this.anaB = clamp(o.anaB | 0, 0, 9999); this.ana = null; { const a = o.ana; if (a && a.f > 0 && Array.isArray(a.bag) && a.bo) this.ana = { d: a.d | 0, f: a.f | 0, bag: a.bag.filter(q => Array.isArray(q) && ITEMS[q[0]] && q[1] > 0).map(q => [q[0] | 0, q[1] | 0]), bo: Object.assign({}, a.bo) }; }
     this.vil = {}; if (o.vil && typeof o.vil === 'object') for (const k in o.vil) { const r = o.vil[k]; if (Array.isArray(r)) this.vil[k] = [clamp(r[0] | 0, 0, 999), clamp(r[1] | 0, 0, 4)]; }
     this.ask = {}; if (o.ask && typeof o.ask === 'object') for (const k in o.ask) { const r = o.ask[k]; if (Array.isArray(r) && r.length === 4) this.ask[k] = r.map(n => n | 0); }
     this.ate = {}; this.dish = {}; for (const k of ['ate', 'dish']) if (Array.isArray(o[k])) for (const i of o[k]) if (ITEMS[i]) this[k][i] = 1;

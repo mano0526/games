@@ -240,6 +240,7 @@ net.onDm = function (raw) {
     case 'use': { const e = ownEnt(m.n); if (e && e.kind === 'mob' && typeof m.a === 'string') applyMobUse(e, m.a, m.f, m.c | 0); break; }   // ほかの人が、自分の動かしている動物に えさ・ハサミなどを使った
     case 'adopted': if (Array.isArray(m.ids)) for (const nid of m.ids) { const e = ownEnt(nid); if (e) { e.dead = true; e._ns = ''; } } break;   // 通信が切れている間に、ほかの人が引き取った分
     case 'raid': if (from && from.dim === this.world.dim) RAID.recv(m, from); break;   // よび火の夜の 灯の体力と波
+    case 'ana': ANA.recv(m); break;
     case 'kill': player.onKill({ type: m.ty }); break;
   }
 };

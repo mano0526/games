@@ -959,6 +959,7 @@ function trySpawnPassive(world, R) {
   return made > 0;
 }
 function spawnCycle(world) {
+  if (world.dim === 3) return;   // 大穴の敵は 10h_ana.js が 出す
   const hostileOn = game.diff > 0 && game.rules.mobs !== false && player.mode === 0;
   let passive = 0, hostile = 0;
   for (const e of ents) {
@@ -1030,7 +1031,7 @@ function drawArrow(world, e, x, y, z) {
 }
 function drawMob(world, e, x, y, z, alpha) {
   if (e.type === 'hoshikui') { drawHoshi(world, e, x, y, z, alpha); return; }
-  const d = MOBS[e.type], model = MODELS[d.model], sc = (d.scale || 1) / 16 * (e.baby > 0 ? 0.55 : 1) * (e.fuse > 0 && e.type === 'bakudake' ? 1 + e.fuse / 30 * 0.28 : 1);
+  const d = MOBS[e.type], model = MODELS[d.model], sc = (d.scale || 1) / 16 * (e.baby > 0 ? 0.55 : 1) * (e.big ? 1.6 : 1) * (e.fuse > 0 && e.type === 'bakudake' ? 1 + e.fuse / 30 * 0.28 : 1);
   if (d.glow) { _lcE[0] = _lcE[1] = _lcE[2] = 1; _dynSky = 0; } else lightRGB(world.getLightRaw(Math.floor(e.x), Math.floor(e.y + e.h * 0.6), Math.floor(e.z)), _lcE);
   let r = _lcE[0], g = _lcE[1], b = _lcE[2];
   if (e.hurt > 0 || e.hp <= 0) { r = Math.min(1.2, r * 1.6 + 0.2); g *= 0.45; b *= 0.45; }

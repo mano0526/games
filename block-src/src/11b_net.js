@@ -304,7 +304,8 @@ const net = {
   openBy(x, y, z) { const k = posKey(x, y, z); for (const p of this.peers.values()) if (p.open === k && this.fresh(p)) return p; return null; },
 
   // ---------- 送る ----------
-  dm(pid, o) { if (!this.on) return; o.f = this.pid; this.root.child('dm/' + pid).push(JSON.stringify(o)); },
+  // f（送り主）と t（種類）は ここで使う名前。中身に f を入れると 上書きされて 消える
+  dm(pid, o) { if (!this.on) return; if (o.f !== undefined && o.f !== this.pid) console.error('dm の中身に f は 使えない', o.t); o.f = this.pid; this.root.child('dm/' + pid).push(JSON.stringify(o)); },
   cell(x, y, z, id, meta) {
     this.out['c/' + this.world.dim + '_' + (x >> 6) + '_' + (z >> 6) + '/c' + ((y << 12) | ((z & 63) << 6) | (x & 63)).toString(36)] = cellPack(id, meta);
     this.outN++;

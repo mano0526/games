@@ -601,7 +601,7 @@ function gfxSkyVals(world) {
   const sk = R.sky, o = GFX.sky || (GFX.sky = {}), wa = R.wx || 0, st = R.wxStorm || 0, fl = R.flash || 0;
   o.aur = 0; o.haze = 0;
   if (world.dim === 1) { Object.assign(o, { zen: lin3([0.3, 0.08, 0.05]), hor: lin3([0.3, 0.08, 0.05]), glow: [0, 0, 0], sunC: [0, 0, 0], sunK: 0, ambU: [0.13, 0.055, 0.045], ambD: [0.34, 0.12, 0.05], dir: [0, 1, 0], disc: [0, -1, 0], day: 0, night: 0, phase: 0, minL: 0.055 }); return o; }
-  if (world.dim === 2) { const l = Math.hypot(0.42, 0.75, 0.5); Object.assign(o, { zen: [0.004, 0.002, 0.014], hor: [0.022, 0.01, 0.055], glow: [0.05, 0.02, 0.1], sunC: [0.62, 0.5, 1], sunK: 0.6, ambU: [0.2, 0.16, 0.36], ambD: [0.12, 0.08, 0.2], dir: [0.42 / l, 0.75 / l, 0.5 / l], disc: [-0.42 / l, -0.75 / l, -0.5 / l], day: 0, night: 1, phase: 0, minL: 0.012, haze: 0.0009, aur: 0.8 }); return o; }
+  if (world.dim >= 2) { const l = Math.hypot(0.42, 0.75, 0.5); Object.assign(o, { zen: [0.004, 0.002, 0.014], hor: [0.022, 0.01, 0.055], glow: [0.05, 0.02, 0.1], sunC: [0.62, 0.5, 1], sunK: 0.6, ambU: [0.2, 0.16, 0.36], ambD: [0.12, 0.08, 0.2], dir: [0.42 / l, 0.75 / l, 0.5 / l], disc: [-0.42 / l, -0.75 / l, -0.5 / l], day: 0, night: 1, phase: 0, minL: 0.012, haze: 0.0009, aur: 0.8 }); return o; }
   const ang = world.time / 24000 * Math.PI * 2, s = Math.sin(ang), z = 0.4, l = Math.hypot(Math.cos(ang), s, z), D = [Math.cos(ang) / l, s / l, z / l], day = smoothstep(-0.12, 0.28, s), dusk = Math.max(0, 1 - Math.abs(s - 0.03) / 0.34), nite = 1 - smoothstep(-0.3, 0.0, s);
   o.day = day; o.night = nite; o.disc = D;
   let zen = lerp3([0.0028, 0.0045, 0.0155], [0.075, 0.24, 0.78], day), hor = lerp3([0.0085, 0.0145, 0.04], [0.42, 0.68, 1.0], day);
@@ -666,7 +666,7 @@ function gfxFrame(world, cam, viewR, under, drawHand) {
     GFX.due = [true, farDue];
   } else GFX.due = [false, false];
   const m0 = GFX.sh[0] ? shadowMat(GFX.sh[0], cam) : R.vp, m1 = GFX.sh[1] ? shadowMat(GFX.sh[1], cam) : R.vp, md = (v, m) => ((v % m) + m) % m;
-  const dir = sunOn ? GFX.dir : [0, 1, 0], minL = Math.pow(Math.max(0, R.minLight - (world.dim === 1 ? 0.27 : world.dim === 2 ? 0.07 : 0)), 1.9) * 0.55 + V.minL;
+  const dir = sunOn ? GFX.dir : [0, 1, 0], minL = Math.pow(Math.max(0, R.minLight - (world.dim === 1 ? 0.27 : world.dim === 2 ? 0.07 : world.dim === 3 ? -0.03 : 0)), 1.9) * 0.55 + V.minL;
   U.set(R.vp, 0); U.set(R.invVP, 16); U.set(m0, 32); U.set(m1, 48);
   const S4 = (o, a, b, c, d) => { U[o] = a; U[o + 1] = b; U[o + 2] = c; U[o + 3] = d; };
   S4(64, md(cam.x, 1536), cam.y, md(cam.z, 1536), R.time % 7200); S4(68, dir[0], dir[1], dir[2], sunOn ? V.sunK : 0); S4(72, V.sunC[0], V.sunC[1], V.sunC[2], GFX.shN);

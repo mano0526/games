@@ -50,7 +50,7 @@ async def main():
       p.x = e.x + 1.6; p.z = e.z; p.y = e.y + 0.05; p.yaw = Math.PI / 2; p.pitch = 0; e.busy = 100;
       for (let i = 0; i < 36; i++) p.inv[i] = null; p.inv[0] = {{ id: I.wheat, n: 40, d: 0 }}; p.sel = 0; p.xpLv = 0; p.xpPt = 0;
       const act = k.mobUse(e, p.inv[0]); const ok = p.useOnMob(e, act, p.inv[0]);
-      return [act, ok, k.ui.screen, k.tradesOf(e.vs).map(t => [k.ITEMS[t[0]].name, t[1], k.ITEMS[t[2]].name, t[3], t[4]]), document.getElementById('tradeOpts').children.length, document.getElementById('scrTitle').textContent]; }}""")
+      return [act, ok, k.ui.screen, k.tradesOf(e.vs).map(t => [k.ITEMS[t[0]].name, t[1], k.ITEMS[t[2]].name, t[3], t[4]]), document.querySelectorAll('#tradeOpts .tradeb').length, document.getElementById('scrTitle').textContent]; }}""")
     check('村人に「使う」で こうかんの画面', r[0] == 'trade' and r[2] == 'trade' and r[4] == 6 and 'はたけの人' in r[5], r[:3] + r[4:])
     print('   ', json.dumps(r[3], ensure_ascii=False))
     await s.wait(500); await s.shot('vil_trade')

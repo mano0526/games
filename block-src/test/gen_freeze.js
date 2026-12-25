@@ -15,6 +15,7 @@ function hashes(gv) {   // gv は 1・2…（もとの世界の版）か、h2（
       const cx = ((k * 37) % 61) - 30, cz = ((k * 53) % 67) - 33, r = g.genChunk(cx, cz);
       out.push(md5(r));
     }
+    if (g.dim === 3) for (let k = 0; k < 40; k++) out.push(md5(g.genChunk((k % 20 + 1) * 4 - (k & 1), (k * 13 % 97) * 4 - (k >> 1 & 1))));   // 大穴：部屋の まんなかを 記録する
     if (g.village) {   // 村のある版：最初の場所の近くの村の まわりも 記録する
       const V = g.village(0, 0);
       if (V) for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) out.push(md5(g.genChunk((V.x >> 4) + dx, (V.z >> 4) + dz)));

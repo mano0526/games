@@ -152,14 +152,14 @@ const ui = {
       if ((settings.showInfo || settings.showFps) && game.world && !settings.showInfo) t = game.fps + ' コマ/秒';
       if (settings.showInfo && game.world) {
         const w = game.world, h = (w.time / 1000 + 6) % 24, hh = Math.floor(h), mm = Math.floor((h - hh) * 6) * 10;
-        t = 'X ' + Math.floor(p.x) + '  Y ' + Math.floor(p.y) + '  Z ' + Math.floor(p.z) + '\n' + BIOME_NAMES[w.biomeAt(Math.floor(p.x), Math.floor(p.z))] + '  ' + w.day + '日目 ' + hh + ':' + (mm < 10 ? '0' : '') + mm;
+        t = 'X ' + Math.floor(p.x) + '  Y ' + Math.floor(p.y) + '  Z ' + Math.floor(p.z) + '\n' + (w.dim === 3 ? DIM_NAMES[3] : BIOME_NAMES[w.biomeAt(Math.floor(p.x), Math.floor(p.z))]) + '  ' + w.day + '日目 ' + hh + ':' + (mm < 10 ? '0' : '') + mm;
         if (settings.showFps && !game.debug) t += '\n' + game.fps + ' コマ/秒';
         if (game.debug) t += '\n' + game.fps + 'fps  区画' + R.stats.sections + '  生き物' + ents.length + '  チャンク' + w.chunks.size;
       }
       if (t !== this.lastInfo) { this.lastInfo = t; $('info').textContent = t; }
       const boss = game.boss && !game.boss.dead ? game.boss : null;
-      const rv = boss ? null : RAID.view(); $('bossbar').classList.toggle('tomo', !!rv); if (rv) { $('bossFill').style.width = Math.max(0, rv.hp / rv.max * 100) + '%'; const bn = 'まもりの灯　' + (rv.wave ? '波 ' + rv.wave + '/' + rv.waves + '　のこり ' + rv.n : 'もうすぐ 来る…'); if (this._bn !== bn) { this._bn = bn; $('bossName').textContent = bn; } $('bossbar').classList.toggle('low', rv.hp < rv.max * 0.3); }
-      $('bossbar').hidden = !boss && !rv; if (boss) { $('bossFill').style.width = Math.max(0, boss.hp / boss.maxHp * 100) + '%'; const bn = MOBS[boss.type].name; if (this._bn !== bn) { this._bn = bn; $('bossName').textContent = bn; } }
+      const av = boss ? null : ANA.view(); if (av) { $('bossFill').style.width = Math.max(0, av.p * 100) + '%'; if (this._bn !== av.nm) { this._bn = av.nm; $('bossName').textContent = av.nm; } } const rv = boss || av ? null : RAID.view(); $('bossbar').classList.toggle('tomo', !!rv); if (rv) { $('bossFill').style.width = Math.max(0, rv.hp / rv.max * 100) + '%'; const bn = 'まもりの灯　' + (rv.wave ? '波 ' + rv.wave + '/' + rv.waves + '　のこり ' + rv.n : 'もうすぐ 来る…'); if (this._bn !== bn) { this._bn = bn; $('bossName').textContent = bn; } $('bossbar').classList.toggle('low', rv.hp < rv.max * 0.3); }
+      $('bossbar').hidden = !boss && !rv && !av; if (boss) { $('bossFill').style.width = Math.max(0, boss.hp / boss.maxHp * 100) + '%'; const bn = MOBS[boss.type].name; if (this._bn !== bn) { this._bn = bn; $('bossName').textContent = bn; } }
     }
     $('fxWater').style.opacity = p.headIn === 1 ? 1 : 0; $('fxLava').style.opacity = p.headIn === 2 ? 1 : 0;
     const eb = $('eatbar'); if (p.eating > 0) { eb.style.display = 'block'; $('eatFill').style.width = Math.min(100, p.eating / 1.5 * 100) + '%'; } else if (eb.style.display !== 'none') eb.style.display = 'none';
@@ -246,6 +246,7 @@ const ui = {
     on('scrNotes', () => { this.close(); game.pause(true); this.openNotes(); });
     on('bQuit', () => game.quitToTitle()); on('bDeathQuit', () => game.quitToTitle());
     on('bRespawn', () => game.respawn());
+    $('mAna').addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b) ANA.act(b.dataset.a); });
     on('bEndGo', () => game.resume());
     on('bConfYes', () => { const f = this._yes; this._yes = null; this.back(); if (f) f(); }); on('bConfNo', () => this.back());
     on('bImport', () => $('inFile').click());
