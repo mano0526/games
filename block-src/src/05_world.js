@@ -90,6 +90,22 @@ function shapeParts(sh, meta, mask, big) {
   _partCache.set(k, r);
   return r;
 }
+// からくりの物の形：[箱, 絵の名前（なければ そのブロックの絵）, 光るか]。1つ目の箱が えらぶ枠・当たり判定
+const _karaCache = new Map();
+function karaParts(id, meta) {
+  const k = id * 256 + meta; let r = _karaCache.get(k); if (r) return r; const on = meta & 8, f = meta & 7;
+  const at = (a) => f === 4 ? a : [0, 1, 2, 3].indexOf(f) < 0 ? a : ((x0, y0, z0, x1, y1, z1) => {   // 床での形を かべに たおす（y＝かべから はなれる向き、z＝上下）
+    const lo = 16 - z1, hi = 16 - z0; return f === 0 ? [x0, lo, 16 - y1, x1, hi, 16 - y0] : f === 2 ? [x0, lo, y0, x1, hi, y1] : f === 1 ? [y0, lo, x0, y1, hi, x1] : [16 - y1, lo, x0, 16 - y0, hi, x1]; })(...a);
+  if (id === B.lever) r = [[at([5, 0, 4, 11, 3, 12])], ...(on ? [[4, 3], [3, 5], [2, 7], [1, 9]] : [[10, 3], [11, 5], [12, 7], [13, 9]]).map(([z, y], i) => [at([7, y, z - 0, 9, y + 2, z + 2]), i === 3 ? (on ? 'k_on' : 'k_red') : 'planks_spruce', i === 3 && on])];
+  else if (id === B.button) r = [[at([5, 0, 6, 11, on ? 1 : 2.5, 10])], [at([4, 0, 5, 12, 0.6, 11]), 'k_dark']];
+  else if (id === B.fumiita) r = [[[1, 0, 1, 15, on ? 0.5 : 1.4, 15]]];
+  else if (id === B.hanten || id === B.okure) {
+    r = [[[0, 0, 0, 16, 2, 16], (id === B.hanten ? 'hanten_' : 'okure_') + (on ? 'on' : 'off'), 0, 1]]; const g = meta & 3, L = on ? 'k_on' : 'k_off', put = (t, s) => { const c = 8 + F4[g][0] * t, e = 8 + F4[g][1] * t; r.push([[c - s, 2, e - s, c + s, 6, e + s], L, on]); };
+    put(5, 1); put(id === B.okure ? 2 - ((meta >> 4) & 3) * 2.6 : 0, 1);
+  } else if (id === B.yorumi) r = [[[0, 0, 0, 16, 6, 16], on ? 'yorumi_on' : null, 0, 2]];
+  else r = [[[0, 0, 0, 16, 16, 16], on ? 'mihari_on' : null, 0, 3]];
+  _karaCache.set(k, r); return r;
+}
 // 当たり判定の箱（マス単位）。フェンスとへいは とびこえられないよう 1.5マスの高さ
 const _collCache = new Map();
 function shapeColl(sh, meta, mask, big) {
@@ -131,6 +147,7 @@ function collisionBoxes(id, meta, mask) {
     case S_BED: return [[0, 0, 0, 1, 0.5625, 1]];
     case S_DOOR: return [doorBox(meta)];
     case S_FLAT: return [[0, 0, 0, 1, 0.02, 1]];
+    case S_KARA: return SOLID[id] ? [karaParts(id, meta)[0][0].map(v => v / 16)] : BOX_NONE;
     default: return BOX_NONE;
   }
 }
@@ -152,6 +169,8 @@ function selectionBoxes(id, meta, mask) {
       const f = meta & 3, t = 0.125;
       return [f === 0 ? [0, 0, 1 - t, 1, 1, 1] : f === 1 ? [0, 0, 0, t, 1, 1] : f === 2 ? [0, 0, 0, 1, 1, t] : [1 - t, 0, 0, 1, 1, 1]];
     }
+    case S_WIRE: return [[0.1, 0, 0.1, 0.9, 0.09, 0.9]];
+    case S_KARA: return karaParts(id, meta).slice(0, 1).map(q => q[0].map(v => v / 16));
     default: return collisionBoxes(id, meta, mask);
   }
 }
@@ -424,7 +443,7 @@ class World {
     const c = this.getChunk(x >> 4, z >> 4);
     if (!c || c.stage < 2) return false;
     const lx = x & 15, lz = z & 15, i = (y << 8) | (lz << 4) | lx;
-    const old = c.blocks[i];
+    const old = c.blocks[i], om = c.meta[i];
     meta = meta | 0;
     if (old === id && c.meta[i] === meta) return false;
     c.blocks[i] = id; c.meta[i] = meta;
@@ -438,6 +457,7 @@ class World {
     }
     this.lightDirty(c, lx, y, lz);
     this.urgent = true;
+    KARA.changed(this, c, i, x, y, z, old, om, id, meta);
     // みんなの世界：保存される変化（＝ c.saveDirty が立つ変化）だけを送る
     if (this.net && !this.remote && c.saveDirty) this.net.cell(x, y, z, id, meta);
     if (!(flags & 1)) this.notifyAround(x, y, z);
@@ -486,6 +506,7 @@ class World {
     }
     if (SHAPE[id] === S_LANTERN) return (meta & 1) ? SOLID[this.getBlock(x, y + 1, z)] === 1 : SOLID[below] === 1;   // つるすか、置くか
     switch (b.support) {
+      case 'kara': { const h = KARA.mount(meta); return OPAQUE[this.getBlock(x + h[0], y + h[1], z + h[2])] === 1; }   // レバー・ボタン：ついている面
       case 'hang': { const up = this.getBlock(x, y + 1, z); return up === id || OPAQUE[up] === 1; }        // 天井から さがる
       case 'stack': return below === id || OPAQUE[below] === 1;                                              // 重ねられる
       case 'cling': for (let d = 0; d < 6; d++) if (OPAQUE[this.getBlock(x + DX6[d], y + DY6[d], z + DZ6[d])]) return true; return false;   // どこかの面に くっつく

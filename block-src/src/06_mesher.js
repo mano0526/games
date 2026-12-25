@@ -378,6 +378,26 @@ function meshSection(world, c, sy) {
           quadP(mbC, [bx, yS + yW - y0, bz + 16, bx + 16, yS + yE - y0, bz + 16, bx + 16, yN + yE - y0, bz, bx, yN + yW - y0, bz], cv ? tl[0] : tl[2], uvs, sky, blk, 255, 0, 0, true);
           break;
         }
+        case S_WIRE: {   // ひびき線：まん中の節から、つながる向きへ のびる。1段上の線へは かべを のぼる
+          const on = meta & 8, l = on ? (mL[pi] & 0xF0) | 15 : mL[pi], up = !OPAQUE[mB[pi + 324]]; _tl6.fill(on ? TEX.hibiki_on : TEX.hibiki_off); let n = 0;
+          for (let d = 0; d < 4; d++) {
+            const o = pi + F4[d][0] + F4[d][1] * 18, s = mB[o], sk = KM[s]; let go = !!(sk && (!(sk & K_GATE) || (mM[o] & 1) === (d & 1)) && !((s === B.lever || s === B.button) && (mM[o] & 7) !== 4)), hi = false;
+            if (!go && up && (KM[mB[o + 324]] & K_WIRE)) go = hi = true;
+            if (!go && !OPAQUE[s] && (KM[mB[o - 324]] & K_WIRE)) go = true;
+            if (!go) continue; n++;
+            const b = d === 0 ? [7, 0, 9, 9, 1, 16] : d === 1 ? [0, 0, 7, 7, 1, 9] : d === 2 ? [7, 0, 0, 9, 1, 7] : [9, 0, 7, 16, 1, 9]; emitBox(mbC, bx, by, bz, b[0], b[1], b[2], b[3], b[4], b[5], _tl6, pi, 2, true, l);
+            if (hi) { const h = d === 0 ? [7, 0, 15, 9, 17, 16] : d === 1 ? [0, 0, 7, 1, 17, 9] : d === 2 ? [7, 0, 0, 9, 17, 1] : [15, 0, 7, 16, 17, 9]; emitBox(mbC, bx, by, bz, h[0], h[1], h[2], h[3], h[4], h[5], _tl6, pi, 2, true, l); }
+          }
+          const r = n === 2 ? 1.5 : 2.5; emitBox(mbC, bx, by, bz, 8 - r, 0, 8 - r, 8 + r, 1.4, 8 + r, _tl6, pi, 2, true, l); break;
+        }
+        case S_KARA: {
+          const l = nbLight(pi);
+          for (const [q, tx, glow, md] of karaParts(id, meta)) {
+            _tl6.set(tl); if (tx) { if (md === 1 || md === 2) _tl6[2] = TEX[tx]; else if (md === 3) { _tl6[0] = _tl6[1] = _tl6[4] = _tl6[5] = TEX[tx]; } else _tl6.fill(TEX[tx]); }
+            emitBox(mbC, bx, by, bz, q[0], q[1], q[2], q[3], q[4], q[5], _tl6, pi, md === 1 ? meta & 3 : 2, true, glow ? (l & 0xF0) | 15 : l);
+          }
+          break;
+        }
         case S_FLAT: {   // 水面に浮かぶ葉。向きは場所ごとに変える
           const r = hash3(wx0 + x, wy0 + y, wz0 + z, 31) & 3, yy = by - 1;
           const uvs = [[0, 16, 16, 16, 16, 0, 0, 0], [16, 16, 16, 0, 0, 0, 0, 16], [16, 0, 0, 0, 0, 16, 16, 16], [0, 0, 0, 16, 16, 16, 16, 0]][r];

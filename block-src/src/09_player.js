@@ -626,7 +626,11 @@ class Player {
     else if (sh === S_LANTERN) {                                       // ブロックの下の面に置くと つるす。それ以外は床に置く
       meta = t.ny === -1 ? 1 : 0;
       if (!world.hasSupport(id, meta, px, py, pz)) { meta ^= 1; if (!world.hasSupport(id, meta, px, py, pz)) return false; }
-    } else if (BLOCKS[id].support) { if (!world.hasSupport(id, 0, px, py, pz)) return false; }
+    } else if (id === B.lever || id === B.button) {
+      if (t.ny === 1 || (px === t.x && pz === t.z && py === t.y)) meta = 4; else if (t.ny === 0) meta = F4.findIndex(d => d[0] === -t.nx && d[1] === -t.nz); else return false;
+      if (!world.hasSupport(id, meta, px, py, pz)) return false;
+    } else if (id === B.hanten || id === B.okure) { if (!world.hasSupport(id, 0, px, py, pz)) return false; meta = lf; }
+    else if (BLOCKS[id].support) { if (!world.hasSupport(id, 0, px, py, pz)) return false; }
     else if (BLOCKS[id].facing) meta = toward;
     else if (ISLEAF[id]) meta = 1;
     if (SOLID[id]) {
@@ -752,6 +756,7 @@ class Player {
       if (m & 4) { const f = m & 3, d = F4[f], away = (this.x - (t.x + 0.5)) * d[0] + (this.z - (t.z + 0.5)) * d[1] > 0; if (away) m = (m & ~3) | ((f + 2) & 3); }   // 自分とは反対がわへ開く
       world.setBlock(t.x, t.y, t.z, t.id, m, 1); sfxAt('door', t.x, t.y, t.z);
     } else if (kind === 'trap') { world.setBlock(t.x, t.y, t.z, t.id, t.meta ^ 4, 1); sfxAt('door', t.x, t.y, t.z); }
+    else if (kind === 'lever' || kind === 'button' || kind === 'okure' || kind === 'otobako') KARA.touch(world, t, kind, this);
     else if (kind === 'sign') ui.editSign(t.x, t.y, t.z);
     else if (kind === 'bed') {
       if (world.dim) { ui.toast('この世界では ねむれない（復活地点にも できない）'); sfx('deny', 0.4); return; }

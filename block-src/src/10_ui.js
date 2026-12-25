@@ -484,7 +484,7 @@ const ui = {
     this.screen = kind; this.ent = ent || null; this.entPos = pos || null; this.slots = [];
     const top = $('scrTop'); top.innerHTML = ''; $('scrInv').innerHTML = ''; $('scrHot').innerHTML = '';
     const creative = player.mode === 1 && kind === 'inv';
-    $('scrTitle').textContent = kind === 'table' ? '作業台' : kind === 'furnace' ? 'かまど' : kind === 'chest' ? 'チェスト' : kind === 'ench' ? 'ちからの台' : kind === 'trade' ? 'こうかん：' + VJOBS[ent.vs & 3] : '持ち物';
+    $('scrTitle').textContent = kind === 'table' ? '作業台' : kind === 'furnace' ? 'かまど' : kind === 'chest' ? (pos && game.world.getBlock(pos.x, pos.y, pos.z) === B.uchidashi ? 'うちだし箱' : 'チェスト') : kind === 'ench' ? 'ちからの台' : kind === 'trade' ? 'こうかん：' + VJOBS[ent.vs & 3] : '持ち物';
     this.enchS = null; $('bSort').hidden = creative || kind === 'trade' || kind === 'ench' || kind === 'furnace'; $('bStash').hidden = kind !== 'chest'; $('scrNotes').hidden = kind !== 'inv';
     const hasRec = (kind === 'inv' && !creative) || kind === 'table';
     $('recipes').style.display = hasRec ? '' : 'none';
@@ -787,7 +787,7 @@ const ui = {
     const row = $('recList').querySelector('[data-rr="' + RECIPES.indexOf(r) + '"]'); if (row) { row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash'); }
   },
   paintRecipes() {
-    const tabs = [['ok', 'いま作れる'], ['tool', '道具・装備'], ['block', 'ブロック'], ['build', 'かたち'], ['color', '色'], ['food', '食べ物'], ['misc', 'そのほか']];
+    const tabs = [['ok', 'いま作れる'], ['tool', '道具・装備'], ['block', 'ブロック'], ['build', 'かたち'], ['kara', 'からくり'], ['color', '色'], ['food', '食べ物'], ['misc', 'そのほか']];
     const tb = $('recTabs');
     if (!tb.children.length) for (const [k, n] of tabs) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.dataset.t = k; b.textContent = n; tb.appendChild(b); }
     for (const b of tb.children) b.classList.toggle('on', b.dataset.t === this.recTab);
@@ -979,6 +979,11 @@ function howtoHtml() {
 <dd>ウマ：草原や サバンナにいます。何も持たずに「使う」で 乗ると あばれますが、何回か 乗るうちに なつきます。なついたウマに「くら」（羊毛3・糸2・鉄2）を使うと、思いどおりに 速く走れて、高く とべます。リンゴ・ニンジン・小麦で 体力がもどり、なついた2頭にあげると 子どもが生まれます</dd>
 <dd>トロッコ（鉄5）と レール（鉄6・棒1で16本）：レールは ならべると 自動で つながり、まがり・坂も できます。レールにトロッコを置いて 乗り、「前へ」で おし出します。金の「はやレール」の上では ぐんぐん 速くなります</dd>
 <dd>ソラの羽：よろいのマスに入れて、高い所から とび、空中で もう一度 ジャンプすると 滑空します。下を向くと 速くなり、その いきおいで 上を向くと のぼれます。ホシクイが落とすほか、ソラのはての ホシカゲが落とす「ほしの羽根」7まいと 糸でも 作れます</dd>
+<dt>からくり</dt>
+<dd>レバー・ボタン・ふみ板は、となりの扉や「かくし壁」を そのまま うごかせます。スイッチを つけた壁の うらがわにも とどきます</dd>
+<dd>「ひびき線」（鉄1と ひかりの粉か水晶のかけら1で 12本）で 遠くまで つなげます。緑に 光っている間、力が 来ています</dd>
+<dd>うちだし箱に 矢を入れて「見はり石」（まわり9マスの敵に 気づく）と つなぐと、家を まもる しかけに なります。よる見石＋からくりランプで 夜だけ つく明かりも</dd>
+<dd>はんてん石は 入と切を さかさに、おくれ石は 力を おくらせます（使うで 長さが かわる）。音箱は 使うで 音の高さが かわり、下の ブロックで 音色が かわります</dd>
 <dt>天気</dt>
 <dd>ときどき 雨がふります（寒い所では 雪、砂漠では ふりません）。まれに かみなりも 鳴ります。雨の間は 空が暗くなり、遠くが かすみます</dd>
 <dd>雨は、畑を しめらせ、体についた火を消します。夜の敵（ヨルカゲ・ユミカゲ）は、雨の昼には もえません。寒い所では 雪が 少しずつ つもります</dd>

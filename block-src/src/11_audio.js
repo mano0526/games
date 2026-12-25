@@ -131,6 +131,12 @@ const audio = {
       case 'splash': N(0.4, 'bandpass', 1300, 300, 0.8, 0.5, 0.01); N(0.2, 'highpass', 3000, 5000, 0.7, 0.2, 0.01, 0.05); break;
       case 'swim': N(0.3, 'bandpass', 700 * r, 300, 0.8, 0.35, 0.05); break;
       case 'fizz': N(0.5, 'highpass', 3800, 6000, 0.7, 0.3, 0.01); break;
+      case 'kclick': T(0.035, 'square', 620 * this.pit, 260 * this.pit, 0.22, 0.001); N(0.03, 'bandpass', 2400 * this.pit, 900, 2, 0.6, 0.001); break;
+      case 'kabe': N(0.34, 'lowpass', 900 * this.pit, 260, 1.4, 0.8, 0.02); T(0.3, 'sawtooth', 70 * this.pit, 52, 0.18, 0.02); N(0.05, 'lowpass', 700, 200, 1, 0.9, 0.001, 0.3); T(0.08, 'sine', 120, 55, 0.6, 0.001, null, 0.3); break;
+      case 'note': T(0.7, 'triangle', 523.25 * this.pit, 0, 0.42, 0.003); T(0.35, 'sine', 1046.5 * this.pit, 0, 0.16, 0.002); break;
+      case 'note_w': T(0.8, 'triangle', 130.81 * this.pit, 0, 0.6, 0.004); T(0.12, 'square', 261.6 * this.pit, 0, 0.1, 0.001); break;
+      case 'note_g': T(1.3, 'sine', 1046.5 * this.pit, 0, 0.32, 0.001); T(0.5, 'sine', 2793 * this.pit, 0, 0.1, 0.001); break;
+      case 'note_d': T(0.16, 'sine', 150 * this.pit, 52, 0.9, 0.001); N(0.12, 'bandpass', 900 * this.pit, 400, 1, 0.5, 0.001); break;
       case 'sort': for (let i = 0; i < 5; i++) N(0.035, 'bandpass', 1500 + i * 260, 1200, 2, 0.4, 0.001, i * 0.035); T(0.08, 'triangle', 880, 1175, 0.12, 0.002, null, 0.17); break;
       case 'cast': N(0.22, 'bandpass', 700 * r, 2400, 1.5, 0.35, 0.03); T(0.12, 'triangle', 320, 620, 0.08, 0.01); break;
       case 'plop': T(0.13, 'sine', 420 * r, 150, 0.5, 0.002); N(0.1, 'lowpass', 1500, 500, 1, 0.3, 0.002); break;

@@ -1,7 +1,7 @@
 // ===== 02_blocks.js : ブロック・アイテム・レシピの定義（作業スレッドと共用） =====
 const S_NONE = 0, S_CUBE = 1, S_CROSS = 2, S_TORCH = 3, S_FLUID = 4, S_LAYER = 5, S_FARM = 6, S_CACTUS = 7,
   S_CROP = 8, S_CHEST = 9, S_DOOR = 10, S_BED = 11, S_LADDER = 12, S_FLAT = 13,
-  S_SLAB = 14, S_STAIR = 15, S_FENCE = 16, S_WALL = 17, S_PANE = 18, S_GATE = 19, S_TRAP = 20, S_SIGN = 21, S_LANTERN = 22, S_FIRE = 23, S_PORTAL = 24, S_RAIL = 25;
+  S_SLAB = 14, S_STAIR = 15, S_FENCE = 16, S_WALL = 17, S_PANE = 18, S_GATE = 19, S_TRAP = 20, S_SIGN = 21, S_LANTERN = 22, S_FIRE = 23, S_PORTAL = 24, S_RAIL = 25, S_WIRE = 26, S_KARA = 27;
 
 // ブロックの番号は 0〜255 と 512〜1023（256〜511 はアイテムの番号なので使わない）
 const NB = 1024;
@@ -272,10 +272,27 @@ defBlock(725, 'kessho', '水晶', { shape: S_CROSS, tex: 'kessho', hard: 0.5, to
 defBlock(726, 'kessho_block', '水晶の岩', { tex: 'kessho_block', hard: 1.5, tool: 'pick', level: 1, needTool: true, sound: 'glass', light: 5 });
 defBlock(727, 'hikari_tsuru', 'ひかりづた', { shape: S_CROSS, tex: 'hikari_tsuru', hard: 0, sound: 'grass', light: 10, support: 'hang', sprite: 'hikari_tsuru', drop: (rng) => [[I.hikari_mi, 1 + (rng() < 0.4 ? 1 : 0)]] });
 defBlock(728, 'hikari_kinoko', 'ひかりキノコ', { shape: S_CROSS, tex: 'hikari_kinoko', hard: 0, sound: 'grass', light: 8, support: 'solid', sprite: 'hikari_kinoko' });
+// ---- からくり（05b_kara.js）。meta の 8＝入っている。レバー・ボタンは 0〜3＝ついている向き・4＝床。はんてん石・おくれ石は 0〜3＝力を出す向き、おくれの長さは 16・32 の位 ----
+defBlock(729, 'hibiki', 'ひびき線', { shape: S_WIRE, tex: 'hibiki_off', hard: 0, sound: 'cloth', support: 'floor', sprite: 'hibiki_i' });
+defBlock(730, 'lever', 'レバー', { shape: S_KARA, tex: 'cobble', hard: 0.4, sound: 'wood', support: 'kara', interact: 'lever', sprite: 'lever_i' });
+defBlock(731, 'button', 'ボタン', { shape: S_KARA, tex: 'stone', hard: 0.4, sound: 'stone', support: 'kara', interact: 'button', sprite: 'button_i' });
+defBlock(732, 'fumiita', 'ふみ板', { shape: S_KARA, tex: 'fumiita', hard: 0.4, tool: 'pick', sound: 'stone', support: 'floor' });
+defBlock(733, 'hanten', 'はんてん石', { shape: S_KARA, tex: { top: 'hanten_off', bottom: 'smooth_stone', side: 'kara_side' }, solid: true, hard: 0.4, sound: 'stone', support: 'floor' });
+defBlock(734, 'okure', 'おくれ石', { shape: S_KARA, tex: { top: 'okure_off', bottom: 'smooth_stone', side: 'kara_side' }, solid: true, hard: 0.4, sound: 'stone', support: 'floor', interact: 'okure' });
+defBlock(735, 'yorumi', 'よる見石', { shape: S_KARA, tex: { top: 'yorumi_off', bottom: 'planks_spruce', side: 'yorumi_side' }, solid: true, hard: 0.6, tool: 'axe', sound: 'wood' });
+defBlock(736, 'mihari', '見はり石', { shape: S_KARA, tex: { top: 'mihari_top', bottom: 'mihari_top', side: 'mihari_off' }, solid: true, hard: 2, tool: 'pick', sound: 'stone' });
+defBlock(737, 'k_lamp', 'からくりランプ', { tex: 'k_lamp', hard: 0.4, sound: 'glass' });
+defBlock(738, 'k_lamp_on', 'からくりランプ', { tex: 'k_lamp_on', hard: 0.4, sound: 'glass', light: 15, drop: 'k_lamp' });
+[['stone_bricks', '石レンガ', 'stone', 'pick'], ['planks_oak', '板', 'wood', 'axe'], ['cobble', '丸石', 'stone', 'pick']].forEach(([k, n, s, t], i) => {   // かくし壁：見た目は ふつうの壁
+  defBlock(742 + i, 'kabe_o_' + k, 'かくし壁（ひらいている）', { tex: 'kabe_o_' + k, cutout: true, solid: false, opac: 0, hard: 1.5, tool: t, sound: s, drop: 'kabe_' + k });
+  defBlock(739 + i, 'kabe_' + k, n + 'の かくし壁', { tex: 'kabe_' + k, hard: 1.5, tool: t, sound: s, kabe: 'kabe_o_' + k });
+});
+defBlock(745, 'uchidashi', 'うちだし箱', { tex: { top: 'smooth_stone', bottom: 'smooth_stone', side: 'cobble', front: 'uchidashi' }, facing: true, hard: 2.5, tool: 'pick', sound: 'stone', interact: 'chest', ent: 'chest' });
+defBlock(746, 'otobako', '音箱', { tex: { top: 'otobako_top', bottom: 'otobako', side: 'otobako' }, hard: 0.8, tool: 'axe', sound: 'wood', interact: 'otobako' });
 for (let i = 0; i < NB; i++) if (BLOCKS[i] && typeof BLOCKS[i].drop === 'string') BLOCKS[i].drop = B[BLOCKS[i].drop];
 
 // ブロックをそのままアイテムとしても登録（持てないものは除く）
-const _noItem = new Set([0, 7, 8, 31, 50, 51, 681, 683, 710, 711, 712, 713, 720]);
+const _noItem = new Set([0, 7, 8, 31, 50, 51, 681, 683, 710, 711, 712, 713, 720, 738, 742, 743, 744]);
 for (let i = 1; i < NB; i++) if (BLOCKS[i] && !_noItem.has(i)) defItem(i, BLOCKS[i].key, BLOCKS[i].name, { block: i });
 ITEMS[B.bed].stack = 1;
 
@@ -547,6 +564,13 @@ shaped(I.arrow, 4, ['F', 'S', 'E'], { F: B.tsurara, S: I.stick, E: I.feather }, 
 shaped(B.crystal_lamp, 2, [' K ', 'KTK', ' K '], { K: I.kessho_kakera, T: B.torch }, 'block');
 shaped(B.kessho_block, 1, ['KK', 'KK'], { K: I.kessho_kakera }, 'block');
 shaped(I.arrow, 4, ['F', 'S', 'E'], { F: I.flint, S: I.stick, E: I.feather }, 'tool');
+// からくり：スイッチ・かくし壁は 木と石だけで作れる。線から先は ひかりの粉か 水晶のかけら
+shaped(B.lever, 1, ['T', 'C'], { T: I.stick, C: B.cobble }, 'kara'); shapeless(B.button, 1, [B.stone], 'kara'); shaped(B.fumiita, 1, ['SS'], { S: B.stone }, 'kara');
+shaped(B.kabe_stone_bricks, 2, ['WT', 'TW'], { W: B.stone_bricks, T: I.stick }, 'kara'); shaped(B.kabe_planks_oak, 2, ['WT', 'TW'], { W: B.planks_oak, T: I.stick }, 'kara'); shaped(B.kabe_cobble, 2, ['WT', 'TW'], { W: B.cobble, T: I.stick }, 'kara');
+for (const g of [I.glow_dust, I.kessho_kakera]) {
+  shapeless(B.hibiki, 12, [I.iron_ingot, g], 'kara'); shaped(B.k_lamp, 2, [' G ', 'GDG', ' G '], { G: B.glass, D: g }, 'kara'); shaped(B.hanten, 1, ['TD', 'SS'], { T: B.torch, D: g, S: B.stone }, 'kara'); shaped(B.okure, 1, ['DTD', 'SSS'], { T: I.stick, D: g, S: B.stone }, 'kara');
+  shaped(B.yorumi, 1, ['GGG', 'DDD', 'PPP'], { G: B.glass, D: g, P: '#planks' }, 'kara'); shaped(B.mihari, 1, ['CCC', 'DID', 'CCC'], { C: B.cobble, D: g, I: I.iron_ingot }, 'kara'); shaped(B.uchidashi, 1, ['CCC', 'CBC', 'CDC'], { C: B.cobble, B: I.bow, D: g }, 'kara'); shaped(B.otobako, 1, ['PPP', 'PDP', 'PPP'], { P: '#planks', D: g }, 'kara');
+}
 shaped(I.rod, 1, ['  S', ' SI', 'S I'], { S: I.stick, I: I.string }, 'tool');
 for (const f of [I.aji, I.saba, I.tai, I.funa, I.ayu, I.koi, I.iwana, I.fugu, I.namazu]) shapeless(I.ushio, 1, [I.bowl, f, I.carrot, B.mushroom_brown], 'food');
 shapeless(I.koyashi, 2, [I.nagagutsu], 'misc');
