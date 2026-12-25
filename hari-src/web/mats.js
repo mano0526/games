@@ -4,13 +4,26 @@ const SC=T.ShaderChunk;
 // 太陽の影：近い物（1.2m以内）の影は くっきり、遠い物（窓わく・板・はり）の影は 太陽の大きさの分だけ ぼかす
 SC.shadowmap_pars_fragment+=`
 #if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0&&defined(SHADOWMAP_TYPE_PCF)
+// 藁は 細かくて もようが見えないので 見本点を へらす
+#ifdef SOFT_LITE
+#define PN 8
+#define KN 2
+#define KS 1.5
+#else
+#define PN 22
+#define KN 4
+#define KS 1.
+#endif
 float sunSoft(sampler2DShadow m,vec2 ms,float it,float bias,float r,vec4 c){
  c.xyz/=c.w;c.z+=bias;if(c.x<0.||c.x>1.||c.y<0.||c.y>1.||c.z>1.)return 1.;
  const float F=.036;vec2 tx=r/ms;float a=0.,b=0.,w=0.;
  for(int i=0;i<4;i++){float k=float(i),q=sqrt((k+.5)/4.),t=k*2.399963;vec2 u=c.xy+vec2(cos(t),sin(t))*q*tx;a+=texture(m,vec3(u,c.z));b+=texture(m,vec3(u,c.z-F));}
- for(int i=0;i<7;i++){float t=float(i)*.8975979;w+=texture(m,vec3(c.xy+vec2(cos(t),sin(t))*(i%2==0?.0033:.0024),c.z-F));}
- w+=b*.25;if(w<.01)w=0.;else if(w>7.99)w=1.;   // 境目でなければ ここで おわり
- else{w=0.;for(int i=0;i<26;i++){float k=float(i),q=sqrt((k+.5)/26.),t=k*2.399963;w+=texture(m,vec3(c.xy+vec2(cos(t),sin(t))*q*.0034,c.z-F));}w/=26.;}
+ // 下しらべ：外がわと まん中の 二重の輪（細い日の すじを 見落とすと 端が ほつれる）
+ for(int i=0;i<PN;i++){float t=float(i)*6.2831853/float(PN);w+=texture(m,vec3(c.xy+vec2(cos(t),sin(t))*(i%2==0?.0025:.0012),c.z-F));}
+ w+=b*.25;if(w<.004)w=0.;else if(w>float(PN)+.996)w=1.;   // 境目でなければ ここで おわり
+ // 影の地図の ますの角に そろえて ならべる（角で読むと 4ますの平均が ぴったり出る）。ばらばらの点だと 細い光のすじが もようになる
+ else{float st=(ms.x>3000.?3.:2.)*KS,R=ms.x>3000.?12.6:7.6;vec2 g0=floor(c.xy*ms/st+.5)*st;w=0.;float ws=0.;
+  for(int y=-KN;y<=KN;y++)for(int x=-KN;x<=KN;x++){vec2 g=g0+vec2(x,y)*st,d=(g-c.xy*ms)/R;float k=1.-dot(d,d);if(k<=0.)continue;k*=k;w+=k*texture(m,vec3(g/ms,c.z-F));ws+=k;}w/=ws;}
  float s=min(w,clamp(1.+(a-b)*.25,0.,1.));return mix(1.,s,it);}
 #endif`;
 export const softSun=()=>{SC.lights_fragment_begin=SC.lights_fragment_begin.replace('getShadow( directionalShadowMap','sunSoft( directionalShadowMap')};
@@ -75,7 +88,7 @@ export function hayBase(tx){const m=new T.MeshStandardMaterial({map:tx.map,norma
       diffuseColor.rgb*=.80*vA*(.75+.5*fN(vW.xz*3.));diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.56,.48),uWet*.7);`)
     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.5,uWet*.7);')
     .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=pow(vA,1.3)*vec3(1.20,1.03,.87);reflectedLight.indirectSpecular*=vA*vA*.6;')};m.customProgramCacheKey=()=>'hb';return m}
-export function strawMat(tx){const m=new T.MeshStandardMaterial({map:tx.map,normalMap:tx.n,roughness:.52,vertexColors:true,side:T.DoubleSide,envMapIntensity:1});m.normalScale.set(.5,.5);
+export function strawMat(tx){const m=new T.MeshStandardMaterial({map:tx.map,normalMap:tx.n,roughness:.52,vertexColors:true,side:T.DoubleSide,envMapIntensity:1});m.normalScale.set(.5,.5);m.defines={...m.defines,SOFT_LITE:1};
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vA;varying vec3 vT;').replace('#include <color_vertex>',`vColor=vec4(1.);vA=1.;vT=color.rgb;
       #ifdef USE_INSTANCING_COLOR
