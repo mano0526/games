@@ -1,0 +1,8 @@
+// ぬしの針を 人のまねで 追う。LAG=見てから 動くまでの秒 ERR=ねらいの ずれ TOOL=道具 SDS=種の一覧
+const Z=g.bz,NU=Z.NU,out=[];for(const sd of SDS){let s=sd*7919;const mr=Math.random;Math.random=()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296};
+Z.stop();g.SV.tier=0;localStorage.removeItem('hari_biz1');await g.start('biz');Z.save();const b=JSON.parse(localStorage.hari_biz1);Z.B.done=true;Z.stop();localStorage.hari_biz1=JSON.stringify({...b,mt:4,nn:6,tut:4,pf:5,gs:3,n:6,hay:null,it:null,fd:null,v0:0,wv:2,lv:{tool:TOOL,bag:3,fast:2}});await g.start('biz');g.intro=0;g.hay.nearAt=()=>{};
+const H=[];let tries=0,t0=g.time,hits=[],last=9,D=1/20,ex=0,ez=0;const tick=()=>{H.push([NU.p.x,NU.p.z,NU.st]);if(H.length>200)H.shift();S(1,D);if(NU.on&&NU.hp!==last){last=NU.hp;hits.push((g.time-t0).toFixed(0)+'s')}};const seen=()=>H[Math.max(0,H.length-1-Math.round(LAG/D))]||[0,-.8];
+const aim=()=>{const q=seen(),x=q[0]+ex,z=q[1]+ez,c=g.cam.position,dx=x-g.hu.pos.x,dz=z-g.hu.pos.z,d=Math.hypot(dx,dz);const y=Math.atan2(x-c.x,z-c.z);let dy=Math.atan2(Math.sin(y-g.yaw),Math.cos(y-g.yaw));g.yaw+=Math.max(-D*4,Math.min(D*4,dy));const P=Math.atan2(c.y-g.hay.H(x,z),Math.hypot(x-c.x,z-c.z));g.pitch+=Math.max(-D*3,Math.min(D*3,P-g.pitch));g.IN.gy=d>1.45?-1:d<.7?1:0};
+while(NU.on&&NU.hp>0&&g.time-t0<150||g.time-t0<1){ex=(Math.random()-.5)*2*ERR;ez=(Math.random()-.5)*2*ERR;g.digDown();let n=0;const W=.9+Math.random()*.5;while(n++*D<W){aim();tick()}tries++;g.digUp();n=0;while(n++<14){aim();tick()}}
+g.IN.gy=0;out.push('種'+sd+' '+(NU.hp>0?'まだ '+NU.hp:'たおした')+' '+(g.time-t0).toFixed(0)+'秒 掘り'+tries+' 当たり '+hits.join(' '));Math.random=mr}
+return out.join('\n')

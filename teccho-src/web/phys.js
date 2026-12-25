@@ -1,0 +1,42 @@
+// 当たり・見通し・道さがし（画面なしでも動く）
+export const mix=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+export class Phys{
+ constructor(col,ramp){this.B=col.map((c,i)=>{const [x,y,z,hx,hy,hz,a,k]=c;return {i,x,y,z,hx,hy,hz,c:Math.cos(a),s:Math.sin(a),k,lo:y-hy,hi:y+hy,r:Math.hypot(hx,hz),on:1}});this.R=ramp.map(r=>{const [ax,ay,az,bx,by,bz,w]=r;const dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz);return {ax,ay,az,by,dx:dx/l,dz:dz/l,l,w:w/2}});
+  this.G=new Map();const s=2;for(const b of this.B)for(let i=Math.floor((b.x-b.r-.5)/s);i<=Math.floor((b.x+b.r+.5)/s);i++)for(let j=Math.floor((b.z-b.r-.5)/s);j<=Math.floor((b.z+b.r+.5)/s);j++){const k=i*1000+j;let l=this.G.get(k);if(!l)this.G.set(k,l=[]);l.push(b)}}
+ near(x,z){return this.G.get(Math.floor(x/2)*1000+Math.floor(z/2))||[]}
+ loc(b,x,z){const dx=x-b.x,dz=z-b.z;return [dx*b.c-dz*b.s,dx*b.s+dz*b.c]} // 世界 → 箱の向き
+ rampY(x,z,m=0){let h=-9;for(const r of this.R){const dx=x-r.ax,dz=z-r.az;const t=dx*r.dx+dz*r.dz,s=Math.abs(-dx*r.dz+dz*r.dx);if(s<r.w+m&&t>-.05&&t<r.l+.25)h=Math.max(h,r.ay+(r.by-r.ay)*cl(t/r.l))}return h}
+ ramps(x,z){const o=[];for(const r of this.R){const dx=x-r.ax,dz=z-r.az;const t=dx*r.dx+dz*r.dz,s=Math.abs(-dx*r.dz+dz*r.dx);if(s<r.w&&t>-.05&&t<r.l+.25)o.push(r.ay+(r.by-r.ay)*cl(t/r.l))}return o}
+ ground(x,z,y,r=.22,st=.45){let h=z>14.9?-9:0;for(const b of this.near(x,z)){if(!b.on||b.hi>y+st||b.hi<=h)continue;const [u,w]=this.loc(b,x,z);if(Math.abs(u)<b.hx+r&&Math.abs(w)<b.hz+r)h=b.hi}for(const q of this.ramps(x,z))if(q<=y+st+.1&&q>h)h=q;return h}
+ // 動かす：o={x,y,z}, r=半径, h=身長。押し戻して 当たった物を返す
+ push(o,r,h,st=.45){let hit=null;for(let it=0;it<3;it++){let any=0;for(const b of this.near(o.x,o.z)){if(!b.on||b.hi<=o.y+st||b.lo>=o.y+h)continue;const [u,w]=this.loc(b,o.x,o.z);const cu=cl(u,-b.hx,b.hx),cw=cl(w,-b.hz,b.hz);let du=u-cu,dw=w-cw;let d=Math.hypot(du,dw);if(d>=r)continue;let nu,nw,p;if(d>1e-5){nu=du/d;nw=dw/d;p=r-d}else{const a=b.hx-Math.abs(u),c=b.hz-Math.abs(w);if(a<c){nu=Math.sign(u)||1;nw=0;p=a+r}else{nu=0;nw=Math.sign(w)||1;p=c+r}}
+    // すれちがう階段の下など：足場の上にいる時は 押さない
+    const nx=nu*b.c+nw*b.s,nz=-nu*b.s+nw*b.c;o.x+=nx*p;o.z+=nz*p;any=1;hit={b,nx,nz}}if(!any)break}
+  o.x=cl(o.x,-23.6,23.6);o.z=cl(o.z,-16.4,14.5);return hit}
+ head(x,z,y,h,r=.2){let t=1e9;for(const b of this.near(x,z)){if(!b.on||b.lo<y+h*.6||b.k===1)continue;const [u,w]=this.loc(b,x,z);if(Math.abs(u)<b.hx+r&&Math.abs(w)<b.hz+r)t=Math.min(t,b.lo)}return t}
+ // 見通し：さえぎられる所までの わりあい（1＝通る）
+ ray(ax,ay,az,bx,by,bz,sight=1){const dx=bx-ax,dy=by-ay,dz=bz-az;let t=1;for(const b of this.B){if(!b.on||(sight&&(b.k===1||b.k===2||b.k===3)))continue;
+   // 大まかに
+   const px=b.x-ax,pz=b.z-az;const L=dx*dx+dz*dz;const q=L>1e-9?cl((px*dx+pz*dz)/L):0;const ex=px-dx*q,ez=pz-dz*q;if(ex*ex+ez*ez>b.r*b.r)continue;
+   const ox=-px*b.c+pz*b.s,oz=-px*b.s-pz*b.c,ux=dx*b.c-dz*b.s,uz=dx*b.s+dz*b.c,oy=ay-b.y;let a=0,c=t;let ok=1;for(const [o,d,h] of[[ox,ux,b.hx],[oy,dy,b.hy],[oz,uz,b.hz]]){if(Math.abs(d)<1e-9){if(Math.abs(o)>h){ok=0;break}continue}let m=(-h-o)/d,n=(h-o)/d;if(m>n)[m,n]=[n,m];a=Math.max(a,m);c=Math.min(c,n);if(a>c){ok=0;break}}if(ok&&a<t)t=a}return t}
+ los(a,b){return this.ray(a[0],a[1],a[2],b[0],b[1],b[2])>=.999}
+}
+// 歩ける所の 網
+export class Nav{
+ constructor(ph,s=.5){this.ph=ph;this.s=s;const N=this.N=[];const at=new Map();const X0=-23.5,X1=23.5,Z0=-16.2,Z1=14.2;this.X0=X0;this.Z0=Z0;this.nx=Math.round((X1-X0)/s)+1;this.nz=Math.round((Z1-Z0)/s)+1;const R=.34;
+  const free=(x,z,y)=>{for(const b of ph.near(x,z)){if(b.hi<=y+.45||b.lo>=y+1.75)continue;const [u,w]=ph.loc(b,x,z);const du=Math.max(0,Math.abs(u)-b.hx),dw=Math.max(0,Math.abs(w)-b.hz);if(du*du+dw*dw<R*R)return 0}return 1};this.free=free;
+  for(let i=0;i<this.nx;i++)for(let j=0;j<this.nz;j++){const x=X0+i*s,z=Z0+j*s;const H=new Set([0]);for(const b of ph.near(x,z)){if(b.k===1||b.k===3)continue;const [u,w]=ph.loc(b,x,z);if(Math.abs(u)<b.hx+.05&&Math.abs(w)<b.hz+.05&&b.hi<3.5)H.add(+b.hi.toFixed(3))}for(const y of ph.ramps(x,z))H.add(y);const l=[];for(const y of[...H].sort((a,b)=>a-b)){if(!free(x,z,y))continue;if(y>0&&Math.abs(ph.ground(x,z,y+.02,.05,.1)-y)>.1)continue;if(ph.head(x,z,y,1.75,.15)<y+1.7)continue;const n={i:N.length,x,y,z,e:[],c:0,dang:0};N.push(n);l.push(n)}at.set(i*1000+j,l)}
+  this.at=at;for(let i=0;i<this.nx;i++)for(let j=0;j<this.nz;j++)for(const a of at.get(i*1000+j))for(const [di,dj] of[[1,0],[0,1],[1,1],[1,-1]]){const l=at.get((i+di)*1000+j+dj);if(!l)continue;for(const b of l){const dh=Math.abs(a.y-b.y);if(dh>.5)continue;const mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,my=Math.max(a.y,b.y);if(!free(mx,mz,Math.max(my-.12,Math.min(a.y,b.y))))continue;const d=Math.hypot(a.x-b.x,a.z-b.z,dh);a.e.push([b.i,d]);b.e.push([a.i,d])}}
+  // つながっている 一番大きな まとまり
+  const seen=new Int32Array(N.length).fill(-1);let best=0,bi=0,c=0;for(const n of N){if(seen[n.i]>=0)continue;const q=[n.i];seen[n.i]=c;let k=0;while(q.length){const m=q.pop();k++;for(const [e] of N[m].e)if(seen[e]<0){seen[e]=c;q.push(e)}}if(k>best){best=k;bi=c}c++}for(const n of N)n.ok=seen[n.i]===bi;this.main=best;
+  // かくれられる所：8方向で 低い物（しゃがむと かくれる）・高い物
+  for(const n of N){if(!n.ok)continue;n.lo=0;n.hi=0;for(let k=0;k<12;k++){const a=k*Math.PI/6,dx=Math.cos(a)*1.15,dz=Math.sin(a)*1.15;if(ph.ray(n.x,n.y+.7,n.z,n.x+dx,n.y+.7,n.z+dz)<1){n.lo|=1<<k;if(ph.ray(n.x,n.y+1.55,n.z,n.x+dx,n.y+1.55,n.z+dz)<1)n.hi|=1<<k}}}this.cov=N.filter(n=>n.ok&&n.lo);
+  const M=N.length;this.g=new Float32Array(M);this.f=new Int32Array(M);this.st=new Int32Array(M);this.sn=0}
+ node(x,y,z){const i=Math.round((x-this.X0)/this.s),j=Math.round((z-this.Z0)/this.s);let b=null,bd=1e9;for(let r=0;r<5;r++){for(let a=-r;a<=r;a++)for(let c=-r;c<=r;c++){if(Math.max(Math.abs(a),Math.abs(c))!==r)continue;const l=this.at.get((i+a)*1000+j+c);if(!l)continue;for(const n of l){if(!n.ok)continue;const d=Math.hypot(n.x-x,n.z-z)+Math.abs(n.y-y)*2.5;if(d<bd){bd=d;b=n}}}if(b&&r>0&&bd<1.5)break}return b}
+ // A*。dang＝あぶなさ（回りこみ用に 通りたくない所を 重くする）
+ path(a,b,dang){if(!a||!b)return null;const N=this.N,g=this.g,f=this.f,st=this.st,s=++this.sn*2;const H=[];const pu=(k,v)=>{let i=H.length;H.push([k,v]);while(i){const p=(i-1)>>1;if(H[p][0]<=k)break;H[i]=H[p];i=p}H[i]=[k,v]};const po=()=>{const t=H[0],l=H.pop();if(H.length){let i=0;for(;;){let c=i*2+1;if(c>=H.length)break;if(c+1<H.length&&H[c+1][0]<H[c][0])c++;if(H[c][0]>=l[0])break;H[i]=H[c];i=c}H[i]=l}return t[1]};
+  const h=n=>Math.hypot(n.x-b.x,n.z-b.z)+Math.abs(n.y-b.y);g[a.i]=0;f[a.i]=-1;st[a.i]=s;pu(h(a),a.i);let it=0;while(H.length&&it++<9000){const c=po();if(st[c]===s+1)continue;st[c]=s+1;if(c===b.i){const o=[];for(let k=c;k>=0;k=f[k])o.push(N[k]);return this.pull(o.reverse())}for(const [e,d] of N[c].e){if(st[e]===s+1)continue;const w=g[c]+d*(1+(dang?dang(N[e]):0));if(st[e]!==s||w<g[e]){st[e]=s;g[e]=w;f[e]=c;pu(w+h(N[e]),e)}}}return null}
+ // まっすぐ行ける所は まとめる
+ clear(a,b){if(Math.abs(a.y-b.y)>.05)return 0;const d=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(d/.2);for(let i=1;i<n;i++){const x=mix(a.x,b.x,i/n),z=mix(a.z,b.z,i/n);if(!this.free(x,z,a.y)||Math.abs(this.ph.ground(x,z,a.y,.05)-a.y)>.06)return 0}return 1}
+ pull(p){const o=[p[0]];let i=0;while(i<p.length-1){let j=Math.min(p.length-1,i+14);while(j>i+1&&!this.clear(p[i],p[j]))j--;o.push(p[j]);i=j}return o}
+}
