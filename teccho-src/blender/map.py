@@ -35,10 +35,18 @@ def decals(path):
     cell('DOCK',512,1408,512,128,tx('DRY DOCK 7',84,w8))
     cell('ship',1024,1280,1024,256,tx('HALCYON BAY',140,w8)); cell('ware',0,1536,2048,256,tx('NORDVIK TERMINAL  -  SHED 7',138,(214,206,186,255)))
     for i,k in enumerate((5,10,20,30,40)): cell(f'd{k}',i*256,1792,256,256,tx(str(k),190,w8))   # 訓練場の きょり
+    J=lambda z:ImageFont.truetype('/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf',z)   # 操車場：貨車の番号と 駅名（IPAゴシック）
+    def jt(t,z,c=w8):
+        def g(x,y,w,h): b=d.textbbox((0,0),t,font=J(z)); d.text((x+(w-b[2]+b[0])/2-b[0],y+(h-b[3]+b[1])/2-b[1]),t,font=J(z),fill=c,stroke_width=1,stroke_fill=c)
+        return g
+    for i,t in enumerate(('ワム 71428','トラ 40216','タキ 3557','コキ 1186')): cell(f'y{i}',1280+(i%2)*192,1792+(i//2)*64,192,64,jt(t,36))
+    cell('yk',1280,1920,192,64,jt('三ツ木駅常備',28)); cell('ys',1472,1920,192,64,jt('荷 13 t',34)); cell('yw',1280,1984,384,64,jt('線路に おりるな',40,(150,24,18,255)))
+    def eki(x,y,w,h): d.rectangle((x,y,x+w,y+h),fill=(222,220,210,255)); d.rectangle((x,y+186,x+w,y+206),fill=(30,62,110,255)); jt('三ツ木',92,(24,24,26,255))(x,y+6,w,104); jt('みつぎ',34,(24,24,26,255))(x,y+128,w,44); jt('はしば',26,(24,24,26,255))(x,y+208,128,44); jt('かやの',26,(24,24,26,255))(x+w-128,y+208,128,44)
+    cell('eki',1664,1792,384,256,eki)
     # はがれ・かすれ
     a=np.array(im).astype(float); r=np.random.default_rng(5); n=np.zeros((W,W)); 
     for k,g in((8,.5),(24,.7),(90,.8),(400,.6)): t=Image.fromarray((r.random((k,k))*255).astype('u1')).resize((W,W),Image.BICUBIC); n+=np.array(t)/255.*g
-    n/=2.6; a[...,3]*=np.clip((n-.30)/.10,0,1)*.93; a[...,:3]=np.where(a[...,3:]>0,a[...,:3]*(.80+.3*n[...,None]),a[...,:3]); Image.fromarray(np.clip(a,0,255).astype('u1')).save(path)
+    n/=2.6; n[1792:,1280:]=np.maximum(n[1792:,1280:],.385); a[...,3]*=np.clip((n-.30)/.10,0,1)*.93; a[...,:3]=np.where(a[...,3:]>0,a[...,:3]*(.80+.3*n[...,None]),a[...,:3]); Image.fromarray(np.clip(a,0,255).astype('u1')).save(path)
 DT=[(1,1,1)] # 文字の色（明るいコンテナには 濃い紺）
 def decal(name,P,off=.004,N=None):
     P=np.asarray(P,float); nv,nu=P.shape[:2]; N=nrm(np.cross(np.gradient(P,axis=1),np.gradient(P,axis=0))) if N is None else N; u0,v0,u1,v1=DEC[name]; ax=P[0,-1]-P[0,0]; tt=(P[0]-P[0,0])@ax/max(ax@ax,1e-9); A,B=np.meshgrid(u0+(u1-u0)*tt,np.linspace(v0,v1,nv)); i=(np.arange(nv-1)[:,None]*nu+np.arange(nu-1)[None]).ravel(); mesh('decal',(P+N*off).reshape(-1,3),np.concatenate([np.c_[i,i+1,i+nu+1],np.c_[i,i+nu+1,i+nu]]),np.stack([A,B],-1).reshape(-1,2),tint=DT[0],N=N.reshape(-1,3))

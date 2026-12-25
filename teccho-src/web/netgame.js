@@ -1,7 +1,7 @@
 // オンラインの 試合：ホストの端末だけが 体力・撃破・得点・時間を 決める。自分の動きと 銃は 自分の端末で すぐ動く。
 // 画面も 通信の方法も 知らない（send(相手,文,速い?) だけ 使う）ので、node だけで 試せる
 import {cl,mix} from './phys.js';import {Man,WP,ALL,ORD} from './game.js';import {GR} from './gear.js';import {Tags,Siege} from './modes.js';
-export const NETV=3;
+export const NETV=4;
 const wrap=a=>{while(a>Math.PI)a-=6.2831853;while(a<-Math.PI)a+=6.2831853;return a};const R2=v=>Math.round(v*100)/100,R3=v=>Math.round(v*1000)/1000;const num=(v,d=0,m=1e4)=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<=m?v:d;const vec=(a,m=200)=>Array.isArray(a)&&a.length>=3&&a.slice(0,3).every(v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<=m)?a.slice(0,3):null;
 export const clean=(s,n=10)=>String(s??'').replace(/[<>&"'`\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g,'').trim().slice(0,n);
 // 姿を 数の列に
@@ -59,7 +59,7 @@ export class NetGame{
  got(from,m){if(!Array.isArray(m))return;const G=this.G;if(!this.nid)return;if(this.host)this.gotH(from,m);else this.gotC(m)}
  no(w){this.rej++;this.why[w]=(this.why[w]||0)+1}
  gotH(pid,d){const G=this.G,m=this.pm.get(pid);if(!m||!m.net)return;const now=this.now(),k=d[0];
-  if(k==='u'){const r=d[2];if(!Array.isArray(r)||r.length<13||!r.every(v=>typeof v==='number'&&isFinite(v)))return this.no('形');if(r[1]!==m.ls||!m.alive)return;if(Math.abs(r[2])>3200||Math.abs(r[4])>4000||r[3]<-600||r[3]>1500)return this.no('場所');r[0]=m.nid;const kw=ALL[r[10]];if(!kw||!m.kit.includes(kw))r[10]=ALL.indexOf(m.w);{const a=m.ok_,x=r[2]/100,z=r[4]/100;if(a&&a[3]===r[1]){const go=Math.hypot(x-a[1],z-a[2]);if(go>3+11*Math.max(0,Math.min(3,num(d[1],0,1e9)-a[0]))){this.no('動きが 速すぎる');m.bad_=(m.bad_||0)+1;if(m.bad_%15===1)this.send(pid,['b',m.ls,R2(a[1]),R2(a[4]),R2(a[2])]);return}}m.ok_=[num(d[1],0,1e9),x,z,r[1],r[3]/100]}this.T.get(m).push(num(d[1],0,1e9),now,r);return}
+  if(k==='u'){const r=d[2];if(!Array.isArray(r)||r.length<13||!r.every(v=>typeof v==='number'&&isFinite(v)))return this.no('形');if(r[1]!==m.ls||!m.alive)return;if(Math.abs(r[2])>4500||Math.abs(r[4])>4000||r[3]<-600||r[3]>1500)return this.no('場所');r[0]=m.nid;const kw=ALL[r[10]];if(!kw||!m.kit.includes(kw))r[10]=ALL.indexOf(m.w);{const a=m.ok_,x=r[2]/100,z=r[4]/100;if(a&&a[3]===r[1]){const go=Math.hypot(x-a[1],z-a[2]);if(go>3+11*Math.max(0,Math.min(3,num(d[1],0,1e9)-a[0]))){this.no('動きが 速すぎる');m.bad_=(m.bad_||0)+1;if(m.bad_%15===1)this.send(pid,['b',m.ls,R2(a[1]),R2(a[4]),R2(a[2])]);return}}m.ok_=[num(d[1],0,1e9),x,z,r[1],r[3]/100]}this.T.get(m).push(num(d[1],0,1e9),now,r);return}
   if(k==='f'){const f=d[1]||{},w=f.w,W=WP[w]&&G.wp(m,w);if(!W||!m.kit.includes(w))return this.no('銃');if(!m.alive&&!(m.dt&&now-m.dt<.25))return;if(G.st!=='play')return;const el=Math.min(3,now-m.fbT);m.fbT=now;m.fb=Math.min(5,m.fb+el*W.rpm/60*1.12);if(m.fb<1)return this.no('速すぎる');m.fb--;f.m=m.nid;const e=this.decF(f);if(!e)return this.no('形');if(Math.hypot(e.o[0]-m.x,e.o[2]-m.z)>4)return this.no('撃った場所');m.inv=0;m.fl=W.qt?.12:.4;m.seen=G.t;
    this.org=pid;this.gl=Array.isArray(f.g)?f.g.slice(0,8):[];try{G.ev('fire',e);if(Array.isArray(f.l))for(const i of f.l.slice(0,3))if(G.on[i]&&G.L[i]){G.on[i]=0;G.ev('lamp',{i,p:G.L[i].p,d:e.hits[0]?e.hits[0].dir:[0,-1,0]})}}finally{this.org=null}G.noise(m,W.snd);
    let left=W.pel;for(const c of (Array.isArray(d[2])?d[2]:[]).slice(0,6)){const v=this.nid.get(c[0]);if(!v||!v.alive||!G.foe(m,v))continue;const n=[1,2,3].map(i=>Math.max(0,Math.min(left,num(c[i],0,20)|0)));if(n[0]+n[1]+n[2]>left||!(n[0]+n[1]+n[2])){this.no('数');continue}left-=n[0]+n[1]+n[2];const p=vec(c[4]);if(!p||!this.near(v,p,1.5)){this.no('当たった場所');continue}const ds=Math.hypot(p[0]-e.o[0],p[1]-e.o[1],p[2]-e.o[2]),F=W.fall;const dm=W.dmg*(n[0]+n[1]*W.head+n[2]*.8)*mix(1,F[2],cl((ds-F[0])/(F[1]-F[0])));const l=ds||1;G.hurt(v,dm,m,{head:n[1]>0?1:0,h:{p,d:ds,dir:[(p[0]-e.o[0])/l,(p[1]-e.o[1])/l,(p[2]-e.o[2])/l]}})}
@@ -70,7 +70,7 @@ export class NetGame{
   if(k==='m'){const p=vec(d[1],200),v=this.nid.get(d[2]);if(!p||Math.hypot(p[0]-m.x,p[2]-m.z)>95)return this.no('しるし');G.ping(m,v&&v.alive&&G.foe(m,v)&&v.team!==m.team&&G.pgSee(m,v)?{p:[v.x,v.y,v.z],e:v}:{p,e:null});return}
   if(k==='r'){m.want=1;return}
   if(k==='k'){this.kit(m,d[1]);return}
-  if(k==='p'){const p=d[1]&&{x:num(d[1].x,0,40),y:num(d[1].y,0,20),z:num(d[1].z,0,40)};if(m.sup==='m'&&(!p||G.sup.roof(p.x,p.y,p.z)||Math.hypot(p.x-m.x,p.z-m.z)>62))return;G.sup.use(m,p);return}}
+  if(k==='p'){const p=d[1]&&{x:num(d[1].x,0,46),y:num(d[1].y,0,20),z:num(d[1].z,0,40)};if(m.sup==='m'&&(!p||G.sup.roof(p.x,p.y,p.z)||Math.hypot(p.x-m.x,p.z-m.z)>62))return;G.sup.use(m,p);return}}
  kit(m,k){if(!k||typeof k!=='object')return;const a=ORD;const L=(Array.isArray(k.kit)?k.kit:[]).filter(w=>a.includes(w)).slice(0,2);if(L.length===2&&L[0]!==L[1])m.nk=[...L,'pi'];m.nat=k.att&&typeof k.att==='object'?Object.fromEntries(Object.entries(k.att).filter(([w,x])=>WP[w]&&['su','ex','he','lt'].includes(x))):{}}
  near(v,p,r){if(Math.hypot(v.x-p[0],v.z-p[2])<r)return 1;for(const h of v.hist)if(Math.hypot(h[1]-p[0],h[3]-p[2])<r&&p[1]>h[2]-.5&&p[1]<h[2]+2.4)return 1;return 0}
  gotC(d){const G=this.G,now=this.now(),k=d[0];
