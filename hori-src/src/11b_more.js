@@ -15,4 +15,4 @@ const warps = () => [{ n: '大灯籠', x: S.spawn[0], y: S.spawn[1], k: 'altar' 
 function warpTo(w) { if (G.boss) { sfx('no'); toast('たたかいの さいちゅうは わたれない'); return; } UI.close(); sfx('flame'); for (let i = 0; i < 30; i++) FX.fire(P.x + rnd(20), P.y + rnd(42), [140, 210, 255]); G.fade(() => { P.x = w.x * 16 - 2; P.y = w.y * 16 - 26; P.vx = P.vy = 0; P.hook = null; unstick(); P.px = P.x; P.py = P.y; P.fallY = P.y; G.snapCam = 1; G.snapBG = 1; G.refS = 1; P.inv2 = 60; for (let i = 0; i < 30; i++) FX.fire(P.x + rnd(20), P.y + rnd(42), [140, 210, 255]); FX.ring(P.x + 10, P.y + 20, 8, [150, 215, 255]); }); }
 // 1コマごとの 足した分
 function stepMore() { stepFly(); stepFish(); stepTown(); stepAch(); stepCard(); stepWorld(); stepTower(); stepFarm(); stepPets(); stepRaid(); stepUnder(); stepSea(); stepWild(); stepMori(); }
-function drawMore(al) { if (G.demo) return; drawFishing(al); drawFly(); drawMeteor(al); drawTower(al); drawPet(al); drawUnder(); drawWild(al); drawMori(); }
+function drawMore(al) { if (G.demo) return; drawFishing(al); drawFly(); drawMeteor(al); drawTower(al); drawPet(al); drawUnder(); drawWild(al); drawForest(); }

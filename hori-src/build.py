@@ -4,6 +4,11 @@ import os
 root = os.path.dirname(os.path.abspath(__file__))
 rd = lambda f: open(os.path.join(root, 'src', f), encoding='utf8').read()
 names = ['01_util.js', '02_data.js', '02b_more.js', '03_gen.js', '04_art.js', '04b_sprites.js', '04c_folk.js', '04d_more.js', '05_gl.js', '07_audio.js', '06_world.js', '08_entities.js', '08b_more.js', '09_player.js', '10_ui.js', '11_main.js', '11b_more.js', '11c_town.js', '11d_world.js', '11e_tower.js', '11f_farm.js', '11g_raid.js', '11h_under.js', '11i_sea.js', '11j_wild.js', '11k_mori.js']
+# 名前の重なり：1つの関数に つなげるので、同じ名前の 関数は あとの物が だまって 上書きする
+import re as _re, collections as _c
+_n = _c.Counter(m for f in names for m in _re.findall(r'^(?:async )?function\*? (\w+)', open(__file__.replace('build.py', 'src/') + f if '/' in __file__ else 'src/' + f, encoding='utf8').read(), _re.M))
+_d = [k for k, v in _n.items() if v > 1]
+if _d: raise SystemExit('同じ名前の 関数が あります: ' + ', '.join(_d))
 import re
 src = '\n'.join(rd(f) for f in names)
 numch = ''.join(sorted(set(c for m in re.findall(r"FX\.num\([^;]*?;", src) for q in re.findall(r"'([^']*)'", m) for c in q if ord(c) > 126)))
