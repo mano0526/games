@@ -1,7 +1,7 @@
 // でたらめ操作で 値の こわれ・止まり・物の ふえへりを さがす。 node（esbuildで まとめてから） 日数 種
-import {Sim,fresh,OPS,MENU,TOP,SIDE,UP,DECO,GEAR,ARB,UTU} from '../web/sim.js';import {ST} from '../web/machi.js';import {CARD} from '../web/ban.js';import {midOf,putMid} from '../web/save.js';
+import {Sim,fresh,OPS,MENU,TOP,SIDE,UP,DECO,GEAR,ARB,UTU} from '../web/sim.js';import {ST} from '../web/machi.js';import * as DAI from '../web/dai.js';import {CARD} from '../web/ban.js';import {midOf,putMid} from '../web/save.js';
 const [days,seed]=[+(process.argv[2]||20),+(process.argv[3]||1)];let r=seed*7919+13;const rn=()=>{r=(r*16807)%2147483647;return r/2147483647},pk=a=>a[rn()*a.length|0];
-let s=fresh();s.seed=seed*977;s.money=[3000,60000,900000][seed%3];const P=['me','a','b'],N=Object.keys(OPS).filter(k=>!['end','next','open'].includes(k)),err=new Map(),cnt={};
+let s=fresh();/* 種が 偶数なら 代がわりの 店 */if(seed%2===0){const e=Object.keys(DAI.ERA),k=Object.keys(DAI.KD);s=DAI.make({end:2,day:80,st0:1,dai:{n:2,kd:[k[seed%6]]}},s,e[seed/2%5],k[(seed+1)%6])}s.seed=seed*977;s.money=[3000,60000,900000][seed%3];const P=['me','a','b'],N=Object.keys(OPS).filter(k=>!['end','next','open'].includes(k)),err=new Map(),cnt={};
 const bad=(k,x)=>{const o=err.get(k)||{n:0,x};o.n++;err.set(k,o)};
 const junk=()=>pk([undefined,null,-1,0,1,2,7,99,1.5,NaN,Infinity,'','x','__proto__',[],{},[1,2,3,4]]);
 const fin=(o,p,d=0)=>{if(d>7)return;if(typeof o==='number'){if(!Number.isFinite(o))bad('数でない '+p.replace(/\d+/g,'#'),o);return}if(o&&typeof o==='object'&&!(o instanceof Map))for(const k in o)if(!['f','R','seat','path'].includes(k))fin(o[k],p+'.'+k,d+1)};
