@@ -70,7 +70,7 @@ if(uDay>.5)vCol=vec3(uv1.x,1.-uv1.y,uv2.x);
 #endif
 gl_Position=projectionMatrix*(viewMatrix*w);}`;
 export const FS = /*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vL;in vec2 vUv;`+COMMON+/*glsl*/`
-uniform sampler2D tC,tN,tEm,tLm,tLd,tMk;uniform vec3 uTint,uDc,uWc,uEc;uniform vec4 uM;/* 粗さ×,＋,金属,でこぼこ */uniform vec4 uK;/* よごれ,すれ,つや,すける */uniform float uSc,uEm,uLx,uLy,uWet;uniform vec4 uSoup;uniform vec3 uAb,uSs;uniform float uFlat;
+uniform sampler2D tC,tN,tEm,tLm,tLd,tMk;uniform vec3 uTint,uDc,uWc,uEc;uniform vec4 uM;/* 粗さ×,＋,金属,でこぼこ */uniform vec4 uK;/* よごれ,すれ,つや,すける */uniform float uSc,uEm,uLx,uLy,uWet;uniform vec4 uSoup;uniform vec3 uAb,uSs;uniform float uFlat;uniform float uTube;
 #ifdef LMAP
 in vec2 vLm;
 #endif
@@ -168,7 +168,10 @@ vec3 i0=ind;
 #ifdef HAIR
  es*=.35;
 #endif
- vec3 er=env(R,ro,vP);if(me>.5)er=mix(vec3(lum(er)),er,.45);c+=er*es+lq;float sw=lum(es);
+ vec3 er=env(R,ro,vP);if(me>.5)er=mix(vec3(lum(er)),er,.45)*(vP.z<-.8?1.7:1.);
+ // 流し場の 蛍光灯（細長い灯り）の 映りこみ。映る向きに いちばん近い 1点で 代表させる
+ if(vP.z<-.80&&vP.y<2.02){vec3 l0=vec3(-1.1,2.03,-1.54)-vP,ld=vec3(2.2,0.,0.);float rl=dot(R,ld);float t=clamp((dot(R,l0)*rl-dot(l0,ld))/(dot(ld,ld)-rl*rl+1e-4),0.,1.);vec3 l=l0+ld*t;float d2=dot(l,l),d1=sqrt(d2);l/=d1;float a0=max(ro*ro,.02),a1=min(1.,a0+.30/d1);vec3 q=vec3(1.,.90,.74)*uTube*clamp(l.y,0.,1.)/(d2+.02)*spec(N,V,l,max(ro,.14),F0)*(a0/a1)*so;c+=q/(1.+lum(q)*.12)*smoothstep(-.80,-1.05,vP.z);}
+ c+=er*es+lq;float sw=lum(es);
 #ifdef COAT
  {vec3 R2=reflect(-V,Ng);float f=(.04+.96*pow(1.-max(dot(Ng,V),0.),5.))*uK.z*so;c=c*(1.-f)+env(R2,.10,vP)*f;sw=max(sw,f);N=normalize(mix(N,Ng,.5));ro=min(ro,.2);}
 #endif
