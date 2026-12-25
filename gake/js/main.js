@@ -137,7 +137,7 @@ function drawHud(){H.setTransform(dp,0,0,dp,0,0);H.clearRect(0,0,hw,hh);if(!M||M
   if(f.edge>.25&&!f.cpu){txt('崖ぎわ ×'+(1+.35*f.edge).toFixed(2),x,y-18*u,15*u,'#ff9a55');}});
  for(const n of names){n.t++;const f=M.f[n.f],[sx,sy]=G.toScreen(f.x,f.y+f.c.h+.9);H.globalAlpha=clamp((46-n.t)/14,0,1);txt(n.s,sx*hw,sy*hh-n.t*.5*u-14*u,20*u,'#f3ead8','center',MIN);H.globalAlpha=1;}names=names.filter(n=>n.t<46).slice(-6);
  if(banner){const b=banner;b.t++;const q=b.t/b.d;if(q>=1)banner=null;else{const a=clamp((1-q)*4,0,1),s=1+Math.pow(1-Math.min(1,b.t/7),2)*1.1;H.save();H.globalAlpha=a;H.translate(hw/2,hh*(b.sup?.30:.40));if(b.sup){H.fillStyle='rgba(8,10,13,.72)';H.fillRect(-hw/2,-58*u,hw*Math.min(1,b.t/6),82*u);}H.scale(s,s);txt(b.s,0,0,(b.big?104:b.sup?62:72)*u,b.sup||'#f3ead8','center',MIN,700,.09);H.restore();}}
- if(M.opt.train&&run.pl[0].key){txt('練習中　Esc で メニュー',hw/2,30*u,15*u,'#e9e2d4');}}
+ if(M.opt.train&&run.pl[0].key){txt(COARSE?'練習中　左上の Ⅱ で メニュー':'練習中　Esc で メニュー',hw/2,COARSE&&hw>hh?132*u:30*u,15*u,'#e9e2d4');}}
 let ft=16,slow=0;
 function loop(t){requestAnimationFrame(loop);let dt=(t-lastT)/1000;lastT=t;if(!(dt>0))return;if(dt>.25)dt=.05;padMenus();
  if(scr!=='pause'&&!(back.length&&back[0]==='pause')){acc+=dt;let n=0;while(acc>=1/60-.001&&n<4){acc-=1/60;step();n++;}if(n>=4)acc=0;}
