@@ -27,6 +27,7 @@
 | hari-log.html ／ hari/log/ | わらの中の針の 更新記録（log.js に 新しい順で足す。絵も ここ） |
 | hari-src/ | わらの中の針のソース（web/*.js と、素材・形・光の焼きこみを作る Python） |
 | teccho.html ＋ teccho/ | 鉄潮（一人称の対戦、3D、1人用。相手はCOM）。**teccho/ は作った結果**。ソースは teccho-src/（下の「鉄潮」の章） |
+| yonaki.html ＋ yonaki/ | 夜鳴き軒（一人称のラーメン屋経営、3D、1人用）。**どちらも作った結果**。ソースは yonaki-src/（下の「夜鳴き軒」の章） |
 | netdb.js | 共通部品：各自の端末で動かす方式のDB（`NetDB.open(game)`／`NetDB.mem()`）、全ゲーム共通の部屋一覧 `NetDB.lobby`（np/lobby/）、共通の名前 `NetDB.name` と音量 `NetDB.vol`。カート・ワナワナ・一覧ページ・netplay.js が使う |
 
 ## オンラインの仕組み
@@ -533,6 +534,16 @@
 - 持ち物の 効き目（手榴弾・煙幕・閃光・のぞきこみ）は `kit.mjs`。
 - 試験の追加：`net.mjs`（にせの通信で 何台も。遅れ・抜け・`LAW=`）、`online.js p2p|relay|err`（本物のページ 2〜3枚）、`fuzz.mjs 秒 種`（でたらめ操作。値の こわれ・外へ 出る・めりこみ・終わらない を さがす）、`newmodes.mjs`（決闘と 動く陣地の 長さと 偏り）。**試験を 作ったら わざと こわして、気づくかを 確かめる。**
 - 未確認：本物の GPU での速さ（1440p・60コマは 目標で、測れていない。画質「高い」で 1コマ 約550回・346万三角）、実機、耳で聞いた音。
+
+## 夜鳴き軒（yonaki.html、2026-12-25 新規）
+- ユーザーの依頼：Unreal Engine で 夜の商店街の小さなラーメン屋の経営。**Unreal は この環境で使えない**ので、素材と間接光は Blender（pip の bpy、Cycles）、遊ぶ部分は three.js。「Unreal製」とは 書かない。見た目の忠実さが 最優先・連絡があるまで改善を続ける、という依頼。
+- 作り方：`page.html` を直したら `cp page.html ../yonaki.html`。`bash yonaki-src/build.sh three・esbuildのある所`→`yonaki/game.js`。**日本語を足したら `python3 fonts.py 字の置き場`**（使う字だけの字体）。
+- 素材（blender/、環境変数 S＝作業場所・MH＝MakeHumanの素体）：tex・foodtex → shop.py（店）→ bake.py（mask → pv → lm st → lm in → env。末尾に `day` で昼）→ people.py・food.py → pack.py → gltf-transform。**shop.py の配置を変えたら 昼夜とも 焼き直し、全部 終わってから pack**（途中で pack すると 新旧が混ざる）。
+- web/：sim.js（決まりだけ。node で試せる）・main.js（入力・操作・カメラ）・kitchen.js（道具・湯気・黒板）・people.js（客）・body.js（骨・IK）・hud.js・gfx.js（後処理）・glsl.js・audio.js（効果音は 合成、声と曲は ファイル）。声は voice.py（VOICEVOX）、曲は music.py（VSCO 2 CE）。**出どころは「使った素材」に出している。消さない。**
+- 座標：x＝右、y＝上、z＝通り側（Blender では −y）。yaw 0 が客側。買うと見える物は 名前が `up_`、買うと消える物は `up0_`、席は `stool`。出し入れは `G.vis()`。`sim.e(k,d)` の d に `k` を使わない。
+- 試験（置き場の直下で 8779番の配信、`NODE_PATH=$(npm root -g)`）：`test/real.js`（本物のマウスとキーで1杯）・`test/hands.js touch|pad`（指・コントローラーで1杯）・`test/level.js`（音の大きさ）・`test/bot.mjs 日数 種 うまさ`（経営のつり合い）・`test/play.js`（絵。`FULL(昼か)`＝全部買った店、`window.CAM`＝自由カメラ）。
+- ここで まちがえた：①題名画面で 入力を読んでおらず コントローラーで 始められなかった（**どの画面も その入力だけで 始めから終わりまで 通す**）②目の透明な膜が 黒目を かくし、客が全員 白目だった（**人は 顔のすぐ前から 撮って見る**）③環境音が大きく 効果音が 埋もれていた（足したら level.js）④肘を横に張って 食べる客の顔が 隠れていた（**店主の目線で 見る**）。
+- 未確認：本物のGPUでの速さ（1440p・60コマは 目標で、測れていない）、実機、耳で聞いた音。ユーザーも まだ見ていない。
 
 ## 残っている課題・案（ユーザーの要望順）
 - 茜ノ翼は ユーザー未確認（2026-12-25 作成）。
