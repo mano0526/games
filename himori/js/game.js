@@ -238,6 +238,11 @@ export class Game{
   // 百鬼の夜：五つしのぐごとに 空が変わる（月→雨→雪）。暗くした一瞬の間に 入れかえる
   scene(dt){if(!(this.sct>0))return;const p=this.sct;this.sct-=dt;if(p>1.0&&this.sct<=1.0)this.ui.veil(1);if(p>.4&&this.sct<=.4){const i=(this.night.n/5|0)%3;this.nt=NSC[i][0];this.bz=0;this.st.mood(0,this.nt);this.st.envMap();Snd.amb(1);this.ui.veil(0);this.ui.title(NSC[i][1],this.ui.nami(this.night.n+1));Snd.taiko(.8)}}
   storm(dt){if(this.nt!==2){this.bz=0;return}const on=(this.blz||this.tri&&this.tri.snow===2)&&!this.finish&&!this.over?1:0,b=this.bz=damp(this.bz||0,on,on?1.1:.8,dt);if(this.finish||b<.002&&!on)return;const P=this.st.post;P.vol.uniforms.den.value=.011+.030*b;P.comp.uniforms.den.value=.60+(this.tri?6.5:4.2)*b;this.w.sm.uniforms.amt.value=.62+.38*b}
+  // 道しるべの風：戦いの合間、しばらくすると葉と風が 次の戦いの方へ流れる
+  wind(dt){const h=this.h,e=this.en[0];if(this.fight||this.over||this.finish||!e){this.gw=1.5;this.gwA=0;return}const z=h.pos.z,far=e.c.pos.distanceTo(h.pos);if(far<8){this.gwA=0;return}
+    if((this.gw=(this.gw??1.5)-dt)<=0){this.gw=5.5;this.gwA=1.3;Snd.breeze()}
+    if(this.gwA>0){this.gwA-=dt;const d=far<12?V().subVectors(e.c.pos,h.pos):V(pathX(z+6)-h.pos.x,0,6);d.y=0;d.normalize();const s=V(d.z,0,-d.x);for(let i=0;i<2;i++)if(R()<dt*26){const p=h.pos.clone().addScaledVector(d,RR(-1.2,5)).addScaledVector(s,RR(-2.4,2.4));p.y+=RR(.2,2.3);this.fx.add(p,d.clone().multiplyScalar(RR(6,9)).add(V(0,RR(-.2,.3),0)),{l:RR(.5,.9),w:RR(.007,.014),g:0,k:RR(.18,.32),c:[.95,1.05,1.12],a:.34,d:.3})}
+      if(R()<dt*34){const p=h.pos.clone().addScaledVector(d,RR(-.5,2.5)).addScaledVector(s,RR(-1.7,1.7));p.y+=RR(.5,1.9);this.fx.leaves(p,1,d,1.7)}}}
   jizo(dt){const h=this.h;this.w.lay.J.forEach((j,i)=>{const dn=this.jz.includes(i),D=Math.hypot(h.pos.x-j.x,h.pos.z-j.z);if(D>26)return;const y=this.w.height(j.x,j.z);if(!dn&&R()<dt*18)this.fx.add(V(j.x+RR(-.6,.6),y+RR(.3,1.3),j.z+RR(-.6,.6)),V(RR(-.2,.2),RR(.05,.35),RR(-.2,.2)),{l:RR(.8,1.7),w:RR(.014,.028),g:-.05,k:.02,c:[5,3.1,.9],a:.9,d:.6});if(dn&&R()<dt*16&&D<16)this.fx.flame(V(j.x-j.s*.34,y+.06,j.z),V(j.x-j.s*.34,y+.12,j.z),1);
       if(!dn&&D<1.9&&(!this.fight||this.over)){this.jz.push(i);h.hp=Math.min(h.mx,h.hp+30);const p=V(j.x,y+.8,j.z);this.fx.flash(p,1.1,0xffb060);for(let k=0;k<40;k++)this.fx.add(p.clone(),V(RR(-1,1),RR(.2,1.8),RR(-1,1)),{l:RR(.7,1.8),w:RR(.010,.022),g:-.1,k:.02,c:[6,3.6,1],a:1,d:1.6});Snd.jizo();this.ui.heal();this.ui.jizo(this.ch,i)}})}
   // 戦いの間は、その場から出られない（道の外にも）
@@ -269,7 +274,7 @@ export class Game{
     this.hero(dt);if(this.qt>0&&(this.qt-=dt)<=0)Snd.dodge();const ed=this.qt>0?dt*.30:dt;for(const e of[...this.en])e.update(e.s==='dead'||e.s==='fin'||e.s==='cut'?dt:ed);if(this.ars.length)this.arrows(ed);this.storm(dt);if(this.night)this.scene(dt);if(this.pickT>0&&(this.pickT-=dt)<=0&&this.mode==='play')this.ui.pick(this.picks());
     if(this.tdone>0&&(this.tdone-=rdt)<=0&&this.mode==='play'){this.mode='done';this.ui.triDone(this.tri,this.stat)}
     if(this.wt>0&&(this.wt-=dt)<=0){this.spawnWave(this.wave+1);Snd.taiko(1);Snd.taiko(.6,.2)}
-    if(this.mode==='play'&&!this.tri&&!this.night)this.jizo(dt);
+    if(this.mode==='play'&&!this.tri&&!this.night){this.jizo(dt);this.wind(dt)}
     if(this.over&&!this.finish){this.ot+=dt;if(this.over===1&&this.ot>.55){this.over=2;this.w.light(this.arena);this.h.hp=Math.min(this.h.mx,this.h.hp+30);this.h.ki=Math.min(3,this.h.ki+1);this.ui.clear(this.arena);WAZA.forEach((w,i)=>{if(w.at[0]===this.ch&&w.at[1]===this.arena)this.learn(i)});this.deaths=0;this.guard=0;this.ui.guard(false);this.ui.heal()}
       if(this.over===2&&this.ot>1.7){this.over=0;this.fight=0;this.arena++;this.wave=-1;this.old=(this.old||[]).concat(this.en);this.en=[];this.spawnWave(0,true);this.ui.save(this.arena)}}
     if(this.old){for(const e of this.old)e.update(dt);if(this.old.length&&Math.hypot(this.old[0].c.gp[0].z-this.h.pos.z)>17){this.old.shift().remove()}}

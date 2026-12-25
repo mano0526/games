@@ -31,7 +31,7 @@ export class Input{
     const end=e=>{for(const t of e.changedTouches){if(t.identifier===lid){lid=null;st.mx=st.my=0;stick.classList.remove('on');nub.style.transform=''}if(t.identifier===rid)rid=null;for(const b of o.querySelectorAll('[data-a]'))if(b._id===t.identifier){b._id=null;st.b[b.dataset.a]=0;b.classList.remove('on')}}};o.addEventListener('touchend',end);o.addEventListener('touchcancel',end)}
   poll(dt){const now={};for(const [a] of ACT)for(const c of this.keys[a]||[])if(this.d[c]||this.tap[c])now[a]=1;this.tap={};let mx=(now.right?1:0)-(now.left?1:0),my=(now.fwd?1:0)-(now.back?1:0);
     // 矢印キーは視点
-    this.look[0]+=((this.d.ArrowRight?1:0)-(this.d.ArrowLeft?1:0))*2.2*dt;this.look[1]+=((this.d.ArrowDown?1:0)-(this.d.ArrowUp?1:0))*1.2*dt;
+    if(!this.ph)this.look[0]+=((this.d.ArrowRight?1:0)-(this.d.ArrowLeft?1:0))*2.2*dt,this.look[1]+=((this.d.ArrowDown?1:0)-(this.d.ArrowUp?1:0))*1.2*dt;
     let g=null;try{for(const p of navigator.getGamepads())if(p&&p.connected&&p.buttons.length>9){g=p;if(p.buttons.some(b=>b.pressed)||p.axes.slice(0,4).some(v=>Math.abs(v)>.4))break}}catch(e){}
     this.gp=g;if(g){const P=g.buttons.map(b=>b.pressed||b.value>.4),was=this.pp;const dz=v=>Math.abs(v)<.18?0:(v-Math.sign(v)*.18)/.82;const ax=g.axes.map(dz);
       if(P.some(x=>x)||ax.slice(0,4).some(v=>Math.abs(v)>.3))this.setDev('pad');

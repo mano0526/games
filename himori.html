@@ -65,6 +65,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .pop.big{left:50%;top:22%;margin-left:-1.6em}#touch .tk{font-weight:700;font-size:1.7em}
 .eb.nb{background:none}.eb.nb i{visibility:hidden}.eb b{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:2.1em;line-height:1;color:#ffd08a;text-shadow:0 0 6px #000,0 2px 6px #000}
 .os .mn button{display:grid;grid-template-columns:7.5em 1fr 4em;min-height:0;padding-top:.35em;padding-bottom:.35em}.os .mn .ls,.os .mn .gn{color:#d8cdbb}.os .mn em::before{content:none}.os .mn .v{justify-content:end}.os .mn .lit>span:first-child,.os .mn .lit .v{color:#ffc27a}
+#ph{position:fixed;left:max(24px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));z-index:6;width:min(290px,62vw)}#ph .mn{min-width:0;width:100%}#ph .mn button{min-width:0;width:100%;min-height:36px;padding-top:.2em;padding-bottom:.2em;text-shadow:0 1px 6px #000}#touch.on~#ph{left:auto;right:max(14px,env(safe-area-inset-right));bottom:10px;width:210px}#touch.on~#ph .mn button{min-height:40px}#phh{margin:0 0 .6em;font-size:.85em;color:#e6dccb;text-shadow:0 1px 5px #000;white-space:nowrap}#touch.ph .tb{display:none}#touch.ph{z-index:auto}
+#pr{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(8,8,10,.8)}#pr[hidden]{display:none}#pr img{max-width:84vw;max-height:78vh;box-shadow:0 12px 50px #000}#pr.on img{animation:pr .45s cubic-bezier(.2,1.5,.4,1)}#pr.on::before{content:'';position:absolute;inset:0;background:#fff;pointer-events:none;animation:fl .4s forwards}@keyframes pr{from{transform:rotate(-5deg) scale(1.15)}to{transform:none}}@keyframes fl{to{opacity:0}}
 </style>
 </head>
 <body>
@@ -85,6 +87,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="tb" data-a="waza" id="tw" style="--s:62px;--x:206px;--y:26px" hidden><span class="tk"></span></div>
   <div class="tb" data-a="wsw" id="tws" style="--s:42px;--x:270px;--y:34px" hidden><svg viewBox="0 0 32 32"><path d="M6 12h18l-5-5M26 20H8l5 5"/></svg></div>
 </div>
+<div id="ph" hidden><p id="phh"></p><div class="mn" id="pm"></div></div>
+<div id="pr" hidden><img alt="写した絵"><span>右クリックか 長押しでも 保存できます</span></div>
 <div id="title" class="scr" hidden><h1><span class="vt"><i>灯</i><i>守</i></span><small class="vt"><i>ひ</i><i>も</i><i>り</i></small></h1><div class="mn" id="tm"></div></div>
 <div id="dead" class="scr" hidden><b>倒れた</b><div class="mn" id="dm"></div></div>
 <div id="res" class="scr" hidden><div class="in"><dl id="rd"></dl><div id="rank" class="vt"></div><div class="mn" id="rm"></div></div></div>
