@@ -112,16 +112,19 @@ function runPose(B,ph,v,sty,o={}){const k=clamp(v/9,.25,1.15),st=.30+.34*k;const
   L:[.20,-.10+.12*Math.abs(s)-.02,.08-s*a*1.1],R:[-.20,-.10+.12*Math.abs(s),.08+s*a*1.1],le:[.5,-.5,-1],re:[-.5,-.5,-1]},B);
  if(sty==='blade'){p.R=[-.30,-.34,-.16+s*.06];p.w=[-.25,-.15,-.95];p.re=[-.7,-.3,-1];}if(sty==='hammer'){p.R=[-.22,-.02,.16+s*.05];p.w=[-.15,.55,-.85];p.L=[.22,-.14,.12-s*.2];p.sp[0]+=5;}return p;}
 export class Animator{
- constructor(rig){this.rig=rig;this.ph=0;this.cur=copy(rig.B);this.from=copy(rig.B);this.key='';this.bt=1;this.bl=.08;this.time=Math.random()*9;this.C=CLIPS[rig.sty];this.shake=0;this.yaw=0;this.land=0;this.flip=0;}
+ constructor(rig){this.rig=rig;this.ph=0;this.cur=copy(rig.B);this.from=copy(rig.B);this.key='';this.bt=1;this.bl=.08;this.time=Math.random()*9;this.C=CLIPS[rig.sty];this.shake=0;this.yaw=0;this.sk=0;this.sv=0;this.pvy=0;this.air=false;}
  target(f,dt,mode){const B=this.rig.B,sty=this.rig.sty,t=this.time;const br=Math.sin(t*2.1),br2=Math.sin(t*1.05+.6);let p,key=f.st,bl=.09;
   const crouch=(k,o={})=>P({...B,hip:[0,B.hip[1]-k,0],sp:[B.sp[0]+k*46,B.sp[1],0],...o},B);
   switch(f.st){
-  case'idle':p=P({hip:[br2*.012,B.hip[1]-.012*br,br2*.012],sp:[B.sp[0]+br*1.6,B.sp[1]+br2*2,0],L:[B.L[0],B.L[1]+.014*br,B.L[2]+.01*br2],R:[B.R[0],B.R[1]+.016*Math.sin(t*2.1-.5),B.R[2]]},B);bl=.12;if(f.in.y<-.5&&f.ground==='main'){p=crouch(.30);key='cr';}if(mode==='win'){key='win';p=this.win(t);bl=.3;}break;
-  case'run':{const v=Math.abs(f.vx);this.ph+=v*dt/(1.15+.21*v);p=runPose(B,this.ph,v,sty);bl=.08;break;}
+  case'idle':if(Math.abs(f.vx)>1.6&&f.ground!==null&&mode!=='win'&&mode!=='sel'){p=this.brake(f,B,Math.abs(f.vx),f.vx*f.dir>0);key='brake';bl=.05;break;}
+   p=P({hip:[br2*.012,B.hip[1]-.012*br,br2*.012],sp:[B.sp[0]+br*1.6,B.sp[1]+br2*2,0],L:[B.L[0],B.L[1]+.014*br,B.L[2]+.01*br2],R:[B.R[0],B.R[1]+.016*Math.sin(t*2.1-.5),B.R[2]]},B);bl=.12;if(f.in.y<-.5&&f.ground==='main'){p=crouch(.30);key='cr';}if(mode==='win'){key='win';p=this.win(t);bl=.3;}break;
+  case'run':{const v=Math.abs(f.vx);if(f.vx*f.dir<-.8){p=this.brake(f,B,v,false);key='turn';bl=.05;break;}this.ph+=v*dt/(1.15+.21*v);p=runPose(B,this.ph,v,sty);
+   // 走りだし：前へ たおれこむ
+   const up=clamp(1-v/(f.c?f.c.run:8),0,1);if(up>.05)p={...p,hr:[p.hr[0]+26*up,p.hr[1],p.hr[2]],hip:[0,p.hip[1]-.07*up,.06*up]};bl=.08;break;}
   case'jsq':p=crouch(.24);bl=.05;break;
   case'respawn':case'enter':p=crouch(.10);break;
-  case'air':case'adodge':{const u=clamp(f.vy/12,-1,1);p=u>0?P({hip:[0,0,0],hr:[8,-16,0],sp:[2+6*u,8,0],lf:[.11,.34*u+.12,.16],rf:[-.12,.10,-.20-.12*u],lp:20,rp:55,L:[.26,.02+.20*u,.14],R:sty==='fist'||sty==='gun'?[-.26,.02+.18*u,.10]:B.R},B):P({hip:[0,0,0],hr:[4,-16,0],sp:[10,8,0],hd:[10,0,0],lf:[.14,.26,.14],rf:[-.16,.18,-.12],lp:24,rp:34,L:[.36,.10-.12*u,.08],R:sty==='fist'||sty==='gun'?[-.36,.10-.12*u,.06]:[B.R[0]-.12,B.R[1]+.1,B.R[2]-.06]},B);key=u>0?'up':'fl';bl=.12;if(f.st==='adodge'){p=P({hr:[22,40,0],sp:[24,0,0],lf:[.1,.5,.1],rf:[-.1,.45,-.1],L:[.08,.05,.22],R:[-.08,.02,.22]},B);bl=.05;}break;}
-  case'land':p=crouch(f.lag>8?.30:.17);bl=.04;break;
+  case'air':case'adodge':{const u=clamp(f.vy/12,-1,1),lean=clamp(f.vx*f.dir/8,-1,1)*14;p=u>0?P({hip:[0,0,0],hr:[4+lean,-16,0],sp:[14-20*u,8,0],hd:[-14*u,0,0],lf:[.12,.52-.14*u,.30],rf:[-.12,.34-.32*u,-.10-.34*u],lp:6,rp:40+34*u,L:[.30,-.06+.40*u,.16+.06*u],R:sty==='fist'||sty==='gun'?[-.30,-.10-.26*u,-.10]:[B.R[0]-.08,B.R[1]-.10*u,B.R[2]]},B):P({hip:[0,0,0],hr:[10+lean*.6,-16,0],sp:[14+8*u,8,0],hd:[14,0,0],lf:[.17,.52+.20*u,.30-.10*u],rf:[-.19,.34+.14*u,-.10+.26*u],lp:6+18*u,rp:40-6*u,L:[.40,-.06-.34*u,.10],R:sty==='fist'||sty==='gun'?[-.40,-.10-.36*u,.02]:[B.R[0]-.12,B.R[1]-.24*u,B.R[2]-.06]},B);key=u>0?'up':'fl';bl=.12;if(f.tuck>.02){const q=f.tuck,k={hip:[0,0,0],hr:[p.hr[0],p.hr[1],0],sp:[48,0,0],hd:[34,0,0],lf:[.11,.58,.24],rf:[-.11,.54,.16],lp:20,rp:26,L:[.16,-.30,.34],R:sty==='fist'||sty==='gun'?[-.16,-.30,.34]:[-.18,-.22,.24]};p=mix(p,P(k,p),q);key='tuck';bl=.04;}if(f.st==='adodge'){p=P({hr:[22,40,0],sp:[24,0,0],lf:[.1,.5,.1],rf:[-.1,.45,-.1],L:[.08,.05,.22],R:[-.08,.02,.22]},B);bl=.05;}break;}
+  case'land':p=crouch(f.lag>8?.26:.08);bl=.03;break;
   case'guard':p=P({hip:[0,-.24,-.05],hr:[10,-36,0],sp:[20,10,0],hd:[8,0,0],L:[.04,.16,.27],R:[-.06,.14,.24],w:[.75,.62,.15],lf:[.16,.09,.22],rf:[-.18,.09,-.24]},B);bl=.05;break;
   case'roll':{const q=clamp(f.t/26,0,1);p=P({hip:[0,-.52+.18*Math.sin(q*Math.PI),0],hr:[360*q*(f.rdir===f.dir?1:-1),0,0],sp:[56,0,0],hd:[30,0,0],lf:[.1,.0,0],rf:[-.1,.0,0],L:[.08,-.2,.3],R:[-.08,-.2,.3],w:[-.2,.2,-1],roll:q},B);key='roll';bl=.05;break;}
   case'spot':p=P({hr:[-10,70,0],sp:[-14,0,0],L:[.1,.05,.2],R:[-.1,.05,.18]},B);bl=.05;break;
@@ -129,7 +132,11 @@ export class Animator{
   case'ledge':p=P({hip:[0,-.05,-.04],hr:[4,0,0],sp:[-6,0,0],hd:[-26,0,0],L:[.18,.50,.24],R:[-.18,.50,.24],le:[1,0,-.4],re:[-1,0,-.4],lf:[.1,.12+.02*br,-.02],rf:[-.1,.03,-.08],lp:50,rp:60,w:[-.1,-.6,-.8]},B);bl=.06;break;
   case'climb':case'getup':p=crouch(.42-.3*clamp(f.t/18,0,1),{R:[-.16,-.4,.24],L:[.16,-.42,.28]});bl=.07;break;
   case'down':p=P({hip:[0,-.83,-.1],hr:[-86,8,0],sp:[-4,0,0],hd:[10,0,0],L:[.42,-.02,-.12],R:[-.42,-.02,-.10],lf:[.18,.10,.68],rf:[-.16,.10,.72],lp:-50,rp:-40,lk:[.2,1,.2],rk:[-.2,1,.2],w:[-.7,-.2,.6]},B);bl=.06;break;
-  case'hit':{const s=Math.hypot(f.kx,f.ky);if(s>12&&f.stun>5){const sp=t*9;p=P({hip:[0,0,0],hr:[-62+Math.sin(sp)*12,20,Math.cos(sp)*10],sp:[-26,Math.sin(sp)*14,0],hd:[-28,0,0],L:[.44,.22,.12+Math.sin(sp)*.1],R:[-.44,.26,.10],lf:[.18,.36,.34+Math.sin(sp)*.1],rf:[-.16,.22,.24-Math.sin(sp)*.1],lp:30,rp:40,w:[-.6,.6,-.4]},B);key='fly';bl=.05;}
+  case'hit':{const s=Math.hypot(f.kx,f.ky);
+    // 止まっている間：1コマ目から 痛そうに。横へ飛ぶ＝くの字、上へ飛ぶ＝のけぞる（bl=0 で すぐ切りかえる）
+    if(f.hs&&s>9){const up=f.ky>Math.abs(f.kx)*1.25,z=clamp(s/30,.55,1);p=up?P({hip:[0,.05,-.04],hr:[-14*z,14,0],sp:[-36*z,10,0],hd:[-46*z,12,0],L:[.46,-.04,-.22],R:[-.44,.02,-.26],lf:[.15,.12,.14],rf:[-.16,.20,-.24],lp:46,rp:58,w:[-.6,.5,-.5]},B)
+      :P({hip:[0,-.10,-.30*z],hr:[10*z,10,0],sp:[46*z,8,0],hd:[34*z,-8,0],L:[.24,.06,.60],R:[-.26,.02,.58],lf:[.17,.13,.30],rf:[-.17,.10,.20],lp:-18,rp:-12,w:[-.4,.3,.9]},B);key='ouch';bl=0;break;}
+    if(s>12&&f.stun>5){const sp=t*9;p=P({hip:[0,0,0],hr:[-62+Math.sin(sp)*12,20,Math.cos(sp)*10],sp:[-26,Math.sin(sp)*14,0],hd:[-28,0,0],L:[.44,.22,.12+Math.sin(sp)*.1],R:[-.44,.26,.10],lf:[.18,.36,.34+Math.sin(sp)*.1],rf:[-.16,.22,.24-Math.sin(sp)*.1],lp:30,rp:40,w:[-.6,.6,-.4]},B);key='fly';bl=.05;}
     else{p=P({hip:[0,-.08,-.12],hr:[-16,18,6],sp:[f.kpow>7?-22:26,16,0],hd:[-30,20,0],L:[.36,.06,.16],R:[-.34,.0,.06],lf:[.14,.09,.16],rf:[-.16,.09,-.32],w:[-.5,.5,.3]},B);bl=0;}break;}
   case'attack':{const m=f.move,c=this.C[m.anim]||this.C.jab;const ws=m.st*.72;key='a'+m.id;if(f.t<=ws){const q=ease(clamp(f.t/ws,0,1));p=c.w;if(f.charging&&f.chg)p=P({hip:[c.w.hip[0]+Math.sin(t*70)*.006,c.w.hip[1]-.03,c.w.hip[2]-.03]},c.w);bl=ws*dt*.7;}
     else if(f.t<=m.st+Math.min(2,m.ac)){const q=inn(clamp((f.t-ws)/(m.st-ws+1),0,1));p=mix(c.w,c.h,q);bl=0;}
@@ -137,8 +144,13 @@ export class Animator{
     break;}
   default:p=B;}
   if(f.st!=='attack')this.unw=0;return{p,key,bl};}
+ // ふみとどまる：足を前へ つっぱり、体は うしろへ。sk=true は 走ってきた向きのまま止まる
+ brake(f,B,v,sk){const k=clamp(v/7,.3,1),s=sk?1:-1;return P({hip:[0,-.09-.15*k,-.12*k*s],hr:[-20*k*s+(sk?0:6),B.hr[1]+(sk?-14:16)*k,0],sp:[(sk?14:8)*k,B.sp[1],0],hd:[8*k,0,0],lf:[.16,.09+.03*k,sk?.30+.26*k:.18],rf:[-.18,.09,sk?-.10:-.30-.26*k],lp:sk?-20*k:0,rp:sk?0:24*k,L:[.34,-.02,sk?-.02:.26]},B);}
+ // 着地のしずみこみ：操作は待たせず、見た目だけ ばねで もどる
+ sink(f,dt,g){const on=f.ground!==null;if(on&&this.air&&this.pvy<-3){this.sv=clamp(-this.pvy/20,.15,1)*(f.key==='kurogane'?1.25:1)*3.1;}this.air=!on;if(!on){this.pvy=f.vy+(f.ky||0);this.sk=this.sv=0;return;}
+  if(dt>0){this.sv+=(-this.sk*230-this.sv*21)*dt;this.sk+=this.sv*dt;}const s=this.sk;if(Math.abs(s)<.002||!/^(idle|run|land)$/.test(f.st))return;g.p={...g.p,hip:[g.p.hip[0],g.p.hip[1]-s,g.p.hip[2]],sp:[g.p.sp[0]+s*70,g.p.sp[1],g.p.sp[2]],hd:[g.p.hd[0]-s*40,g.p.hd[1],g.p.hd[2]]};}
  win(t){const k=this.rig.key,B=this.rig.B,s=Math.sin(t*2);return{kurogane:P({hip:[0,-.02,0],hr:[0,-14,0],sp:[-4,0,0],hd:[-6,0,0],R:[-.26,.30+s*.01,.10],w:[-.25,.9,.1],L:[.30,-.36,.10],lf:[.22,.09,.1],rf:[-.22,.09,-.08]},B),shigure:P({hip:[0,-.02,0],hr:[0,-30,0],sp:[0,0,0],hd:[4,0,0],R:[-.24,-.42,.14],w:[-.35,-.75,.55],L:[.10,-.12,.22],lf:[.1,.09,.06],rf:[-.1,.09,-.06]},B),hibana:P({hip:[0,-.03,0],hr:[0,-20,0],sp:[-6,0,0],R:[-.18,.50,.12],L:[.22,-.30,.10],lf:[.14,.09,.14],rf:[-.12,.09,-.08]},B),nagi:P({hip:[0,-.08+s*.01,0],hr:[4,0,0],sp:[14,0,0],hd:[10,0,0],R:[-.03,.02,.26],L:[.03,.02,.27],le:[1,-.2,0],re:[-1,-.2,0],lf:[.1,.09,.02],rf:[-.1,.09,.0]},B)}[k];}
- update(f,dt,mode){this.time+=dt;const g=this.target(f,dt,mode);if(g.key!==this.key){mix(this.cur,this.cur,0,this.from);this.key=g.key;this.bt=0;this.bl=g.bl;}
+ update(f,dt,mode){this.time+=dt;const g=this.target(f,dt,mode);if(mode!=='win'&&mode!=='sel')this.sink(f,dt,g);if(g.key!==this.key){mix(this.cur,this.cur,0,this.from);this.key=g.key;this.bt=0;this.bl=g.bl;}
   this.bt+=dt;const k=this.bl>0?ease(clamp(this.bt/this.bl,0,1)):1;if(k>=1)mix(g.p,g.p,0,this.cur);else mix(this.from,g.p,k,this.cur);
   if(f.st==='roll'){this.cur.hr[0]=g.p.hr[0];const a=g.p.hr[0]*rad,h=this.cur.hip[1]+.985;for(const z of['lf','rf']){const L=[this.cur[z][0],-.42,.26];this.cur[z]=[L[0],h+L[1]*Math.cos(a)-L[2]*Math.sin(a)*1,L[1]*Math.sin(a)*1+L[2]*Math.cos(a)];this.cur[z][2]=-(-L[1]*Math.sin(a))*-1+L[2]*Math.cos(a);}this.cur.lp=this.cur.rp=a/rad;const HA=(v)=>{const y=v[1],z=v[2];return[v[0],y*Math.cos(a)-z*Math.sin(a),y*Math.sin(a)+z*Math.cos(a)];};this.cur.L=HA(g.p.L);this.cur.R=HA(g.p.R);this.cur.lk=HA([.1,.2,1]);this.cur.rk=HA([-.1,.2,1]);}
   this.rig.solve(this.cur);}
