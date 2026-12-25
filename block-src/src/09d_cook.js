@@ -29,11 +29,12 @@ const COOK = {
     if (!h && n) { for (let i = 2; i >= 0; i--) if (A[i] && A[i].id !== I.milk_bucket) { player.give(A[i].id, 1, 0); A[i] = null; done(); sfx('pop', 0.5); return; } ui.toast('ミルクは もう とり出せない', 2); return; }
     ui.toast(n ? 'あと ' + (3 - n) + 'つ 素材を 入れよう（手ぶらで 使うと とり出す）' : '魚・肉・野菜・麦・たまご・ミルク・くだものを 3つ 入れると 料理になる', 3); sfx('deny', 0.3);
   },
-  start(t) { this.on.set(posKey(t.x, t.y, t.z), { x: t.x, y: t.y, z: t.z, t: 0 }); sfxAt('gutsu', t.x, t.y, t.z); },
+  start(t) { this.on.set(posKey(t.x, t.y, t.z), { w: game.world, x: t.x, y: t.y, z: t.z, t: 0, miss: 0 }); sfxAt('gutsu', t.x, t.y, t.z); },
   tick(w) {
-    if (this.w !== w) { this.w = w; this.on.clear(); }
     for (const [k, c] of this.on) {
-      const e = w.getEnt(c.x, c.y, c.z); if (!e || !e.items || w.getBlock(c.x, c.y, c.z) !== B.nabe || ![0, 1, 2].every(i => e.items[i]) || e.items[3]) { this.on.delete(k); continue; }
+      if (c.w !== w) { this.on.delete(k); continue; }   // べつの世界へ 移った
+      const e = w.getEnt(c.x, c.y, c.z); if (!e || !e.items || w.getBlock(c.x, c.y, c.z) !== B.nabe || e.items[3]) { this.on.delete(k); continue; }
+      if (![0, 1, 2].every(i => e.items[i])) { if (++c.miss > 40) this.on.delete(k); continue; } c.miss = 0;   // みんなの世界では 通信の行きちがいで 一瞬 消えて見えることがある。すぐには やめない
       c.t++; if (c.t % 16 === 0) sfxAt('gutsu', c.x, c.y, c.z);
       if (c.t >= this.T) { this.on.delete(k); const id = this.dish(e.items.slice(0, 3).map(s => s.id)); e.items[0] = e.items[1] = e.items[2] = null; e.items[3] = { id, n: 3, d: 0 }; w.touch(c.x, c.y, c.z); this.ready(c, id); }
     }
