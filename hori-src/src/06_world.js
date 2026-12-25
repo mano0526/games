@@ -10,7 +10,7 @@ function setupWorld(w) { S = Object.assign({ time: .29, day: 1, tick: 0, kills: 
 const chunkAt = (x, y) => S.chunks[clamp(y >> 5, 0, CHN - 1) * CWN + clamp(x >> 5, 0, CWN - 1)];
 const dirtyAt = (x, y) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (inW(x + a, y + b)) chunkAt(x + a, y + b).dirty = true; };
 function objCells(o, f) { const d = OD[o.k]; for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) if (inW(o.x + i, o.y + j)) f(idx(o.x + i, o.y + j), i, j); }
-function addObj(o) { const d = OD[o.k]; S.objs.add(o); chunkAt(o.x, o.y).o.add(o); objCells(o, (i, a, b) => { S.oc.set(i, o); if (o.k === 'door' && !o.open) S.ds[i] = 1; if (d.top && b === 0) S.top[i] = 1; }); return o; }
+function addObj(o) { const d = OD[o.k]; S.objs.add(o); chunkAt(o.x, o.y).o.add(o); objCells(o, (i, a, b) => { S.oc.set(i, o); if ((o.k === 'door' || d.solid) && !o.open) S.ds[i] = 1; if (d.top && b === 0) S.top[i] = 1; }); return o; }
 function delObj(o) { S.objs.delete(o); chunkAt(o.x, o.y).o.delete(o); objCells(o, i => { S.oc.delete(i); S.ds[i] = 0; S.top[i] = 0; }); wake(o.x, o.y); }
 const objAt = (x, y) => S.oc.get(idx(x, y));
 function addTree(t) { S.trs.set(idx(t.x, t.y - 1), t); chunkAt(t.x, t.y - 1).tr.add(t); } function delTree(t) { S.trs.delete(idx(t.x, t.y - 1)); chunkAt(t.x, t.y - 1).tr.delete(t); }

@@ -70,3 +70,14 @@ rc('anvil', 'spear_midori', 1, { midori_bar: 10, wood: 10 }); rc('anvil', 'sword
 rc('anvil', 'sword_hoshi', 1, { hoshi_bar: 14, star: 6 }); rc('anvil', 'staff_hoshi', 1, { hoshi_bar: 10, crystal: 10, tsuki_bar: 4 }); rc('anvil', 'pick_hoshi', 1, { hoshi_bar: 14, tsuki_bar: 4 });
 it('call_yomi', '夜の 心臓', 'use', { call: 'yomi', max: 20, d: '夜、大灯籠の 近くで 使うと、夜の主が めざめる。', glow: 1 }); rc('anvil', 'call_yomi', 1, { midori_bar: 3, tsuki_bar: 3, hoshi_bar: 3, ecto: 5 });
 it('acc_dawn', '夜明けの 首かざり', 'acc', { d: '自分が 灯に なる。まわりが 明るく、攻撃 +12%、体力の もどりも はやい。', glow: 1 });
+// ===== くずれた灯台（中身は 11e_tower.js） =====
+tile('lbrick', { n: '灯台の れんが', hp: 230, tier: 3, nat: false, col: ['#1b1920', '#322c37', '#4b424b', '#685a5f', '#8a7977', '#b4a297'] }); wall('lbrick', { n: '灯台の 壁', nat: 1, from: 'lbrick' });
+it('lbrick', TD[T.lbrick].n, 'block', { tile: T.lbrick, d: '灯台を つくっていた れんが。とても 硬い。' }); PRICE.lbrick = 3;
+Object.assign(OD, {
+  brazier: { n: '火台', w: 2, h: 2, light: [2.1, 1.4, .7], snd: 'metal', fixed: 1 }, gate: { n: '鉄の 門', w: 1, h: 3, snd: 'metal', fixed: 1, solid: 1 }, dart: { n: '石の 顔', w: 1, h: 1, snd: 'stone', fixed: 1, solid: 1 }, spikes: { n: 'とげ', w: 1, h: 1, snd: 'metal', fixed: 1 },
+  lchest: { n: 'カギの かかった箱', w: 2, h: 2, snd: 'wood', fixed: 1 }, beacon: { n: '灯台の 大火', w: 4, h: 3, light: [2.2, 1.7, 1], snd: 'metal', fixed: 1 },
+});
+Object.assign(ACT, { brazier: 'ともす', lchest: 'あける', beacon: o => o.off ? 'ともす' : 'わたる' });
+it('tkey', '灯台の カギ', 'mat', { max: 99, d: 'くずれた灯台の、カギの かかった箱が あく。', glow: 1 }); it('tanebi', '灯台の 種火', 'quest', { max: 1, d: '灯台の てっぺんの 大火に ともそう。', glow: 1 });
+it('hook_tou', 'くさりの かぎづめ', 'hook', { max: 1, d: 'ふつうの かぎづめより ずっと 遠くへ、速く とどく。' }); it('staff_lamp', 'ともしび杖', 'staff', { dmg: 14, use: 20, spd: 9, proj: 'lampb', pal: 'gold', glow: 1, d: '灯の玉を うつ。当たった 壁に くっついて 45秒 まわりを 照らす（8つまで）。' });
+it('acc_hiuchi', '火打ち石の 指輪', 'acc', { d: '攻撃が ときどき 敵を もやす。' }); it('acc_tate', '灯守の しるし', 'acc', { d: '明るい所に いるあいだ 守り +9。', glow: 1 }); it('sword_mori', '灯守の 大槌', 'sword', { dmg: 36, use: 38, kb: 10, len: 46, pal: 'copper', shape: 'maul', quake: 1, d: 'おもい。地面に 立って ふると、左右へ 地ひびきが 走る。' });

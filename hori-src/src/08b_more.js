@@ -10,7 +10,7 @@ Object.assign(ED, {
   yomi: { n: '夜の主 ヨミ', w: 50, h: 88, hp: 6200, dmg: 34, ai: 'yomi', spr: 'yomi', c: [120, 90, 200], v: 'moth', boss: 1, coin: 1200, kb: 0, fly: 1, lt: [.2, .1, .35], drops: loot(['acc_dawn', 1, 1, 1], ['hoshi_bar', 8, 12, 1], ['lifefruit', 2, 2, 1], ['star', 10, 16, 1]) },
 });
 // 正面からの 攻撃を はじく敵・暗い所では 傷つかない ボス
-function armorOf(e, dmg, kx) { const d = e.d, cx = e.x + e.w / 2; if (d.guard && !(e.stun > 0) && kx && sign(kx) !== e.f && P.vy <= 2.5) { FX.spark(cx + e.f * 10, e.y + 16, 6, [230, 235, 255]); mat('metal', cx, e.y, .8, 1.5, 1); hintOnce('guard', 'ヨロイゾンビは 正面が かたい。うしろに まわるか、とびおりながら 切ろう'); return dmg * .3; } if (e.k === 'yomi' && !(e.stun > 0) && !(e.lit > .3)) { FX.spark(cx, e.y + 40, 4, [140, 100, 220]); hintOnce('yomi1', 'ヨミは 暗闇に まもられている。明かりの そばに さそいだせ！'); return dmg * .25; } return dmg; }
+function armorOf(e, dmg, kx) { const d = e.d, cx = e.x + e.w / 2; if (d.guard && !(e.stun > 0) && kx && sign(kx) !== e.f && P.vy <= 2.5) { FX.spark(cx + e.f * 10, e.y + 16, 6, [230, 235, 255]); mat('metal', cx, e.y, .8, 1.5, 1); hintOnce('guard' + e.k, d.gm || 'ヨロイゾンビは 正面が かたい。うしろに まわるか、とびおりながら 切ろう'); return dmg * .3; } if (e.k === 'yomi' && !(e.stun > 0) && !(e.lit > .3)) { FX.spark(cx, e.y + 40, 4, [140, 100, 220]); hintOnce('yomi1', 'ヨミは 暗闇に まもられている。明かりの そばに さそいだせ！'); return dmg * .25; } return dmg; }
 function starfall(x, y, dmg) { for (let i = 0; i < 1; i++) { const ox = rnd(-70, 70), sy = y - 250; shoot('starp', x + ox, sy, -ox / 22, 11.4, dmg, { w: 14, h: 14 }); } sfx('star', x, y, .5); }
 // --- 考え方 ---
 Object.assign(AI, {
