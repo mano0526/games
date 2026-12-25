@@ -238,7 +238,7 @@ export class World{
   lightsFrom(n){this.L.forEach(l=>{l.tg=l.on=l.g<n?1:0;l.dl=0})}
   async ground(){const nx=Math.round((X1-X0)/ST)+1,nz=Math.round((Z1-Z0)/ST)+1;this.gnx=nx;this.gnz=nz;const H=this.H=new Float32Array(nx*nz);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)H[j*nx+i]=groundH(X0+i*ST,Z0+j*ST);
     const hd=new Uint16Array(nx*nz);for(let i=0;i<hd.length;i++)hd[i]=T.DataUtils.toHalfFloat(H[i]);const ht=this.hT=new T.DataTexture(hd,nx,nz,T.RedFormat,T.HalfFloatType);ht.minFilter=ht.magFilter=T.LinearFilter;ht.needsUpdate=true;U.uH={value:ht};
-    const gm=this.gm=this.sh?this.sh.gm||await this.sh.gp:await(this.gp=groundMat(this.q.shadow>=3072?2048:1024));gm.userData.u.uPom.value=this.q.pom;const ch=54;this.gr=[];const mo=setMap(this.mi);
+    const gm=this.gm=this.sh?this.sh.gm||await this.sh.gp:await(this.gp=groundMat(this.q.shadow>=3072?2048:this.q.px<.7?512:1024));gm.userData.u.uPom.value=this.q.pom;const ch=54;this.gr=[];const mo=setMap(this.mi);
     const at=(i,j)=>H[Math.min(nz-1,Math.max(0,j))*nx+Math.min(nx-1,Math.max(0,i))];
     for(let j0=0;j0<nz-1;j0+=ch){const j1=Math.min(nz-1,j0+ch),h=j1-j0+1,P=new Float32Array(nx*h*3),N=new Float32Array(nx*h*3),S=new Float32Array(nx*h*4),ix=[];const v=new T.Vector3();
       for(let j=0;j<h;j++)for(let i=0;i<nx;i++){const k=j*nx+i,x=X0+i*ST,z=Z0+(j+j0)*ST;P[k*3]=x;P[k*3+1]=at(i,j+j0);P[k*3+2]=z;v.set(at(i-1,j+j0)-at(i+1,j+j0),2*ST,at(i,j+j0-1)-at(i,j+j0+1)).normalize();N.set([v.x,v.y,v.z],k*3);
