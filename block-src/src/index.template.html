@@ -123,6 +123,8 @@ p { margin: 0 0 8px; }
 #status { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--s) + 22px); width: calc(var(--s) * 9 + 4px); display: flex; justify-content: space-between; align-items: flex-end; }
 #status .col { display: flex; flex-direction: column; gap: 2px; }
 #status .row { display: flex; height: calc(var(--s) * .45); }
+#status .row[hidden] { display: none; }
+#notes .ckr { display: flex; align-items: center; gap: 2px; } #notes .dexc .ckr i { width: 24px; height: 24px; } #notes .eaten { color: #ffd76a; font-size: .85em; }
 #status .row.rev { flex-direction: row-reverse; }
 #status img { width: calc(var(--s) * .45); height: calc(var(--s) * .45); image-rendering: pixelated; margin-right: -1px; }
 #status .bump img { animation: bump .32s ease-out; }
@@ -386,7 +388,7 @@ kbd { font-family: var(--font-display); background: var(--slot); border: 2px sol
     <div id="eatbar"><i id="eatFill"></i></div>
     <div id="pickups"></div>
     <div id="status">
-      <div class="col"><div class="row" id="armorRow"></div><div class="row" id="hearts"></div></div>
+      <div class="col"><div class="row" id="armorRow"></div><div class="row" id="hearts2" hidden></div><div class="row" id="hearts"></div></div>
       <div class="col"><div class="row rev" id="bubbles"></div><div class="row" id="foods"></div></div>
     </div>
     <div id="fxbar"></div>
@@ -564,7 +566,7 @@ kbd { font-family: var(--font-display); background: var(--slot); border: 2px sol
 
     <section id="mNotes" class="panel">
       <h2>開拓ノート</h2>
-      <div id="noteTabs"><button class="btn sm on" type="button" data-t="goal">めあて</button><button class="btn sm" type="button" data-t="fish">さかな</button></div>
+      <div id="noteTabs"><button class="btn sm on" type="button" data-t="goal">めあて</button><button class="btn sm" type="button" data-t="fish">さかな</button><button class="btn sm" type="button" data-t="cook">りょうり</button></div>
       <p class="dim" id="notesHead"></p>
       <div id="notes"></div>
       <div class="rowf" style="margin-top:10px"><button class="btn pri" data-back type="button">とじる</button></div>

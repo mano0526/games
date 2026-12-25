@@ -27,6 +27,8 @@ const ACHS = [
   { id: 'suwaru', title: 'いすに すわる', hint: '板4まいと棒2本で いす2つ。すわると おなかが へらず、体力も はやく もどる', icon: B.isu },
   { id: 'kazaru', title: '物を かざる', hint: 'かざりだな（板3・棒2）や がく（棒8・羊毛1）を かべにつけ、物を持って「使う」。くらしの物の 種類も ふえる', icon: B.tana },
   { id: 'shoiko', title: 'しょいこを せおう', hint: '糸2・羊毛1・チェスト1・棒5本。手に持って「使う」と 荷物が 9マス ふえる。鉄や ヒスイで さらに 大きく できる', icon: I.shoiko },
+  { id: 'ryouri', title: 'なべで 料理をする', hint: '丸石5と たき火1で「なべ」。魚・肉・野菜・麦・たまごなどを 3つ 入れると 料理になる。組み合わせは 開拓ノートの「りょうり」', icon: I.d_yose },
+  { id: 'heart', title: 'ハートを ふやす', hint: 'パン・焼き肉・なべの料理など、ちがう種類の料理を 5つ 食べるごとに 体力の上限が 上がる', icon: I.d_gochi },
   { id: 'breed', title: '動物をふやす', hint: '同じ動物2ひきに好物をあげると子どもが生まれる。ウシ・ヒツジ＝小麦、ブタ＝ニンジンかジャガイモ、ニワトリ＝種', icon: I.wheat },
   { id: 'dog', title: 'イヌとなかよくなる', hint: '森や雪の森にいるイヌに、肉をあげてみよう（何回か必要）。なつくと ついてきて、敵にかみつく', icon: I.cooked_pork },
   { id: 'boat', title: 'ボートで 水の上を進む', hint: '板5まいで ボート。水に「使う」で うかべ、もう一度「使う」で 乗る。しゃがむ で おりる', icon: I.boat },
@@ -426,7 +428,7 @@ const game = {
     this.sleeping = true; ui.fade(true); sfx('sleep');
     setTimeout(() => {
       const w = this.world; if (!w || this.isDemo) { this.sleeping = false; ui.fade(false); return; }
-      w.time = 0; w.day++; player.hp = Math.min(20, player.hp + 4);
+      w.time = 0; w.day++; player.hp = Math.min(player.maxHp(), player.hp + 4);
       for (const e of ents) if (e.kind === 'mob' && MOBS[e.type].hostile && !MOBS[e.type].boss) e.dead = true;
       ui.fade(false); this.sleeping = false; ui.dayBanner(w.day + '日目'); sfx('dawn'); this.onStat('sleep', 0); this.save();
     }, 1500);
@@ -436,8 +438,8 @@ const game = {
   onMorning(day) {
     const was = this.inBed; this.wake();
     for (const e of ents) if (!e.remote && e.kind === 'mob' && MOBS[e.type].hostile && !MOBS[e.type].boss) { e.dead = true; e.noCredit = true; }
-    if (was) { const h = HEARTH.guard(this.world, player.x, player.y, player.z); if (h) { player.hp = 20; player.fx.speed = Math.max(player.fx.speed || 0, 1200 * h.lv); ui.toast('ぐっすり ねむれた！（体力ぜんかい・足がはやい）', 4); }
-      player.hp = Math.min(20, player.hp + 4); this.onStat('sleep', 0); }
+    if (was) { const h = HEARTH.guard(this.world, player.x, player.y, player.z); if (h) { player.hp = player.maxHp(); player.fx.speed = Math.max(player.fx.speed || 0, 1200 * h.lv); ui.toast('ぐっすり ねむれた！（体力ぜんかい・足がはやい）', 4); }
+      player.hp = Math.min(player.maxHp(), player.hp + 4); this.onStat('sleep', 0); }
     ui.dayBanner((day || this.world.day) + '日目'); sfx('dawn');
   },
   summonBoss(x, y, z) {
@@ -634,7 +636,7 @@ const game = {
     tickEntities(w);
     // ボスがたおれたかは、ここ（生き物を動かしたすぐ後）で見る。あとの「ボスがいなければ出す」より先に見ないと、たおした瞬間に 次のボスが出てしまう
     if (this.boss && this.boss.dead) { if (this.boss.hp <= 0) this.bossDefeated(this.boss.type); else { this.boss = null; this.bossLost = 120; } }   // 倒した以外で消えた＝ほかの人の端末に移った
-    KARA.tick(w); HEARTH.tick(w); HOME.tick(w);
+    KARA.tick(w); HEARTH.tick(w); HOME.tick(w); COOK.tick(w);
     WX.tick(w); NIGHT.tick(w);
     if (w.tick % 20 === 0) { sites.tick(w); spawnCycle(w); if (w.dim) this.dimTick(); else if (!this.ach.village && w.tick % 60 === 0) { const V = this.villageNear(player.x, player.z); if (V && Math.abs(V.x - player.x) < V.rad && Math.abs(V.z - player.z) < V.rad) { this.unlock('village'); ui.toast('村を見つけた！ サトビトに「使う」で 物を こうかんできる', 7); } } if (!this.ach.dog && w.tick % 100 === 0) { const me = meId(); for (const e of ents) if (e.type === 'dog' && e.tamer === me) { this.unlock('dog'); break; } } }
     if (w.tick % 10 === 0) map.mark();
@@ -776,5 +778,5 @@ function startApp(data) {
   game.boot();
 }
 try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => { if (game.world && !game.isDemo) { game.save(); return { resume: game.online ? '@' + net.code : game.worldId }; } return {}; }); } catch (e) { }
-window.__kk = { HOME, kaguParts, sites, FLUID0: (x, y, z) => fluidAt(game.world, x, y, z), takara, SEA_FISH, seaSpawn, HEARTH, RAID, DECO, KARA, KM, fishing, FISH, sortStacks, pickW, SPAWN_NIGHT, SPAWN_RED, SPAWN_CAVE, NIGHT, nightKind, SONGS, SHAPE, GFX, FAR, farUpdate, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
+window.__kk = { COOK, CK, DISHES, CUISINE, HOME, kaguParts, sites, FLUID0: (x, y, z) => fluidAt(game.world, x, y, z), takara, SEA_FISH, seaSpawn, HEARTH, RAID, DECO, KARA, KM, fishing, FISH, sortStacks, pickW, SPAWN_NIGHT, SPAWN_RED, SPAWN_CAVE, NIGHT, nightKind, SONGS, SHAPE, GFX, FAR, farUpdate, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(startApp); else startApp((window.claude && window.claude.hot && window.claude.hot.data) || {});

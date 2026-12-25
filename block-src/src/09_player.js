@@ -9,7 +9,7 @@ class Player {
     this.onGround = false; this.hitH = false; this.mode = 0; this.flying = false;
     this.hp = 20; this.food = 20; this.sat = 5; this.exh = 0; this.air = 300; this.dead = false;
     this.inv = new Array(36).fill(null); this.armor = [null, null, null, null, null]; this.sel = 0; this.cursor = null; this.pack = []; this.sit = null;   // 防具4つ＋盾
-    this.spawn = null; this.brk = null; this.brkDelay = 0; this.digN = 0; this.digT = 0; this.fish = {}; this.swingT = 0; this.cool = 0; this.useCool = 0; this.eating = 0; this.eatSnd = 0; this.equipT = 0;
+    this.spawn = null; this.brk = null; this.brkDelay = 0; this.digN = 0; this.digT = 0; this.fish = {}; this.ate = {}; this.dish = {}; this.swingT = 0; this.cool = 0; this.useCool = 0; this.eating = 0; this.eatSnd = 0; this.equipT = 0;
     this.sneaking = false; this.sprinting = false; this.inWater = false; this.inLava = false; this.headIn = 0;
     this.fallDist = 0; this.hurtT = 0; this.regenT = 0; this.starveT = 0; this.stepAcc = 0; this.bob = 0; this.bobAmp = 0; this.jumpCd = 0;
     this.target = null; this.targetMob = null; this.ray = [0, 0, -1]; this.eyeOff = 1.62; this.invDirty = true; this.deathPos = null; this.lastSel = -1;
@@ -21,6 +21,7 @@ class Player {
     this.xpLv = 0; this.xpPt = 0; this.enchSeed = (Math.random() * 0x7fffffff) | 0;   // 経験値：レベルと、そのレベルの中で ためた数
     this.drawT = 0; this.autoBow = 0; this.blocking = false; this.blockK = 0; this.noBlockT = 0; this.webT = 0; this.noArrowT = 0;   // 弓を引いている時間／タップで自動で引く残り／盾をかまえているか／糸にからまっている残り
   }
+  maxHp() { return 20 + 2 * Math.min(5, Math.floor(COOK.count() / 5)); }   // 食べた料理の種類で ふえる
   eyeY() { return this.y + this.eyeOff; }
   held() { return this.inv[this.sel]; }
   heldTool() { const s = this.inv[this.sel]; return s && ITEMS[s.id] && ITEMS[s.id].tool ? ITEMS[s.id].tool : null; }
@@ -353,7 +354,7 @@ class Player {
     const rodOk = !!def && !!def.tool && def.tool.type === 'rod' && (fishing.on || !tInteract) && !mobAct;   // 釣りざお
     fishing.step(world, dt, input.useHeld || (fishing.ph === 'fight' && input.breakHeld)); if (fishing.on) this.brk = null;
     const plant = !!def && !!def.place && !!this.target && this.target.id === B.farmland;   // 食べられる作物（ニンジンなど）を 畑に植えようとしている
-    const canEat = !!def && !!def.food && !tInteract && !mobAct && !plant && (this.food < 20 || !!def.heal || !!def.drink || this.mode === 1);
+    const canEat = !!def && !!def.food && !tInteract && !mobAct && !plant && (this.food < 20 || !!def.heal || !!def.dish || !!def.drink || this.mode === 1);
     this.autoEat = Math.max(0, (this.autoEat || 0) - dt);
     const bowOk = !!def && !!def.tool && def.tool.type === 'bow' && !tInteract && !mobAct;   // 弓を持っている
     const hasArrow = bowOk && (this.mode === 1 || this.countSpec(I.arrow) > 0);
@@ -381,12 +382,13 @@ class Player {
       if (this.eating >= 1.5) {
         this.eating = 0;
         this.food = Math.min(20, this.food + def.food[0]); this.sat = Math.min(20, this.sat + def.food[1]);
-        if (def.heal) this.hp = Math.min(20, this.hp + def.heal);
+        if (def.heal) this.hp = Math.min(this.maxHp(), this.hp + def.heal);
         if (def.drink) this.burnT = 0;
         if (def.potion) this.applyPotion(def.potion);
         if (def.poison && this.mode === 0) { this.damage(def.poison, this.x, this.z, 0, 'フグの毒', true); ui.toast('毒に あたった！ フグは 焼いてから 食べよう', 4); }
         if (def.eatFx) this.fx[def.eatFx[0]] = Math.max(this.fx[def.eatFx[0]] || 0, def.eatFx[1]);
-        const id = it.id; this.useHeldOne();
+        if (def.eatFx2) this.fx[def.eatFx2[0]] = Math.max(this.fx[def.eatFx2[0]] || 0, def.eatFx2[1]);
+        const id = it.id; this.useHeldOne(); COOK.ate(id); if (def.dish && def.eatFx) ui.toast(POTIONS[def.eatFx[0]][0].replace('の くすり', '') + 'の 効き目！', 2);
         if (def.leftover && this.mode === 0) { if (!this.inv[this.sel]) this.inv[this.sel] = { id: def.leftover, n: 1, d: 0 }; else if (this.give(def.leftover, 1, 0)) spawnDrop(this.x, this.y + 1, this.z, def.leftover, 1, 0); }
         sfx(def.drink ? 'gulp' : 'burp'); ui.bumpFood(); this.stat('eat', id); this.invDirty = true;
       }
@@ -696,7 +698,7 @@ class Player {
   // くすりを のんだ
   applyPotion(k) {
     const P = POTIONS[k]; if (!P) return;
-    if (k === 'heal') { this.hp = Math.min(20, this.hp + 8); ui.bumpHearts(); } else this.fx[k] = Math.max(this.fx[k], P[2]);
+    if (k === 'heal') { this.hp = Math.min(this.maxHp(), this.hp + 8); ui.bumpHearts(); } else this.fx[k] = Math.max(this.fx[k], P[2]);
     if (k === 'fire') this.burnT = 0;
     const c = C(P[1]); for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283, rr = 0.5 + Math.random() * 0.25; fxPuff(this.x + Math.cos(a) * rr, this.y + 0.1 + Math.random() * 1.0, this.z + Math.sin(a) * rr, 1, c[0] / 255, c[1] / 255, c[2] / 255, { glow: true, speed: 0.3, life: 0.9, size: 0.045, up: 1, grav: 0 }); }   // 目の前に出すと 画面いっぱいに見えてしまうので、足もとのまわりに
     sfx('potion', 0.7); ui.toast(P[0] + '：' + P[4], 4); this.stat('potion', k); ui.fxKey = '';
@@ -770,6 +772,7 @@ class Player {
     } else if (kind === 'trap') { world.setBlock(t.x, t.y, t.z, t.id, t.meta ^ 4, 1); sfxAt('door', t.x, t.y, t.z); }
     else if (kind === 'hearth') { ui.open('hearth', null, t); sfx('click'); }
     else if (kind === 'lever' || kind === 'button' || kind === 'okure' || kind === 'otobako') KARA.touch(world, t, kind, this);
+    else if (kind === 'nabe') COOK.use(world, t);
     else if (kind === 'kazaru') HOME.put(world, t); else if (kind === 'sit') HOME.sit(world, t);
     else if (kind === 'sign') ui.editSign(t.x, t.y, t.z);
     else if (kind === 'bed') {
@@ -789,14 +792,14 @@ class Player {
     if (this.mode === 0) {
       if (this.exh >= 4) { this.exh -= 4; if (this.sat > 0) this.sat = Math.max(0, this.sat - 1); else if (game.diff > 0) this.food = Math.max(0, this.food - 1); }
       if (game.diff === 0 && this.food < 20 && world.tick % 20 === 0) this.food++;
-      if (this.food >= 18 && this.hp < 20) { if (++this.regenT >= (this.sat > 0 && this.food >= 20 ? 20 : 70)) { this.regenT = 0; this.hp = Math.min(20, this.hp + 1); this.exh += 3; ui.bumpHearts(); } }
+      if (this.food >= 18 && this.hp < this.maxHp()) { if (++this.regenT >= (this.sat > 0 && this.food >= 20 ? 20 : 70)) { this.regenT = 0; this.hp = Math.min(this.maxHp(), this.hp + 1); this.exh += 3; ui.bumpHearts(); } }
       else if (this.food <= 0) { if (++this.starveT >= 80) { this.starveT = 0; if (this.hp > (game.diff >= 3 ? 0 : game.diff === 2 ? 1 : 10)) this.damage(1, this.x, this.z, 0, '空腹', true); } }
       if (this.headIn === 1) { if (!this.mamori || game.world.tick % 4 === 0) this.air--; if (this.air <= -20) { this.air = 0; this.damage(2, this.x, this.z, 0, '水', true); } }
       else this.air = Math.min(300, this.air + 6);
       if (this.inLava && world.tick % 10 === 0) { this.damage(4, this.x, this.z, 0, '溶岩', true); this.burnT = Math.max(this.burnT, 60); }
       for (const k in this.fx) if (this.fx[k] > 0) {   // くすりの効き目
         this.fx[k]--;
-        if (k === 'regen' && this.fx[k] % 50 === 0 && this.hp < 20) { this.hp = Math.min(20, this.hp + 1); ui.bumpHearts(); }
+        if (k === 'regen' && this.fx[k] % 50 === 0 && this.hp < this.maxHp()) { this.hp = Math.min(this.maxHp(), this.hp + 1); ui.bumpHearts(); }
         if (world.tick % 8 === 0) { const c = C(POTIONS[k][1]), a = Math.random() * 6.283; fxPuff(this.x + Math.cos(a) * 0.55, this.y + 0.1 + Math.random() * 0.8, this.z + Math.sin(a) * 0.55, 1, c[0] / 255, c[1] / 255, c[2] / 255, { glow: true, speed: 0.1, life: 0.7, size: 0.035, up: 0.6, grav: 0 }); }
         if (this.fx[k] === 0) { ui.toast(POTIONS[k][0] + 'の 効き目が きれた'); sfx('fizz', 0.3); }
       }
@@ -877,12 +880,12 @@ class Player {
     if (sp && world.getBlock(Math.floor(sp.x), Math.floor(sp.y - 0.6), Math.floor(sp.z)) !== B.bed && world.isLoaded(Math.floor(sp.x), Math.floor(sp.z))) { sp = null; this.spawn = null; ui.toast('ベッドがなくなったので最初の場所にもどります'); }
     if (!sp) sp = game.worldSpawn;
     this.x = sp.x; this.y = sp.y; this.z = sp.z; this.vx = this.vy = this.vz = 0;
-    this.hp = 20; this.food = 20; this.sat = 5; this.exh = 0; this.air = 300; this.dead = false; this.hurtT = 60; this.fallDist = 0; this.burnT = 0; this.gateT = 0; this.gateWait = true;
+    this.hp = this.maxHp(); this.food = 20; this.sat = 5; this.exh = 0; this.air = 300; this.dead = false; this.hurtT = 60; this.fallDist = 0; this.burnT = 0; this.gateT = 0; this.gateWait = true;
     game.needSafeSpot = sp === game.worldSpawn ? 1 : 2;
   }
   serialize() {
     const day = game.world ? game.world.day : 0, tr = {}; for (const k in this.trades) if (this.trades[k][0] === day) tr[k] = this.trades[k];   // きょうの分だけ のこす
-    return { trades: tr, ride: this.ride, x: this.x, y: this.y, z: this.z, yaw: this.yaw, pitch: this.pitch, hp: this.hp, food: this.food, sat: this.sat, air: this.air, inv: this.inv, pack: this.pack, armor: this.armor, sel: this.sel, spawn: this.spawn, flying: this.flying, stats: this.stats, dead: this.dead, deathPos: this.deathPos, xpLv: this.xpLv, xpPt: this.xpPt, enchSeed: this.enchSeed, fx: this.fx, fish: this.fish };
+    return { trades: tr, ride: this.ride, x: this.x, y: this.y, z: this.z, yaw: this.yaw, pitch: this.pitch, hp: this.hp, food: this.food, sat: this.sat, air: this.air, inv: this.inv, pack: this.pack, ate: Object.keys(this.ate).map(Number), dish: Object.keys(this.dish).map(Number), armor: this.armor, sel: this.sel, spawn: this.spawn, flying: this.flying, stats: this.stats, dead: this.dead, deathPos: this.deathPos, xpLv: this.xpLv, xpPt: this.xpPt, enchSeed: this.enchSeed, fx: this.fx, fish: this.fish };
   }
   load(o) {
     for (const k of ['x', 'y', 'z', 'yaw', 'pitch', 'hp', 'food', 'sat', 'air', 'sel', 'spawn', 'flying', 'deathPos', 'xpLv', 'xpPt', 'enchSeed']) if (o[k] !== undefined) this[k] = o[k];
@@ -892,6 +895,7 @@ class Player {
     if (Array.isArray(o.pack)) this.pack = o.pack.slice(0, 27).map(s => s && ITEMS[s.id] ? { id: s.id, n: s.n, d: s.d || 0 } : null);
     if (o.armor) this.armor = o.armor.map(s => s ? { id: s.id, n: s.n, d: s.d || 0 } : null); while (this.armor.length < 5) this.armor.push(null);   // 昔のセーブには 盾のマスがない
     if (o.stats) Object.assign(this.stats, o.stats);
+    this.ate = {}; this.dish = {}; for (const k of ['ate', 'dish']) if (Array.isArray(o[k])) for (const i of o[k]) if (ITEMS[i]) this[k][i] = 1;
     this.fish = {}; if (o.fish && typeof o.fish === 'object') for (const f of FISH) { const q = o.fish[f[0]]; if (Array.isArray(q)) this.fish[f[0]] = [q[0] | 0, +q[1] || 0]; }
     this.ride = null; this.h = 1.8; if (o.ride && RIDE_EYE[o.ride.t]) { const q = o.ride; this.ride = { t: q.t, hp: +q.hp || 1, c: q.c | 0, s: q.s ? 1 : 0, tm: q.tm ? String(q.tm) : null, n: q.n | 0, yaw: +q.yaw || 0, wild: 0, rv: 0, walk: 0, walkAmp: 0 }; if (q.t === 'horse') this.h = 2.5; }
     this.trades = {}; if (o.trades && typeof o.trades === 'object') for (const k in o.trades) { const r = o.trades[k]; if (Array.isArray(r) && r.length === 7) this.trades[k] = r.map(n => n | 0); }

@@ -300,6 +300,7 @@ _kg(753, 'isu', 'いす', { solid: true, interact: 'sit', sit: true }); _kg(754,
 _kg(756, 'tana', 'かざりだな', { wall: true, support: 'wall', interact: 'kazaru', ent: 'chest', tex: 'planks_spruce' }); _kg(757, 'gaku', 'がく', { wall: true, support: 'wall', interact: 'kazaru', ent: 'chest', tex: 'planks_spruce', hard: 0.5 });
 _kg(758, 'tokei', '柱時計', { wall: true, support: 'wall', tex: 'planks_spruce' }); _kg(759, 'ueki', '植木ばち', { solid: true, interact: 'kazaru', ent: 'chest', tex: 'terracotta', sound: 'stone', hard: 0.4 });
 _kg(760, 'dai', 'かざり台', { solid: true, interact: 'kazaru', ent: 'chest', tex: 'stone_bricks', sound: 'stone', tool: 'pick', hard: 1.5 });
+_kg(761, 'nabe', 'なべ', { solid: true, interact: 'nabe', ent: 'chest', tex: 'smooth_stone', sound: 'stone', tool: 'pick', hard: 1.5, light: 10 });   // 09d_cook.js
 for (let i = 0; i < NB; i++) if (BLOCKS[i] && typeof BLOCKS[i].drop === 'string') BLOCKS[i].drop = B[BLOCKS[i].drop];
 
 // ブロックをそのままアイテムとしても登録（持てないものは除く）
@@ -410,6 +411,27 @@ defItem(398, 'yakizakana', '焼き魚', { food: [5, 6] }); defItem(399, 'ooyaki'
 defItem(400, 'ushio', '魚の しる', { food: [9, 11], stack: 1, leftover: 280 }); defItem(401, 'nagagutsu', '古い長ぐつ', {}); defItem(402, 'rod_h', '釣りざお', { stack: 1, hide: true });   // 402＝人の姿が 手に持つ時の絵（糸なし）   // 作物・苗木・草に使うと 育つ
 
 defItem(403, 'takara_map', '宝の地図', { stack: 1 }); defItem(404, 'shio_mamori', '潮のお守り', { stack: 1 }); defItem(405, 'shoiko', 'しょいこ', { stack: 1, pack: 9 }); defItem(406, 'shoiko2', '大きな しょいこ', { stack: 1, pack: 18 }); defItem(407, 'shoiko3', '旅の しょいこ', { stack: 1, pack: 27 });   // 09c_sea.js。お守り＝持っていると 息が4倍 つづき、泳ぎが はやい
+
+// なべの料理（09d_cook.js）。c＝素材の組み合わせ（組の文字を ならべた物）、h＝図鑑の手がかり
+const DISHES = [
+  { k: 'd_yose', n: 'よせなべ', f: [10, 14], x: ['regen', 600], c: ['FMV', 'FMM', 'FFM', 'EFF', 'EFV', 'EFM'], h: '海の物と 牧場の物を いっしょに', b: 0, p: ['#c98a4a', '#e8785a', '#f2ede0', '#6aa84f'] },
+  { k: 'd_kaisen', n: '海のスープ', f: [9, 13], x: ['speed', 2400], c: ['FFV', 'FFF', 'FVV', 'FKV', 'FFK'], h: '魚が たっぷり', b: 0, p: ['#d8a85a', '#f29a86', '#8fb8d8', '#e8785a'] },
+  { k: 'd_nikomi', n: '肉の煮こみ', f: [10, 14], x: ['str', 2400], c: ['MMV', 'MMM', 'MVV', 'KMM'], h: '肉が 主役', b: 0, p: ['#7a3f22', '#a8603a', '#e8923a', '#d8b078'] },
+  { k: 'd_curry', n: 'カレー', f: [11, 15], x: ['str', 3600], c: ['MVW', 'MMW'], h: '肉と野菜を 麦と いっしょに', b: 0, p: ['#a86a1c', '#f0e6c8', '#e8923a', '#8a4a22'] },
+  { k: 'd_stew', n: '白いシチュー', f: [10, 13], x: ['regen', 900], c: ['KMV', 'KVV'], h: 'ミルクで やさしく煮る', b: 0, p: ['#f0e8d0', '#e8923a', '#c98a6a', '#8fbf5a'] },
+  { k: 'd_don', n: '海鮮どんぶり', f: [10, 13], x: ['speed', 3600], c: ['FFW', 'FVW', 'EFW', 'FKW', 'FMW'], h: '魚を 麦に のせて', b: 0, p: ['#f2ede0', '#f2785a', '#d84a4a', '#f2c84a'] },
+  { k: 'd_omu', n: 'オムレツ', f: [8, 10], x: ['regen', 500], c: ['EEV', 'EKV', 'EVV', 'EEK', 'EMV', 'EEM', 'EEE', 'EMM', 'EKM'], h: 'たまごが 主役', b: 1, p: ['#d8a02a', '#f6cf4a', '#ffe48a', '#d8402a'] },
+  { k: 'd_yasai', n: '野菜スープ', f: [8, 10], x: ['regen', 400], c: ['VVV', 'VVW', 'EVW'], h: '畑だけで 作れる', b: 0, p: ['#d88a3a', '#f0a84a', '#7fb04a', '#e8d8a0'] },
+  { k: 'd_hot', n: 'ホットケーキ', f: [8, 9], x: ['speed', 1800], c: ['EKW', 'EEW', 'EWW', 'KWW'], h: '麦・たまご・ミルク', b: 1, p: ['#a8662a', '#e8b45a', '#f6d88a', '#fff2b0'] },
+  { k: 'd_pudding', n: 'くだものプリン', f: [8, 7], x: ['regen', 700], c: ['AEK', 'AAK', 'AKK', 'EKK', 'AEE', 'AAE'], h: 'くだものと ミルク', b: 1, p: ['#8a4a1c', '#f2cf6a', '#fae2a0', '#d8402a'] },
+  { k: 'd_pie', n: 'くだもののパイ', f: [8, 9], x: ['speed', 2000], c: ['AAW', 'AEW', 'AKW', 'AWW', 'AAA'], h: 'くだものを 麦で つつむ', b: 1, p: ['#a86a2a', '#d8a04a', '#c8402a', '#f0c878'] },
+  { k: 'd_pizza', n: 'ごちそうピザ', f: [11, 13], x: ['str', 3000], c: ['KMW', 'KVW', 'EMW'], h: 'ミルクと麦に 肉か野菜', b: 1, p: ['#b8742a', '#e8b04a', '#d8402a', '#6aa84f'] },
+  { k: 'd_hikari', n: '光のスープ', f: [7, 9], x: ['night', 4800], c: [], h: 'まっ暗な所で とれる 光る物', b: 0, p: ['#5ad88a', '#c8ffd8', '#8affb0', '#3aa86a'] },
+  { k: 'd_hono', n: 'ほのおなべ', f: [9, 12], x: ['fire', 4800], c: [], h: 'べつの世界の 赤い粉を ひとつまみ', b: 0, p: ['#d8401a', '#ff9a3a', '#ffd84a', '#8a1c10'] },
+  { k: 'd_gochi', n: '王さまの ごちそう', f: [14, 18], x: ['regen', 900], x2: ['str', 3600], c: [], h: '金のリンゴか、月や にじの夜の 魚', b: 1, p: ['#c89a2a', '#ffe06a', '#fff6c8', '#d84a6a'] },
+  { k: 'd_nazo', n: 'なぞの煮こみ', f: [5, 4], c: [], h: 'まぜたら だめな物も ある', b: 0, p: ['#6a5a7a', '#8a7a9a', '#4a4a3a', '#7a8a4a'] }
+];
+DISHES.forEach((d, i) => defItem(408 + i, d.k, d.n, { stack: 16, food: d.f, eatFx: d.x, eatFx2: d.x2, dish: true }));
 
 const TOOL_MATS = [
   { k: 'wood', n: '木', tier: 1, speed: 2, dur: 60, mat: '#planks' },
@@ -545,6 +567,7 @@ shaped(B.isu, 2, ['P  ', 'PPP', 'S S'], { P: '#planks', S: I.stick }, 'build'); 
 shaped(B.tana, 2, ['PPP', 'S S'], { P: '#planks', S: I.stick }, 'build'); shaped(B.gaku, 2, ['SSS', 'SWS', 'SSS'], { S: I.stick, W: '#wool' }, 'build'); shaped(B.tokei, 1, ['PPP', 'PGP', 'PIP'], { P: '#planks', G: I.gold_ingot, I: I.iron_ingot }, 'build');
 shaped(B.ueki, 2, ['C C', ' C '], { C: I.brick }, 'build'); shaped(B.dai, 2, ['BBB', ' B ', 'BBB'], { B: B.stone_bricks }, 'build');
 shaped(I.shoiko, 1, ['TWT', 'SCS', 'SSS'], { T: I.string, W: '#wool', S: I.stick, C: B.chest }, 'tool'); shaped(I.shoiko2, 1, ['TWT', 'ICI', 'IWI'], { T: I.string, W: '#wool', I: I.iron_ingot, C: B.chest }, 'tool'); shaped(I.shoiko3, 1, ['TWT', 'JCJ', 'JDJ'], { T: I.string, W: '#wool', J: I.jade, D: I.diamond, C: B.chest }, 'tool');
+shaped(B.nabe, 1, ['C C', 'CCC', ' F '], { C: B.cobble, F: B.campfire }, 'food');
 shaped(B.sign, 3, ['PPP', 'PPP', ' S '], { P: '#planks', S: I.stick }, 'build');
 // ---- 明かり・かざり ----
 shapeless(B.lantern, 2, [I.iron_ingot, B.torch, B.glass], 'block');

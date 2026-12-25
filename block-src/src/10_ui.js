@@ -98,7 +98,7 @@ const ui = {
     const logo = $('logo'), tiles = ['grass_side_', 'planks_', 'stone', 'sand', 'ore_diamond'];
     const texUrl = (n) => { const k = TEX[n] !== undefined ? n : Object.keys(TEX).find(x => x.indexOf(n) === 0); return k ? dataToCanvas(TEX_DATA[TEX[k]]).toDataURL() : ''; };
     'block'.split('').forEach((ch, i) => { const s = document.createElement('span'); s.textContent = ch; s.style.animationDelay = (i * 0.09) + 's'; const u = texUrl(tiles[i]); if (u) s.style.backgroundImage = 'linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,.34)),url(' + u + ')'; logo.appendChild(s); });
-    for (let i = 0; i < 10; i++) { for (const id of ['hearts', 'foods', 'bubbles', 'armorRow']) { const im = document.createElement('img'); im.alt = ''; $(id).appendChild(im); } }
+    for (let i = 0; i < 10; i++) { for (const id of ['hearts', 'hearts2', 'foods', 'bubbles', 'armorRow']) { const im = document.createElement('img'); im.alt = ''; $(id).appendChild(im); } }
     const hb = $('hotbar');
     for (let i = 0; i < 9; i++) { const el = this.mkSlotEl(); el.dataset.h = i; hb.appendChild(el); }
     hb.addEventListener('pointerdown', (e) => { const s = e.target.closest('.slot'); if (s) { player.sel = +s.dataset.h; sfx('click', 0.4); e.preventDefault(); } });
@@ -128,7 +128,7 @@ const ui = {
     for (let i = 0; i < 10; i++) { const v = val - i * 2; const src = i >= n ? '' : v >= 2 ? full : v >= 1 ? half : empty; if (row[i].dataset.s !== src) { row[i].dataset.s = src; if (src) { row[i].src = src; row[i].hidden = false; } else row[i].hidden = true; } }
   },
   bump(id) { const el = $(id); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); },
-  bumpHearts() { this.bump('hearts'); }, bumpFood() { this.bump('foods'); },
+  bumpHearts() { this.bump('hearts'); this.bump('hearts2'); }, bumpFood() { this.bump('foods'); },
   updateHud(dt) {
     if (this.screen === 'trade') this.tradeTick(dt);
     const p = player, creative = p.mode === 1;
@@ -138,7 +138,8 @@ const ui = {
     const xk = p.xpLv * 1000 + Math.round(p.xpPt / xpNeed(p.xpLv) * 200);
     if (xk !== this.xpKey) { this.xpKey = xk; $('xpFill').style.width = (p.xpPt / xpNeed(p.xpLv) * 100).toFixed(1) + '%'; $('xpLv').textContent = p.xpLv > 0 ? p.xpLv : ''; }
     const hp = Math.ceil(p.hp), food = Math.ceil(p.food), air = p.air >= 300 ? -1 : Math.max(0, Math.ceil(p.air / 30)) * 2, ar = p.armorPoints();
-    if (hp !== this.hp) { this.hp = hp; this.setIcons('hearts', 10, HUD_URL.heart, HUD_URL.heart_half, HUD_URL.heart_empty, hp); }
+    if (hp !== this.hp) { this.hp = hp; this.setIcons('hearts', 10, HUD_URL.heart, HUD_URL.heart_half, HUD_URL.heart_empty, Math.min(20, hp)); }
+    const h2 = p.maxHp() * 100 + hp; if (h2 !== this.hp2) { this.hp2 = h2; this.setIcons('hearts2', p.maxHp() / 2 - 10, HUD_URL.heart, HUD_URL.heart_half, HUD_URL.heart_empty, Math.max(0, hp - 20)); $('hearts2').hidden = p.maxHp() <= 20; }
     if (food !== this.food) { this.food = food; this.setIcons('foods', 10, HUD_URL.food, HUD_URL.food_half, HUD_URL.food_empty, food); }
     if (air !== this.air) { this.air = air; this.setIcons('bubbles', air < 0 ? 0 : 10, HUD_URL.bubble, HUD_URL.bubble, '', air); }
     if (ar !== this.armor) { this.armor = ar; this.setIcons('armorRow', ar > 0 ? 10 : 0, HUD_URL.armor, HUD_URL.armor, HUD_URL.armor_empty, ar); }
@@ -416,6 +417,7 @@ const ui = {
   openNotes() {
     const box = $('notes'); box.innerHTML = ''; let next = true, done = 0;
     for (const b of $('noteTabs').children) b.classList.toggle('on', b.dataset.t === (this.noteTab || 'goal'));
+    if (this.noteTab === 'cook') { this.paintCookDex(box); this.showMenu('mNotes', true, true); return; }
     if (this.noteTab === 'fish') { this.paintFishDex(box); this.showMenu('mNotes', true, true); return; }
     for (const a of ACHS) {
       const ok = !!game.ach[a.id]; if (ok) done++;
@@ -684,6 +686,17 @@ const ui = {
     const c = $('fishCard'), st = g.kind === 'fish' ? 1 + (g.k > 0.35 ? 1 : 0) + (g.k > 0.72 ? 1 : 0) : 0;
     c.innerHTML = '<i style="background-image:url(' + ICON_URL[g.id] + ')"></i><strong>' + esc(itemName(g.id)) + (g.n > 1 ? ' ×' + g.n : '') + '</strong>' + (g.kind === 'fish' ? '<b>' + g.cm + '<small> cm</small></b><em>' + '★'.repeat(st) + '☆'.repeat(3 - st) + '</em>' : '<b class="s">' + (g.kind === 'tr' ? 'おたから！' : 'これは…') + '</b>') + (nw ? '<u>はじめて！</u>' : best ? '<u>新記録！</u>' : '');
     c.hidden = false; c.classList.remove('go'); void c.offsetWidth; c.classList.add('go'); clearTimeout(this._fc); this._fc = setTimeout(() => { c.hidden = true; }, 2600);
+  },
+  dishCard(id, nw) {
+    const c = $('fishCard'), d = ITEMS[id], x = d.eatFx; c.innerHTML = '<i style="background-image:url(' + ICON_URL[id] + ')"></i><strong>' + esc(itemName(id)) + ' ×3</strong><b class="s">' + (x ? esc(POTIONS[x[0]][0].replace('の くすり', '')) + 'の 効き目' : 'ふしぎな味…') + '</b>' + (nw ? '<u>はじめて！</u>' : '');
+    c.hidden = false; c.classList.remove('go'); void c.offsetWidth; c.classList.add('go'); clearTimeout(this._fc); this._fc = setTimeout(() => { c.hidden = true; }, 2600);
+  },
+  // 料理の図鑑：食べた種類と つぎのハートまで
+  paintCookDex(box) {
+    const N = COOK.count(), g = document.createElement('div'); box.innerHTML = ''; g.className = 'dex'; const ex = { F: I.aji, M: I.raw_beef, V: I.carrot, W: I.wheat, E: I.egg, K: I.milk_bucket, A: I.apple };
+    for (const id of CUISINE) { const q = DISHES.find(o => I[o.k] === id), ok = player.ate[id] || player.dish[id], d = document.createElement('div'); d.className = 'dexc' + (ok ? '' : ' no'); const x = ITEMS[id].eatFx;
+      d.innerHTML = '<i style="background-image:url(' + ICON_URL[id] + ')"></i><strong>' + (ok || !q ? esc(itemName(id)) : '？？？') + '</strong><span class="dim">' + esc(q ? q.h : 'かまどや 作業台で') + '</span>' + (ok && q && q.c.length ? '<span class="ckr">' + [...q.c[0]].map(c => '<i style="background-image:url(' + ICON_URL[ex[c]] + ')"></i>').join('＋') + '</span>' : '') + (ok && x ? '<span>' + esc(POTIONS[x[0]][0].replace('の くすり', '')) + ' ' + Math.round(x[1] / 20) + '秒</span>' : '') + (player.ate[id] ? '<b class="eaten">食べた</b>' : ''); g.appendChild(d); }
+    box.appendChild(g); $('notesHead').textContent = '食べた料理 ' + N + '／' + CUISINE.size + '種類。' + (N >= 25 ? 'ハートは いちばん 多い' : 'あと ' + (5 - N % 5) + '種類で ハートが 1つ ふえる');
   },
   paintFishDex(box) {
     let n = 0; box.innerHTML = ''; const g = document.createElement('div'); g.className = 'dex';

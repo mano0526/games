@@ -122,6 +122,9 @@ const audio = {
       case 'trade': [988, 1319, 1760].forEach((f, i) => T(0.16, 'sine', f, f, 0.2, 0.003, null, i * 0.06)); T(0.07, 'square', 2637, 2637, 0.04, 0.002, null, 0.2); break;
       case 'thunder': N(2.2, 'lowpass', 220, 50, 0.7, 0.95, 0.03); N(0.5, 'bandpass', 900, 200, 0.8, 0.5, 0.005); T(1.6, 'sine', 62, 34, 0.5, 0.02); break;
       case 'page': N(0.09, 'highpass', 2600, 4200, 0.8, 0.3, 0.01); N(0.13, 'bandpass', 1500, 3200, 1, 0.3, 0.02, 0.09); break;
+      case 'potin': T(0.12, 'sine', 420 * r, 170, 0.3); N(0.18, 'lowpass', 1600, 500, 1, 0.25); break;
+      case 'gutsu': for (let i = 0; i < 4; i++) T(0.07, 'sine', 150 + Math.random() * 120, 320, 0.13, 0.01, null, i * 0.09); break;
+      case 'dekita': [523, 659, 784, 1047].forEach((f, i) => T(0.28, 'triangle', f, 0, 0.22, 0.004, null, i * 0.08)); T(0.5, 'sine', 2093, 0, 0.1, 0.004, null, 0.34); break;
       case 'bong': T(2.4, 'sine', 196, 0, 0.3, 0.004); T(1.6, 'sine', 392.6, 0, 0.12, 0.004); T(1, 'sine', 588, 0, 0.07, 0.003); N(0.04, 'bandpass', 1200, 900, 2, 0.15); break;
       case 'treasure': [1319, 1568, 1976, 2637].forEach((f, i) => T(0.35, 'sine', f, 0, 0.18, 0.004, null, i * 0.07)); break;
       case 'dawn': T(1.4, 'sine', 784, 0, 0.16, 0.02); T(1.6, 'sine', 1175, 0, 0.13, 0.02, null, 0.28); T(1.9, 'sine', 1568, 0, 0.1, 0.02, null, 0.56); break;

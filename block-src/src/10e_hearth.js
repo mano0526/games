@@ -25,7 +25,7 @@ const HEARTH = {
   deco(w, x, y, z) { const S = new Map(); for (let b = -5; b <= 8; b++) for (let c = -10; c <= 10; c++) for (let a = -10; a <= 10; a++) { const id = w.getBlock(x + a, y + b, z + c), g = id ? DECO[id] : 0; if (g && !S.has(g)) S.set(g, id === B.farmland ? I.iron_hoe || B.farmland : id); } return S; },
   tick(w) {
     RAID.tick(w); if (w.tick % 20 || player.dead || player.mode !== 0) return; const h = this.guard(w, player.x, player.y, player.z); this.cur = h; if (!h) return;
-    if (h.lv >= 2 && player.hp < 20 && w.tick % 60 === 0) { player.hp = Math.min(20, player.hp + 1); fxPuff(player.x, player.y + 1, player.z, 4, 1, 0.75, 0.35, { glow: true, speed: 0.5, life: 0.8, size: 0.06, up: 1, grav: 0, spread: 0.6 }); }
+    if (h.lv >= 2 && player.hp < player.maxHp() && w.tick % 60 === 0) { player.hp = Math.min(player.maxHp(), player.hp + 1); fxPuff(player.x, player.y + 1, player.z, 4, 1, 0.75, 0.35, { glow: true, speed: 0.5, life: 0.8, size: 0.06, up: 1, grav: 0, spread: 0.6 }); }
     if (h.lv >= 4) player.fx.speed = Math.max(player.fx.speed || 0, 30);
     if (h.lv >= 3 && (!w.net || w.net.owns(h.x >> 4, h.z >> 4))) for (let i = 0; i < 14; i++) { const x = h.x + rnd(33) - 16, z = h.z + rnd(33) - 16; for (let y = h.y + 5; y > h.y - 6; y--) { const id = w.getBlock(x, y, z); if (!id) continue; if (SHAPE[id] === S_CROP) { const m = w.getMeta(x, y, z); if (m < 3 && Math.random() < 0.12) { w.setBlock(x, y, z, id, m + 1); fxPuff(x + 0.5, y + 0.4, z + 0.5, 4, 1, 0.85, 0.4, { glow: true, speed: 0.5, life: 0.7, size: 0.05, up: 0.8, grav: 0 }); } } break; } }
   },

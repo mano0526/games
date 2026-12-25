@@ -1,14 +1,14 @@
 // ---------------- くらしの物：すわる・かざる・柱時計・しょいこ ----------------
 // 飾る家具の中身は チェストと同じ入れ物（27マス）の 先頭だけを使う。だから 保存も みんなの世界も、こわした時に 中身が出るのも 今までのしくみのまま
 const HOME_N = {}; HOME_N[B.tana] = 3; HOME_N[B.gaku] = 1; HOME_N[B.ueki] = 1; HOME_N[B.dai] = 1;
-for (const id of [B.tana, B.gaku, B.ueki, B.dai, B.tokei]) KM[id] = K_POLL;   // チャンクの からくり表に 入れて、さがす手間を なくす
+for (const id of [B.tana, B.gaku, B.ueki, B.dai, B.tokei, B.nabe]) KM[id] = K_POLL;   // チャンクの からくり表に 入れて、さがす手間を なくす
 const HOME = {
   list: [], at: 0, bell: 0, lastT: -1,
   scan(w) {
     const L = this.list; L.length = 0; const pc = Math.floor(player.x) >> 4, pz = Math.floor(player.z) >> 4;
     for (let cz = pz - 2; cz <= pz + 2; cz++) for (let cx = pc - 2; cx <= pc + 2; cx++) {
       const c = w.getChunk(cx, cz); if (!c || c.stage < 2 || !c.mech || !c.mech.size) continue;
-      for (const [i, id] of c.mech) if (id === B.tokei || HOME_N[id]) {
+      for (const [i, id] of c.mech) if (id === B.tokei || id === B.nabe || HOME_N[id]) {
         const x = cx * 16 + (i & 15), y = i >> 8, z = cz * 16 + ((i >> 4) & 15), d = Math.hypot(x + 0.5 - player.x, y - player.y, z + 0.5 - player.z); if (d < 30) L.push({ x, y, z, id, m: c.meta[i], d });
       }
     }
@@ -37,6 +37,7 @@ const HOME = {
       if (w.getBlock(q.x, q.y, q.z) !== q.id) continue; const x = q.x + 0.5 - cam.x, y = q.y - cam.y, z = q.z + 0.5 - cam.z;
       lightRGB(w.getLightRaw(q.x, q.y, q.z), _lcE); const r = _lcE[0], g = _lcE[1], b = _lcE[2], f = q.id === B.dai || q.id === B.ueki ? q.m & 3 : (q.m + 2) & 3, d = F4[f], yaw = Math.atan2(d[0], d[1]);
       const base = (dx, dy, dz) => { m4Translate(_mm, x + d[1] * dx + d[0] * dz, y + dy, z - d[0] * dx + d[1] * dz); m4RotY(_mr, yaw); m4Mul(_mm, _mm, _mr); };
+      if (q.id === B.nabe) { COOK.draw(w, q, x, y, z, r, g, b); continue; }
       if (q.id === B.tokei) {   // 短い針は 1日で2まわり（本物の時計と同じ）、長い針は 1時間で1まわり
         const h = (w.time / 1000 + 6) % 24, A = [[h / 12, 2.1, 0.5], [h % 1, 3, 0.32]];
         for (let i = 0; i < 12; i += 3) { base(0, 10.5 / 16, -3.95 / 16); m4RotZ(_mr, -i / 12 * 6.2832); m4Mul(_mm, _mm, _mr); m4Scale(_mr, 1 / 16, 1 / 16, 1 / 16); m4Mul(_mm, _mm, _mr); addColorBox(dynCol, _mm, -0.25, 2.5, 0, 0.25, 3.2, 0.1, 0.3 * r, 0.22 * g, 0.18 * b, 1); }
@@ -65,7 +66,7 @@ const HOME = {
   },
   stand() { const p = player; if (!p.sit) return; p.y = p.sit.y + 0.52; p.sit = null; p.vy = 2.5; p.fallDist = 0; },
   tick(w) {
-    const p = player; if (p.sit) { p.sit.t++; if (!BLOCKS[w.getBlock(p.sit.x, p.sit.y, p.sit.z)].sit || p.dead || p.hurtT > 8) this.stand(); else if (p.mode === 0) { p.exh = 0; if (w.tick % 40 === 0 && p.hp < 20 && p.food > 6) { p.hp = Math.min(20, p.hp + 1); ui.bumpHearts(); } } }
+    const p = player; if (p.sit) { p.sit.t++; if (!BLOCKS[w.getBlock(p.sit.x, p.sit.y, p.sit.z)].sit || p.dead || p.hurtT > 8) this.stand(); else if (p.mode === 0) { p.exh = 0; if (w.tick % 40 === 0 && p.hp < p.maxHp() && p.food > 6) { p.hp = Math.min(p.maxHp(), p.hp + 1); ui.bumpHearts(); } } }
     // 柱時計：日ぐれ前と 夜明け前に 鳴って 知らせる（近くにいる時だけ）
     const T = w.time; if (!w.dim && this.lastT >= 0) for (const [at, msg] of [[11500, '柱時計が 鳴った… もうすぐ 夜'], [23000, '柱時計が 鳴った… もうすぐ 朝']]) if (this.lastT < at && T >= at && T - at < 200) { const q = this.list.find(o => o.id === B.tokei && o.d < 24); if (q) { this.bell = 3; this.bq = q; ui.toast(msg, 4); } }
     this.lastT = T; if (this.bell > 0 && w.tick % 22 === 0) { this.bell--; sfxAt('bong', this.bq.x, this.bq.y, this.bq.z); fxPuff(this.bq.x + 0.5, this.bq.y + 1, this.bq.z + 0.5, 4, 1, 0.85, 0.4, { glow: true, speed: 0.5, life: 0.8, size: 0.05, up: 1 }); }
