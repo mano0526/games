@@ -24,6 +24,7 @@ export class Gfx{
  // 絵。q.tex で 小さくして 使う
  tex(n,o={}){if(this.tx[n])return this.tx[n];const t=new T.Texture();t.wrapS=t.wrapT=o.rep===0?T.ClampToEdgeWrapping:T.RepeatWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=o.rep===0?1:8;t.flipY=false;t.colorSpace=o.srgb?T.SRGBColorSpace:T.NoColorSpace;t.name=n;const s=(o.rep===0&&!o.sm)?1:this.q.tex;
   t.ready=fetch(this.base+'t/'+n+'.webp').then(r=>{if(!r.ok)throw Error('絵 '+n);return r.blob()}).then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'})).then(async b=>{if(s<1&&b.width>512)b=await createImageBitmap(b,{resizeWidth:b.width*s|0,resizeHeight:b.height*s|0,premultiplyAlpha:'none',colorSpaceConversion:'none',resizeQuality:'high'});t.image=b;t.needsUpdate=true;return t}).catch(e=>{console.error(String(e));return t});if(this.wait)this.wait(t.ready);return this.tx[n]=t}
+ flatTex(){return this.flatN??=(()=>{const t=new T.DataTexture(new Uint8Array([128,128,128,255]),1,1);t.needsUpdate=true;return t})()}
  shader(d,u,o={}){const df={SHN:this.q.shn,...d};const uu={...this.U,...u};const m=new T.ShaderMaterial({glslVersion:T.GLSL3,defines:df,uniforms:uu,vertexShader:o.vs||G.VS,fragmentShader:o.fs||(G.FS.replace('void main(){',G.TB0+'\nvoid main(){')),side:o.side??T.FrontSide,...(o.m||{})});return m}
  // 材質の表 → シェーダー
  mat(name,mode,grp){const key=name+'|'+mode+'|'+grp;if(this.M[key])return this.M[key];const J=this.J;let k=J.mat[name],d={},f=v=>({value:v});const u={};
@@ -33,7 +34,9 @@ export class Gfx{
   const me=k.me||0;u.uTint=f(C(k.tint));u.uDc=f(C(k.dc,[.1,.07,.045]));u.uWc=f(C(k.wc,[.5,.4,.3]));u.uEc=f(C(k.emc));u.uEm=f(k.em||0);u.uM=f(new T.Vector4(hasR?ro[0]:0,hasR?ro[1]:(ro[1]||.5),me,k.ns??1));if(/cleaner|bleach/.test(name))u.uTint.value.set(.30,.34,.36);u.uK=f(new T.Vector4((k.dirt??0)*(me>.5?.35:1),k.wear||0,k.coat||0,0));u.uSc=f(1);u.uFlat=f(0);u.uWet=f(0);u.uLx=f(1);u.uLy=f(1);u.uSoup=f(new T.Vector4());u.uAb=f(C());u.uSs=f(C());if(k.em)d.EMI=1;if(k.coat)d.COAT=1;
   let side=T.FrontSide;if(['noren','paper','lantern','lantern2','banner'].includes(name)||/leaves/.test(name)||name==='mesh'||/^(menu|poster|sign|shikishi|kyoka|note|ticket|nori)/.test(name.replace('i_',''))||grp==='item')side=T.DoubleSide;
   if(mode==='lm'){d.LMAP=1;side=T.DoubleSide;const g=grp;u.tLm=f(this.lm[g]);u.tLd=f(this.lm[g]);u.tMk=f(this.lm['m'+g]);u.uLx.value=J.lm[g];u.uLy.value=J.lm[g+'d']||1;(this.lmu??=[]).push([u,g])}
-  else if(mode==='pv'){d.PV=1;d.VCOL=1;u.uLx.value=J.geo.mx[''];u.uLy.value=J.geo.mx.d||1}
+  // 天井：灯りが 笠で さえぎられて 板も はりも 黒くつぶれていた。まわりから はね返る光を 足し、すすけた 木の色に
+  if(name==='ceil'){u.uLx.value*=2.5;u.uLy.value*=2.3;u.uTint.value.multiply(C([1.05,1.10,1.12]));u.uM.value.w=1.5}if(name==='beam'){u.uLx.value*=1.9;u.uLy.value*=1.7;u.uM.value.w=1.3}
+  if(mode==='pv'){d.PV=1;d.VCOL=1;u.uLx.value=J.geo.mx[''];u.uLy.value=J.geo.mx.d||1}
   if(grp==='item'){d.VCOL=1;d.SOUPY=1;if(!me)d.SOFT=1}
   if(name==='i_mesh'||name==='mesh')d.ATEST='.5';
   let o={side};if(name==='noren'&&grp==='dyn'){d.SWAY=1;u.uSw=f(new T.Vector4(2.24,.55,1,0));this.noren=u.uSw.value}
