@@ -1,0 +1,12 @@
+// 朝の小山の 巣と たまご
+const out=[],ck=(n,v)=>out.push((v?'OK ':'NG ')+n);const Z=g.bz,M=Z.TA;const fresh=async()=>{Z.stop();g.SV.tier=0;localStorage.removeItem('hari_biz1');await g.start('biz');g.intro=0;S(3);return Z.B};
+const to=()=>{const E=Z.B.eg;g.hu.place(E.x+.25,E.z+.95,Math.PI);g.rch=g.low=g.work=0;g.fixP=g.ca0=null;S(2)},look=p=>{const c=g.cam.position,dx=p.x-c.x,dy=p.y-c.y,dz=p.z-c.z;g.yaw=Math.atan2(dx,dz);g.pitch=-Math.atan2(dy,Math.hypot(dx,dz))};
+const tap=()=>{g.digDown();S(2);g.digUp();S(25)};
+let B=await fresh(),E=B.eg;ck('巣が ある',M.on&&M.L.every(e=>e.g.visible));const nd=()=>g.items.find(i=>i.role==='needle'&&i.no===0);ck('針は 巣の 真下・浅い',Math.hypot(nd().p.x-E.x,nd().p.z-E.z)<.01&&g.hay.H(E.x,E.z)-nd().p.y<.09);ck('大物と 重ならない',Z.F.L.filter(f=>f.on).every(f=>Math.hypot(f.x-E.x,f.z-E.z)>f.r+.3));
+to();let y=B.yen;for(const e of M.L){S(60);for(let i=0;i<8&&!M.near;i++){look(e.g.position);S(2)}if(!M.near)out.push('近くない');tap()}ck('そっと 三つ '+E.s+' ＋'+(B.yen-y),E.s.join()==='1,1,1'&&B.yen>y);ck('藁は 掘れていない',B.load===0);ck('針が 光る',nd().sn>g.time||nd().sn>0);S(40);
+let k=0;while(!nd().got&&k++<16&&!g.hold){S(50);look({x:nd().p.x,y:nd().ex?nd().p.y+.024:g.hay.H(E.x,E.z),z:nd().p.z});S(2);tap()}for(let i=0;i<8&&!B.ok;i++)S(30);ck('つづけて つまむと 無傷の針 '+k+'回',nd().got&&B.ok===1);
+B=await fresh();E=B.eg;to();for(let i=0;i<10;i++){look({x:E.x,y:g.hay.H(E.x,E.z),z:E.z});S(1)}g.digDown();S(40);g.digUp();S(30);ck('大きく掘ると 割れる '+E.s,E.s.includes(2)&&M.L.some(e=>e.b.visible));Z.save();const s0=E.s.join();Z.stop();ck('やめると 消える',!M.root.visible);await g.start('biz');g.intro=0;S(3);ck('つづきから 同じ '+Z.B.eg.s,Z.B.eg.s.join()===s0);
+B=await fresh();E=B.eg;S(30*8);const h=M.L[0].g.position.y;g.hay.dig(E.x,E.z,.5,.3);S(40);ck('まわりが へると 下がる',M.L[0].g.position.y<h-.1&&M.L.every(e=>e.g.position.y>=.02));
+{B=await fresh();Z.save();const b=JSON.parse(localStorage.hari_biz1);delete b.eg;B.done=true;Z.stop();localStorage.hari_biz1=JSON.stringify(b);await g.start('biz');g.intro=0;S(5);ck('前の版の保存でも 動く',!M.on)}
+{Z.save();const b=JSON.parse(localStorage.hari_biz1);Z.B.done=true;Z.stop();localStorage.hari_biz1=JSON.stringify({...b,mt:1,nn:3,hay:null,it:null,fd:null,v0:0});await g.start('biz');g.intro=0;S(5);ck('ほかの山には ない',!M.on&&!M.root.visible)}
+return out.join('\n')
