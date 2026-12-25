@@ -39,11 +39,12 @@ function mobTarget(e) {
     const d = Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z);
     if (d < bd) { bd = d; best = p; }
   }
-  return best;
+  return e.raid ? RAID.target(e, best, bd) : best;
 }
 function hitTarget(T, amount, fx, fz, kb, src) {
   amount *= game.world && game.world.day <= 1 ? 0.7 : 1;   // 1日目は 少し やさしい
-  if (T === player) player.damage(amount, fx, fz, kb, src);
+  if (T.hearth) RAID.hit(amount, fx, fz);
+  else if (T === player) player.damage(amount, fx, fz, kb, src);
   else net.dm(T.pid, { t: 'dmg', a: r2(amount), x: r2(fx), z: r2(fz), k: kb, s: src });
 }
 function nearestPlayerDist(x, y, z) {
@@ -64,7 +65,7 @@ function offloadEnt(world, e) {
 function handOver(e) {
   const p = net.nearPeer(e.x, e.z); if (!p) return;
   const dl = Math.hypot(player.x - e.x, player.z - e.z);
-  if (net._npd + 10 < dl && dl > 18) netGive(e, p.pid);
+  if (net._npd + 10 < dl && dl > 18 && !e.raid) netGive(e, p.pid);
 }
 function netGive(e, pid) {
   net.dm(pid, { t: 'give', n: e.nid, m: mobRec(e).concat([e.awake ? 1 : 0, Math.ceil(e.hp)]) });   // 8番目＝起きているか、9番目＝体力
@@ -238,6 +239,7 @@ net.onDm = function (raw) {
     case 'boom': if (from && from.dim === this.world.dim) blast(this.world, +m.x || 0, +m.y || 0, +m.z || 0, clamp(+m.a || 0, 0, 40), clamp(+m.r || 0, 0, 8), String(m.s || '').slice(0, 20), false); break;   // ほかの人の端末が受け持つ はじけ（自分へのダメージは ここで決める）
     case 'use': { const e = ownEnt(m.n); if (e && e.kind === 'mob' && typeof m.a === 'string') applyMobUse(e, m.a, m.f, m.c | 0); break; }   // ほかの人が、自分の動かしている動物に えさ・ハサミなどを使った
     case 'adopted': if (Array.isArray(m.ids)) for (const nid of m.ids) { const e = ownEnt(nid); if (e) { e.dead = true; e._ns = ''; } } break;   // 通信が切れている間に、ほかの人が引き取った分
+    case 'raid': if (from && from.dim === this.world.dim) RAID.recv(m, from); break;   // よび火の夜の 灯の体力と波
     case 'kill': player.onKill({ type: m.ty }); break;
   }
 };

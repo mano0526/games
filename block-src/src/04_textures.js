@@ -485,8 +485,12 @@ function buildTextures() {
   newTex('uchidashi', p => { p.copy('stone'); edge(p, C('#c2c4c8'), C('#5a5c61')); p.rect(4, 4, 8, 8, C('#6a6c71')); p.rect(5, 5, 6, 6, C('#17181b')); p.rect(7, 5, 2, 6, C('#3a3c42')); for (const [x, y] of [[2, 2], [13, 2], [2, 13], [13, 13]]) p.px(x, y, C('#4a4c52')); });
   newTex('otobako', p => { p.copy('planks_walnut'); edge(p, C('#a87a4a'), C('#3e2814')); for (const y of [5, 7, 9, 11]) p.rect(4, y, 8, 1, C('#24160a')); });
   newTex('otobako_top', p => { p.copy('planks_walnut'); edge(p, C('#a87a4a'), C('#3e2814')); p.rect(5, 9, 3, 3, C('#f0d890')); p.rect(7, 4, 1, 6, C('#f0d890')); p.rect(8, 4, 3, 1, C('#f0d890')); p.rect(10, 5, 1, 2, C('#f0d890')); });
+  newTex('tomo_side', p => { p.copy('stone_bricks'); p.mul(0.82); for (let x = 0; x < 16; x++) { p.px(x, 3, C('#c9a24a')); p.px(x, 4, C('#8a6a2a')); p.px(x, 14, C('#c9a24a')); } });
+  newTex('tomo_top', p => { p.copy('stone'); p.mul(0.8); edge(p, C('#c9a24a'), C('#8a6a2a')); for (let i = 2; i < 14; i++) { p.px(i, 2, C('#c9a24a')); p.px(i, 13, C('#8a6a2a')); p.px(2, i, C('#c9a24a')); p.px(13, i, C('#8a6a2a')); } });
+  newTex('tomo_coal', p => { p.speckle(CP(['#ff9a3a', '#e8622a', '#ffd27a', '#7a2a14', '#c8461e'])); });
   { const add = (n, rows, pal) => newTex(n, p => p.d.set(sprite(rows, P(pal))));
     add('hibiki_i', ['', '', '....aaaaaa......', '...abbbbbba.....', '..abaaaaaaba....', '..aba....aba....', '..aba.aa.aba....', '..aba.abaaba....', '..aba..aaaba....', '..abaaaaaaba....', '...abbbbbbaaa...', '....aaaaaaabba..', '..........aabba.', '............aac.', '.............cc.'], { a: '#28504b', b: '#6fe0c4', c: '#c9cdd4' });
+    add('tomo_i', ['.......y........', '......yoy.......', '.....yoooy......', '....yoowooy.....', '....yowwwoy.....', '....yowwwoy.....', '..ggggggggggg...', '..gsssssssssg...', '...sSsSsSsSs....', '....ggggggg.....', '......sSs.......', '......sSs.......', '......sSs.......', '....ggggggg.....', '...sSsSsSsSs....', '................'], { y: '#e8622a', o: '#ff9a3a', w: '#ffe9a0', g: '#c9a24a', s: '#7e8085', S: '#5c5e63' });
     add('lever_i', ['', '..........rr....', '.........rRr....', '.........rr.....', '........ht......', '.......ht.......', '......ht........', '......ht........', '.....ht.........', '.....ht.........', '..dddhtddddd....', '..dcccccccgd....', '..dcgcccgccd....', '..dccccgcccd....', '..dddddddddd....'], { r: '#8a2018', R: '#e8604a', h: '#8f6d40', t: '#5c4327', d: '#55575c', c: '#8f9195', g: '#74767b' });
     add('button_i', ['', '', '', '', '....dddddddd....', '...dkkkkkkkkd...', '...dkllllllkd...', '...dklccccskd...', '...dklccccskd...', '...dkssssskkd...', '...dkkkkkkkkd...', '....dddddddd....'], { d: '#2e3034', k: '#4a4c52', l: '#b6b8bc', c: '#8f9195', s: '#6a6c71' }); }
   // ---- かざり ----
@@ -849,7 +853,7 @@ function itemParts(id) {
     case S_FENCE: case S_WALL: case S_PANE: return shapeParts(b.shape, 0, 10, false);
     case S_GATE: case S_TRAP: case S_LANTERN: case S_FIRE: return shapeParts(b.shape, 0, 0, b.big);
     case S_LAYER: return [[0, 0, 0, 16, b.lh || 2, 16]];
-    case S_KARA: return karaParts(id, 4).map(q => q[0]);
+    case S_KARA: return karaParts(id, 4).filter(q => q[1] !== 'none').map(q => q[0]);
   }
   return null;
 }

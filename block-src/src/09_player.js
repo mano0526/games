@@ -632,7 +632,7 @@ class Player {
     } else if (id === B.hanten || id === B.okure) { if (!world.hasSupport(id, 0, px, py, pz)) return false; meta = lf; }
     else if (BLOCKS[id].support) { if (!world.hasSupport(id, 0, px, py, pz)) return false; }
     else if (BLOCKS[id].facing) meta = toward;
-    else if (ISLEAF[id]) meta = 1;
+    else if (ISLEAF[id] || id === B.tomoshibi) meta = 1;
     if (SOLID[id]) {
       for (const b of collisionBoxes(id, meta, 15)) {
         if (px + b[0] < this.x + this.hw && px + b[3] > this.x - this.hw && py + b[1] < this.y + this.h && py + b[4] > this.y && pz + b[2] < this.z + this.hw && pz + b[5] > this.z - this.hw) return false;
@@ -756,6 +756,7 @@ class Player {
       if (m & 4) { const f = m & 3, d = F4[f], away = (this.x - (t.x + 0.5)) * d[0] + (this.z - (t.z + 0.5)) * d[1] > 0; if (away) m = (m & ~3) | ((f + 2) & 3); }   // 自分とは反対がわへ開く
       world.setBlock(t.x, t.y, t.z, t.id, m, 1); sfxAt('door', t.x, t.y, t.z);
     } else if (kind === 'trap') { world.setBlock(t.x, t.y, t.z, t.id, t.meta ^ 4, 1); sfxAt('door', t.x, t.y, t.z); }
+    else if (kind === 'hearth') { ui.open('hearth', null, t); sfx('click'); }
     else if (kind === 'lever' || kind === 'button' || kind === 'okure' || kind === 'otobako') KARA.touch(world, t, kind, this);
     else if (kind === 'sign') ui.editSign(t.x, t.y, t.z);
     else if (kind === 'bed') {

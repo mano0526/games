@@ -393,8 +393,12 @@ function meshSection(world, c, sy) {
         case S_KARA: {
           const l = nbLight(pi);
           for (const [q, tx, glow, md] of karaParts(id, meta)) {
+            if (tx === 'none') continue;   // 当たり判定だけの箱
             _tl6.set(tl); if (tx) { if (md === 1 || md === 2) _tl6[2] = TEX[tx]; else if (md === 3) { _tl6[0] = _tl6[1] = _tl6[4] = _tl6[5] = TEX[tx]; } else _tl6.fill(TEX[tx]); }
             emitBox(mbC, bx, by, bz, q[0], q[1], q[2], q[3], q[4], q[5], _tl6, pi, md === 1 ? meta & 3 : 2, true, glow ? (l & 0xF0) | 15 : l);
+          }
+          if (id === B.tomoshibi) {   // ほのお：段が高いほど 大きい
+            const w = 4 + (meta & 7) * 0.8, h = 9 + (meta & 7) * 2, uv = [0, 16, 16, 16, 16, 0, 0, 0], fl = TEX.fire_0; for (const k of [1, -1]) quadP(mbC, [bx + 8 - w, by + 13, bz + 8 - w * k, bx + 8 + w, by + 13, bz + 8 + w * k, bx + 8 + w, by + 13 + h, bz + 8 + w * k, bx + 8 - w, by + 13 + h, bz + 8 - w * k], fl, uv, sky, 240, 255, 0, 2, true);
           }
           break;
         }

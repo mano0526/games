@@ -152,6 +152,11 @@ p { margin: 0 0 8px; }
 #enchOpts .btn span { color: #d9c2ff; white-space: nowrap; } #enchOpts .btn small { font-size: .78em; color: var(--ink-dim); white-space: nowrap; }
 #enchOpts .dim { line-height: 1.5; }
 #enchOpts .btn:disabled { opacity: .5; cursor: default; }
+#hearthBox { display: flex; flex-direction: column; align-items: stretch; gap: calc(var(--s) * .12); width: calc(var(--s) * 9.2); font-size: var(--f, 14px); }
+#hearthBox i { display: inline-block; width: calc(var(--s) * .5); height: calc(var(--s) * .5); background: center/contain no-repeat; image-rendering: pixelated; vertical-align: middle; } #hearthBox p { margin: 0; } #hearthBox small { color: var(--ink-dim); font-size: .82em; line-height: 1.35; }
+.hlv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; } .hlv span { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 4px 3px; border: 2px solid #0003; opacity: .5; font-size: .78em; line-height: 1.25; } .hlv b { font: 700 calc(var(--s) * .5)/1 var(--font-display); } .hlv .on { opacity: 1; background: #ffcf6a; color: #3a2408; border-color: #b06a1a; } .hlv .on small { color: #5a3a10 !important; } .hlv .nx { opacity: .9; border-style: dashed; border-color: #b06a1a; }
+.hreq { padding: 5px 8px; border-left: 6px solid #b8463a; background: #0001; display: flex; flex-direction: column; gap: 2px; } .hreq.ok { border-color: #4c9a3a; } .hreq .hd { min-height: 1.2em; }
+#bossbar.tomo .bar { outline-color: #c9822a; } #bossbar.tomo .bar i { background: linear-gradient(#ffd27a, #e8762a); } #bossbar.tomo.low .bar i { background: linear-gradient(#ff8a6a, #d8301c); } #bossbar.tomo.low { animation: fshake .09s steps(2) infinite alternate; }
 #tradeOpts { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--s) * .1); width: calc(var(--s) * 9.2); }
 #tradeOpts .btn { flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: calc(var(--s) * 1.5); width: 100%; line-height: 1.2; padding: calc(var(--s) * .06) 4px; }
 #tradeOpts .tr { display: flex; align-items: center; gap: calc(var(--s) * .08); font-weight: 700; }

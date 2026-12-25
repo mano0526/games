@@ -577,7 +577,8 @@ function mobTick(world, e) {
     } else if (pd3 > 26) e.awake = false;
   } else if (d.hostile) {
     if (e.type === 'yumikage') {   // はなれて 弓をうつ。近づかれると さがる
-      if (canTarget && pd3 < 20) {
+      if (canTarget && T.hearth) { chasing = true; wantYaw = Math.atan2(-pdx, -pdz); wantSpeed = pdist > 9 ? d.speed : 0; }
+      else if (canTarget && pd3 < (e.raid ? 40 : 20)) {
         chasing = true; wantYaw = Math.atan2(-pdx, -pdz);
         if (e.age % 5 === 0) e.see = losTo(world, e, T);
         wantSpeed = !e.see ? d.speed : pdist > 12 ? d.speed : pdist < 5 ? -d.speed * 0.7 : 0;
@@ -609,12 +610,12 @@ function mobTick(world, e) {
       } else wander(world, e, d);
     } else if (e.type === 'oogumo') {
       const lit = world.lightLevel(Math.floor(e.x), Math.floor(e.y + 0.4), Math.floor(e.z)) > 11;   // 明るい所では おとなしい
-      if (canTarget && pd3 < 18 && (e.mad > 0 || !lit)) {
+      if (canTarget && pd3 < (e.raid ? 70 : 18) && (e.mad > 0 || !lit)) {
         chasing = true; wantYaw = Math.atan2(-pdx, -pdz); wantSpeed = d.speed;
         if (pdist < 1.5 && Math.abs(pdy) < 1.5) { wantSpeed = 0; if (e.atkCd === 0) { e.atkCd = 22; e.swing = 8; hitTarget(T, d.dmg * DIFF_DMG[game.diff], e.x, e.z, 5, d.name); } }
         else if (e.onGround && pdist > 2.2 && pdist < 5.5 && --e.timer <= 0) { e.timer = 40 + rnd(40); e.vy = 7.6; e.vx = pdx / pdist * 7; e.vz = pdz / pdist * 7; e.kb = 8; sfxAt('hop', e.x, e.y, e.z); }
       } else wander(world, e, d);
-    } else if (canTarget && pd3 < (e.mad > 0 ? 40 : 22)) {
+    } else if (canTarget && pd3 < (e.raid ? 70 : e.mad > 0 ? 40 : 22)) {
       chasing = true;
       wantYaw = Math.atan2(-pdx, -pdz); wantSpeed = d.speed * (e.type === 'zombi' && e.mad > 0 ? 1.65 : 1);
       if (e.type === 'zombi' && e.hitH && e.age % 28 === 0) {   // とびらの前では どんどん たたく（こわれない）
@@ -901,6 +902,7 @@ function trySpawnHostile(world, R) {
   const c = world.getChunk(x >> 4, z >> 4), y = findFloor(world, x, 2 + rnd(Math.min(CH - 4, c.maxY + 2)), z);
   if (y === null || !spawnSpot(world, x, y, z) || !darkEnough(world, x, y, z)) return false;
   if (nearestPlayerDist(x + 0.5, y, z + 0.5) < 24) return false;
+  if (HEARTH.guard(world, x, y, z)) return false;   // まもりの灯の まわりでは 生まれない
   const ws = game.worldSpawn; if (Math.hypot(ws.x - x, ws.y - y, ws.z - z) < 24) return false;
   if (world.biomeAt(x, z) === BIOME.MUSHROOM) return false;   // キノコの島には敵が出ない
   const under = (world.getLightRaw(x, y, z) >> 4) < 4, below = world.getBlock(x, y - 1, z), rr = Math.random();

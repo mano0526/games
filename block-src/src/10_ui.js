@@ -157,7 +157,8 @@ const ui = {
       }
       if (t !== this.lastInfo) { this.lastInfo = t; $('info').textContent = t; }
       const boss = game.boss && !game.boss.dead ? game.boss : null;
-      $('bossbar').hidden = !boss; if (boss) { $('bossFill').style.width = Math.max(0, boss.hp / boss.maxHp * 100) + '%'; const bn = MOBS[boss.type].name; if (this._bn !== bn) { this._bn = bn; $('bossName').textContent = bn; } }
+      const rv = boss ? null : RAID.view(); $('bossbar').classList.toggle('tomo', !!rv); if (rv) { $('bossFill').style.width = Math.max(0, rv.hp / rv.max * 100) + '%'; const bn = 'まもりの灯　' + (rv.wave ? '波 ' + rv.wave + '/' + rv.waves + '　のこり ' + rv.n : 'もうすぐ 来る…'); if (this._bn !== bn) { this._bn = bn; $('bossName').textContent = bn; } $('bossbar').classList.toggle('low', rv.hp < rv.max * 0.3); }
+      $('bossbar').hidden = !boss && !rv; if (boss) { $('bossFill').style.width = Math.max(0, boss.hp / boss.maxHp * 100) + '%'; const bn = MOBS[boss.type].name; if (this._bn !== bn) { this._bn = bn; $('bossName').textContent = bn; } }
     }
     $('fxWater').style.opacity = p.headIn === 1 ? 1 : 0; $('fxLava').style.opacity = p.headIn === 2 ? 1 : 0;
     const eb = $('eatbar'); if (p.eating > 0) { eb.style.display = 'block'; $('eatFill').style.width = Math.min(100, p.eating / 1.5 * 100) + '%'; } else if (eb.style.display !== 'none') eb.style.display = 'none';
@@ -484,8 +485,8 @@ const ui = {
     this.screen = kind; this.ent = ent || null; this.entPos = pos || null; this.slots = [];
     const top = $('scrTop'); top.innerHTML = ''; $('scrInv').innerHTML = ''; $('scrHot').innerHTML = '';
     const creative = player.mode === 1 && kind === 'inv';
-    $('scrTitle').textContent = kind === 'table' ? '作業台' : kind === 'furnace' ? 'かまど' : kind === 'chest' ? (pos && game.world.getBlock(pos.x, pos.y, pos.z) === B.uchidashi ? 'うちだし箱' : 'チェスト') : kind === 'ench' ? 'ちからの台' : kind === 'trade' ? 'こうかん：' + VJOBS[ent.vs & 3] : '持ち物';
-    this.enchS = null; $('bSort').hidden = creative || kind === 'trade' || kind === 'ench' || kind === 'furnace'; $('bStash').hidden = kind !== 'chest'; $('scrNotes').hidden = kind !== 'inv';
+    $('scrTitle').textContent = kind === 'table' ? '作業台' : kind === 'furnace' ? 'かまど' : kind === 'chest' ? (pos && game.world.getBlock(pos.x, pos.y, pos.z) === B.uchidashi ? 'うちだし箱' : 'チェスト') : kind === 'hearth' ? 'まもりの灯' : kind === 'ench' ? 'ちからの台' : kind === 'trade' ? 'こうかん：' + VJOBS[ent.vs & 3] : '持ち物';
+    this.enchS = null; $('bSort').hidden = creative || kind === 'trade' || kind === 'ench' || kind === 'furnace' || kind === 'hearth'; $('bStash').hidden = kind !== 'chest'; $('scrNotes').hidden = kind !== 'inv';
     const hasRec = (kind === 'inv' && !creative) || kind === 'table';
     $('recipes').style.display = hasRec ? '' : 'none';
     $('screen').classList.toggle('wide2', creative); $('screen').classList.toggle('norec', !hasRec && !creative);   // 画面の形（マスの大きさの決め方）
@@ -526,12 +527,13 @@ const ui = {
       const a = mk('g1'); this.addSlot(a, { t: 'ench', a: this.enchS, i: 0 }).title = '力をこめる物';
       const b = mk('g1'); this.addSlot(b, { t: 'ench', a: this.enchS, i: 1 }).title = 'ひかりの粉';
       const o = mk(''); o.id = 'enchOpts';
+    } else if (kind === 'hearth') { const o = mk(''); o.id = 'hearthBox'; o.addEventListener('click', (e) => { const b = e.target.closest('.btn'); if (b) this.hearthGo(b.dataset.a); }); this.paintHearth();
     } else if (kind === 'trade') { const o = mk(''); o.id = 'tradeOpts'; this.tradeT = 0;
     } else if (kind === 'chest') { const g = mk('grid9'); for (let i = 0; i < 27; i++) this.addSlot(g, { t: 'chest', a: ent.items, i }); }
     for (let i = 9; i < 36; i++) this.addSlot($('scrInv'), { t: 'inv', a: player.inv, i });
     for (let i = 0; i < 9; i++) this.addSlot($('scrHot'), { t: 'inv', a: player.inv, i });
     $('scrHelp').textContent = touchSt.touchUsed ? 'タップで持つ・置く ／ 長押しで半分だけ持つ・1こだけ置く' : 'クリックで持つ・置く ／ 右クリックで半分・1こ ／ Shift+クリックでまとめて移す';
-    $('scrInfo').textContent = kind === 'trade' ? '左の物を わたすと 右の物を もらえます（できる回数は 朝に もどる）' : kind === 'ench' ? '力をこめると レベルと「ひかりの粉」を使います（今のレベル ' + player.xpLv + '）' : kind === 'furnace' ? '上に焼く物、下に燃料（木・石炭など）を入れます' : kind === 'inv' && !creative ? '4マスに材料を並べるか、右の一覧から作れます' : kind === 'table' ? '9マスに材料を並べるか、右の一覧から作れます' : '';
+    $('scrInfo').textContent = kind === 'hearth' ? '' : kind === 'trade' ? '左の物を わたすと 右の物を もらえます（できる回数は 朝に もどる）' : kind === 'ench' ? '力をこめると レベルと「ひかりの粉」を使います（今のレベル ' + player.xpLv + '）' : kind === 'furnace' ? '上に焼く物、下に燃料（木・石炭など）を入れます' : kind === 'inv' && !creative ? '4マスに材料を並べるか、右の一覧から作れます' : kind === 'table' ? '9マスに材料を並べるか、右の一覧から作れます' : '';
     this.recipe = null;
     $('screen').classList.add('on'); $('app').classList.add('uiopen');
     this.refresh();
@@ -652,6 +654,24 @@ const ui = {
       k += n0 - s.n; if (s.n <= 0) player.inv[i] = null; }
     if (k) { player.invDirty = true; game.world.touch(this.entPos.x, this.entPos.y, this.entPos.z); sfx('chest', 0.6); ui.toast(k + 'こ しまった', 2); } else { sfx('deny', 0.4); ui.toast('同じ種類の物が チェストに ない', 2); }
     this.refresh();
+  },
+  // ---------- まもりの灯 ----------
+  paintHearth() {
+    const p = this.entPos, w = game.world, box = $('hearthBox'); if (!p || !box) return; const id = w.getBlock(p.x, p.y, p.z), lv = clamp(w.getMeta(p.x, p.y, p.z) & 7, 1, 4), ic = (i) => '<i style="background-image:url(' + ICON_URL[i] + ')"></i>';
+    let h = '<div class="hlv">' + [1, 2, 3, 4].map(i => '<span class="' + (i <= lv && id === B.tomoshibi ? 'on' : i === lv + 1 ? 'nx' : '') + '"><b>' + i + '</b>' + esc(H_GAIN[i]) + '<small>' + H_RAD[i] + 'マス</small></span>').join('') + '</div>';
+    if (id === B.tomoshibi_off) { const n = player.countSpec(I.coal); h += '<p>火が きえている。段は のこっている</p><div class="hreq">' + ic(I.coal) + '石炭 ' + n + '/4</div><button type="button" class="btn pri" data-a="light"' + (n < 4 && player.mode === 0 ? ' disabled' : '') + '>火を つけ直す</button>'; }
+    else {
+      const D = HEARTH.deco(w, p.x, p.y, p.z), need = lv < 4 ? H_NEED[lv + 1] : 0, c = H_COST[lv + 1], n = player.countSpec(c[0]), why = RAID.why(w, p.x, p.y, p.z, lv);
+      if (need) h += '<div class="hreq' + (D.size >= need ? ' ok' : '') + '"><strong>くらしの物 ' + D.size + '/' + need + '種類</strong><span class="hd">' + [...D.values()].slice(0, 24).map(ic).join('') + '</span><small>灯から 10マスの中に、作った物（ベッド・かまど・階段・じゅうたん・畑など）を 置く。色ちがい・木の種類ちがいは 1種類</small></div>';
+      h += '<div class="hreq' + (n >= c[1] ? ' ok' : '') + '"><strong>供え物 ' + ic(c[0]) + esc(itemName(c[0])) + ' ' + Math.min(n, 999) + '/' + c[1] + '</strong></div>';
+      h += '<button type="button" class="btn pri" data-a="raid"' + (why ? ' disabled' : '') + '>' + (lv < 4 ? 'よび火をともして ' + (lv + 1) + 'の段へ' : 'よび火をともす（ほうび）') + '</button><small>' + esc(why || (!RAID.calm() ? '敵が ' + H_WAVES[lv + 1] + '回の波で 灯を けしに来る。まもりきれば 成功' : '敵が 出ない設定なので、すぐに 段が上がる')) + '</small>';
+    }
+    box.innerHTML = h;
+  },
+  hearthGo(a) {
+    const p = this.entPos, w = game.world; if (!p) return; const m = w.getMeta(p.x, p.y, p.z) & 7, { x, y, z } = p;
+    if (a === 'light' && w.getBlock(x, y, z) === B.tomoshibi_off && (player.mode === 1 || player.countSpec(I.coal) >= 4)) { if (player.mode === 0) player.consumeSpec(I.coal, 4); w.setBlock(x, y, z, B.tomoshibi, m, 1); HEARTH.at = -99; sfx('spark'); RAID.fx(x, y, z, 24, 1, 0.6, 0.25); this.close(); }
+    else if (a === 'raid' && !RAID.why(w, x, y, z, clamp(m, 1, 4))) { this.close(); RAID.start(w, x, y, z, clamp(m, 1, 4)); }
   },
   // ---------- 釣りの表示 ----------
   fishHud(s) {
@@ -979,6 +999,10 @@ function howtoHtml() {
 <dd>ウマ：草原や サバンナにいます。何も持たずに「使う」で 乗ると あばれますが、何回か 乗るうちに なつきます。なついたウマに「くら」（羊毛3・糸2・鉄2）を使うと、思いどおりに 速く走れて、高く とべます。リンゴ・ニンジン・小麦で 体力がもどり、なついた2頭にあげると 子どもが生まれます</dd>
 <dd>トロッコ（鉄5）と レール（鉄6・棒1で16本）：レールは ならべると 自動で つながり、まがり・坂も できます。レールにトロッコを置いて 乗り、「前へ」で おし出します。金の「はやレール」の上では ぐんぐん 速くなります</dd>
 <dd>ソラの羽：よろいのマスに入れて、高い所から とび、空中で もう一度 ジャンプすると 滑空します。下を向くと 速くなり、その いきおいで 上を向くと のぼれます。ホシクイが落とすほか、ソラのはての ホシカゲが落とす「ほしの羽根」7まいと 糸でも 作れます</dd>
+<dt>まもりの灯</dt>
+<dd>石レンガ4・石炭2・たいまつ1で 作れます。空の見える所に 置くと、まわり20マスで 敵が 生まれなくなります</dd>
+<dd>灯の そばに くらしの物を そろえ、夜に 供え物をすると「よび火」を ともせます。敵の波から 灯を まもりきると 段が上がり、体力の回復・畑・足のはやさと、ほうびが もらえます</dd>
+<dd>敵は 灯を たたきに来ます（家は こわされません）。人が近づくと 人を ねらいます。壁は 時間かせぎに、うちだし箱や ふみ板は 助けになります。負けても 段は のこります</dd>
 <dt>からくり</dt>
 <dd>レバー・ボタン・ふみ板は、となりの扉や「かくし壁」を そのまま うごかせます。スイッチを つけた壁の うらがわにも とどきます</dd>
 <dd>「ひびき線」（鉄1と ひかりの粉か水晶のかけら1で 12本）で 遠くまで つなげます。緑に 光っている間、力が 来ています</dd>

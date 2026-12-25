@@ -102,6 +102,8 @@ function karaParts(id, meta) {
   else if (id === B.hanten || id === B.okure) {
     r = [[[0, 0, 0, 16, 2, 16], (id === B.hanten ? 'hanten_' : 'okure_') + (on ? 'on' : 'off'), 0, 1]]; const g = meta & 3, L = on ? 'k_on' : 'k_off', put = (t, s) => { const c = 8 + F4[g][0] * t, e = 8 + F4[g][1] * t; r.push([[c - s, 2, e - s, c + s, 6, e + s], L, on]); };
     put(5, 1); put(id === B.okure ? 2 - ((meta >> 4) & 3) * 2.6 : 0, 1);
+  } else if (id === B.tomoshibi || id === B.tomoshibi_off) {
+    const on2 = id === B.tomoshibi; r = [[[2, 0, 2, 14, 13, 14], 'none'], [[1, 0, 1, 15, 2, 15]], [[6, 2, 6, 10, 9, 10]], [[2, 9, 2, 14, 13, 14]], [[4, 13, 4, 12, 13.6, 12], on2 ? 'tomo_coal' : 'k_dark', on2]];
   } else if (id === B.yorumi) r = [[[0, 0, 0, 16, 6, 16], on ? 'yorumi_on' : null, 0, 2]];
   else r = [[[0, 0, 0, 16, 16, 16], on ? 'mihari_on' : null, 0, 3]];
   _karaCache.set(k, r); return r;

@@ -289,10 +289,13 @@ defBlock(738, 'k_lamp_on', 'からくりランプ', { tex: 'k_lamp_on', hard: 0.
 });
 defBlock(745, 'uchidashi', 'うちだし箱', { tex: { top: 'smooth_stone', bottom: 'smooth_stone', side: 'cobble', front: 'uchidashi' }, facing: true, hard: 2.5, tool: 'pick', sound: 'stone', interact: 'chest', ent: 'chest' });
 defBlock(746, 'otobako', '音箱', { tex: { top: 'otobako_top', bottom: 'otobako', side: 'otobako' }, hard: 0.8, tool: 'axe', sound: 'wood', interact: 'otobako' });
+// まもりの灯（10e_hearth.js）。meta の 0〜2の位＝段（1〜4）
+defBlock(747, 'tomoshibi', 'まもりの灯', { shape: S_KARA, tex: { top: 'tomo_top', bottom: 'tomo_side', side: 'tomo_side' }, solid: true, hard: 3, tool: 'pick', light: 15, sound: 'stone', interact: 'hearth', sprite: 'tomo_i' });
+defBlock(748, 'tomoshibi_off', 'きえた まもりの灯', { shape: S_KARA, tex: { top: 'tomo_top', bottom: 'tomo_side', side: 'tomo_side' }, solid: true, hard: 3, tool: 'pick', sound: 'stone', interact: 'hearth', drop: 'tomoshibi' });
 for (let i = 0; i < NB; i++) if (BLOCKS[i] && typeof BLOCKS[i].drop === 'string') BLOCKS[i].drop = B[BLOCKS[i].drop];
 
 // ブロックをそのままアイテムとしても登録（持てないものは除く）
-const _noItem = new Set([0, 7, 8, 31, 50, 51, 681, 683, 710, 711, 712, 713, 720, 738, 742, 743, 744]);
+const _noItem = new Set([0, 7, 8, 31, 50, 51, 681, 683, 710, 711, 712, 713, 720, 738, 742, 743, 744, 748]);
 for (let i = 1; i < NB; i++) if (BLOCKS[i] && !_noItem.has(i)) defItem(i, BLOCKS[i].key, BLOCKS[i].name, { block: i });
 ITEMS[B.bed].stack = 1;
 
@@ -564,6 +567,7 @@ shaped(I.arrow, 4, ['F', 'S', 'E'], { F: B.tsurara, S: I.stick, E: I.feather }, 
 shaped(B.crystal_lamp, 2, [' K ', 'KTK', ' K '], { K: I.kessho_kakera, T: B.torch }, 'block');
 shaped(B.kessho_block, 1, ['KK', 'KK'], { K: I.kessho_kakera }, 'block');
 shaped(I.arrow, 4, ['F', 'S', 'E'], { F: I.flint, S: I.stick, E: I.feather }, 'tool');
+shaped(B.tomoshibi, 1, ['CTC', 'BBB', ' B '], { C: I.coal, T: B.torch, B: B.stone_bricks }, 'block');
 // からくり：スイッチ・かくし壁は 木と石だけで作れる。線から先は ひかりの粉か 水晶のかけら
 shaped(B.lever, 1, ['T', 'C'], { T: I.stick, C: B.cobble }, 'kara'); shapeless(B.button, 1, [B.stone], 'kara'); shaped(B.fumiita, 1, ['SS'], { S: B.stone }, 'kara');
 shaped(B.kabe_stone_bricks, 2, ['WT', 'TW'], { W: B.stone_bricks, T: I.stick }, 'kara'); shaped(B.kabe_planks_oak, 2, ['WT', 'TW'], { W: B.planks_oak, T: I.stick }, 'kara'); shaped(B.kabe_cobble, 2, ['WT', 'TW'], { W: B.cobble, T: I.stick }, 'kara');
