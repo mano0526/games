@@ -27,7 +27,7 @@ float sunSoft(sampler2DShadow m,vec2 ms,float it,float bias,float r,vec4 c){
  float s=min(w,clamp(1.+(a-b)*.25,0.,1.));return mix(1.,s,it);}
 #endif`;
 export const softSun=()=>{SC.lights_fragment_begin=SC.lights_fragment_begin.replace('getShadow( directionalShadowMap','sunSoft( directionalShadowMap')};
-export const U={uWet:{value:0},uTime:{value:0},uTrans:{value:.55},uLmA:{value:null},uLmK:{value:1},uBk:{value:1},uAmb:{value:new T.Color}};
+export const U={uWet:{value:0},uTime:{value:0},uTrans:{value:.55},uLmA:{value:null},uLmK:{value:1},uBk:{value:1},uAmb:{value:new T.Color},uGl:{value:0}};
 const noiseGL=`
 float hN(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hN(i),hN(i+vec2(1,0)),f.x),mix(hN(i+vec2(0,1)),hN(i+vec2(1,1)),f.x),f.y);}
@@ -117,12 +117,13 @@ export const SKIN=`{vec3 kk=pow(K,vec3(2.2));float rd=smoothstep(.40,.62,1.-kk.g
   float px=length(fwidth(vR)),fa=1.-smoothstep(.0004,.0012,px),fb=1.-smoothstep(.0002,.0006,px);gH=(-wr*.55*fa-cr*.16*fa+n5*.20*fb+ve*.8+n2*.5)*(1.-nl);gNl=nl;
   diffuseColor.rgb*=kk;diffuseColor.rgb*=mix(1.,.80+.40*n1,1.-nl);diffuseColor.rgb*=mix(vec3(1.),vec3(1.07,.93,.90),smoothstep(.45,.75,n2)*(1.-nl)*.8);
   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.80,.90,.97),ve*.45);diffuseColor.rgb*=1.-wr*.34*fa-cr*.08*fa*(1.-nl);
-  float du=smoothstep(.52,.78,n3(vR*48.+20.)*.6+mix(n2,n4,fa)*.4)*hd;gDu=du;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.070,.044),clamp(du*.42+wr*.20*hd*fa+nl*smoothstep(.60,.8,n2)*.35,0.,.7));}`;
+  float du=smoothstep(.52,.78,n3(vR*48.+20.)*.6+mix(n2,n4,fa)*.4)*hd;gDu=du;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.070,.044),clamp(du*.42+wr*.20*hd*fa+nl*smoothstep(.60,.8,n2)*.35,0.,.7));
+  if(uGl>.5){float gv=smoothstep(.450,.453,ax);vec3 lt=vec3(.30,.165,.075)*(.62+.5*n1+.35*n2)*(1.-.35*du);diffuseColor.rgb=mix(diffuseColor.rgb,lt,gv);gNl*=1.-gv;gH=mix(gH,n2*1.2-cr*.3*fa,gv);gDu=mix(gDu,.6,gv);}}`;
 export const SKIN2='roughnessFactor=mix(mix(.46,.62,n3(vR*120.)),.30,gNl);roughnessFactor=mix(roughnessFactor,.85,gDu*.7);';
 const SKN=`varying vec3 vR;float gH=0.,gNl=0.,gDu=0.;float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 export function bodyMat(tx,o){const m=new (o.cloth?T.MeshPhysicalMaterial:T.MeshStandardMaterial)({map:tx?.map||null,normalMap:tx?.n||null,color:o.color||0xffffff,roughness:o.rough,vertexColors:true,side:o.side||T.FrontSide,envMapIntensity:o.env??1});if(o.cloth){m.sheen=.35;m.sheenRoughness=.7;m.sheenColor=new T.Color(o.color).lerp(new T.Color(1,1,1),.35)}if(o.ns)m.normalScale.set(o.ns,o.ns);
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uTrans;'+(o.skin?SKN:''));
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uTrans,uGl;'+(o.skin?SKN:''));
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+(o.skin?'varying vec3 vR;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\n'+(o.skin?'vR=position;':'')).replace('#include <shadowmap_vertex>','#include <shadowmap_vertex>\n#if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0\nvDirectionalShadowCoord[0].z-='+(o.skin?'.0011':'.0005')+';\n#endif');   // 影の絵は あらいので、自分の影の まだらを さける
    if(o.skin)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
      {vec3 dx=dFdx(vViewPosition),dy=dFdy(vViewPosition);float hx=dFdx(gH)*.00009,hy=dFdy(gH)*.00009;vec3 r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);vec3 gr=sign(dt)*(hx*r1+hy*r2);normal=normalize(abs(dt)*normal+gr);}`);

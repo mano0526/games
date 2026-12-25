@@ -28,3 +28,8 @@ export function tickAudio(){if(!A||A.state!=='running'||!mode)return;const t=now
   if((mode==='yoru'||mode==='yuu')&&Math.random()<.014){const p=Math.random()*1.6-.8;for(let i=0;i<5;i++)tone(t+i*.045,4300+Math.random()*60,.035,.010,'sine',p)}
   if(mode==='ame'&&Math.random()<.05)noise(t,.03,900+Math.random()*1600,5,.05,'bandpass',Math.random()*2-1);if(Math.random()<.0009)noise(t,.7,210,12,.10,'bandpass',Math.random()-.5,.5);
   if(bgm&&t>next){const c=SC[mode][(bn>>3)%4],root=mode==='asa'?261.63:mode==='yuu'?220:196;if(Math.random()<.62||bn%8===0)pluck(t+.02+Math.random()*.02,root*Math.pow(2,c[Math.random()*c.length|0]/12)*(Math.random()<.25?2:1),.035+Math.random()*.03);if(bn%8===0)tone(t,root/2*Math.pow(2,c[0]/12),3.4,.05);bn++;next=t+(mode==='asa'?.36:.46)}}
+// 藁屋の音
+snd.coin=ok((k=1,lk,g=1)=>{const t=now(),n=1+k*7|0;for(let i=0;i<n;i++){const u=t+i*.045+Math.random()*.015,f=2300+Math.random()*1900;tone(u,f,.16,.045*g,'sine',(Math.random()-.5)*.4);tone(u,f*1.51,.10,.028*g);noise(u,.012,6500,2,.08*g)}if(lk)[784,988,1175,1568].forEach((f,i)=>pluck(t+.1+i*.07,f,.13))});
+snd.buy=ok(()=>{const t=now();noise(t,.05,900,1,.3,'lowpass');tone(t,130,.16,.28);[523.25,783.99,1046.5].forEach((f,i)=>pluck(t+.04+i*.07,f,.13))});
+snd.full=ok(()=>{const t=now();tone(t,294,.10,.10,'triangle');tone(t+.10,220,.18,.11,'triangle')});
+snd.jam=ok((k=1)=>{const t=now();noise(t,.05,2600,3,.4*k);tone(t,311,.22,.12*k,'square');tone(t+.015,173,.30,.16*k,'sawtooth');for(let i=0;i<4*k;i++)noise(t+.12+i*.07,.03,1700,5,.2*k)});
