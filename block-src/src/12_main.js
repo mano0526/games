@@ -31,6 +31,7 @@ const ACHS = [
   { id: 'tomo4', title: '灯を 4の段まで そだてる', hint: '段が上がるほど、来る波も ほうびも 大きい。壁や うちだし箱で そなえよう', icon: B.tomoshibi },
   { id: 'suwaru', title: 'いすに すわる', hint: '板4まいと棒2本で いす2つ。すわると おなかが へらず、体力も はやく もどる', icon: B.isu },
   { id: 'kazaru', title: '物を かざる', hint: 'かざりだな（板3・棒2）や がく（棒8・羊毛1）を かべにつけ、物を持って「使う」。くらしの物の 種類も ふえる', icon: B.tana },
+  { id: 'michi', title: 'みちしるべを つなぐ', hint: 'みちしるべの石（石レンガ5・鉄1・水晶のかけら1）を 2か所に 置いて 使うと、石から石へ 飛べる', icon: B.michi },
   { id: 'shashin', title: 'けしきを うつす', hint: 'うつし箱（板7・鉄1・ガラス1）で 好きな けしきを 写真に とろう。「えの がく」に かざれる。自分で えがいた絵も かざれる', icon: I.utsushi },
   { id: 'shoiko', title: 'しょいこを せおう', hint: '糸2・羊毛1・チェスト1・棒5本。手に持って「使う」と 荷物が 9マス ふえる。鉄や ヒスイで さらに 大きく できる', icon: I.shoiko },
   { id: 'tanomi', title: '村の たのみごとに こたえる', hint: '頭の上に「！」が出ている 村人に「使う」。わたせる物を 持っていると ♥に かわる', icon: I.bread },
@@ -292,7 +293,7 @@ const game = {
     const tr = this.arrive; this.arrive = null;   // べつの世界へ移ってきたところか
     this.state = 'playing'; ui.hideMenu(); $('hud').classList.remove('off'); $('app').classList.add('playing');
     player.invDirty = true; ui.hp = ui.food = ui.air = ui.armor = ui.sel = -99; this.last = performance.now();
-    ui.dayBanner(tr || this.world.dim ? DIM_NAMES[this.world.dim] : SEASON.text(this.world.day));
+    ui.dayBanner(tr && tr.kind === 'michi' ? tr.m.n : tr || this.world.dim ? DIM_NAMES[this.world.dim] : SEASON.text(this.world.day));
     if (tr) this.onArrive(tr);
     if (this.isNew) {
       const tips = player.mode === 0 ? ['ようこそ！ まずは木をなぐって原木を集めよう', '左上の「めあて」に つぎに やることが 出ます'] : ['クリエイティブへようこそ。持ち物を開くと全部のブロックを選べます'];
@@ -555,7 +556,8 @@ const game = {
   // 着いた先の読みこみが終わった。false を返すと、もう少し読みこみを続ける
   finishArrive() {
     const a = this.arrive, w = this.world; a.done = true;
-    if (a.kind === 'gate') {
+    if (a.kind === 'michi') MICHI.land(w, a);
+    else if (a.kind === 'gate') {
       let g = a.g;
       if (g && w.getBlock(g.x, g.y, g.z) !== B.homura_gate) { this.gateDel(g.id); g = null; }   // 前にあった門が こわされていた
       if (!g) { g = buildGate(w, a.tx, a.ty, a.tz); this.gateAdd(w.dim, g.x, g.y, g.z); }
@@ -573,6 +575,7 @@ const game = {
     return true;
   },
   onArrive(a) {
+    if (a.kind === 'michi') { MICHI.arrived(a); return; }
     const d = this.world.dim; if (d === 0) ANA.arrive();
     if (d === 1) { this.unlock('homura'); if (!this.ach.rod && player.mode === 0) setTimeout(() => { if (this.state === 'playing' && this.world.dim === 1) ui.toast('ここは ホムラの底。溶岩に気をつけて。やけレンガの「とりで」を探そう（方向は 開拓ノートに出ます）', 8); }, 2500); }
     else if (d === 2 && !this.soraDone && this.diff > 0) setTimeout(() => { if (this.state === 'playing' && this.world.dim === 2) ui.toast('ここは ソラのはて。柱の上の結晶をこわしてから、ホシクイに いどもう', 8); }, 2500);
@@ -799,5 +802,5 @@ function startApp(data) {
   game.boot();
 }
 try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => { if (game.world && !game.isDemo) { game.save(); return { resume: game.online ? '@' + net.code : game.worldId }; } return {}; }); } catch (e) { }
-window.__kk = { NEAR, PIC, AIBO, netGive, applyMobUse, mobEx, applyEx, get MOB_USED() { return MOB_USED; }, TOCHI, TC_ID, MOBS, ACHS, SEASON, SEASONAL, WAZA, WAND, LIFEZ, LIFE, GOAL, GOAL_MAKE, GOAL_SEQ, ANA, ANA_BO, VIL, VLV, COOK, CK, DISHES, CUISINE, HOME, kaguParts, sites, FLUID0: (x, y, z) => fluidAt(game.world, x, y, z), takara, SEA_FISH, seaSpawn, HEARTH, RAID, DECO, KARA, KM, fishing, FISH, sortStacks, pickW, SPAWN_NIGHT, SPAWN_RED, SPAWN_CAVE, NIGHT, nightKind, SONGS, SHAPE, GFX, FAR, farUpdate, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
+window.__kk = { NEAR, PIC, MICHI, AIBO, netGive, applyMobUse, mobEx, applyEx, get MOB_USED() { return MOB_USED; }, TOCHI, TC_ID, MOBS, ACHS, SEASON, SEASONAL, WAZA, WAND, LIFEZ, LIFE, GOAL, GOAL_MAKE, GOAL_SEQ, ANA, ANA_BO, VIL, VLV, COOK, CK, DISHES, CUISINE, HOME, kaguParts, sites, FLUID0: (x, y, z) => fluidAt(game.world, x, y, z), takara, SEA_FISH, seaSpawn, HEARTH, RAID, DECO, KARA, KM, fishing, FISH, sortStacks, pickW, SPAWN_NIGHT, SPAWN_RED, SPAWN_CAVE, NIGHT, nightKind, SONGS, SHAPE, GFX, FAR, farUpdate, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(startApp); else startApp((window.claude && window.claude.hot && window.claude.hot.data) || {});

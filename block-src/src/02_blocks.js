@@ -306,6 +306,7 @@ _kg(760, 'dai', 'かざり台', { solid: true, interact: 'kazaru', ent: 'chest',
 _kg(761, 'nabe', 'なべ', { solid: true, interact: 'nabe', ent: 'chest', tex: 'smooth_stone', sound: 'stone', tool: 'pick', hard: 1.5, light: 10 });   // 09d_cook.js
 _kg(762, 'ooana', 'ためしの大穴', { solid: true, interact: 'ooana', tex: 'stone_bricks', sound: 'stone', tool: 'pick', hard: 2, light: 7 });   // 10h_ana.js
 _kg(780, 'e_waku', 'えの がく', { wall: true, support: 'wall', interact: 'pic', ent: 'pic', tex: 'planks_spruce', hard: 0.5 });   // 10n_pic.js
+_kg(781, 'michi', 'みちしるべの石', { solid: true, interact: 'michi', ent: 'sign', tex: 'stone_bricks', sound: 'stone', tool: 'pick', hard: 2, light: 9 });   // 10o_michi.js
 for (let i = 0; i < NB; i++) if (BLOCKS[i] && typeof BLOCKS[i].drop === 'string') BLOCKS[i].drop = B[BLOCKS[i].drop];
 
 // ブロックをそのままアイテムとしても登録（持てないものは除く）
@@ -607,6 +608,7 @@ shapeless(B.mossy_cobble, 1, [B.cobble, B.moss], 'block');
 shaped(B.altar, 1, ['OSO', 'SDS', 'OSO'], { O: B.obsidian, S: I.shadow_shard, D: I.diamond }, 'block');
 
 // ---- 畑と動物 ----
+shaped(B.michi, 1, [' K ', 'BIB', 'BBB'], { K: I.kessho_kakera, I: I.iron_ingot, B: B.stone_bricks }, 'tool'); shaped(B.michi, 1, [' D ', 'BGB', 'BBB'], { D: I.glow_dust, G: I.gold_ingot, B: B.stone_bricks }, 'tool');
 shaped(I.utsushi, 1, ['PIP', 'PGP', 'PPP'], { P: '#planks', I: I.iron_ingot, G: B.glass }, 'tool'); shaped(B.e_waku, 2, ['SSS', 'SPS', 'SSS'], { S: I.stick, P: '#planks' }, 'build');
 shaped(I.sashigane, 1, ['I  ', 'I  ', 'SII'], { S: I.stick, I: I.iron_ingot }, 'tool');
 shaped(I.shears, 1, [' I', 'I '], { I: I.iron_ingot }, 'tool');

@@ -184,6 +184,8 @@ const map = {
         label('村', q[0], q[1]);
       }
     }
+    // みちしるべの石（さわった物だけ）：光る石柱
+    if (game.world) for (const p of player.michi) { if (p.d !== game.world.dim) continue; const q = P(p.x + 0.5, p.z + 0.5, false); if (!inside(q)) continue; box(q[0] - 4 * s, q[1] - 8 * s, 8 * s, 12 * s, '#000'); box(q[0] - 3 * s, q[1] - 3 * s, 6 * s, 6 * s, '#b4b4ba'); box(q[0] - 2 * s, q[1] - 7 * s, 4 * s, 4 * s, '#7df0e0'); label(p.n, q[0], q[1]); }
     // 見つけた 建物（ひし形）
     if (game.world && !game.world.dim && player.stats.sites) for (const k in player.stats.sites) {
       const n = player.stats.sites[k], c = k.split(','), q = P(c[0] * 16 + 8, c[1] * 16 + 8, false); if (!inside(q) || SITE_KEYS[n] === 'reef' || !SITE_KEYS[n]) continue;

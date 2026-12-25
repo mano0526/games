@@ -61,6 +61,8 @@ p { margin: 0 0 8px; }
 #signScr.on { display: flex; }
 #signScr .panel { width: min(100%, 360px); display: flex; flex-direction: column; gap: 10px; }
 #signScr h2 { margin: 0; font-size: 20px; }
+#michiScr { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,6,5,.6); padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); box-sizing: border-box; } #michiScr.on { display: flex; } #michiScr .panel { width: min(100%, 560px); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; } #michiScr h2 { margin: 0; font-size: 22px; flex: 1; }
+#michiList { display: flex; flex-direction: column; gap: 6px; } #michiList .mi { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; } #michiList .mi b { flex: 1; font-weight: normal; font-size: 17px; } #michiList .mi small { white-space: nowrap; font-size: 14px; } #michiList .mi[disabled] { opacity: .5; } #michiList .ar { display: inline-block; font-size: 18px; width: 22px; text-align: center; }
 #picScr { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,6,5,.6); padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); box-sizing: border-box; }
 #picScr.on { display: flex; } #picScr .panel { width: min(100%, 760px); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; } #picScr h2 { margin: 0; font-size: 22px; flex: 1; white-space: nowrap; }
 #picGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; max-height: min(52vh, 420px); overflow-y: auto; touch-action: pan-y; }
@@ -460,6 +462,12 @@ kbd { font-family: var(--font-display); background: var(--slot); border: 2px sol
       <div id="picList"><div id="picGrid"></div><p class="dim" id="picHint"></p>
         <div class="rowf" id="picBar"><span id="picSizes" class="rowf"><span>大きさ</span><button class="btn sm" data-s="1" type="button">小</button><button class="btn sm" data-s="2" type="button">中</button><button class="btn sm" data-s="3" type="button">大</button></span><button class="btn sm" id="picOff" type="button">がくから はずす</button><button class="btn sm bad" id="picDel" type="button">すてる</button></div></div>
       <div id="picEdit" hidden><canvas id="picCv" width="16" height="16"></canvas><div id="picSide"><div id="picPal"></div><div class="rowf"><button class="btn sm on" data-k="pen" type="button">ペン</button><button class="btn sm" data-k="fill" type="button">ぬりつぶす</button><button class="btn sm" data-k="undo" type="button">もどす</button></div><div class="rowf"><button class="btn pri" id="picOk" type="button">できた</button><button class="btn" id="picNo" type="button">やめる</button></div></div></div>
+    </div>
+  </div>
+  <div id="michiScr">
+    <div class="panel">
+      <div class="rowf"><h2 id="michiTitle">みちしるべ</h2><button class="btn sm" id="michiName" type="button">名前をかえる</button><button class="btn sm" id="michiClose" type="button">とじる</button></div>
+      <p class="dim" id="michiHint"></p><div id="michiList"></div>
     </div>
   </div>
   <div id="picPop"><img alt=""><span></span></div>
