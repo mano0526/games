@@ -56,6 +56,16 @@ for p in PARTS:
         if b[:-1] in('thigh','shin','foot'): m_=1 if b.endswith('L') else -1; d[:,i]+=np.maximum(0,-co[:,0]*m_)*p.get('lr',3)
     if p.get('wf'): d=d+p['wf'](co,bs)
     w=(d+.012)**-5.0; w/=w.sum(1,keepdims=True); w[w<.04]=0; w/=w.sum(1,keepdims=True)
+    if p.get('sm'):  # 重みを となりと ならす（胴と 袖の 境目が ギザギザに 裂けて 見えるため）
+        ed=np.empty(len(l.data.edges)*2,'i'); l.data.edges.foreach_get('vertices',ed); ed=ed.reshape(-1,2); n_=np.bincount(ed.ravel(),minlength=len(w))[:,None]+1.
+        for _ in range(int(os.environ.get('SM',p['sm']))):
+            z=w.copy(); np.add.at(z,ed[:,0],w[ed[:,1]]); np.add.at(z,ed[:,1],w[ed[:,0]]); w=z/n_
+        k_=np.sort(w,1)[:,-4][:,None]; w=np.where(w<np.maximum(k_,.02),0,w); w/=w.sum(1,keepdims=True)
+    if p.get('twin'):  # 布の 裏は いちばん近い 表と 同じに 動かす（ずれると 裏地が 表へ つきぬける）
+        from mathutils.kdtree import KDTree
+        sd=p['twin'](co); O=np.nonzero(sd>0)[0]; I=np.nonzero(sd<=0)[0]; kd=KDTree(len(O))
+        for v in O: kd.insert(co[v],int(v))
+        kd.balance(); w[I]=w[[kd.find(co[v])[1] for v in I]]; print('twin',p['n'],len(I),len(O))
     for i,b in enumerate(bs):
         g=l.vertex_groups.new(name=b)
         q=np.round(w[:,i],2)
