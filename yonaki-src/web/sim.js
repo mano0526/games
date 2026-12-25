@@ -1,5 +1,5 @@
 // 店の きまり（画面も 音も 知らない。node で 動く）
-import * as ICHI from './ichi.js';import * as BAN from './ban.js';import {EXTRA,plan,jstep,tstep,spray,toss,review} from './jiken.js';
+import * as MA from './machi.js';import * as ICHI from './ichi.js';import * as BAN from './ban.js';import {EXTRA,plan,jstep,tstep,spray,toss,review} from './jiken.js';
 import {bet,roll,stand} from './toba.js';
 import * as OW from './own.js';
 export const FIRM=['バリカタ','かため','ふつう','やわめ'],FC=[6.5,10,14.5,20.5],FNB=27;   // ゆで時間（秒）
@@ -79,7 +79,10 @@ export const GOAL=[
  {n:'1日で 25,000円 売り上げる',r:4000,f:(s,D)=>D.sales>=25000},
  {n:'席を 8つに する',r:5000,f:s=>!!s.up.seat8},
  {n:'15人以上 来た日に 満足度 75点',r:6000,f:(s,D)=>D.n>=15&&D.avg>=75},
- {n:'9人みんなを 常連に する',r:20000,f:s=>fans(s,2)>=9,v:s=>fans(s,2)+'人'}];
+ {n:'9人みんなを 常連に する',r:20000,f:s=>fans(s,2)>=9,v:s=>fans(s,2)+'人'},
+ {n:'商店街に 灯を 1つ もどす',r:10000,f:s=>MA.list(s).length>=1},
+ {n:'商店街の 灯を 5つに する',r:30000,f:s=>MA.list(s).length>=5,v:s=>MA.list(s).length+'つ'},
+ {n:'夕凪まつりを 開く',r:100000,f:s=>MA.fest({...s,day:s.day}),v:s=>`灯 ${MA.list(s).length} / ${MA.N}`}];
 // 店の 奥行き：客席 HD・厨房 KB だけ 前の版より 広い（blender/shop.py と 同じ数）
 export const HD=1.20,KB=.45;
 // 席：0〜7＝つけ台の 前（厨房から 手が とどく）、8〜11＝窓ぎわ（客席がわから しか 出せない）
@@ -107,7 +110,7 @@ export const fresh0=()=>({...fresh(),up:{},kit:{},money:FUND,menu:['shoyu'],bowl
 export function fresh(){return {v:1,kit:{},day:1,money:12000,rep:1.4,menu:['shoyu','miso'],up:ALLG(),tops:['chashu','menma','negi','nori','naruto','moyashi'],stock:{noodle:16,chashu:20,menma:16,negi:18,nori:16,naruto:16,egg:0,moyashi:12,corn:0,kiku:0,beni:0,bone:1},pots:[{w:24,q:62,heat:1,sc:0,bone:.75},{w:0,q:0,heat:0,sc:0,bone:0}],met:{},hist:[],best:0,clean:88,bowls:10,seed:Date.now()%1e6|0,tut:0,prices:{}}}
 export class Sim{
  constructor(s,o={}){this.s=s;setOwn(s);this.o=o;this.R=R0(s.seed+s.day*7919);this.ev=[];this.cs=[];this.bowls=[null,null,null,null,null];this.holes=[null,null,null,null,null,null];this.t=0;this.phase='prep';this.id=1;this.dirty=0;this.door=0;this.seats=SEATS.map(i=>({i,c:null,dish:null,mess:0,money:0}));this.day=this.newDay();this.combo=0;this.spots=[];this.easy=s.day<=1?1.9:s.day===2?1.35:s.day===3?1.15:1;this.pass=[null,null,null];this.pan=null;this.fire=null;this.hand={};this.crew={me:{n:'',npc:0}};this.bid=1;this.by='';s.arb??=[];for(const a of ARB)if(s.arb.includes(a.id))this.crew[a.id]={n:a.n,npc:1,who:a.who,col:a.col};this.hour=17.5;this.svc=null;s.us??={};s.fan??={};s.goal??=0;s.pfs??=0;this.ek=evOf(s);ICHI.lay(s);this.env()}
- env(){this.E=ICHI.env(this.s,BAN.env(this.s,EV[this.ek]))}
+ env(){this.E=MA.env(this.s,ICHI.env(this.s,BAN.env(this.s,EV[this.ek])))}
  newDay(){return {sales:0,tips:0,cost:0,buy:0,n:0,lost:0,best:0,sat:[],per:{},perfect:0,maxc:0,rep0:this.s.rep}}
  e(k,d={}){if('k' in d)throw Error('できごとの中身に k は使わない '+k);this.ev.push(this.by?{k,by:this.by,...d}:{k,...d})}
  // 人手の 数。アルバイトは 0.5人ぶん
@@ -124,11 +127,11 @@ export class Sim{
  takeOut(b){let i=this.bowls.indexOf(b);if(i>=0){this.bowls[i]=null;return 1}i=this.pass.indexOf(b);if(i>=0){this.pass[i]=null;return 1}for(const k in this.hand)if(this.hand[k].b===b){delete this.hand[k];return 1}return 0}
  clean(){return Math.max(0,this.s.bowls-this.dirty-this.allB().filter(b=>!SIDE[b.type]).length-Object.values(this.hand).reduce((a,h)=>a+(h.d||0),0)-this.cs.filter(c=>c.bowl).length-this.seats.filter(x=>x.dish).length)}
  // ---- 営業
- open(k){if(this.svc)return;const s=this.s,first=s.day===1;const len=first?205:k==='lunch'?170:235;const f=(k==='lunch'?.75:1)*(s.up.lamp?1.22:1)*this.E.f*(s.buzz>0?1.25:1)*CROWD(this.hc());let n=first?(this.hc()>1?6+Math.round(this.hc()):5):Math.round((4+s.rep*2.3)*f*(.92+this.R()*.16)*Math.min(1,.55+this.nseat()*.08));n=Math.min(n,64);const L=[];
+ open(k){if(this.svc)return;const s=this.s,first=s.day===1;const len=first?205:k==='lunch'?170:235;const f=(k==='lunch'?.75*(this.E.lun||1):1)*(s.up.lamp?1.22:1)*this.E.f*(s.buzz>0?1.25:1)*CROWD(this.hc());let n=first?(this.hc()>1?6+Math.round(this.hc()):5):Math.round((4+s.rep*2.3)*f*(.92+this.R()*.16)*Math.min(1,.55+this.nseat()*.08));n=Math.min(n,64);const L=[];
   const pool=Object.keys(FOLK);let last=[];for(let i=0;i<n;i++){let who;if(first&&i<5)who=['tadokoro','haruka','mori','gouda','mitsuko'][i];else{const ok=pool.filter(p=>!last.includes(p)&&(p!=='kuga'||s.rep>1.8||s.day>3));who=ok[this.R()*ok.length|0]}last.push(who);if(last.length>6)last.shift();const pp=(i+.15+this.R()*.7)/n,u=first?(this.hc()>1?2+i*(len-50)/n:[2,34,72,112,150][i]):(pp-(s.day>2?.072*Math.sin(pp*12.566):0))*(len-26)+(i?0:-2);L.push({who,at:Math.max(1,u)})}
   if(!first)L.sort((a,b)=>a.at-b.at);if(s.day>3)for(let i=1;i<L.length-1;i++)if(this.R()<.17){const P=DUO.filter(q=>q.includes(L[i].who)),q=P[this.R()*P.length|0];if(q){L[i+1].who=q[q[0]===L[i].who?1:0];L[i+1].at=L[i].at+.9;L[i].duo=1;L[i+1].duo=2;i++}}
   this.svc={k,len,t:0,list:L,n,closed:0,h0:k==='lunch'?11.5:18,h1:k==='lunch'?14:23};this.phase=k;plan(this,k,len);if(k==='night'&&s.buzz>0)s.buzz--;this.e('open',{svc:k})}
- makeOrder(who){const o=this.order0(who),s=this.s,L=Object.keys(SIDE).filter(k=>s.up[k]&&!(SIDE[k].night&&this.phase!=='night')&&!(k==='beer'&&who==='kenta'));if(L.length&&this.R()<.26+.09*L.length)o.sd=L[this.R()*L.length|0];return o}
+ makeOrder(who){const o=this.order0(who),s=this.s,L=Object.keys(SIDE).filter(k=>s.up[k]&&!(SIDE[k].night&&this.phase!=='night')&&!(k==='beer'&&who==='kenta'));if(L.length&&this.R()<(.26+.09*L.length)*(this.E.side||1))o.sd=L[this.R()*L.length|0];return o}
  order0(who){const s=this.s,f=WHO(who),R=this.R,met=s.met[who]||0;const pick=(w)=>{let q=R()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){q-=w[i];if(q<0)return i}return w.length-1};
   if(f.fix&&s.menu.includes(f.fix.t))return {t:f.fix.t,f:f.fix.f,s:f.fix.s,m:{...f.fix.m},ex:{},usual:met>=2};
   const us=s.us[who];if(us&&met>=3&&s.menu.includes(us.t)&&R()<(this.E.nm||this.E.pf?.25:Object.keys(this.E.t||{}).some(k=>k!==us.t)?.22:.5))return {t:us.t,f:us.f,s:us.s,m:{...us.m},ex:{...us.ex},usual:1};
@@ -157,13 +160,13 @@ export class Sim{
  go(c,st,p){c.st=st;c.t=0;c.path=p}
  cstep(c,dt){c.t+=dt;const V=this.svc,s=this.s;c.v=0;const waiting=c.st==='ask'||c.st==='wait';if(waiting){c.wait+=dt;const m=1-c.wait/c.pat;c.mood=m;if(c.wait>c.pat*.7&&!c.warn){c.warn=1;this.e('say',{c,kk:'late'})}if(m<=0){this.e('say',{c,kk:'angry'});this.lost(c);return}}
   switch(c.st){
-   case'come':if(this.walk(c,dt)){const st=this.freeSeat(c);if(st&&!this.cs.some(o=>o.st==='line'&&o.id<c.id)){c.seat=st;st.c=c;this.go(c,'in',[[1.62,2.75+HD],[2.02,2.60+HD]]);this.e('enter',{c})}else if(this.cs.filter(o=>o.st==='line').length>=3){this.go(c,'gone',[[c.x>0?7.5:-7.5,5+HD]]);this.e('say',{c,kk:'full'});this.day.lost++;this.rep(-.03)}else{c.st='line';c.t=0}}break;
-   case'line':{const k=this.cs.filter(o=>o.st==='line'&&o.id<c.id).length;const tx=1.62-k*.62+.0,tz=4.05+HD+k*.05;if(Math.hypot(tx-c.x,tz-c.z)>.05){c.path=[[tx,tz]];this.walk(c,dt)}else c.h=turn(c.h,Math.PI,dt*5);if(!k){const st=this.freeSeat(c);if(st){c.seat=st;st.c=c;this.go(c,'in',[[1.62,2.75+HD],[2.02,2.60+HD]]);this.e('enter',{c});break}}if(c.t>50*this.easy){this.go(c,'gone',[[-7.5,5+HD]]);this.day.lost++;this.rep(-.05);this.e('say',{c,kk:'full'})}}break;
+   case'come':if(this.walk(c,dt)){const st=this.freeSeat(c);if(st&&!this.cs.some(o=>o.st==='line'&&o.id<c.id)){c.seat=st;st.c=c;this.go(c,'in',[[1.62,2.75+HD],[2.02,2.60+HD]]);this.e('enter',{c})}else if(this.cs.filter(o=>o.st==='line').length>=3){this.go(c,'gone',[[c.x>0?7.5:-7.5,5+HD]]);this.e('say',{c,kk:'full'});this.day.lost++;if(!this.E.full)this.rep(-.03)}else{c.st='line';c.t=0}}break;
+   case'line':{const k=this.cs.filter(o=>o.st==='line'&&o.id<c.id).length;const tx=1.62-k*.62+.0,tz=4.05+HD+k*.05;if(Math.hypot(tx-c.x,tz-c.z)>.05){c.path=[[tx,tz]];this.walk(c,dt)}else c.h=turn(c.h,Math.PI,dt*5);if(!k){const st=this.freeSeat(c);if(st){c.seat=st;st.c=c;this.go(c,'in',[[1.62,2.75+HD],[2.02,2.60+HD]]);this.e('enter',{c});break}}if(c.t>50*this.easy){this.go(c,'gone',[[-7.5,5+HD]]);this.day.lost++;if(!this.E.full)this.rep(-.05);this.e('say',{c,kk:'full'})}}break;
    case'in':if(this.walk(c,dt)){c.st='ticket';c.t=0;this.e('ticket',{c})}break;
    case'ticket':c.h=turn(c.h,Math.PI/2,dt*7);if(c.t>(c.f.slow?4.2:c.f.rush?1.3:2.2)){const q=SEAT(c.seat.i);this.day.sales+=s.up.pay?this.price(c.o):0;if(s.up.pay){s.money+=this.price(c.o);this.e('coin',{v:this.price(c.o),auto:1})}const D=s.deco?.drf;if(Array.isArray(D)&&this.R()<(c.f.rush?.25:.5)){const [X,,Z,r]=D;c.nx=1;this.go(c,'todr',[[cl(X+Math.sin(r)*.66,-2.5,2.5),cl(Z+Math.cos(r)*.66,1.5,2.95+HD)]])}else this.go(c,'tosit',q.p)}break;
    case'todr':if(this.walk(c,dt)){c.st='dr';c.t=0;this.e('dropen',{c})}break;
    case'dr':{const D=s.deco?.drf;if(Array.isArray(D))c.h=turn(c.h,Math.atan2(D[0]-c.x,D[2]-c.z),dt*7);if(c.t>1.1&&c.nx){c.nx=0;if(s.dr>0){s.dr--;c.dk=1+drType(s.dr);c.pat*=1.15;s.money+=DRP;this.day.sales+=DRP;this.day.dr=(this.day.dr||0)+1;this.e('drink',{c})}else this.e('say',{c,kk:'nodr'})}if(c.t>1.9)this.go(c,'tosit',SEAT(c.seat.i).p)}break;
-   case'tosit':if(this.walk(c,dt)){c.st='ask';c.t=0;c.sit=1;c.x=SEAT(c.seat.i).x;c.z=SEAT(c.seat.i).z;this.e('sit',{c})}break;
+   case'tosit':if(this.walk(c,dt)){c.st='ask';c.t=0;c.sit=1;c.x=SEAT(c.seat.i).x;c.z=SEAT(c.seat.i).z;this.e('sit',{c});if(!c.f.x&&this.R()<.10){const w=MA.talk(s,this.R());if(w)this.e('say',{c,kk:'town',w})}}break;
    case'ask':case'wait':case'eat':case'pay':{const q=SEAT(c.seat.i);c.h=turn(c.h,q.h,dt*6);c.z=q.z}
     if(c.st==='eat'){c.ate=Math.max(c.ate||0,Math.min(1,c.t/c.eatT));if(c.t>=c.eatT&&!this.hold(c)&&!(c.o.sd&&!c.sdg&&c.t<c.eatT+14)){if(c.bowl&&c.f.kae&&!c.kae&&c.res.s>=62&&this.R()<c.f.kae&&s.stock.noodle>0&&(!V||V.t<V.len-15)){c.kae=1;c.st='wait';c.wait=c.pat*.25;c.pat*=.9;c.kaeo=1;c.t=0;this.e('say',{c,kk:'kae'});this.e('kae',{c});break}this.finish(c)}}
     if(c.st==='pay'&&c.t>(c.payT||2.2)){c.sit=0;this.go(c,'leave',[...SEAT(c.seat.i).q,[1.62,3.0+HD],[1.62,4.2+HD],[(this.R()<.5?-1:1)*7.5,5.2+HD]]);c.seat.c=null;c.seat.dish=c.bowl?{left:1-(c.ate??0),b:c.bowl,sb:c.side||null}:null;c.side=null;c.seat.mess=Math.min(1,c.seat.mess+.5);c.bowl=null;c.seat=null;this.e('leave',{c})}break;
@@ -172,7 +175,7 @@ export class Sim{
  // つれが まだ 食べている間は 待っている（長くは 待たない）
  hold(c){const m=c.mt&&this.cust(c.mt);return !!m&&(m.st==='ask'||m.st==='wait'||m.st==='eat'&&m.t<m.eatT-.3)&&c.t<c.eatT+22}
  lost(c){const q=SEAT(c.seat.i).q;this.day.lost++;this.rep(-.10*(c.f.rep||1));this.combo=0;c.seat.c=null;if(c.bowl){c.seat.dish={left:.5,b:c.bowl,sb:c.side||null};c.bowl=null}c.side=null;c.seat=null;c.sit=0;c.mood=0;for(const b of this.allB())if(b.cid===c.id||b.cid===-c.id)b.cid=0;this.go(c,'leave',[...q,[1.62,3.0+HD],[1.62,4.2+HD],[7.5,5.2+HD]]);this.e('lost',{c})}
- rep(d){d*=this.E.rep||1;this.s.rep=cl(this.s.rep+d,d<0?Math.min(this.s.rep,Math.max(.2,(this.day.rep0??this.s.rep)-1.2)):.2,5)}// 1日で 下がるのは 1.2まで（立て直せるように）
+ rep(d){d*=(this.E.rep||1)*((d<0?this.E.lose:this.E.gain)||1);this.s.rep=cl(this.s.rep+d,d<0?Math.min(this.s.rep,Math.max(.2,(this.day.rep0??this.s.rep)-1.2)):.2,5)}// 1日で 下がるのは 1.2まで（立て直せるように）
 
  // ---- 店主の 手
  take(c){if(c.st!=='ask')return false;c.st='wait';c.seen=1;this.e('order',{c});return true}
@@ -229,7 +232,7 @@ export class Sim{
  skim(i){const p=this.s.pots[i];const v=p.sc;p.sc=Math.max(0,p.sc-.5);this.e('skim',{i,v});return v}
  water(i,n=4){const p=this.s.pots[i];n=Math.min(n,30-p.w);if(n<=0)return 0;p.q=p.w>0?(this.s.up.dashi?(p.q*p.w+Math.max(58,p.q*.92)*n)/(p.w+n):p.q*p.w/(p.w+n*.8)):0;p.w+=n;this.e('water',{i});return n}
  bone(i){const p=this.s.pots[i];if(this.s.stock.bone<=0)return 'none';this.s.stock.bone--;p.bone=Math.min(1.25,p.bone+.9);this.e('bone',{i});return 0}
- cost(k){return Math.round((k==='noodle'?55:k==='bone'?1800:(SIDE[k]||TOP[k]).c)*(this.E.cost||1))}
+ cost(k){return Math.round((k==='noodle'?55:k==='bone'?1800:(SIDE[k]||TOP[k]).c*(k==='chashu'?this.E.chc||1:1))*(this.E.cost||1))}
  buy(k,n){if(!BUYS(this.s).includes(k))return 'lock';const m=this.phase==='break'?1.25:1;const c=Math.round(this.cost(k)*n*m);if(c>this.s.money)return 'poor';this.s.money-=c;this.day.buy+=c;this.s.stock[k]=(this.s.stock[k]||0)+n;this.e('buy',{item:k,n,c});return 0}
  hire(id){const a=ARB.find(a=>a.id===id),s=this.s;if(!a||s.arb.includes(id)||s.money<a.p)return 'poor';s.money-=a.p;this.day.cost+=a.p;s.arb.push(id);this.crew[id]={n:a.n,npc:1,who:a.who,col:a.col};this.e('hire',{id});return 0}
  // 開業の 道具。店を開けるまでは 何度でも 選びなおせる（代金は もどる）
@@ -239,7 +242,7 @@ export class Sim{
  simmer(sec){for(let i=0;i<2;i++)for(let t=0;t<sec;t+=1)this.potStep(this.s.pots[i],i,1)}
  mkSpots(){const n=Math.min(14,3+Math.round(this.day.n*.5));this.spots=[];for(let i=0;i<n;i++)this.spots.push({id:'s'+i,x:-2.2+this.R()*4.2,z:1.5+this.R()*((this.nwin()?.6:1.2)+HD),r:.10+this.R()*.10,a:1,k:i%3});for(let i=0;i<Math.min(3,1+n/4|0);i++)this.spots.push({id:'k'+i,x:-1.8+this.R()*3.4,z:-.80-this.R()*.75,r:.12,a:1,k:1,kit:1})}
  wipe(sp){sp.a=Math.max(0,sp.a-.5);if(sp.a<=0){this.spots.splice(this.spots.indexOf(sp),1);this.s.clean=Math.min(100,this.s.clean+5);this.e('wiped',{left:this.spots.length})}}
- endDay(){const s=this.s,D=this.day;D.ic=ICHI.now(s)?{...s.ic}:null;const rent=2200+(this.nbar()-5)*250+(s.up.win?300:0)+BAN.rentUp(s),wage=ARB.filter(a=>s.arb.includes(a.id)).reduce((q,a)=>q+a.wage,0),gas=600+s.pots.reduce((a,p)=>a+(p.heat?250:0),0);D.rent=rent;D.gas=gas;D.wage=wage;s.money-=rent+gas+wage;s.clean=cl(s.clean-this.spots.length*4-this.dirty*1.5-D.n*.6+4,20,100);D.avg=D.sat.length?D.sat.reduce((a,b)=>a+b,0)/D.sat.length:0;D.profit=D.sales-D.buy-rent-gas-wage;D.bad={};if(!s.up.fridge)for(const k of['negi','moyashi']){const v=Math.floor(s.stock[k]*.5);if(v){s.stock[k]-=v;D.bad[k]=v}}
+ endDay(){const s=this.s,D=this.day;D.ic=ICHI.now(s)?{...s.ic}:null;const rent=2200+(this.nbar()-5)*250+(s.up.win?300:0)+BAN.rentUp(s),wage=ARB.filter(a=>s.arb.includes(a.id)).reduce((q,a)=>q+a.wage,0)*(this.E.wk||1),gas=600+s.pots.reduce((a,p)=>a+(p.heat?250:0),0);D.rent=rent;D.gas=gas;D.wage=wage;s.money-=rent+gas+wage;s.clean=cl(s.clean-this.spots.length*4-this.dirty*1.5-D.n*.6+4,20,100);D.avg=D.sat.length?D.sat.reduce((a,b)=>a+b,0)/D.sat.length:0;D.profit=D.sales-D.buy-rent-gas-wage;D.bad={};if(!s.up.fridge)for(const k of['negi','moyashi']){const v=Math.floor(s.stock[k]*.5);if(v){s.stock[k]-=v;D.bad[k]=v}}
   s.pots.forEach((p,i)=>{if(p.w>0){const h=p.heat?1:0;p.w=Math.max(0,p.w-h*2.5);if(h)p.q=Math.min(100,p.q+(100-p.q)*.24*Math.min(1,p.bone));else p.q=Math.max(0,p.q-7);p.bone=Math.max(.15,p.bone-.38);p.sc=Math.min(1,p.sc+.35)}});this.dirty=0;this.fire=null;for(const x of this.seats){x.dish=null;x.mess=0;x.money=0}this.bowls.fill(null);this.pass.fill(null);this.pan=null;this.hand={};this.holes.fill(null);s.hist.push({d:s.day,sales:D.sales,profit:D.profit,n:D.n,avg:Math.round(D.avg),pf:D.perfect,mx:D.maxc,lost:D.lost,rep:+s.rep.toFixed(2)});if(s.hist.length>60)s.hist.shift();s.best=Math.max(s.best,D.sales);
   D.ban=BAN.close(s,D);s.pfs+=D.perfect;D.goals=[];while(GOAL[s.goal]&&GOAL[s.goal].f(s,D)){s.money+=GOAL[s.goal].r;D.goals.push(s.goal++)}
   let help=0;if(s.money<3000){help=6000-Math.min(3000,s.money);s.money+=help}D.help=help;s.day++;s.seed=(s.seed*31+7)%1e6|0;return D}
@@ -249,10 +252,11 @@ export const turn=(a,b,k)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if
 // 操作の 入口：友だちの 端末から 来た値を ここで 全部 たしかめる（こわれた値で 店を こわさない）
 const has=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k),int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b,idq=v=>v==null||Number.isFinite(v)||typeof v==='string'&&v.length<40;
 const TY={s:(S,v)=>int(v,0,S.seats.length-1),h:(S,v)=>int(v,0,5),p:(S,v)=>int(v,0,1),m:(S,v)=>has(MENU,v),k:(S,v)=>v==='noodle'||v==='bone'||has(TOP,v)||has(SIDE,v),u:(S,v)=>has(UP,v),d:(S,v)=>has(DECO,v),t:(S,v)=>has(TOP,v),i:(S,v)=>idq(v),n:(S,v)=>Number.isFinite(v),N:(S,v)=>v==null||Number.isFinite(v),x:(S,v)=>typeof v==='string'&&v.length<200,o:(S,v)=>!!v&&typeof v==='object'&&!Array.isArray(v),a:()=>true};
-const SIG={take:'i',collect:'s',clear:'s',pick:'s',drop:'h',bowl:'mi',amt:'in',pour:'ipn',rice:'i',beer:'i',gyup:'i',foam:'in',lift:'hni',top:'tiN',serve:'ii',pass:'i',grab:'i',trash:'i',wipe:'i',heat:'p',skim:'p',water:'p',bone:'p',buy:'kn',up:'u',hire:'x',spray:'n',toss:'i',gear:'xN',own:'o',dbuy:'d',deco:'da',tm:'n',art:'xa',ban:'x',ichi:'x',utu:'mn',sip:'x',bet:'n'};
+const SIG={take:'i',collect:'s',clear:'s',pick:'s',drop:'h',bowl:'mi',amt:'in',pour:'ipn',rice:'i',beer:'i',gyup:'i',foam:'in',lift:'hni',top:'tiN',serve:'ii',pass:'i',grab:'i',trash:'i',wipe:'i',heat:'p',skim:'p',water:'p',bone:'p',buy:'kn',up:'u',hire:'x',spray:'n',toss:'i',gear:'xN',own:'o',dbuy:'d',deco:'da',tm:'n',art:'xa',ban:'x',ichi:'x',machi:'x',utu:'mn',sip:'x',bet:'n'};
 const sane=(S,n,a)=>Array.isArray(a)&&[...(SIG[n]||'')].every((t,i)=>TY[t](S,a[i]));
 const ok=v=>v?0:'gone';const B=(S,id)=>S.findB(id),C=(S,id)=>S.cust(id);
 export const OPS={
+ machi:(S,p,k)=>{if(S.svc)return 'no';const v=MA.open(S.s,k);if(v)return v;S.day.cost+=MA.ST[k].p;S.env();S.e('machi',{q:k,all:MA.done(S.s)?1:0});return 0},
  ichi:(S,p,k)=>{if(S.svc||S.phase!=='prep')return 'no';const v=ICHI.buy(S.s,k);if(typeof v==='string')return v;S.day.buy+=v;S.env();S.e('ichi',{q:k,v});return 0},
  take:(S,p,c)=>{const q=C(S,c);return q?ok(S.take(q)):'gone'},
  collect:(S,p,i)=>ok(S.collect(S.seats[i])),clear:(S,p,i)=>ok(S.clear(S.seats[i])),pick:(S,p,i)=>S.pick(p,S.seats[i]),ret:(S,p)=>S.ret(p),
