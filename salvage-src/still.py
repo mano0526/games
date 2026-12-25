@@ -57,6 +57,8 @@ def mat(q):
         ty = q['kind']; I['Base Color'].default_value = (*col, 1); I['Roughness'].default_value = q['rough'] if q['rough'] is not None else .5; em = q['em'] or (0, 0, 0)
         if ty == 'MeshBasicMaterial': I['Emission Color'].default_value = (*[c / max(max(q['mul']), 1e-3) for c in q['mul']], 1); I['Emission Strength'].default_value = max(q['mul']) * 1.6
         elif q['op'] is not None and q['op'] < 1: I['Transmission Weight'].default_value = 1.; I['IOR'].default_value = 1.12; I['Roughness'].default_value = .03; I['Base Color'].default_value = (.82, .95, .95, 1)
+        elif q['name'] == 'tankink':  # 背中のインク：あわと 濃さの むら
+            tc = t.nodes.new('ShaderNodeTexCoord'); vo = t.nodes.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 62; link(t, tc.outputs['Object'], vo.inputs['Vector']); bu = rng(t, vo.outputs['Distance'], .30, .22); lw = t.nodes.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .5; k = math_(t, 'ADD', rng(t, lw.outputs['Facing'], .05, .8, .22, .85), math_(t, 'MULTIPLY', bu, .5)); k = math_(t, 'MULTIPLY', k, rng(t, noise(t, 9., 3), .3, .7, .6, 1.25)); I['Emission Color'].default_value = (.01, .42, .66, 1); link(t, k, I['Emission Strength']); I['Base Color'].default_value = (.004, .12, .2, 1); I['Coat Weight'].default_value = 1.; I['Roughness'].default_value = .06
         elif q['name'] == 'roe' or col[0] > .9 and col[2] < .2 and col[1] < .6: I['Emission Color'].default_value = (1., .34, .04, 1); I['Emission Strength'].default_value = .85; I['Coat Weight'].default_value = 1.; I['Roughness'].default_value = .1; I['Subsurface Weight'].default_value = .5; I['Subsurface Scale'].default_value = .05
         else: I['Coat Weight'].default_value = q['clear'] or 0; I['Coat Roughness'].default_value = .03; I['Emission Color'].default_value = (*em, 1); I['Emission Strength'].default_value = (q['ei'] or 0) * .6
     return m
@@ -69,9 +71,9 @@ for q in R['M']:
     if q['tint']: c = np.tile(D(q['tint'], 'f4').reshape(-1, 3), (k, 1)); a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.c_[c, np.ones(len(c))].astype('f4').ravel())
     if q.get('ob'): a = me.attributes.new('Ob', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', np.tile(D(q['ob'], 'f4').reshape(-1, 3), (k, 1)).astype('f4').ravel())
     import bmesh; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0004); bmesh.ops.recalc_face_normals(bm, faces=bm.faces) if q['kind'] in ('surf',) else 0; bm.to_mesh(me); bm.free(); me.shade_smooth()
-    if q['kind'] == 'surf' or 'Mesh' in q['kind']: me.set_sharp_from_angle(angle=math.radians({'g_chitin': 180, 'g_hull': 62}.get(q['name'], 38)))
+    if q['kind'] == 'surf' or 'Mesh' in q['kind']: me.set_sharp_from_angle(angle=math.radians({'g_chitin': 180, 'g_hull': 62, 'skirt': 180, 'flag': 180}.get(q['name'], 38)))
     me.materials.append(mat(q))
-    if q['name'] == 'g_chitin': sb = ob.modifiers.new('s', 'SUBSURF'); sb.levels = sb.render_levels = 2
+    if q['name'] in ('g_chitin', 'skirt', 'flag'): sb = ob.modifiers.new('s', 'SUBSURF'); sb.levels = sb.render_levels = 2
     if q['kind'] in ('squid', 'fish'): sb = ob.modifiers.new('s', 'SUBSURF'); sb.levels = sb.render_levels = 1
 print('物', len(MC), round(time.time() - T0, 1), flush=True)
 # うき玉：ゲーム用の 角ばった形を 丸くする
