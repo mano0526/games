@@ -24,6 +24,7 @@ export class Gfx{
  // 絵。q.tex で 小さくして 使う
  tex(n,o={}){if(this.tx[n])return this.tx[n];const t=new T.Texture();t.wrapS=t.wrapT=o.rep===0?T.ClampToEdgeWrapping:T.RepeatWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=o.rep===0?1:8;t.flipY=false;t.colorSpace=o.srgb?T.SRGBColorSpace:T.NoColorSpace;t.name=n;const s=(o.rep===0&&!o.sm)?1:this.q.tex;
   t.ready=fetch(this.base+'t/'+n+'.webp').then(r=>{if(!r.ok)throw Error('絵 '+n);return r.blob()}).then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'})).then(async b=>{if(s<1&&b.width>512)b=await createImageBitmap(b,{resizeWidth:b.width*s|0,resizeHeight:b.height*s|0,premultiplyAlpha:'none',colorSpaceConversion:'none',resizeQuality:'high'});t.image=b;t.needsUpdate=true;return t}).catch(e=>{console.error(String(e));return t});if(this.wait)this.wait(t.ready);return this.tx[n]=t}
+ flatTex(){return this.flatN??=(()=>{const t=new T.DataTexture(new Uint8Array([128,128,128,255]),1,1);t.needsUpdate=true;return t})()}
  shader(d,u,o={}){const df={SHN:this.q.shn,...d};const uu={...this.U,...u};const m=new T.ShaderMaterial({glslVersion:T.GLSL3,defines:df,uniforms:uu,vertexShader:o.vs||G.VS,fragmentShader:o.fs||(G.FS.replace('void main(){',G.TB0+'\nvoid main(){')),side:o.side??T.FrontSide,...(o.m||{})});return m}
  // 材質の表 → シェーダー
  mat(name,mode,grp){const key=name+'|'+mode+'|'+grp;if(this.M[key])return this.M[key];const J=this.J;let k=J.mat[name],d={},f=v=>({value:v});const u={};
