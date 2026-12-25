@@ -18,7 +18,7 @@ def sheet(x0, x1, q0, q1, c):  # 波板：しゃめんに そわせる
     zf = lambda q: -11.7 + 13.4 * q; yf = lambda q: YR + .55 + 1.62 * (1 - abs(q * 2 - 1)); n = int((x1 - x0) / .06); dn = r(0, 50)
     for up in (1, -1): D.grid(n, 5, lambda u, v: (lambda x, q: (x, yf(q) + .022 * math.sin(x * 2 * math.pi / .24) + .05 * noise3(np.array([[x + dn, q * 4, 0]]), .8, 3)[0] + up * .004, zf(q)))(x0 + (x1 - x0) * (u if up > 0 else 1 - u), q1 + (q0 - q1) * v), 'paint', c, uvs=((x1 - x0) / 2, 1.6), smooth=True)
 for i, x in enumerate(np.arange(-15.2, 15, 1.9)):
-    for q0, q1, k in ((0, .5, .10), (.5, 1, .30)):
+    for q0, q1, k in ((0, .5, .24), (.5, 1, .36)):
         if rng.random() < k or (q0 == .5 and -6 < x + 1 < 6): continue
         sheet(x, x + 1.93, q0, q1, tuple(np.array([(.40, .47, .50), (.46, .50, .50), (.32, .42, .47), (.60, .34, .22)][rng.integers(4) if rng.random() < .5 else 0]) * r(.9, 1.1)))
 # つり下げの 電灯：かさ＋玉
@@ -43,10 +43,10 @@ def fish(p, L, yaw, c=(.55, .62, .70)):
     e = len(V); V += [np.array(p) + R @ np.array(q) for q in ((L * .36, .04, 0), (L * .52, .05, L * .13), (L * .52, .05, -L * .13))]; F += [[e, e + 1, e + 2], [e, e + 2, e + 1]]; D.add(np.array(V), F, 'galv', c, scale=.6, smooth=True)
 def toro(x, y, z, yaw, full=1):
     R = rotY(yaw); q = lambda a, b, c: np.array([x, y, z]) + R @ np.array([a, b, c]); w, d, h = .78, .46, .24
-    for s in (-1, 1): bx(D, q(s * (w / 2 - .02), h / 2, 0), (.04, h, d), 'fconc', (1.5, 1.52, 1.52), R, .008, 1); bx(D, q(0, h / 2, s * (d / 2 - .02)), (w - .08, h, .04), 'fconc', (1.5, 1.52, 1.52), R, .008, 1)
-    bx(D, q(0, h * .3, 0), (w - .06, .06, d - .06), 'fconc', (1.45, 1.6, 1.7), R, .004, .5)
+    for s in (-1, 1): bx(D, q(s * (w / 2 - .02), h / 2, 0), (.04, h, d), 'white', (1, 1.01, 1.01), R, .008, 1); bx(D, q(0, h / 2, s * (d / 2 - .02)), (w - .08, h, .04), 'white', (1, 1.01, 1.01), R, .008, 1)
+    bx(D, q(0, h * .3, 0), (w - .06, .06, d - .06), 'white', (.9, 1, 1.06), R, .004, .5)
     if full:
-        for i in range(12): bx(D, q(r(-.33, .33), h * .45 + r(0, .04), r(-.17, .17)), (r(.05, .11),) * 3, 'fconc', (1.4, 1.65, 1.8), R @ rotY(r(0, 3)) @ rotX(r(0, 3)), .006, .3)
+        for i in range(12): bx(D, q(r(-.33, .33), h * .45 + r(0, .04), r(-.17, .17)), (r(.05, .11),) * 3, 'white', (.85, 1, 1.1), R @ rotY(r(0, 3)) @ rotX(r(0, 3)), .006, .3)
         for i in range(int(r(3, 5.9))): fish(q(r(-.05, .05), h * .62, -.15 + i * .075), r(.5, .66), yaw + r(-.14, .14) + (math.pi if rng.random() < .3 else 0), [(.55, .62, .70), (.75, .30, .24), (.42, .50, .60)][rng.integers(3) if rng.random() < .35 else 0])
 def stack(n, w=2, h=2, up=3):
     b = BY[n]; Rz = rotY(math.radians(b['yaw'])); W, L = b['s']
@@ -75,7 +75,7 @@ for p in ((-10.6, 3.4, -10.2), (12.8, 3.4, -16.2), (22.8, 1.4, -.4), (7.6, 0, 13
 net([(-24.1, 2.45, -8.8), (-24.1, 2.45, .8), (-24.6, -.6, 1), (-24.5, -.8, -8.6)], .1, 40, 18, 3); net([(5, 4.4, -17.1), (14.4, 4.4, -17.1), (14.2, .4, -17.7), (5.2, .3, -17.6)], .14, 40, 22, 5); net([(24.1, 2.45, -9), (24.1, 2.45, -1), (24.6, .2, -.8), (24.6, .1, -8.8)], .1, 36, 16, 8)
 pipe([(-15.13, 2.8, -10.6), (-15.13, 2.8, -9.2)], .1, t=(.6, .7, .8)); pipe([(5.8, 6.7, -9), (5.8, 7.6, -9), (5.8, 7.6, -11.2), (5.8, 3.6, -11.2)], .1, t=(.6, .7, .8)); pipe([(-6, 2.7, 1.13), (6, 2.7, 1.13)], .09, t=(.6, .7, .8))
 # つらら：はりと 床の ふち
-def ice(p, h): D.lathe([(.002, -h), (.012, -h * .6), (.026, -h * .15), (.03, 0)], 'fconc', (1.5, 1.9, 2.1), n=7, T=p)
+def ice(p, h): D.lathe([(.002, -h), (.012, -h * .6), (.026, -h * .15), (.03, 0)], 'white', (.72, .92, 1.05), n=7, T=p)
 for _ in range(110): ice((r(-15, 15), YR + .42, 1.62 if rng.random() < .5 else -11.6), r(.12, .5))
 for b in LA.B:
     if b['kind'] == 'container':
@@ -87,7 +87,7 @@ for b in LA.B:
 def ridge(R0, H, a0, a1, sd, c):
     N = 150; M = 12
     def f(u, v): a = a0 + (a1 - a0) * u; k = v; n = .55 + .45 * noise3(np.array([[a * 5, 0, sd]]), 1.0, sd, 4)[0]; e = min(1, 5 * u, 5 * (1 - u)); h = H * n * e; q = noise3(np.array([[a * 22, k * 2.5, sd]]), 1., sd + 1, 4)[0]; rr = R0 * (1 + .28 * k + .035 * q); return (rr * math.cos(a), -3 + (h + 3) * k ** .8 + q * H * .13 * k * (1.2 - k), rr * math.sin(a))
-    F.grid(N, M, lambda u, v: f(1 - u, v), 'fconc', c, uvs=(40, 6))
+    F.grid(N, M, lambda u, v: f(u, v), 'fconc', c, uvs=(40, 6))
 ridge(185, 50, -2.95, -.15, 3, (.80, .88, 1.02)); ridge(140, 24, -2.75, -.9, 9, (.62, .70, .82)); ridge(190, 40, .5, 2.4, 14, (.84, .90, 1.02))
 def house(x, z, yaw, L, W, H, col, rc=(.95, .97, 1)):
     R0 = rotY(yaw); T = np.array([x, 1, z]); F.box((0, H / 2 - 1, 0), (L, H + 2, W), 'plank', col, R=R0, T=T, b=.05, scale=4)
