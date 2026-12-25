@@ -1,6 +1,19 @@
 // 材質：表面の写し取り素材＋（よごれ・こけ・すれ・ぬれ）の重ね。間接光は Cycles で焼いた絵を使う
 import * as T from 'three';
 const SC=T.ShaderChunk;
+// 太陽の影：近い物（1.2m以内）の影は くっきり、遠い物（窓わく・板・はり）の影は 太陽の大きさの分だけ ぼかす
+SC.shadowmap_pars_fragment+=`
+#if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0&&defined(SHADOWMAP_TYPE_PCF)
+float sunSoft(sampler2DShadow m,vec2 ms,float it,float bias,float r,vec4 c){
+ c.xyz/=c.w;c.z+=bias;if(c.x<0.||c.x>1.||c.y<0.||c.y>1.||c.z>1.)return 1.;
+ const float F=.036;vec2 tx=r/ms;float a=0.,b=0.,w=0.;
+ for(int i=0;i<4;i++){float k=float(i),q=sqrt((k+.5)/4.),t=k*2.399963;vec2 u=c.xy+vec2(cos(t),sin(t))*q*tx;a+=texture(m,vec3(u,c.z));b+=texture(m,vec3(u,c.z-F));}
+ for(int i=0;i<7;i++){float t=float(i)*.8975979;w+=texture(m,vec3(c.xy+vec2(cos(t),sin(t))*(i%2==0?.0033:.0024),c.z-F));}
+ w+=b*.25;if(w<.01)w=0.;else if(w>7.99)w=1.;   // 境目でなければ ここで おわり
+ else{w=0.;for(int i=0;i<26;i++){float k=float(i),q=sqrt((k+.5)/26.),t=k*2.399963;w+=texture(m,vec3(c.xy+vec2(cos(t),sin(t))*q*.0034,c.z-F));}w/=26.;}
+ float s=min(w,clamp(1.+(a-b)*.25,0.,1.));return mix(1.,s,it);}
+#endif`;
+export const softSun=()=>{SC.lights_fragment_begin=SC.lights_fragment_begin.replace('getShadow( directionalShadowMap','sunSoft( directionalShadowMap')};
 export const U={uWet:{value:0},uTime:{value:0},uTrans:{value:.55},uLmA:{value:null},uLmK:{value:1},uBk:{value:1},uAmb:{value:new T.Color}};
 const noiseGL=`
 float hN(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
