@@ -1,6 +1,6 @@
 // 本物のキーで 操作の切りかえ・キー設定・記録と再生・コンボ課題・アーケードを 確かめる
 const{chromium}=require('playwright'),path=require('path');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),g=await b.newPage({viewport:{width:480,height:270}});let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'OK ':'NG ',n,v?'':x)};g.on('pageerror',e=>ok('エラーなし',0,String(e)));
-await g.goto('file://'+path.resolve(__dirname,'../../fight.html'));await g.waitForSelector('nav button',{timeout:40000});await g.evaluate('window.__manual=1');
+await g.goto('file://'+path.resolve(process.env.FG||__dirname+'/../../fight.html'));await g.waitForSelector('nav button',{timeout:40000});await g.evaluate('window.__manual=1');
 const E=s=>g.evaluate(s),act=a=>g.evaluate(a=>__fg.act(a),a),run=n=>g.evaluate(n=>{const h=[];for(let i=0;i<n;i++){__fg.tick();const p=__fg.G?.f[0];if(p&&p.st==='atk'&&p.t<=1&&h.at(-1)!==p.mv)h.push(p.mv)}return h},n),press=async(ks,n=3)=>{for(const k of ks)await g.keyboard.down(k);const h=await run(n);for(const k of ks)await g.keyboard.up(k);return h.concat(await run(2))};
 await act('mode:2');await act('md0:0');await act('start');await run(30);
 for(const[k,m]of[['u','l'],['i','m'],['o','hp'],['j','lk'],['k','mk'],['l','h']]){const h=await press([k]);ok('クラシック '+k+'→'+m,h.includes(m),h.join());await run(60)}

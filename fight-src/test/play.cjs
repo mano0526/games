@@ -1,6 +1,6 @@
 // 使い方: node test/play.cjs 絵の出力フォルダ keys|match|model|phone [モデル] … 画面・キー操作・さわる操作・試合の通し・モデルの保存を確かめる
 const{chromium,devices}=require('playwright'),path=require('path'),out=process.argv[2],part=process.argv[3],model=process.argv[4],fs=require('fs');const ok=(c,m,x='')=>{console.log(c?'OK ':'NG ',m,x);if(!c)process.exitCode=1};
-const url='file://'+path.resolve(__dirname,'../../fight.html');
+const url='file://'+path.resolve(process.env.FG||__dirname+'/../../fight.html');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']}),er=[];
 const open=async o=>{const c=await b.newContext(o),g=await c.newPage();g.on('pageerror',e=>er.push(String(e)));g.on('console',m=>m.type()==='error'&&er.push(m.text()));await g.goto(url);await g.waitForSelector('nav button');return g};
 let g;if(part==='keys'||part==='match'||part==='model')g=await open({viewport:{width:1280,height:720}});

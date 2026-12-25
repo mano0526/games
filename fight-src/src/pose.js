@@ -56,7 +56,8 @@ function clipAtk(p,m,cm,id,tiger,fit,CR){const[n,a,b,,op={}]=cm,seq=cm[3]||[0],H
 /* 状態から いまの姿勢を決める。clock は 息づかい用、w は 歩いた きょり(m)、hk は くらった技の高さ（どれも見た目だけ） */
 export function poseOf(p,clock,w=0,hk='h',fit){const tiger=p.c===1,G1=tiger?.35:1,iN=tiger?'idleT':'idleH',c0=CL[iN],t=p.t,C=(n,f)=>clip(n,f,G1);
   const id0=clip(iN,(c0.n-1)*(.5-.5*Math.cos(clock*(tiger?1.9:2.7))),G1),s=Math.sin(clock*(tiger?3.2:2.7)),s2=Math.sin(clock*(tiger?3.2:2.7)-.9),br=(q,k=1)=>({...q,h:[q.h[0]+s2*.008*k,q.h[1]+s*.014*k,q.h[2]],l:[q.l[0]+s2*.012*k,q.l[1]-s*.03*k,q.l[2]],r:[q.r[0]-s2*.015*k,q.r[1]-s*.025*k,q.r[2]]});
-  const id=br(id0),CR=br(tiger?tilt(C('crp',1),.2):C('crj',2),.7),GU=()=>br(p.lo?join(C('grd',118),CR):C('grd',82),.4);
+  // 息切れ：手が下がり、前かがみで 肩で 大きく息をする
+  const TI=q=>{const b=Math.sin(clock*5.2),z=reach(tilt(q,.30+.07*b),-.12,-.30-.03*b);return{...z,h:[z.h[0],z.h[1]-.045+.012*b,z.h[2]],hd:qm(e2q([.26+.08*b,0,0]),q.hd)}},id1=br(id0),id=p.bo&&p.hp>0&&/^(idle|walkF|walkB)$/.test(p.st)?TI(id1):id1,CR=br(tiger?tilt(C('crp',1),.2):C('crj',2),.7),GU=()=>br(p.lo?join(C('grd',118),CR):C('grd',82),.4);
   // くらった時の形：上段＝のけぞる、中段＝くの字、しゃがみ＝前へ くずれる
   const HIT=(k)=>{const e=out(cl((t+2)/7));if(p.lo||hk==='l'&&p.st==='hit')return up(join(tilt(C('cry',70),.15*e),p.lo?CR:id),-.06*e,-.1);if(k==='m')return up(join(arms(tilt(C('fold',26),-.1),reach(C('cry',60),.1,-.25)),id),-.14,-.24*e);
     const q=C('slip',11+6*e);return p.cmb%2?up(join(head(q,-.25*e),id),-.05,-.16*e):up(join(head(tilt(q,.1,-.7*e),-.1,-.8*e),id),-.05,-.14*e)};
@@ -64,7 +65,9 @@ export function poseOf(p,clock,w=0,hk='h',fit){const tiger=p.c===1,G1=tiger?.35:
   switch(p.st){
    case'walkF':return shuf(id,w,.72);case'walkB':return shuf(id,w,.6);
    case'dashF':{const q=join(tilt(id,.28),up(C('lun',14+36*io(cl(t/11))),-.08));return t<11?q:mix(q,id,io(cl((t-11)/8)))}
-   case'rush':{const q=C('run',0),R=loop('run',2,46,w/2.9+.15,6,G1);return up({...tilt(R,.42),hr:qm(e2q([.3,0,0]),R.hr),hd:qm(e2q([-.05,0,0]),R.hd)},-.1)}
+   /* ラッシュ：沈んで ためる → 大きく1歩 とびこむ → もう1歩。のびきった形を 長く見せる（小走りにしない）。顔は相手を見たまま */
+   case'rush':{if(t<1)return up(tilt(mix(id,CR,.62),.34),-.02,-.10);const u=t<3?0:t<17?io(cl((t-9)/7)):1+io(cl((t-23)/7)),L=clip('run',26+23*(u%2),1),k=out(cl(t/4)),o={...id,hr:qm(e2q([.42,0,0]),L.hr),h:[L.h[0]+.10,L.h[1]-.17,L.h[2]],a:[L.a[0]*1.12,L.a[1],L.a[2]*.7],b:[L.b[0]*1.12,L.b[1],L.b[2]*.7],ka:L.ka,kb:L.kb,fa:L.fa,fb:L.fb,
+      ...((T)=>({t:T.t,cL:T.cL,cR:T.cR}))(tilt(id,.70)),l:[.50,-.10,id.l[2]*.6],r:[-.62,-.46,id.r[2]-.12],er:[-.7,.35,-.3],hd:qm(e2q([.10,0,0]),id.hd)};return mix(up(tilt(CR,.3),-.05),o,k)}
    case'dashB':{const f=C('hop',12+34*cl(t/15)),y=.09*Math.sin(cl((t-2)/12)*Math.PI),q=join(tilt(id,-.12),{...f,h:[f.h[0],f.h[1]+y-.03,f.h[2]],a:[f.a[0],f.a[1]+y,f.a[2]],b:[f.b[0],f.b[1]+y,f.b[2]]});return t<14?q:mix(q,id,io(cl((t-14)/9)))}
    case'crouch':return mix(id,CR,out(cl(t/7)));
    case'pg':return mix(id,GU(),out(cl(t/4)));
