@@ -244,6 +244,8 @@
 - シマモノの 見た目：目は `eyes()`（虹彩＋ひとみ。白い光は えがかない）、色は sculpt.py の `natural()` で 動物の色へ、毛の長さは `Art.shell`（目・鼻・足は 短い）、葉などの 飾りは `DRESS`（03b_art.js）。ヌシは 負けても `s.loose` に ほどいた分の 半分が 残る。
 - 木の葉の板は `blender/sprig.py`（`cards.webp` の leaf の ますを 小枝から 作り直す。atlas.py を やり直したら これも。元の cards.webp に 1回だけ かける）。色ちがいは `leafMat({snow|hue|body})`。
 - 高画質の 影づけ（GTAO）は 半透明の物と 水面より下を 数えない（数えると 海に 四角い角が 出る）。岩の 地層の 強さは `uSt`（島ごと）。
+- 主人公の 体・服を いじったら `hero`（顔・正面・走り）と `tug2`（綱引き）を 必ず 撮って見る（ひじの 肌を 消した時、首元まで 消えたことがある）。髪は `locks()`、まゆは `brows()`（hero_mh.py）。
+- 見本の絵（scene.py）は `STRIPS=20` で 帯に分けて描き、`strips.py` で つなぐ（この環境は 手が空くと 機械ごと 止まるため。もう一度 動かせば 続きから）。
 - 主人公の骨：root body chest neck head／s a e hand（0＝左手 `hand2`、1＝右手 `hand`）／指 `g{手}{指1〜5}{関節1〜3}`／l k f t（足）／目 y・まぶた u w／布 cb cf c0 c1 ht。指は `a.grip(手, 0〜1)`、まばたき・目線は `a.face()`。綱は `Fx.mkRope`／`setRope`（より目は シェーダー）、両手を通すのは `Catch.grip`。綱引き中の 腕は `P.tugArms`（綱の線 → 手 → ひじ・肩の順に 逆算）。
 - 島の地形の式 `W.shape` と 木のならび（種 `d.seed`）は 保存データと つながっているので、変えるときは注意。
 - テスト：`node tsunagu-src/test/play.js 出力先 場面 はば 高さ 画質`。場面＝start catch base boss winch dbg（ヌシを綱で仲間に） phone save look lineup hero all（ヌシ全部、FROM/TO） end（最後のヌシ→おわり） fin（おわりの場面だけ、SH=1234f） bld（建物を4つずつ、KS=hut,farm1+berry TM=時刻） menu（建てる画面） tug（綱引きの 構えを 横から） tug2（近い・遠い・高い 相手で 手と綱の 折れを 測る。0〜10度なら よい）。base は `VIEWS=1`昼・`VIEWS=2`夜。lineup（SP=名前,… を ならべて撮る） run（`test/bot.js` が 最初から 最後まで 遊ぶ。MIN=分、MISS=.6 で 6割よけそこねる 下手な腕前） perf（岩の前で 1コマの時間） cam（カメラが 物の中に 入る回数） retry（ヌシに 負けて 再挑戦） probe（橋の往復） ride count（島に 出る 種類を数える） pad（にせの コントローラーだけで 操作）。`NOHUD=1` で 絵だけ .jpg に撮る（ずっと速い。重い場面は これで）。描画は `--in-process-gpu`（付けないと 何倍も 待たされる）。この環境は GPU が無いので mid は遅い。流れの試験は low で。
