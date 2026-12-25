@@ -145,7 +145,7 @@ export class Game{
   picks(){const c=FUDA.filter(f=>!this.night.got.includes(f.k)&&(!f.if||f.if(this)));for(let i=c.length-1;i>0;i--){const j=R()*(i+1)|0;[c[i],c[j]]=[c[j],c[i]]}return c.slice(0,3)}
   // 辻：五つごとに 次の五波の道をえらぶ。安全な道は いつも一つある
   roads(){const L=this.night.rd,c=MICHI.slice(1).filter(r=>r!==L);const i=R()*c.length|0,a=c.splice(i,1)[0],b=c[R()*c.length|0];return[MICHI[0],a,b]}
-  road(r){const n=this.night,h=this.h;if(n.rd&&n.rd.off)n.rd.off(this.M);n.rd=r;(n.ph=n.ph||[]).push(r.n[0]);if(r.on)r.on(this.M);if(r.rest){h.hp=Math.min(h.mx,h.hp+45);h.ki=3;Snd.heal()}if(!r.tar&&!this.M.abu){for(const t of this.tar)this.tarOff(t);this.tar=[]}this.sct=1.25;if(r.fuda&&n.got.length<FUDA.length)this.pickT=3.0;else this.wt=2.7}
+  road(r){const n=this.night,h=this.h;if(n.rd&&n.rd.off)n.rd.off(this.M);n.rd=r;(n.ph=n.ph||[]).push(r.n[0]);if(r.on)r.on(this.M);if(r.rest){h.hp=Math.min(h.mx,h.hp+35);h.ki=3;Snd.heal()}if(!r.tar&&!this.M.abu){for(const t of this.tar)this.tarOff(t);this.tar=[]}this.sct=1.25;if(r.fuda&&n.got.length<FUDA.length)this.pickT=3.0;else this.wt=2.7}
   take(f){const h=this.h;this.night.got.push(f.k);f.f(this.M,this);h.mx=Math.max(40,100+this.M.mx);h.hp=Math.min(h.mx,h.hp+12);Snd.heal();this.fx.leaves(h.c.bone('chest'),30,V(),1);this.wt=.7}
   // ---- 火：地面に残る火（侍も敵も焼く。侍は 火だけでは倒れない）と、地を走る火 ----
   burn(x,z,life=5.5,r=1.25,o={}){const i=this.fz.findIndex(f=>!f);if(i<0)return;this.fz[i]={x,z,y:this.w.height(x,z),t:life,l:life,r,...o};this.w.fireAt(i,x,this.fz[i].y,z,.05,r)}
