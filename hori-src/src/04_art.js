@@ -51,11 +51,11 @@ const TEXF = {
   ruin(s) { return (x, y) => { const r = Math.floor(y / 16), q = y % 16, X = (x + (r % 2) * 16) % 64, jx = X % 32, c = Math.floor(X / 32), ck = wf(x, y, 9, s + 7); if (q === 15 || jx === 31) return .4; let v = 2.2 + hash2(c, r, s) * .9 + (wf(x, y, 16, s) - .5) * 1.8; if (q === 0 || jx === 0) v += 1.2; if (q === 14 || jx === 30) v -= .9; if (Math.abs(ck - .5) < .022) v = .6; if (q === 5 && jx > 9 && jx < 22) v -= 1; if (q === 6 && jx > 9 && jx < 22) v += .7; return v; }; },
   cloud(s) { return (x, y) => 3.4 + (wf(x, y, 5, s) - .5) * 3 + (wf(x, y, 12, s + 1) - .5) * 1; },
 };
-const TEXOF = { dirt: 'dirt', grass: 'dirt', fgrass: 'dirt', mgrass: 'dirt', stone: 'stone', moss: 'stone', sand: 'sand', sandstone: 'sandstone', snow: 'snow', ice: 'ice', clay: 'clay', ash: 'ash', obsidian: 'facet', crystal: 'facet', wood: 'wood', brick: 'brick', rbrick: 'brick', ruin: 'ruin', cloud: 'cloud', bedrock: 'ash', coal: 'stone', copper: 'stone', iron: 'stone', gold: 'stone', hiiro: 'ash', glass: 'glass' };
+const TEXOF = { dirt: 'dirt', grass: 'dirt', fgrass: 'dirt', mgrass: 'dirt', stone: 'stone', moss: 'stone', sand: 'sand', sandstone: 'sandstone', snow: 'snow', ice: 'ice', clay: 'clay', ash: 'ash', obsidian: 'facet', crystal: 'facet', wood: 'wood', brick: 'brick', rbrick: 'brick', ruin: 'ruin', cloud: 'cloud', bedrock: 'ash', coal: 'stone', copper: 'stone', iron: 'stone', gold: 'stone', hiiro: 'ash', glass: 'glass', moonrock: 'stone', midori: 'stone', tsuki: 'stone', hoshi: 'facet' };
 const BUILT = new Set(['wood', 'brick', 'rbrick', 'ruin', 'glass']);
-const PRIO = {}; ['stone', 'ash', 'moss', 'ice', 'sandstone', 'clay', 'dirt', 'sand', 'snow'].forEach((k, i) => PRIO[T[k]] = i + 1); for (const k of ['coal', 'copper', 'iron', 'gold']) PRIO[T[k]] = 1; PRIO[T.hiiro] = 2; for (const k of ['grass', 'fgrass', 'mgrass']) PRIO[T[k]] = 7; PRIO[T.obsidian] = PRIO[T.crystal] = 1;
+const PRIO = {}; ['stone', 'ash', 'moss', 'ice', 'sandstone', 'clay', 'dirt', 'sand', 'snow'].forEach((k, i) => PRIO[T[k]] = i + 1); for (const k of ['coal', 'copper', 'iron', 'gold']) PRIO[T[k]] = 1; PRIO[T.hiiro] = 2; for (const k of ['grass', 'fgrass', 'mgrass']) PRIO[T[k]] = 7; PRIO[T.obsidian] = PRIO[T.crystal] = 1; for (const k of ['moonrock', 'midori', 'tsuki', 'hoshi']) PRIO[T[k]] = 1;
 const FRINGE = id => PRIO[id] && ![T.obsidian, T.crystal].includes(id);
-const slotXY = (kind, id) => { const n = kind === 'w' ? id + 32 : id; return [(n % 32) * TA, Math.floor(n / 32) * 512]; };
+const slotXY = (kind, id) => { const n = kind === 'w' ? id + 64 : id; return [(n % 32) * TA, Math.floor(n / 32) * 512]; };
 function buildTiles() {
   const cx = tileCv.getContext('2d'); const cache = {};
   const baseTex = (k, r) => { const f = cache[k] || (cache[k] = TEXF[k](k.length * 31 + 7)); const o = new Px(TA, TA); for (let y = 0; y < TA; y++) for (let x = 0; x < TA; x++) o.set(x, y, o.tone(r, f(x, y), x, y, .5)); return o; };
