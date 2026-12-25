@@ -24,6 +24,7 @@
 <div id="phbar"><span>動く：移動キー・左の親指　向き：ドラッグ　望遠：うしろを見るキー</span><button data-m="phsnap">とる</button><button data-m="phend">もどる</button></div>
 <div id="shot" hidden><img alt="とった写真"><p>スマホは写真を長押しすると保存できる</p><div><a>保存する</a><button data-m="phend">つづけて撮る</button></div></div>
 <div id="fail" hidden><h2>時間ぎれ</h2><p></p><button data-m="retry">もう一度</button><button data-m="giveup">別の荷物にする</button></div>
+<div id="endt"></div><div id="skip">もう一度押すと とばす</div>
 <div id="fade"></div>
 <div id="load"><h1>雨夜便</h1><div id="bar"><i></i></div><p>街を読みこみ中（約14MB）</p></div>
 <script>addEventListener('error',e=>{ const l=document.querySelector('#load'); if(!l.classList.contains('gone')&&!l.classList.contains('err')){ l.classList.add('err'); l.querySelector('p').textContent='読みこみに失敗しました。ページを開き直してください（'+(e.message||'ファイルが読めません')+'）'; } },true);</script>

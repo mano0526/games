@@ -4,11 +4,12 @@ uniform mat4 viewMatrix, projectionMatrix, modelMatrix; uniform vec3 uEye; unifo
 `;
 export const LIGHT = `
 uniform sampler2D uSky, uLM, uNoise; uniform samplerCube uEnv; uniform vec4 uLamp[6]; uniform vec3 uHP, uHD; uniform vec4 uHC; uniform float uFog, uWet;
-uniform highp sampler2DShadow uSh0,uSh1,uShH; uniform mat4 uSM0,uSM1,uSMH; uniform vec3 uShOn;
+uniform highp sampler2DShadow uSh0,uSh1,uShH; uniform mat4 uSM0,uSM1,uSMH; uniform vec3 uShOn; uniform float uDawn;
+const vec3 SUN=vec3(.1090,-.9910,.0780);
 const float PI=3.14159265;
 float h1(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
 vec3 h3(vec2 p){ vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); q+=dot(q,q.yxz+33.33); return fract((q.xxy+q.yzz)*q.zyx); }
-vec3 sky(vec3 d){ vec2 u=vec2(atan(d.y,d.x)/(2.*PI)+.5, clamp(asin(clamp(d.z,-1.,1.))/(PI*.5),0.004,.996)); vec3 c=textureLod(uSky,u,0.).rgb; return c*c*4.; }
+vec3 sky(vec3 d){ vec2 u=vec2(atan(d.y,d.x)/(2.*PI)+.5, clamp(asin(clamp(d.z,-1.,1.))/(PI*.5),0.004,.996)); vec3 c=textureLod(uSky,u,0.).rgb; c=c*c*4.; if(uDawn>0.){ float g=max(dot(normalize(d+vec3(0.,0.,1e-4)),SUN),0.); c=c*(1.+uDawn*vec3(.75,.42,.22))+uDawn*(vec3(1.,.42,.13)*pow(g,7.)*.75+vec3(1.,.66,.30)*pow(g,70.)*1.6); } return c; }
 vec3 lm(vec2 p,float l){ vec3 c=textureLod(uLM,p/335.2+.5,l).rgb; return c*c*4.; }
 // 霧：近くの明かりの色を拾って、夜の空気に色が付く
 vec3 fog(vec3 c,vec3 w,vec3 e){ vec3 v=w-e; float d=length(v); float hh=max((w.z+abs(e.z))*.5,0.); float a=1.-exp(-d*uFog*exp(-hh*.022)); vec3 m=lm(e.xy+v.xy*min(.6,40./max(d,1.)),5.5); vec3 s=sky(normalize(vec3(v.xy,max(v.z,0.)+d*.10))); return mix(c, s*.42+m*.20+vec3(.010,.011,.016), a); }
@@ -24,18 +25,24 @@ struct Dy{ vec3 d; vec3 s; };
 // 動く物の光：路面に焼き付けた光を下から・横から拾い、近い街灯は直接当てる
 Dy dyn(vec3 w,vec3 n,vec3 v,float ro){ Dy o; vec3 g=lm(w.xy,3.2), g2=lm(w.xy+n.xy*3.2,3.6); vec3 sk=sky(normalize(n+vec3(0.,0.,.45)))*.40; o.d=g2*(.34+.20*n.z)+g*.09*(1.-n.z)+sk*(.5+.5*n.z); o.s=vec3(0.); float a=max(ro*ro,.004);
  for(int i=0;i<6;i++){ if(uLamp[i].w<=0.) continue; vec3 l=uLamp[i].xyz-w; float d2=dot(l,l); l*=inversesqrt(d2); float at=uLamp[i].w/(1.+d2*.045); float nl=max(dot(n,l),0.); if(i<2&&nl>0.) at*=shL(i,w+n*.03); vec3 c=vec3(1.,.63,.32)*at; o.d+=c*nl*.50; vec3 h=normalize(l+v); float nh=max(dot(n,h),0.); float q=nh*nh*(a*a-1.)+1.; o.s+=c*nl*min(a*a/(PI*q*q),60.)*.25; }
- o.d+=head(w,n); return o; }
+ o.d+=head(w,n); if(uDawn>0.) o.d+=uDawn*vec3(1.,.50,.20)*max(dot(n,SUN),0.)*1.1; return o; }
 `;
 export const VS = COMMON + `
 in vec3 position; in vec3 aN; in vec4 aA; in vec2 aU; in vec4 aC; uniform float uS;
 #ifdef INST
 in vec4 i0,i1,i2,i3;
 #endif
+#ifdef DENT
+uniform vec4 uDent[8];
+#endif
 #ifdef SKIN
 in vec4 aBI,aBW; uniform vec4 uB[72];
 #endif
 out vec3 vW,vN,vL; out vec2 vU; out vec4 vC; flat out ivec4 vA; flat out vec4 vI;
 void main(){ vec3 p=position*uS, n=aN; vA=ivec4(aA+.5); vU= vA.x==6? aU/32000. : aU/200.; vC=aC; vL=p; vI=vec4(1.);
+#ifdef DENT
+ { float dk=0.; for(int i=0;i<8;i++){ if(uDent[i].w<=0.) continue; vec3 q=p-uDent[i].xyz; float f=exp(-dot(q,q)*vec3(2.6).x)*uDent[i].w; vec2 c2=uDent[i].xy; vec3 dir=normalize(vec3(abs(c2.y)>1.75? 0. : -sign(c2.x), abs(c2.y)>1.75? -sign(c2.y) : 0., .12)); float cr=sin(p.x*17.+p.z*23.)*sin(p.y*19.-p.z*13.); p+=dir*f*(1.+cr*.35); n=normalize(n+vec3(sin(p.y*21.+p.z*17.),sin(p.x*19.+p.z*23.),sin(p.x*15.-p.y*18.))*min(f*2.2,.6)); dk+=f; } vC.rgb*=1.-min(dk*1.5,.55); }
+#endif
 #ifdef SKIN
  vec4 a=vec4(0.),b=vec4(0.),c=vec4(0.); for(int k=0;k<4;k++){ int j=int(aBI[k]+.5)*3; float w=aBW[k]; a+=uB[j]*w; b+=uB[j+1]*w; c+=uB[j+2]*w; } vec4 q=vec4(p,1.); p=vec3(dot(a,q),dot(b,q),dot(c,q)); n=vec3(dot(a.xyz,n),dot(b.xyz,n),dot(c.xyz,n));
 #endif
@@ -162,7 +169,7 @@ void main(){ vec3 e=uEye; vec3 V=normalize(e-vW); float D=distance(e,vW); vec2 p
  c=fog(max(c,0.),vW,e); o=vec4(c,1.); }
 `;
 export const VS_Q = `precision highp float; in vec3 position; out vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }`;
-export const FS_SKY = COMMON + LIGHT + `in vec2 v; out vec4 o; uniform mat4 uIVP; void main(){ vec4 a=uIVP*vec4(v*2.-1.,1.,1.); vec3 d=normalize(a.xyz/a.w-uEye); if(uMir>.5) d.z=-d.z; vec3 c=sky(vec3(d.xy,max(d.z,0.)))*.62; float g=exp(-max(d.z,0.)*7.); c+=vec3(.035,.026,.034)*g; if(d.z<0.) c*=.6; o=vec4(c,1.); }`;
+export const FS_SKY = COMMON + LIGHT + `in vec2 v; out vec4 o; uniform mat4 uIVP; void main(){ vec4 a=uIVP*vec4(v*2.-1.,1.,1.); vec3 d=normalize(a.xyz/a.w-uEye); if(uMir>.5) d.z=-d.z; vec3 c=sky(vec3(d.xy,max(d.z,0.)))*.62; float g=exp(-max(d.z,0.)*7.); c+=vec3(.035,.026,.034)*g; c+=uDawn*vec3(9.,5.6,2.6)*smoothstep(.99955,.99975,dot(d,SUN)); if(d.z<0.) c*=.6; o=vec4(c,1.); }`;
 // ---- 仕上げ
 export const FS_DOWN = `precision highp float; in vec2 v; out vec4 o; uniform sampler2D t; uniform vec2 px; uniform float first; vec3 s(vec2 q){ vec3 c=min(textureLod(t,v+q*px,0.).rgb,vec3(40.)); if(first>.5){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(.55,2.2,l); } return c; } void main(){ vec3 c=s(vec2(0.))*.125; c+=(s(vec2(-2.,2.))+s(vec2(2.,2.))+s(vec2(-2.,-2.))+s(vec2(2.,-2.)))*.03125; c+=(s(vec2(0.,2.))+s(vec2(0.,-2.))+s(vec2(2.,0.))+s(vec2(-2.,0.)))*.0625; c+=(s(vec2(-1.,1.))+s(vec2(1.,1.))+s(vec2(-1.,-1.))+s(vec2(1.,-1.)))*.125; o=vec4(c,1.); }`;
 export const FS_UP = `precision highp float; in vec2 v; out vec4 o; uniform sampler2D t,b; uniform vec2 px; uniform float k; void main(){ vec3 c=vec3(0.); for(int i=-1;i<2;i++)for(int j=-1;j<2;j++) c+=texture(t,v+vec2(i,j)*px).rgb*(2.-abs(float(i)))*(2.-abs(float(j))); o=vec4(texture(b,v).rgb+c/16.*k,1.); }`;
