@@ -1,6 +1,6 @@
 // ===== 道しるべ（いま なにを すると 楽しいか） =====
 const QUESTS = [
-  { t: '目の前の イトマルに 綱を なげる', h: 'rope', on: 'catch', n: 1, rw: { rope1: 5, berry: 5 }, tip: 'つかれている時に 引き、あばれたら ゆるめる' },
+  { t: 'イトマルに 綱を なげる', h: 'rope', on: 'catch', n: 1, rw: { rope1: 5, berry: 5 }, tip: 'つかれている時に 引き、あばれたら ゆるめる' },
   { t: '木を たたいて 木材を あつめる', h: 'atk', inv: 'wood', n: 12, rw: { fiber: 6 } }, { t: 'キャンプの旗を 立てる', h: 'build', on: 'build', k: 'camp', n: 1, rw: { wood: 15, stone: 8 }, tip: '「たてる」から えらぶ' },
   { t: '作業台を つくる', h: 'build', on: 'build', k: 'bench', n: 1, rw: { rope1: 4, fiber: 10 } }, { t: '仲間を 3匹に する', h: 'rope', dex: 3, n: 3, rw: { wood: 20, stone: 15, med: 2 } }, { t: '仲間を 拠点で はたらかせる', h: 'menu', on: 'work', n: 1, rw: { wood: 15, stone: 15 }, tip: 'メニューの「なかま」から' },
   { t: 'まき割り場を つくる', h: 'build', on: 'build', k: 'chopyard', n: 1, rw: { rope1: 5 }, tip: 'きこりの できる ハガマ・カケジカが はたらく' }, { t: '石の 武器を つくる', on: 'weap', n: 1, rw: { rope1: 5, berry: 8 }, tip: '作業台で 強くする' }, { t: '鳥居に ふれて、行き来できるように する', on: 'tower', n: 1, rw: { med: 3 } },
