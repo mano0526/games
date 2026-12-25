@@ -5,7 +5,7 @@ export const FEATS=[
  ['edge20','紙一重','崖ぎわの力で 20回 場外へ',b=>[b.edge,20]],['par10','見切り上手','見切りを 10回',b=>[b.parry,10]],['ev20','風のように','攻撃を 20回 かわす',b=>[b.evade,20]],
  ['cb5','つなぎの心得','5連を 決める',b=>[b.best,5]],['cb7','止まらない','7連を 決める',b=>[b.best,7]],['thr30','投げの達人','30回 投げる',b=>[b.thr,30]],
  ['sup10','覚悟の一撃','奥義で 10回 場外へ',b=>[b.sup,10]],['bell10','鐘つき','大鐘を 10回 鳴らす',b=>[b.bell,10]],['taunt10','余裕の笑み','挑発を 10回 やりきる',b=>[b.taunt,10]],
- ['clean','無傷の勝利','1回も 落とされずに 勝つ',b=>[b.clean,1]],['all5','全員の つかい手','6人 全員で 勝つ',b=>[Object.values(b.f).filter(q=>q.w>0).length,6]],['win30','歴戦','30勝',b=>[Object.values(b.f).reduce((s,q)=>s+q.w,0),30]],
+ ['clean','無傷の勝利','1回も 落とされずに 勝つ',b=>[b.clean,1]],['all5','全員の つかい手','7人 全員で 勝つ',b=>[Object.values(b.f).filter(q=>q.w>0).length,7]],['win30','歴戦','30勝',b=>[Object.values(b.f).reduce((s,q)=>s+q.w,0),30]],
  ['ladder','のぼりつめた者','勝ち抜きで 6連勝',b=>[b.arc,6]]];
 export const blank=()=>({ko:0,edge:0,parry:0,evade:0,best:0,thr:0,sup:0,bell:0,taunt:0,clean:0,arc:0,f:{},got:{}});
 export class Feats{

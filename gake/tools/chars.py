@@ -29,8 +29,8 @@ def nz(P,f,seed=0):
     q=P*f+seed; x,y,z=q[...,0],q[...,1],q[...,2]
     return (np.sin(x+1.7*np.sin(y*.9+z*.4))+np.sin(y*1.13+1.4*np.sin(z*1.1+x*.5))+np.sin(z*.93+1.6*np.sin(x*.8+y*.7)))/3
 # ---- 骨 ----
-SCALE={'kurogane':1.13,'shigure':1.0,'hibana':.97,'nagi':.98,'misaki':.96,'amane':.97,'lift':1,'bell':1}[WHO]; BK={'kurogane':1.28,'shigure':1.0,'hibana':1.0,'nagi':.97,'misaki':.96,'amane':.93,'lift':1,'bell':1}[WHO]
-SH=.185*(1.18 if WHO=='kurogane' else 1); dr=A(.7071,0,-.7071); sL=A(SH,.012,1.445); eL=sL+dr*.285; wL=eL+dr*.255; fL=wL+dr*.17
+SCALE={'kurogane':1.13,'shigure':1.0,'hibana':.97,'nagi':.98,'misaki':.96,'amane':.97,'iwao':1.12,'lift':1,'bell':1}[WHO]; BK={'kurogane':1.28,'shigure':1.0,'hibana':1.0,'nagi':.97,'misaki':.96,'amane':.93,'iwao':1.30,'lift':1,'bell':1}[WHO]
+SH=.185*({'kurogane':1.18,'iwao':1.22}.get(WHO,1)); dr=A(.7071,0,-.7071); sL=A(SH,.012,1.445); eL=sL+dr*.285; wL=eL+dr*.255; fL=wL+dr*.17
 hL=A(.095,0,.945); kL=A(.112,-.012,.515); aL=A(.122,.018,.095); tL=A(.132,-.125,.03)
 BON={'hips':((0,0,.985),(0,0,1.10),None),'spine':((0,0,1.10),(0,.005,1.28),'hips'),'chest':((0,.005,1.28),(0,.02,1.50),'spine'),'neck':((0,.02,1.50),(0,.01,1.60),'chest'),'head':((0,.01,1.60),(0,.01,1.82),'neck')}
 for S,m in(('L',1),('R',-1)):
@@ -46,7 +46,7 @@ def arm(P,o=0.0,to=1.0):
     k=BK; d=U(.05,cone(P,sL,eL,.062*k,.046*k),ell(P,sL+A(.012,0,-.008),(.075*k,.072*k,.078*k)),cone(P,sL+dr*.09+A(0,-.02,0),sL+dr*.2+A(0,-.015,0),.043*k,.040*k),cone(P,sL+dr*.09+A(0,.025,0),sL+dr*.2+A(0,.02,0),.040*k,.034*k),cone(P,eL,wL,.046*k,.030*k),cone(P,eL+dr*.05,eL+dr*.12,.047*k,.040*k)); return d-o
 def leg(P,o=0.0):
     k=BK; d=U(.05,cone(P,hL+A(.0,0,.02),kL,.092*k,.057*k),ell(P,hL+A(.01,-.025,-.13),(.075*k,.07*k,.17)),ell(P,hL+A(0,.045,-.05),(.085*k,.075*k,.12)),cone(P,kL,aL,.055*k,.038*k),ell(P,kL+A(.004,.036,-.12),(.052*k,.052*k,.125)),ell(P,kL+A(0,-.03,0),(.045*k,.04*k,.055))); return d-o
-BH={'shigure':.17,'nagi':.13,'misaki':.12,'amane':.12}.get(WHO,.30)
+BH={'shigure':.17,'nagi':.13,'misaki':.12,'amane':.12,'iwao':.12}.get(WHO,.30)
 def boot(P,o=0.0,h=None):
     h=BH if h is None else h
     k=BK**.5; sh=U(.03,cone(P,kL+A(0,0,-.20+h-.30),aL,.062*k,.047*k),cone(P,aL+A(0,.0,-.03),aL+A(.008,-.115,-.047),.046*k,.040*k),cone(P,aL+A(.008,-.115,-.043),aL+A(.012,-.158,-.056),.041*k,.033*k),ell(P,aL+A(0,.03,-.045),(.042*k,.05,.05)))-o
@@ -388,6 +388,73 @@ if WHO=='amane':
         x,y,z=P[...,0],P[...,1],P[...,2]; t=np.clip((1.795-z)/.235,0,1); f=-.104-.030*np.sin(np.clip(t,0,1)*2.2)-.010*t+1.55*x*x*(1-.35*t)+.0045*np.sin(x*52+t*2)*t**2-.010*np.exp(-((x/.018)**2+((z-1.69)/.035)**2)); return np.maximum(np.maximum(np.abs(y-f)*.86-.0034,np.abs(x)-.079-.004*t),np.maximum(z-1.795,1.560+.004*np.sin(x*40)-z))
     part('mask',zatsu,(-.1,-.17,1.54),(.1,-.05,1.81),'zatsu',['head'],1500,.0024)
     part('kasacord',lambda P:np.maximum(np.abs(ell(P,(0,.028,1.735),(.0985,.122,.117)))-.0045,np.abs(P[...,2]-1.790+.10*P[...,1])-.0085),(-.12,-.12,1.75),(.12,.17,1.84),'ume',['head'],700,.0028)
+if WHO=='iwao':
+    # 山の力士：鬼瓦の面、刺し子の 稽古着、太い綱、肩に かわら
+    def TB(P,o=0.0): return U(.09,torso(P),ell(P,(0,-.058,1.125),(.236,.226,.195)),ell(P,(0,.02,.995),(.210,.172,.115)))-o
+    SL=lambda P:along(P,sL,eL)*.285
+    def gi(P):
+        op=np.maximum(np.abs(P[...,0])-.085-.20*np.clip(1.50-P[...,2],0,.02),0)
+        d=U(.05,TB(P,.020),*[cone(Q,sL-dr*.02,sL+dr*.20,.108,.104) for Q in(P,mir(P))])
+        return smax(d,np.maximum(Zc(P,.985,1.565),np.maximum(SL(P)-.185,SL(mir(P))-.185)),.01)
+    part('gi',gi,(-.48,-.34,.86),(.48,.34,1.62),'koke',['hips','spine','chest','armL','armR'],4200,.0062,sim=.05)
+    def eri(P):
+        d0=TB(P,.024); x=P[...,0]; z=P[...,2]; r_=9.0
+        for sg,o in((1,.0),(-1,.008)): r_=np.minimum(r_,np.maximum(np.maximum(np.abs(d0-o)-.0075,np.abs(x*sg-(z-1.20)*.40)-.034),np.maximum(np.maximum(1.05-z,z-1.555),P[...,1]-.01)))
+        nk=smax(shell(U(.03,cone(P,(0,.022,1.46),(0,.018,1.60),.128,.104)),0,.011),np.maximum(1.490-z-.10*P[...,1],z-1.585+.35*np.clip(-P[...,1],0,.2)),.008); return smin(r_,nk,.016)
+    part('eri',eri,(-.26,-.34,1.0),(.26,.2,1.66),'dark',['spine','chest','neck'],1300,.0040)
+    part('bodyarm',lambda P:smax(arm(P,.004),along(P,sL,wL)*.54-.40,.005),(.1,-.14,1.1),(.60,.14,1.62),'skin',['chest','arm','fore'],1300,.0046,both=True,cull=lambda P:(P-sL)@dr<.13)
+    def coil(P):
+        t=along(P,eL,wL); d=arm(P); q=P-eL; an=np.arctan2(q@hz,q@hy); k=((t*11.0+an/(2*math.pi))%1)-.5; tw=.0012*np.sin(an*26+t*60)
+        return np.maximum(np.hypot(d-.010,k*.0232)-.0128+tw,rng_(t,.17,1.0,.255))
+    part('coil',coil,(.28,-.14,.92),(.76,.14,1.36),'rope',['fore'],2600,.0032,both=True)
+    part('pants',lambda P:smax(smin(TB(P,.008),smin(*[smax(U(.04,leg(Q,.030),cone(Q,hL+A(.036,0,-.06),kL+A(.036,.004,-.02),.138,.132)),.010-Q[...,0],.03) for Q in(P,mir(P))],.012),.045),Zc(P,.385,1.06),.012),(-.40,-.32,.34),(.40,.32,1.1),'tobi',['hips','thighL','thighR','shinL','shinR'],4200,.0065,sim=.12,lr=.28,sm=26,cull=lambda P:P[:,2]>1.005)
+    part('shinwrap',lambda P:smax(leg(P,.022),Zc(P,.10,.425),.006),(.0,-.15,.06),(.30,.17,.46),'wrap',['shin','foot'],900,both=True,cull=lambda P:P[:,2]>.368)
+    # 横綱：3本よりの 太い綱。うしろで 1つ 輪に むすぶ
+    def twist(a,b,u,R): f=np.arctan2(b,a); return np.hypot(a,b)-R*(.80+.20*np.abs(np.cos(1.5*f+u)))
+    def tsuna(P):
+        zc=1.030+.045*np.clip(P[...,1]/.24,-1,1); u=np.arctan2(P[...,1],P[...,0]); d=twist(TB(P,.034),P[...,2]-zc,u*11,.055)
+        q=P-A(0,.330,1.225); a2=np.arctan2(q[...,2],q[...,0]); d=smin(d,twist(np.hypot(q[...,0],q[...,2]*.86)-.118,q[...,1],a2*7,.041),.006)
+        d=smin(d,ell(P,(0,.318,1.085),(.075,.062,.066))+.004*np.sin(P[...,0]*120+P[...,2]*60),.01)
+        for sg in(-1,1):
+            c0,c1=A(sg*.03,.33,1.07),A(sg*.165,.335,.80); e=c1-c0; t=np.clip(((P-c0)@e)/(e@e),0,1); v=P-c0-t[...,None]*e; d=np.minimum(d,twist(v[...,0]*.855+sg*v[...,2]*.522,v[...,1],t*13,.036-.010*t)+np.maximum(np.abs((P-c0)@e/(e@e)-.5)-.5,0)*.3)
+        return d
+    part('tsuna',tsuna,(-.40,-.40,.74),(.40,.46,1.42),'asa',['hips'],6500,.0050)
+    # 肩：かわらを 3まい 重ねて、まるい 軒がわらで とめる
+    def pauld(P):
+        n=A(.50,0,.866); c=sL+A(.012,0,.006); d=9.0
+        for i in range(3):
+            ci=c+dr*(.052*i); e=ell(P,ci,(.158-.010*i,.168-.010*i,.150-.008*i)); w=np.abs(P[...,1]); rd=.010*np.abs(np.cos(np.clip(P[...,1]/.044,-4,4)*math.pi/2)); d=np.minimum(d,smax(np.abs(e-.006*(2-i)-rd)-.0085,np.maximum(np.abs((P-ci)@dr-.018)-.043,-((P-ci)@hz)+.0),.006))
+        n=A(.18,-.97,.16); n=n/np.linalg.norm(n); c2=c+A(.034,-.176,-.024); q=P-c2; h=q@n; rr=ln(q-h[...,None]*n); e1=np.cross(n,A(0,0,1.)); e1=e1/np.linalg.norm(e1); e2_=np.cross(n,e1); dsc=np.maximum(rr-.070,np.abs(h+.006)-.022)-.004; dsc=np.maximum(dsc,-np.maximum(rr-.058,.0135-h)); 
+        for k in range(3):
+            t=k*2.094; cc=c2+(e1*math.cos(t)+e2_*math.sin(t))*.025+n*.013; dsc=smin(dsc,ell(P,cc,(.0165,.0165,.0145)),.004); t2=t+.95; cc2=c2+(e1*math.cos(t2)+e2_*math.sin(t2))*.040+n*.012; dsc=smin(dsc,cone(P,cc,cc2,.010,.0035),.003)
+        return smin(d,dsc,.008)
+    part('pauldron',pauld,(.06,-.27,1.22),(.52,.22,1.74),'kawara',['arm'],3400,.0042,both=True)
+    part('beads',lambda P:np.min(np.stack([ell(P,(.150*math.cos(t),-.035+.175*math.sin(t),1.470-.115*max(0,-math.sin(t))**1.3),(.0235,.0235,.0235)) for t in np.linspace(math.pi*1.0,math.pi*2.0,13)]),0),(-.2,-.26,1.32),(.2,.02,1.52),'woodmask',['chest'],1700,.0034)
+    part('hood',lambda P:smax(U(.04,ell(P,(0,.030,1.725),(.108,.128,.125)),cone(P,(0,.022,1.50),(0,.015,1.62),.098,.090)),Zc(P,1.50,1.9),.01)+.004*nz(P*A(1,1,2.2),44,3),(-.16,-.16,1.46),(.16,.2,1.9),'dark',['head','neck'],1200,.0046)
+    # 鬼瓦：つり上がった まゆ・金の目・ひろい鼻・きば・うずの 髪・みじかい 角
+    def oni(P):
+        a=P.copy(); a[...,0]=np.abs(a[...,0]); x,y,z=a[...,0],a[...,1],a[...,2]
+        h=U(.04,ell(P,(0,.020,1.742),(.128,.148,.138)),ell(P,(0,-.048,1.652),(.104,.094,.074)))
+        h=smin(h,ell(a,(.074,-.108,1.698),(.034,.030,.027)),.020)
+        h=smin(h,ell(P,(0,-.158,1.712),(.027,.030,.024)),.016); h=smin(h,ell(a,(.026,-.150,1.703),(.018,.020,.015)),.010)
+        h=smax(h,-ell(a,(.047,-.150,1.749),(.030,.034,.017),rotm('Y',-14)),.006)
+        h=smin(h,cone(a,(.010,-.158,1.758),(.060,-.142,1.785),.0165,.0170),.010); h=smin(h,cone(a,(.060,-.142,1.785),(.112,-.082,1.835),.0170,.0060),.010)
+        h=smin(h,cone(P,(0,-.146,1.79),(0,-.120,1.86),.011,.006),.012)
+        mz=1.650+.35*x*x*10; mo=np.maximum(np.maximum(np.abs(z-mz)-.0155+.10*np.clip(x-.045,0,1),x-.070),y+.085); h=smax(h,-mo,.005)
+        lip=np.maximum(np.abs(np.hypot(np.maximum(np.abs(z-mz)-.012,0),np.maximum(x-.058,0))-.012)-.006,np.abs(ell(P,(0,-.048,1.652),(.104,.094,.074)))-.010); h=smin(h,np.maximum(lip,y+.09),.006)
+        inn=ell(P,(0,.020,1.735),(.116,.134,.128)); h=np.maximum(h,-np.maximum(inn,y+.02)) if False else h
+        for i,(cx,cy,cz,rr) in enumerate(((.040,-.112,1.868,.030),(.088,-.070,1.862,.030),(.118,-.030,1.815,.031),(.130,-.020,1.752,.030),(.124,-.028,1.690,.028),(.104,-.050,1.632,.026),(.030,-.050,1.892,.030),(.080,.0,1.874,.032),(.120,.040,1.800,.032),(.128,.050,1.730,.031),(.035,.030,1.886,.032),(.090,.075,1.840,.033),(.110,.095,1.765,.033),(.045,.115,1.850,.034),(.075,.135,1.780,.034),(.0,.158,1.79,.034),(.045,.160,1.715,.033),(.100,.105,1.690,.032),(.0,.165,1.655,.030))):
+            c=A(cx,cy,cz); m_=ln(a-c)<rr+.03
+            if m_.any():
+                q=a[m_]-c; n=c-A(0,.02,1.74); n=n/np.linalg.norm(n); e1=np.cross(n,A(0,0,1.)); e1/=np.linalg.norm(e1); e2=np.cross(n,e1); u=q@e1; v=q@e2; rr2=np.hypot(u,v); w_=q@n; sp=np.sin(rr2/rr*8.0-np.arctan2(v,u)); e=(np.sqrt(rr2**2+(w_*1.55)**2)-rr*1.12)*.8+.0036*sp*np.clip(rr2/.007,0,1); h[m_]=smin(h[m_],e,.007)
+        for i in range(4):
+            tx=.0085+.0165*i; h=np.minimum(h,box(a,(tx,-.128+.9*tx*tx*6,1.6625+.35*tx*tx*10),(.0072,.007,.0062),.003)); h=np.minimum(h,box(a,(tx,-.126+.9*tx*tx*6,1.6385+.35*tx*tx*10),(.0070,.007,.0060),.003))
+        h=np.minimum(h,cone(a,(.046,-.128,1.636),(.050,-.150,1.690),.0088,.0014)); h=np.minimum(h,cone(a,(.030,-.134,1.668),(.031,-.146,1.634),.0072,.0014))
+        hn=smin(cone(a,(.060,-.050,1.862),(.098,-.078,1.930),.031,.022),cone(a,(.098,-.078,1.930),(.094,-.108,2.005),.022,.0030),.018); h=smin(h,hn,.008)
+        return h+.0010*nz(P,70)
+    part('mask',oni,(-.19,-.22,1.55),(.19,.22,2.04),'kawara',['head'],6500,.0031)
+    part('eyes',lambda P:ell(P*A(1,1,1) if False else np.concatenate([np.abs(P[...,:1]),P[...,1:]],-1),(.047,-.122,1.7485),(.0215,.0200,.0170)),(-.08,-.16,1.72),(.08,-.09,1.78),'gold',['head'],420,.0024)
+    part('nose',lambda P:ell(np.concatenate([np.abs(P[...,:1]),P[...,1:]],-1),(.044,-.1405,1.7470),(.0068,.0060,.0068)),(-.06,-.155,1.73),(.06,-.13,1.76),'black',['head'],160,.0016)
 if WHO=='lift':
     def planks(P):
         x=P[...,0]; n=9; w=2.9/n; i=np.clip(np.floor(x/w+n/2),0,n-1); cx=(i-n/2+.5)*w; sd=np.sin(i*12.9)*.5; q=np.stack([x-cx,P[...,1]-sd*.09,P[...,2]+.05-sd*.012],-1); return box(q,(0,0,0),(w/2-.009,1.12,.048),.012)+.004*nz(P*A(9,1,3),6)
@@ -536,7 +603,16 @@ def takef(t,g,pt,ao,z,lc):
 def sumif(t,g,pt,ao,z,lc):
     # 袴：墨色。たての ひだ
     c,ro,me,h,d=cloth((.030,.026,.040),(.075,.066,.095))(t,g,pt,ao,z,lc); x=t.add('ShaderNodeSeparateXYZ',{0:g}); p=t.m('ABSOLUTE',t.m('SINE',t.m('MULTIPLY',x.outputs[0],78))); k=t.rng(z,1.0,.90); return t.mix(t.m('MULTIPLY',t.m('MULTIPLY',t.rng(p,.35,.0),k),.75),c,(.006,.005,.009)),ro,me,t.m('ADD',h,t.m('MULTIPLY',t.m('MULTIPLY',t.m('POWER',p,.5),k),5.0)),d
-for k,f in dict(soot=cloth((.040,.046,.058),(.115,.125,.145),.7),hatl=leather((.040,.024,.017),(.125,.075,.045)),ume=cloth((.42,.055,.115),(.62,.15,.22)),umeh=umehf,sumi2=cloth((.055,.018,.040),(.120,.050,.085)),ivory=cloth((.50,.45,.38),(.72,.67,.58)),sumi=sumif,kuro=kurof,zatsu=zatsuf,take=takef,skinp=skinf,straw=strawf((.40,.27,.115),(.68,.52,.27)),skin=skinf,tenu=tenuf,rope=ropef,murex=cloth((.070,.017,.092),(.150,.050,.180)),oil=leather((.085,.062,.030),(.19,.145,.075)),bronze=bronze,hair=hairf,redlac=lacq((.30,.022,.012),(.34,.24,.13)),leather=leather((.075,.042,.024),(.17,.10,.058)),glove=leather((.040,.028,.021),(.10,.068,.046)),coat=leather((.092,.034,.022),(.20,.085,.05)),indigo=cloth((.018,.030,.066),(.048,.074,.135)),cloak=cloth((.030,.040,.058),(.068,.086,.115)),dark=cloth((.022,.021,.024),(.055,.052,.055)) if WHO!='shigure' else cloth((.036,.036,.046),(.085,.083,.098)),crimson=cloth((.20,.018,.014),(.38,.055,.035)),jade=cloth((.024,.105,.080),(.06,.19,.145)),teal=cloth((.012,.13,.135),(.04,.25,.24)),cream=cloth((.36,.30,.215),(.55,.48,.37)),linen=cloth((.20,.16,.115),(.36,.30,.225)),quilt=quilt,iron=metal((.155,.150,.148),.42,.30),steel=metal((.56,.57,.60),.0,.13,.05,(.85,.86,.88)),brass=metal((.46,.27,.085),.22,.26,.35,(.88,.66,.32)),gold=metal((.46,.29,.10),.15,.28,.2,(.9,.7,.38)),lacquer=lacq((.014,.013,.016)),lacquerred=lacq((.30,.30,.285),(.05,.045,.04)),wrap=wrapf,wraph=cloth((.022,.035,.07),(.06,.085,.15)),woodmask=woodf((.15,.070,.034),(.30,.165,.085)),woodh=woodf((.13,.075,.038),(.26,.16,.085)),black=flat((.006,.006,.007),.6,0.0),ember=emi((1.0,.26,.04),5.0),lens=emi((1.0,.50,.09),2.4)).items(): mk(k,f)
+def kawaraf(t,g,pt,ao,z,lc):
+    # いぶし瓦：銀ねずの 焼きもの。かどは 欠けて 白っぽく、くぼみに 土と こけ
+    n=t.noise(g,9,12,.7,.5); fine=t.noise(g,85,8,.7); cav=t.m('SUBTRACT',1,t.rng(ao,.42,.98)); ch=t.m('MULTIPLY',t.rng(pt,.512,.558),t.rng(t.noise(g,34,8,.72),.42,.54)); st=t.noise(t.vm('MULTIPLY',g,(26,26,2.4)),1.0,8,.65,.4)
+    c=t.ramp(n,[(.28,(.040,.044,.049)),(.5,(.090,.096,.104)),(.74,(.185,.190,.198))]); c=t.mix(.4,c,t.ramp(st,[(.32,.45),(.68,1.4)]),'MULTIPLY'); c=t.mix(t.m('MULTIPLY',ch,.8),c,t.ramp(fine,[(.35,(.20,.19,.175)),(.65,(.40,.385,.355))])); mo=t.m('MULTIPLY',t.rng(t.m('ADD',t.m('MULTIPLY',cav,.6),t.noise(g,7,9,.7,.6)),.66,.86),.75); c=t.mix(mo,c,t.ramp(fine,[(.3,(.030,.040,.012)),(.7,(.105,.125,.040))]))
+    ro=t.m('ADD',t.m('ADD',.34,t.m('MULTIPLY',fine,.26)),t.m('ADD',t.m('MULTIPLY',mo,.35),t.m('MULTIPLY',ch,.2)),clamp=True); return c,ro,0.0,t.m('ADD',t.m('ADD',t.m('MULTIPLY',n,1.6),t.m('MULTIPLY',fine,.7)),t.m('MULTIPLY',ch,-1.0)),.0020
+def kokef(t,g,pt,ao,z,lc):
+    # 刺し子：こけ色の 厚い布に、生なりの糸で ひし形の ぬいめ
+    c,ro,me,h,d=cloth((.056,.071,.028),(.118,.140,.062))(t,g,pt,ao,z,lc); x=t.add('ShaderNodeSeparateXYZ',{0:g}); u=t.m('ADD',x.outputs[0],t.m('MULTIPLY',x.outputs[1],.9)); f=lambda a:t.m('ABSOLUTE',t.m('SINE',t.m('MULTIPLY',a,95))); da=lambda a:t.rng(t.m('SINE',t.m('MULTIPLY',a,900)),-.35,.0)
+    p1=t.m('ADD',u,z); p2=t.m('SUBTRACT',u,z); s1=t.m('MULTIPLY',t.rng(f(p1),.20,.08),da(p2)); s2=t.m('MULTIPLY',t.rng(f(p2),.20,.08),da(p1)); st=t.m('MAXIMUM',s1,s2); q=t.m('MULTIPLY',f(p1),f(p2)); c=t.mix(t.m('MULTIPLY',st,.72),c,(.44,.41,.30)); return c,ro,me,t.m('ADD',h,t.m('ADD',t.m('MULTIPLY',t.m('POWER',q,.4),3.6),t.m('MULTIPLY',st,1.4))),.0024
+for k,f in dict(kawara=kawaraf,koke=kokef,tobi=cloth((.066,.040,.026),(.140,.092,.062)),asa=strawf((.46,.39,.27),(.74,.68,.54)),soot=cloth((.040,.046,.058),(.115,.125,.145),.7),hatl=leather((.040,.024,.017),(.125,.075,.045)),ume=cloth((.42,.055,.115),(.62,.15,.22)),umeh=umehf,sumi2=cloth((.055,.018,.040),(.120,.050,.085)),ivory=cloth((.50,.45,.38),(.72,.67,.58)),sumi=sumif,kuro=kurof,zatsu=zatsuf,take=takef,skinp=skinf,straw=strawf((.40,.27,.115),(.68,.52,.27)),skin=skinf,tenu=tenuf,rope=ropef,murex=cloth((.070,.017,.092),(.150,.050,.180)),oil=leather((.085,.062,.030),(.19,.145,.075)),bronze=bronze,hair=hairf,redlac=lacq((.30,.022,.012),(.34,.24,.13)),leather=leather((.075,.042,.024),(.17,.10,.058)),glove=leather((.040,.028,.021),(.10,.068,.046)),coat=leather((.092,.034,.022),(.20,.085,.05)),indigo=cloth((.018,.030,.066),(.048,.074,.135)),cloak=cloth((.030,.040,.058),(.068,.086,.115)),dark=cloth((.022,.021,.024),(.055,.052,.055)) if WHO!='shigure' else cloth((.036,.036,.046),(.085,.083,.098)),crimson=cloth((.20,.018,.014),(.38,.055,.035)),jade=cloth((.024,.105,.080),(.06,.19,.145)),teal=cloth((.012,.13,.135),(.04,.25,.24)),cream=cloth((.36,.30,.215),(.55,.48,.37)),linen=cloth((.20,.16,.115),(.36,.30,.225)),quilt=quilt,iron=metal((.155,.150,.148),.42,.30),steel=metal((.56,.57,.60),.0,.13,.05,(.85,.86,.88)),brass=metal((.46,.27,.085),.22,.26,.35,(.88,.66,.32)),gold=metal((.46,.29,.10),.15,.28,.2,(.9,.7,.38)),lacquer=lacq((.014,.013,.016)),lacquerred=lacq((.30,.30,.285),(.05,.045,.04)),wrap=wrapf,wraph=cloth((.022,.035,.07),(.06,.085,.15)),woodmask=woodf((.15,.070,.034),(.30,.165,.085)),woodh=woodf((.13,.075,.038),(.26,.16,.085)),black=flat((.006,.006,.007),.6,0.0),ember=emi((1.0,.26,.04),5.0),lens=emi((1.0,.50,.09),2.4)).items(): mk(k,f)
 # ---- 形にする ----
 def build(p):
     lo,hi=np.array(p['lo'],float),np.array(p['hi'],float); v=p['vox']; n=np.ceil((hi-lo)/v).astype(int)+1; ax=[lo[i]+np.arange(n[i])*v for i in range(3)]; G=np.stack(np.meshgrid(*ax,indexing='ij'),-1); d=p['f'](G); d=np.pad(d,1,constant_values=.05); V,F,_,_=marching_cubes(d,0); V=(V-1)*v+lo; F=F[:,::-1]
