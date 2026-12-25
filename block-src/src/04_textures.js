@@ -366,6 +366,23 @@ function buildTextures() {
   flower('vine', ['..g....g.....g..', '..gl...g....lg..', '.lg....gl....g..', '..g...lg.....gl.', '..gl...g....lg..', '..g....gl....g..', '.lg....g.....g..', '..g...lg....lg..', '..gl...g.....gl.', '..g....gl....g..', '.lg...lg....lg..', '..g....g.....g..', '..gl...gl....gl.', '..g....g....lg..', '.lg...lg.....g..', '..g....g.....g..'],
     { g: '#2f7a2c', l: '#4fa03f' });
   flower('crown', ['', '', '', '', '', '', '', '..g...gg...g....', '.gGg.gGGg.gGg...', '.gGg.gGGg.gGg...', '.gGGgGrGGgGGg...', '.gGGGGGGGGGGg...', '.gbGGGrrGGGbg...', '.gGGGGGGGGGGg...', '.ggggggggggggg..', '..dddddddddd....'], { g: '#c99a1e', G: '#f6cf3e', r: '#d63a2f', b: '#6ee6de', d: '#8c6a12' });
+  // ---- 水の底 ----
+  newTex('umikusa', p => { const g = CP(['#3f8f52', '#57ad62', '#2f7044']); for (const [x0, h, s] of [[3, 11, 0.9], [6, 14, -0.7], [9, 12, 0.8], [12, 9, -0.9]]) for (let k = 0; k < h; k++) { const x = x0 + Math.round(Math.sin(k * 0.55 + x0) * s); p.px(x, 15 - k, g[k & 1]); if (k < h - 3) p.px(x + 1, 15 - k, g[2]); } });
+  newTex('konbu', p => { const g = CP(['#5c8a34', '#76a342', '#466d2a']); for (let y = 0; y < 16; y++) { const x = 7 + Math.round(Math.sin(y * 0.785) * 1.1); p.px(x, y, g[2]); p.px(x + 1, y, g[0]); const s = (y >> 2) & 1, q = y & 3; if (q < 3) for (let i = 1; i <= 4 - q; i++) p.px(s ? x + 1 + i : x - i, y, i > 2 - q ? g[1] : g[0]); } });
+  // ---- 洞窟の景色 ----
+  const spike = (p, up) => { const a = CP(['#a08a72', '#8c7660', '#b39c82', '#77634f']); for (const [cx, h, w] of [[8, 16, 3.2], [4, 9, 1.8], [12, 11, 2]]) for (let k = 0; k < h; k++) { const hw = w * (1 - k / h); for (let x = Math.ceil(cx - hw - 0.5); x <= cx + hw - 0.5; x++) p.px(x, up ? 15 - k : k, x < cx - hw * 0.3 ? a[2] : x > cx + hw * 0.4 ? a[3] : a[(k >> 1) & 1]); } };
+  newTex('tsurara', p => spike(p, false)); newTex('takenoko_ishi', p => spike(p, true));
+  newTex('kessho', p => {
+    const c = CP(['#7fe3f2', '#4fb9dd', '#c8fbff', '#3a86c0']);
+    for (const [x0, dx, h, w] of [[7, 0, 14, 3], [4, -0.28, 9, 2], [11, 0.3, 10, 2], [9, 0.12, 7, 2]]) for (let k = 0; k < h; k++) { const x = Math.round(x0 + dx * k), tip = h - k <= 2; for (let i = 0; i < (tip ? Math.max(1, w - 1) : w); i++) p.px(x + i, 15 - k, tip ? c[2] : i === 0 ? c[2] : i === w - 1 ? c[3] : c[(k & 3) === 0 ? 1 : 0]); }
+  });
+  newTex('kessho_block', p => { const c = CP(['#5ec4e0', '#4aa8cf', '#8fe9f5', '#3a7fb4', '#c8fbff']); p.blot(c.slice(0, 4), 2); for (let i = 0; i < 5; i++) { const x = Math.floor(p.rng() * 13), y = Math.floor(p.rng() * 13); p.px(x, y, c[4]); p.px(x + 1, y + 1, c[4]); p.px(x + 2, y + 2, c[2]); } });
+  newTex('hikari_tsuru', p => {
+    const g = CP(['#3f7a3a', '#57a04a', '#2f5f30']), o = CP(['#ffd86a', '#fff2b0', '#f0a030']);
+    for (let y = 0; y < 16; y++) { const x = 7 + Math.round(Math.sin(y * 0.8) * 1.2); p.px(x, y, g[2]); p.px(x + 1, y, g[0]); if (y % 4 === 1) { p.px(x - 1, y, g[1]); p.px(x - 2, y + 1, g[1]); p.px(x - 3, y + 1, g[0]); } if (y % 4 === 3) { p.px(x + 2, y, g[1]); p.px(x + 3, y + 1, g[1]); p.px(x + 4, y + 1, g[0]); } }
+    for (const [x, y] of [[4, 6], [11, 11]]) { p.rect(x, y, 3, 3, o[0]); p.px(x, y, o[1]); p.px(x + 1, y, o[1]); p.px(x + 2, y + 2, o[2]); }
+  });
+  flower('hikari_kinoko', ['', '', '', '', '', '', '....ccc.........', '...cCWCc........', '..cCCCCCc.......', '..cwwwwwc.ccc...', '....sS...cCWCc..', '....sS...cwwwc..', '....sS....sS....', '....sS....sS....', '...ssSs...sS....', '...sssss.sssS...'], { c: '#3a9aa8', C: '#5fd8d8', W: '#d8ffff', w: '#9af0e8', s: '#b8cfc4', S: '#e0efe4' });
   newTex('farmland_dry', p => { p.speckle(CP(['#6f4a2e', '#7d5535', '#644227'])); for (let y = 2; y < 16; y += 4) for (let x = 0; x < 16; x++) p.px(x, y, C('#553720')); p.dots(6, C('#946a45')); });
   newTex('farmland_wet', p => { p.speckle(CP(['#4a2f1c', '#553722', '#412817'])); for (let y = 2; y < 16; y += 4) for (let x = 0; x < 16; x++) p.px(x, y, C('#33200f')); p.dots(6, C('#6a4a30')); });
   for (let s = 0; s < 4; s++) newTex('wheat_' + s, p => {
@@ -683,6 +700,10 @@ function buildIcons() {
   S(I.gold_ingot, R_INGOT, { l: '#fff3a0', m: '#f6cf3e', s: '#c99a1e', d: '#7a5a0e' });
   S(I.brick, R_INGOT, { l: '#c96b55', m: '#a5503c', s: '#84402f', d: '#52251a' });
   S(I.diamond, R_GEM, { l: '#c8fbf6', m: '#5fe0d8', s: '#2fa59e', d: '#145e5a', w: '#ffffff' });
+  S(I.kessho_kakera, ['', '', '.........cc.....', '........cWCc....', '.......cWCCd....', '......cWCCCd....', '.....cWWCCd.....', '....cWCCCd......', '...cWCCCdd......', '...cCCCdcWc.....', '....cCd.cCCd....', '.....d.cWCd.....', '........cd......'], { c: '#4fb9dd', C: '#8fe9f5', W: '#e4ffff', d: '#2f7fb4' });
+  S(I.hikari_mi, ['', '', '.......gg.......', '......g..gG.....', '.....g....gg....', '....yyy....g....', '...yWYYo..yyy...', '...yYYYo.yWYYo..', '...yYYoo.yYYYo..', '....ooo..yYYoo..', '..........ooo...'], { g: '#3f7a3a', G: '#57a04a', y: '#f0b040', Y: '#ffd86a', W: '#fff8d0', o: '#d9801e' });
+  S(I.hone, ['', '..........oo....', '.........oWWoo..', '.........oWWWWo.', '..........oWWWo.', '.........oWWoo..', '........oWWo....', '.......oWWo.....', '......oWWo......', '.....oWWo.......', '..ooWWWo........', '.oWWWWo.........', '.oWWWWo.........', '..ooWWo.........', '....oo..........'], { W: '#efe9d6', o: '#a99f84' });
+  S(I.koyashi, ['', '', '', '.......w........', '......wWw..w....', '.....wWWWwwWw...', '....wWWgWWWWWw..', '...wWWWWWWgWWw..', '...wWgWWWWWWWWw.', '..wWWWWWgWWWgWw.', '..wWWWWWWWWWWWw.', '...wwwwwwwwwww..'], { W: '#f3efe2', w: '#cfc8b2', g: '#9fbf7a' });
   S(I.jade, ['', '', '......ddddd.....', '....ddllmmmd....', '...dllwlmmmmd...', '...dlld.dmmmsd..', '...dlmdddmmmsd..', '...dmmmmmmmssd..', '....dmmmmmmssd..', '.....ddmmmmssd..', '.......dmmssd...', '......dmmssd....', '....ddmssdd.....', '....dsddd.......', '.....dd.........', ''],
     { l: '#c9f5d2', m: '#62c98a', s: '#3a9a62', d: '#1c5e3a', w: '#ffffff' });   // ヒスイ（まがたまの形）
   S(I.boat, ['', '', '', '', '', '.d............d.', '.dm..........md.', '.dmllllllllllmd.', '.dmmmmmmmmmmmmd.', '..dmmssssssmmd..', '...dssssssssd...', '....dddddddd....'], { d: '#5a3d1e', m: '#b08a52', l: '#caa66c', s: '#8a6638' });

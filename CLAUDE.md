@@ -238,8 +238,25 @@
 - **村と村人＋見はり塔（2026-11-18）**：地形の版3（`block-src/src/03d_gen3.js`、`GEN_CUR = 3`。版2の上に 村と塔を のせる。**出したので変えない**）。村は 320ブロックの ますに 多くて1つ、最初の場所の近くに 1つ。村人「サトビト」（`MOBS.sato`、`e.vs`＝番号・下2ビットが しごと、`e.home`）は 地形の「ござ」（ブロック720＋中身 `vmark`）を 受け持ちの端末が 村人に かえて出す。歩きは 道さがし `walkPath`。こうかんは `tradesOf(vs)`、お金は「ヒスイ」（373）、回数は 人ごとに `player.trades`。通信の版 `NET_VER` 6。テスト `node test/gen_village.js`、`test/t_village.py`、`test/mp19.py`。くわしくは block-src/NOTES.md の「村と村人」。
 - **乗り物と ソラの羽（2026-11-18）**：乗っている間、乗り物は 生き物の一覧から はずして `player.ride`（記録）として持ち、動きは `player.ridePhysics`。おりる（しゃがむ）と その場に 生き物として もどす。ほかの人の乗り物には 連絡 `ride`→`rode` で ゆずってもらう。ボート・トロッコは `MOBS` の `vehicle`、ウマは `MOBS.horse`（なつかせる `tameEnd`・くら `e.saddle`・毛色 `e.color` 1〜5）。レールは 形 `S_RAIL`・`RAIL_CON`・`world.railFix`、トロッコは `rideCart`。ソラの羽（よろいのマス）は `player.gliding`／`glide`。ほかの人には 位置の記録の12・13番目（`rideCode`）と フラグ1024。通信の版 `NET_VER` 7。テスト `test/t_ride.py`、`test/mp20.py`。くわしくは block-src/NOTES.md。
 - **天気（2026-11-18、`block-src/src/10c_weather.js`）**：天気は「種」と「時計」だけで決まる（`weatherAt(seed, こま)`、1こま4分。時計 `WX.clock()` は 1人用＝`world.tick`、みんなの世界＝サーバーの時計。**通信は いらない**）。`WX.tick`／`WX.frame`／`WX.draw`、`world.wx`（0 晴れ／1 雨／2 かみなり）、`R.wx`（空の色・きり）。寒い所は雪（つもる）、砂漠は ふらない（`WX_COLD`）。試験用 `WX.force`。**入れ物の名前は `WX`（`wx` は「世界の x」で使われている）**。テスト `test/t_weather.py`、`test/mp21.py`。
+- **大改良（2026-12-24）**：絵（3段階 `gfxSet`・遠くの景色 `FAR`）、地形の版4（`03e_gen4.js`、`GEN_CUR = 4`。新しい世界だけ。**出したので変えない**）、ピアノの曲（昼・夜・洞窟 `SONGS`）、敵3種（`zombi`／`gaikotsu`／`oogumo`）、日がわりの夜（`10d_night.js` の `NIGHT`・`nightKind`）、ほる手応え（のり `digN`・急所 `digSpot`・鉱石の きらめき・ほりだしもの `digFinds`）、命中の止め `game.hitStop`。通信の版 `NET_VER` 9。テスト `t_dig`・`t_mobs`・`t_music`・`mp22`、強さを測る `test/bal.py`。くわしくは block-src/NOTES.md。
+- **エラーを さがす時は 大文字小文字を 区別しない**（`PAGEERROR` を 見のがしていた、2026-12-24）。
 - できたもの：マルチ、設定の作り直し（4画面・キー設定）、バイオームの作り直し（gv2）、地図、ブロックの大量追加、べつの世界とボス、軽量化、動物を飼う・ふやす＋作物、弓矢と盾＋敵の種類、持ち方と持ち物画面の作り直し、経験値・力をこめる・くすり、村と村人＋見はり塔、乗り物（ボート・ウマ・トロッコ）と ソラの羽、天気。
 - ユーザーが 2026-11-18 に確定した予定は 全部できた（次は ユーザーの指摘・希望を待つ）。くわしくは block-src/NOTES.md。
+
+## ツナグ島（tsunagu.html、2026-12-24〜）
+- ユーザーの依頼：「パルワールドみたいなゲーム」→ 見た目は できるだけ リアル（三人称・肩ごし）。「連絡が来るまで無限に改良」「何を変えたか 連絡する前に わかるように」→ 変えたら `tsunagu-log.html`（画像は `tsunagu-log/`）に 画像つきで 足す。
+- 柱は「綱」：綱引きで 仲間にする（投げて捕まえる球は 使わない）→ 拠点で働く → ヌシを しずめる → 大綱で 次の島を 引きよせる。空腹・重さ・死んで物を落とす は なし。
+- **作り方**：`python3 tsunagu-src/build.py` → `tsunagu.html` と `tsunagu-assets/`（どちらも 作った結果。直接いじらない）。three.js は `tsunagu-three.min.js`（0.160＋後処理を 1つにまとめた物、`THREE`）。
+- ソース（番号順に つながる）：04b_land（スキャンの地面・木・草・葉の板）、05a_bld（建物の部品 `Bld`：板・丸太・石づみ・かやぶき・布・なわ。木目の向きは `aQ`、面の種類は `M_`）、05b_bmodels（建物の形）、05_world（島・海・空）、03_models（シマモノの部品）、03b_art（質感・毛・体の読みこみ）、09_player（主人公・足のIK・布のばね・カメラ）、10_catch（綱引き）、11_base、12_boss、12b_quest、12c_gfx（画質）、12d_end（エンディング）、13_ui、14_main。
+- 素材づくりは `tsunagu-src/blender/`（Python の bpy。Poly Haven は CC0）：fetch → ground・cards＋atlas・props → `assets/`。シマモノは `dump.js`（部品を書き出す）→ `sculpt.py`（1つの体にして 骨の重みと色を まぜる）→ `body.bin`。**03_models.js の形を変えたら この2つを やり直す**。主人公は `hero_mh.py` → `hero.bin`（本物の人体データ MakeHuman＝CC0。npm の `ara3d-data` 1.4.0 を ひらいた `package/assets` を 環境変数 `MH` で わたす。読み方は `mhlib.py`：変形データは 番号も 値も「前との差」で 入っている。服は 型紙の座標で 切る）。絵は `assets/h_*.webp`。球を つないだ 古い 作り方 `hero_game.py` は git の履歴に ある。見本の絵は scene.py。
+- シマモノの 見た目：目は `eyes()`（虹彩＋ひとみ。白い光は えがかない）、色は sculpt.py の `natural()` で 動物の色へ、毛の長さは `Art.shell`（目・鼻・足は 短い）、葉などの 飾りは `DRESS`（03b_art.js）。ヌシは 負けても `s.loose` に ほどいた分の 半分が 残る。
+- 木の葉の板は `blender/sprig.py`（`cards.webp` の leaf の ますを 小枝から 作り直す。atlas.py を やり直したら これも。元の cards.webp に 1回だけ かける）。色ちがいは `leafMat({snow|hue|body})`。
+- 高画質の 影づけ（GTAO）は 半透明の物と 水面より下を 数えない（数えると 海に 四角い角が 出る）。岩の 地層の 強さは `uSt`（島ごと）。
+- 主人公の 体・服を いじったら `hero`（顔・正面・走り）と `tug2`（綱引き）を 必ず 撮って見る（ひじの 肌を 消した時、首元まで 消えたことがある）。髪は `locks()`、まゆは `brows()`（hero_mh.py）。
+- 見本の絵（scene.py）は `STRIPS=20` で 帯に分けて描き、`strips.py` で つなぐ（この環境は 手が空くと 機械ごと 止まるため。もう一度 動かせば 続きから）。
+- 主人公の骨：root body chest neck head／s a e hand（0＝左手 `hand2`、1＝右手 `hand`）／指 `g{手}{指1〜5}{関節1〜3}`／l k f t（足）／目 y・まぶた u w／布 cb cf c0 c1 ht。指は `a.grip(手, 0〜1)`、まばたき・目線は `a.face()`。綱は `Fx.mkRope`／`setRope`（より目は シェーダー）、両手を通すのは `Catch.grip`。綱引き中の 腕は `P.tugArms`（綱の線 → 手 → ひじ・肩の順に 逆算）。
+- 島の地形の式 `W.shape` と 木のならび（種 `d.seed`）は 保存データと つながっているので、変えるときは注意。
+- テスト：`node tsunagu-src/test/play.js 出力先 場面 はば 高さ 画質`。場面＝first（始めてから 最初の仲間まで。HOLD=1 で おしっぱなしの 下手な人） start catch base boss winch dbg（ヌシを綱で仲間に） phone save look lineup hero all（ヌシ全部、FROM/TO） end（最後のヌシ→おわり） fin（おわりの場面だけ、SH=1234f） bld（建物を4つずつ、KS=hut,farm1+berry TM=時刻） menu（建てる画面） tug（綱引きの 構えを 横から） tug2（近い・遠い・高い 相手で 手と綱の 折れを 測る。0〜10度なら よい）。base は `VIEWS=1`昼・`VIEWS=2`夜。lineup（SP=名前,… を ならべて撮る） run（`test/bot.js` が 最初から 最後まで 遊ぶ。MIN=分、MISS=.6 で 6割よけそこねる 下手な腕前） perf（岩の前で 1コマの時間） cam（カメラが 物の中に 入る回数） retry（ヌシに 負けて 再挑戦） probe（橋の往復） ride count（島に 出る 種類を数える） pad（にせの コントローラーだけで 操作）。`NOHUD=1` で 絵だけ .jpg に撮る（ずっと速い。重い場面は これで）。描画は `--in-process-gpu`（付けないと 何倍も 待たされる）。この環境は GPU が無いので mid は遅い。流れの試験は low で。
 
 ## わらの中の針（hari.html、2026-12-25 新規）
 - 遊び：わらの山から針をさがす。軽くクリック＝小さく安全に掘る／長おし＝大きく どける（速いが、その中に針があると 刺さって＋10秒・針は近くへ とんで きらっと光る。＝罰と手がかりが いっしょ）。磁石3回・灯り・のぞきこみ。宝もの −8秒、くぎ ＋3秒。時間切れでも「灯りをともして続ける」。時間がたつほど針の光が わらのすき間から もれる（`hp`）。面は `LV`（5つ）＋日がわり。
@@ -313,6 +330,13 @@
 - **ステージは2つ**（sim.js の `STAGES`。0＝潮鳴りの石橋、1＝雪夜の鐘楼）。試合ごとに `opt.stage` → `M.S`（ルール側は必ず `this.S`／`M.S` を見る。決め打ちしない）。見た目は gfx.js の `LOOK`（光・きり・絵の名前）と `loadStage(i)`（2つ目は タイトルを出したあとに 裏で読む）・`setStage(i)`。main.js の `start()` は 読み終わるまで待つ（`run.want` -1＝おまかせ・交互）。足す時は STAGES・LOOK・描画の道具・pack.py。
 - 鐘楼の絵：`night.py`（空・月・雪）、`stage2.py`（石や木の道具は stage.py の前半を読みこんで使う。Q=geo→stage2.glb、Q=hi→絵）、`far2.py`（Q=pano→env2.hdr）、鐘は chars.py の WHO=bell。大鐘のルールは `stepBell()`（出来事 bell／bellno／bellhit／bellok）。
 - 強さの確かめは COMの強さ 1〜5 の全部で見る（弱いCOMだけ ヒバナが71%勝っていたのを 見落としていた）。
+- **ルール（第10版）**：main.js の `RULE0`（おすすめ）と `ruleOpt()` → sim.js の `opt`（sup 切り札・gim 仕掛け・edge 崖ぎわの力・items 0〜2・kb ふっとび・hp 体力制・team/ff）。保存は localStorage `gk_rule2`。敵・味方は必ず `M.foe(a,b)` で見る（`a!==b` と書かない）。色は `pc(i)`（チームの色）。時間切れの同点は `finish()` の中で サドンデス（`sd`）。
+- つかみ：`kz`（grab）→ `hold()`→ 状態 hold／held／throw、位置は `holds()`。投げの表は `THROW`（tf 前・tb 後ろ・tu 上・td 下）。アイテムは `ITEMS`・`stepItems()`（絵は gfx.js の `itemObj`）。
+- えらぶ画面：`selShow()` が 練習用の試合（`M.show=1`＝当たらない）で 闘士を立たせる。`enter`（おり立つ）・`flourish`（決定の技）。顔と見本絵は `gake/tools/thumbs.js` で撮る（**闘士やステージの見た目を変えたら 撮り直す**）。色ちがいは gfx.js の `COLS`（色あいの はんいだけ塗りかえ）。
+- 音量：`vol.g`（全体）は `crv` で 耳の感じ方に合わせる。`gk_set.vol`・`mute`。level.js は 全体1で測る。
+- **試練（第11版）**：`gake/js/trial.js`（画面なし。`TRIALS` の表＋`Trial`）。main.js は `run.mode='trial'`・`T`・画面 trial／tres。記録は localStorage `gk_trial`（{k:秒}）、★12で 5色目「黄金」（`ncol()`）。**足したら 全闘士で クリアできるかを 決まった操作のロボットで確かめる**（連続4回は クロガネで 確かめられず 3回にした）。
+- 挑発：守り中に上 → 状態 taunt、40コマ目で 覚悟 +6〜30（崖ぎわ）。出来事 `taunt`（ok 0＝始め／1＝やりきった）。
+- `for(const s of this.shots)` の中で shots に足すと 無限に回ることがある（花火玉で起きた）。足したら すぐ止める条件を入れる。
 - Poly Haven は この環境から通信できない（許可が必要）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
 
 ## 残っている課題・案（ユーザーの要望順）

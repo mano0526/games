@@ -14,7 +14,7 @@ async def main():
     await s.new_world('2468', mode=0, diff=0)
     await s.wait(3000)
     for i in range(40):
-        if await s.ev(f"() => {K}.map.queue.length") == 0: break
+        if await s.ev(f"() => {K}.map.queue.length === 0 && {K}.map.tiles.size > 0"): break
         await s.wait(500)
     r = await s.ev(f"() => {{ const m = {K}.map; let n = 0; for (const b of m.seen.values()) for (const v of b) for (let i = 0; i < 8; i++) if (v >> i & 1) n++; return [n, m.tiles.size, m.queue.length, !document.getElementById('mini').hidden]; }}")
     check('歩いた所が記録され、小さな地図が出る', r[0] >= 60 and r[1] >= 1 and r[2] == 0 and r[3], r)

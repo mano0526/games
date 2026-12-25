@@ -127,29 +127,34 @@ function compileProg(vs, fs, names) {
   return { p, u };
 }
 
+let _dynSky = 0;   // いま作っている物の明るさのうち 空からの光の割合（きれいな描き方で使う。lightRGB が決める）
 // ---- 動く物用の頂点バッファ（位置3・UV2・層1・色4） ----
 class DynBuf {
-  constructor(cap) { this.cap = cap; this.f = new Float32Array(cap * 10); this.n = 0; this.vbo = null; this.vao = null; }
-  ensure(k) { if (this.n + k > this.cap) { this.cap = Math.max(this.cap * 2, this.n + k); const f = new Float32Array(this.cap * 10); f.set(this.f.subarray(0, this.n * 10)); this.f = f; } }
+  constructor(cap) { this.cap = cap; this.f = new Float32Array(cap * 11); this.n = 0; this.vbo = null; this.vao = null; }
+  ensure(k) { if (this.n + k > this.cap) { this.cap = Math.max(this.cap * 2, this.n + k); const f = new Float32Array(this.cap * 11); f.set(this.f.subarray(0, this.n * 11)); this.f = f; } }
   v(x, y, z, u, vv, layer, r, g, b, a) {
     if (this.n >= this.cap) this.ensure(64);
-    const f = this.f, o = this.n * 10;
-    f[o] = x; f[o + 1] = y; f[o + 2] = z; f[o + 3] = u; f[o + 4] = vv; f[o + 5] = layer; f[o + 6] = r; f[o + 7] = g; f[o + 8] = b; f[o + 9] = a;
+    const f = this.f, o = this.n * 11;
+    f[o] = x; f[o + 1] = y; f[o + 2] = z; f[o + 3] = u; f[o + 4] = vv; f[o + 5] = layer; f[o + 6] = r; f[o + 7] = g; f[o + 8] = b; f[o + 9] = a; f[o + 10] = _dynSky;
     this.n++;
   }
   gpu() {
     if (!this.vao) {
       this.vao = gl.createVertexArray(); this.vbo = gl.createBuffer();
       gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
-      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 40, 0);
-      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 40, 12);
-      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 40, 20);
-      gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 40, 24);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 44, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 44, 12);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 44, 20);
+      gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 44, 24);
+      gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 44, 40);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, R.quadIdx);
     } else { gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo); }
-    gl.bufferData(gl.ARRAY_BUFFER, this.f.subarray(0, this.n * 10), gl.DYNAMIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, this.f.subarray(0, this.n * 11), gl.DYNAMIC_DRAW);
   }
   drawQuads() { if (!this.n) return; this.gpu(); gl.drawElements(gl.TRIANGLES, Math.min(this.n >> 2, R.maxQuads) * 6, gl.UNSIGNED_INT, 0); }
+  // 送っておいて 何度も描く（影と本番）
+  upload() { if (this.n) this.gpu(); }
+  quads(n) { const k = n === undefined || n === null ? this.n : n; if (!k) return; gl.bindVertexArray(this.vao); gl.drawElements(gl.TRIANGLES, Math.min(k >> 2, R.maxQuads) * 6, gl.UNSIGNED_INT, 0); }
   drawLines() { if (!this.n) return; this.gpu(); gl.drawArrays(gl.LINES, 0, this.n); }
   reset() { this.n = 0; }
 }
@@ -197,7 +202,7 @@ function initRenderer(canvas) {
     g = n;
   }
   for (let i = 0; i < g.length; i++) cd[i] = g[i] ? 255 : 0;
-  R.texCloud = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, R.texCloud);
+  R.cloudData = cd; R.texCloud = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, R.texCloud);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 128, 128, 0, gl.RED, gl.UNSIGNED_BYTE, cd);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
@@ -334,7 +339,7 @@ function boxVisible(pl, x0, y0, z0, x1, y1, z1) {
 
 function lerp3(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
 function updateSky(world) {
-  const sk0 = R.sky, mb = Math.max(R.minBase === undefined ? 0.045 : R.minBase, player.fx.night > 0 ? 0.55 * Math.min(1, player.fx.night / 60) : 0); R.minLight = mb;   // 「よめの くすり」の間は 暗い所も明るい R.dim = world.dim | 0;
+  const sk0 = R.sky, mb = Math.max(R.minBase === undefined ? 0.045 : R.minBase, player.fx.night > 0 ? 0.55 * Math.min(1, player.fx.night / 60) : 0); R.minLight = mb; R.dim = world.dim | 0;   // 「よめの くすり」の間は 暗い所も明るい
   if (world.dim === 1) {   // ホムラの底：空はなく、赤黒いもや
     sk0.day = 0; sk0.night = 0; sk0.zen = sk0.hor = sk0.fog = [0.27, 0.065, 0.04]; sk0.light = [0.3, 0.3, 0.3]; sk0.sun = [0, -1, 0]; sk0.glow = [0, 0, 0]; R.minLight = mb + 0.27; return;
   }
@@ -369,6 +374,7 @@ function updateSky(world) {
 function lightRGB(raw, out) {
   const s = raw >> 4, b = raw & 15, sl = R.sky.light, sb = Math.pow(0.8, 15 - s), bb = Math.pow(0.8, 15 - b);
   out[0] = Math.max(sl[0] * sb, bb, R.minLight); out[1] = Math.max(sl[1] * sb, bb * 0.87, R.minLight); out[2] = Math.max(sl[2] * sb, bb * 0.7, R.minLight);
+  const ls = (sl[0] + sl[1] + sl[2]) / 3 * sb; _dynSky = ls * ls / (ls * ls + bb * bb * 0.74 + 1e-6);
   return out;
 }
 
@@ -423,22 +429,6 @@ function renderFrame(world, cam, viewR, under, drawHand) {
   R.fogStart = under === 1 ? 2 : under === 2 ? 0.2 : far * 0.62; R.fogEnd = under === 1 ? 30 : under === 2 ? 2.5 : far - 6;
   if (!under && R.wx > 0) { R.fogStart *= 1 - 0.5 * R.wx; R.fogEnd *= 1 - 0.2 * R.wx; }   // 雨の日は 遠くが かすむ
   if (R.dim === 1 && !under) { R.fogStart = Math.min(R.fogStart, 14); R.fogEnd = Math.min(R.fogEnd, 86); }
-  gl.clearColor(R.fogColor[0], R.fogColor[1], R.fogColor[2], 1);
-  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, R.texMob);
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, R.texArr);
-  // 空
-  gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
-  const ps = R.prog.sky;
-  gl.useProgram(ps.p);
-  gl.uniformMatrix4fv(ps.u.u_inv, false, R.invVP);
-  gl.uniform3fv(ps.u.u_zen, sk.zen); gl.uniform3fv(ps.u.u_hor, sk.hor); gl.uniform3fv(ps.u.u_sun, sk.sun);
-  const dimK = 1 - (R.wx || 0) * 0.93;   // 雨・雪の間は 太陽・月・星が かくれる
-  gl.uniform1f(ps.u.u_night, sk.night * dimK); gl.uniform1f(ps.u.u_dim, dimK); gl.uniform1f(ps.u.u_time, R.time); gl.uniform1i(ps.u.u_tex, 0);
-  gl.uniform1f(ps.u.u_sunL, TEX.sun); gl.uniform1f(ps.u.u_moonL, TEX.moon); gl.uniform3fv(ps.u.u_glow, sk.glow);
-  gl.uniform1f(ps.u.u_under, under || R.dim === 1 ? 1 : 0);
-  if (under) gl.uniform3fv(ps.u.u_hor, R.fogColor);
-  gl.bindVertexArray(R.fsVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
   // 見える区画を集める
   const list = R.drawList; let ln = 0;
   const pcx = Math.floor(cam.x / 16), pcz = Math.floor(cam.z / 16), pl = R.planes;
@@ -464,6 +454,26 @@ function renderFrame(world, cam, viewR, under, drawHand) {
   list.length = ln;
   list.sort((a, b) => a.d - b.d);
   R.stats.sections = list.length; R.stats.hidden = hidden;
+  if (GFX.lv > 0) {
+    gfxFrame(world, cam, viewR, under, drawHand); gl.bindVertexArray(null);
+    dynReset(); return;
+  }
+  gl.clearColor(R.fogColor[0], R.fogColor[1], R.fogColor[2], 1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, R.texMob);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, R.texArr);
+  // 空
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
+  const ps = R.prog.sky;
+  gl.useProgram(ps.p);
+  gl.uniformMatrix4fv(ps.u.u_inv, false, R.invVP);
+  gl.uniform3fv(ps.u.u_zen, sk.zen); gl.uniform3fv(ps.u.u_hor, sk.hor); gl.uniform3fv(ps.u.u_sun, sk.sun);
+  const dimK = 1 - (R.wx || 0) * 0.93;   // 雨・雪の間は 太陽・月・星が かくれる
+  gl.uniform1f(ps.u.u_night, sk.night * dimK); gl.uniform1f(ps.u.u_dim, dimK); gl.uniform1f(ps.u.u_time, R.time); gl.uniform1i(ps.u.u_tex, 0);
+  gl.uniform1f(ps.u.u_sunL, TEX.sun); gl.uniform1f(ps.u.u_moonL, TEX.moon); gl.uniform3fv(ps.u.u_glow, sk.glow);
+  gl.uniform1f(ps.u.u_under, under || R.dim === 1 ? 1 : 0);
+  if (under) gl.uniform3fv(ps.u.u_hor, R.fogColor);
+  gl.bindVertexArray(R.fsVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
   // 不透明
   let pr = R.prog.opaque; terrainUniforms(pr, cam);
@@ -525,8 +535,9 @@ function renderFrame(world, cam, viewR, under, drawHand) {
     dynUniforms(R.tmpA, 0, false); handCol.drawQuads();
   }
   gl.bindVertexArray(null);
-  dynTex.reset(); dynEnt.reset(); dynCol.reset(); dynLine.reset(); dynCrack.reset(); dynGlow.reset(); handTex.reset(); handCol.reset();
+  dynReset();
 }
+function dynReset() { dynTex.reset(); dynEnt.reset(); dynCol.reset(); dynLine.reset(); dynCrack.reset(); dynGlow.reset(); handTex.reset(); handCol.reset(); _dynSky = 0; R.ownMark = null; }
 
 // ---- 形を追加する道具 ----
 const _v3 = new Float32Array(3);
