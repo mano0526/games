@@ -1,23 +1,23 @@
 // 音：ぜんぶその場で作る。大事な音（見切りの合図・当たり）を大きく、まわりの音は控えめに
 import {U} from './gfx.js';
-let A=null,out,mas,nb,rev,amb={},mus={},pan;const now=()=>A.currentTime;
+let A=null,kg=1,cue=0,out,cb,mas,nb,rev,amb={},mus={},pan;const now=()=>A.currentTime;
 export const Snd={vol:.8,mute:0,
  init(){if(A){A.state==='suspended'&&A.resume();return}try{A=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
-  mas=A.createGain();const c=A.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=5;c.attack.value=.002;c.release.value=.16;mas.connect(c).connect(A.destination);out=A.createGain();out.connect(mas);
+  mas=A.createGain();const c=A.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=5;c.attack.value=.002;c.release.value=.16;mas.connect(c).connect(A.destination);out=A.createGain();out.connect(mas);cb=A.createGain();cb.connect(mas);
   nb=A.createBuffer(1,A.sampleRate*3,A.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   // 山あいの響き
   const n=A.sampleRate*2.4,b=A.createBuffer(2,n,A.sampleRate);for(let k=0;k<2;k++){const e=b.getChannelData(k);let l=0;for(let i=0;i<n;i++){const t=i/n;l+=((Math.random()*2-1)-l)*(.55-.45*t);e[i]=l*Math.pow(1-t,3.2)*(i<900?i/900:1)}}rev=A.createConvolver();rev.buffer=b;const rg=A.createGain();rg.gain.value=.55;rev.connect(rg).connect(mas);
   // 雨・風
   const lp=(type,f,q,g)=>{const s=A.createBufferSource();s.buffer=nb;s.loop=true;s.loopStart=Math.random();const F=A.createBiquadFilter();F.type=type;F.frequency.value=f;F.Q.value=q;const G=A.createGain();G.gain.value=0;s.connect(F).connect(G).connect(mas);s.start();return{f:F,g:G,b:g}};
-  amb.r1=lp('highpass',2600,.3,.055);amb.r2=lp('bandpass',620,.5,.075);amb.w=lp('bandpass',260,1.1,.14);amb.w2=lp('bandpass',900,3,.02);this.setVol();this.amb(1)},
+  amb.r1=lp('highpass',2600,.3,.042);amb.r2=lp('bandpass',620,.5,.062);amb.w=lp('bandpass',260,1.1,.14);amb.w2=lp('bandpass',900,3,.02);this.setVol();this.amb(1)},
  setVol(v){if(v!==undefined)this.vol=v;if(A)mas.gain.setTargetAtTime(this.mute?0:this.vol*1.15,now(),.03)},
  amb(r){if(U.uSnow.value>.4)r=0;this.rain=r; // 雪の時は 雨の音を出さない
   if(!A)return;const t=now();amb.r1.g.gain.setTargetAtTime(amb.r1.b*r,t,.8);amb.r2.g.gain.setTargetAtTime(amb.r2.b*r,t,.8)},
  tick(dt,o){if(!A||A.state!=='running')return;const t=now();this.tt=(this.tt||0)+dt;const g=.55+.45*Math.sin(this.tt*.31)*Math.sin(this.tt*.17+1);amb.w.g.gain.setTargetAtTime(amb.w.b*(.35+g),t,.5);amb.w.f.frequency.setTargetAtTime(200+230*g,t,.6);amb.w2.g.gain.setTargetAtTime(amb.w2.b*g*g,t,.6);this.duck=Math.max(0,(this.duck||0)-dt*2);
   this.mh=(this.mh||0)+((o.h||0)-(this.mh||0))*Math.min(1,dt*1.2);if(this.rain>.3&&Math.random()<dt*2.2)this.drip();this.music(o)},
- n(f0,f1,d,g,o={}){if(!A)return;const t=now()+(o.at||0),s=A.createBufferSource();s.buffer=nb;const F=A.createBiquadFilter();F.type=o.type||'bandpass';F.Q.value=o.q??1;F.frequency.setValueAtTime(f0,t);F.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d);const G=A.createGain();const a=o.a??.002;G.gain.setValueAtTime(0.0001,t);G.gain.linearRampToValueAtTime(g,t+a);G.gain.exponentialRampToValueAtTime(.0001,t+a+d);s.connect(F).connect(G);this.dst(G,o);s.start(t,Math.random()*2);s.stop(t+d+a+.05)},
- o(f0,f1,d,g,o={}){if(!A)return;const t=now()+(o.at||0),s=A.createOscillator();s.type=o.type||'sine';s.frequency.setValueAtTime(f0,t);s.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+(o.sw||d));const G=A.createGain();const a=o.a??.002;G.gain.setValueAtTime(.0001,t);G.gain.linearRampToValueAtTime(g,t+a);G.gain.exponentialRampToValueAtTime(.0001,t+a+d);s.connect(G);this.dst(G,o);s.start(t);s.stop(t+d+a+.05)},
- dst(G,o){let x=G;if(o.pan&&A.createStereoPanner){const p=A.createStereoPanner();p.pan.value=Math.max(-.85,Math.min(.85,o.pan));G.connect(p);x=p}x.connect(out);if(o.rv){const r=A.createGain();r.gain.value=o.rv;x.connect(r).connect(rev)}},
+ n(f0,f1,d,g,o={}){if(!A)return;g*=kg;const t=now()+(o.at||0),s=A.createBufferSource();s.buffer=nb;const F=A.createBiquadFilter();F.type=o.type||'bandpass';F.Q.value=o.q??1;F.frequency.setValueAtTime(f0,t);F.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d);const G=A.createGain();const a=o.a??.002;G.gain.setValueAtTime(0.0001,t);G.gain.linearRampToValueAtTime(g,t+a);G.gain.exponentialRampToValueAtTime(.0001,t+a+d);s.connect(F).connect(G);this.dst(G,o);s.start(t,Math.random()*2);s.stop(t+d+a+.05)},
+ o(f0,f1,d,g,o={}){if(!A)return;g*=kg;const t=now()+(o.at||0),s=A.createOscillator();s.type=o.type||'sine';s.frequency.setValueAtTime(f0,t);s.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+(o.sw||d));const G=A.createGain();const a=o.a??.002;G.gain.setValueAtTime(.0001,t);G.gain.linearRampToValueAtTime(g,t+a);G.gain.exponentialRampToValueAtTime(.0001,t+a+d);s.connect(G);this.dst(G,o);s.start(t);s.stop(t+d+a+.05)},
+ dst(G,o){let x=G;if(o.pan&&A.createStereoPanner){const p=A.createStereoPanner();p.pan.value=Math.max(-.85,Math.min(.85,o.pan));G.connect(p);x=p}x.connect(cue?cb:out);if(o.rv){const r=A.createGain();r.gain.value=o.rv;x.connect(r).connect(rev)}},
  swing(k=1,p=0){this.n(700*k+300,3600*k,.10,.20,{q:1.4,a:.03,pan:p,rv:.1});this.n(2600,900,.14,.10,{q:.8,a:.05,pan:p})},
  iai(){this.n(900,7000,.09,.42,{q:1.1,a:.012,rv:.5});this.n(5200,1100,.42,.18,{q:.7,a:.05,rv:.7});this.o(2900,3100,.55,.05,{rv:.8});this.o(4370,4400,.42,.03,{rv:.8})},
  hit(k=1,p=0){this.n(1500,260,.12,.55*k,{q:.6,pan:p});this.n(4200,900,.07,.40*k,{q:.8,pan:p});this.o(170,48,.16,.62*k,{pan:p});this.n(420,140,.22,.24*k,{q:.9,pan:p,a:.01,rv:.15})},
@@ -72,3 +72,9 @@ export const Snd={vol:.8,mute:0,
  music(o){if(o.nt)return this.music2(o);const S=[293.66,311.13,392,440,466.16,587.33,622.25,784,880];mus.m=o.mode;mus.t=(mus.t===undefined?0:mus.t);const t=now();if(!mus.nx||mus.nx<t-.5)mus.nx=t+.1;while(mus.nx<t+.12){const at=Math.max(0,mus.nx-t),i=mus.i=((mus.i??-1)+1);if(o.mode==='fight'||o.mode==='boss'){const B=o.mode==='boss',q=i%16,bar=(i>>4)%4;const P=B?'O..oO.o.O..oOoOo':(bar===3?'O..o..O.O.o.oooo':'O..o..o.O..o.o..');const c=P[q];if(c==='O')this.taiko(.50,at);else if(c==='o')this.taiko(.20,at,1);if(q===0||(q===10&&bar%2))this.koto([146.8,155.6,146.8,196][bar],.10,at);if(B&&q%4===2)this.koto(S[(i*5+bar*3)%6],.045,at);if((B||bar===0)&&q===0&&(i>>4)%2===0)this.flute([440,466.2,392,587.3][(i>>5)%4],B?1.7:1.2,.045,at);mus.nx+=B?.142:.156}
    else if(o.mode==='calm'){if(i%2===0&&Math.random()<.52)this.koto(S[Math.random()*S.length|0]*(Math.random()<.4?.5:1),.055+.03*Math.random(),at);if(i%14===9)this.flute(S[[3,5,2,4][(i/14|0)%4]],2.6,.035,at);mus.nx+=.62}else{mus.nx+=.4}}}
 };
+// 音の優先度：1 合図（光る・気づき）＞ 2 手応え（当たり・弾き・受け）＞ 3 まわりの音・曲。大きさは himori-src/test/snd2.js で測って決めた
+const LV={glint:2.1,notice:3.2,hit:2.1,block:1.5,iai:1.35,swing:1.3,burn:2,bow:2.2,bam:1.6,step:1.25,koto:.85};
+for(const k in LV){const f=Snd[k],v=LV[k],c=k==='glint'||k==='notice';Snd[k]=function(...a){const p=kg,q=cue;kg*=v;if(c){cue=1;this.dip(.38,.34)}f.apply(this,a);kg=p;cue=q}}
+// 合図の間だけ ほかの音を引っこめる。当たった瞬間は すぐもどす
+Snd.dip=function(g,d){if(!A)return;const t=now(),x=out.gain;x.cancelScheduledValues(t);x.setTargetAtTime(g,t,.012);x.setTargetAtTime(1,t+d,.09)};
+for(const k of['hit','clang','iai','block','broke']){const f=Snd[k];Snd[k]=function(...a){if(A){const x=out.gain,t=now();x.cancelScheduledValues(t);x.setTargetAtTime(1,t,.004)}return f.apply(this,a)}}
