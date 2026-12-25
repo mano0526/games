@@ -24,7 +24,7 @@ def build(quick=False,cloth=True):
     # ---- 主人公
     ground=lambda x,y:0. if (abs(x)<7 or abs(y)<7) else .15
     arm,parts=H.human('主人公',C['人'],H.HERO['mix'],'skin_young_caucasian_male2.jpg','male_casualsuit05','shoes02','short04',(1.,.9,.8),tint=(1.75,1.65,1.4)); T=H.add_ik(arm,C['人']); H.walk(arm,T,(1.15,-15.2),1,F+4,ground=ground,step=2 if not quick else 4,head=(8,3))
-    H.strands(arm,parts)
+    H.strands(arm,parts); H.face_hair(arm,parts)
     if cloth: H.jacket(arm,parts,F)
     ped=lambda n,mix,sk,of,sh,ha,p,hd,ph,tint=None,sp=1.2:(lambda a:H.walk(a[0],H.add_ik(a[0],C['人']),p,1,F+4,ground=ground,step=4,heading=hd,phase0=ph,speed=sp))(H.human(n,C['人'],mix,sk,of,sh,ha,tint=tint))
     m2=dict(H.HERO['mix']); m2['macrodetails/height/male-young-averagemuscle-averageweight-maxheight']=.05
