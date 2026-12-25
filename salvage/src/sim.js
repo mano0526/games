@@ -13,7 +13,7 @@ export const KIND = [{ n: 'ハシリ', hp: 45, sp: 3.2, r: .42, h: .55, egg: 0, 
   { n: 'オモリ', hp: 170, sp: 1.95, r: .5, h: .7, egg: 0, sc: 1.24, at: 38 }, { n: 'サライ', hp: 60, sp: 3.5, r: .4, h: .55, egg: 0, sc: 1.02, at: 0 },
   { n: 'フクレ', hp: 560, sp: 1.8, r: .85, h: 1.0, egg: 4, sc: 1.75, big: 1 }, { n: 'オオガニ', hp: 2200, sp: 2.1, r: 1.0, h: 1.5, egg: 6, sc: 2.1, big: 1 }];
 // 大ガニ：脚の もち・ころんでいる秒・甲羅1枚で 出る玉
-export const CR = { leg: 290, T: 4.6, egg: 3 };
+export const CR = { leg: 200, T: 5.8, egg: 3 };
 // 大物の かたさ：1種ずつ 効く所が ちがう。戻り値＝いたみの 倍率（0 なら はね返す）
 // m＝当たった所（'x' 体 'm' 機雷・まん中 'f' 口の がわ 'w' 浮き玉・鐘）。空なら 広く当たる物（ボム・ローラー・必殺）で、少しだけ 通る
 export const soft = (e, fr, m, pw) => { const L = m === 'm' ? 1 : m ? 0 : [.4, .3, .35, 1][pw | 0]; switch (e.k) { case 1: return (e.st === 1 || e.st === 3) && fr > .3 ? 2 : L; case 2: return L; case 3: return e.st === 4 ? 1.5 : L; case 7: return e.st === 2 ? 1.4 : L; case 8: return e.st === 3 ? 2 : 1; case 11: return e.st === 3 ? 1.5 : 1; case 15: return e.st !== 3 ? 0 : m === 'x' ? .7 : 1.4; } return 1; };
