@@ -25,7 +25,7 @@ const SEASON = {
   label(w) { return this.on(w) ? SEASON_N[this.at(w.day)] + ' ' : ''; },
   // 秋：みのった作物が 1こ ふえる
   bonus(w, id, meta, x, z, drops) { if (this.now(w) === 2 && this.on(w) && SHAPE[id] === S_CROP && meta >= 3 && !BLOCKS[id].fruit && SEASONAL[w.biomeAt(x, z)] && drops[0]) { drops[0] = [drops[0][0], drops[0][1] + 1]; fxPuff(x + 0.5, player.y + 0.5, z + 0.5, 4, 1, 0.8, 0.3, { glow: true, speed: 1, life: 0.6, size: 0.05, up: 0.8, grav: 0 }); } return drops; },
-  tick(w) { if (w.dim) return; const s = this.now(w); if (s !== this.i) { if (this.w === w && this.on(w) && game.state === 'playing') { ui.toast(SEASON_SAY[s], 6); sfx('kisetsu', 0.7); } this.i = s; } this.w = w; },
+  tick(w) { if (w.dim) return; const s = this.now(w); if (s !== this.i) { if (this.w === w && this.on(w) && game.state === 'playing') { ui.toast(SEASON_SAY[s], 6); sfx('kisetsu', 0.7); } this.i = s; } const m = this.on(w) ? s : -1; if (m !== this.mk) { this.mk = m; map.repaint(); } this.w = w; },
   // 色：季節の 1日目の あいだに ゆっくり うつりかわる
   frame(w, dt) {
     let a = SEASON_NONE, b = a, t = 1;
