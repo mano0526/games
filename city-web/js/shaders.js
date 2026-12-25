@@ -33,7 +33,7 @@ in vec3 position; in vec3 aN; in vec4 aA; in vec2 aU; in vec4 aC; uniform float 
 in vec4 i0,i1,i2,i3;
 #endif
 #ifdef DENT
-uniform vec4 uDent[8];
+uniform vec4 uDent[8]; uniform vec4 uDoor; uniform vec4 uDoorB;
 #endif
 #ifdef SKIN
 in vec4 aBI,aBW; uniform vec4 uB[72];
@@ -42,6 +42,9 @@ out vec3 vW,vN,vL; out vec2 vU; out vec4 vC; flat out ivec4 vA; flat out vec4 vI
 void main(){ vec3 p=position*uS, n=aN; vA=ivec4(aA+.5); vU= vA.x==6? aU/32000. : aU/200.; vC=aC; vL=p; vI=vec4(1.);
 #ifdef DENT
  { float dk=0.; for(int i=0;i<8;i++){ if(uDent[i].w<=0.) continue; vec3 q=p-uDent[i].xyz; float f=exp(-dot(q,q)*vec3(2.6).x)*uDent[i].w; vec2 c2=uDent[i].xy; vec3 dir=normalize(vec3(abs(c2.y)>1.75? 0. : -sign(c2.x), abs(c2.y)>1.75? -sign(c2.y) : 0., .12)); float cr=sin(p.x*17.+p.z*23.)*sin(p.y*19.-p.z*13.); p+=dir*f*(1.+cr*.35); n=normalize(n+vec3(sin(p.y*21.+p.z*17.),sin(p.x*19.+p.z*23.),sin(p.x*15.-p.y*18.))*min(f*2.2,.6)); dk+=f; } vC.rgb*=1.-min(dk*1.5,.55); }
+#endif
+#ifdef DOOR
+ { float a=uDoorB.x*uDoorB.y, c=cos(a), sn=sin(a); vec2 hg=vec2(.90*uDoorB.y,uDoor.y); vec2 q=p.xy-hg; p.xy=hg+vec2(c*q.x-sn*q.y,sn*q.x+c*q.y); n.xy=vec2(c*n.x-sn*n.y,sn*n.x+c*n.y); }
 #endif
 #ifdef SKIN
  vec4 a=vec4(0.),b=vec4(0.),c=vec4(0.); for(int k=0;k<4;k++){ int j=int(aBI[k]+.5)*3; float w=aBW[k]; a+=uB[j]*w; b+=uB[j+1]*w; c+=uB[j+2]*w; } vec4 q=vec4(p,1.); p=vec3(dot(a,q),dot(b,q),dot(c,q)); n=vec3(dot(a.xyz,n),dot(b.xyz,n),dot(c.xyz,n));
@@ -61,8 +64,21 @@ vec3 tintOf(int i){ return i==0?vec3(.62,.42,.34):i==1?vec3(1.05,.86,.72):i==2?v
 vec4 wall(vec2 m,int L,vec3 N,out vec3 n){ float sc=L==0?.62:L==1?.42:L==2?.34:.4; vec3 u=vec3(m*sc,float(L)); vec3 t=texture(uTN,u).xyz*2.-1.; vec3 T=normalize(cross(vec3(0.,0.,1.),N)+vec3(1e-4,0.,0.)); vec3 B=cross(N,T); n=normalize(N+(T*t.x+B*t.y)*.85); vec3 c=texture(uTC,u).rgb; c*=c; float g=texture(uNoise,m*.031).r, g2=texture(uNoise,vec2(m.x*.21,m.y*.017)).g; c*=mix(.62,1.12,g)*mix(1.,.66,smoothstep(.5,.72,g2)); return vec4(c,1.); }
 // 部屋の中を奥行きつきで見せる
 vec3 room(vec2 q,vec3 vt,vec2 id,float sd,vec2 sz){ vec3 r=h3(id+sd*3.1); float on=step(.60,r.x); vec3 col=mix(vec3(1.,.60,.26),vec3(.80,.90,1.),smoothstep(.62,.95,r.y)); col=mix(col,vec3(.30,.50,1.),step(.94,r.z)); float dep=2.6; vec3 d=vec3(vt.xy,max(-vt.z,.08)); vec2 h=q+d.xy/d.z*dep; vec2 f=h/sz; float side=max(abs(f.x-.5),abs(f.y-.5))*2.; vec3 w=mix(vec3(.55,.45,.34),vec3(.4,.44,.48),r.y); float sh=mix(1.,.5,smoothstep(1.,1.4,side)); sh*=.6+.6*smoothstep(-.2,1.,f.y); float fur=step(fract(h.x*.9+r.x*7.),.5)*step(h.y,.9+r.y*.8); w*=mix(1.,.35,fur*step(side,1.)); return w*sh*(on*mix(.55,2.3,r.z)*col+vec3(.012,.013,.016)); }
+#ifdef DENT
+uniform vec4 uDoor,uDoorB;
+#endif
 void main(){
  if(uMir>.5&&vW.z<.02) discard;
+#ifdef DENT
+ // 開いているドア：継ぎ目の所で切り分け、車体側とドア側で べつべつに描く
+ bool inD=false; if(uDoorB.x>.001){ vec3 nl=normalize(cross(dFdx(vL),dFdy(vL))); float x=vL.x*uDoorB.y; bool y0=vL.y>uDoor.x&&vL.y<uDoor.y; inD= vA.x==19&&vA.y==0? (vL.z>uDoor.w-.05&&x>.35&&vL.y>uDoor.x&&vL.y<uDoor.y+.25&&abs(nl.x)>.5) : (y0&&x>.52&&vL.z>uDoor.z&&vL.z<uDoor.w+.02)||(x>.90&&vL.z>uDoor.w-.02&&vL.y>uDoor.y-.35&&vL.y<uDoor.y+.35); 
+#ifdef DOOR
+ if(!inD) discard;
+#else
+ if(inD) discard;
+#endif
+ }
+#endif
  vec3 V=normalize(uEye-vW), N=normalize(vN); int m=vA.x,b=vA.y; float sd=float(vA.z); int ex=vA.w; vec3 e=vec3(uEye.xy,uMir>.5?-uEye.z:uEye.z); V=normalize(e-vW);
  vec3 bk=vC.rgb*vC.rgb*4.; vec3 c=vec3(0.); float a=1., cv=1.; float D=distance(e,vW);
 #ifdef SKIN
@@ -137,6 +153,10 @@ void main(){
   vec3 R=reflect(-V,n); c=met? bc*(bk*.8+head(vW,n)+sky(vec3(R.xy,abs(R.z)))*.18) : bc*(bk*(.6+.4*dot(n,N))+head(vW,n)); c+=(N.z>.6?sky(R)*.05:vec3(0.));
   #endif
  }
+#endif
+
+#ifdef DENT
+ if(uDoorB.x>.001&&m==18&&dot(normalize(vN),V)<-.02) c=vec3(.030,.027,.025)*(.25+dyn(vW,-normalize(vN),V,.9).d);
 #endif
  c=fog(max(c,0.),vW,e); if(uMir>.5) c=min(c,vec3(24.)); o=vec4(c,cv<.999?cv:a>.5?1.:2.); }
 `;
