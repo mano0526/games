@@ -121,16 +121,24 @@ def menpo(m,oni=False,mat='lacq'):
     for s in(-1,1):cord(m,[c+[s*.078,-.035,.045],c+[s*.086,.0,0],c+[s*.07,.03,-.07],c+[0,.03,-.104]],.003,'cord',HD,k=5,n=12)
 def hair_top(m,knot=True,seed=1,mat='hair',long=False):
     c=np.array([0,1.665,.018]);g=np.random.default_rng(seed)
-    def f(u,v):a=(u-.5)*2*math.pi;b=v*(1.95 if abs(a)>1.15 else 1.22+.05*math.sin(a*9));return c+np.array([math.sin(b)*math.sin(a)*.080,math.cos(b)*.117,math.sin(b)*math.cos(a)*.099-.001])
-    sheet(m,f,44,14,mat,HD,.003,flip=True)
-    for i in range(190):
-        a=g.uniform(0,6.28);b=g.uniform(.2,1.9 if abs(((a+math.pi)%6.283)-math.pi)>1.1 else 1.2);p=c+np.array([math.sin(b)*math.sin(a)*.081,math.cos(b)*.119,math.sin(b)*math.cos(a)*.1]);k=c+[0,.09,-.075];q=p+(k-p)*.5+nrm(p-c)*.014;cord(m,[p,q,k],[.0016,.0026,.002],mat,HD,k=3)
+    # 生えぎわ：額は まん中が すこし下がり、こめかみで上がり、もみあげへ 下りる
+    def edge(a):t=abs(((a+math.pi)%6.2832)-math.pi);e=1.17+.05*math.exp(-(t/.22)**2)-.05*math.exp(-((t-.62)/.2)**2);w=float(ss(.95,1.35,t));return e*(1-w)+1.95*w+.016*math.sin(a*23+seed)+.010*math.sin(a*41)
+    S=lambda a,b,r=1.:c+np.array([math.sin(b)*math.sin(a)*.0785,math.cos(b)*.1150,math.sin(b)*math.cos(a)*.0975-.001])*r
+    sheet(m,lambda u,v:S((u-.5)*6.2832,max(.001,v*edge((u-.5)*6.2832))),56,14,mat,HD,.002,flip=True)
+    k0=np.array([0,.80,-.60]);k0/=np.linalg.norm(k0) # とかした髪：頭の丸みに そって、結び目（後ろの上）へ 集まる
+    N=(110 if long else 230) if knot else 90 # 笠で 隠れる人は 少なく
+    for i in range(N):
+        a=(i+g.uniform(-.4,.4))/N*6.2832*(1 if i%3 else 5.03);b=edge(a)*(g.uniform(.99,1.05) if i%3 else g.uniform(.35,.95))
+        d0=np.array([math.sin(b)*math.sin(a),math.cos(b),math.sin(b)*math.cos(a)]);om=math.acos(float(np.clip(d0@k0,-1,1)));L=1. if knot else g.uniform(.6,.9);lift=g.uniform(1.008,1.030);sw=g.normal(0,.05);pts=[]
+        for t in np.linspace(0,L,7):
+            d=(math.sin((1-t)*om)*d0+math.sin(t*om)*k0)/max(1e-4,math.sin(om));d=nrm(d+np.array([sw*math.sin(t*3.14),0,0]));pts.append(c+np.array([d[0]*.0785,d[1]*.1150,d[2]*.0975-.001])*(1.0+(lift-1)*min(1,t*5+.25)))
+        w=g.uniform(.0017,.0031);cord(m,pts,[w*.25,w,w,w*.8],mat,HD,k=3,n=8)
     k=c+[0,.09,-.078]
     if knot:
         for i in range(60):
             e=g.normal(0,1,3);L=.46 if long else .11;cord(m,[k+e*.006,k+[0,.035,-.03]+e*.009,k+[0,-.02 if long else .03,-.085]+e*.014,k+[0,-L,-.10 if long else -.13]+e*(.03 if long else .02)],[.003,.004,.0035,.001],mat,HD if not long else lambda P:wchain(P,['chest','neck','head'],PV['head']+[0,.2,0],.05),k=3,n=9)
         for q in range(3):cord(m,[k+[math.cos(a)*.015,.012+q*.006,-.008+math.sin(a)*.015] for a in np.linspace(0,6.28,11)],.0035,'cord',HD,k=5)
-    for i in range(70):
+    for i in range(46):
         if g.random()<(1 if long else .8): # 前髪は わきへ流し、目もとを あける
             a=g.uniform(.42,1.35)*(1 if g.random()<.62 else -1);sg=np.sign(a);p=c+np.array([math.sin(a)*.079,.055,math.cos(a)*.094]);cord(m,[p,p+[sg*.010+g.normal(0,.004),-.035,.012],p+[sg*.016+g.normal(0,.008),-.085,-.004]],[.0013,.0010,.0003],mat,HD,k=3);continue
         a=g.uniform(-1.3,1.3);p=c+np.array([math.sin(a)*.078,.055,math.cos(a)*.092]);cord(m,[p,p+[g.normal(0,.014),-.035,.016],p+[g.normal(0,.03),-.09,.012]],[.0012,.0009,.0003],mat,HD,k=3)
