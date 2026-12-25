@@ -135,8 +135,13 @@ def hair_top(m,knot=True,seed=1,mat='hair',long=False):
         w=g.uniform(.0017,.0031);cord(m,pts,[w*.25,w,w,w*.8],mat,HD,k=3,n=8)
     k=c+[0,.09,-.078]
     if knot:
-        for i in range(60):
-            e=g.normal(0,1,3);L=.46 if long else .11;cord(m,[k+e*.006,k+[0,.035,-.03]+e*.009,k+[0,-.02 if long else .03,-.085]+e*.014,k+[0,-L,-.10 if long else -.13]+e*(.03 if long else .02)],[.003,.004,.0035,.001],mat,HD if not long else lambda P:wchain(P,['chest','neck','head'],PV['head']+[0,.2,0],.05),k=3,n=9)
+        if long: # 笠の下から見える 後ろの束：太い芯を たばね、先は ばらけて細くなる。うなじには おくれ毛
+            for i in range(150):
+                e=g.normal(0,1,3)*(.55 if i<70 else 1.);L=g.uniform(.30,.47);sw=.012*math.sin(i*.7);w=g.uniform(.0026,.0048);cord(m,[k+e*.006,k+[0,.035,-.03]+e*.010,k+[e[0]*.013,-.03,-.082+e[2]*.010],k+[e[0]*.021+sw*.5,-.03-L*.45,-.098+e[2]*.012],k+[e[0]*.017+sw,-.03-L*.8,-.092+e[2]*.012],k+[e[0]*.012+sw*1.6,-.03-L,-.084+e[2]*.012]],[w*.7,w,w,w,w*.7,.0004],mat,lambda P:wchain(P,['chest','neck','head'],PV['head']+[0,.2,0],.05),k=3,n=10)
+            for i in range(70):
+                a=math.pi+g.uniform(-1.15,1.15);b=edge(a)*g.uniform(.93,1.0);p=S(a,b,1.012);cord(m,[p,p+[0,-.014,-.003],p+[g.normal(0,.004),-g.uniform(.022,.05),g.uniform(-.002,.008)]],[.0016,.0011,.0002],mat,HD,k=3,n=5)
+        for i in range(0 if long else 60):
+            e=g.normal(0,1,3);L=.11;cord(m,[k+e*.006,k+[0,.035,-.03]+e*.009,k+[0,-.02 if long else .03,-.085]+e*.014,k+[0,-L,-.10 if long else -.13]+e*(.03 if long else .02)],[.003,.004,.0035,.001],mat,HD if not long else lambda P:wchain(P,['chest','neck','head'],PV['head']+[0,.2,0],.05),k=3,n=9)
         for q in range(3):cord(m,[k+[math.cos(a)*.015,.012+q*.006,-.008+math.sin(a)*.015] for a in np.linspace(0,6.28,11)],.0035,'cord',HD,k=5)
     for i in range(46):
         if g.random()<(1 if long else .8): # 前髪は わきへ流し、目もとを あける
