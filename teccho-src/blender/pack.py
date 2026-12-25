@@ -1,5 +1,5 @@
 # 形・光・骨 → raw.bin/raw.json（このあと pack.mjs で 圧縮）
-import numpy as np,json,os,sys,cv2; from PIL import Image
+import numpy as np,json,os,sys,cv2; from PIL import Image; from scipy.spatial import cKDTree
 S=os.environ['TS']; D=sys.argv[1]; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); J=json.load(open(f'{S}/scene.json')); B=[]; off=0; M=[]
 g3=lambda a:np.stack([a[...,0],a[...,2],-a[...,1]],-1).astype('f4')
 def blob(a):
@@ -15,6 +15,10 @@ def weld(F,*A):   # 同じ点を まとめる
     K=np.concatenate([np.round(a.reshape(len(a),-1).astype('f8'),4) for a in A],1); u,ix,iv=np.unique(K,axis=0,return_index=True,return_inverse=True); iv=iv.ravel(); return iv[F],ix
 geo=np.load(f'{S}/geo.npz'); pv=np.load(f'{S}/pv.npz') if os.path.exists(f'{S}/pv.npz') else {}; names=sorted({k.split('|')[0] for k in geo.files}); PM=max(1e-3,float(np.percentile(np.concatenate([pv[k].max(1) for k in pv.files if k!='probe__pv']),99.5))) if pv else 1
 pvn=np.load(f'{S}/pvn.npz') if os.path.exists(f'{S}/pvn.npz') else None; PMN=max(1e-3,float(np.percentile(np.concatenate([pvn[k].max(1) for k in pvn.files if k!='probe__pv']),99.5))) if pvn else 1
+def fill(L,P,N):   # ほかの物に 埋まって 真っ黒に 焼けた 点を、近くの 同じ向きの 点の 明るさで うめる（はしごの 横棒が 黒かった）
+    v=L.max(1); lim=.03*max(1e-6,float(np.median(v))); b=np.where(v<lim)[0]; g=np.where(v>=lim)[0]
+    if not len(b) or len(g)<8: return L
+    k=min(24,len(g)); L=L.copy(); d,j=cKDTree(P[g]).query(P[b],k=k,distance_upper_bound=1.6); ok=np.isfinite(d); j=np.where(ok,j,0); n=np.einsum('ijk,ik->ij',N[g][j],N[b]); w=ok*np.clip(n,0,1)/(d.clip(0,9)+.05); s=w.sum(1); h=s>0; L[b[h]]=((L[g][j]*w[...,None]).sum(1)/s.clip(1e-9)[:,None])[h]; return L
 c3=lambda L,m:np.clip(L/m,0,1)**(1/3)
 if 'nogeo' not in sys.argv:
     for nm in names:
@@ -22,7 +26,7 @@ if 'nogeo' not in sys.argv:
         if m=='probe': continue
         tint=np.c_[np.clip(T,0,1)**(1/2.2),np.clip(E,0,1)]; A=dict(pos=('f3',g3(P)),nor=nq(g3(N)),uv=('f2',U.astype('f4')),tint=u8(tint))
         if k=='lm': Q=geo[f'{nm}|Q']; A['lm']=('u16',np.round(np.clip(Q,0,1)*65535).astype('u2'))
-        else: L=pv[nm] if nm in pv else np.ones_like(P)*.1; A['bk']=u8(np.c_[c3(L,PM),np.ones(len(P))]); pvn is not None and A.update(bkn=u8(np.c_[c3(pvn[nm],PMN),np.ones(len(P))]))
+        else: L=fill(pv[nm],P,N) if nm in pv else np.ones_like(P)*.1; A['bk']=u8(np.c_[c3(L,PM),np.ones(len(P))]); pvn is not None and A.update(bkn=u8(np.c_[c3(fill(pvn[nm],P,N),PMN),np.ones(len(P))]))
         mesh(nm,F=F,**A)
     bz=np.load(f'{S}/brk.npz')
     for k in sorted(set() if J.get('cfg',{}).get('map') else {'|'.join(q.split('|')[:3]) for q in bz.files}): n,i,mt=k.split('|'); P,N,U,F=[bz[f'{k}|{a}'] for a in 'PNUF']; mesh(f'brk_{n}__{mt}',F=F,pos=('f3',g3(P)),nor=nq(g3(N)),uv=('f2',U.astype('f4')),tint=u8(np.c_[np.ones((len(P),3)),np.zeros(len(P))]))
