@@ -25,7 +25,7 @@ async def main():
     await m.playing(1); await m.wait(2000)
     for i in range(2): await m.ev(i, f"() => {{ const st = {K}.settings; st.viewDist = 4; }}")
     v = await m.ev(0, f"() => {{ const k = {K}, V = k.game.villageNear(k.player.x, k.player.z); return V ? [V.x, V.y, V.z, V.lots.reduce((a, l) => a + (l.type === 'hm' ? 2 : 1), 0), k.NET_VER, k.world.gv0] : null; }}")
-    check('村がある（版3の世界）', v is not None and v[5] == 3, v)
+    check('村がある（いまの版の世界）', v is not None and v[5] >= 3, v)
     want = v[3]
     # 2人が同時に 村の両がわへ行く
     await asyncio.gather(

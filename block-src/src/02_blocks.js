@@ -265,6 +265,13 @@ defBlock(721, 'rail', 'レール', { shape: S_RAIL, tex: { top: 'rail', bottom: 
 defBlock(722, 'rail_fast', 'はやレール', { shape: S_RAIL, tex: { top: 'rail_fast', bottom: 'rail_fast', side: 'rail_fast' }, cutout: true, hard: 0.5, tool: 'pick', sound: 'metal', support: 'floor', sprite: 'rail_fast', light: 3 });
 // 村人のしるし：地形づくりが 家の中に置く ござ。近くの人の端末が見つけると、村人に かわって消える（持ち物にはならない）
 defBlock(720, 'vmark', 'ござ', { shape: S_LAYER, lh: 1, tex: 'hay_top', hard: 0.1, sound: 'grass', drop: () => [] });
+// 洞窟の景色（版4の地形から）
+defBlock(723, 'tsurara', 'つらら石', { shape: S_CROSS, tex: 'tsurara', hard: 0.6, tool: 'pick', sound: 'stone', support: 'hang', sprite: 'tsurara' });
+defBlock(724, 'takenoko_ishi', 'たけのこ石', { shape: S_CROSS, tex: 'takenoko_ishi', hard: 0.6, tool: 'pick', sound: 'stone', support: 'stack', sprite: 'takenoko_ishi', drop: 'tsurara' });
+defBlock(725, 'kessho', '水晶', { shape: S_CROSS, tex: 'kessho', hard: 0.5, tool: 'pick', level: 1, needTool: true, sound: 'glass', light: 7, support: 'cling', sprite: 'kessho', drop: (rng) => [[I.kessho_kakera, 2 + Math.floor(rng() * 3)]] });
+defBlock(726, 'kessho_block', '水晶の岩', { tex: 'kessho_block', hard: 1.5, tool: 'pick', level: 1, needTool: true, sound: 'glass', light: 5 });
+defBlock(727, 'hikari_tsuru', 'ひかりづた', { shape: S_CROSS, tex: 'hikari_tsuru', hard: 0, sound: 'grass', light: 10, support: 'hang', sprite: 'hikari_tsuru', drop: (rng) => [[I.hikari_mi, 1 + (rng() < 0.4 ? 1 : 0)]] });
+defBlock(728, 'hikari_kinoko', 'ひかりキノコ', { shape: S_CROSS, tex: 'hikari_kinoko', hard: 0, sound: 'grass', light: 8, support: 'solid', sprite: 'hikari_kinoko' });
 for (let i = 0; i < NB; i++) if (BLOCKS[i] && typeof BLOCKS[i].drop === 'string') BLOCKS[i].drop = B[BLOCKS[i].drop];
 
 // ブロックをそのままアイテムとしても登録（持てないものは除く）
@@ -360,6 +367,12 @@ defItem(376, 'saddle', 'くら', { stack: 1 });                          // な�
 defItem(377, 'glider', 'ソラの羽', { stack: 1, armor: { slot: 1, def: 0, dur: 432, mat: 'glider' }, glide: true });   // よろいのマスに入れる。落ちている時に ジャンプで 滑空
 defItem(378, 'star_feather', 'ほしの羽根', {});                        // ソラのはての ホシカゲが ときどき落とす   // 村人との こうかんに使う 緑の石
 
+// 洞窟で とれる物（379〜）
+defItem(379, 'kessho_kakera', '水晶のかけら', {});
+defItem(380, 'hikari_mi', 'ひかりの実', { food: [2, 1.2], place: 727, eatFx: ['night', 500] });   // 食べると 25秒 暗い所が見える。天井に植えると 明かりになる
+defItem(381, 'hone', '骨', {});   // ガイコツが落とす。くだくと こやしになる
+defItem(382, 'koyashi', 'こやし', { fert: true });   // 作物・苗木・草に使うと 育つ
+
 const TOOL_MATS = [
   { k: 'wood', n: '木', tier: 1, speed: 2, dur: 60, mat: '#planks' },
   { k: 'stone', n: '石', tier: 2, speed: 4, dur: 132, mat: 4 },
@@ -443,6 +456,7 @@ shaped(B.glow_block, 1, ['GG', 'GG'], { G: I.glow_dust }, 'block');
 shaped(B.iron_block, 1, ['III', 'III', 'III'], { I: I.iron_ingot }, 'block');
 shaped(B.gold_block, 1, ['III', 'III', 'III'], { I: I.gold_ingot }, 'block');
 shaped(B.diamond_block, 1, ['III', 'III', 'III'], { I: I.diamond }, 'block');
+shapeless(I.koyashi, 3, [I.hone], 'misc');
 shapeless(I.iron_ingot, 9, [B.iron_block], 'misc');
 shapeless(I.gold_ingot, 9, [B.gold_block], 'misc');
 shapeless(I.diamond, 9, [B.diamond_block], 'misc');
@@ -521,6 +535,9 @@ shapeless(B.jack_lantern, 1, [B.pumpkin, B.torch], 'block');
 shapeless(I.pumpkin_pie, 1, [B.pumpkin, I.egg, I.wheat], 'food');
 // ---- 弓矢と盾 ----
 shaped(I.bow, 1, [' SI', 'S I', ' SI'], { S: I.stick, I: I.string }, 'tool');
+shaped(I.arrow, 4, ['F', 'S', 'E'], { F: B.tsurara, S: I.stick, E: I.feather }, 'tool');
+shaped(B.crystal_lamp, 2, [' K ', 'KTK', ' K '], { K: I.kessho_kakera, T: B.torch }, 'block');
+shaped(B.kessho_block, 1, ['KK', 'KK'], { K: I.kessho_kakera }, 'block');
 shaped(I.arrow, 4, ['F', 'S', 'E'], { F: I.flint, S: I.stick, E: I.feather }, 'tool');
 shaped(I.shield, 1, ['PIP', 'PPP', ' P '], { P: '#planks', I: I.iron_ingot }, 'tool');
 shaped(I.boat, 1, ['P P', 'PPP'], { P: '#planks' }, 'tool');
@@ -584,6 +601,8 @@ const MOB_FOOD = { cow: [267], sheep: [267], pig: [346, 347], chicken: [266, 349
 const MEATS = [271, 272, 273, 274, 275, 276, 277, 278];
 // 経験値：次のレベルまでに いる数（本家と同じ式）／鉱石をほった時の数 [少ない, 多い]／かまどから取り出した時の1こあたり
 function xpNeed(lv) { return lv >= 30 ? 112 + (lv - 30) * 9 : lv >= 15 ? 37 + (lv - 15) * 5 : 7 + lv * 2; }
+const ORE_HINT = {}; for (const [k, c] of [['ore_coal', [0.75, 0.75, 0.8]], ['ore_iron', [1, 0.72, 0.52]], ['ore_gold', [1, 0.85, 0.3]], ['ore_diamond', [0.4, 1, 0.95]], ['ore_glow', [1, 0.95, 0.5]]]) if (B[k]) ORE_HINT[B[k]] = c;   // 近くに うまっている時の きらめきの色
+const ITEM_NAME = (id) => isBlk(id) ? BLOCKS[id].name : ITEMS[id].name;
 const XP_ORE = {}; XP_ORE[22] = [0, 2]; XP_ORE[25] = [3, 7]; XP_ORE[26] = [1, 4]; XP_ORE[685] = [2, 5];
 // ---- 力をこめる（エンチャント） ----
 // 持ち物の d：下の16ビット＝すりへり、その上に「力」のわく4つ（3ビットずつ＝レベル0〜7）。

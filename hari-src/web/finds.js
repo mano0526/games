@@ -1,0 +1,16 @@
+// 藁に うまった 大きな物。少しずつ 顔を出し、半分 出たら 引きぬける
+import * as T from 'three';
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
+//  名前（写し取りモデル） 見出し ひとこと かたむき 倍率
+export const FINDS=[['metal_jug','牛乳かん','ふたの裏に「朝いちばん」と 彫ってある',[.35,0,.2],1],['wooden_bucket_01','手おけ','井戸に落としたと 大さわぎになった物',[.5,0,-.3],1],['watering_can_metal_01','じょうろ','底に 小さな穴。だから かくした？',[-.3,0,.35],1.15],['wicker_basket_02','持ち手かご','なかに くるみの殻が 三つ',[.3,0,.4],1.15],['hand_plane_no4','かんな','刃は まだ よく切れる',[.5,.4,.5],1.5],['cross_pein_hammer','金づち','柄に「かえすこと」と 書いてある',[.2,0,1.25],1.5],['handsaw_wood','のこぎり','木くずが まだ 歯に のこっている',[1.15,0,.25],1.25],['jug_01','水さし','ひびを 金で なおした あとがある',[-.4,0,.3],1.6],['wooden_stool_01','丸いす','足が一本だけ 新しい',[.7,0,.35],.9],['wine_barrel_01','たる','ふると 中で 何か ころがる',[.25,0,.3],.72]];
+export function makeFinds(X){const{G,scene,hay,cam,hu}=X;const L=[];
+  for(const[n,,,r,s]of FINDS){const src=G.prop(n);if(!src)continue;const g=new T.Group,q=new T.Mesh(src.geo,src.mat);q.castShadow=q.receiveShadow=true;q.rotation.set(...r);q.scale.setScalar(s);q.updateMatrix();const b=new T.Box3().setFromBufferAttribute(src.geo.attributes.position).applyMatrix4(q.matrix),c=b.getCenter(V());q.position.set(-c.x,-b.min.y,-c.z);g.add(q);g.visible=false;scene.add(g);const z=b.getSize(V());L.push({o:g,ht:z.y,r:Math.max(z.x,z.z)*.5,i:L.length})}
+  const S={L,near:null};
+  S.begin=(seed,sv,num,sc,have)=>{for(const f of L){f.on=false;f.got=true;f.fly=null;f.o.visible=false}let s=seed%2147483646+77;const R=()=>(s=s*16807%2147483647)/2147483647;R();const od=sv?sv.map(q=>q[0]):L.map((_,i)=>[i,(have[FINDS[i][0]]||0)*2+R()]).sort((a,b)=>a[1]-b[1]).map(q=>q[0]).slice(0,num);S.od=od;od.forEach((k,n)=>{const f=L[k],d=.14+.80*n/Math.max(1,od.length-1),a=(n===0?1.15+R()*.5:R()*6.283),q=n===0?1.45:Math.sqrt(R())*1.95*(1-d*.3);f.on=true;f.x=X.CX+Math.cos(a)*q*sc;f.z=X.CZ+Math.sin(a)*q*sc;const h=hay.H(f.x,f.z,hay.h0);f.y=n===0?Math.max(0,h-f.ht*.32):Math.max(0,h*(1-d)-f.ht*.3);f.got=false;f.fly=null;f.o.rotation.y=R()*6.283;f.o.scale.setScalar(1);if(sv){f.got=!!sv[n][1];f.y=sv[n][2]}f.o.visible=!f.got})};
+  S.save=()=>(S.od||[]).map(k=>[k,L[k].got?1:0,+L[k].y.toFixed(3)]);S.hide=()=>{for(const f of L){f.o.visible=false;f.fly=null;f.got=true}S.near=null};
+  const c=V(),d=V();
+  S.tick=dt=>{S.near=null;for(const f of L){if(f.fly){const u=f.fly.t+=dt,e=1-Math.pow(1-Math.min(1,u/.55),3),sz=Math.max(f.ht,f.r*2),dd=Math.max(.32,Math.min(.95,(G.hit>0?G.hit:2)*.6)),k=.42*dd/sz,to=cam.position.clone().addScaledVector(G.dir,dd);to.y-=f.ht*k*.5;f.o.position.lerpVectors(f.fly.from,to,e);f.o.scale.setScalar(1+(k-1)*e);f.o.rotation.y+=dt*(1.6+5*(1-e));if(u>2.1){const q=1-(u-2.1)/.25;f.o.scale.setScalar(Math.max(.001,k*q));if(q<=0){f.fly=null;f.o.visible=false}}continue}
+      if(f.got)continue;const h=hay.H(f.x,f.z,hay.h);if(f.y>h)f.y=Math.max(h,f.y-dt*2.2);if(f.y<0)f.y=0;f.o.position.set(f.x,f.y,f.z);const ex=(f.y+f.ht-h)/f.ht;f.ex=ex;f.o.visible=ex>-.05;
+      if(ex>.42&&!G.win){c.set(f.x,Math.max(h,f.y)+(f.y+f.ht-Math.max(h,f.y))*.5,f.z);d.subVectors(c,cam.position);const l=d.length();if(l<2.9){const a=d.dot(G.dir),off=Math.sqrt(Math.max(0,l*l-a*a));if(a>0&&off<Math.max(.12,f.r*.8,f.ht*.35)&&(G.hit<0||G.hit>l-f.r-.18)&&!S.near)S.near=f}}}};
+  S.take=f=>{f.got=true;f.fly={t:0,from:f.o.position.clone()};f.o.visible=true;S.near=null};
+  return S}

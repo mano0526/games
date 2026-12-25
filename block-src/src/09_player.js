@@ -8,8 +8,8 @@ class Player {
     this.x = 0; this.y = 80; this.z = 0; this.vx = 0; this.vy = 0; this.vz = 0; this.yaw = 0; this.pitch = 0;
     this.onGround = false; this.hitH = false; this.mode = 0; this.flying = false;
     this.hp = 20; this.food = 20; this.sat = 5; this.exh = 0; this.air = 300; this.dead = false;
-    this.inv = new Array(36).fill(null); this.armor = [null, null, null, null, null]; this.sel = 0;   // 防具4つ＋盾 this.cursor = null;
-    this.spawn = null; this.brk = null; this.brkDelay = 0; this.swingT = 0; this.cool = 0; this.useCool = 0; this.eating = 0; this.eatSnd = 0; this.equipT = 0;
+    this.inv = new Array(36).fill(null); this.armor = [null, null, null, null, null]; this.sel = 0; this.cursor = null;   // 防具4つ＋盾
+    this.spawn = null; this.brk = null; this.brkDelay = 0; this.digN = 0; this.digT = 0; this.swingT = 0; this.cool = 0; this.useCool = 0; this.eating = 0; this.eatSnd = 0; this.equipT = 0;
     this.sneaking = false; this.sprinting = false; this.inWater = false; this.inLava = false; this.headIn = 0;
     this.fallDist = 0; this.hurtT = 0; this.regenT = 0; this.starveT = 0; this.stepAcc = 0; this.bob = 0; this.bobAmp = 0; this.jumpCd = 0;
     this.target = null; this.targetMob = null; this.ray = [0, 0, -1]; this.eyeOff = 1.62; this.invDirty = true; this.deathPos = null; this.lastSel = -1;
@@ -317,7 +317,7 @@ class Player {
   // ---- 見ている先・こわす・使う ----
   interact(world, dt) {
     this.swingT = Math.max(0, this.swingT - dt * 3.4);
-    this.cool = Math.max(0, this.cool - dt); this.useCool = Math.max(0, this.useCool - dt); this.brkDelay = Math.max(0, this.brkDelay - dt);
+    this.cool = Math.max(0, this.cool - dt); this.useCool = Math.max(0, this.useCool - dt); this.brkDelay = Math.max(0, this.brkDelay - dt); if (this.digT > 0 && (this.digT -= dt) <= 0) this.digN = 0;
     const ex = this.x, ey = this.eyeY(), ez = this.z;
     let dx, dy, dz;
     if (input.rayNdc) {
@@ -373,6 +373,7 @@ class Player {
         if (def.heal) this.hp = Math.min(20, this.hp + def.heal);
         if (def.drink) this.burnT = 0;
         if (def.potion) this.applyPotion(def.potion);
+        if (def.eatFx) this.fx[def.eatFx[0]] = Math.max(this.fx[def.eatFx[0]] || 0, def.eatFx[1]);
         const id = it.id; this.useHeldOne();
         if (def.leftover && this.mode === 0) { if (!this.inv[this.sel]) this.inv[this.sel] = { id: def.leftover, n: 1, d: 0 }; else if (this.give(def.leftover, 1, 0)) spawnDrop(this.x, this.y + 1, this.z, def.leftover, 1, 0); }
         sfx(def.drink ? 'gulp' : 'burp'); ui.bumpFood(); this.stat('eat', id); this.invDirty = true;
@@ -413,19 +414,51 @@ class Player {
     if (this.mode === 1) { if (this.cool <= 0) { this.finishBreak(world, t); this.cool = 0.2; this.swing(); } return; }
     if (this.brkDelay > 0 && b.hard > 0) return;
     if (!this.brk || this.brk.x !== t.x || this.brk.y !== t.y || this.brk.z !== t.z) this.brk = { x: t.x, y: t.y, z: t.z, p: 0, s: 0 };
-    const total = this.breakTime(t.id);
-    this.brk.p += total <= 0 ? 1 : dt / total;
+    // ほる手の「のり」：休まず ほり続けると だんだん速くなる（5こめで いっぱい、+30%）。2.5秒 ほらないと もどる
+    const total = this.breakTime(t.id) / (1 + 0.06 * Math.min(5, this.digN)), K = this.brk;
+    K.p += total <= 0 ? 1 : dt / total; if (this.digT > 0) this.digT = Math.max(this.digT, 1.2);
+    // 「急所」：かたい物を ほる時、面に 小さな光が出る。そこを ねらって たたくと 大きく けずれる（ねらわなくても ふつうに ほれる）
+    const hx = this.x + this.ray[0] * t.t - t.x, hy = this.eyeY() + this.ray[1] * t.t - t.y, hz = this.z + this.ray[2] * t.t - t.z, hu = t.nx ? hz : hx, hv = t.ny ? hz : hy;
+    if (!K.sp && total > 0.5 && SHAPE[t.id] === S_CUBE && b.tool === 'pick' && K.p > 0.06) K.sp = this.digSpot(hu, hv, t);
+    if (K.sp && (K.sp.nx !== t.nx || K.sp.ny !== t.ny || K.sp.nz !== t.nz)) K.sp = this.digSpot(hu, hv, t);
     this.brk.s -= dt;
     if (this.brk.s <= 0) {
-      this.brk.s = 0.2; this.swing(); sfx('dig_' + b.sound, 0.5);
-      fxBlockBits(this.x + this.ray[0] * t.t + t.nx * 0.05, this.eyeY() + this.ray[1] * t.t + t.ny * 0.05, this.z + this.ray[2] * t.t + t.nz * 0.05, t.id, 2, 0.15);
+      this.brk.s = 0.2; this.swing(); audio.pit = 1 + this.digN * 0.035 + K.p * 0.12; sfx('dig_' + b.sound, 0.5); audio.pit = 1;
+      const good = K.sp && Math.abs(K.sp.u - hu) < 0.17 && Math.abs(K.sp.v - hv) < 0.17;
+      if (good) {
+        K.p += 0.2; K.sp = this.digSpot(hu, hv, t); audio.pit = 1 + this.digN * 0.06; sfx('kyusho', 0.7); audio.pit = 1; game.shake = Math.max(game.shake, 0.1);
+        fxPuff(t.x + hx, t.y + hy, t.z + hz, 9, 1, 0.85, 0.4, { glow: true, speed: 3.2, life: 0.4, size: 0.045, grav: 9, spread: 0.1 });
+      } else if (b.tool === 'pick' && this.heldTool() && this.heldTool().type === 'pick') fxPuff(t.x + hx, t.y + hy, t.z + hz, 2, 1, 0.75, 0.35, { glow: true, speed: 2.2, life: 0.28, size: 0.03, grav: 9, spread: 0.06 });   // 火花
+      fxBlockBits(this.x + this.ray[0] * t.t + t.nx * 0.05, this.eyeY() + this.ray[1] * t.t + t.ny * 0.05, this.z + this.ray[2] * t.t + t.nz * 0.05, t.id, 4, 0.18);
     }
     if (this.brk.p >= 1) { this.finishBreak(world, t); this.brk = null; this.brkDelay = b.hard > 0 ? 0.16 : 0; }
   }
+  digSpot(u, v, t) {   // つぎの急所：いま ねらっている所から 少し はなれた所
+    let a, b, n = 0; do { a = 0.16 + Math.random() * 0.68; b = 0.16 + Math.random() * 0.68; } while (++n < 20 && (Math.hypot(a - u, b - v) < 0.24 || Math.hypot(a - u, b - v) > 0.55));
+    return { u: a, v: b, nx: t.nx, ny: t.ny, nz: t.nz, t: R.time };
+  }
+  // ほりだしもの：土・砂・砂利・深い石から たまに出る。鉱石が 近くに うまっていると きらっと 鳴って 向きが分かる
+  digFinds(world, t) {
+    const id = t.id, x = t.x, y = t.y, z = t.z, r = Math.random(); let L = null;
+    if (id === B.gravel) { if (r < 0.05) L = [[I.flint, 2], [I.hone, 1], [I.iron_ingot, 1]]; }
+    else if (id === B.sand || id === B.red_sand) { if (r < 0.022) L = [[I.glass_bottle, 1], [I.hone, 1], [I.gold_ingot, 1]]; }
+    else if (id === B.dirt || id === B.grass || id === B.clay) { if (r < 0.012) L = [[I.potato, 1], [I.carrot, 1], [I.hone, 1], [I.string, 2]]; }
+    else if (id === B.stone && y < 40) { if (r < 0.008) L = [[I.hone, 2], [I.kessho_kakera, 1], [I.glow_dust, 1]]; }
+    if (L) { const q = L[rnd(L.length)]; spawnDrop(x + 0.5, y + 0.35, z + 0.5, q[0], q[1], 0); spawnXp(x + 0.5, y + 0.35, z + 0.5, 2); fxPuff(x + 0.5, y + 0.5, z + 0.5, 16, 1, 0.85, 0.35, { glow: true, speed: 2, life: 0.8, size: 0.06, up: 1.4, grav: 2 }); sfx('treasure', 0.6); ui.toast('ほりだしもの！ ' + ITEM_NAME(q[0]), 3); }
+    if ((id === B.stone || (id >= B.granite && id <= B.andesite) || id === B.gravel) && y < 60 && Math.random() < 0.5) {
+      let best = null, bd = 99;
+      for (let a = -3; a <= 3; a++) for (let c = -3; c <= 3; c++) for (let h = -2; h <= 2; h++) { const o = world.getBlock(x + a, y + h, z + c); if (!ORE_HINT[o]) continue; const d = Math.hypot(a, h, c); if (d < bd && d > 1.1) { bd = d; best = [a, h, c, o]; } }
+      if (best) { const k = 0.5 / Math.max(Math.abs(best[0]), Math.abs(best[1]), Math.abs(best[2])), q = ORE_HINT[best[3]]; for (let i = 0; i < 5; i++) fxPuff(x + 0.5 + best[0] * k, y + 0.5 + best[1] * k, z + 0.5 + best[2] * k, 1, q[0], q[1], q[2], { glow: true, speed: 0.3, life: 0.9 + i * 0.1, size: 0.05, up: 0.1, grav: 0, spread: 0.4 }); sfxAt('kirari', x + best[0], y + best[1], z + best[2]); }
+    }
+  }
   finishBreak(world, t) {
-    const id = t.id, meta = t.meta, b = BLOCKS[id];
-    fxBlockBits(t.x + 0.5, t.y + 0.5, t.z + 0.5, id, 20, 0.85);
-    sfxAt('break_' + b.sound, t.x, t.y, t.z);
+    const id = t.id, meta = t.meta, b = BLOCKS[id], ore = !!(XP_ORE[id] || ORE_HINT[id]);
+    fxBlockBits(t.x + 0.5, t.y + 0.5, t.z + 0.5, id, b.hard >= 1.5 ? 30 : 22, 0.85);
+    if (b.hard >= 1.5) { game.shake = Math.max(game.shake, 0.09); fxPuff(t.x + 0.5, t.y + 0.4, t.z + 0.5, 5, 0.62, 0.6, 0.57, { speed: 0.7, life: 0.7, size: 0.13, up: 0.3, grav: 0.5, spread: 0.7 }); }   // こわれた瞬間の ゆれと 土ぼこり
+    if (this.mode === 0 && b.hard > 0.3) { this.digN = Math.min(5, this.digN + 1); this.digT = 2.5; }
+    audio.pit = 1 + this.digN * 0.045; sfxAt('break_' + b.sound, t.x, t.y, t.z); audio.pit = 1;
+    if (ore && this.mode === 0) { const q = ORE_HINT[id] || [1, 1, 1]; sfx('orepop', 0.7); fxPuff(t.x + 0.5, t.y + 0.5, t.z + 0.5, 14, q[0], q[1], q[2], { glow: true, speed: 2.6, life: 0.7, size: 0.06, grav: 6, spread: 0.6 }); }
+    if (this.mode === 0) this.digFinds(world, t);
     world.spillEnt(t.x, t.y, t.z);
     if (this.mode === 0) {
       const tool = this.heldTool();
@@ -455,7 +488,9 @@ class Player {
     e.pk = 1;   // 人が たたいた（たおれた時に 経験値が出る）
     e.hb = enchOf(ed, 1) * 60; e.hl = enchOf(ed, 3);
     if (hurtMob(e, dmg, this.x, this.z, (this.sprinting ? 8 : 5.5) + enchOf(ed, 2) * 3)) {
-      sfx('hit');
+      sfx(crit ? 'crit' : 'hit'); const kill = !e.remote && e.hp <= 0;
+      game.hitStop(kill ? 0.09 : crit ? 0.07 : 0.035); game.shake = Math.max(game.shake, kill ? 0.22 : crit ? 0.18 : 0.08);   // 当たった瞬間 ほんの少し 止めて ゆらす
+      fxPuff(e.x + (this.x - e.x) * 0.25, e.y + e.h * 0.62, e.z + (this.z - e.z) * 0.25, kill ? 12 : 6, 1, 0.95, 0.75, { glow: true, speed: kill ? 5 : 3, life: 0.22, size: 0.07, up: 0.2, grav: 0, spread: 0.1 });
       if (crit) fxPuff(e.x, e.y + e.h * 0.7, e.z, 10, 1, 0.9, 0.3, { glow: true, speed: 3, life: 0.4, size: 0.06 });
       if (tool && tool.type !== 'lighter' && tool.type !== 'shears' && tool.type !== 'bow') this.wearHeld(tool.type === 'sword' ? 1 : 2);
       this.exh += 0.1;
@@ -500,6 +535,7 @@ class Player {
     if (def.tool && def.tool.type === 'lighter') return t ? this.useLighter(world, t) : false;
     if (def.vehicle) return this.useVehicle(world, it, def);
     if (def.bucket) return this.useBucket(world, it, def);
+    if (def.fert) return t ? this.useFert(world, t) : false;
     if (def.bottle) return this.useBottle(world, it);
     if (def.tool && def.tool.type === 'shovel' && t && t.id === B.grass && t.ny === 1) {   // スコップで 草を たたくと 道になる
       const ab = world.getBlock(t.x, t.y + 1, t.z);
@@ -521,6 +557,19 @@ class Player {
     const pid = def.block || def.place;
     if (!pid) return false;
     return this.placeBlock(world, t, pid);
+  }
+  // こやし：作物は 1〜2だんかい、苗木は 2回に1回 育つ。草ブロックなら まわりに 草花が はえる
+  useFert(world, t) {
+    let { x, y, z } = t, id = world.getBlock(x, y, z), done = false;
+    if (id === B.farmland || (id === B.grass && SHAPE[world.getBlock(x, y + 1, z)] === S_CROP)) { y++; id = world.getBlock(x, y, z); }
+    if (SHAPE[id] === S_CROP) { const m = world.getMeta(x, y, z); if (m < 3) { world.setBlock(x, y, z, id, Math.min(3, m + 1 + rnd(2))); done = true; } }
+    else if (SAP_TYPE[id] !== undefined) { done = true; if (Math.random() < 0.5 && world.areaLoaded(x, z, 7)) world.growTree(x, y, z, SAP_TYPE[id]); }
+    else if (id === B.grass) {
+      const L = [B.tallgrass, B.tallgrass, B.tallgrass, B.flower_red, B.flower_yellow, B.flower_blue, B.flower_white].filter(v => v);
+      for (let i = 0; i < 26; i++) { const a = x + rnd(7) - 3, c = z + rnd(7) - 3; for (let b = y + 2; b >= y - 2; b--) if (world.getBlock(a, b, c) === B.grass) { if (world.getBlock(a, b + 1, c) === 0) { world.setBlock(a, b + 1, c, L[rnd(L.length)], 0); done = true; } break; } }
+    }
+    if (!done) return false;
+    fxPuff(x + 0.5, y + 0.5, z + 0.5, 14, 0.45, 1, 0.35, { glow: true, speed: 1, life: 0.9, size: 0.06, up: 1, grav: 0, spread: 1 }); sfxAt('xp', x, y, z); sfxAt('dig_grass', x, y, z); this.useHeldOne(); this.swing(); return true;
   }
   placeBlock(world, t, id) {
     let px = t.x + t.nx, py = t.y + t.ny, pz = t.z + t.nz;
