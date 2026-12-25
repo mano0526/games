@@ -34,6 +34,7 @@ def decals(path):
     cell('line',512,1280,512,64,line); cell('lw',512,1344,512,64,lambda x,y,w,h:d.rectangle((x,y,x+w,y+h),fill=w8))
     cell('DOCK',512,1408,512,128,tx('DRY DOCK 7',84,w8))
     cell('ship',1024,1280,1024,256,tx('HALCYON BAY',140,w8)); cell('ware',0,1536,2048,256,tx('NORDVIK TERMINAL  -  SHED 7',138,(214,206,186,255)))
+    for i,k in enumerate((5,10,20,30,40)): cell(f'd{k}',i*256,1792,256,256,tx(str(k),190,w8))   # 訓練場の きょり
     # はがれ・かすれ
     a=np.array(im).astype(float); r=np.random.default_rng(5); n=np.zeros((W,W)); 
     for k,g in((8,.5),(24,.7),(90,.8),(400,.6)): t=Image.fromarray((r.random((k,k))*255).astype('u1')).resize((W,W),Image.BICUBIC); n+=np.array(t)/255.*g
