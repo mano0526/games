@@ -24,9 +24,10 @@ P = {
  'kenta': dict(h=1.74, t=T('male', 0, {AV: .6, ST: .4}, head__head_oval=.2, eyes__eye_scale_incr=.35, eyes__eye_height2_incr=.2, nose__nose_point_up=.2, mouth__mouth_scale_horiz_incr=.15, chin__chin_prominent_incr=.15), skin='young_asian_male', hair='short01', hc=(.105, .08, .068), cl=('male_casualsuit03', (.62, .85, 1.35)), sh='shoes02', brow='eyebrow001', bc=(.11, .085, .075)),
  'gouda': dict(h=1.70, t=T('male', .4, {'maxmuscle-maxweight': .5, ST: .5}, head__head_square=.4, nose__nose_width3_incr=.4, chin__chin_width_incr=.5, eyes__eye_height2_incr=.1, eyebrows__eyebrows_angle_down=.4, neck__neck_scale_horiz_incr=.4), skin='middleage_asian_male', hair='short04', hc=(.05, .045, .04), cl=('male_worksuit01', (.72, .78, .72)), sh='shoes03', brow='eyebrow002', bc=(.07, .06, .055), acc='towel'),
  'mitsuko': dict(h=1.52, t=T('female', .9, {AV: .5, FT: .5}, head__head_round=.4, eyes__eye_bag_incr=.4, mouth__mouth_laugh_lines_in=.6, mouth__mouth_angles_up=.4, cheek__cheek_volume_incr=.4), skin='old_asian_female', hair='toigo_curled_under_bob', hc=(.50, .48, .46), cl=('female_elegantsuit01', (.95, .70, .80)), sh='shoes05', brow='eyebrow006', bc=(.45, .42, .40)),
- 'rin': dict(h=1.57, t=T('female', 0, {SL: .5, AV: .5}, eyes__eye_scale_incr=.45, eyes__eye_height2_incr=.2, head__head_oval=.3, nose__nose_point_up=.3, chin__chin_width_decr=.4, mouth__mouth_scale_horiz_decr=.2), skin='young_asian_female', hair='ponytail01', hc=(.13, .085, .062), cl=('female_casualsuit01', (1.15, .62, .42)), sh='shoes04', brow='eyebrow012', bc=(.13, .09, .07)),
+ 'rin': dict(h=1.57, t=T('female', 0, {SL: .5, AV: .5}, eyes__eye_scale_incr=.45, eyes__eye_height2_incr=.2, head__head_oval=.3, nose__nose_point_up=.3, chin__chin_width_decr=.4, mouth__mouth_scale_horiz_decr=.2), skin='young_asian_female', hair='ponytail01', hc=(.13, .085, .062), cl=('female_casualsuit01', (1, 1, 1)), sh='shoes04', brow='eyebrow012', bc=(.13, .09, .07)),
  'saeki': dict(h=1.78, t=T('male', .15, {SL: .7, AV: .3}, head__head_oval=.6, nose__nose_scale_horiz_decr=.35, cheek__cheek_inner_decr=.4, eyes__eye_height2_decr=.1, chin__chin_height_incr=.3), skin='young_asian_male', hair='culturalibre_hair_02', hc=(.075, .062, .055), cl=('male_casualsuit01', (.72, .68, .66)), sh='shoes02', brow='eyebrow011', bc=(.10, .08, .07), acc='glass'),
 }
+P['me'] = dict(h=1.73, t=T('male', .2, {AV: .7, ST: .3}), skin='young_asian_male', arms=1)   # 店主の うで（自分の目線）
 E_ = 'expression/units/asian/'; LR = lambda n: [f'{E_}{n.replace("*", s)}' for s in ('left', 'right')]
 MORPH = {'smile': [(E_ + 'mouth-corner-puller', .9)] + [(q, .30) for q in LR('eye-*-slit')], 'blink': [(q, 1.) for q in LR('eye-*-closure')], 'open': [(E_ + 'mouth-open', .75)], 'frown': [(E_ + 'mouth-depression', .7)] + [(q, .9) for q in LR('eyebrows-*-down')], 'wow': [(q, 1.) for q in LR('eyebrows-*-up')] + [(q, .6) for q in LR('eye-*-opened-up')], 'purse': [(E_ + 'mouth-pursing', .9)]}
 CAT = json.load(open(os.environ['MH'].rstrip('/') + '/catalog.json'))
@@ -78,6 +79,28 @@ def build(who):
         o.modifiers.new('a', 'ARMATURE').object = rig; o.parent = rig; return o
     def proxy(f):
         m, E, X, r, w = fit(V, f); W = np.maximum((W0[r] * w[..., None]).sum(1), 0); W /= W.sum(1, keepdims=True); F, U = faces(E); return m, E, pt(X), {k: pt(fit(VM[k], f)[2]) for k in VM}, fold(W), F, U, E['uvs'].reshape(-1, 2)
+    if q.get('arms'):
+        Wf = fold(W0); BF, BU = faces(A); X = pt(V); nm = {n[0]: i for i, n in enumerate(BN)}; ar = np.zeros(NV); up = np.zeros(NV); lo = np.zeros(NV)
+        for n, i in nm.items():
+            if n[:-1] in ('arm', 'fore', 'hand') or n[0] == 'f' and n[1].isdigit(): ar += Wf[:, i]
+            if n[:-1] == 'arm' or n[:-1] == 'clav': up += Wf[:, i]
+        keep = [f[0] < 13380 and all(ar[i] > .35 for i in f) and not all(up[i] > .93 for i in f) for f in BF]; mesh('skin', X, BF, BU, A['uvs'].reshape(-1, 2), Wf, mat('skin', f"skin_{q['skin']}.jpg", (1, 1, 1), ro=.45), None, keep)
+        # そで（作務衣）：上うでの 皮ふから 外へ ふくらませる
+        N = np.zeros_like(X)
+        for f in BF: a = np.cross(X[f[1]] - X[f[0]], X[f[2]] - X[f[0]]); N[f] += a
+        N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9
+        for s_ in 'LR':
+            p, e = H[f'upperarm01.{s_}'], H[f'lowerarm01.{s_}']; d = e - p; ln = np.linalg.norm(d); d = d / ln; t = ((X - p) @ d) / ln; c = p + ((X - p) @ d)[:, None] * d; r = X - c; rn = np.linalg.norm(r, axis=1); ok = (Wf[:, nm['arm' + s_]] + Wf[:, nm['fore' + s_]] + Wf[:, nm['clav' + s_]] > .6) & (rn < .12) & (t > .10); n_, m_ = 26, 40; a1 = np.cross(d, [0, 0, 1]); a1 /= np.linalg.norm(a1); a2 = np.cross(d, a1); V_, F_, U_, W_ = [], [], [], []
+            for side in (0, 1):
+                k0 = len(V_)
+                for i in range(n_ + 1):
+                    u = i / n_; tt = .15 + u * .98; cc = p + d * ln * tt; R = .062 + .026 * u ** 1.5
+                    for j in range(m_ + 1):
+                        an = j / m_ * 2 * math.pi; rr = R + (.0022 * math.sin(an * 5 + u * 3) + .0030 * math.sin(an * 3 - u * 5) + .0018 * math.sin(an * 9 + u * 12)) * (.4 + u) + .0025 * math.sin(u * 22 + 2 * math.sin(an)) * (1 - u) - side * .0022; V_.append(cc + rr * (math.cos(an) * a1 + math.sin(an) * a2)); U_.append((an * R / .35, u * ln / .35)); w = np.zeros(len(BN)); k = min(1, max(0, (tt - .93) / .35)) * .30; w[nm['arm' + s_]] = 1 - k; w[nm['fore' + s_]] = k; W_.append(w)
+                for i in range(n_):
+                    for j in range(m_): f = [k0 + i * (m_ + 1) + j, k0 + i * (m_ + 1) + j + 1, k0 + (i + 1) * (m_ + 1) + j + 1, k0 + (i + 1) * (m_ + 1) + j]; F_.append(f[::-1] if side == 0 else f)
+            k1 = (n_ + 1) * (m_ + 1); [F_.append([n_ * (m_ + 1) + j, n_ * (m_ + 1) + j + 1, k1 + n_ * (m_ + 1) + j + 1, k1 + n_ * (m_ + 1) + j][::-1]) for j in range(m_)]; mesh('sleeve' + s_, np.array(V_), F_, F_, np.array(U_), np.array(W_), mat('sleeve' + s_, None, (.030, .042, .085)))
+        mj = {}; [m.node_tree.nodes.clear() for m in bpy.data.materials]; bpy.ops.export_scene.gltf(filepath=f'{S}/ppl/{who}.glb', export_format='GLB', export_yup=True, export_skins=True, export_animations=False, export_normals=True); json.dump({'skin': dict(tex=f"skin_{q['skin']}.jpg", col=[1, 1, 1], nt='')}, open(f'{S}/ppl/{who}.json', 'w')); bpy.ops.wm.save_as_mainfile(filepath=f'{S}/ppl/{who}.blend'); print(who, os.path.getsize(f'{S}/ppl/{who}.glb') >> 10, 'KB'); return
     item = lambda c, i: next(x for x in CAT[c] if x['id'] == i); dead = np.zeros(NV, bool)
     cm, E, X, XM, W, F, U, uv = proxy('outfit_' + q['cl'][0]); mt = item('outfits', q['cl'][0])['material']; dead[E['deleteVerts']] = True; dl = mt['diffuse']; so = dl.rsplit('.', 1); so = so[0] + '_solid.' + so[1]; use = so if q.get('solid') and os.path.exists(TX + so) else dl; mesh('cloth', X, F, U, uv, W, mat('cloth', use, q['cl'][1], mt.get('normal') or use.rsplit('.', 1)[0] + '_normal.jpg', ro=.85))
     _, E, X, XM, W, F, U, uv = proxy('shoes_' + q['sh']); mt = item('shoes', q['sh'])['material']; dead[E['deleteVerts']] = True; mesh('shoe', X, F, U, uv, W, mat('shoe', mt['diffuse'], (.8, .8, .8), None, ro=.4))

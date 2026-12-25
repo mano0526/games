@@ -21,7 +21,7 @@ def pack(o, R, pad=2):   # 島（つながった面）を 四角として 棚づ
     a, b = 1., 4000.
     for _ in range(26): m = (a + b) / 2; a, b = (m, b) if lay(m)[1] <= R and w[:, 0].max() * m < R - 4 else (a, m)
     P, h = lay(a); u = (u * a + P[L] + pad / 2 + .5) / R; me.uv_layers['LM'].data.foreach_set('uv', u.ravel()); print('詰め', N, '島', round(a), '画素/m', '高さ', h, 'うまり', round(float((w.prod(1).sum() * a * a) / R / R), 3), flush=True)
-GRID = dict(i=dict(x=(-2.75, .5, 12), y=(-3.1, .45, 13), z=(.25, .8, 1.25, 1.75, 2.4)), o=dict(x=(-7.5, 1.5, 11), y=(-7.6, .75, 6), z=(.4, 1.5, 2.8)))
+from bake_grid import GRID
 if W == 'geo':
     sc = openb('shop'); J = json.load(open(f'{S}/lights.json')); M = J['mat']; G = {}
     for o in [o for o in bpy.data.objects if o.type == 'MESH']:
