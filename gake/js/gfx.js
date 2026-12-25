@@ -169,7 +169,10 @@ export class Gfx{
  camera(M,dt,opt){let tx=0,ty=3.2,D=30;const asp=this.cam.aspect,tan=Math.tan((opt.cam?30:this.cam.fov)/2*Math.PI/180);
   if(opt.cam){tx=opt.cam.x;ty=opt.cam.y;D=opt.cam.d;}
   else if(M){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const f of M.f){if(f.st==='out')continue;const x=clamp(f.x,-17,17),y=clamp(f.y,-7,13);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y+(f.c?.h||1.8));}if(M.bell&&(M.bell.cd<=120||M.bell.cd>470)&&!M.over)y1=Math.max(y1,6.5);if(x0<x1+1e8){if(M.over){const w=M.f.find(f=>f.rank===1);x0=w.x-1.4;x1=w.x+1.4;y0=w.y-.3;y1=w.y+2;}const w=x1-x0+(M.over?1.5:asp<1?3.2:5.6),h=y1-y0+(M.over?1:3.5);D=Math.max(w/2/(tan*asp),h/2/tan,M.over?8:12.5);D=Math.min(D,37);tx=(x0+x1)/2;ty=(y0+y1)/2+(M.over?0:.35);}}
-  const k=1-Math.exp(-dt*(opt.snap?999:4.2));const hw=D*tan*asp;const lim=Math.max(0,20-hw);tx=clamp(tx,-lim,lim);this.prevT=this.camT.clone();this.camT.x=lerp(this.camT.x,tx,k);this.camT.y=lerp(this.camT.y,ty,k);this.camT.z=0;const d=lerp(this.camP.z,D,1-Math.exp(-dt*(opt.snap?999:3.2)));
+  const k=1-Math.exp(-dt*(opt.snap?999:4.2));const hw=D*tan*asp;let kx=k;if(M&&!opt.cam&&!M.over){ // 全員が 入りきらない時は、人が 動かしている 闘士を 先に 入れる
+    let a=1e9,b=-1e9;for(const f of M.f)if(!f.cpu&&f.st!=='out'){const x=clamp(f.x,-17,17);a=Math.min(a,x);b=Math.max(b,x);}if(a<=b){const m=hw*(asp<1?.35:.62),l=b-m,r=a+m,q=l>r?(a+b)/2:clamp(tx,l,r);if(q!==tx){tx=q;kx=1-Math.exp(-dt*(opt.snap?999:asp<1?7:4.2));}}if(asp<1)ty-=D*tan*.2;} // 縦長は 下に 操作ボタンが あるので 全体を 上へ
+
+  const lim=Math.max(0,20-hw);tx=clamp(tx,-lim,lim);this.prevT=this.camT.clone();this.camT.x=lerp(this.camT.x,tx,kx);this.camT.y=lerp(this.camT.y,ty,k);this.camT.z=0;const d=lerp(this.camP.z,D,1-Math.exp(-dt*(opt.snap?999:3.2)));
   // 横へは 半分だけ動き、のこりは 首をふる（投影した絵が くずれないように）
   this.camP.set(this.camT.x*.62,this.camT.y+d*.085+.2,d);this.shake*=Math.exp(-dt*9);this.kick.multiplyScalar(Math.exp(-dt*11));const s=this.shake,t=this.time;const sx=Math.sin(t*71)*s,sy=Math.cos(t*83)*s;this.cam.position.copy(this.camP);this.cam.position.x+=sx+this.kick.x;this.cam.position.y+=sy+this.kick.y;this.cam.lookAt(this.camT.x+sx*.8+this.kick.x,this.camT.y+sy*.8+this.kick.y,0);this.sun.target.position.set(this.camT.x*.4,2,0);{const d=this.L.sd;this.sun.position.set(this.camT.x*.4+d[0],2+d[1],d[2]);}}
  // 飛んでいる銛：持っている物と同じ形＋たるんだ縄
