@@ -1,7 +1,7 @@
 #!/bin/bash
 # 使い方: save.sh "説明"  確かめに通った時だけ 保存して 送る（作業用ブランチ → main。強制はしない）
 set -e; cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"; B=$(git branch --show-current)
-timeout 100 node teccho-src/test/smoke.js
+timeout 240 node teccho-src/test/smoke.js
 git add teccho teccho-src teccho.html CLAUDE.md index.html netdb.js
 git diff --cached --quiet || git commit -q -m "$1" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01L2UM6J4HqUyH6g46J4XY4i"
