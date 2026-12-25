@@ -4,7 +4,7 @@ import {U,Q,Post,tex,loadPack,setAniso,setRes} from './gfx.js';
 import {World,sky} from './world.js';
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 export class Stage{
-  constructor(cv,ql){this.ql=ql;this.q={...Q[ql]};setRes({low:1,mid:1,high:2,ultra:4}[ql]);const R=this.R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',stencil:false});R.toneMapping=T.NoToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.info.autoReset=false;setAniso(Math.min(8,R.capabilities.getMaxAnisotropy()));
+  constructor(cv,ql){this.ql=ql;this.q={...Q[ql]};setRes({low:.5,mid:1,high:2,ultra:4}[ql]);const R=this.R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',stencil:false});R.toneMapping=T.NoToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.info.autoReset=false;setAniso(Math.min(8,R.capabilities.getMaxAnisotropy()));
     // 影だけの体（人物）は、影を作っている間だけ見せる
     this.shs=new Set();const M=R.shadowMap,sr=M.render;M.render=(...a)=>{for(const m of this.shs)m.visible=true;try{sr.apply(M,a)}finally{for(const m of this.shs)m.visible=false}};
     this.sc=new T.Scene();this.cam=new T.PerspectiveCamera(37.8,16/9,.08,320);this.post=new Post(R);U.uNoise.value=tex('noise.png');U.uMossD.value=tex('moss_d.webp',1);

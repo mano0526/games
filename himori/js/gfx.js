@@ -12,7 +12,7 @@ export const TRK=40; // 足あとの絵が受けもつ広さ（m）。くり返�
 const loader=new T.TextureLoader();let aniso=8;
 // 実写スキャンの素材（Poly Haven）は画質で大きさを変える。無ければ一段下を使う
 const PHS=/^(wood|beam|thatch|wall|stone|bark|mud|gravel|litter|moss|fabric)_/,P4=/^((wood|stone|thatch)_[dn])$/;let res=1;const SITE=/himori\.html$/.test(location.pathname);export const setRes=r=>{res=SITE?r:Math.min(r,2)}; // 単独のページ（SITE でない）には 4K と .z を置いていない
-export const path=(n,mx=4)=>{const b=n.replace('.webp','');const r=!PHS.test(n)?1:res>=4&&mx>=4&&P4.test(b)?4:res>=2&&mx>=2?2:1;return 'himori/tex'+(r>1?r:'')+'/'+n};
+export const path=(n,mx=4)=>{const b=n.replace('.webp','');const r=!PHS.test(n)?1:res>=4&&mx>=4&&P4.test(b)?4:res>=2&&mx>=2?2:1;return 'himori/tex'+(r>1?r:res===.5&&mx>2&&!/_m$/.test(b)?0:'')+'/'+n};
 export const texs={};export const prog={n:0,d:0};
 export function tex(n,srgb,rep=true){if(texs[n])return texs[n];prog.n++;const t=loader.load(path(n),()=>{prog.d++},undefined,()=>{const im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true;prog.d++};im.onerror=()=>{prog.d++;console.warn('絵なし',n)};im.src=path(n,2)});if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=aniso;return texs[n]=t}
 const pbr=n=>({d:tex(n+'_d.webp',1),n:tex(n+'_n.webp'),r:tex(n+'_r.webp')});
