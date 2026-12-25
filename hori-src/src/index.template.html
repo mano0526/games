@@ -87,6 +87,15 @@ body:has(#menu:not(.hide)) #toast{visibility:hidden}
 .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 14px;text-align:left;font-size:14px}.keys div{display:flex;justify-content:space-between;align-items:center;gap:6px}
 #mapc{max-width:96vw;max-height:76vh;image-rendering:pixelated;border:3px solid var(--line);background:#0a0810}
 #ldg{position:absolute;inset:0;background:#0c0a12;display:grid;place-content:center;gap:14px;text-align:center;font-size:18px}#ldg div{width:min(70vw,360px);height:16px;border:3px solid var(--line)}#ldg i{display:block;height:100%;background:var(--hi);transform-origin:0 0;transform:scaleX(0)}
+.warps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:min(96vw,1100px);max-height:34vh;overflow:auto}.warps small{display:block;font-size:13px;color:#f1d9b0}
+#mapv:has(.warps) #mapc{max-height:46vh}
+.cset>div:last-child{position:sticky;bottom:-18px;background:#2a1c1a;padding:8px 0 10px;margin-bottom:-10px}
+body:has(#mapv:not(.hide)) #toast{top:auto;bottom:14px}body.inv #ban,body:has(#mapv:not(.hide)) #ban{display:none}
+/* 大きな 画面では まとめて 拡大（--z は 11_main.js の uiZoom） */
+.card,.pn,#title .col,#sub,#tl,#tr,#gain,#hot,#toast,#boss,#home,.warps,#end p,#end .box,#end .bt{zoom:var(--z,1)}
+.pn #home,.card .pn{zoom:1}
+.card{max-height:calc(92vh / var(--z,1))!important;width:min(calc(94vw / var(--z,1)),660px)}
+.rec{max-height:min(calc(44vh / var(--z,1)),360px)}#tl{max-width:min(calc(38vw / var(--z,1)),390px)}
 /* 指で遊ぶ */
 #tc{position:absolute;inset:0;pointer-events:none}.tb2{position:absolute;pointer-events:auto;border-radius:50%;background:#2a1c1a88;border:3px solid #d59a5599;display:grid;place-items:center;font-size:15px;touch-action:none}.tb2.on{background:#c98a3c99}
 #ts{left:22px;bottom:22px;width:132px;height:132px}#ta{right:22px;bottom:22px;width:132px;height:132px}.tb2 i{position:absolute;width:52px;height:52px;border-radius:50%;background:#ffe2a499;left:50%;top:50%;margin:-26px;pointer-events:none}
