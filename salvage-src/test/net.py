@@ -25,7 +25,7 @@ with sync_playwright() as p:
         a.evaluate("()=>{const S=__sv.sim,s=S.P[S.mine];s.gf=[2];s.ink=100;__sv.bot=()=>({fire:true,at:[0,3.4,0]})}"); b.evaluate(f"()=>{{const S=__sv.sim;window.__v=0;window.__t=setInterval(()=>{{window.__v=Math.max(window.__v,S.B.filter(q=>q.k===2&&q.o==={i}).length)}},30)}}"); a.wait_for_timeout(2500); ok(n + 'の 桶の弾が 相手に 見える', b.evaluate('window.__v') >= 1, b.evaluate('window.__v')); b.evaluate('clearInterval(window.__t)')
     # 新しい道具の弾と、回の合間の 配りなおし
     W = "__sv.sim.P.map(p=>p.w).join()"
-    for w, n in ((4, 'どん筒'), (6, '石弓'), (5, '手まわし銃'), (8, '投網'), (9, '放水ホース'), (10, 'くさり錨')):
+    for w, n in ((4, 'どん筒'), (6, '石弓'), (5, '手まわし銃'), (8, '長筒'), (11, '二丁ポンプ'), (9, '放水ホース'), (10, 'くさり錨')):
         i = g.evaluate(f"()=>{{const S=__sv.sim,s=S.P[S.mine];S.P.forEach(p=>{{if(!p.net)p.inv=99}});s.w={w};s.down=false;s.ink=100;s.su=0;window.__t0=S.t;__sv.bot=()=>({{fire:{w}!==6||(S.t%1.2)<.9,at:[0,3.4,0]}});return S.mine}}"); h.evaluate(f"()=>{{const S=__sv.sim;window.__v=0;clearInterval(window.__t);window.__t=setInterval(()=>{{window.__v=Math.max(window.__v,S.B.filter(q=>q.vis&&q.o==={i}).length)}},25)}}"); g.wait_for_function('__sv.sim.t>window.__t0+2.6',timeout=30000); g.wait_for_timeout(500); ok(n + 'の 弾が 相手に 見える', h.evaluate('window.__v') >= 1, h.evaluate('window.__v'))
     # 大玉：両方の画面で 同じ所を 転がるか（夕凪・雨も 届くか）
     for f, n in ((4, '墨の雨'), (5, '大玉'), (6, '夕凪')):
