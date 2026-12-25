@@ -1,11 +1,11 @@
 // オンラインの 試合：ホストの端末だけが 体力・撃破・得点・時間を 決める。自分の動きと 銃は 自分の端末で すぐ動く。
 // 画面も 通信の方法も 知らない（send(相手,文,速い?) だけ 使う）ので、node だけで 試せる
 import {cl,mix} from './phys.js';import {Man,WP,ALL,ORD} from './game.js';import {GR} from './gear.js';import {BW,BH} from './range.js';import {Tags,Siege} from './modes.js';
-export const NETV=6;
+export const NETV=7;
 const wrap=a=>{while(a>Math.PI)a-=6.2831853;while(a<-Math.PI)a+=6.2831853;return a};const R2=v=>Math.round(v*100)/100,R3=v=>Math.round(v*1000)/1000;const num=(v,d=0,m=1e4)=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<=m?v:d;const vec=(a,m=200)=>Array.isArray(a)&&a.length>=3&&a.slice(0,3).every(v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<=m)?a.slice(0,3):null;
 export const clean=(s,n=10)=>String(s??'').replace(/[<>&"'`\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g,'').trim().slice(0,n);
 // 姿を 数の列に
-const row=m=>[m.nid,m.ls||0,Math.round(m.x*100),Math.round(m.y*100),Math.round(m.z*100),Math.round(m.vx*20),Math.round(m.vz*20),Math.round(wrap(m.yaw)*2000),Math.round(m.pitch*2000),(m.alive?1:0)|(m.crouch?2:0)|(m.sprint?4:0)|(m.air?8:0)|(m.adsK>.5||m.in.ads&&m.rl<=0?16:0)|(m.rl>0?32:0)|(m.gh?64:0)|(m.gT>0?128:0)|(m.mlT>.04?256:0)|(m.li?512:0)|(m.vault?1024:0)|(m.in.fire?2048:0)|(m.sl>0?4096:0)|(m.inv>0?8192:0)|(m.gh&&m.gh.k!=='f'?16384:0),ALL.indexOf(m.w),Math.ceil(m.hp),Math.round((m.blind||0)*10)];
+const row=m=>[m.nid,m.ls||0,Math.round(m.x*100),Math.round(m.y*100),Math.round(m.z*100),Math.round(m.vx*20),Math.round(m.vz*20),Math.round(wrap(m.yaw)*2000),Math.round(m.pitch*2000),(m.alive?1:0)|(m.crouch?2:0)|(m.sprint?4:0)|(m.air?8:0)|(m.adsK>.5||m.in.ads&&m.rl<=0?16:0)|(m.rl>0?32:0)|(m.gh?64:0)|(m.gT>0?128:0)|(m.mlT>.04?256:0)|(m.li?512:0)|(m.vault?1024:0)|(m.ldr?32768:0)|(m.in.fire?2048:0)|(m.sl>0?4096:0)|(m.inv>0?8192:0)|(m.gh&&m.gh.k!=='f'?16384:0),ALL.indexOf(m.w),Math.ceil(m.hp),Math.round((m.blind||0)*10)];
 class Track{ // 届いた姿を ためて、少し前の 時刻を なめらかに 見せる
  constructor(d){this.L=[];this.off=null;this.d=d}
  clear(){this.L=[]}
@@ -15,7 +15,7 @@ class Track{ // 届いた姿を ためて、少し前の 時刻を なめらか�
 function pose(G,m,q,dt){ // 列を 人に あてはめる。はじまりの 瞬間には 音などの 出来事も 起こす
  const {a,b,u,ex}=q;const far=Math.hypot(a[2]-b[2],a[4]-b[4])>300||a[1]!==b[1];const k=far?0:u;const lp=i=>a[i]+(b[i]-a[i])*k;const f=(k>.5?b:a)[9],p=m.nf||0;m.nf=f;
  m.vx=lp(5)/20;m.vz=lp(6)/20;m.x=lp(2)/100+m.vx*ex;m.y=lp(3)/100;m.z=lp(4)/100+m.vz*ex;m.yaw=a[7]/2000+wrap((b[7]-a[7])/2000)*k;m.pitch=lp(8)/2000;
- m.crouch=!!(f&2);m.cr+=((m.crouch?1:0)-m.cr)*(1-Math.exp(-14*dt));m.sprint=!!(f&4);m.air=!!(f&8);m.in.ads=f&16?1:0;m.in.fire=f&2048?1:0;m.li=f&512?1:0;m.vault=f&1024?{}:null;m.sl=f&4096?.3:0;const w=ALL[a[10]]||'ar';if(w!==m.w){m.w=w;if(!m.am[w])m.am[w]={m:0,r:0};G.ev('switch',{m,w})}const W=G.wp(m);
+ m.crouch=!!(f&2);m.cr+=((m.crouch?1:0)-m.cr)*(1-Math.exp(-14*dt));m.sprint=!!(f&4);m.air=!!(f&8);m.in.ads=f&16?1:0;m.in.fire=f&2048?1:0;m.li=f&512?1:0;m.vault=f&1024?{}:null;m.ldr=f&32768?{}:null;m.sl=f&4096?.3:0;const w=ALL[a[10]]||'ar';if(w!==m.w){m.w=w;if(!m.am[w])m.am[w]={m:0,r:0};G.ev('switch',{m,w})}const W=G.wp(m);
  m.adsK=cl(m.adsK+(f&16?dt:-dt*1.25)/W.adsT);const on=n=>f&n&&!(p&n);if(on(32)){m.rl=m.rd=w==='sg'?1:W.rel;G.ev('reload',{m,shell:w==='sg'?1:0,emp:0})}else if(f&32){m.rl-=dt;if(m.rl<.02){m.rl=w==='sg'?.5:.02;if(w==='sg')G.ev('shell',{m})}}else m.rl=0;
  if(f&64){const kk=f&16384?m.spk:'f';if(!m.gh){m.gh={k:kk,t:0};G.ev('pin',{m,k:kk})}else m.gh.t+=dt}else m.gh=null;if(on(128)){m.gT=.44;G.ev('swing',{m})}else m.gT=f&128?Math.max(.05,m.gT-dt):0;if(on(256)){m.mlT=.58;G.ev('swing',{m,ml:1})}else m.mlT=f&256?Math.max(.05,m.mlT-dt):0;
  if(on(4096))G.ev('slide',{m});if(on(1024))G.ev('vault',{m});else if(on(8)&&!m.vault)G.ev('jump',{m});if(p&8&&!(f&8)&&!m.vault)G.ev('land',{m,v:3});m.wd=G.deep(m);G.foot(m,dt)}
@@ -120,5 +120,5 @@ export class NetGame{
  // 途中から 1人 ふえる（訓練場だけ）。ホストは ほかの人へ 知らせ、来た人へ いまの ようすを 送る
  add(q){const G=this.G;if(!q||!G.range||this.nid.has(q.nid))return;const m=new Man(G,G.men.length,0,clean(q.name)||'？',false);Object.assign(m,{nid:q.nid,pid:q.pid,net:1,nq:q,li:0,sup:'m',spk:q.sp==='b'?'b':'s',kit:[...ALL],att:{...q.att},hist:[],fb:4,fbT:0,rs:[0,0,0]});m.w=q.kit&&ORD.includes(q.kit[0])?q.kit[0]:'ar';m.reset([0,-50,0,0]);m.alive=false;m.resT=9;G.men.push(m);this.nid.set(m.nid,m);this.T.set(m,new Track(this.host?.07:.10));if(!this.host)return;this.pm.set(m.pid,m);this.send(null,['n',{nid:q.nid,name:m.name,pid:q.pid,kit:q.kit,sp:q.sp,att:q.att}],0,q.pid);for(const o of G.men)if(o!==m&&o.alive)this.send(q.pid,['s',o.nid,o.ls||0,R2(o.x),R2(o.y),R2(o.z),R3(o.yaw),o.kit,o.w,o.hpM,0,o.name]);G.spawn(m);this.state(q.pid)}
  // 人が 抜けた：COM が 引きつぐか、その席を 空ける
- left(pid,bot){const G=this.G,m=this.pm&&this.pm.get(pid);if(!m)return;this.pm.delete(pid);m.net=0;m.pid=null;this.T.delete(m);m.in={mx:0,mz:0,jump:0,crouch:0,sprint:0,fire:0,ads:0,rel:0,sw:null,gr:0,sp:0,ml:0,br:0};m.vault=null;m.gh=null;m.gT=m.mlT=m.rl=0;if(bot){m.cpu=true;m.ai={st:'go',t:0,see:{},mem:null,rt:0,path:null,pi:0,think:.2,burst:0,gap:0,err:[0,0],et:0,stuck:0,cover:null,role:'push'};m.name=m.name+'（COM）';if(m.alive)for(const w of m.kit)m.am[w]={m:G.wp(m,w).mag,r:WP[w].res}}else{m.gone=1;if(m.alive){m.alive=false;m.hp=0;G.ev('gone',{m})}m.resT=1e9}return m}
+ left(pid,bot){const G=this.G,m=this.pm&&this.pm.get(pid);if(!m)return;this.pm.delete(pid);m.net=0;m.pid=null;this.T.delete(m);m.in={mx:0,mz:0,jump:0,crouch:0,sprint:0,fire:0,ads:0,rel:0,sw:null,gr:0,sp:0,ml:0,br:0};m.vault=null;m.ldr=null;m.gh=null;m.gT=m.mlT=m.rl=0;if(bot){m.cpu=true;m.ai={st:'go',t:0,see:{},mem:null,rt:0,path:null,pi:0,think:.2,burst:0,gap:0,err:[0,0],et:0,stuck:0,cover:null,role:'push'};m.name=m.name+'（COM）';if(m.alive)for(const w of m.kit)m.am[w]={m:G.wp(m,w).mag,r:WP[w].res}}else{m.gone=1;if(m.alive){m.alive=false;m.hp=0;G.ev('gone',{m})}m.resT=1e9}return m}
 }

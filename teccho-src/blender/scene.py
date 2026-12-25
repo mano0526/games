@@ -2,7 +2,7 @@
 import os,sys,json,re; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); S=os.environ['TS']; os.environ['DECAL']=f'{S}/tp/decal.png'
 import bpy,numpy as np,math,cv2
 from mathutils import Matrix,Vector
-import lib; mp=__import__(os.environ.get('MAP','map')); CFG=getattr(mp,'CFG',{})   # MAP=dock … 潮門ドック
+import lib; mp=__import__(os.environ.get('MAP','map')); CFG=getattr(mp,'CFG',{}); GRID=getattr(mp,'GRID',None) if not CFG else [-24.,25,-15.,17,2.]   # MAP=dock … 潮門ドック
 mp.build(); J=json.load(open(f'{HERE}/mats.json')); D={k:np.array(v['dimensions'][:1])/1000 for k,v in json.load(open(f'{S}/ph/textures.json')).items()}
 LMR=int(os.environ.get('LMR',4096)); PAD=2
 # --- 光の絵の わりつけ（高さ順の 棚づめ）
@@ -62,7 +62,7 @@ BR=[]
 for b in lib.BRK: BR.append(dict(b,parts=[q[0] for q in load(b['m'])]))
 brk={n:load(n) for n in {b['m'] for b in lib.BRK}}
 # --- 点ごとの光をはかる 小さな立方体（動く物のための 光の格子）
-GR=CFG.get('grid',[-24.,25,-15.,17,2.]); gx=GR[0]+np.arange(GR[1])*GR[4]; gy=GR[2]+np.arange(GR[3])*GR[4]; gz=np.array(CFG.get('pz',[.35,1.5,3.7,6.2])); gp=np.array([(x,y,z) for z in gz for y in gy for x in gx]); r=.03; V=[];F=[];Nn=[]
+GR=CFG.get('grid',GRID); gx=GR[0]+np.arange(GR[1])*GR[4]; gy=GR[2]+np.arange(GR[3])*GR[4]; gz=np.array(CFG.get('pz',mp.PZ if not CFG else [.35,1.5,3.7,6.2])); gp=np.array([(x,y,z) for z in gz for y in gy for x in gx]); r=.03; V=[];F=[];Nn=[]
 ax=[((1,0,0),(0,1,0),(0,0,1)),((-1,0,0),(0,-1,0),(0,0,1)),((0,1,0),(-1,0,0),(0,0,1)),((0,-1,0),(1,0,0),(0,0,1)),((0,0,1),(1,0,0),(0,1,0)),((0,0,-1),(-1,0,0),(0,1,0))]
 cube=np.array([[np.array(n)*r+np.array(u)*r*a+np.array(v)*r*b for a,b in((-1,-1),(1,-1),(1,1),(-1,1))] for n,u,v in ax]).reshape(-1,3); V=(gp[:,None]+cube[None]).reshape(-1,3); f=np.array([[k*4,k*4+1,k*4+2] for k in range(6)]+[[k*4,k*4+2,k*4+3] for k in range(6)]); F=(np.arange(len(gp))[:,None,None]*24+f[None]).reshape(-1,3); N=np.tile(np.repeat(np.array([a[0] for a in ax],float),4,0),(len(gp),1))
 G['probe','pv']=[dict(P=V,N=N,U=V[:,:2]*0,F=F,T=np.ones((len(V),3)),E=np.zeros(len(V)),far=False)]

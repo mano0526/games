@@ -54,7 +54,7 @@ if not DOCK:
  sj['bones']=[[b[0],b[1],g3(np.array(b[2])).round(5).tolist()] for b in sj['bones']]
 open(f'{S}/raw.bin','wb').write(b''.join(B))
 def L3(p): return [round(p[0],4),round(p[2],4),round(-p[1],4)]
-meta=dict(cfg=J.get('cfg',{}),mesh=M,probe=pr,bones=sj['bones'],parts=parts,sun=L3(J['sun']),sunc=J['sunc'],sky=J['sky'],lamp=[dict(p=L3(l['p']),d=L3(l['d']),c=l['c'],e=l['e'],a=l['a'],k=l['k']) for l in J['lamp']],col=[[*L3(c[:3]),round(c[3],3),round(c[5],3),round(c[4],3),round(c[6],4),c[7]] for c in J['col']],ramp=[[*L3(r[:3]),*L3(r[3:6]),r[6]] for r in J['ramp']],brk=[dict(m=b['m'],p=L3(b['p']),a=b['a'],mt=b['parts']) for b in J['brk']],pmetal=json.load(open(f'{S}/pmetal.json')),mats=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/mats.json')))
+meta=dict(cfg=J.get('cfg',{}),mesh=M,probe=pr,bones=sj['bones'],parts=parts,sun=L3(J['sun']),sunc=J['sunc'],sky=J['sky'],lamp=[dict(p=L3(l['p']),d=L3(l['d']),c=l['c'],e=l['e'],a=l['a'],k=l['k']) for l in J['lamp']],col=[[*L3(c[:3]),round(c[3],3),round(c[5],3),round(c[4],3),round(c[6],4),c[7]] for c in J['col']],ramp=[[*L3(r[:3]),*L3(r[3:6]),*r[6:]] for r in J['ramp']],brk=[dict(m=b['m'],p=L3(b['p']),a=b['a'],mt=b['parts']) for b in J['brk']],pmetal=json.load(open(f'{S}/pmetal.json')),mats=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/mats.json')))
 # 光の絵（X='n' は 月夜）
 def lmpack(X):
     from dn import oidn

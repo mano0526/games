@@ -1,9 +1,9 @@
 // 当たり・見通し・道さがし（画面なしでも動く）
 export const mix=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 // 地図ごとの きまり：b 動ける範囲・sea 水面(x0,z0,x1,z1,高さ)・nh 歩ける高さの上限・sp 出る場所・zone 陣地
-export const HARB={map:'port',b:[-23.6,23.6,-16.4,14.5],sea:[-520,14.9,520,520,-1.55],pz:[.35,1.5,3.7,6.2],nh:3.5,q:0,top:9,rain:1,wet:.72,fog:.0135,shed:[-22,-5.9,-90,-4.3,-9,8.2],env:[[4,3.4,-2.5],[-13.5,2.2,-10.4]],sp:[[[-23.5,-18.5,-3,13,0]],[[17.5,23.5,-3,13.5,0]]],zone:[['A',-13,0,-9,3.6],['B',0,0,8.5,3.4],['C',12.5,0,-3.2,3.4]],site:[['A',4.6,0,-6],['B',10,0,5.5]]};
+export const HARB={map:'port',b:[-37.6,37.6,-16.6,27.2],nb:[-37.5,37.5,-16.5,27],bx:[-38.5,39,-17.3,27.5],sea:[-520,14.9,520,520,-1.55],pz:[.35,2,5.4,8.6],grid:[-38,32,-27,19,2.5],nh:8,q:0,top:9.5,rain:1,wet:.72,fog:.0115,shed:[-22,-5.9,-90,-4.3,-9,8.2],env:[[4,3.4,-2.5],[-13.5,2.2,-10.4]],sp:[[[-37.5,-32,-7,13,0]],[[32,37.5,-9,13.5,0]]],sp1:[[[-27,-22.5,-8,13,0]],[[21.5,27,-6,13,0]]],spm:[[-14,-7,8,13.5,0],[2,14,-4,1,0]],zone:[['A',-13,0,-9,3.6],['B',0,0,8.5,3.4],['C',12.5,0,-3.2,3.4]],site:[['A',4.6,0,-6],['B',10,0,5.5]],flag0:1};
 export class Phys{
- constructor(col,ramp,C){this.C=C||HARB;this.B=col.map((c,i)=>{const [x,y,z,hx,hy,hz,a,k]=c;return {i,x,y,z,hx,hy,hz,c:Math.cos(a),s:Math.sin(a),k,lo:y-hy,hi:y+hy,r:Math.hypot(hx,hz),on:1}});this.R=ramp.map(r=>{const [ax,ay,az,bx,by,bz,w]=r;const dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz);return {ax,ay,az,by,dx:dx/l,dz:dz/l,l,w:w/2}});
+ constructor(col,ramp,C){this.C=C||HARB;this.B=col.map((c,i)=>{const [x,y,z,hx,hy,hz,a,k]=c;return {i,x,y,z,hx,hy,hz,c:Math.cos(a),s:Math.sin(a),k,lo:y-hy,hi:y+hy,r:Math.hypot(hx,hz),on:1}});this.L=ramp.filter(r=>r[7]).map(r=>{const [ax,ay,az,bx,by,bz]=r,l=Math.hypot(bx-ax,bz-az);return {ax,ay,az,bx,by,bz,dx:(bx-ax)/l,dz:(bz-az)/l}});/* はしご：下の足もと a → 上の足もと b */this.R=ramp.filter(r=>!r[7]).map(r=>{const [ax,ay,az,bx,by,bz,w]=r;const dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz);return {ax,ay,az,by,dx:dx/l,dz:dz/l,l,w:w/2}});
   this.G=new Map();const s=2;for(const b of this.B)for(let i=Math.floor((b.x-b.r-.5)/s);i<=Math.floor((b.x+b.r+.5)/s);i++)for(let j=Math.floor((b.z-b.r-.5)/s);j<=Math.floor((b.z+b.r+.5)/s);j++){const k=i*1000+j;let l=this.G.get(k);if(!l)this.G.set(k,l=[]);l.push(b)}}
  near(x,z){return this.G.get(Math.floor(x/2)*1000+Math.floor(z/2))||[]}
  loc(b,x,z){const dx=x-b.x,dz=z-b.z;return [dx*b.c-dz*b.s,dx*b.s+dz*b.c]} // 世界 → 箱の向き
@@ -17,6 +17,8 @@ export class Phys{
     const nx=nu*b.c+nw*b.s,nz=-nu*b.s+nw*b.c;o.x+=nx*p;o.z+=nz*p;any=1;hit={b,nx,nz}}if(!any)break}
   const L=this.C.b;o.x=cl(o.x,L[0],L[1]);o.z=cl(o.z,L[2],L[3]);return hit}
  head(x,z,y,h,r=.2){let t=1e9;for(const b of this.near(x,z)){if(!b.on||b.lo<y+h*.6||b.k===1)continue;const [u,w]=this.loc(b,x,z);if(Math.abs(u)<b.hx+r&&Math.abs(w)<b.hz+r)t=Math.min(t,b.lo)}return t}
+ // はしごに つかまれるか：(vx,vz)＝行きたい向き
+ ladAt(x,z,y,vx,vz){for(const l of this.L){const u=vx*l.dx+vz*l.dz;if(y>l.by-.5){/* 上から おりる */if(y<l.by+.4&&u<-.5&&Math.hypot(x-(l.bx+l.ax)/2,z-(l.bz+l.az)/2)<.62&&(x-l.bx)*l.dx+(z-l.bz)*l.dz>-1.1)return l}else if(y>l.ay-.4&&u>.5&&Math.hypot(x-l.ax,z-l.az)<.5)return l}return null}
  // 見通し：さえぎられる所までの わりあい（1＝通る）
  ray(ax,ay,az,bx,by,bz,sight=1){const dx=bx-ax,dy=by-ay,dz=bz-az;let t=1;for(const b of this.B){if(!b.on||(sight&&(b.k===1||b.k===2||b.k===3)))continue;
    // 大まかに
@@ -28,8 +30,10 @@ export class Phys{
 export class Nav{
  constructor(ph,s=.5){this.ph=ph;this.s=s;const N=this.N=[];const at=new Map();const [X0,X1,Z0,Z1]=ph.C.nb||[-23.5,23.5,-16.2,14.2];this.lim=ph.C.nb?36000:9000;this.X0=X0;this.Z0=Z0;this.nx=Math.round((X1-X0)/s)+1;this.nz=Math.round((Z1-Z0)/s)+1;const R=.34;
   const free=(x,z,y)=>{for(const b of ph.near(x,z)){if(b.hi<=y+.45||b.lo>=y+1.75)continue;const [u,w]=ph.loc(b,x,z);const du=Math.max(0,Math.abs(u)-b.hx),dw=Math.max(0,Math.abs(w)-b.hz);if(du*du+dw*dw<R*R)return 0}return 1};this.free=free;
-  for(let i=0;i<this.nx;i++)for(let j=0;j<this.nz;j++){const x=X0+i*s,z=Z0+j*s;const H=new Set([0]);for(const b of ph.near(x,z)){if(b.k===1||b.k===3)continue;const [u,w]=ph.loc(b,x,z);if(Math.abs(u)<b.hx+.05&&Math.abs(w)<b.hz+.05&&b.hi<ph.C.nh)H.add(+b.hi.toFixed(3))}for(const y of ph.ramps(x,z))H.add(y);const l=[];for(const y of[...H].sort((a,b)=>a-b)){if(!free(x,z,y))continue;if(y>0&&Math.abs(ph.ground(x,z,y+.02,.05,.1)-y)>.1)continue;if(ph.head(x,z,y,1.75,.15)<y+1.7)continue;const n={i:N.length,x,y,z,e:[],c:0,dang:0};N.push(n);l.push(n)}at.set(i*1000+j,l)}
+  for(let i=0;i<this.nx;i++)for(let j=0;j<this.nz;j++){const x=X0+i*s,z=Z0+j*s;const H=new Set(ph.inSea(x,z)?[]:[0]);for(const b of ph.near(x,z)){if(b.k===1||b.k===3)continue;const [u,w]=ph.loc(b,x,z);if(Math.abs(u)<b.hx+.05&&Math.abs(w)<b.hz+.05&&b.hi<ph.C.nh)H.add(+b.hi.toFixed(3))}for(const y of ph.ramps(x,z))H.add(y);const l=[];for(const y of[...H].sort((a,b)=>a-b)){if(!free(x,z,y))continue;if(y>0&&Math.abs(ph.ground(x,z,y+.02,.05,.1)-y)>.1)continue;if(ph.head(x,z,y,1.75,.15)<y+1.7)continue;const n={i:N.length,x,y,z,e:[],c:0,dang:0};N.push(n);l.push(n)}at.set(i*1000+j,l)}
   this.at=at;for(let i=0;i<this.nx;i++)for(let j=0;j<this.nz;j++)for(const a of at.get(i*1000+j))for(const [di,dj] of[[1,0],[0,1],[1,1],[1,-1]]){const l=at.get((i+di)*1000+j+dj);if(!l)continue;for(const b of l){const dh=Math.abs(a.y-b.y);if(dh>.5)continue;const mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,my=Math.max(a.y,b.y);if(!free(mx,mz,Math.max(my-.12,Math.min(a.y,b.y))))continue;const d=Math.hypot(a.x-b.x,a.z-b.z,dh);a.e.push([b.i,d]);b.e.push([a.i,d])}}
+  // はしご：下と 上に 点を足して つなぐ
+  for(const l of ph.L){const p=[[l.ax,l.ay,l.az],[l.bx,l.by,l.bz]].map(([x,y,z])=>{const n={i:N.length,x,y,z,e:[],c:0,dang:0,lad:1};for(const q of N)if(!q.lad&&Math.abs(q.y-y)<.3&&Math.hypot(q.x-x,q.z-z)<.8&&free((q.x+x)/2,(q.z+z)/2,y)){const d=Math.hypot(q.x-x,q.z-z);n.e.push([q.i,d]);q.e.push([n.i,d])}N.push(n);return n});const d=(l.by-l.ay)*2.2;p[0].e.push([p[1].i,d]);p[1].e.push([p[0].i,d])}
   // つながっている 一番大きな まとまり
   const seen=new Int32Array(N.length).fill(-1);let best=0,bi=0,c=0;for(const n of N){if(seen[n.i]>=0)continue;const q=[n.i];seen[n.i]=c;let k=0;while(q.length){const m=q.pop();k++;for(const [e] of N[m].e)if(seen[e]<0){seen[e]=c;q.push(e)}}if(k>best){best=k;bi=c}c++}for(const n of N)n.ok=seen[n.i]===bi||!!ph.C.still&&n.y<.1;this.main=best;
   // かくれられる所：8方向で 低い物（しゃがむと かくれる）・高い物
