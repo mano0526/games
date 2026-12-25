@@ -55,6 +55,7 @@ export const TRI=[
  {k:'yami',n:'闇討ち',d:'消えたら 後ろ',a:3,night:1,w:[[['shinobi',0,3]],[['shinobi',-2.4,4],['shinobi',2.4,4]],[['shinobi',-2.4,4],['shinobi',2.4,4],['shinobi',0,6]]],time:36,after:10},
  {k:'menn',n:'鬼面 ふたたび',d:'鬼面の将と 居合だけで',a:4,w:[[['boss',0,3]]],only:'iai',hp:.7,time:30,after:14},
  {k:'tanizoko',n:'谷ぎわ',d:'刀は 通らない。左の谷へ 追いこんで、兜割りで 落とせ',a:1,snow:1,w:[[['bandit',-2,3]],[['bandit',-2.5,4],['spear',0,5]],[['bandit',-3,3],['ronin',-1,5],['bandit',1,4]]],only:'tani',tip:'tani',time:40,after:14},
+ {k:'tamatsuki',n:'玉突き',d:'刀は 通らない。氷の上で 斬りとばし、仲間へ ぶつけろ',a:1,snow:1,w:[[['bandit',-1.6,2],['bandit',1.6,3]],[['bandit',-2.5,3],['spear',0,5],['bandit',2.5,3]],[['ronin',-2.6,2],['bandit',-1,5],['bandit',1.4,5],['spear',3,2]]],only:'kori',tip:'koma',time:24,after:16},
  {k:'kage',n:'影 ふたたび',d:'斬られたら 終わり。影は 居合でしか 斬れない',a:4,night:1,w:[[['kage',0,3]]],only:'iai',one:2,hp:.55,time:35,after:18},
  {k:'futago',n:'双つ影',d:'一人目を斬ったら すぐ納めて、二つめの光を 待つ',a:1,snow:1,w:[[['twin',-1.3,3],['twin',1.3,3.3]],[['twin',-1.6,4],['twin',1.6,4]]],only:'iai',time:26,after:15},
  {k:'fubuki',n:'吹雪',d:'姿が かすむ。光だけを 見ろ',a:4,snow:2,w:[[['ronin',0,3]],[['spear',-2,4],['bandit',2,4]],[['ronin',-2.4,4],['shinobi',2.4,5]]],time:32,after:20},
