@@ -24,6 +24,13 @@ export class Wave{ // 波：敵は 人数の決まった席を 使い回して �
 const seenAll=(G,m)=>{const k=G.team[0].mem.get(m.id);if(!k||G.t-k.t>.8)G.team[0].mem.set(m.id,{x:m.x,y:m.y,z:m.z,t:G.t,s:1,m})};
 // 練習場：的になる兵士。撃ってこない。倒すと すぐ立ち直る
 export const DRILL=[['move','歩いてみる'],['sprint','走る'],['ads','のぞいて 当てる'],['head','頭に 当てる'],['rel','弾を こめ直す'],['gr','手榴弾を 投げる'],['slide','走りながら しゃがんで 滑りこむ'],['vault','低い物に よじのぼる'],['ml','なぐって 倒す'],['sw','ちがう銃に 持ちかえる']];
+// 認識票（tag）：倒した所に 札が落ち、拾って はじめて 点。味方の札を 拾えば 点を ふせげる
+export class Tags{
+ constructor(G){this.G=G;this.L=[];this.id=0;this.ds=[0,0]}
+ drop(e,by){const G=this.G;this.L.push({id:++this.id,team:e.team,x:e.x,z:e.z,y:Math.max(0,G.ph.ground(e.x,e.z,e.y+.4)),t:0,by});if(this.L.length>14)this.L.shift()}
+ step(dt){const G=this.G;for(const g of this.L){g.t+=dt;if(g.t<.45)continue;let b=null,bd=1.2;for(const m of G.men)if(m.alive&&Math.abs(m.y-g.y)<1.5){const d=Math.hypot(m.x-g.x,m.z-g.z);if(d<bd){bd=d;b=m}}if(!b)continue;g.got=1;const ok=b.team!==g.team;if(ok){G.sc[b.team]++;b.tg=(b.tg||0)+1}else{this.ds[b.team]++;b.td=(b.td||0)+1}G.sup.add(b,'as');G.ev('tag',{m:b,g,ok});if(ok&&G.o.lim&&G.sc[b.team]>=G.o.lim){G.end();break}}this.L=this.L.filter(g=>!g.got&&g.t<28)}
+ best(m){const G=this.G;let b=null,bs=-26;for(const g of this.L){const d=Math.hypot(g.x-m.x,g.z-m.z)+Math.abs(g.y-m.y)*3;if(g.team===m.team&&d>8)continue;let s=-d*(g.by===m?.6:1)+(g.team===m.team?-7:3)-(28-g.t<d/4?30:0);for(const o of G.men)if(o!==m&&o.alive&&o.team===m.team&&Math.hypot(o.x-g.x,o.z-g.z)<d&&(!o.cpu||o.ai.tgo===g.id))s-=14;if(s>bs){bs=s;b=g}}return b}
+}
 export class Range{
  constructor(G){this.G=G;this.done={};this.mv=0}
  did(k){if(this.done[k])return;this.done[k]=1;this.G.ev('drill',{k,all:DRILL.every(([q])=>this.done[q])})}

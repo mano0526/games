@@ -312,20 +312,20 @@ def fence(a,b):
     for k in range(3): o=np.array([-.08-.095*k,0,2.8+.11*k]); P=catenary(a+o,b+o,.03,40); tube(P,.0035,'steel',(.35,.33,.32),4)
     k=n; A,B=np.meshgrid(np.linspace(0,L,k*2+1),np.linspace(.08,2.65,5)); P=a+A[...,None]*d+B[...,None]*z3; i=(np.arange(4)[:,None]*(2*k+1)+np.arange(2*k)[None]).ravel(); F=np.concatenate([np.c_[i,i+1,i+2*k+2],np.c_[i,i+2*k+2,i+2*k+1]]); mesh('mesh',P.reshape(-1,3),F,np.stack([A,B],-1).reshape(-1,2))
 # ---- 船（貨物船の 船体）
-SHIPM='hull'
+SHIPM='hull'; SHIPC=(1,1,1)
 def ship(x0,y0,yaw):
     with at(T(x0,y0,-1.6,yaw)):
         L,Bm,D=46,9.,6.4; S=np.linspace(0,1,34); Q=np.linspace(0,1,9)
         def pt(s,q,sd):
             wb=Bm/2*np.clip(1-max(0,(s-.72)/.28)**2.2,0,1)*np.clip(1-max(0,(.10-s)/.10)**2*.35,0,1); fl=(.62+.38*q**.55) if s<.72 else (.62+.38*q**.55)*(1-(s-.72)/.28*(1-q)*.9); sh=D*(1+.28*max(0,(s-.6)/.4)**2+.05*max(0,(.2-s)/.2)); return (-L/2+L*s+(q*2.2*max(0,(s-.8)/.2)),sd*wb*fl,q*sh)
         for sd in(-1,1):
-            P=np.array([[pt(s,q,sd) for s in S] for q in Q]); patch(SHIPM,P,np.stack([P[...,0],P[...,2]],-1),(1,1,1),0,None,(30,6),flip=sd>0)
+            P=np.array([[pt(s,q,sd) for s in S] for q in Q]); patch(SHIPM,P,np.stack([P[...,0],P[...,2]],-1),SHIPC,0,None,(30,6),flip=sd>0)
             for q in(.55,.995): tube([np.array(pt(s,q,sd))+[0,sd*.03,0] for s in S],.07,'paint',(.12,.05,.04) if q<.9 else (.5,.5,.48),6)
             R=[np.array(pt(s,1,sd))*[1,.985,1] for s in S]
             for i in range(0,33): seg(R[i],R[i]+z3*1.0,.02,'paint',(.6,.6,.58),5)
             for z in(.5,1.0): tube([r+z3*z for r in R],.017,'paint',(.6,.6,.58),5)
         dk=np.array([[np.array(pt(s,1,sd))*[1,.98,1]-[0,0,.05] for s in S] for sd in(-1,0,1)]); patch('paint',dk,dk[...,:2],(.20,.10,.08),0,None,(24,6))
-        P=np.array([[pt(0,q,sd) for sd in(-1,-.5,0,.5,1)] for q in Q]); patch(SHIPM,P,P[...,1:],(1,1,1),0,None,(5,5),flip=True)
+        P=np.array([[pt(0,q,sd) for sd in(-1,-.5,0,.5,1)] for q in Q]); patch(SHIPM,P,P[...,1:],SHIPC,0,None,(5,5),flip=True)
         dquad('ship',(15.2,-3.42,5.6),(.985,.17,0),(0,-.12,.99),6.5,1.4,.30,2)
         with at(T(-15.5,0,D)):   # 船橋
             box((0,0,1.4),(9,7.2,2.8),'paint',WHT,.04); box((.6,0,4.0),(6.6,6.6,2.5),'paint',WHT,.04); box((1.4,0,6.3),(4.6,7.6,2.3),'paint',WHT,.04); box((-2.2,0,7.2),(1.8,1.8,3.8),'paint',(.45,.10,.07),.05); tube([(1.5,0,7.4),(1.5,0,13)],.12,'paint',WHT,8); bar((1.5,-1.6,11),(1.5,1.6,11),.08,.08,'paint',WHT)
