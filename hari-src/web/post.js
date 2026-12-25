@@ -35,7 +35,7 @@ export class Post{
        vec3 c=C(u);float ln=dot(c,vec3(.3,.6,.1));vec3 bl4=(C(u+vec2(px.x,0.))+C(u-vec2(px.x,0.))+C(u+vec2(0.,px.y))+C(u-vec2(0.,px.y)))*.25;c=max(vec3(0.),c+clamp(c-bl4,-ln*.35,ln*.35)*sharp);
        if(vl>.0012){float j=hs(gl_FragCoord.xy+t);vec3 s=c;for(int i=1;i<=7;i++)s+=C(u-v*(float(i)-j)/7.);c=s/8.;}
        vec3 av=texture2D(tA,u).xyz;
-       if(dof>0.){float zc=zf(u),co=(cf(zc)*2.+cf(zf(u+vec2(px.x,0.)))+cf(zf(u-vec2(px.x,0.)))+cf(zf(u+vec2(0.,px.y)))+cf(zf(u-vec2(0.,px.y))))/6.;if(co>.02){vec3 s=c;float n=1.;for(int i=0;i<28;i++){float a=float(i)*2.399963,r=sqrt(float(i)+.5)/5.3;vec2 o=u+vec2(cos(a)*px.x,sin(a)*px.y)*r*co*15.;float z=texture2D(tA,o).z;float k=z>zc-.15?1.:.25;s+=C(o)*k;n+=k;}c=mix(c,s/n,smoothstep(.02,.22,co));}}
+       if(dof>0.){float zc=zf(u),z1=zf(u+vec2(px.x,0.)),z2=zf(u-vec2(px.x,0.)),z3=zf(u+vec2(0.,px.y)),z4=zf(u-vec2(0.,px.y)),co=(cf(zc)*2.+cf(z1)+cf(z2)+cf(z3)+cf(z4))/6.;co=min(co,cf(min(zc,min(min(z1,z2),min(z3,z4))))+.02);if(co>.02){vec3 s=c;float n=1.;for(int i=0;i<28;i++){float a=float(i)*2.399963,r=sqrt(float(i)+.5)/5.3;vec2 o=u+vec2(cos(a)*px.x,sin(a)*px.y)*r*co*15.;float z=texture2D(tA,o).z;float k=z>zc-.15?1.:.25;s+=C(o)*k;n+=k;}c=mix(c,s/n,smoothstep(.02,.22,co));}}
        float lum=dot(c,vec3(.3,.6,.1));c*=mix(vec3(av.x),vec3(1.),smoothstep(.8,6.,lum)*.6)*mix(vec3(1.03,.985,.95),vec3(1.),av.x);
        c+=sCol*av.y;c=mix(c,texture2D(tB,u).rgb*.18,0.)+texture2D(tB,u).rgb*bloom;
        c*=ex;c=AgXToneMapping(c);c=saturate(c);
