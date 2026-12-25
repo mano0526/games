@@ -247,7 +247,7 @@ export class World{
       const o=new T.Mesh(part(g,1),ms);o.position.set(l.x,l.y,l.z);o.rotation.y=l.ry;o.castShadow=o.receiveShadow=true;this.sc.add(o);const p=l.n==='toro'?new T.Vector3(l.x,l.y+1.74,l.z):new T.Vector3(l.x+Math.cos(l.ry)*.6,l.y+2.14,l.z-Math.sin(l.ry)*.6);return{...l,o,em,p,on:l.g<0?1:0,tg:l.g<0?1:0,sd:Math.random()*9,big:l.n==='toro'?.55:1}});
     this.pl=[];for(let i=0;i<this.q.lights;i++){const p=new T.PointLight(0xff8c3a,0,13,1.8);this.sc.add(p);this.pl.push(p)}}
   light(g,instant){this.L.forEach((l,i)=>{if(l.g===g){l.tg=1;l.dl=instant?0:.3+((i*7)%5)*.28;if(instant)l.on=1}})}
-  lightsFrom(n){this.L.forEach(l=>{l.tg=l.on=l.g<n?1:0;l.dl=0})}
+  lightsFrom(n){this.L.forEach(l=>{l.tg=l.on=l.g<n?1:0;l.dl=0;l.cap=1})}
   async ground(){const nx=Math.round((X1-X0)/ST)+1,nz=Math.round((Z1-Z0)/ST)+1;this.gnx=nx;this.gnz=nz;const H=this.H=new Float32Array(nx*nz);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)H[j*nx+i]=groundH(X0+i*ST,Z0+j*ST);
     const hd=new Uint16Array(nx*nz);for(let i=0;i<hd.length;i++)hd[i]=T.DataUtils.toHalfFloat(H[i]);const ht=this.hT=new T.DataTexture(hd,nx,nz,T.RedFormat,T.HalfFloatType);ht.minFilter=ht.magFilter=T.LinearFilter;ht.needsUpdate=true;U.uH={value:ht};
     const gm=this.gm=this.sh?this.sh.gm||await this.sh.gp:await(this.gp=groundMat(this.q.shadow>=3072?2048:this.q.px<.7?512:1024));gm.userData.u.uPom.value=this.q.pom;const ch=54;this.gr=[];const mo=setMap(this.mi);
@@ -321,7 +321,7 @@ export class World{
     for(const c of this.cells){const d=Math.max(0,Math.hypot(c.c.x-cp.x,c.c.z-cp.z)-c.rad);const far=Math.min(c.far,this.q.far);const v=d<far;c.k??=c.a.castShadow;const sh=c.k&&d<(c.sm?Math.min(12,this.q.sd):this.q.sd);
       // 近い木は 細かい形で見せて、影だけ 粗い形で描く（粗い方は 影の時だけ 数をもどす）
       if(c.b){const n=d<c.near;if(!c.w){c.w=1;const b=c.b,m=b.count;b.onBeforeShadow=()=>{b.count=m};b.onAfterShadow=()=>{if(c.so)b.count=0};c.m=m}c.so=v&&n&&sh;c.a.visible=v&&n;c.b.visible=v&&!n||c.so;c.b.count=c.so?0:c.m;c.b.castShadow=sh;c.a.castShadow=false}else{c.a.visible=v;c.a.castShadow=sh}}
-    const ls=[];for(const l of this.L){if(l.tg&&l.on<1){if((l.dl=(l.dl||0)-dt)<=0){if(l.on===0&&this.onLight)this.onLight(l);l.on=Math.min(1,l.on+dt*1.4)}}const t=U.uT.value,fl=l.on*(.86+.09*Math.sin(t*7+l.sd)+.05*Math.sin(t*17.3+l.sd*3));l.i=fl*l.big;if(l.em.l)l.em.l.emissiveIntensity=fl*4.2;if(l.em.f)l.em.f.color.setRGB(9*fl,3.6*fl,.9*fl);const d=(l.p.x-hero.x)**2+(l.p.z-hero.z)**2-((l.p.x-cp.x)*f.x+(l.p.z-cp.z)*f.z)*6;if(l.on>0)ls.push([d,l])}
+    const ls=[];for(const l of this.L){if(l.tg&&l.on<(l.cap??1)){if((l.dl=(l.dl||0)-dt)<=0){if(l.on===0&&this.onLight)this.onLight(l);l.on=Math.min(l.cap??1,l.on+dt*1.4)}}const t=U.uT.value,fl=l.on*(.86+.09*Math.sin(t*7+l.sd)+.05*Math.sin(t*17.3+l.sd*3));l.i=fl*l.big;if(l.em.l)l.em.l.emissiveIntensity=fl*4.2;if(l.em.f)l.em.f.color.setRGB(9*fl,3.6*fl,.9*fl);const d=(l.p.x-hero.x)**2+(l.p.z-hero.z)**2-((l.p.x-cp.x)*f.x+(l.p.z-cp.z)*f.z)*6;if(l.on>0)ls.push([d,l])}
     const fr=U.uFire.value;this.fsm.visible=fr>.02;this.ffm.visible=fr>.02||!!this.fdy;if(fr>.05){const t=U.uT.value;for(const l of this.FL){l.i=fr*l.big*(.80+.14*Math.sin(t*9.1+l.sd)+.10*Math.sin(t*21.7+l.sd*3));ls.push([(l.p.x-hero.x)**2+(l.p.z-hero.z)**2-((l.p.x-cp.x)*f.x+(l.p.z-cp.z)*f.z)*6,l])}}
     ls.sort((a,b)=>a[0]-b[0]);this.pl.forEach((p,i)=>{const l=ls[i]&&ls[i][1];if(l){p.position.copy(l.p);p.intensity=l.i*17}else p.intensity=0});
     for(let i=0;i<8;i++){const l=ls[i]&&ls[i][1];const u=this.lpu.value[i];if(l)u.set(l.p.x,l.p.y,l.p.z,l.i);else u.w=0;if(vol)vol[i].copy(u)}}
