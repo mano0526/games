@@ -11,7 +11,8 @@ export const Snd={vol:.8,mute:0,
   const lp=(type,f,q,g)=>{const s=A.createBufferSource();s.buffer=nb;s.loop=true;s.loopStart=Math.random();const F=A.createBiquadFilter();F.type=type;F.frequency.value=f;F.Q.value=q;const G=A.createGain();G.gain.value=0;s.connect(F).connect(G).connect(mas);s.start();return{f:F,g:G,b:g}};
   amb.r1=lp('highpass',2600,.3,.055);amb.r2=lp('bandpass',620,.5,.075);amb.w=lp('bandpass',260,1.1,.14);amb.w2=lp('bandpass',900,3,.02);this.setVol();this.amb(1)},
  setVol(v){if(v!==undefined)this.vol=v;if(A)mas.gain.setTargetAtTime(this.mute?0:this.vol*1.15,now(),.03)},
- amb(r){this.rain=r;if(!A)return;const t=now();amb.r1.g.gain.setTargetAtTime(amb.r1.b*r,t,.8);amb.r2.g.gain.setTargetAtTime(amb.r2.b*r,t,.8)},
+ amb(r){if(U.uSnow.value>.4)r=0;this.rain=r; // 雪の時は 雨の音を出さない
+  if(!A)return;const t=now();amb.r1.g.gain.setTargetAtTime(amb.r1.b*r,t,.8);amb.r2.g.gain.setTargetAtTime(amb.r2.b*r,t,.8)},
  tick(dt,o){if(!A||A.state!=='running')return;const t=now();this.tt=(this.tt||0)+dt;const g=.55+.45*Math.sin(this.tt*.31)*Math.sin(this.tt*.17+1);amb.w.g.gain.setTargetAtTime(amb.w.b*(.35+g),t,.5);amb.w.f.frequency.setTargetAtTime(200+230*g,t,.6);amb.w2.g.gain.setTargetAtTime(amb.w2.b*g*g,t,.6);this.duck=Math.max(0,(this.duck||0)-dt*2);
   if(this.rain>.3&&Math.random()<dt*2.2)this.drip();this.music(o)},
  n(f0,f1,d,g,o={}){if(!A)return;const t=now()+(o.at||0),s=A.createBufferSource();s.buffer=nb;const F=A.createBiquadFilter();F.type=o.type||'bandpass';F.Q.value=o.q??1;F.frequency.setValueAtTime(f0,t);F.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d);const G=A.createGain();const a=o.a??.002;G.gain.setValueAtTime(0.0001,t);G.gain.linearRampToValueAtTime(g,t+a);G.gain.exponentialRampToValueAtTime(.0001,t+a+d);s.connect(F).connect(G);this.dst(G,o);s.start(t,Math.random()*2);s.stop(t+d+a+.05)},
