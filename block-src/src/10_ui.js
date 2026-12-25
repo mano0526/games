@@ -475,7 +475,7 @@ const ui = {
       tip.style.display = 'none';
     });
     $('recTabs').addEventListener('click', (e) => { const b = e.target.closest('.btn'); if (!b) return; sfx('click'); this.recTab = b.dataset.t; this.paintRecipes(); });
-    $('scrTop').addEventListener('click', (e) => { const b = e.target.closest('.btn.enchb'); if (b && !b.disabled) this.doEnch(+b.dataset.t); const q = e.target.closest('.btn.tradeb'); if (q) this.doTrade(+q.dataset.t); });
+    $('scrTop').addEventListener('click', (e) => { const b = e.target.closest('.btn.enchb'); if (b && !b.disabled) this.doEnch(+b.dataset.t); const q = e.target.closest('.btn.tradeb'); if (e.target.closest('.vask.btn[data-ask]')) VIL.give(this.ent); if (q) this.doTrade(+q.dataset.t); });
     $('recList').addEventListener('click', (e) => { const b = e.target.closest('.btn'); if (!b || b.disabled) return; this.craftFromList(RECIPES[+b.dataset.r], e.shiftKey, b.closest('.rec')); });
   },
   moveCursor(x, y) { const c = $('cursorItem'); c.style.left = x + 'px'; c.style.top = y + 'px'; this._cx = x; this._cy = y; },
@@ -536,7 +536,7 @@ const ui = {
     for (let i = 9; i < 36; i++) this.addSlot($('scrInv'), { t: 'inv', a: player.inv, i });
     for (let i = 0; i < 9; i++) this.addSlot($('scrHot'), { t: 'inv', a: player.inv, i });
     $('scrHelp').textContent = touchSt.touchUsed ? 'タップで持つ・置く ／ 長押しで半分だけ持つ・1こだけ置く' : 'クリックで持つ・置く ／ 右クリックで半分・1こ ／ Shift+クリックでまとめて移す';
-    $('scrInfo').textContent = kind === 'hearth' ? '' : kind === 'trade' ? '左の物を わたすと 右の物を もらえます（できる回数は 朝に もどる）' : kind === 'ench' ? '力をこめると レベルと「ひかりの粉」を使います（今のレベル ' + player.xpLv + '）' : kind === 'furnace' ? '上に焼く物、下に燃料（木・石炭など）を入れます' : kind === 'inv' && !creative ? '4マスに材料を並べるか、右の一覧から作れます' : kind === 'table' ? '9マスに材料を並べるか、右の一覧から作れます' : '';
+    $('scrInfo').textContent = kind === 'hearth' ? '' : kind === 'trade' ? 'こうかんは 朝に もどる。なかよしだと 回数が ふえる' : kind === 'ench' ? '力をこめると レベルと「ひかりの粉」を使います（今のレベル ' + player.xpLv + '）' : kind === 'furnace' ? '上に焼く物、下に燃料（木・石炭など）を入れます' : kind === 'inv' && !creative ? '4マスに材料を並べるか、右の一覧から作れます' : kind === 'table' ? '9マスに材料を並べるか、右の一覧から作れます' : '';
     this.recipe = null;
     $('screen').classList.add('on'); $('app').classList.add('uiopen');
     this.refresh();
@@ -738,9 +738,9 @@ const ui = {
   // こうかん：その村人の 6つの こうかんを ならべる。足りない物・きょうは おしまいの物は うすく出す
   paintTrade() {
     const box = $('tradeOpts'), e = this.ent; if (!box || !e) return;
-    const cre = player.mode === 1; let h = '';
+    const cre = player.mode === 1, more = VIL.lv(VIL.of(e)); let h = VIL.html(e);
     tradesOf(e.vs).forEach((t, i) => {
-      const left = player.tradeLeft(e.vs, i, t[4]), have = player.countSpec(t[0]), ok = left > 0 && (cre || have >= t[1]);
+      const left = player.tradeLeft(e.vs, i, t[4], more), have = player.countSpec(t[0]), ok = left > 0 && (cre || have >= t[1]);
       h += '<button type="button" class="btn tradeb' + (ok ? '' : ' off') + '" data-t="' + i + '"><span class="tr"><i style="background-image:url(' + ICON_URL[t[0]] + ')"></i><b>' + t[1] + '</b><em>▶</em><i style="background-image:url(' + ICON_URL[t[2]] + ')"></i><b>' + t[3] + '</b></span>'
         + '<small>' + esc(itemName(t[0])) + ' → ' + esc(itemName(t[2])) + '</small><small class="' + (left > 0 && !ok ? 'no' : '') + '">' + (left <= 0 ? 'きょうは おしまい' : ok ? 'あと ' + left + '回' : '持っている数 ' + Math.min(have, 999) + '/' + t[1]) + '</small></button>';
     });
@@ -750,7 +750,7 @@ const ui = {
     const e = this.ent; if (!e || e.dead || e.hp <= 0) { this.close(); return; }
     const t = tradesOf(e.vs)[i]; if (!t) return;
     const cre = player.mode === 1;
-    if (player.tradeLeft(e.vs, i, t[4]) <= 0) { sfx('deny', 0.4); this.toast('この こうかんは きょうは おしまい。あしたの朝に また できる'); return; }
+    if (player.tradeLeft(e.vs, i, t[4], VIL.lv(VIL.of(e))) <= 0) { sfx('deny', 0.4); this.toast('この こうかんは きょうは おしまい。あしたの朝に また できる'); return; }
     if (!cre && player.countSpec(t[0]) < t[1]) { sfx('deny', 0.4); this.toast(itemName(t[0]) + 'が ' + t[1] + 'こ いる（持っている数 ' + player.countSpec(t[0]) + '）'); return; }
     if (!cre) player.consumeSpec(t[0], t[1]);
     const rest = player.give(t[2], t[3], 0); if (rest) spawnDrop(player.x, player.eyeY() - 0.3, player.z, t[2], rest, 0);
@@ -758,7 +758,7 @@ const ui = {
     sfx('trade'); this.pickupFx(t[2], t[3]); game.onStat('trade', 0);
     if (e.remote) net.dm(e.owner, { t: 'use', n: e.rnid, a: 'traded', c: 0 }); else applyMobUse(e, 'traded', meId(), 0);
     this.refresh();
-    const b = $('tradeOpts').children[i]; if (b) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
+    const b = $('tradeOpts').querySelector('[data-t="' + i + '"]'); if (b) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
   },
   // こうかんの画面を 開いている間：村人に「まっていて」と伝える。村人が いなくなったら 閉じる
   tradeTick(dt) {
