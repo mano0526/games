@@ -1,9 +1,16 @@
 // 注文の 大画面：伝票と ゆで時間を 映す。決まりは 知らない（sim を 読むだけ）
-import {memo} from './ban.js';import {T} from './gfx.js';import {MENU,TOP,SIDE,FIRM,STR,FC,firmOf} from './sim.js';
+import {memo} from './ban.js';import {T} from './gfx.js';import {BUYS,TGT,TMN,MENU,TOP,SIDE,FIRM,STR,FC,firmOf} from './sim.js';
 const Wd=1024,Hd=576,G_='"Yg",sans-serif';
+// 仕入れの 端末：同じ 画面の 小さい方。材質は 別に 持つ
+export class Term{
+ constructor(g){this.g=g;this.t=0;this.key=''}
+ tick(dt,s){this.t-=dt;if(this.t>0||!this.M)return;this.t=.5;const L=BUYS(s).slice(0,12),key=JSON.stringify([L.map(k=>s.stock[k]),s.tm,s.rep.toFixed(1)]);if(key===this.key)return;this.key=key;if(!this.c){this.c=document.createElement('canvas');this.c.width=640;this.c.height=360;this.tx=Object.assign(new T.CanvasTexture(this.c),{colorSpace:T.SRGBColorSpace,flipY:false,anisotropy:8})}
+  const x=this.c.getContext('2d'),t=(q,X,Y,z,c,a='left')=>{x.font=`700 ${z}px ${G_}`;x.fillStyle=c;x.textAlign=a;x.textBaseline='middle';x.fillText(q,X,Y)};x.fillStyle='#eef2ee';x.fillRect(0,0,640,360);x.fillStyle='#1f5b4a';x.fillRect(0,0,640,56);t('仕入れ',22,30,32,'#fff');t('自動 '+TMN[s.tm??2],618,30,28,(s.tm??2)?'#ffdf8a':'#a9c4b9','right');
+  L.forEach((k,i)=>{const X=20+(i%2)*308,Y=78+(i>>1)*47,h=s.stock[k]||0,v=Math.min(1,h/TGT(s,k));t(k==='noodle'?'麺':k==='bone'?'ガラ':(SIDE[k]?SIDE[k].s:TOP[k].n),X,Y+8,23,'#22312b');x.fillStyle='#cfd9d2';x.fillRect(X+142,Y-3,96,20);x.fillStyle=v<.5?'#c8402c':'#3f9d5c';x.fillRect(X+142,Y-3,96*v,20);t(String(h),X+282,Y+8,24,'#22312b','right')});this.tx.needsUpdate=true;this.M.uniforms.tC.value=this.tx}
+}
 export class Moni{
  constructor(g){this.g=g;this.t=0;this.key=''}
- tick(dt,S){this.t-=dt;if(this.t>0)return;this.t=.25;const m=this.g.M;let M=null;for(const n in m)if(m[n].name==='i_moni_s'||n.startsWith('i_moni_s'))M=m[n];if(!M||!M.uniforms.tC)return;if(!this.c){this.c=document.createElement('canvas');this.c.width=Wd;this.c.height=Hd;this.tx=Object.assign(new T.CanvasTexture(this.c),{colorSpace:T.SRGBColorSpace,flipY:false,anisotropy:8})}
+ tick(dt,S){this.t-=dt;if(this.t>0)return;this.t=.25;const m=this.g.M;let M=null;for(const n in m)if((m[n].name==='i_moni_s'||n.startsWith('i_moni_s'))&&!n.endsWith('term'))M=m[n];if(!M||!M.uniforms.tC)return;if(!this.c){this.c=document.createElement('canvas');this.c.width=Wd;this.c.height=Hd;this.tx=Object.assign(new T.CanvasTexture(this.c),{colorSpace:T.SRGBColorSpace,flipY:false,anisotropy:8})}
   const L=S.cs.filter(c=>c.seat&&(c.st==='wait'||c.st==='ask')).sort((a,b)=>(a.st==='ask')-(b.st==='ask')||a.id-b.id).slice(0,8);const key=JSON.stringify([L.map(c=>[c.id,c.st,c.o,Math.ceil((1-c.wait/c.pat)*24),!!c.sdg,c.kaeo]),S.holes.map(h=>h&&[Math.floor(h.t*2),firmOf(h.t)]),S.phase,S.day?.n]);
   if(key!==this.key){this.key=key;this.draw(S,L);this.tx.needsUpdate=true}M.uniforms.tC.value=this.tx}
  draw(S,L){const x=this.c.getContext('2d');x.save();x.fillStyle='#0b1316';x.fillRect(0,0,Wd,Hd);const t=(s,X,Y,z,c='#fff',a='left',w=700)=>{x.font=`${w} ${z}px ${G_}`;x.fillStyle=c;x.textAlign=a;x.textBaseline='middle';x.fillText(s,X,Y,a==='left'&&X>20?208:undefined)};
