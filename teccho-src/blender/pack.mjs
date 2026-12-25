@@ -9,5 +9,5 @@ for(const m of J.mesh){const idx=new Uint32Array(raw.buffer.slice(raw.byteOffset
   m.a[k]=[...(k==='bkn'?putN:put)(E.encodeVertexBuffer(e,uq,st)),st,f,ty]}
  m.n=uq;m.i=[...put(E.encodeIndexBuffer(new Uint8Array(idx.buffer),idx.length,4)),idx.length];delete m.n0}
 if(J.probe.o!==undefined){const [a,b,c]=J.probe.dim;J.probe.o=put(raw.subarray(J.probe.o,J.probe.o+a*b*c*8))}
-const NMW=J.cfg&&J.cfg.map==='dock'?'dock':'world';const NGT=NMW==='dock'?'dock_n':'night';if(J.night){const p=J.night.probe,[a,b,c]=p.dim;p.o=putN(raw.subarray(p.o,p.o+a*b*c*8));fs.writeFileSync(D+`/${NGT}.bin`,Buffer.concat(putN.out));fs.writeFileSync(D+`/${NGT}.bin.gz`,zlib.gzipSync(Buffer.concat(putN.out),{level:9}))}
+const NMW=J.cfg&&['dock','hall'].includes(J.cfg.map)?J.cfg.map:'world';const NGT=NMW==='dock'?'dock_n':'night';if(J.night){const p=J.night.probe,[a,b,c]=p.dim;p.o=putN(raw.subarray(p.o,p.o+a*b*c*8));fs.writeFileSync(D+`/${NGT}.bin`,Buffer.concat(putN.out));fs.writeFileSync(D+`/${NGT}.bin.gz`,zlib.gzipSync(Buffer.concat(putN.out),{level:9}))}
 fs.writeFileSync(D+`/${NMW}.bin`,Buffer.concat(put.out));fs.writeFileSync(D+`/${NMW}.bin.gz`,zlib.gzipSync(Buffer.concat(put.out),{level:9}));fs.writeFileSync(D+`/${NMW}.json`,JSON.stringify(J));console.log(NMW,(fs.statSync(D+`/${NMW}.bin`).size/1e6).toFixed(1),'MB',(fs.statSync(D+`/${NMW}.json`).size/1e3).toFixed(0),'KB');

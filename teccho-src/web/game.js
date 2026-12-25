@@ -22,7 +22,7 @@ export class Man{
 }
 export class Game{
  constructor(W,ph,nav){this.W=W;this.ph=ph||new Phys(W.col,W.ramp,W.cfg&&W.cfg.map?W.cfg:null);this.C=this.ph.C;this.nav=nav||new Nav(this.ph);this.ev=()=>{};this.men=[];this.t=0;this.st='menu';this.world=(o,d,m)=>null;this.nd=new Nades(this);this.WP=WP;this.SP=[[],[]];
-  for(const n of this.nav.N)if(n.ok)for(let t=0;t<2;t++)for(const r of this.C.sp[t])if(n.x>r[0]&&n.x<r[1]&&n.z>r[2]&&n.z<r[3]&&Math.abs(n.y-r[4])<.1)this.SP[t].push(n);this.all=this.nav.N.filter(n=>n.ok&&(n.y<.1||Math.abs(n.y-this.C.q)<.1)&&Math.abs(n.x)>9)}
+  for(const n of this.nav.N)if(n.ok)for(let t=0;t<2;t++)for(const r of this.C.sp[t])if(n.x>r[0]&&n.x<r[1]&&n.z>r[2]&&n.z<r[3]&&Math.abs(n.y-r[4])<.1)this.SP[t].push(n);this.all=this.nav.N.filter(n=>n.ok&&(n.y<.1||Math.abs(n.y-this.C.q)<.1)&&(Math.abs(n.x)>9||this.C.map==='hall'))}
 
  // 強化や 付属品を かけた後の 銃の性能
  wp(m,w=m.w){const W=WP[w],p=m.pk;if(!p||!(p.mag||p.rel||m.att&&m.att[w]))return W;const k=(p.mag?1:0)+(p.rel?2:0)+'/'+(m.att&&m.att[w]||'');const c=m._wp||(m._wp={});if(c[w]&&c[w].k===k)return c[w].W;const X={...W};if(p.mag)X.mag=Math.round(W.mag*1.5);if(m.att&&m.att[w])Object.assign(X,ATT[m.att[w]][2](X));if(p.rel){X.rel*=.7;if(X.relE)X.relE*=.7}c[w]={k,W:X};return X}

@@ -25,7 +25,7 @@ if 'nogeo' not in sys.argv:
         else: L=pv[nm] if nm in pv else np.ones_like(P)*.1; A['bk']=u8(np.c_[c3(L,PM),np.ones(len(P))]); pvn is not None and A.update(bkn=u8(np.c_[c3(pvn[nm],PMN),np.ones(len(P))]))
         mesh(nm,F=F,**A)
     bz=np.load(f'{S}/brk.npz')
-    for k in sorted(set() if J.get('cfg',{}).get('map')=='dock' else {'|'.join(q.split('|')[:3]) for q in bz.files}): n,i,mt=k.split('|'); P,N,U,F=[bz[f'{k}|{a}'] for a in 'PNUF']; mesh(f'brk_{n}__{mt}',F=F,pos=('f3',g3(P)),nor=nq(g3(N)),uv=('f2',U.astype('f4')),tint=u8(np.c_[np.ones((len(P),3)),np.zeros(len(P))]))
+    for k in sorted(set() if J.get('cfg',{}).get('map') in('dock','hall') else {'|'.join(q.split('|')[:3]) for q in bz.files}): n,i,mt=k.split('|'); P,N,U,F=[bz[f'{k}|{a}'] for a in 'PNUF']; mesh(f'brk_{n}__{mt}',F=F,pos=('f3',g3(P)),nor=nq(g3(N)),uv=('f2',U.astype('f4')),tint=u8(np.c_[np.ones((len(P),3)),np.zeros(len(P))]))
 # 光の格子
 def grid(pv,PM):
     pr=dict(max=PM); q=pv['probe__pv'].reshape(-1,6,4,3).mean(2); nx,ny,nz=J['probe']['x'][2],J['probe']['y'][2],len(J['probe']['z']); q=q.reshape(nz,ny,nx,6,3); d=q.sum((3,4)); bad=d<.02*min(1,float(np.median(d))/1.)
@@ -35,7 +35,7 @@ def grid(pv,PM):
         ok=bad&(w>0); q[ok]=s[ok]/w[ok][:,None,None]; bad&=~ok
     q=np.moveaxis(q,3,0); a=np.concatenate([q,np.ones((*q.shape[:-1],1))],-1).astype('f2'); pr.update(o=blob(a),dim=[nx,ny,nz*6],nz=nz,z=J['probe']['z'],x0=-24,y0=-15,st=2); print('光の格子',q.mean((1,2,3)).round(3).tolist()); return pr
 pr=grid(pv,PM) if pv else dict(max=PM); prn=grid(pvn,PMN) if pvn else None
-DOCK=J.get('cfg',{}).get('map')=='dock'   # 銃・兵士は 港の world.bin だけに 入れる
+MP=J.get('cfg',{}).get('map'); DOCK=MP in('dock','hall')   # 銃・兵士は 港の world.bin だけに 入れる
 sj=dict(bones=[]); parts=[]
 if not DOCK:
  # 銃
@@ -61,7 +61,7 @@ def lmpack(X):
     a=np.load(f'{S}/lm{X}.npy'); ok=a.sum(-1)>0; a=oidn(a); LM=float(np.percentile(a[ok].max(-1),99.7)); im=(np.clip(a/LM,0,1)**(1/3)*255).round().astype('u1')
     k=np.ones((3,3),np.uint8); bad=~ok; f=im.copy()
     for _ in range(3): d=cv2.dilate(f*(~bad)[...,None].astype('u1'),k); f[bad]=d[bad]; bad&=~(cv2.dilate((~bad).astype('u1'),k)>0)
-    e=('_dn' if X else '_d') if DOCK else '_n' if X else ''; Image.fromarray(f).save(f'{D}/t/lm{e}.avif',quality=84,speed=6,subsampling='4:4:4'); Image.fromarray(cv2.resize(f,(2048,2048),interpolation=cv2.INTER_AREA)).save(f'{D}/t/lm2{e}.avif',quality=82,speed=6,subsampling='4:4:4'); json.dump(LM,open(f'{S}/lmmax{X}.json','w')); print('LM max',X,LM,os.path.getsize(f'{D}/t/lm{e}.avif'))
+    e='_h' if MP=='hall' else ('_dn' if X else '_d') if DOCK else '_n' if X else ''; Image.fromarray(f).save(f'{D}/t/lm{e}.avif',quality=84,speed=6,subsampling='4:4:4'); Image.fromarray(cv2.resize(f,(2048,2048),interpolation=cv2.INTER_AREA)).save(f'{D}/t/lm2{e}.avif',quality=82,speed=6,subsampling='4:4:4'); json.dump(LM,open(f'{S}/lmmax{X}.json','w')); print('LM max',X,LM,os.path.getsize(f'{D}/t/lm{e}.avif'))
 if 'nolm' not in sys.argv: [lmpack(X) for X in ('','n') if os.path.exists(f'{S}/lm{X}.npy') and (X or 'n' not in sys.argv)]
 if prn: tn=json.load(open(f'{S}/tod_n.json')); meta['night']=dict(probe=prn,sun=L3(tn['sun']),sunc=[c*tn['e'] for c in tn['c']],sky=tn['sky'],lmmax=json.load(open(f'{S}/lmmaxn.json')) if os.path.exists(f'{S}/lmmaxn.json') else 1)
 meta['lmmax']=json.load(open(f'{S}/lmmax.json')) if os.path.exists(f'{S}/lmmax.json') else 1
