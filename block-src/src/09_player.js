@@ -510,7 +510,7 @@ class Player {
     this.stats.broken++; this.stat('break', id); if (this.mode === 0 || this.mode === 1) { AIBO.dug(world, t.x, t.y, t.z); takara.dug(world, t.x, t.y, t.z); }
   }
   attack(e) {
-    if (e.type === 'dog' && e.tamer === meId()) { this.swing(); this.cool = 0.32; return; }   // 自分のイヌは たたけない
+    if ((e.type === 'dog' || e.type === 'neko') && e.tamer === meId()) { this.swing(); this.cool = 0.32; return; }   // 自分のイヌは たたけない
     const tool = this.heldTool(); let dmg = tool ? tool.dmg : 1;
     const ed = tool && tool.type === 'sword' ? this.held().d : 0, sharp = enchOf(ed, 0);   // 剣に こめた力
     if (sharp) dmg += 0.5 * sharp + 0.5;
@@ -549,11 +549,11 @@ class Player {
     }
     if (act === 'trade') { ui.open('trade', e); sfx('click'); sfxAt('say_sato', e.x, e.y, e.z); return true; }
     this.swing(); if (act === 'wait') return true;
-    if (act === 'pet') AIBO.say(e, e.nap > 0 ? '休んでいる… 肉をあげると すぐ元気になる' : 'うれしそう'); else if (act === 'sit') AIBO.say(e, e.sit ? 'ついてくる' : 'おすわり');
+    if (act === 'pet') AIBO.say(e, e.nap > 0 ? '休んでいる… 肉をあげると すぐ元気になる' : 'うれしそう'); else if (act === 'sit') { if (e.type === 'neko') ui.toast(e.sit ? 'ネコ：ついてくる' : 'ネコ：ここで まつ（バクダケよけ・朝の おくり物）', 3); else AIBO.say(e, e.sit ? 'ついてくる' : 'おすわり'); } else if (act === 'sniff') NAKA.sniff(game.world, e);
     const me = meId(), arg = act === 'dye' ? DYE.indexOf(it.id) : 0;
     if (e.remote) net.dm(e.owner, { t: 'use', n: e.rnid, a: act, c: arg }); else applyMobUse(e, act, me, arg);
     if (act === 'saddle') this.useHeldOne();
-    else if (act === 'love' || act === 'grow' || act === 'tame' || act === 'heal' || act === 'dye') { this.useHeldOne(); sfx('eat', 0.4); }
+    else if (act === 'love' || act === 'sniff' || act === 'grow' || act === 'tame' || act === 'heal' || act === 'dye') { this.useHeldOne(); sfx('eat', 0.4); }
     else if (act === 'shear') this.wearHeld(1);
     else if (act === 'milk') {
       sfx('splash', 0.5);
@@ -799,7 +799,7 @@ class Player {
     } else if (kind === 'trap') { world.setBlock(t.x, t.y, t.z, t.id, t.meta ^ 4, 1); sfxAt('door', t.x, t.y, t.z); }
     else if (kind === 'hearth') { ui.open('hearth', null, t); sfx('click'); }
     else if (kind === 'lever' || kind === 'button' || kind === 'okure' || kind === 'otobako') KARA.touch(world, t, kind, this);
-    else if (kind === 'ooana') ANA.open(t); else if (kind === 'oshidashi' || kind === 'tsumitori') HAKO.touch(world, t, this);
+    else if (kind === 'ooana') ANA.open(t); else if (kind === 'subako') NAKA.take(world, t); else if (kind === 'oshidashi' || kind === 'tsumitori') HAKO.touch(world, t, this);
     else if (kind === 'nabe') COOK.use(world, t);
     else if (kind === 'michi') MICHI.open(t); else if (kind === 'pic') PIC.open(t); else if (kind === 'kazaru') HOME.put(world, t); else if (kind === 'sit') HOME.sit(world, t);
     else if (kind === 'sign') ui.editSign(t.x, t.y, t.z);

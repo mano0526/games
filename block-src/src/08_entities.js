@@ -145,6 +145,9 @@ const MOBS = {
   horse: { name: 'ウマ', hw: 0.5, h: 1.6, hp: 22, speed: 1.6, model: 'horse', voice: 'horse', drops: (e) => e && e.saddle ? [[I.saddle, 1]] : [] },   // なつかせて くらを つけると 乗って走れる
   boat: { name: 'ボート', hw: 0.55, h: 0.5, hp: 3, speed: 0, model: 'boat', voice: 'boat', vehicle: true, drops: () => [[I.boat, 1]] },
   cart: { name: 'トロッコ', hw: 0.45, h: 0.6, hp: 3, speed: 0, model: 'cart', voice: 'cart', vehicle: true, drops: () => [[I.cart, 1]] },
+  neko: { name: 'ネコ', hw: 0.25, h: 0.62, hp: 12, speed: 1.8, model: 'neko', voice: 'neko', flutter: true, drops: () => [] },   // バクダケが よけて通る。朝に おくり物（09h_naka.js）
+  yagi: { name: 'ヤギ', hw: 0.4, h: 1.25, hp: 12, speed: 1.4, model: 'yagi', voice: 'yagi', drops: () => [[I.raw_mutton, 1 + rnd(2)]] },   // 小麦で 近くの鉱石を かぎあてる
+  pengin: { name: 'ペンギン', hw: 0.28, h: 0.95, hp: 8, speed: 1.0, model: 'pengin', voice: 'pengin', drops: () => [[I.feather, 1 + rnd(2)]] },   // そばで釣ると 食いつきが 早い
   dog: { name: 'イヌ', hw: 0.3, h: 0.78, hp: 20, speed: 1.9, model: 'dog', voice: 'dog', drops: () => [] },
   // ---- ホムラの底 ----
   homurabi: { name: 'ホムラビ', hw: 0.35, h: 1.5, hp: 20, speed: 2.2, model: 'homurabi', voice: 'homurabi', hostile: true, dmg: 5, fly: true, glow: true, fireproof: true, drops: () => Math.random() < 0.7 ? [[I.homura_rod, 1]] : [] },
@@ -233,7 +236,7 @@ function buildModels() {
   MODELS.dog = quadruped({ bw: 6, bh: 6, bd: 11, legH: 5, legW: 2, hw: 6, hh: 5, hd: 5, hy: 8 });
   MODELS.dog.push(part('snout', -1.5, 8, -11, 1.5, 10.5, -8.5, 0, 10, -4.5), part('ear0', -3, 13, -6.5, -1.5, 15, -5, 0, 10, -4.5), part('ear1', 1.5, 13, -6.5, 3, 15, -5, 0, 10, -4.5),
     part('tail', -1, 9, 5.5, 1, 11, 10, 0, 10, 5.5), part('collar', -3.4, 7.6, -4.3, 3.4, 13.4, -3.3, 0, 10, -4.5));
-  MODELS.yakebone = shade(); MODELS.hoshikage = shade();
+  nakaModels(); MODELS.yakebone = shade(); MODELS.hoshikage = shade();
   // ウマ：首が長く、たてがみと しっぽ。くらは つけた時だけ描く
   MODELS.horse = [part('body', -4.5, 12, -10, 4.5, 21, 10, 0, 16, 0), part('neck', -2.5, 16, -15, 2.5, 27, -9, 0, 19, -9), part('head', -3, 22, -21, 3, 29, -13, 0, 26, -12), part('muzzle', -2.5, 22, -25, 2.5, 26.5, -21, 0, 26, -12),
     part('ear0', -2.6, 29, -15, -1.2, 31.5, -13.5, 0, 26, -12), part('ear1', 1.2, 29, -15, 2.6, 31.5, -13.5, 0, 26, -12), part('mane', -1, 19, -9.6, 1, 29.6, -8, 0, 19, -9), part('tail', -1.5, 9, 10, 1.5, 20, 12, 0, 20, 10),
@@ -390,6 +393,7 @@ function paintMob(m, id, f, g) {
     for (let i = 0; i < g.w * g.h / 20; i++) g.px(Math.floor(g.rng() * g.w), Math.floor(g.rng() * g.h), C('#55575c'));
     if (id === 'body' && front) { for (let x = 3; x < 9; x++) g.px(x, 8 + (x & 1), C('#2a2a2d')); g.rect(1, 2, 3, 3, C('#3a3a3d')); g.rect(8, 2, 3, 3, C('#3a3a3d')); }
     if (id === 'body' && top) for (let i = 0; i < 10; i++) g.px(Math.floor(g.rng() * g.w), Math.floor(g.rng() * g.h), C('#6a9a44'));
+  } else if (NAKA_KIND[m]) { paintNaka(m, id, f, g, isLeg, front, top);
   } else if (m === 'dog') {
     const tan = CP(['#c98f55', '#c0864d', '#d29a60', '#b97e46']), cream = CP(['#f2e6d0', '#eadcc2', '#f8efdd']);
     if (id === 'collar') { g.fill(CP(['#c9413a', '#b8352f'])); if (front || f === 4) g.px(Math.floor(g.w / 2), Math.floor(g.h / 2), C('#f6cf3e')); return; }
@@ -530,7 +534,7 @@ function mkMob(type, x, y, z) {
   const e = { kind: 'mob', type, x, y, z, px: x, py: y, pz: z, vx: 0, vy: 0, vz: 0, hw: d.hw, h: d.h, hp: d.hp, maxHp: d.hp, yaw: Math.random() * 6.28, pyaw: 0, headPitch: 0,
     age: 0, hurt: 0, death: 0, atkCd: 0, walk: 0, walkAmp: 0, state: 0, timer: 0, moveYaw: 0, moving: false, panic: 0, kb: 0, dead: false, onGround: false, hitH: false, awake: type !== 'rock', swing: 0, burst: 0, love: 0, breedCd: 0, baby: 0, sheared: false, color: 0, owner: null, tamer: null, broke: false, mad: 0, climb: 0, fuse: 0, see: false, sit: false, eggT: 6000 + rnd(6000), shotCd: 60, summonCd: 200, slam: 0, voiceCd: 100 + rnd(300), fire: 0, vs: 0, home: null, vst: 2, vt: 0, vin: 0, wt: 0, busy: 0, stk: 0, det: 0, path: null, pi: 0, saddle: false, tameN: 0, spinOff0: Math.random() * 6.28, spinSeed0: Math.random() * 6.28 };
   e.pyaw = e.yaw;
-  if (type === 'horse') e.color = 1 + rnd(5);
+  if (type === 'horse') e.color = 1 + rnd(5); if (type === 'neko') e.color = 1 + rnd(NEKO_RGB.length - 1);
   return e;
 }
 function spawnMob(type, x, y, z) { return addEnt(mkMob(type, x, y, z)); }
@@ -648,7 +652,9 @@ function mobTick(world, e) {
         }
       } else wander(world, e, d);
     } else if (e.type === 'bakudake') {   // そばまで来て ふくらみ、はじける。はなれると しぼむ
-      if (canTarget && pd3 < 18) {
+      const cat = NAKA.cat(e, 9);
+      if (cat) { if (e.fuse > 0) e.fuse--; chasing = true; wantYaw = Math.atan2(-(e.x - cat.x), -(e.z - cat.z)); wantSpeed = d.speed * 1.35; if (e.age % 40 === 0) fxPuff(e.x, e.y + e.h + 0.2, e.z, 2, 0.6, 0.85, 1, { speed: 0.6, life: 0.6, size: 0.06, up: 0.9 }); }
+      else if (canTarget && pd3 < 18) {
         chasing = true; wantYaw = Math.atan2(-pdx, -pdz); wantSpeed = d.speed;
         if (pd3 < (e.fuse > 0 ? 4.5 : 2.8)) { if (e.fuse === 0) sfxAt('fuse', e.x, e.y, e.z); e.fuse++; wantSpeed = 0; }
         else if (e.fuse > 0) e.fuse--;
@@ -985,15 +991,16 @@ function trySpawnHostile(world, R) {
 const ANIMAL_POOL = [];
 ANIMAL_POOL[BIOME.PLAINS] = ANIMAL_POOL[BIOME.FLOWER] = ANIMAL_POOL[BIOME.MEADOW] = ['sheep', 'cow', 'pig', 'chicken', 'sheep', 'horse'];
 ANIMAL_POOL[BIOME.FOREST] = ANIMAL_POOL[BIOME.BIRCH] = ['pig', 'chicken', 'cow', 'dog'];
-ANIMAL_POOL[BIOME.CHERRY] = ['chicken', 'sheep', 'pig'];
+ANIMAL_POOL[BIOME.FOREST].push('neko');
+ANIMAL_POOL[BIOME.CHERRY] = ['neko', 'chicken', 'sheep', 'pig'];
 ANIMAL_POOL[BIOME.DARK] = ['pig', 'cow'];
-ANIMAL_POOL[BIOME.JUNGLE] = ['chicken', 'pig', 'chicken'];
+ANIMAL_POOL[BIOME.JUNGLE] = ['neko', 'chicken', 'pig', 'chicken'];
 ANIMAL_POOL[BIOME.SAVANNA] = ['cow', 'sheep', 'chicken', 'horse', 'horse'];
 ANIMAL_POOL[BIOME.SWAMP] = ['pig', 'chicken'];
 ANIMAL_POOL[BIOME.SNOW] = ANIMAL_POOL[BIOME.TAIGA] = ANIMAL_POOL[BIOME.SNOW_TAIGA] = ANIMAL_POOL[BIOME.OLD_TAIGA] = ['sheep', 'sheep', 'chicken', 'dog'];
-ANIMAL_POOL[BIOME.MOUNTAIN] = ['sheep', 'cow'];
+ANIMAL_POOL[BIOME.MOUNTAIN] = ['yagi', 'yagi', 'sheep', 'cow']; ANIMAL_POOL[BIOME.SNOW_PEAK] = ['yagi']; ANIMAL_POOL[BIOME.MEADOW] = ['yagi', 'sheep', 'cow', 'horse']; ANIMAL_POOL[BIOME.ICE] = ['pengin']; ANIMAL_POOL[BIOME.SNOW] = ['pengin', 'pengin', 'sheep', 'chicken', 'dog'];
 ANIMAL_POOL[BIOME.MUSHROOM] = ['cow'];
-const ANIMAL_GROUND = new Uint8Array(NB); ANIMAL_GROUND[B.grass] = ANIMAL_GROUND[B.podzol] = ANIMAL_GROUND[B.mycelium] = 1;
+const ANIMAL_GROUND = new Uint8Array(NB); ANIMAL_GROUND[B.grass] = ANIMAL_GROUND[B.podzol] = ANIMAL_GROUND[B.mycelium] = ANIMAL_GROUND[B.snow_block] = 1;
 function trySpawnPassive(world, R) {
   const a = Math.random() * 6.283, r = 24 + Math.random() * Math.max(8, Math.min(R, 96) - 24), x = Math.floor(player.x + Math.cos(a) * r), z = Math.floor(player.z + Math.sin(a) * r);
   if (!world.isLoaded(x, z)) return false;
@@ -1003,8 +1010,8 @@ function trySpawnPassive(world, R) {
   const bio = world.biomeAt(x, z);
   const pool = ANIMAL_POOL[bio];
   if (!pool) return false;
-  const type = pool[rnd(pool.length)], cnt = type === 'dog' ? 1 + rnd(2) : 2 + rnd(3);
-  if (type === 'dog' && mobCount('dog', 128) >= 2) return false;
+  const type = pool[rnd(pool.length)], cnt = type === 'dog' || type === 'neko' ? 1 + rnd(2) : 2 + rnd(3);
+  if ((type === 'dog' || type === 'neko') && mobCount(type, 128) >= 2) return false;
   let made = 0;
   for (let k = 0; k < cnt; k++) { const mx = x + rnd(7) - 3, mz = z + rnd(7) - 3, my = findFloor(world, mx, sy + 3, mz); if (my !== null && world.isLoaded(mx, mz) && ANIMAL_GROUND[world.getBlock(mx, my - 1, mz)]) { spawnMob(type, mx + 0.5, my, mz + 0.5); made++; } }
   return made > 0;
@@ -1122,6 +1129,7 @@ function drawMob(world, e, x, y, z, alpha) {
       else if (id === 'arm0') { rx = -sw * 0.6 - nod * 1.2; rz = 0.05; } else if (id === 'arm1') { rx = sw * 0.6; rz = -0.05; }
       else if (id === 'head' || id.charCodeAt(0) === 106 && id !== 'j1apron') { rx = e.headPitch * 0.6 + nod; rz = Math.sin(t * 0.045 + e.spinSeed0) * 0.05; }
     } else
+    if (NAKA_KIND[d.model]) { const o = _po; o.rx = o.ry = o.rz = o.oy = o.oz = 0; o.r = o.g = o.b = 1; if (!nakaPose(e, id, t, sw, o)) continue; rx = o.rx; ry = o.ry; rz = o.rz; oy = o.oy; oz = o.oz; pr = r * o.r; pg = g * o.g; pb = b * o.b; } else
     if (d.model === 'dog') { const sitP = e.sit || e.nap > 0;
       if (id === 'collar' && !e.tamer) continue;
       if (id === 'tail') { ry = Math.sin(t * (e.tamer ? 0.6 : 0.25)) * 0.5; rx = sitP ? 0.9 : 0.5; }
@@ -1542,6 +1550,7 @@ function ownerOf(e) {
 // 動物の行き先を決める。[x, z, 速さ, 止まる近さ] か null
 function passiveGoal(world, e, d) {
   if (e.type === 'dog') return dogGoal(world, e, d);
+  if (e.type === 'neko' && e.tamer && !(e.love > 0)) return NAKA.goal(world, e, d);
   if (e.type === 'sato') return satoGoal(world, e, d);
   if (e.love > 0) {   // 相手を探して近づく。くっついたら 子どもが生まれる
     let best = null, bd = 10;
@@ -1549,6 +1558,7 @@ function passiveGoal(world, e, d) {
     if (best) {
       if (bd < 1.5 && e.nid < best.nid) {
         const b = spawnMob(e.type, (e.x + best.x) / 2, Math.max(e.y, best.y) + 0.1, (e.z + best.z) / 2); setBaby(b, 12000); spawnXp(b.x, b.y + 0.3, b.z, 1 + rnd(4));
+        if (e.type === 'neko') { b.color = rnd(2) ? e.color : best.color; b.tamer = e.tamer; }
         if (e.type === 'sheep') b.color = rnd(2) ? e.color : best.color;
         e.love = best.love = 0; e.breedCd = best.breedCd = 6000;
         heartFx(e, 8); heartFx(best, 8); sfxAt('pop', b.x, b.y, b.z); sfxAt('say_' + d.voice, b.x, b.y, b.z);
@@ -1715,23 +1725,31 @@ function mobUse(e, it) {
     if (e.nap > 0 || player.sneaking) return 'pet';
     return 'sit';
   }
+  if (e.type === 'neko') {
+    const fish = FISH_FOOD.indexOf(id) >= 0; if (baby) return fish ? 'grow' : null; if (!e.tamer) return fish ? 'tame' : null; if (e.tamer !== me) return null;
+    return fish && e.hp < e.maxHp ? 'heal' : fish && !(e.love > 0) && !(e.breedCd > 0) ? 'love' : 'sit';
+  }
+  if (e.type === 'yagi' && !baby && id === I.wheat) return NAKA.canSniff(e) ? 'sniff' : 'wait';
   const foods = MOB_FOOD[e.type];
   if (foods && foods.indexOf(id) >= 0) return baby ? 'grow' : (e.love > 0 || e.breedCd > 0) ? 'wait' : 'love';
   if (e.type === 'sheep' && !baby && !e.sheared) {
     if (id === I.shears) return 'shear';
     const c = DYE.indexOf(id); if (c >= 0 && c !== e.color) return 'dye';
   }
-  if (e.type === 'cow' && !baby && id === I.bucket) return 'milk';
+  if ((e.type === 'cow' || e.type === 'yagi') && !baby && id === I.bucket) return 'milk';
   return null;
 }
 // 動物のがわで起きること（その動物を動かしている端末で）。who＝使った人
 function applyMobUse(e, act, who, arg) {
+  if (act === 'sniff') { e.swing = 20; act = 'love'; heartFx(e, 2); }
   if (act === 'love') { if (e.love > 0 || e.breedCd > 0 || e.baby > 0) return; e.love = 600; heartFx(e, 7); sfxAt('say_' + MOBS[e.type].voice, e.x, e.y, e.z); }
   else if (act === 'grow') { if (e.baby > 0) { setBaby(e, Math.max(1, Math.floor(e.baby * 0.85) - 300)); fxPuff(e.x, e.y + e.h, e.z, 5, 0.5, 1, 0.5, { glow: true, speed: 0.6, life: 0.6, size: 0.07, up: 0.6, grav: 0 }); } }
   else if (act === 'shear') { if (e.sheared || e.type !== 'sheep') return; e.sheared = true; const n = 1 + rnd(3); for (let i = 0; i < n; i++) spawnDrop(e.x, e.y + 0.7, e.z, WOOL[e.color | 0], 1, 0); sfxAt('shear', e.x, e.y, e.z); }
   else if (act === 'dye') { if (arg >= 0 && arg < 16) e.color = arg | 0; }
   else if (act === 'tame') {
-    if (e.tamer || e.type !== 'dog') return;
+    if (e.tamer) return;
+    if (e.type === 'neko') { if (rnd(3) === 0) { e.tamer = String(who); e.sit = false; heartFx(e, 10); sfxAt('say_neko', e.x, e.y, e.z); if (e.tamer === meId()) NAKA.tamed(e); } else fxPuff(e.x, e.y + e.h, e.z, 6, 0.4, 0.4, 0.4, { speed: 0.8, life: 0.6, size: 0.08, up: 0.6 }); return; }
+    if (e.type !== 'dog') return;
     if (rnd(3) === 0) { e.tamer = String(who); e.sit = false; AIBO.start(e); e.hp = e.maxHp; heartFx(e, 10); if (e.tamer === meId()) AIBO.say(e, 'が なかまに なった！', 5); sfxAt('say_dog', e.x, e.y, e.z); }
     else fxPuff(e.x, e.y + e.h, e.z, 6, 0.4, 0.4, 0.4, { speed: 0.8, life: 0.6, size: 0.08, up: 0.6 });
   }
@@ -1740,5 +1758,5 @@ function applyMobUse(e, act, who, arg) {
   else if (act === 'saddle') { if (e.type === 'horse' && !e.saddle) { e.saddle = true; e.swing = 14; sfxAt('equip', e.x, e.y, e.z); heartFx(e, 3); } }
   else if (act === 'busy') { if (e.type === 'sato') e.busy = 50; }
   else if (act === 'traded') { if (e.type === 'sato') { e.busy = 50; e.swing = 12; sfxAt('say_sato', e.x, e.y, e.z); fxPuff(e.x, e.y + e.h + 0.1, e.z, 6, 0.4, 0.95, 0.5, { glow: true, speed: 0.5, life: 0.8, size: 0.07, up: 0.8, grav: 0, spread: 0.5 }); } }
-  else if (act === 'sit') { if (e.tamer === who) { e.sit = !e.sit; sfxAt('say_dog', e.x, e.y, e.z); } }
+  else if (act === 'sit') { if (e.tamer === who) { e.sit = !e.sit; sfxAt('say_' + MOBS[e.type].voice, e.x, e.y, e.z); } }
 }

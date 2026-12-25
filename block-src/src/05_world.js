@@ -1,7 +1,7 @@
 // ===== 05_world.js : 世界のデータ・明るさ・水の流れ・成長・セーブ用の圧縮 =====
 const DX6 = [1, -1, 0, 0, 0, 0], DY6 = [0, 0, 1, -1, 0, 0], DZ6 = [0, 0, 0, 0, 1, -1];
 const RTICK = new Uint8Array(NB);
-for (const k of ['grass', 'wheat_crop', 'farmland', 'cactus', 'snow_layer']) RTICK[B[k]] = 1;
+for (const k of ['grass', 'wheat_crop', 'farmland', 'cactus', 'snow_layer']) RTICK[B[k]] = 1; RTICK[B.subako] = 1;
 for (let i = 0; i < NB; i++) if (BLOCKS[i] && BLOCKS[i].shape === S_CROP) RTICK[i] = 1;
 for (const w of _woods) { RTICK[w[3]] = 1; RTICK[w[5]] = 1; }
 
@@ -95,6 +95,7 @@ const _karaCache = new Map();
 // くらしの物の形。もとの形は 南（+Z）を向いた絵で、f＝向いているほう へ 90度ずつ まわす。[0] は「えらぶ枠」だけの箱、[4] が真の箱は 当たり判定にも使う
 function kaguParts(id, meta) {
   if (id >= B.okuri && id <= B.tsumitori) return hakoParts(id, meta);
+  if (id === B.subako) return subakoParts(meta);
   const W = BLOCKS[id].wall, f = W ? ((meta & 3) + 2) & 3 : meta & 3, D = 'planks_spruce', O = 'planks_oak', K = 'k_dark', Wh = 'wool_white'; let L;
   const rot = (b) => { for (let i = 0; i < f; i++) { const [x0, y0, z0, x1, y1, z1] = b; b = [16 - z1, y0, x0, 16 - z0, y1, x1]; } return b; };
   // 面データの座標は 1/16マスの整数だけ（小数は 切りすてられて 面が重なり、ちらつく）
@@ -725,13 +726,14 @@ class World {
     } else if (SHAPE[id] === S_CROP) {
       if (meta < 3 && this.lightLevel(x, y, z) >= 9) {
         const wet = this.getMeta(x, y - 1, z) === 1;
-        if (Math.random() < (wet ? 0.75 : 0.35) * SEASON.grow(this, x, y, z)) this.setBlock(x, y, z, id, meta + 1);
+        if (Math.random() < (wet ? 0.75 : 0.35) * SEASON.grow(this, x, y, z)) this.setBlock(x, y, z, id, Math.min(3, meta + (NAKA.hive(this, x, y, z) ? 2 : 1)));
       } else if (meta >= 3 && BLOCKS[id].fruit && Math.random() < 0.3 && this.areaLoaded(x, z, 1)) {   // つる：となりに実がなければ、あいている土の上に 実をつける
         const fr = BLOCKS[id].fruit; let has = false;
         for (let d = 0; d < 4; d++) if (this.getBlock(x + F4[d][0], y, z + F4[d][1]) === fr) has = true;
         if (!has) { const d = F4[(Math.random() * 4) | 0], nx = x + d[0], nz = z + d[1], cur = this.getBlock(nx, y, nz), bl = this.getBlock(nx, y - 1, nz); if ((cur === 0 || SHAPE[cur] === S_CROSS) && (SOIL[bl] || bl === B.farmland)) this.setBlock(nx, y, nz, fr, 0); }
       }
-    } else if (id === B.farmland) {
+    } else if (id === B.subako) NAKA.fill(this, x, y, z, meta);
+    else if (id === B.farmland) {
       if (!this.areaLoaded(x, z, 4)) return;
       let wet = this.wx > 0 && (this.getLightRaw(x, y + 1, z) >> 4) === 15 && !SEASON.cold(this, this.biomeAt(x, z));   // 雨に ぬれる（雪の所・かわいた所は べつ）
       for (let dz = -4; dz <= 4 && !wet; dz++) for (let dx = -4; dx <= 4; dx++) if (this.getBlock(x + dx, y, z + dz) === B.water || this.getBlock(x + dx, y + 1, z + dz) === B.water) { wet = true; break; }

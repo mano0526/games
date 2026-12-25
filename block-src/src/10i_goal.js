@@ -5,7 +5,7 @@ const GOAL_SEQ = ['wood', 'planks', 'table', 'wpick', 'stone', 'spick', 'furnace
 const GOAL_MAKE = {
   planks: [B.planks_oak], table: [B.crafting_table, '地面に 置こう'], wpick: [I.wood_pick], spick: [I.stone_pick], furnace: [B.furnace, '置いて 使おう'], torch: [B.torch], bed: [B.bed, '夜に 置いて 使おう'], ipick: [I.iron_pick], bread: [I.bread],
   farm: [I.wood_hoe, '土に むけて 使おう'], fish: [I.rod, '水に むけて 使おう'], tomo: [B.tomoshibi, '家のそばに 置こう'], suwaru: [B.isu, '置いて 使おう'], kazaru: [B.tana, 'かべに つけて、物を持って 使おう'], shoiko: [I.shoiko, '手に持って 使おう'], ana1: [B.ooana, '置いて 使おう'], ryouri: [B.nabe, '置いて、材料を 3つ 入れよう'],
-  jidou: [B.tsumitori, '作物の列に 顔を むけて 置こう'], michi: [B.michi, '拠点と 遠い所に 置こう'], shashin: [I.utsushi, '手に持って 使おう'], sashi: [I.sashigane, '同じブロックを 持って、かべや床に 使おう'], boat: [I.boat, '水に むけて 使おう'], cart: [I.cart, 'レールの上に 置こう'], bow: [I.bow], shield: [I.shield, '持ち物の「盾」のマスへ'], boom: [B.hajike_box, '置いて 火打ち金で 火をつけよう'], ench: [B.ench_table, '置いて 使おう'], dpick: [I.diamond_pick], altar: [B.altar, '置いて 使おう'], flint: [I.flint_steel], eye: [I.hoshi_eye],
+  hachi: [B.subako, '花と 畑の そばに 置こう'], jidou: [B.tsumitori, '作物の列に 顔を むけて 置こう'], michi: [B.michi, '拠点と 遠い所に 置こう'], shashin: [I.utsushi, '手に持って 使おう'], sashi: [I.sashigane, '同じブロックを 持って、かべや床に 使おう'], boat: [I.boat, '水に むけて 使おう'], cart: [I.cart, 'レールの上に 置こう'], bow: [I.bow], shield: [I.shield, '持ち物の「盾」のマスへ'], boom: [B.hajike_box, '置いて 火打ち金で 火をつけよう'], ench: [B.ench_table, '置いて 使おう'], dpick: [I.diamond_pick], altar: [B.altar, '置いて 使おう'], flint: [I.flint_steel], eye: [I.hoshi_eye],
 };
 const GOAL = {
   t: 0, key: '', okT: 0, okId: '', cur: '', recOf(id) { return RECIPES.find(r => r.out === id); },

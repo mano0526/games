@@ -34,7 +34,7 @@ const MICHI = {
     ui.close(true); if (game.inBed) game.wake(); game.save();
     // いっしょに 行く物：乗っていたウマと、ついてきている 自分のイヌ
     const was = new Set(ents), pals = []; if (player.ride) player.dismount();
-    for (const e of ents) { if (e.kind !== 'mob' || e.dead || e.remote || e.hp <= 0) continue; if (e.type === 'horse' ? !was.has(e) : e.type === 'dog' && e.tamer === meId() && !e.sit && !(e.nap > 0) && Math.hypot(e.x - player.x, e.z - player.z) < 16) pals.push(e); }
+    for (const e of ents) { if (e.kind !== 'mob' || e.dead || e.remote || e.hp <= 0) continue; if (e.type === 'horse' ? !was.has(e) : (e.type === 'dog' || e.type === 'neko') && e.tamer === meId() && !e.sit && !(e.nap > 0) && Math.hypot(e.x - player.x, e.z - player.z) < 16) pals.push(e); }
     if (pals.length) ents = ents.filter(e => !pals.includes(e));
     sfx('warp'); ui.flash(); player.food -= c; player.x = p.x + 0.5; player.y = p.y + 1.4; player.z = p.z + 0.5; player.vx = player.vy = player.vz = 0; player.fallDist = 0; player.brk = null; player.gateWait = true; game.needSafeSpot = 0;
     game.arrive = { kind: 'michi', m: p, from: w.dim, done: false, pals, c }; game.state = 'loading'; game.loadT = 0; game.acc = 0; game.isNew = false;
