@@ -19,7 +19,7 @@ export class Support{
   else{const p=at||this.aim(m);if(!p||p.bad){G.ev('supno',{m,w:p?'roof':'far'});return 0}this.A.push({id:++this.id,k:'f',team:m.team,by:m,x:p.x,y:p.y,z:p.z,age:9,t:2,n:6,all:0})}
   m.mo=0;G.ev('support',{m,k:m.sup,p:m.sup==='m'?this.A[this.A.length-1]:null});return 1}
  step(dt){const G=this.G;for(const t of[0,1])if(this.rv[t]>0){this.rv[t]-=dt;for(const e of G.men)if(e.alive&&e.team!==t)G.know(t,e,1)}
-  for(const a of this.A){a.t-=dt;a.all+=dt;if(a.t>0)continue;a.n--;a.t=rnd(.22,.42);const q=rnd(6.283),r=Math.sqrt(Math.random())*3.4;let x=cl(a.x+Math.cos(q)*r,-23,23),z=cl(a.z+Math.sin(q)*r,-16,14.4);if(this.roof(x,a.y,z)){x=a.x;z=a.z}const y=Math.max(0,G.ph.ground(x,z,a.y+2.5));G.ev('mshell',{x,y,z,by:a.by});G.blast({x,y:y+.15,z},a.by,4.6,118,'m')}this.A=this.A.filter(a=>a.n>0)}
+  for(const a of this.A){a.t-=dt;a.all+=dt;if(a.t>0)continue;a.n--;a.t=rnd(.22,.42);const q=rnd(6.283),r=Math.sqrt(Math.random())*3.4;let x=cl(a.x+Math.cos(q)*r,this.G.C.b[0]+.6,this.G.C.b[1]-.6),z=cl(a.z+Math.sin(q)*r,this.G.C.b[2]+.4,this.G.C.b[3]-.1);if(this.roof(x,a.y,z)){x=a.x;z=a.z}const y=Math.max(0,G.ph.ground(x,z,a.y+2.5));G.ev('mshell',{x,y,z,by:a.by});G.blast({x,y:y+.15,z},a.by,4.6,118,'m')}this.A=this.A.filter(a=>a.n>0)}
  // COMの使い方：強いCOMほど 早く気づく
  think(m,dt){if(!this.on(m)||m.mo<SUP[m.sup].c||this.G.lvl(m)<1)return;m.supT=(m.supT??rnd(1,4))-dt;if(m.supT>0)return;m.supT=rnd(.5,1.4);const G=this.G,A=m.ai;
   if(m.sup==='h'){if(m.hp<55||m.am[m.w].r<G.wp(m).mag)this.use(m);return}

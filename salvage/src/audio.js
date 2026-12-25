@@ -1,6 +1,7 @@
 // 音：曲・効果音・海は 作っておいた物（salvage-src/sound/ で作る。snd/）を 鳴らす。読みこむまで・読めない時は その場の合成（下の switch と seq）
 import { SET } from './input.js'; import { clamp, rnd } from './util.js';
 let C = null, OUT, SFX, BGM, AMB, REV, NB, PB, DUK, UW, WET; const now = () => C.currentTime; const gv = () => { try { const v = parseFloat(localStorage.getItem('gm_vol')); return v >= 0 ? v : 1; } catch { return 1; } };
+const SMALL = /^(step|splat|slop|splash|dive|rise|wind|hit|kill|snarl|throw|fire\d)$/, CUE = /^(v\d+|bell|horn|hurtb|near|bite)$/;
 export const SND = {
   init() {
     if (C) { if (C.state === 'suspended') C.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; C = new AC(); OUT = C.createGain(); const cp = C.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; cp.attack.value = .003; cp.release.value = .16; OUT.connect(cp).connect(C.destination); SFX = C.createGain(); BGM = C.createGain(); AMB = C.createGain(); SFX.connect(OUT); DUK = C.createGain(); UW = C.createBiquadFilter(); UW.type = 'lowpass'; UW.frequency.value = 18000; UW.Q.value = .5; WET = C.createBiquadFilter(); WET.type = 'lowpass'; WET.frequency.value = 18000; WET.Q.value = .5; BGM.connect(DUK).connect(UW).connect(OUT); AMB.connect(WET).connect(OUT);
@@ -55,7 +56,10 @@ export const SND = {
   tone(o, f0, f1, t, g, ty = 'sine', dl = 0, at = .003) { const a = C.createOscillator(), e = C.createGain(), T = now() + dl; a.type = ty; a.frequency.setValueAtTime(f0, T); a.frequency.exponentialRampToValueAtTime(Math.max(8, f1), T + t); e.gain.setValueAtTime(0, T); e.gain.linearRampToValueAtTime(g, T + at); e.gain.exponentialRampToValueAtTime(.0006, T + t); a.connect(e).connect(o); a.start(T); a.stop(T + t + .02); },
   noise(o, f0, f1, t, g, ty = 'bandpass', q = 1, dl = 0, at = .002, br) { const s = C.createBufferSource(), f = C.createBiquadFilter(), e = C.createGain(), T = now() + dl; s.buffer = br ? PB : NB; s.loop = true; f.type = ty; f.Q.value = q; f.frequency.setValueAtTime(f0, T); f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), T + t); e.gain.setValueAtTime(0, T); e.gain.linearRampToValueAtTime(g, T + at); e.gain.exponentialRampToValueAtTime(.0006, T + t); s.connect(f).connect(e).connect(o); s.start(T, Math.random() * 1.5); s.stop(T + t + .02); },
   play(k, p, v = 1, a = 0) {
-    if (!C || C.state !== 'running') return; const t = now(); this.lt ||= {}; const gap = { splat: .035, hit: .03, fire0: .02, splash: .05, roll: .09, blast: .05, slop: .05, kill: .03, step: .05 }[k] || 0; if (gap && t - (this.lt[k] || 0) < gap) return; this.lt[k] = t; if (this.smp(k, p, v, a)) return; const o = this.at(p, v, { boom: .5, roar: .7, slam: .5, bolt: .8, horn: .8, deliver: .3, quota: .4 }[k] ?? .10); if (!o) return; const N = (...q) => this.noise(o, ...q), O = (...q) => this.tone(o, ...q), r = rnd(.94, 1.06);
+    if (!C || C.state !== 'running') return; const t = now(); this.lt ||= {}; const gap = { splat: .035, hit: .03, fire0: .02, splash: .05, roll: .09, blast: .05, slop: .05, kill: .03, step: .05 }[k] || 0; 
+    // 優先順位：こまかい音（SMALL）は 聞こえる大きさ l で くらべ、小さい物ほど 間を あける。敵の合図（CUE）が 鳴っている間は こまかい音を 少し さげる
+    if (SMALL.test(k)) { const d = p ? Math.hypot(p[0] - this.lis.x, p[1] - this.lis.y, p[2] - this.lis.z) : 0, l = v / (1 + d * d * .012), q = this.lt[k]; if (l < .05) return; if (q && t - q.t < (l > .4 ? gap : Math.max(gap, .03) * (l > .15 ? 2.2 : 4)) && l < q.l * 1.4) return; this.lt[k] = { t, l }; if (t < this.cue && l < .4) v *= .6; }
+    else { if (gap && t - (this.lt[k] || 0) < gap) return; this.lt[k] = t; if (CUE.test(k)) this.cue = t + .55; } if (this.smp(k, p, v, a)) return; const o = this.at(p, v, { boom: .5, roar: .7, slam: .5, bolt: .8, horn: .8, deliver: .3, quota: .4 }[k] ?? .10); if (!o) return; const N = (...q) => this.noise(o, ...q), O = (...q) => this.tone(o, ...q), r = rnd(.94, 1.06);
     switch (k) {
       case 'fire0': N(2600 * r, 700, .07, .34, 'bandpass', .8); O(420 * r, 110, .06, .30, 'triangle'); O(980 * r, 300, .045, .10, 'square'); break;
       case 'plop': O(330, 760, .09, .3); N(900, 1600, .08, .12, 'bandpass', 3, .05); break;
@@ -75,6 +79,7 @@ export const SND = {
       case 'egg': O(1568 * r, 1568 * r, .12, .06, 'sine'); break;
       case 'throw': N(700, 1900, .12, .14, 'bandpass', 1.2); break;
       case 'deliver': { const sc = [0, 2, 4, 7, 9], f = 523.25 * Math.pow(2, (sc[a % 5] + 12 * Math.min(2, Math.floor(a / 5) % 3)) / 12); O(f, f, .5, .26, 'triangle'); O(f * 2, f * 2, .6, .12, 'sine'); O(f * 3.01, f * 3, .25, .05, 'sine'); N(900, 300, .15, .22, 'lowpass', 1); break; }
+      case 'clear': [[233, 294, 349], [262, 330, 392], [294, 370, 440, 587]].forEach((c, i) => c.forEach(f => O(f, f, i < 2 ? .22 : 1.4, .2, 'sawtooth', i * .27))); O(147, 73, .5, .5, 'sine', .54); break;
       case 'quota': [523, 659, 784, 1047, 1319].forEach((f, i) => { O(f, f, .9, .2, 'triangle', i * .085); O(f * 2, f * 2, .6, .08, 'sine', i * .085); }); break;
       case 'jump': N(500, 1500, .12, .16, 'bandpass', 1.1); O(210, 380, .11, .12); break; case 'land': N(420, 120, .10, .32 * Math.min(1, a / 7 + .3), 'lowpass', 1); break; case 'step': N((a ? 1500 : 700) * r, 260, .06, a ? .11 : .10, 'lowpass', 1.4); if (!a) O(120 * r, 70, .05, .10); break;
       case 'dive': N(1100, 260, .20, .30, 'lowpass', 2.2); O(420, 130, .16, .16); break; case 'rise': N(300, 1500, .16, .22, 'lowpass', 2); O(160, 420, .13, .12); break;
