@@ -130,3 +130,17 @@ body:has(#tch:not([hidden])) #cmb{right:auto;left:calc(3*var(--s) + env(safe-are
 .pp .hl{font-size:0}.pp #pc .o,.pp .o.wk{display:block;text-align:center}.pp #pc .o svg{height:calc(9*var(--s));margin:0 auto calc(.6*var(--s))}.pp .o.wk{flex:1}.pp .ft .b.go{font:900 calc(2.2*var(--s))/1.2 Zkg;padding:.72em 1.4em}.pp .tl{justify-content:flex-start;padding-top:calc(6*var(--s))!important}.cr.me{width:calc(5.8*var(--s))}
 @media (max-height:480px) and (orientation:landscape){.pp .tl{padding-top:14px!important}.pp #pc .o svg{height:62px}.pp .ft .b.go{font-size:16px}.pp .pk .o{min-height:40px}}
 @media (orientation:portrait){.pp{background:linear-gradient(#17110d40,#17110d20 30%,#17110dd0 50%)}.pp .tl{justify-content:flex-end;padding-bottom:7vw!important}.pp .tl>div:first-child{min-height:88vw}.pp #pc .o svg{height:22vw}.pp .ft .b.go{font-size:4.8vw}.pp .hnd .o{min-height:42px}}
+/* 記録帳：場所ごとに 1行、こえた段だけ 光る */
+.bk .bd{justify-content:space-between!important;padding:calc(.8*var(--s)) calc(1.4*var(--s))}.bk .bd em{width:auto;font-size:calc(1.8*var(--s));white-space:nowrap}.bk .bd small{font-size:calc(1.45*var(--s))}.bk .bd>div{display:flex;gap:calc(.5*var(--s))}.bk .bd i{width:2em;margin:0;font:400 calc(1.6*var(--s))/2em Dela;background:#17110d;color:#6f6250;text-align:center}.bk .bd i.s{background:var(--a);color:#17110d}
+#tool:not([hidden])~#hint{visibility:hidden}
+@media (pointer:coarse) and (orientation:landscape){.pn{--s:max(1.05vw,8.8px)}.bx{max-width:96vw}}
+@media (pointer:coarse) and (hover:none){.ky,#k0{display:none!important}}
+@media (orientation:portrait){.pn:not(:has(.rz)){--s:2.15vw}.bx{width:94vw!important}.bx .g2{grid-template-columns:1fr}.bx .row{font-size:4vw;padding:.75em 1em}.bk figure{gap:2vw}.bk strong{font-size:3.7vw}.bk small{font-size:3vw!important}.bk .bd{display:block}.bk .bd em{display:block;font-size:4vw}.bk .bd>div{margin-top:1.4vw;gap:1.2vw}.bk .bd i{flex:1;width:auto;font-size:3.4vw}.bt span{flex:1 1 30%;font-size:3.4vw}.hw{grid-template-columns:1fr 1fr!important}.hw figure{font-size:3.4vw}.hw+p{font-size:3.5vw}#tm small{font-size:calc(1.8*var(--s))}}
+@media (pointer:coarse) and (orientation:portrait){#ban{top:calc(19*var(--s) + env(safe-area-inset-top))}#hud:not(.pl) #hint{top:calc(19*var(--s) + env(safe-area-inset-top))}#tool{top:30%!important}}
+@media (pointer:coarse){#tm small{font-size:calc(1.9*var(--s))}.cr:not(.x){font-size:max(10px,calc(1.2*var(--s)))}.pl .cr:not(.x){font-size:0}#tool small{font-size:11px}}
+@media (pointer:coarse) and (orientation:portrait){#ban,#hud:not(.pl) #hint{top:calc(21.5*var(--s) + env(safe-area-inset-top))}#tool{top:33%!important}}
+@media (pointer:coarse),(max-height:800px){.bx>.ft{position:sticky;bottom:calc(-1*var(--s));margin-top:calc(.8*var(--s))}.bx>.ft .b.go{font-size:calc(2.6*var(--s));box-shadow:0 0 0 calc(.5*var(--s)) #211811}}
+@media (pointer:coarse) and (orientation:landscape){.pn{--s:max(.98vw,8.4px)}}
+#mk .atk svg{animation:atk .16s infinite alternate;background:#e02a12;border-radius:50%;padding:.15em;box-shadow:0 0 0 .22em #fff,0 0 1.2em #ff3b1a}#mk .far.atk svg{width:calc(4.6*var(--s));height:calc(4.6*var(--s))}@keyframes atk{to{transform:scale(1.22)}}
+.bx>.ft{background:#211811;z-index:1}
+@media (pointer:coarse),(max-height:800px){.bx>.ft{bottom:calc(-2.6*var(--s));padding:calc(.6*var(--s)) 0 calc(1*var(--s))}}
