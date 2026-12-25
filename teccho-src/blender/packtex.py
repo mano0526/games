@@ -17,6 +17,7 @@ def prop(n):
     if not NEW or n in NEW: sv(n+'_c',c,72); sv(n+'_n',np.dstack([r,nn[...,1],nn[...,2]]),74)
 def misc():
     a=cv2.imread(f'{S}/tp/decal.png',-1); Image.fromarray(a[...,[2,1,0,3]]).save(f'{D}/decal.webp',quality=88,exact=True)
+    if os.path.exists(f'{S}/tp/decal2.png'): Image.fromarray(cv2.imread(f'{S}/tp/decal2.png',-1)[...,[2,1,0,3]]).save(f'{D}/decal2.webp',quality=88,exact=True)
     if NEW: return
     for n,s in(('terlenka','cloth'),('bi_stretch','knit'),('fabric_leather_01','leather')):
         c=cv2.imread(f'{S}/tex/{n}/c_1k.jpg'); nn=cv2.imread(f'{S}/tex/{n}/n_1k.jpg'); r=cv2.imread(f'{S}/tex/{n}/r_1k.jpg',0); g=c.astype(np.float32).mean(2); g=np.clip(g/g.mean()*128,0,255); sv(s+'_d',np.dstack([g,nn[...,1],nn[...,2]]),80)   # B=明るさ G=ny R=nx

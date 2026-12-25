@@ -168,6 +168,21 @@ put('hith',soft(layer(.20,(norm(clk[0]),0,.6,.9),(kn[0],0,.8,1.7),(norm(clk[1]),
 put('kill',soft(layer(.45,(pu,0,1.,.8),(kn[2],.0,.6,1.0),(norm(clk[1]),.07,.45,.6),(swp(.4,130,52,16,12),0,1.1,1)),3200),.95)
 put('ui',layer(.08,(norm(clk[0]),0,1,.8)),.7); put('ui2',layer(.18,(norm(clk[0]),0,.6,.7),(norm(clk[1]),.05,1,.85)),.8)
 
+# ---- 戦場の 仕掛け：駅の 警報・警笛・電車の 通過、採石場の サイレン
+def harm(f,n,ks): t=np.cumsum(f)/SR*2*np.pi if np.ndim(f) else np.arange(n)/SR*2*np.pi*f; return sum(g*np.sin(t*k+k) for k,g in ks)
+def tbell():      # 「ブーッ、ブーッ」：低い ブザーを 3回（高い ベルは 使わない）
+    n=int(2.7*SR); d=np.zeros(n)
+    for k in range(3): m=int(.52*SR); t=np.arange(m)/SR; x=np.tanh(1.8*(harm(392,m,[(1,1),(2,.5),(3,.35),(5,.12)])+.8*harm(330,m,[(1,1),(2,.4),(3,.3)])))*np.minimum(1,t*90)*np.minimum(1,(m-np.arange(m))/(.05*SR)); add(d,x,.86*k)
+    return lo(d,2100)
+def thorn(): n=int(1.5*SR); t=np.arange(n)/SR; return lo(np.tanh(1.5*sum(harm(f*(1-.02*np.exp(-t*18)),n,[(1,1),(2,.7),(3,.5),(4,.25)]) for f in(277,349,415))/2),2600)*np.minimum(1,t*28)*np.minimum(1,(n-np.arange(n))/(.35*SR))
+def train():      # 近づく 風 → 車輪の うなりと 継ぎ目の 2つ打ち → 遠ざかる
+    n=int(5.6*SR); t=np.arange(n)/SR; en=np.interp(t,[0,.9,1.5,4.3,5.6],[0,.35,1,.9,0]); rb=norm(lo(nz(n),170,3))*1.2+norm(bp(nz(n),170,700))*.55+norm(bp(nz(n),700,3200))*.24*(1+.35*lo(nz(n),9)*30); d=rb*en; ir=[norm(rd(f'impact-sounds/impactMetal_heavy_{i:03d}')) for i in range(5)]
+    for k in range(9):
+        a=1.05+k*.40
+        for o in(0,.085): x=lo(rate(ir[k%5],.55*R.uniform(.96,1.04)),1700); add(d,x*np.exp(-np.arange(len(x))/SR*11),a+o,.85*np.interp(a,[1,1.6,4.2,4.8],[.4,1,.9,.4]))
+    return detone(np.tanh(norm(d)*1.9),10)*np.minimum(1,(n-np.arange(n))/(.8*SR))
+def siren(): n=int(6.2*SR); t=np.arange(n)/SR; f=np.interp(t,[0,1.6,2.3,3.4,4.1,6.2],[150,430,430,300,430,170]); return lo(np.tanh(1.6*harm(f,n,[(1,1),(2,.6),(3,.4),(4,.2)])),1900)*np.minimum(1,t*2.2)*np.minimum(1,(n-np.arange(n))/(1.1*SR))
+put('tbell',tbell(),.8); put('thorn',thorn(),.85); put('train',train(),.95); put('siren',siren(),.8)
 # ---- まとめる：先頭に「合図の 1つぶ」。mp3 の ずれを ここで 測る
 def lou(x): y=hi(x,90,1); y=y+.6*hi(y,1600,1); w=int(.05*SR); c=np.cumsum(np.r_[0,np.pad(y,(0,w))**2]); return np.sqrt((c[w:]-c[:-w]).max()/w)
 def even(C):   # 同じ音の ちがう 録り方どうしを 同じ 大きさに（近い・遠いが 聞き分けられるように）
