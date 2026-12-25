@@ -131,7 +131,7 @@ export class Sim{
  newBowl(type,id){if(this.clean()<=0)return 'nobowl';const i=this.bowls.indexOf(null);if(i<0)return 'full';const c=this.orderFor(type);id=id||'b'+this.bid++;const b=this.reg?.get(id)||{};this.reg?.set(id,b);this.bowls[i]=Object.assign(b,{id,i,type,amt:0,soup:0,q:0,temp:1,nd:null,tops:{},cid:c?c.id:0,n:0});this.e('bowl',{i});return this.bowls[i]}
  nextSoup(pot){return this.bowls.find(b=>b&&b.amt>0&&b.soup<=0&&MENU[b.type].pot===pot)||null}
  nextNd(){return this.bowls.filter(b=>b&&b.soup>0&&!b.nd).sort((a,b)=>a.temp-b.temp)[0]||null}
- pourSoup(b,pot,a){const p=this.s.pots[pot];a=Math.min(a,p.w);if(a<=0)return;const t=b.soup+a;b.q=(b.q*b.soup+p.q*(1-p.sc*.25)*a)/t;b.soup=t;b.temp=1;p.w-=a;this.e('soup',{b})}
+ pourSoup(b,pot,a){const p=this.s.pots[pot];a=Math.min(a,p.w);if(a<=0)return;const t=b.soup+a;b.q=(b.q*b.soup+p.q*(1-p.sc*.25)*a)/t;b.soup=t;b.temp=1;p.w-=a/(1+.24*(this.hc()-1));this.e('soup',{b})}
  lift(i,shake,to){const h=this.holes[i];if(!h)return null;const kc=this.cs.find(c=>c.kaeo&&c.st==='wait');const b=to&&this.bowls.includes(to)&&!to.nd&&to.soup>0?to:this.nextNd();if(!b&&!kc)return null;this.holes[i]=null;const nd={t:h.t,wet:cl(1-shake),f:firmOf(h.t)};
   if(kc&&(!b||kc.wait/kc.pat>.7)){this.kaeServe(kc,nd);return {kae:kc}}b.nd=nd;this.e('noodle',{b});return {b}}
  kaeServe(c,nd){const d=Math.abs(nd.f-c.o.f);c.res.s=cl(c.res.s+(nd.f===4||nd.f<0?-14:d===0?8:d===1?0:-8),0,100);c.kaeo=0;c.st='eat';c.t=0;c.eatT=c.f.eat*.6;c.ate=0;const v=150;this.s.money+=v;this.day.sales+=v;this.e('kaeok',{c,nd,v})}
@@ -185,14 +185,14 @@ const ok=v=>v?0:'gone';const B=(S,id)=>S.findB(id),C=(S,id)=>S.cust(id);
 export const OPS={
  take:(S,p,c)=>{const q=C(S,c);return q?ok(S.take(q)):'gone'},
  collect:(S,p,i)=>ok(S.collect(S.seats[i])),clear:(S,p,i)=>ok(S.clear(S.seats[i])),pick:(S,p,i)=>S.pick(p,S.seats[i]),ret:(S,p)=>S.ret(p),
- drop:(S,p,i)=>S.drop(i),bowl:(S,p,t,id)=>{const e=S.findB(id);return e||S.newBowl(t,id)},
+ drop:(S,p,i)=>S.drop(i),bowl:(S,p,t,id)=>{const e=S.findB(id)||S.newBowl(t,id);if(e&&e.id)e.w=p;return e},
  amt:(S,p,b,v)=>{const q=B(S,b);if(!q)return 'gone';if(q.soup>0)return 'late';q.amt=cl(+v||0,0,1.15);return 0},
  // スープは「ここまで 入れた」で 送る（同じ物が 2回 とどいても ふえない）
- pour:(S,p,b,pot,to)=>{const q=B(S,b);if(!q)return 'gone';const a=Math.min(1.3,+to||0)-q.soup;if(a>0)S.pourSoup(q,pot,a);return 0},
+ pour:(S,p,b,pot,to)=>{const q=B(S,b);if(!q)return 'gone';const a=Math.min(1.3,+to||0)-q.soup;q.w=p;if(a>0)S.pourSoup(q,pot,a);return 0},
  lift:(S,p,i,sh,b)=>S.lift(i,cl(+sh||0),b?B(S,b):null),
- top:(S,p,k,b,n)=>{const q=B(S,b);if(!q)return 'gone';if(n&&(q.tops[k]||0)>=n)return q;return S.top(k,q)},
+ top:(S,p,k,b,n)=>{const q=B(S,b);if(!q)return 'gone';q.w=p;if(n&&(q.tops[k]||0)>=n)return q;return S.top(k,q)},
  serve:(S,p,b,c)=>{const q=B(S,b),w=C(S,c);if(!q||!w)return 'gone';return S.serve(q,w)},
- pass:(S,p,b)=>{const q=B(S,b);return q?S.toPass(q):'gone'},grab:(S,p,b)=>{const q=B(S,b);return q?S.grab(p,q):'gone'},put:(S,p)=>S.put(p),
+ pass:(S,p,b)=>{const q=B(S,b);if(q)q.w=p;return q?S.toPass(q):'gone'},grab:(S,p,b)=>{const q=B(S,b);if(q)q.w=p;return q?S.grab(p,q):'gone'},put:(S,p)=>S.put(p),
  trash:(S,p,b)=>{const q=B(S,b);if(!q)return 'gone';S.trash(q);return 0},wash:S=>ok(S.wash1()),wipe:(S,p,id)=>{const q=S.spots.find(x=>x.id===id);if(!q)return 'gone';S.wipe(q);return 0},
  heat:(S,p,i)=>{S.heat(i);return 0},skim:(S,p,i)=>{S.skim(i);return 0},water:(S,p,i)=>{S.water(i);return 0},bone:(S,p,i)=>S.bone(i),simmer:(S,p)=>{S.sm=(S.sm??3);if(S.sm<1||S.svc)return 'no';S.sm--;S.simmer(60);return 0},
  buy:(S,p,k,n)=>S.svc?'no':S.buy(k,Math.min(60,Math.max(1,n|0))),up:(S,p,k)=>ok(S.upgrade(k)),hire:(S,p,id)=>S.hire(id),

@@ -2,7 +2,7 @@
 // 部屋主＝Host（計算する）、参加者＝Client（先に 動かして見せ、部屋主の 答えに あわせる）
 import {Sim,FOLK,SEAT,turn} from './sim.js';
 const r3=v=>Math.round(v*1000)/1000,r2=v=>Math.round(v*100)/100;
-export const COPV=1;                                           // 通信の版
+export const COPV=2;                                           // 通信の版
 const D=b=>b&&b.id;
 // ---- 店の ようすを 小さな 塊に 分ける：[ゆっくり変わる中身, 時間で動く値]
 export function pack(S){const o={},s=S.s;const {pots,stock,hist,...sv}=s;
@@ -11,7 +11,7 @@ export function pack(S){const o={},s=S.s;const {pots,stock,hist,...sv}=s;
  o.m=[[S.phase,V?[V.k,V.len,V.n,V.closed,V.h0,V.h1]:0,S.dirty,S.done?1:0,S.sm??3,S.combo,S.ek,S.easy],[V?r2(V.t):0,r2(S.hour)]];
  o.s=[S.seats.map(x=>[x.money,r2(x.mess),x.dish?[D(x.dish.b),r2(x.dish.left)]:0])];o.k=[S.crew];o.hd=[Object.fromEntries(Object.entries(S.hand).map(([k,h])=>[k,[h.d||0,h.ty||[]]]))];
  o.d=[S.day];o.sp=[S.spots];
- const bw=(b,at)=>{o['b'+b.id]=[[b.type,r3(b.amt),r3(b.soup),r2(b.q),b.tops,b.cid,b.nd?[r3(b.nd.wet),b.nd.f]:0,at],[r3(b.temp),b.nd?r2(b.nd.t):0]]};
+ const bw=(b,at)=>{o['b'+b.id]=[[b.type,r3(b.amt),r3(b.soup),r2(b.q),b.tops,b.cid,b.nd?[r3(b.nd.wet),b.nd.f]:0,at,b.w||0],[r3(b.temp),b.nd?r2(b.nd.t):0]]};
  S.bowls.forEach((b,i)=>b&&bw(b,['b',i]));S.pass.forEach((b,i)=>b&&bw(b,['p',i]));for(const k in S.hand)if(S.hand[k].b)bw(S.hand[k].b,['h',k]);S.seats.forEach((x,i)=>x.dish&&bw(x.dish.b,['d',i]));
  for(const c of S.cs){if(c.bowl)bw(c.bowl,['c',c.id]);const r=c.res;o['c'+c.id]=[[c.who,c.st,c.seat?S.seats.indexOf(c.seat):-1,c.o,r3(c.pat),c.sp,c.path.map(p=>p.map(r2)),c.sit?1:0,c.kaeo?1:0,c.kae?1:0,c.eatT||0,c.payT||0,r?{s:r3(r.s),perfect:r.perfect}:0],[r2(c.x),r2(c.z),r2(c.t),r2(c.wait),r3(c.ate||0),r2(c.h)]]}
  return o}
@@ -51,7 +51,7 @@ export class Client{
   const live=new Set();for(const k of all)if(k[0]==='c'){const id=+k.slice(1),[a,b]=R(k).d,g=age(k);let c=this.O.c.get(id);const nw=!c;if(nw){c={id,f:FOLK[a[0]],who:a[0],x:b[0],z:b[1],h:b[5],v:0,mood:1};this.O.c.set(id,c)}live.add(id);const u=up.has(k);c.st=a[1];c.seat=a[2]<0?null:S.seats[a[2]];c.o=a[3];c.pat=a[4];c.sp=a[5];c.sit=a[7];c.kaeo=a[8];c.kae=a[9];c.eatT=a[10];c.payT=a[11];if(a[12])c.res=Object.assign(c.res||{},a[12]);else c.res=null;c.t=b[2]+g;c.wait=b[3]+(c.st==='ask'||c.st==='wait'?g:0);c.ate=c.st==='eat'?Math.min(1,c.t/c.eatT):b[4];c.mood=1-c.wait/c.pat;c.bowl=null;if(u){c.path=a[6].map(p=>[...p]);if(Math.hypot(c.x-b[0],c.z-b[1])>.9||!c.path.length){c.x=b[0];c.z=b[1]}}if(!S.cs.includes(c)){S.cs.push(c);S.ev.push({k:'spawn',c})}}
   for(const c of [...S.cs])if(!live.has(c.id)){S.cs.splice(S.cs.indexOf(c),1);S.ev.push({k:'despawn',c});const o=this.O.c,id=c.id;setTimeout(()=>o.delete(id),4000)}
   R('s').d[0].forEach((q,i)=>{const x=S.seats[i];x.money=q[0];x.mess=q[1];x.c=null;x.dish=null});for(const c of S.cs)if(c.seat&&c.st!=='leave'&&c.st!=='gone')c.seat.c=c;
-  const bl=new Set();for(const k of all)if(k[0]==='b'){const id=k.slice(1),[a,b]=R(k).d,g=age(k);let o=this.O.b.get(id);if(!o)this.O.b.set(id,o={id});bl.add(id);const my=this.mine===id&&{amt:o.amt,soup:o.soup,q:o.q};Object.assign(o,{type:a[0],amt:a[1],soup:a[2],q:a[3],tops:{...a[4]},cid:a[5],nd:a[6]?{wet:a[6][0],f:a[6][1],t:b[1]+g*.3}:null,temp:a[2]>0?Math.max(.2,b[0]-g*.0085):1,n:0});if(my)Object.assign(o,{amt:Math.max(o.amt,my.amt),soup:Math.max(o.soup,my.soup),q:o.soup>my.soup?o.q:my.q});
+  const bl=new Set();for(const k of all)if(k[0]==='b'){const id=k.slice(1),[a,b]=R(k).d,g=age(k);let o=this.O.b.get(id);if(!o)this.O.b.set(id,o={id});bl.add(id);const my=this.mine===id&&{amt:o.amt,soup:o.soup,q:o.q};Object.assign(o,{type:a[0],amt:a[1],soup:a[2],q:a[3],tops:{...a[4]},cid:a[5],w:a[8],nd:a[6]?{wet:a[6][0],f:a[6][1],t:b[1]+g*.3}:null,temp:a[2]>0?Math.max(.2,b[0]-g*.0085):1,n:0});if(my)Object.assign(o,{amt:Math.max(o.amt,my.amt),soup:Math.max(o.soup,my.soup),q:o.soup>my.soup?o.q:my.q});
    const [w,at]=a[7];if(w==='b'){S.bowls[at]=o;o.i=at}else if(w==='p')S.pass[at]=o;else if(w==='h')(S.hand[at]??={}).b=o;else if(w==='d')S.seats[at].dish={b:o,left:R('s').d[0][at][2]?.[1]??.1};else{const c=this.O.c.get(at);if(c)c.bowl=o}}
   for(const k in S.hand)if(!S.hand[k].b&&!S.hand[k].d)delete S.hand[k];
   // まだ 答えの 来ていない 自分の手を もう一度
