@@ -7,9 +7,9 @@ def build(at, FAST=True):
     root = link(D.objects.new('hero', None)); skin = mat('skin', lambda t, b: (t.set(b.inputs['Base Color'], t.mix(t.noise(t.co.outputs['Object'], 9, 6), (.30, .135, .075), (.46, .235, .145))), t.set(b.inputs['Roughness'], t.ramp(t.noise(t.co.outputs['Object'], 90, 4), [(.3, .38), (.7, .56)])), b.inputs['Subsurface Weight'].__setattr__('default_value', .18), b.inputs['Subsurface Radius'].__setattr__('default_value', (.012, .004, .002)), t.set(b.inputs['Normal'], t.bump(t.vor(t.co.outputs['Object'], 420), .18, .0006))))
     # 体（布が 当たる 相手）
     B = [((0, 0, 1.18), (.165, .105, .2)), ((0, -.01, 1.36), (.19, .11, .12)), ((0, .01, .98), (.15, .115, .13)), ((0, .015, 1.5), (.062, .062, .1)), ((0, 0, 1.44), (.13, .07, .05))]
-    AR, AL = [(.2, .0, 1.41), (.275, .03, 1.16), (.25, -.19, 1.02)], [(-.2, .0, 1.41), (-.285, .02, 1.14), (-.3, -.09, .9)]
+    AR, AL = [(.182, .0, 1.375), (.262, .03, 1.14), (.25, -.19, 1.02)], [(-.182, .0, 1.375), (-.27, .02, 1.12), (-.3, -.09, .9)]
     def limb(a, b, r0, r1, n=7): return [((tuple(np.array(a) + (np.array(b) - np.array(a)) * t)), (r0 + (r1 - r0) * t,) * 3) for t in np.linspace(0, 1, n)]
-    for A in (AR, AL): B += limb(A[0], A[1], .062, .046) + limb(A[1], A[2], .043, .031)
+    for A in (AR, AL): B += limb((A[0][0] * .25, .012, 1.452), A[0], .05, .058) + limb(A[0], A[1], .058, .046) + limb(A[1], A[2], .043, .031)
     body = blob('hero_body', B, .012, 5); body.data.materials.append(skin); body.parent = root
     legs = blob('hero_legs', [((0, .01, .93), (.165, .125, .1))] + sum([limb((s * .09, .01, .88), (s * .105, -.01, .48), .1, .072, 9) + limb((s * .105, -.01, .48), (s * .11, .02, .14), .075, .066, 9) for s in (1, -1)], []), .012, 4); legs.parent = root
     v, n, t = npmesh(legs); w = np.sin(v[:, 2] * 62 + vnoise3(v, 6)[:, 0] * 7) * np.exp(-((v[:, 2] - .47) / .16) ** 2) + vnoise3(v, 13)[:, 1] * 1.1; v += n * (w * .0055)[:, None]; legs.data.vertices.foreach_set('co', v.ravel())
@@ -23,7 +23,7 @@ def build(at, FAST=True):
     legs.data.materials.append(mat('pants', cloth((.13, .105, .075), (.27, .225, .165))))
     # 法被：大きめの 筒を きせて 重力で 落とす
     C = [((0, 0, z), (.215 + (1.42 - z) * .09, .145 + (1.42 - z) * .1, .09)) for z in np.linspace(.84, 1.36, 12)] + [((0, 0, 1.43), (.14, .09, .045))]
-    for A in (AR, AL): C += limb((A[0][0], A[0][1], A[0][2] + .005), A[1], .07, .09, 9) + limb(A[1], tuple(np.array(A[1]) + (np.array(A[2]) - np.array(A[1])) * .38), .09, .105, 4)
+    for A in (AR, AL): C += limb((A[0][0] * .3, .012, 1.448), (A[0][0], A[0][1], A[0][2] + .004), .062, .068, 7) + limb((A[0][0], A[0][1], A[0][2] + .004), A[1], .068, .09, 9) + limb(A[1], tuple(np.array(A[1]) + (np.array(A[2]) - np.array(A[1])) * .38), .09, .105, 4)
     coat = blob('happi', C, .0115 if FAST else .0095, 5); bm = bmesh.new(); bm.from_mesh(coat.data); kill = []
     for f in bm.faces:
         c = f.calc_center_median(); k = c.z < .845 or (c.z > 1.455 and abs(c.x) < .085) or (c.y < -.06 and abs(c.x) < .035 + max(0, c.z - 1.2) * .12)
@@ -33,7 +33,7 @@ def build(at, FAST=True):
         if k: kill.append(f)
     bmesh.ops.delete(bm, geom=kill, context='FACES'); bm.to_mesh(coat.data); bm.free(); vg = coat.vertex_groups.new(name='pin'); v, n, t = npmesh(coat)
     for i, p in enumerate(v):
-        w = 1.0 if p[2] > 1.415 and abs(p[0]) < .19 else .0
+        w = 1.0 if p[2] > 1.445 - abs(p[0]) * .3 and abs(p[0]) < .15 else .0
         if 1.0 < p[2] < 1.045 and abs(p[0]) < .2: w = .85   # 帯の 所
         if w: vg.add([i], w, 'REPLACE')
     for o in (body, legs): m = o.modifiers.new('c', 'COLLISION'); o.collision.thickness_outer = .006; o.collision.cloth_friction = 12
