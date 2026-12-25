@@ -61,7 +61,7 @@ def lmpack(X):
     a=np.load(f'{S}/lm{X}.npy'); ok=a.sum(-1)>0; a=oidn(a); LM=float(np.percentile(a[ok].max(-1),99.7)); im=(np.clip(a/LM,0,1)**(1/3)*255).round().astype('u1')
     k=np.ones((3,3),np.uint8); bad=~ok; f=im.copy()
     for _ in range(3): d=cv2.dilate(f*(~bad)[...,None].astype('u1'),k); f[bad]=d[bad]; bad&=~(cv2.dilate((~bad).astype('u1'),k)>0)
-    e='_d' if DOCK else '_n' if X else ''; Image.fromarray(f).save(f'{D}/t/lm{e}.avif',quality=84,speed=6,subsampling='4:4:4'); Image.fromarray(cv2.resize(f,(2048,2048),interpolation=cv2.INTER_AREA)).save(f'{D}/t/lm2{e}.avif',quality=82,speed=6,subsampling='4:4:4'); json.dump(LM,open(f'{S}/lmmax{X}.json','w')); print('LM max',X,LM,os.path.getsize(f'{D}/t/lm{e}.avif'))
+    e=('_dn' if X else '_d') if DOCK else '_n' if X else ''; Image.fromarray(f).save(f'{D}/t/lm{e}.avif',quality=84,speed=6,subsampling='4:4:4'); Image.fromarray(cv2.resize(f,(2048,2048),interpolation=cv2.INTER_AREA)).save(f'{D}/t/lm2{e}.avif',quality=82,speed=6,subsampling='4:4:4'); json.dump(LM,open(f'{S}/lmmax{X}.json','w')); print('LM max',X,LM,os.path.getsize(f'{D}/t/lm{e}.avif'))
 if 'nolm' not in sys.argv: [lmpack(X) for X in ('','n') if os.path.exists(f'{S}/lm{X}.npy') and (X or 'n' not in sys.argv)]
 if prn: tn=json.load(open(f'{S}/tod_n.json')); meta['night']=dict(probe=prn,sun=L3(tn['sun']),sunc=[c*tn['e'] for c in tn['c']],sky=tn['sky'],lmmax=json.load(open(f'{S}/lmmaxn.json')) if os.path.exists(f'{S}/lmmaxn.json') else 1)
 meta['lmmax']=json.load(open(f'{S}/lmmax.json')) if os.path.exists(f'{S}/lmmax.json') else 1
