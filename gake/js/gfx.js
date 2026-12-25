@@ -4,10 +4,10 @@ import {Rig,Animator,Cloth} from './anim.js';
 import {FIGHTERS,STAGES} from './sim.js';
 // 色ちがい。w=[色あいの中心, はば, こさの下限]の所だけ 塗りかえる（肌・面・木は そのまま）。v=[色あい, こさ×, 明るさ×]、kurogane は 金属の所に 色をかける
 export const COLS={
- kurogane:{metal:1,n:['黒鉄','青鋼','緑青','白金'],v:[null,[.55,.80,1.35],[.62,1.22,.86],[1.75,1.68,1.55]],ui:['#6b4a34','#4a6f9c','#4e8a6a','#c9c3b4']},
- shigure:{w:[.60,.17,.16],n:['藍','緋','松葉','白鼠'],v:[null,[.005,1.15,1.05],[.38,.80,1.0],[.60,.10,2.3]],ui:['#33507c','#8e2f2a','#3c6a45','#aab0ba']},
- hibana:{w:[.012,.052,.60],n:['朱','群青','若葉','墨'],v:[null,[.60,.88,.85],[.27,.80,.85],[.05,.12,.38]],ui:['#c23b2c','#2f5fa8','#5a8a34','#3a3735']},
- nagi:{w:[.46,.13,.22],n:['青緑','柿','藤','紅'],v:[null,[.065,1.0,1.35],[.73,.70,1.2],[.965,.95,1.1]],ui:['#1f8f80','#c8702c','#7a62b4','#b03050']}};
+ kurogane:{metal:1,n:['黒鉄','青鋼','緑青','白金','黄金'],v:[null,[.55,.80,1.35],[.62,1.22,.86],[1.75,1.68,1.55],[1.95,1.30,.42]],ui:['#6b4a34','#4a6f9c','#4e8a6a','#c9c3b4','#d9a53a']},
+ shigure:{w:[.60,.17,.16],n:['藍','緋','松葉','白鼠','黄金'],v:[null,[.005,1.15,1.05],[.38,.80,1.0],[.60,.10,2.3],[.115,1.25,1.9]],ui:['#33507c','#8e2f2a','#3c6a45','#aab0ba','#d9a53a']},
+ hibana:{w:[.012,.052,.60],n:['朱','群青','若葉','墨','黄金'],v:[null,[.60,.88,.85],[.27,.80,.85],[.05,.12,.38],[.115,1.0,1.45]],ui:['#c23b2c','#2f5fa8','#5a8a34','#3a3735','#d9a53a']},
+ nagi:{w:[.46,.13,.22],n:['青緑','柿','藤','紅','黄金'],v:[null,[.065,1.0,1.35],[.73,.70,1.2],[.965,.95,1.1],[.12,1.1,1.7]],ui:['#1f8f80','#c8702c','#7a62b4','#b03050','#d9a53a']}};
 const A='gake/assets/';const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 const EXPO={value:1.0};
@@ -176,6 +176,7 @@ export class Gfx{
   case'land':dust(e.x,e.y,Math.min(12,3+e.v*.5|0),.5+e.v*.045);if(e.v>18)this.shake=Math.max(this.shake,.05);break;
   case'bounce':dust(e.x,e.y,12,1.6);this.shake=Math.max(this.shake,.12);break;case'wall':dust(e.x,e.y,10,1.3);this.shake=.12;break;
   case'jump':dust(e.x,e.y,5,.8);break;case'dash':dust(e.x,e.y,4,.7,-e.dir);break;case'djump':fx.add({x:e.x,y:e.y+.1,z:0,s:.3,grow:3.4,life:.22,c:[.7,.8,.9],a:.5,tex:2,add:1,flat:1});dust(e.x,e.y,4,.7);break;
+  case'taunt':if(e.ok){const b=.6+e.edge;fx.add({x:e.x,y:e.y,z:-.5,s:.4,grow:9*b,life:.34,c:[1.6,.75,.25],a:.8,tex:2,add:1});sp(20*b|0,()=>{const a=R()*6.28,v=1+R()*4;return{x:e.x+Math.cos(a)*.4,y:e.y-1+R(),z:.2,vx:Math.cos(a)*v*.5,vy:2+v,vz:0,s:.05,g:-1,life:.5+R()*.5,c:[2.6,1.1,.3],a:1,tex:6,add:1};});}break;
   case'dodge':sp(3,()=>({x:e.x,y:e.y,z:-.2,vx:0,vy:.3,vz:0,s:.5,grow:.8,life:.22,c:[.5,.55,.62],a:.16,tex:0}));break;
   case'ledge':dust(e.x,e.y,4,.5);break;
   case'trail':fx.add({x:e.x,y:e.y,z:-.1,vx:0,vy:.2,vz:0,s:.22+e.v*.008,grow:.8,life:.55,c:[.20,.19,.18],a:.5,tex:0,rv:1});if(e.v>22)fx.add({x:e.x,y:e.y,z:-.1,s:.26,grow:-.3,life:.25,c:[2.0,.8,.25],a:.9,tex:7,add:1,vx:0,vy:.5,vz:0});break;

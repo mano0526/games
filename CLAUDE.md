@@ -273,6 +273,8 @@
 - つかみ：`kz`（grab）→ `hold()`→ 状態 hold／held／throw、位置は `holds()`。投げの表は `THROW`（tf 前・tb 後ろ・tu 上・td 下）。アイテムは `ITEMS`・`stepItems()`（絵は gfx.js の `itemObj`）。
 - えらぶ画面：`selShow()` が 練習用の試合（`M.show=1`＝当たらない）で 闘士を立たせる。`enter`（おり立つ）・`flourish`（決定の技）。顔と見本絵は `gake/tools/thumbs.js` で撮る（**闘士やステージの見た目を変えたら 撮り直す**）。色ちがいは gfx.js の `COLS`（色あいの はんいだけ塗りかえ）。
 - 音量：`vol.g`（全体）は `crv` で 耳の感じ方に合わせる。`gk_set.vol`・`mute`。level.js は 全体1で測る。
+- **試練（第11版）**：`gake/js/trial.js`（画面なし。`TRIALS` の表＋`Trial`）。main.js は `run.mode='trial'`・`T`・画面 trial／tres。記録は localStorage `gk_trial`（{k:秒}）、★12で 5色目「黄金」（`ncol()`）。**足したら 全闘士で クリアできるかを 決まった操作のロボットで確かめる**（連続4回は クロガネで 確かめられず 3回にした）。
+- 挑発：守り中に上 → 状態 taunt、40コマ目で 覚悟 +6〜30（崖ぎわ）。出来事 `taunt`（ok 0＝始め／1＝やりきった）。
 - `for(const s of this.shots)` の中で shots に足すと 無限に回ることがある（花火玉で起きた）。足したら すぐ止める条件を入れる。
 - Poly Haven は この環境から通信できない（許可が必要）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
 
