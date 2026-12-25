@@ -29,7 +29,7 @@ export function mat(o){
   if(o.emissive){m.emissive=new T.Color(o.emissive);m.emissiveIntensity=o.ei??1;}
   const un={uTR:{value:t.r||null},uRo:{value:o.rough??1},uMoss:{value:o.moss??0},uWear:{value:new T.Color(o.wear??0x000000)},uWk:{value:o.wear===undefined?0:(o.wk??1)},uWetM:{value:o.wet??1},uVar:{value:o.vary??.28},uS:{value:o.s??1},uTint:{value:new T.Color(o.tint??0xffffff)},uMask:{value:o.mask||null},uTint2:{value:new T.Color(o.tint2??0xffffff)},uGlow:{value:o.glow??0},uTr:{value:o.trans??.6},uSnM:{value:o.snow??(o.skin||o.sway||o.lantern||o.emissive?0:1)}};
   m.userData.u=un;
-  m.defines={...(m.defines||{}),...(t.r?{HR:1}:{}),...(o.leaf?{LEAF:1}:{}),...(o.sway?{SWAY:1}:{}),...(o.mask?{MASK:1}:{}),...(o.wear!==undefined?{WEAR:1}:{}),...(o.moss?{MOSS:1}:{}),...(o.skin?{NOB:1}:{}),...(o.lantern?{LANT:1}:{}),...(o.fuzz?{FUZZ:1}:{})};
+  m.defines={...(m.defines||{}),...(o.rim?{RIM:1}:{}),...(t.r?{HR:1}:{}),...(o.leaf?{LEAF:1}:{}),...(o.sway?{SWAY:1}:{}),...(o.mask?{MASK:1}:{}),...(o.wear!==undefined?{WEAR:1}:{}),...(o.moss?{MOSS:1}:{}),...(o.skin?{NOB:1}:{}),...(o.lantern?{LANT:1}:{}),...(o.fuzz?{FUZZ:1}:{})};
   m.customProgramCacheKey=()=>'hm'+JSON.stringify(m.defines);
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,un,U);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+VH).replace('#include <begin_vertex>',`
@@ -142,6 +142,11 @@ uniform sampler2D uTR,uMask;float snK=0.,metalK=0.;uniform float uSnM,uRo,uMoss,
       #endif
       #ifdef FUZZ
         reflectedLight.directDiffuse+=diffuseColor.rgb*pow(1.-saturate(dot(geometryNormal,geometryViewDir)),2.5)*.16;reflectedLight.directSpecular*=.25;reflectedLight.indirectSpecular*=.35;
+      #endif
+      #ifdef RIM
+        { // 人の輪郭：空からの光で ふちどる（背景に溶けこませない）
+          float rm=pow(1.-saturate(dot(nonPerturbedNormal,geometryViewDir)),2.4);float up=smoothstep(-.35,.8,dot(nonPerturbedNormal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz));
+          reflectedLight.directDiffuse+=(diffuseColor.rgb*.75+.045)*vec3(.80,.94,1.12)*rm*up*(.35+.65*vC.r)*(1.-.75*uSnow)*3.4; }
       #endif`);
     s.fragmentShader=f;m.userData.s=s};
   // 影の形にも葉の抜きと風を効かせる

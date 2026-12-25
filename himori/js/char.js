@@ -17,7 +17,7 @@ const angD=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.
 function frame(d,r,out){const x=v1.copy(r).addScaledVector(d,-r.dot(d)).normalize(),z=v2.crossVectors(d,x);m1.makeBasis(d,x,z);return out.setFromRotationMatrix(m1)}
 const seg={};for(const s of['L','R']){for(const [a,b,rf] of[['arm','fore',V(0,-.35,-1)],['fore','hand',V(0,-.35,-1)],['thigh','shin',V(0,0,1)],['shin','foot',V(0,0,1)]]){const d=RP[BI[b+s]].clone().sub(RP[BI[a+s]]);const l=d.length();d.normalize();seg[a+s]={l,i:frame(d,rf,QT()).clone().invert()}}}
 // ---------- 素材 ----------
-const mat=o=>mat0({snow:o.skin?0:.42,...o}); // 人の上の雪は うすく
+const mat=o=>mat0({snow:o.skin?0:.42,rim:1,...o}); // 人の上の雪は うすく
 const PAL={ // 着物 / 袴 / 威し糸 / 紐 / 鎧の色
  hero:{c1:0x343d4b,c2:0x33302d,lace:0x2b384e,cord:0x9c2018,lq:0x15161a,sash:0x5c1712,col:0xcfc6b0,sk:0xb98a68},
  bandit:{c1:0x4a4336,c2:0x3a342a,lace:0x443322,cord:0x3a2a1c,lq:0x1c1714,sash:0x6b5a42,col:0x7c6e58,sk:0xa87a58},
