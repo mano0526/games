@@ -25,7 +25,8 @@ const FW={hurt:e=>({e:e.e,by:e.by,d:Math.round(e.d),head:e.head?1:0,kill:e.kill?
  tag:e=>({m:e.m,g:{x:R2(e.g.x),y:R2(e.g.y),z:R2(e.g.z),team:e.g.team},ok:e.ok}),zone:e=>({z:e.z,t:e.t,was:e.was}),round:e=>({r:e.r,atk:e.atk}),work:e=>({s:e.s,m:e.m}),plant:e=>({s:e.s,m:e.m}),defuse:e=>({s:e.s,m:e.m}),blow:e=>({s:e.s}),rend:e=>({t:e.t,why:e.why}),
  squall:e=>e,tide:e=>e,lamp:e=>({i:e.i,p:e.p,d:e.d.map(R2)}),throw:e=>({m:e.m,g:{...g3(e.g),vx:R2(e.g.vx),vy:R2(e.g.vy),vz:R2(e.g.vz),t:R2(e.g.t),team:e.g.team}}),pop:e=>({g:g3(e.g)}),blind:e=>({m:e.m,t:R2(e.t),by:e.by}),support:e=>({m:e.m,k:e.k,p:e.p&&{id:e.p.id,x:R2(e.p.x),y:R2(e.p.y),z:R2(e.p.z)}}),supply:e=>({m:e.m}),hill:e=>({i:e.i}),open:e=>({s:e.s}),supok:e=>({m:e.m}),mshell:e=>({x:R2(e.x),y:R2(e.y),z:R2(e.z),by:e.by}),
  smack:e=>({m:e.m,man:e.man,p:e.p&&e.p.map(R2)}),ladder:e=>({m:e.m,r:e.r,lad:e.m.lad}),steal:e=>({m:e.m,e:e.e}),over:e=>({win:e.win}),count:e=>e,go:e=>({}),law:e=>e};
-const ONLY={hurt:e=>[e.e,e.by],supok:e=>[e.m],supply:e=>[e.m]};
+FW.ping=e=>({m:e.m,p:e.p.map(R2),e:e.e});
+const ONLY={ping:e=>e.m.G.men.filter(o=>o.team===e.m.team&&o!==e.m),hurt:e=>[e.e,e.by],supok:e=>[e.m],supply:e=>[e.m]};
 export class NetGame{
  // o：{host, send(pid|null, 文, 速い), now()秒, B:()=>壊れる物の列, glass(番号,向き)}
  constructor(G,o){this.G=G;Object.assign(this,o);G.net=this;this.fl=0;this.T=new Map();this.tU=this.tS=0;this.gl=[];this.rej=0;this.why={};this.by=new Map()}
@@ -66,6 +67,7 @@ export class NetGame{
   if(k==='l'){const v=this.nid.get(d[1]),p=vec(d[3]),q=vec(d[4],2);if(!m.alive||G.st!=='play'||now-(m.mlN||-9)<.4)return;m.mlN=now;if(!v||!v.alive||!G.foe(m,v)||!p||!q)return;if(!this.near(v,p,1.7)||Math.hypot(v.x-m.x,v.z-m.z)>3.6)return this.no('なぐる距離');const bx=v.x-m.x,bz=v.z-m.z,l=Math.hypot(bx,bz)||1;const back=!!d[2]&&(-Math.sin(v.yaw)*bx-Math.cos(v.yaw)*bz)/l>.1;this.org=pid;G.ev('smack',{m,man:v});this.org=null;G.hurt(v,back||m.knife?200:62,m,{melee:1,back,h:{dir:q,p,d:l}});return}
   if(k==='t'){const q=d[1],p=vec(d[3]),v=vec(d[4],40);if(!GR[q]||!p||!v||!(m.alive||now-(m.dt||0)<.5)||G.st!=='play')return this.no('投げ物');if(now-(m.thN||-9)<.35)return this.no('投げ物の速さ');m.thN=now;if(Math.hypot(p[0]-m.x,p[2]-m.z)>4||Math.hypot(...v)>28)return this.no('投げた場所');const g={id:num(d[5],0,1e9),k:q,x:p[0],y:p[1],z:p[2],vx:v[0],vy:v[1],vz:v[2],t:cl(num(d[2],2),.2,GR[q].fuse),by:m,team:m.team,age:0};if(!G.law.nd)return this.no('投げ物なし');G.nd.L.push(g);this.org=pid;G.ev('throw',{m,g});this.org=null;return}
   if(k==='d'){if(m.alive)G.hurt(m,Math.max(0,num(d[1],0,999)),null,null);return}
+  if(k==='m'){const p=vec(d[1],200),v=this.nid.get(d[2]);if(!p||Math.hypot(p[0]-m.x,p[2]-m.z)>95)return this.no('しるし');G.ping(m,v&&v.alive&&G.foe(m,v)&&v.team!==m.team&&G.pgSee(m,v)?{p:[v.x,v.y,v.z],e:v}:{p,e:null});return}
   if(k==='r'){m.want=1;return}
   if(k==='k'){this.kit(m,d[1]);return}
   if(k==='p'){const p=d[1]&&{x:num(d[1].x,0,40),y:num(d[1].y,0,20),z:num(d[1].z,0,40)};if(m.sup==='m'&&(!p||G.sup.roof(p.x,p.y,p.z)||Math.hypot(p.x-m.x,p.z-m.z)>62))return;G.sup.use(m,p);return}}
@@ -88,6 +90,7 @@ export class NetGame{
    else if(n==='supply'){if(e.m===me){me.gn.f=Math.max(me.gn.f,2);me.gn[me.spk]=Math.max(me.gn[me.spk]||0,2);for(const w of me.kit){const a=me.am[w],W=G.wp(me,w);a.r=Math.max(a.r,W.res||W.mag*3)}}}
    else if(n==='round'){G.nd.clear();G.sup.A.length=0}else if(n==='hill'){if(!G.hill||!G.C.zone[e.i])return;G.hillTo(e.i);G.hill.t=40}else if(n==='squall')G.sqOn=e.on;else if(n==='tide')G.tdP=e.p;
    else if(n==='over'){if(G.over!==null&&this.ovD)return;this.ovD=1;G.st='over';G.over=e.win}else if(n==='go'){G.st='play'}
+   else if(n==='ping'){if(!e.m||!vec(e.p,200))return;G.pgPut(e)}
    else if(n==='smack'&&!e.man){if(!e.p)return;e.h={k:'stone'}}
    G.ev(n,e)}}
  // ゆっくりの 全体の 状態：途中で 1つ 抜けても、これで 必ず そろう
@@ -107,6 +110,7 @@ export class NetGame{
  fall(d){this.send('H',['d',Math.round(d)])}
  respawn(){this.send('H',['r'])}
  sup(p){this.send('H',['p',p&&{x:R2(p.x),y:R2(p.y),z:R2(p.z)}])}
+ ping(q){this.send('H',['m',q.p.map(R2),q.e?q.e.nid:-1])}
  sendKit(k){this.G.me.nat=k.att;this.send('H',['k',k])}
  // 人が 抜けた：COM が 引きつぐか、その席を 空ける
  left(pid,bot){const G=this.G,m=this.pm&&this.pm.get(pid);if(!m)return;this.pm.delete(pid);m.net=0;m.pid=null;this.T.delete(m);m.in={mx:0,mz:0,jump:0,crouch:0,sprint:0,fire:0,ads:0,rel:0,sw:null,gr:0,sp:0,ml:0,br:0};m.vault=null;m.gh=null;m.gT=m.mlT=m.rl=0;if(bot){m.cpu=true;m.ai={st:'go',t:0,see:{},mem:null,rt:0,path:null,pi:0,think:.2,burst:0,gap:0,err:[0,0],et:0,stuck:0,cover:null,role:'push'};m.name=m.name+'（COM）';if(m.alive)for(const w of m.kit)m.am[w]={m:G.wp(m,w).mag,r:WP[w].res}}else{m.gone=1;if(m.alive){m.alive=false;m.hp=0;G.ev('gone',{m})}m.resT=1e9}return m}
