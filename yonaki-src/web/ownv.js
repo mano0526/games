@@ -2,7 +2,7 @@
 import {T} from './gfx.js';import {BowlV,V,CB,mix,ss,ownLook} from './kitchen.js';
 export class OwnV{
  constructor(g,kit){this.g=g;this.kit=kit;this.ck=0;this.pos=CB(3).add(V(0,0,-.02))}
- show(o){this.on=1;const k=[o.t,o.o,o.bw,...o.b].join();ownLook(o);const old=new Set(this.v?this.tp:[]);if(!this.v||k!==this.k){const y=this.v?.o.rotation.y??.5;this.drop();const v=this.v=new BowlV(this.g,'jika');v.o.rotation.y=y;v.set(this.pos);v.lv=1;v.amt=.62;v.wob=this.k?1:.2;v.noodle();for(const t of o.tp)v.top(t,1);for(const t in v.tops)if(old.has(t)||!this.k)for(const q of v.tops[t])q.userData.dy=0;this.k=k}
+ show(o){this.on=1;const k=[o.t,o.o,o.bw,...o.b].join();ownLook(o);const old=new Set(this.v?this.tp:[]);if(!this.v||k!==this.k){const y=this.v?.o.rotation.y??.5;this.drop();const v=this.v=new BowlV(this.g,'jika',{n:o.bw});v.o.rotation.y=y;v.set(this.pos);v.lv=1;v.amt=.62;v.wob=this.k?1:.2;v.noodle();for(const t of o.tp)v.top(t,1);for(const t in v.tops)if(old.has(t)||!this.k)for(const q of v.tops[t])q.userData.dy=0;this.k=k}
   else{const v=this.v;for(const t in v.tops)if(!o.tp.includes(t)){for(const q of v.tops[t])v.o.remove(q);delete v.tops[t]}for(const t of o.tp)if(!v.tops[t])v.top(t,1)}this.tp=[...o.tp]}
  drop(){if(this.v){this.v.dispose();this.v=null}}
  hide(s){if(!this.on)return;this.on=0;this.k=null;this.drop();ownLook(s.own)}
