@@ -32,6 +32,7 @@ const GOAL = {
     const w = game.world, at = (o) => { const dx = o.x - player.x, dz = o.z - player.z; return compass8(dx, dz) + 'へ 約' + Math.round(Math.hypot(dx, dz) / 10) * 10 + 'ブロック'; };
     if (id === 'village' && !w.dim) { const V = game.villageNear(player.x, player.z); return V ? at(V) : ''; }
     if (id === 'iseki' && !w.dim) { const S = sites.near(); return S ? G5_KIND[S.k] + '：' + at(S) : ''; }
+    if ((id === 'haikou' || id === 'oyakata') && !w.dim) { if (this._mw !== w || !(this._mt > performance.now())) { this._mw = w; this._mt = performance.now() + 4000; this._m = sites.nearMine(); } return this._m ? at(this._m) : ''; }
     if (id === 'fort' && w.dim === 1) { const f = nearestFort(w.seed, player.x, player.z); return f ? at(f) : ''; }
     return '';
   },

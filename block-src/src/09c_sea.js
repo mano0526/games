@@ -86,11 +86,18 @@ const takara = {
 // ---- 建物を 見つける（地形の版5）：近づくと 名前が出て、地図に のこる ----
 const SITE_KEYS = Object.keys(G5_KIND);
 const sites = {
+  // そのチャンクの 建物。廃坑の入口は 版6の区画だけ
+  at(w, cx, cz) { return w.genOf(5, 0).site(cx, cz) || (w.genVer(cx, cz) >= 6 ? w.genOf(6, 0).mineAt(cx, cz) : null); },
+  // いちばん近い 廃坑（まだ 行っていない区画も ふくめる）
+  nearMine() {
+    const w = game.world, rx = Math.floor(player.x) >> 6, rz = Math.floor(player.z) >> 6; let best = null, bd = 1e9; if (w.dim || w.gv0 < 4) return null; const g = w.genOf(6, 0);
+    for (let b = -4; b <= 4; b++) for (let a = -4; a <= 4; a++) { const v = w.genVer((rx + a) * 4, (rz + b) * 4); if (v && v < 6) continue; const M = g.mine(rx + a, rz + b); if (!M) continue; const d = Math.hypot(M.x - player.x, M.z - player.z); if (d < bd) { bd = d; best = M; } } return best;
+  },
   tick(w) {   // 1秒に1回
     let has = false; for (const it of player.inv) if (it && it.id === I.shio_mamori) has = true; player.mamori = has;
     if (w.dim || player.dead) return; const cx = Math.floor(player.x) >> 4, cz = Math.floor(player.z) >> 4, F = player.stats.sites || (player.stats.sites = {});
-    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const k = (cx + a) + ',' + (cz + b); if (F[k] !== undefined || !(w.genVer(cx + a, cz + b) >= 5) || !w.isLoaded((cx + a) * 16, (cz + b) * 16)) continue; const S = w.genOf(5, 0).site(cx + a, cz + b); if (!S || Math.hypot(S.x - player.x, S.z - player.z) > 15) continue;
-      F[k] = SITE_KEYS.indexOf(S.k); ui.toast(G5_KIND[S.k] + 'を 見つけた！', 4); sfx('treasure', 0.7); spawnXp(player.x, player.y + 1.4, player.z, 5); map.dirty = true; if (S.k !== 'reef') game.unlock('iseki'); }
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const k = (cx + a) + ',' + (cz + b); if (F[k] !== undefined || !(w.genVer(cx + a, cz + b) >= 5) || !w.isLoaded((cx + a) * 16, (cz + b) * 16)) continue; const S = this.at(w, cx + a, cz + b); if (!S || Math.hypot(S.x - player.x, S.z - player.z) > 15) continue;
+      F[k] = SITE_KEYS.indexOf(S.k); ui.toast(G5_KIND[S.k] + 'を 見つけた！', 4); sfx('treasure', 0.7); spawnXp(player.x, player.y + 1.4, player.z, 5); map.dirty = true; if (S.k === 'mine') game.unlock('haikou'); else if (S.k !== 'reef') game.unlock('iseki'); }
   },
   near(kinds) {   // いちばん近い所（開拓ノートの 手がかり）。まわり 21×21チャンク
     const w = game.world, g = w.genOf(5, 0), cx = Math.floor(player.x) >> 4, cz = Math.floor(player.z) >> 4; let best = null, bd = 1e9; if (w.dim || w.gv0 < 4) return null;

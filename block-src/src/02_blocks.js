@@ -272,6 +272,7 @@ defBlock(725, 'kessho', '水晶', { shape: S_CROSS, tex: 'kessho', hard: 0.5, to
 defBlock(726, 'kessho_block', '水晶の岩', { tex: 'kessho_block', hard: 1.5, tool: 'pick', level: 1, needTool: true, sound: 'glass', light: 5 });
 defBlock(727, 'hikari_tsuru', 'ひかりづた', { shape: S_CROSS, tex: 'hikari_tsuru', hard: 0, sound: 'grass', light: 10, support: 'hang', sprite: 'hikari_tsuru', drop: (rng) => [[I.hikari_mi, 1 + (rng() < 0.4 ? 1 : 0)]] });
 defBlock(728, 'hikari_kinoko', 'ひかりキノコ', { shape: S_CROSS, tex: 'hikari_kinoko', hard: 0, sound: 'grass', light: 8, support: 'solid', sprite: 'hikari_kinoko' });
+defBlock(763, 'hikari_kasa', 'ひかりキノコのかさ', { tex: { top: 'hikari_kasa', side: 'hikari_kasa', bottom: 'hikari_hida' }, hard: 0.2, tool: 'axe', sound: 'wood', light: 11 });   // 03i_gen6.js
 // ---- からくり（05b_kara.js）。meta の 8＝入っている。レバー・ボタンは 0〜3＝ついている向き・4＝床。はんてん石・おくれ石は 0〜3＝力を出す向き、おくれの長さは 16・32 の位 ----
 defBlock(729, 'hibiki', 'ひびき線', { shape: S_WIRE, tex: 'hibiki_off', hard: 0, sound: 'cloth', support: 'floor', sprite: 'hibiki_i' });
 defBlock(730, 'lever', 'レバー', { shape: S_KARA, tex: 'cobble', hard: 0.4, sound: 'wood', support: 'kara', interact: 'lever', sprite: 'lever_i' });
@@ -451,6 +452,8 @@ TOOL_MATS.forEach((m, mi) => TOOL_TYPES.forEach((t, ti) => {
 defItem(424, 'kazakiri', '風切りの小太刀', { stack: 1, tool: { type: 'sword', tier: 3, speed: 2, dur: 700, dmg: 3.5, mat: 'iron', cool: 0.13, quick: true }, tip: 'とても はやく ふれる' });
 defItem(425, 'oozuchi', '大岩のつち', { stack: 1, tool: { type: 'sword', tier: 3, speed: 2, dur: 500, dmg: 15, mat: 'stone', cool: 1.25, slam: true }, tip: 'おそいが、まわりの敵も ふきとばす' });
 defItem(426, 'hoshigari', '星がりのカマ', { stack: 1, tool: { type: 'sword', tier: 4, speed: 2, dur: 900, dmg: 8, mat: 'diamond', cool: 0.42, drain: true }, tip: '敵を たおすと ハート1つ もどる' });
+// 廃坑の おくの 宝：かべを 3×3マス まとめて ほる（しゃがむと 1マスだけ）。作れない
+defItem(427, 'oyakata', '親方のツルハシ', { stack: 1, tool: { type: 'pick', tier: 3, speed: 6, dur: 2600, dmg: 5, mat: 'iron', wide: true }, tip: '3×3マスを まとめて ほる（しゃがむと 1マス）' });
 const ARMOR_MATS = [
   { k: 'iron', n: '鉄', def: [2, 6, 5, 2], dur: [165, 240, 225, 195], mat: 259 },
   { k: 'diamond', n: 'ダイヤ', def: [3, 8, 6, 3], dur: [363, 528, 495, 429], mat: 261 }

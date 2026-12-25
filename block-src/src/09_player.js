@@ -421,6 +421,7 @@ class Player {
     let t = b.hard * (can ? 1.5 : 5) / (match ? tool.speed + (ef ? ef * ef + 1 : 0) : 1);
     if (this.headIn === 1) t *= 3;
     if (!this.onGround && !this.flying) t *= 2;
+    if (match && tool.wide && !this.sneaking) t *= 1.9;
     return t;
   }
   breakStep(world, dt) {
@@ -446,7 +447,22 @@ class Player {
       } else if (b.tool === 'pick' && this.heldTool() && this.heldTool().type === 'pick') fxPuff(t.x + hx, t.y + hy, t.z + hz, 2, 1, 0.75, 0.35, { glow: true, speed: 2.2, life: 0.28, size: 0.03, grav: 9, spread: 0.06 });   // 火花
       fxBlockBits(this.x + this.ray[0] * t.t + t.nx * 0.05, this.eyeY() + this.ray[1] * t.t + t.ny * 0.05, this.z + this.ray[2] * t.t + t.nz * 0.05, t.id, 4, 0.18);
     }
-    if (this.brk.p >= 1) { this.finishBreak(world, t); this.brk = null; this.brkDelay = b.hard > 0 ? 0.16 : 0; }
+    if (this.brk.p >= 1) { const W = this.wideCells(world, t); this.finishBreak(world, t); if (W.length) this.wideBreak(world, W); this.brk = null; this.brkDelay = b.hard > 0 ? 0.16 : 0; }
+  }
+  // 親方のツルハシ：ねらった面の まわり 3×3 のうち、いっしょに ほれるマス（しゃがむと なし）
+  wideCells(world, t) {
+    const T = this.heldTool(), out = []; if (!T || !T.wide || this.sneaking || !t || BLOCKS[t.id].tool !== 'pick' || SHAPE[t.id] !== S_CUBE) return out;
+    const u = t.nx ? [0, 1, 0] : [1, 0, 0], v = t.nz ? [0, 1, 0] : [0, 0, 1], lim = Math.max(3, BLOCKS[t.id].hard * 1.5);
+    for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { if (!a && !c) continue; const x = t.x + u[0] * a + v[0] * c, y = t.y + u[1] * a + v[1] * c, z = t.z + u[2] * a + v[2] * c, id = world.getBlock(x, y, z), b = BLOCKS[id]; if (id && b && b.tool === 'pick' && b.hard > 0 && b.hard <= lim && !b.ent && !b.interact && (!b.needTool || T.tier >= b.level)) out.push([x, y, z, id]); }
+    return out;
+  }
+  wideBreak(world, L) {
+    for (const [x, y, z, id] of L) {
+      if (world.getBlock(x, y, z) !== id || !this.heldTool()) continue; const b = BLOCKS[id], xo = XP_ORE[id]; fxBlockBits(x + 0.5, y + 0.5, z + 0.5, id, 9, 0.8);
+      if (this.mode === 0) { const D = blockDrops(id, world.getMeta(x, y, z), this.heldTool(), world.rng); world.setBlock(x, y, z, 0, 0); for (const [did, n] of D) spawnDrop(x + 0.5, y + 0.35, z + 0.5, did, n, 0); if (xo && D.length && D[0][0] !== id) { spawnXp(x + 0.5, y + 0.35, z + 0.5, xo[0] + rnd(xo[1] - xo[0] + 1)); sfx('orepop', 0.6); } this.wearHeld(1); this.exh += 0.003; } else world.setBlock(x, y, z, 0, 0);
+      this.stats.broken++; this.stat('break', id);
+    }
+    sfx('break_stone', 0.8); game.shake = Math.max(game.shake, 0.2); game.hitStop(0.03);
   }
   digSpot(u, v, t) {   // つぎの急所：いま ねらっている所から 少し はなれた所
     let a, b, n = 0; do { a = 0.16 + Math.random() * 0.68; b = 0.16 + Math.random() * 0.68; } while (++n < 20 && (Math.hypot(a - u, b - v) < 0.24 || Math.hypot(a - u, b - v) > 0.55));
@@ -948,6 +964,8 @@ class Player {
     if (this.dead) return;
     const it = this.held();
     lightRGB(world.getLightRaw(Math.floor(this.x), Math.floor(this.eyeY()), Math.floor(this.z)), _lcE);
+    // きれいな描き方では 明るさが あとで 2.2乗されるので、日かげや 洞窟で 手だけ まっ黒に 見えないように 持ち上げる
+    if (GFX.lv > 0) for (let i = 0; i < 3; i++) _lcE[i] = Math.max(0.3 * (_lcE[i] / Math.max(_lcE[0], 1e-3)), Math.pow(_lcE[i], 0.55));
     let r = _lcE[0], g = _lcE[1], b = _lcE[2];
     const p = 1 - this.swingT, s1 = Math.sin(Math.sqrt(p) * Math.PI), s2 = Math.sin(p * Math.PI);
     const ba = settings.bobbing ? this.bobAmp : 0;

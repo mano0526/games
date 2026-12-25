@@ -19,6 +19,8 @@ const ACHS = [
   { id: 'nushi', title: '海の ぬしをつる', hint: '海で めったに かからない 大きな影。引きが いちばん 強い', icon: I.maguro },
   { id: 'kara', title: 'からくりを動かす', hint: 'レバー（棒と丸石）を 扉や「かくし壁」（石レンガ2・棒2）の となりに つけて、使う', icon: B.lever },
   { id: 'iseki', title: 'だれかの のこした物を 見つける', hint: '海の底の沈没船、砂漠の 砂の宮、雪原の家、草原の野営地など', icon: B.chest },
+  { id: 'haikou', title: '廃坑を 見つける', hint: '木の柱と あかりの ある 地下への 入口。中には レールと 小部屋、いちばん おくに 親方の部屋がある', icon: B.rail },
+  { id: 'oyakata', title: '親方のツルハシを 手に入れる', hint: '廃坑の 横穴の どれかの おくに、もう1だん 下りる かいだんがある。3×3マスを まとめて ほれる', icon: I.oyakata },
   { id: 'chizu', title: '宝の地図を ひらく', hint: '沈没船・野営地の箱や、釣りで 見つかる。手に持って「使う」と 宝の場所が わかる', icon: I.takara_map },
   { id: 'takara', title: 'お宝を ほり出す', hint: '地図の しるしの所で、光る×印の地面を ほる', icon: I.shio_mamori },
   { id: 'tomo', title: 'まもりの灯を ともす', hint: '石レンガ4・石炭2・たいまつ1。空の見える 家のそばに 置くと、まわりに 敵が 生まれなくなる', icon: B.tomoshibi },
@@ -68,7 +70,7 @@ const ACHS = [
 ];
 const ACH_ITEM = {}; for (const id of TAGS['#log']) ACH_ITEM[id] = 'wood';
 for (const id of TAGS['#planks']) ACH_ITEM[id] = 'planks';
-ACH_ITEM[B.cobble] = 'stone'; ACH_ITEM[I.iron_ingot] = 'iron'; ACH_ITEM[I.diamond] = 'diamond'; ACH_ITEM[B.obsidian] = 'obsidian';
+ACH_ITEM[B.cobble] = 'stone'; ACH_ITEM[I.oyakata] = 'oyakata'; ACH_ITEM[I.iron_ingot] = 'iron'; ACH_ITEM[I.diamond] = 'diamond'; ACH_ITEM[B.obsidian] = 'obsidian';
 ACH_ITEM[I.flint_steel] = 'flint'; ACH_ITEM[I.homura_rod] = 'rod'; ACH_ITEM[I.hoshi_eye] = 'eye';
 const ACH_CRAFT = {}; ACH_CRAFT[B.crafting_table] = 'table'; ACH_CRAFT[I.wood_pick] = 'wpick'; ACH_CRAFT[I.stone_pick] = 'spick'; ACH_CRAFT[B.furnace] = 'furnace'; ACH_CRAFT[B.torch] = 'torch';
 ACH_CRAFT[I.iron_pick] = 'ipick'; ACH_CRAFT[I.diamond_pick] = 'dpick'; ACH_CRAFT[I.bread] = 'bread'; ACH_CRAFT[B.altar] = 'altar'; ACH_CRAFT[I.flint_steel] = 'flint'; ACH_CRAFT[I.hoshi_eye] = 'eye'; ACH_CRAFT[I.bow] = 'bow';
@@ -738,6 +740,7 @@ const game = {
       const b = t.box || selectionBoxes(t.id, t.meta)[0] || BOX_FULL[0], e = 0.004;
       const x0 = t.x + b[0] - e - cam.x, y0 = t.y + b[1] - e - cam.y, z0 = t.z + b[2] - e - cam.z, x1 = t.x + b[3] + e - cam.x, y1 = t.y + b[4] + e - cam.y, z1 = t.z + b[5] + e - cam.z;
       addBoxLines(dynLine, x0, y0, z0, x1, y1, z1, 0, 0, 0, 0.55);
+      for (const q of player.wideCells(w, t)) { const X = q[0] - cam.x, Y = q[1] - cam.y, Z = q[2] - cam.z; addBoxLines(dynLine, X - e, Y - e, Z - e, X + 1 + e, Y + 1 + e, Z + 1 + e, 0, 0, 0, 0.3); if (player.brk && player.brk.p > 0) addLayerBox(dynCrack, X - e, Y - e, Z - e, X + 1 + e, Y + 1 + e, Z + 1 + e, TEX['crack_' + clamp(Math.floor(player.brk.p * 8), 0, 7)], 1, 1, 1, 1); }
       if (player.brk && player.brk.p > 0) addLayerBox(dynCrack, x0, y0, z0, x1, y1, z1, TEX['crack_' + clamp(Math.floor(player.brk.p * 8), 0, 7)], 1, 1, 1, 1);
       if (player.brk && player.brk.sp && player.brk.p < 1) digSpotDraw(t, player.brk.sp);
     }
