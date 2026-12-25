@@ -2,5 +2,5 @@
 export function dayPlan(now = new Date()) {
   const y = now.getFullYear(), mo = now.getMonth() + 1, d = now.getDate(), n = Math.round(Date.UTC(y, mo - 1, d) / 864e5); let a = Math.imul(n, 2654435761) ^ 0x5a17;
   const r = k => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) % k; }, sh = L => { for (let i = L.length - 1; i > 0; i--) { const j = r(i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L; };
-  const m = sh([1, 2, 3, 4, 5]).slice(0, 3); if (r(2)) m[0] = 0; return { d: `${y}-${mo}-${d}`, t: `${mo}月${d}日`, s: n % 3, m, w: sh([0, 1, 2, 3]).slice(0, 3) };
+  const m = sh([1, 2, 3, 4, 5]).slice(0, 3); if (r(2)) m[0] = 0; return { d: `${y}-${mo}-${d}`, t: `${mo}月${d}日`, s: n % 3, m, w: sh([0, 1, 2, 3, 4, 5, 6, 7]).slice(0, 3) };
 }
