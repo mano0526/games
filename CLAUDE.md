@@ -24,6 +24,7 @@
 | hari.html ／ hari/ | わらの中の針（1人用、3D）。**hari/ の中は作った結果**。ソースは hari-src/（下の「わらの中の針」の章） |
 | hari-log.html ／ hari/log/ | わらの中の針の 更新記録（log.js に 新しい順で足す。絵も ここ） |
 | hari-src/ | わらの中の針のソース（web/*.js と、素材・形・光の焼きこみを作る Python） |
+| teccho.html ＋ teccho/ | 鉄潮（一人称の対戦、3D、1人用。相手はCOM）。**teccho/ は作った結果**。ソースは teccho-src/（下の「鉄潮」の章） |
 | netdb.js | 共通部品：各自の端末で動かす方式のDB（`NetDB.open(game)`／`NetDB.mem()`）、全ゲーム共通の部屋一覧 `NetDB.lobby`（np/lobby/）、共通の名前 `NetDB.name` と音量 `NetDB.vol`。カート・ワナワナ・一覧ページ・netplay.js が使う |
 
 ## オンラインの仕組み
@@ -351,7 +352,35 @@
 - **試練（第11版）**：`gake/js/trial.js`（画面なし。`TRIALS` の表＋`Trial`）。main.js は `run.mode='trial'`・`T`・画面 trial／tres。記録は localStorage `gk_trial`（{k:秒}）、★12で 5色目「黄金」（`ncol()`）。**足したら 全闘士で クリアできるかを 決まった操作のロボットで確かめる**（連続4回は クロガネで 確かめられず 3回にした）。
 - 挑発：守り中に上 → 状態 taunt、40コマ目で 覚悟 +6〜30（崖ぎわ）。出来事 `taunt`（ok 0＝始め／1＝やりきった）。
 - `for(const s of this.shots)` の中で shots に足すと 無限に回ることがある（花火玉で起きた）。足したら すぐ止める条件を入れる。
-- Poly Haven は この環境から通信できない（許可が必要）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
+- **第12版（コンボ・練習場・記録・組手・5人目・3つ目の場所）**：
+  - コンボ：sim.js の `CAN`（当てた時だけ `f.conn` ジャンプ／必殺で打ち消し）、`launch` の `cn/cdm/cl`（つながった数・合計・技の順）、同じ技の くり返しは 硬直×.84。弱い攻撃（kpow<6.5）では 転ばず よろける。技の `hs`＝硬直の上乗せ。
+  - 練習場：`train.js` の `Lab`（相手の入力・ひびの固定・コマの帯・有利不利・録画・コンボ練習）と `drawLab`。設定は localStorage `gk_lab`、近道キー 1〜7（main.js の `labDo`）。
+  - コンボの課題とお手本 `combos.js` は **`node gake/tools/combos.mjs` で自動で作る。技の数字（出・硬直・ふっとび）を変えたら 必ず作り直す**（つながらなくなった課題は NG と出る）。一枚岩・シグレ相手で作ってあるので、練習を始めると そこへ移る。達成は `gk_combo`。
+  - 記録：`replay.js`（種＋全員の入力。`Player` が 計算し直す。5秒ごとの控えから 巻きもどす）。localStorage `gk_reps`（8試合。版が変わると見られない）。**試合の計算に `Math.random` や 時刻を 使わない。COMの考えは `M.crng`、試合は `M.rng`**（まぜると 記録が ずれる）。
+  - `Match.snap()/load()`：試合まるごとの 控え・もどす。**Match や 闘士に 新しい状態（配列・Set）を足したら ここにも足す。**
+  - 六十秒組手：trial.js の `Rush`、`run.mode='rush'`、記録 `gk_rush`。
+  - ミサキ（misaki）：銛＝shots の k `mori`（`stepMori`。手をはなれている間 `f.bare`＝素手で 力0.55倍）。近いと柄（0.72倍）。絵は gfx.js の `moris`（銛と縄）。
+  - 3つ目の場所 `mesa`（朝焼けの一枚岩）：`desert.py`（空・砂岩）・`stage3.py`・`far3.py`。
+  - 何をしているか 見える光（2026-12-25 ユーザー要望「シールドや回避を わかりやすく」）：`signs.js` の `Ward`（守りの結界）・`Ghosts`（残像）、gfx.js の `signs()`（体のふち光）・`mark()`（闘士ごとの 当たり方の形）。**色の約束：守り＝人の色／回避＝青白／つかみ＝緑／つよ＝橙／必殺＝闘士の色（`FC2`）／奥義・受け返し＝金**。新しい技も これに合わせ、輪は闘士の後ろ（z −.5）に出す。
+  - 必殺・奥義の 1コマごとの見た目は gfx.js の `arts()`（技の id と闘士で 分かれる）。
+  - 炉の主（勝ち抜き6戦目）：参加者に `boss:1`・人は `stocks:3`。`boss()` が 大きい `f.c` を作る（**`FIGHTERS[key]` ではなく 必ず `f.c` を見る**）。鎧 `f.pl`（`plate()`・`bossT()`）、床の炎は shots の k `wave`。強さは COM同士で 3〜7割 勝てる くらい。試験で 6戦目から 始めるのは `window.__gkArcN=5`。
+  - 技の数字を変えたら `combos.mjs` で お手本が つながるかを見る（ナギの落とし鷹を 跳ぶ技に変えた時、3つ つながらなくなった）。
+  - 称号と記録：feats.js（`gk_feat`）。ふるえ：main.js の `rumEv`。
+  - 強さの確かめは 闘士6人×COMの強さ1〜5×場所3つで（各 おおむね4〜6割）。強さ1・2だけの 調整は sim.js の `LV1`・`LV2`（攻める回数の倍率）。
+- **アマネ（amane、第13版・6人目）**：紙の傘は `gake/js/kasa.js` の `Kasa` が 開きぐあい q（0〜1）から 毎回 形づくる（bake するのは 柄だけ）。技の `um`＝開く・`refl`＝飛び道具を返す（sim.js の `refl()`。奥義の玉 shell と 主の炎 wave は 返せない）・`rn`＝雨だめ・`pogo`＝当たると はねる。`f.rain` 0〜3、`f.gl`／`f.gli`＝ゆっくり おりる（1回の空中で 85コマ）。
+  - 広いそでの闘士は、手を 真上へ上げると そでが 顔を かくす。手は 前寄り（z .4 前後）に。
+  - 闘士を足す時に 触る所：chars.py（SCALE・BK・BH・WPN・形）→ MODE=bake → pack.py の一覧／anim.js（STY・base・CLIPS・STK・taunt・win）／gfx.js（FC2・COLS・arts・mark・clothDefs・残光の長さ）／sim.js（FIGHTERS・TUNE・硬直の表・THROW・X・LV1・COM）／main.js の flourish／combos.mjs／feats.js の人数／thumbs.js face。
+  - シェーダーに 1行足す時は 必ず改行 `\n` で終える（次の行が #define だと 全体が こわれて その物だけ 見えなくなる）。
+- Poly Haven は 以前は通信できなかったが、2026-12-25 の環境の案内では `api.polyhaven.com`・`dl.polyhaven.org` が 許可されている（ガケップチでは まだ使っていない）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
+
+## 鉄潮（teccho.html、2026-12-25 新規）
+- ユーザーの依頼は「Unreal Engine で 超リアルな一人称の対戦」。**Unreal は この環境で手に入らなかった**（公式サイトは通信不可、GitHub の元データは権限なし、GPU なし）ので、素材・間接光は Blender（Cycles）、遊ぶ部分は three.js で作った。Unreal製とは 絶対に書かない。オンラインは なし。
+- 遊び：1〜3対3、撃破数／陣地。3つの銃を持ちかえ（ar 万能・sg 7m以内・sn 頭で1発）。核は **時雨**（約1分ごと15秒。足音が消え 見通しが落ちる＝攻めこむ好機で 危険）。
+- 作り方：`bash teccho-src/build.sh node_modulesのある所`（three・esbuild・three-mesh-bvh・meshoptimizer）→ `teccho/game.js`。素材は blender/（TS=作業場所 MH=MakeHumanの素体）：get → texprep → scene（map.py）→ bake.py → dn.py → soldier.py・guns.py・sniper.py → packtex.py・sky.py → pack.py → pack.mjs。
+- web/：glsl（材質の式）・post（後処理）・gfx（描く順番）・phys（当たり・道さがし）・rig（兵士の骨・足のIK・倒れ方）・vm（自分の腕と銃。リロードの動き）・fx（火花・薬莢・旗・海鳥・壊れる物）・audio（全部 合成音）・game（ルールとCOM。画面なしでも動く）・main（入力・カメラ・HUD・メニュー）。
+- テスト：`node teccho-src/test/shot.js 出力の頭 はば 高さ 画質 "JS" [1=文字も写す] [1=スマホ]`（先に `python3 -m http.server`、PORT=番号。`?test=1`＝手動コマ送り、`window.__t`）。瞬間移動させた直後は `settle(5)`。
+- 気をつけること（ここで まちがえた）：①**材質の uniforms に `cameraPosition` を入れない**（three が渡す本物の値が 0 で上書きされ、全部の反射が くるっていた）②映りこみ用の絵には 作業灯の物を写さない（光が二重になり 白く飛ぶ）③HOLD と `O.lp/O.rp` は 手首の位置（指先ではない）④メニューの待ち時間は 実時間で数える（コマの時間だと 重い時に 入力が消える）。
+- 未確認：本物の GPU での速さ（1440p・60コマは 目標で、測れていない。画質「高い」で 1コマ 約550回・346万三角）、実機、耳で聞いた音。
 
 ## 残っている課題・案（ユーザーの要望順）
 - ホリアカシは ユーザー未確認（2026-12-24 作成）。
