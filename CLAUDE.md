@@ -24,6 +24,7 @@
 | hari.html ／ hari/ | わらの中の針（1人用、3D）。**hari/ の中は作った結果**。ソースは hari-src/（下の「わらの中の針」の章） |
 | hari-log.html ／ hari/log/ | わらの中の針の 更新記録（log.js に 新しい順で足す。絵も ここ） |
 | hari-src/ | わらの中の針のソース（web/*.js と、素材・形・光の焼きこみを作る Python） |
+| teccho.html ＋ teccho/ | 鉄潮（一人称の対戦、3D、1人用。相手はCOM）。**teccho/ は作った結果**。ソースは teccho-src/（下の「鉄潮」の章） |
 | netdb.js | 共通部品：各自の端末で動かす方式のDB（`NetDB.open(game)`／`NetDB.mem()`）、全ゲーム共通の部屋一覧 `NetDB.lobby`（np/lobby/）、共通の名前 `NetDB.name` と音量 `NetDB.vol`。カート・ワナワナ・一覧ページ・netplay.js が使う |
 
 ## オンラインの仕組み
@@ -338,6 +339,15 @@
 - 挑発：守り中に上 → 状態 taunt、40コマ目で 覚悟 +6〜30（崖ぎわ）。出来事 `taunt`（ok 0＝始め／1＝やりきった）。
 - `for(const s of this.shots)` の中で shots に足すと 無限に回ることがある（花火玉で起きた）。足したら すぐ止める条件を入れる。
 - Poly Haven は この環境から通信できない（許可が必要）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
+
+## 鉄潮（teccho.html、2026-12-25 新規）
+- ユーザーの依頼は「Unreal Engine で 超リアルな一人称の対戦」。**Unreal は この環境で手に入らなかった**（公式サイトは通信不可、GitHub の元データは権限なし、GPU なし）ので、素材・間接光は Blender（Cycles）、遊ぶ部分は three.js で作った。Unreal製とは 絶対に書かない。オンラインは なし。
+- 遊び：1〜3対3、撃破数／陣地。3つの銃を持ちかえ（ar 万能・sg 7m以内・sn 頭で1発）。核は **時雨**（約1分ごと15秒。足音が消え 見通しが落ちる＝攻めこむ好機で 危険）。
+- 作り方：`bash teccho-src/build.sh node_modulesのある所`（three・esbuild・three-mesh-bvh・meshoptimizer）→ `teccho/game.js`。素材は blender/（TS=作業場所 MH=MakeHumanの素体）：get → texprep → scene（map.py）→ bake.py → dn.py → soldier.py・guns.py・sniper.py → packtex.py・sky.py → pack.py → pack.mjs。
+- web/：glsl（材質の式）・post（後処理）・gfx（描く順番）・phys（当たり・道さがし）・rig（兵士の骨・足のIK・倒れ方）・vm（自分の腕と銃。リロードの動き）・fx（火花・薬莢・旗・海鳥・壊れる物）・audio（全部 合成音）・game（ルールとCOM。画面なしでも動く）・main（入力・カメラ・HUD・メニュー）。
+- テスト：`node teccho-src/test/shot.js 出力の頭 はば 高さ 画質 "JS" [1=文字も写す] [1=スマホ]`（先に `python3 -m http.server`、PORT=番号。`?test=1`＝手動コマ送り、`window.__t`）。瞬間移動させた直後は `settle(5)`。
+- 気をつけること（ここで まちがえた）：①**材質の uniforms に `cameraPosition` を入れない**（three が渡す本物の値が 0 で上書きされ、全部の反射が くるっていた）②映りこみ用の絵には 作業灯の物を写さない（光が二重になり 白く飛ぶ）③HOLD と `O.lp/O.rp` は 手首の位置（指先ではない）④メニューの待ち時間は 実時間で数える（コマの時間だと 重い時に 入力が消える）。
+- 未確認：本物の GPU での速さ（1440p・60コマは 目標で、測れていない。画質「高い」で 1コマ 約550回・346万三角）、実機、耳で聞いた音。
 
 ## 残っている課題・案（ユーザーの要望順）
 - ホリアカシは ユーザー未確認（2026-12-24 作成）。
