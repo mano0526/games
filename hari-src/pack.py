@@ -22,7 +22,5 @@ for m in('asa','yuu','yoru','ame'):
         im=np.clip(g+np.random.default_rng(1).uniform(-.5,.5,g.shape)+.5,0,255).astype(np.uint8)[::-1]; Image.fromarray(im).save(f'{D}/lm_{m}.webp',quality=95,method=6,use_sharp_yuv=True); meta['lm'][m]=M; meta['lmMean'][m]=float(a[ok].mean())
     p=f'{OUT}/env_{m}.hdr'
     if os.path.exists(p): a=cv2.imread(p,-1); a=np.roll(a,-a.shape[1]//4,1); a=np.minimum(a,60); cv2.imwrite(f'{D}/env_{m}.hdr',a)
-    p=f'{OUT}/out_{m}.hdr'
-    if not os.path.exists(p): p=f'{OUT}/env_{m}.hdr'
-    if os.path.exists(p): a=cv2.imread(p,-1)[...,::-1]; M=float(np.percentile(a,99.8)); a=np.roll(a,-a.shape[1]//4,1); Image.fromarray((srgb(np.clip(a/M,0,1))*255).astype(np.uint8)).save(f'{D}/sky_{m}.webp',quality=84,method=6); meta['sky'][m]=M
+# 外の景色（sky_*.webp）は sky.py が作る
 json.dump(meta,open(mp,'w')); print(meta)

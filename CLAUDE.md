@@ -259,8 +259,10 @@
 - 難しさは `test/walk.py`（歩いて・視点を少しずつ動かす 人のまね。磁石と光の手がかりは使わない）で測る。naive.py は 瞬間移動するので 甘い数字が出る。2026-12-25：最初の山 26〜71秒（150）／面1 55〜154秒（180）／面2 161秒（240）／雨 106秒（240）／三本針 4回中2回クリア（360＋1本45秒）。
 - 藁の描き分け（hay.js の `lod(cam)`、描く直前に毎回）：同じ束を 近い用 `im`・遠い用 `ifar`・影だけ用 `ish` の3とおりで持つ。位置と色の元は `mx`／`cc`（`place()` が書く）。束の見た目を変えたら `dirty=true`。影だけ用は onBeforeShadow で 描く範囲を開ける。山の作り直しは `act`（範囲の一覧）、陰の計算は3回に1回。
 - `sunSoft` の見本点は **影の地図の ますの角に そろえて ならべる**（ばらばらに置くと 細い光のすじが タイヤの跡のような模様になる）。藁は `SOFT_LITE` で点を へらしてある。
+- 外の景色：Poly Haven の360度写真（dry_orchard_meadow／evening_field／moonlit_golf／belfast_open_field の 4k .hdr）を `HDRI=置き場 python hari-src/sky.py hari` で `sky_*.webp`・`sky_*_4k.webp` に（太陽の向きに合わせて回す・明るさは meta.json の sky）。描くのは mats.js の `skyMat`（地面と遠くの球に投影）。barn.glb の grass は 使わない（見えなくしてある）。外が白く飛ぶ時は sky.py の ground／M を下げる。
+- 石積み（K_stone）は 焼きこみの絵に 外の光がもれているので、mats.js で `uAmb` をもとにした明るさに ほとんど置きかえている。
 - 動きは `test/seq.js`（1ページで続けてコマ撮り。画面を直接取り出す。文字の表示は写らない）で見る。
-- 素材の出どころ：Poly Haven（CC0。板・石・土・布・さび・道具・ランプ）、MakeHuman/MPFB の素体（CC0）、three.js（MIT）。`@zaisma/materials-realistic` は 使用条件が合わないので使わない。
+- 素材の出どころ：Poly Haven（CC0。板・石・土・布・さび・道具・ランプ・外の360度写真）、MakeHuman/MPFB の素体（CC0）、three.js（MIT）。`@zaisma/materials-realistic` は 使用条件が合わないので使わない。
 - できていないこと：本物の GPU での速さは未確認（この環境に GPU がない）。人や実機での確認も まだ。
 
 ## ガケップチ（gake.html、2026-12-24 新規）

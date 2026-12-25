@@ -34,7 +34,7 @@ float vN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hN(i)
 float fN(vec2 p){return vN(p)*.5+vN(p*2.03+7.)*.26+vN(p*4.1+3.)*.14+vN(p*8.3)*.10;}`;
 const LM=SC.lights_fragment_maps
  .replace('irradiance += getIBLIrradiance( geometryNormal );','')
- .replace('irradiance += lightMapIrradiance;','\n#ifdef K_floor\nlightMapIrradiance=mix(lightMapIrradiance,max(lightMapIrradiance,uAmb),smoothstep(3.1,2.3,length(vW.xz-vec2(0.,-.8))));\n#endif\nirradiance += lightMapIrradiance; lmL = dot(lightMapIrradiance,vec3(.3,.6,.1));')
+ .replace('irradiance += lightMapIrradiance;','\n#ifdef K_stone\n{vec3 m=uAmb*(.10+.17*smoothstep(.0,.55,vW.y))*(.72+.5*vWN.y);float l=dot(lightMapIrradiance,vec3(.3,.6,.1)),q=dot(m,vec3(.3,.6,.1));vec3 a=lightMapIrradiance*min(1.,1.3*q/max(l,1e-5));lightMapIrradiance=mix(m,a,.28);}\n#endif\n#ifdef K_floor\nlightMapIrradiance=mix(lightMapIrradiance,max(lightMapIrradiance,uAmb),smoothstep(3.1,2.3,length(vW.xz-vec2(0.,-.8))));\n#endif\nirradiance += lightMapIrradiance; lmL = dot(lightMapIrradiance,vec3(.3,.6,.1));')
  .replace('radiance += iblRadiance;','radiance += iblRadiance*clamp(lmL*uLmK,.0,1.6);');
 export function barnMat(tx,o){
   const m=new T.MeshStandardMaterial({map:tx.map,normalMap:tx.n,roughnessMap:tx.r||null,color:o.color||0xffffff,roughness:o.rough??1,metalness:o.metal||0,lightMap:o.lm,lightMapIntensity:1,envMapIntensity:o.env??1,side:o.side||T.FrontSide});
@@ -45,6 +45,7 @@ export function barnMat(tx,o){
      .replace('#include <map_fragment>',`#include <map_fragment>
       {vec2 q=abs(vWN.y)>.6?vW.xz:(abs(vWN.x)>.6?vW.zy:vW.xy);float n1=fN(q*1.3+3.),n2=fN(q*6.);
       #ifdef K_floor
+        {float ed=min(FZ-vW.z,FX-abs(vW.x));if(vW.z>6.45&&ed<.75*fN(vW.xz*3.1)+.55*fN(vW.xz*17.)-.18)discard;}   // 戸口の外は 草と まだらに まざる
         float pud=smoothstep(.22,.55,vK.g+(n2-.5)*.22);float damp=smoothstep(.02,.45,vK.g+(n1-.5)*.25);gPud=pud;gWet=max(damp*.75,uWet*(.35+.5*smoothstep(.45,.62,n1)));
         diffuseColor.rgb*=mix(1.12,.72,smoothstep(.3,.75,n1));float ms=vK.b*smoothstep(.42,.62,n2+n1*.4-.1);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.55,.66,.32),ms*.75);
         diffuseColor.rgb*=mix(1.,.42,max(gWet,pud));
@@ -98,6 +99,15 @@ export function strawMat(tx){const m=new T.MeshStandardMaterial({map:tx.map,norm
     .replace('#include <color_fragment>','diffuseColor.rgb*=vT*1.18*mix(.5,1.,vA);diffuseColor.rgb*=mix(vec3(1.),vec3(.60,.54,.46),uWet*.7);')
     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.30,uWet*.75);')
     .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=vec3(1.20,1.03,.87)*mix(.18,1.,vA)*(.55+.45*vT.g*1.6);reflectedLight.indirectSpecular*=vA*vA;')};m.customProgramCacheKey=()=>'st';return m}
+// 外の景色：360度写真を 地面（y=-.05）と 遠くの球に 投影する。歩くと 近い草と 遠い木の ずれ方が変わる
+export function skyMat(){return new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{map:{value:null},k:{value:1},fog:{value:new T.Vector4}},
+  vertexShader:'varying vec3 vP;void main(){vP=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}',
+  fragmentShader:`uniform sampler2D map;uniform float k;uniform vec4 fog;varying vec3 vP;
+  void main(){vec3 C=vec3(0.,1.75,9.),o=cameraPosition,d=normalize(vP-o);const float R=70.,G=-.05;float t;vec3 q;
+   vec3 oc=o-C;float b=dot(oc,d);t=-b+sqrt(max(b*b-dot(oc,oc)+R*R,0.));if(d.y<0.)t=min(t,(o.y-G)/-d.y);q=normalize(o+d*t-C);
+   float u=atan(q.x,-q.z)/6.2831853+.5,v=acos(clamp(q.y,-1.,1.))/3.14159265,u2=fract(u+.5)-.5;   // 写真の つなぎ目で ぼけないように 変わり方の小さいほうを使う
+   vec2 dx=vec2(dFdx(u),dFdx(v)),dy=vec2(dFdy(u),dFdy(v)),ex=vec2(dFdx(u2),dFdx(v)),ey=vec2(dFdy(u2),dFdy(v));if(abs(ex.x)+abs(ey.x)<abs(dx.x)+abs(dy.x)){dx=ex;dy=ey;}
+   vec3 c=textureGrad(map,vec2(u,v),dx,dy).rgb*k;gl_FragColor=vec4(mix(c,fog.rgb,fog.a*smoothstep(.10,-.01,abs(q.y))),1.);}`})}
 // 人の服・はだ
 // はだ：休みの姿の位置 vR で もようを決める（動いても ずれない）。しわ・血の色のむら・血管・土よごれ・爪のつや
 export const SKIN=`{vec3 kk=pow(K,vec3(2.2));float rd=smoothstep(.40,.62,1.-kk.g/max(kk.r,.001)*1.02);float nl=smoothstep(.27,.36,kk.b)*step(vR.y,1.35);float ax=abs(vR.x);float hd=smoothstep(.40,.45,ax);
