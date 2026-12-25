@@ -108,6 +108,7 @@ if CFG: import day; SKYS,SUNE,SUNC,sd,SKYF=day.SKYS,day.SUNE,day.SUNC,day.sd,'sk
 if not CFG: h=cv2.imread(f'{S}/hdr/the_sky_is_on_fire_4k.hdr',-1); H,W=h.shape[:2]; h=np.roll(h,int(round((.357-.6643)*W)),1); yy=np.arange(H)/H; k=np.clip((yy-.5)/.01,0,1)[:,None,None]; hz=h[int(H*.485):int(H*.495)].mean(0,keepdims=True); hz=cv2.GaussianBlur(np.tile(hz,(8,3,1)),(0,0),60)[:1,W:2*W]; h=h*(1-k)+hz*.35*k; cv2.imwrite(f'{S}/hdr/sky_b.hdr',h.astype(np.float32))
 w=bpy.data.worlds.new('w'); sc=bpy.context.scene; sc.world=w; w.use_nodes=True; nt=w.node_tree; e=nt.nodes.new('ShaderNodeTexEnvironment'); e.image=bpy.data.images.load(f'{S}/hdr/{SKYF}.hdr'); nt.links.new(e.outputs[0],nt.nodes['Background'].inputs[0]); nt.nodes['Background'].inputs[1].default_value=SKYS
 L=bpy.data.lights.new('sun','SUN'); L.energy=SUNE; L.color=SUNC; L.angle=.012; o=bpy.data.objects.new('sun',L); o.rotation_euler=Vector(-sd).to_track_quat('-Z','Y').to_euler(); bpy.context.collection.objects.link(o)
+assert len(lib.LAMP)<=10,'灯りは 10個まで：%d'%len(lib.LAMP)   # ゲームの上限
 for i,l in enumerate(lib.LAMP): L=bpy.data.lights.new(f'lamp{i}','SPOT'); L.energy=l['e']; L.color=l['c']; L.spot_size=min(math.radians(l['a']*2),3.1); L.spot_blend=.6; L.shadow_soft_size=.06; o=bpy.data.objects.new(f'lamp{i}',L); o.location=l['p']; o.rotation_euler=Vector(l['d']).to_track_quat('-Z','Y').to_euler(); bpy.context.collection.objects.link(o)
 np.savez(f'{S}/geo.npz',**{f'{k}|{a}':v for k,d in out.items() for a,v in d.items()})
 bz={}

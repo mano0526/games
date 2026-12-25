@@ -234,19 +234,29 @@ void main(){vec3 V=normalize(cameraPosition-vP),Ng=normalize(vN);if(!gl_FrontFac
 #endif
  float up=max(N.y,0.);ro=mix(ro,ro*.72,uWet*(.3+.5*up));
  Sf s;s.P=vP;s.N=N;s.Ng=Ng;s.V=V;s.F0=mix(vec3(.045),alb,me);s.alb=alb*(1.-me);s.rough=clamp(ro,.05,1.);s.ao=ao;s.trans=0.;s.ind=probe(vP,N);vec3 es;vec3 lc=light(s,es);o0=sane(vec4(lc+uCo*uEm,1.-uGm));o1=vec4(oct(N)*.5+.5,s.rough,0.);}`;
-export const FS_SEA=COMMON+/*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP;uniform sampler2D tSky;vec2 wv(vec2 p,float t){vec2 g=vec2(0.);float a=1.,f=.35;for(int i=0;i<7;i++){float an=float(i)*2.4+.6;vec2 d=vec2(cos(an),sin(an));float ph=dot(p,d)*f+t*sqrt(f)*1.9+vn(p*f*.31+float(i))*3.;g+=d*cos(ph)*a*f;a*=.63;f*=1.72;}return g;}
+export const FS_SEA=COMMON+/*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP;uniform sampler2D tSky;vec2 wv(vec2 p,float t){vec2 g=vec2(0.);float a=1.,f=.35;vec2 w_=fwidth(p);float w=max(w_.x,w_.y);for(int i=0;i<7;i++){float an=float(i)*2.4+.6;vec2 d=vec2(cos(an),sin(an));float ph=dot(p,d)*f+t*sqrt(f)*1.9+vn(p*f*.31+float(i))*3.;g+=d*cos(ph)*a*f*smoothstep(1.9,.5,f*w);a*=.63;f*=1.72;}return g;}
 void main(){vec3 V=normalize(cameraPosition-vP);float d=length(cameraPosition-vP);
 #ifdef TIDE
- vec2 g=wv(vP.xz*1.7+vec2(uT*.5,0.),uT*1.6)*.05;vec3 SB=vec3(.040,.043,.030);vec3 SP=vP+vec3(0.,.25,0.);float SE=9.;
+ vec2 g=wv(vP.xz*1.7+vec2(uT*.5,0.),uT*1.6)*.030;vec3 SB=vec3(.105,.098,.074);vec3 SP=vP+vec3(0.,.25,0.);float SE=9.;
 #elif defined(DOCK)
  vec2 g=wv(vP.xz,uT)*.115;vec3 SB=vec3(.010,.022,.024);vec3 SP=vec3(22.,uPz.w,clamp(vP.z,-14.,14.));float SE=vP.x-24.2;
 #else
  vec2 g=wv(vP.xz,uT)*.115;vec3 SB=vec3(.006,.013,.014);vec3 SP=vec3(clamp(vP.x,-22.,22.),2.,14.);float SE=vP.z-14.9;
 #endif
- float fd=smoothstep(260.,20.,d);g*=mix(.35,1.,fd);vec3 rp=ripple(vP.xz*.8)*smoothstep(30.,8.,d);vec3 N=normalize(vec3(-g.x+rp.x*.12,1.,-g.y+rp.z*.12));float ro=mix(.20,.07,fd);vec3 R=reflect(-V,N);R.y=abs(R.y);float nv=max(dot(N,V),.02);float F=.02+.98*pow(1.-nv,5.)*.85;
+ float fd=smoothstep(260.,20.,d);g*=mix(.35,1.,fd);
+#if defined(TIDE)||defined(DOCK)
+ vec3 rp=vec3(0.);
+#else
+ vec3 rp=ripple(vP.xz*.8)*smoothstep(30.,8.,d);
+#endif
+ vec3 N=normalize(vec3(-g.x+rp.x*.12,1.,-g.y+rp.z*.12));float ro=mix(.20,.07,fd);
+#ifdef TIDE
+ ro=mix(.09,.22,smoothstep(4.,26.,d));
+#endif
+ vec3 R=reflect(-V,N);R.y=abs(R.y);float nv=max(dot(N,V),.02);float F=.02+.98*pow(1.-nv,5.)*.85;
  vec3 am=probe(SP,vec3(0,1,0));
 #ifdef TIDE
- vec3 c=SB*am*1.4+SB*uSunC*sunVis(vP,vec3(0,1,0),.05)*max(uSunD.y,0.)*.3+env(R,ro,vP)*F*clamp(lum(am)*uSpecRef*.7,.02,1.);
+ float oc=clamp(lum(am)*uSpecRef*1.4,.05,1.);vec3 c=SB*am*1.9+SB*uSunC*sunVis(vP,vec3(0,1,0),.05)*max(uSunD.y,0.)*.10+env(R,ro,vP)*F*oc;
 #else
  vec3 c=SB*(.4+am)+env(R,ro*.8,vec3(0,0,0))*F;
 #endif
@@ -258,7 +268,13 @@ void main(){vec3 V=normalize(cameraPosition-vP);float d=length(cameraPosition-vP
 #else
  c+=fo*vec3(.05,.055,.06);
 #endif
-o0=sane(vec4(c,1.));o1=vec4(oct(N)*.5+.5,.09,F*step(d,80.));}`;
+o0=sane(vec4(c,1.));
+#ifdef TIDE
+ o1=vec4(oct(N)*.5+.5,ro,F*oc*.4*smoothstep(40.,8.,d));
+#else
+ o1=vec4(oct(N)*.5+.5,.09,F*step(d,80.));
+#endif
+}`;
 export const FS_SKY=/*glsl*/`precision highp float;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP;uniform vec3 cameraPosition;uniform sampler2D tSky;uniform float uSkyM,uSkyS,uSkyV;uniform vec3 uSunD,uSunC;
 void main(){vec3 d=normalize(vP-cameraPosition);float u=atan(-d.z,-d.x)/6.2831853+.5,v=asin(clamp(d.y,-1.,1.))/3.14159265;vec2 q=vec2(fract(u),max(v,.004)/uSkyV);vec2 gx=dFdx(q),gy=dFdy(q);if(abs(gx.x)>.5)gx.x=0.;if(abs(gy.x)>.5)gy.x=0.;vec3 c=textureGrad(tSky,q,gx,gy).rgb;c=c*c*c*uSkyM*uSkyS;float s=max(dot(d,uSunD),0.);c+=uSunC*(pow(s,900.)*.9+pow(s,60.)*.06+pow(s,8.)*.012);if(v<.0)c*=.5;o0=vec4(c,1.);o1=vec4(.5,1.,1.,0.);}`;
 export const VS_POS=/*glsl*/`precision highp float;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;invariant gl_Position;in vec3 pos;out vec3 vP;void main(){vec4 w=modelMatrix*vec4(pos,1.);vP=w.xyz;gl_Position=projectionMatrix*(viewMatrix*w);}`;

@@ -391,6 +391,9 @@
 - 時間帯（第5版）：`g.setTod(0 夕暮れ|1 月夜)`（gfx.js）が 光の絵・空・頂点の光・太陽を 入れかえる。月夜の物は `night.bin`・`lm_n.avif`・`sky_n.avif` を 後から読む。焼くのは `TOD=n python bake.py pv 48`→`lm 20`、詰めるのは `pack.py 出力先 [n|nolm]`→`pack.mjs`。**map.py の配置を変えたら 夕暮れと月夜の 両方を 焼き直す**（光の絵の ならびが 変わる）。
 - 灯り `hitLamp`／`g.lamp(i,v)`、明るさ `G.lit(m)`→`m.lt`（月夜の 見つかりやすさ）、銃のライト `m.li`、支援 `support.js`（`GAIN`＝勢いの貯まり方。多すぎると 砲撃だらけになる）。敵のふち光 `uRm`（設定 `rim`）。
 - **できごと（ev）の名前を 足す時は 先に grep**（`shell` が 散弾の装填と 重なって 落ちた）。透明な物（文字・金網）は 焼いた光が 0 なので 格子の光 `probe` で 照らす。
+- **2つ目の戦場「潮門ドック」（第6版、`S.map` 1）**：形は blender/dock.py（`from map import *`。高さ 底0・船の中2.1・岸3.4・甲板4.6）、光は day.py（朝）。作り方：作業場所を分けて `MAP=dock TS=作業場所/d2 python scene.py`→`bake.py pv 48`→`bake.py lm 20`→`pack.py 出力先`→`pack.mjs`。`teccho/dock.{bin,json}`・`t/lm_d.avif` になる（銃・兵士・こわれる物は 港の world.bin にだけ 入っている）。**灯りは10個まで**（scene.py が 止める）。
+- **場所の決まりごとは 1つの表**：港＝phys.js の `HARB`、ドック＝dock.py の `CFG`（海・出る場所・陣地・雨・きり・映りこみ・格子の高さ）。`ph.C`／`G.C`／`g.C` で見る。**座標や高さを 決め打ちで 足さない。** 入れかえは `g.swap(番号)`→main.js の `field()`（W・ph・nav・G・fx・view を 作り直す。**`window.__t.G` も 別の物に なる**ので、試験は `t.busy()` が 終わってから `t.G` を 取り直す）。
+- 満ち潮：`tideStep`（`G.tide`＝水面の高さ、`G.tdP` 1 警報／2 水、`G.deep(m)`、COM は `dryUp` で 上がる）。水面は FS_SEA の `TIDE`。**映りこみ（o1 の4つ目）は、面に足した 映りこみの量と 必ず同じにする**（合成側が その分を 引くので、ちがうと 真っ黒になる）。
 - 未確認：本物の GPU での速さ（1440p・60コマは 目標で、測れていない。画質「高い」で 1コマ 約550回・346万三角）、実機、耳で聞いた音。
 
 ## 残っている課題・案（ユーザーの要望順）
