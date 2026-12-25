@@ -40,6 +40,8 @@ export class Range{
 const WPR=(G,w)=>G.WP[w].res;
 // 爆破（bomb）：1人1命。攻めは 2か所の どちらかに 爆薬を しかけ、守りは ふせぐか 止める。
 // そばで 立ち止まっている間だけ 進む（動く・撃つ と 止まる）＝ しかけている間は 無防備
+// 決闘で くばる 銃（2回ごとに かわる。全員 同じ）
+export const DK=[['ar','pi'],['sm','pi'],['sn','pi'],['sg','pi'],['mg','pi'],['pi'],['sn','sg'],['ar','sg']],DT={time:55,open:25,hold:3};
 export const SG={time:60,plant:2.6,fuse:26,defuse:4.2,r:1.9};
 export class Siege{
  constructor(G,win){this.G=G;this.win=win||4;this.r=0;this.S=G.C.site.map(([n,x,y,z])=>({n,x,y,z,r:SG.r,p:0,d:0,w:null}));this.hist=[];this.pick=this.S[0];this.sw=30;this.ph='end';this.t=0;this.fuse=0;this.on=null}
@@ -75,4 +77,19 @@ export class Siege{
   // 見はる
   if(q&&now-q.t<4&&Math.hypot(q.x-s.x,q.z-s.z)<(atk?13:8)&&!on)return 0;if(A.gd&&A.gp===s){if(A.mode==='post'&&A.path)return 1;if(Math.hypot(m.x-A.gd.x,m.z-A.gd.z)<1){A.cr=(now*.13+m.id*.3)%1<.6?1:0;if(now-(A.sc||-9)>1.5){A.sc=now;A.scan=on||Math.random()<.4?Math.atan2(-(s.x-m.x),-(s.z-m.z)):rnd(6.283)}if(now>(A.gx||0)){A.gd=null}return 1}}
   const n=this.post(m,s);if(n&&G.goto(m,A,n,{run:Math.hypot(n.x-m.x,n.z-m.z)>5})){A.gd=n;A.gp=s;A.gx=now+rnd(9,17);A.mode='post';return 1}return 0}
+}
+
+// 決闘：1人1命。全員 同じ銃。終わりの25秒は 中央が 開き、3秒 立てば 勝ち（隠れているほど 損）
+export class Duel extends Siege{
+ constructor(G,win){super(G,win||5);const z=G.C.zone[1];this.S=[{n:'◎',x:z[1],y:z[2],z:z[3],r:Math.min(2.6,z[4]),p:0,d:0,w:null}];this.kit=null;this.ks=[...DK].sort(()=>Math.random()-.5);this.duel=1}
+ get atk(){return (this.r%2)^(this.fl||0)}
+ get open(){return this.ph==='go'&&this.G.left<=DT.open}
+ begin(){this.kit=this.ks[(this.r>>1)%this.ks.length];this.op=0;super.begin();this.G.left=DT.time}
+ can(m,s){return this.open&&m.alive&&!m.air&&Math.abs(m.y-s.y)<1.1&&Math.hypot(m.x-s.x,m.z-s.z)<s.r?1:0}
+ step(dt){const G=this.G;this.t+=dt;if(this.ph==='end'){if(this.t>2.6){if(Math.max(...G.sc)>=this.win){G.end();return}this.begin()}return}
+  G.left-=dt;for(const m of G.men)m.wk=0;const s=this.S[0];if(this.open&&!this.op){this.op=1;G.ev('open',{s});for(const m of G.men)if(m.cpu&&m.alive&&!m.ai.vis){m.ai.path=null;m.ai.mode=null}}
+  const n=[0,0],q=[0,0],h=[0,0];let w=null;for(const m of G.men)if(m.alive){n[m.team]++;h[m.team]+=m.hp;if(this.can(m,s)){q[m.team]++;m.at=G.t;w=m}}s.w=q[0]&&q[1]?null:w;if(s.w){const o=s.p;if(this.pt!==w.team){this.pt=w.team;s.p=0}s.p+=dt/DT.hold;w.wk=s.p;if(o===0||(s.nz=(s.nz||0)-dt)<=0){s.nz=.55;G.ev('work',{s,m:w,k:1});G.know(1-w.team,w,.45,2)}if(s.p>=1){w.cap++;this.fin(w.team,'hold');return}}else if(!w)s.p=Math.max(0,s.p-dt*.6);
+  if(!n[0]||!n[1]){if(!n[0]&&!n[1])this.draw();else this.fin(n[0]?0:1,'kill');return}if(G.left<=0){const a=n[0]!==n[1]?n:h.map(v=>Math.round(v));if(a[0]===a[1])this.draw();else this.fin(a[0]>a[1]?0:1,'more')}}
+ draw(){this.ph='end';this.t=0;this.r++;this.hist.push(-1);this.G.ev('rend',{t:-1,why:'draw'})}
+ plan(m,A,q,hurt,now){const G=this.G;if(A.vis)return 0;const s=this.S[0];if(!this.open&&G.left>DT.open+3)return 0;const d=Math.hypot(m.x-s.x,m.z-s.z);if(d<s.r-.4&&Math.abs(m.y-s.y)<1){A.path=null;A.mode='site';A.cr=1;if(now-(A.sc||-9)>1.2){A.sc=now;A.scan=rnd(6.283)}return 1}if(A.mode==='site'&&A.path)return 1;if(m.id%2&&d<9&&q&&now-q.t<3)return 0;if(G.goto(m,A,this.at(s),{run:1})){A.mode='site';A.cr=0;return 1}return 0}
 }
