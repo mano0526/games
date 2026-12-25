@@ -50,7 +50,7 @@ body:not(.playing) #tc{display:none}
 body:has(#menu:not(.hide)) #toast{visibility:hidden}
 #logo{white-space:nowrap}#te{white-space:nowrap;font-size:12px!important}
 @media (max-width:560px){#logo{font-size:15vw!important}}
-#hud.inv #toast,body.inv #toast{top:auto;bottom:84px;flex-direction:column-reverse}
+#hud.inv #toast,body.inv #toast{top:auto;bottom:84px;flex-direction:column-reverse}body.inv #toast{left:12px;transform:none;width:calc(50vw / var(--z,1));align-items:flex-start}
 #toast div{padding:8px 16px;font-size:17px;animation:gin .18s;text-align:center}
 #ban{position:absolute;left:0;right:0;top:29%;text-align:center;pointer-events:none;opacity:0}
 #ban b{display:block;font-size:clamp(30px,6vw,58px);font-weight:400;letter-spacing:.14em;text-shadow:0 4px 0 #000a,0 0 18px #000}
@@ -70,6 +70,7 @@ body:has(#menu:not(.hide)) #toast{visibility:hidden}
 #eq{display:flex;gap:16px;margin-top:12px;align-items:flex-start;flex-wrap:wrap}
 #doll{width:92px;height:118px;image-rendering:pixelated;background:#1a1012;border:2px solid #7a5437}
 #det{min-height:104px;font-size:15px;line-height:1.5;flex:1;min-width:200px}#det b{font-weight:400;font-size:18px;color:var(--hi);display:block}#det .st{color:var(--ok)}
+.cats{display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap;max-width:calc(var(--s)*7 + 38px)}.cats .bt{padding:3px 8px;font-size:14px;white-space:nowrap}
 .rec{display:grid;grid-template-columns:repeat(7,var(--s));gap:5px;max-height:min(44vh,360px);overflow-y:auto;padding:4px;touch-action:pan-y}
 #rd{margin-top:10px;border-top:2px solid #6a4830;padding-top:8px;min-height:138px;font-size:15px;line-height:1.5}
 #rd .ing{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0}#rd .ing span{display:flex;gap:6px;align-items:center}#rd .ing img{width:24px;height:24px;object-fit:contain;image-rendering:pixelated}#rd .no{color:var(--bad)}
@@ -112,8 +113,8 @@ body.inv #card,body:has(#mapv:not(.hide)) #card,body:has(.book) #toast{visibilit
 body.touch #hname{bottom:auto;top:15%}
 @keyframes pop{50%{transform:scale(1.08)}}@keyframes gin{from{opacity:0;transform:translateY(8px)}}@keyframes ban{0%{opacity:0;letter-spacing:.5em}14%{opacity:1;letter-spacing:.14em}80%{opacity:1}100%{opacity:0}}@keyframes lg{50%{transform:translateY(-6px)}}
 @media (max-width:1180px),(max-height:640px){:root{--s:40px}#goal{font-size:14px}#mini{width:132px;height:84px}#hpb{width:150px}}
-@media (max-width:900px),(max-height:430px){:root{--s:34px}.pn{padding:8px}#goal{font-size:13px;padding:5px 8px}#toast div{font-size:14px;padding:5px 11px}#inv{gap:8px;padding-top:8px}.rec{max-height:38vh}#mini{width:104px;height:66px}#hpb{width:116px;height:16px}#info{font-size:13px;gap:8px}.gr,.rec{gap:3px}#boss{bottom:62px;font-size:14px}#hname{font-size:15px}#logo{font-size:clamp(40px,15vh,80px)}.col .bt{padding:8px}#title{gap:8px}}
-@media (max-width:760px) and (orientation:portrait){#inv{flex-direction:column;align-items:center;justify-content:flex-start}.gr{grid-template-columns:repeat(8,var(--s))}#hot{bottom:240px;gap:2px}:root{--s:33px}#gain{bottom:290px}}
+@media (max-width:900px),(max-height:430px){:root{--s:34px}.pn{padding:8px}#goal{font-size:13px;padding:5px 8px}#toast div{font-size:14px;padding:5px 11px}#inv{gap:8px;padding-top:8px}.rec{max-height:38vh}#mini{width:104px;height:66px}#hpb{width:116px;height:16px}#info{font-size:13px;gap:8px}.gr,.rec{gap:3px}#boss{bottom:62px;font-size:14px}#hname{font-size:15px}#logo{font-size:clamp(40px,15vh,80px)}.col .bt{padding:8px}#title{gap:8px}.lg{display:none}.cats{gap:3px;margin-bottom:3px}.cats .bt{padding:2px 4px;font-size:12px}#rd{display:flex;flex-direction:column}#rd>br{display:none}#rd .ing{order:-1;margin:0 0 3px;gap:2px 10px}#rd>b:first-child{order:-2}#rd .go .bt{padding:5px 14px}.rec{max-height:max(29vh,80px)}#rd{margin-top:6px;padding-top:5px;font-size:13px;min-height:0}.go{position:sticky;bottom:0;background:#2a1a17;padding:4px 0}body.inv #toast{bottom:8px}}
+@media (max-width:760px) and (orientation:portrait){#inv{flex-direction:column;align-items:center;justify-content:flex-start}.gr{grid-template-columns:repeat(8,var(--s))}#hot{bottom:240px;gap:2px}:root{--s:33px}#gain{bottom:290px}body.inv #toast{top:4px;bottom:auto;width:96vw}}
 @media (prefers-reduced-motion:reduce){#logo{animation:none}}
 </style>
 <canvas id="gl"></canvas>
