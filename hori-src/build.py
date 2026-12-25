@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+# ホリアカシ：src/ の 分かれたファイルを 1つの hori.html に まとめる
+import os
+root = os.path.dirname(os.path.abspath(__file__))
+rd = lambda f: open(os.path.join(root, 'src', f), encoding='utf8').read()
+names = ['01_util.js', '02_data.js', '02b_more.js', '03_gen.js', '04_art.js', '04b_sprites.js', '04c_folk.js', '04d_more.js', '05_gl.js', '07_audio.js', '06_world.js', '08_entities.js', '08b_more.js', '09_player.js', '10_ui.js', '11_main.js', '11b_more.js', '11c_town.js', '11d_world.js']
+js = "(function(){\n'use strict';\n" + '\n'.join(rd(f) for f in names) + "\nwindow.__h={calcLight,lightAt,awaken,meteor,altEnemy,starfall,AI,ED,useRod,catchFish,FISH,RES,town,freeRooms,stepTown,openBook,ACH,forgeGo,FG,card,resPanel,order,GROUP,fl,stashAll,FLY,warps,warpTo,OD,playSong,sfx,mat,G,R,IN,UI,EN,DROP,PRJ,PT,CR,I,T,TD,W,RECIPES,SPR,SET,AU,MU,LI,SONG,SFX,VOICE,MAT,get S(){return S},get P(){return P},step,render,tickFrame,newGame,loadGame,save,spawnEnemy,addItem,count,setTile,addObj,delObj,tAt,idx,solidAt,checkRoom,UIc:()=>UI.close(),dusk,dawn,drop,hurtPlayer,hurtEnemy,killEnemy,breakTile,objAt,interact,respawn,equip,pause,resume,showTitle,demo,treeAt,stepLiquid,trader,GOALS,WW,WH,DEEP,ending,fillChest,nearObjs,lightAt};\nboot();\n})();\n"
+assert '</script' not in js
+html = '<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="description" content="昼は掘り、夜をしのぎ、地の底の火をとりもどす、2Dの箱庭アクション">' 
+page = rd('index.template.html'); i = page.index('</style>') + 8
+open(os.path.join(root, '..', 'hori.html'), 'w', encoding='utf8').write(html + page[:i] + '</head><body>' + page[i:] + '<script>\n' + js + '</script></body></html>\n')
+print('built', len(js) // 1024, 'KB')
