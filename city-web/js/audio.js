@@ -1,6 +1,6 @@
 // 音：すべてその場で合成する（音源ファイルなし）
 export function audio(){
- let C=null,out,eng,skid,rain,mus,wind; const S={on:true,vol:.8,music:true};
+ let sir,C=null,out,eng,skid,rain,mus,wind; const S={on:true,vol:.8,music:true};
  const noise=(s=2)=>{ const b=C.createBuffer(1,C.sampleRate*s,C.sampleRate),d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; return b; };
  const loop=(b,f,q,ty='bandpass')=>{ const s=C.createBufferSource(); s.buffer=b; s.loop=true; const F=C.createBiquadFilter(); F.type=ty; F.frequency.value=f; F.Q.value=q; const g=C.createGain(); g.gain.value=0; s.connect(F).connect(g).connect(out); s.start(); return {s,F,g}; };
  let nb; const env=(g,t,a,d,v)=>{ g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v,t+a); g.gain.exponentialRampToValueAtTime(.0001,t+a+d); };
@@ -21,7 +21,9 @@ export function audio(){
   bump(){ hit(500,1,.12,.25,{to:120}); hit(2500,3,.10,.08); }, water(){ hit(2400,.5,1.6,.18,{a:.1}); },
   pick(){ hit(700,1,.10,.25,{to:240}); [523,659,784].forEach((f,i)=>tone(f,'triangle',.16,.14,{at:.05+i*.055})); }, done(big){ [523,659,784,1047,1319].forEach((f,i)=>{ tone(f,'triangle',.34,.15,{at:i*.065}); tone(f*.5,'sine',.3,.10,{at:i*.065}); }); for(let i=0;i<(big?14:7);i++) tone(1800+Math.random()*1400,'sine',.09,.05,{at:.35+i*.045}); },
   fail(){ tone(300,'triangle',.3,.15,{to:180}); tone(220,'triangle',.5,.14,{at:.18,to:110}); }, nitro(){ hit(600,.7,.9,.35,{to:2600,a:.06}); }, tick(){ tone(1150,'square',.035,.05); },
-  music(){ if(!C||!S.on) return; while(next<C.currentTime+.25){ bar(next,beat++); next+=60/82/2; } } };
+  storm(on){ if(C&&rain) rain.g.gain.setTargetAtTime(on?.095:.050,C.currentTime,.8); S.st=on; }, thunder(d){ hit(90,.5,2.6,.55,{ty:'lowpass',at:d,a:.05,to:35}); hit(400,.6,.7,.14,{at:d,to:80}); }, radio(){ hit(2400,3,.07,.06); tone(1250,'square',.03,.018,{at:.04}); },
+  siren(v){ if(!C) return; if(!sir){ if(v<=0) return; const o=C.createOscillator(),l=C.createOscillator(),lg=C.createGain(),f=C.createBiquadFilter(); o.type='sawtooth'; o.frequency.value=780; l.frequency.value=.42; lg.gain.value=260; f.type='bandpass'; f.frequency.value=1100; f.Q.value=.8; const g=C.createGain(); g.gain.value=0; l.connect(lg).connect(o.frequency); o.connect(f).connect(g).connect(out); o.start(); l.start(); sir=g; } sir.gain.setTargetAtTime(v*.075,C.currentTime,.12); },
+ music(){ if(!C||!S.on) return; while(next<C.currentTime+.25){ bar(next,beat++); next+=60/82/2; } } };
  // 夜の曲：4つの和音をくり返す、ゆっくりした電子ピアノと低音
  let next=0,beat=0; const CH=[[45,60,64,67,71],[41,57,60,64,67],[48,55,59,64,67],[43,55,59,62,66]], mf=n=>440*2**((n-69)/12), L=[2,0,4,0,3,2,0,1, 2,0,4,3,0,1,3,0];
  function bar(t,b){ const at=t-C.currentTime,c=CH[(b>>3)%4],k=b%8; const o={dst:mus,at}; if(k===0){ tone(mf(c[0]-12),'triangle',1.3,.42,{...o,a:.02}); c.slice(1).forEach((n,i)=>{ tone(mf(n),'sine',1.9,.085,{...o,at:at+i*.018,a:.012}); tone(mf(n)*2.003,'sine',.7,.018,{...o,a:.004}); }); } if(k===5) tone(mf(c[0]-12),'triangle',.5,.30,o); if(k===0||k===5||(k===3&&(b>>3)%2)) tone(110,'sine',.16,.6,{...o,to:42}); if(k===2||k===6) hit(1700,.7,.13,.16,o); hit(8200,1.2,.04,k%2?.035:.055,{...o,ty:'highpass'}); if((b>>5)%2&&k%2===0||(b>>4)%3===1){ const i=L[b%16]; if(i) tone(mf(c[i]+12),'triangle',.42,.075,{...o,a:.01}); } }
