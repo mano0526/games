@@ -307,6 +307,12 @@ _kg(761, 'nabe', 'なべ', { solid: true, interact: 'nabe', ent: 'chest', tex: '
 _kg(762, 'ooana', 'ためしの大穴', { solid: true, interact: 'ooana', tex: 'stone_bricks', sound: 'stone', tool: 'pick', hard: 2, light: 7 });   // 10h_ana.js
 _kg(780, 'e_waku', 'えの がく', { wall: true, support: 'wall', interact: 'pic', ent: 'pic', tex: 'planks_spruce', hard: 0.5 });   // 10n_pic.js
 _kg(781, 'michi', 'みちしるべの石', { solid: true, interact: 'michi', ent: 'sign', tex: 'stone_bricks', sound: 'stone', tool: 'pick', hard: 2, light: 9 });   // 10o_michi.js
+// 物を運ぶ からくり（05c_hako.js）
+_kg(782, 'okuri', 'おくり床', { solid: true, tex: 'smooth_stone', sound: 'stone', tool: 'pick', hard: 0.8 });
+_kg(783, 'suikomi', 'すいこみ箱', { solid: true, interact: 'chest', ent: 'chest', tex: 'smooth_stone', sound: 'stone', tool: 'pick', hard: 2 });
+_kg(784, 'oshidashi', 'おしだし石', { solid: true, interact: 'oshidashi', tex: 'cobble', sound: 'stone', tool: 'pick', hard: 1.5 });
+_kg(785, 'oshi_te', 'おしだし石の手', { solid: true, tex: 'planks_oak', sound: 'wood', tool: 'pick', hard: 1.5, drop: () => [] });
+_kg(786, 'tsumitori', 'つみとり石', { solid: true, interact: 'tsumitori', tex: 'cobble', sound: 'stone', tool: 'pick', hard: 1.5 });
 for (let i = 0; i < NB; i++) if (BLOCKS[i] && typeof BLOCKS[i].drop === 'string') BLOCKS[i].drop = B[BLOCKS[i].drop];
 
 // ブロックをそのままアイテムとしても登録（持てないものは除く）
@@ -627,9 +633,10 @@ shaped(B.tomoshibi, 1, ['CTC', 'BBB', ' B '], { C: I.coal, T: B.torch, B: B.ston
 // からくり：スイッチ・かくし壁は 木と石だけで作れる。線から先は ひかりの粉か 水晶のかけら
 shaped(B.lever, 1, ['T', 'C'], { T: I.stick, C: B.cobble }, 'kara'); shapeless(B.button, 1, [B.stone], 'kara'); shaped(B.fumiita, 1, ['SS'], { S: B.stone }, 'kara');
 shaped(B.kabe_stone_bricks, 2, ['WT', 'TW'], { W: B.stone_bricks, T: I.stick }, 'kara'); shaped(B.kabe_planks_oak, 2, ['WT', 'TW'], { W: B.planks_oak, T: I.stick }, 'kara'); shaped(B.kabe_cobble, 2, ['WT', 'TW'], { W: B.cobble, T: I.stick }, 'kara');
+shaped(B.suikomi, 1, ['I I', 'IHI', ' I '], { I: I.iron_ingot, H: B.chest }, 'kara');
 for (const g of [I.glow_dust, I.kessho_kakera]) {
   shapeless(B.hibiki, 12, [I.iron_ingot, g], 'kara'); shaped(B.k_lamp, 2, [' G ', 'GDG', ' G '], { G: B.glass, D: g }, 'kara'); shaped(B.hanten, 1, ['TD', 'SS'], { T: B.torch, D: g, S: B.stone }, 'kara'); shaped(B.okure, 1, ['DTD', 'SSS'], { T: I.stick, D: g, S: B.stone }, 'kara');
-  shaped(B.yorumi, 1, ['GGG', 'DDD', 'PPP'], { G: B.glass, D: g, P: '#planks' }, 'kara'); shaped(B.mihari, 1, ['CCC', 'DID', 'CCC'], { C: B.cobble, D: g, I: I.iron_ingot }, 'kara'); shaped(B.uchidashi, 1, ['CCC', 'CBC', 'CDC'], { C: B.cobble, B: I.bow, D: g }, 'kara'); shaped(B.otobako, 1, ['PPP', 'PDP', 'PPP'], { P: '#planks', D: g }, 'kara');
+  shaped(B.yorumi, 1, ['GGG', 'DDD', 'PPP'], { G: B.glass, D: g, P: '#planks' }, 'kara'); shaped(B.mihari, 1, ['CCC', 'DID', 'CCC'], { C: B.cobble, D: g, I: I.iron_ingot }, 'kara'); shaped(B.okuri, 6, ['PPP', 'IDI'], { P: '#planks', I: I.iron_ingot, D: g }, 'kara'); shaped(B.oshidashi, 1, ['PPP', 'CIC', 'CDC'], { P: '#planks', C: B.cobble, I: I.iron_ingot, D: g }, 'kara'); shaped(B.tsumitori, 1, ['I I', 'CDC', 'CCC'], { I: I.iron_ingot, C: B.cobble, D: g }, 'kara'); shaped(B.uchidashi, 1, ['CCC', 'CBC', 'CDC'], { C: B.cobble, B: I.bow, D: g }, 'kara'); shaped(B.otobako, 1, ['PPP', 'PDP', 'PPP'], { P: '#planks', D: g }, 'kara');
 }
 shaped(I.rod, 1, ['  S', ' SI', 'S I'], { S: I.stick, I: I.string }, 'tool');
 for (const f of [I.aji, I.saba, I.tai, I.funa, I.ayu, I.koi, I.iwana, I.fugu, I.namazu]) shapeless(I.ushio, 1, [I.bowl, f, I.carrot, B.mushroom_brown], 'food');

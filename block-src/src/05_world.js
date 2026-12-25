@@ -94,6 +94,7 @@ function shapeParts(sh, meta, mask, big) {
 const _karaCache = new Map();
 // くらしの物の形。もとの形は 南（+Z）を向いた絵で、f＝向いているほう へ 90度ずつ まわす。[0] は「えらぶ枠」だけの箱、[4] が真の箱は 当たり判定にも使う
 function kaguParts(id, meta) {
+  if (id >= B.okuri && id <= B.tsumitori) return hakoParts(id, meta);
   const W = BLOCKS[id].wall, f = W ? ((meta & 3) + 2) & 3 : meta & 3, D = 'planks_spruce', O = 'planks_oak', K = 'k_dark', Wh = 'wool_white'; let L;
   const rot = (b) => { for (let i = 0; i < f; i++) { const [x0, y0, z0, x1, y1, z1] = b; b = [16 - z1, y0, x0, 16 - z0, y1, x1]; } return b; };
   // 面データの座標は 1/16マスの整数だけ（小数は 切りすてられて 面が重なり、ちらつく）
@@ -528,7 +529,7 @@ class World {
     }
     if (SHAPE[id] === S_LANTERN) return (meta & 1) ? SOLID[this.getBlock(x, y + 1, z)] === 1 : SOLID[below] === 1;   // つるすか、置くか
     switch (b.support) {
-      case 'kara': { const h = KARA.mount(meta); return OPAQUE[this.getBlock(x + h[0], y + h[1], z + h[2])] === 1; }   // レバー・ボタン：ついている面
+      case 'kara': { const h = KARA.mount(meta); const q = this.getBlock(x + h[0], y + h[1], z + h[2]); return OPAQUE[q] === 1 || q === B.suikomi || q === B.oshidashi || q === B.tsumitori; }   // レバー・ボタン：ついている面
       case 'wall': { const d = F4[meta & 3]; return OPAQUE[this.getBlock(x + d[0], y, z + d[1])] === 1; }
       case 'hang': { const up = this.getBlock(x, y + 1, z); return up === id || OPAQUE[up] === 1; }        // 天井から さがる
       case 'stack': return below === id || OPAQUE[below] === 1;                                              // 重ねられる

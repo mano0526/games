@@ -495,7 +495,7 @@ const ui = {
     this.screen = kind; this.ent = ent || null; this.entPos = pos || null; this.slots = [];
     const top = $('scrTop'); top.innerHTML = ''; $('scrInv').innerHTML = ''; $('scrHot').innerHTML = '';
     const creative = player.mode === 1 && kind === 'inv';
-    $('scrTitle').textContent = kind === 'table' ? '作業台' : kind === 'furnace' ? 'かまど' : kind === 'chest' ? (ent && ent.pk ? 'しょいこ' : pos && game.world.getBlock(pos.x, pos.y, pos.z) === B.uchidashi ? 'うちだし箱' : 'チェスト') : kind === 'hearth' ? 'まもりの灯' : kind === 'ench' ? 'ちからの台' : kind === 'trade' ? 'こうかん：' + VJOBS[ent.vs & 3] : '持ち物';
+    $('scrTitle').textContent = kind === 'table' ? '作業台' : kind === 'furnace' ? 'かまど' : kind === 'chest' ? (ent && ent.pk ? 'しょいこ' : pos && game.world.getBlock(pos.x, pos.y, pos.z) === B.uchidashi ? 'うちだし箱' : pos && game.world.getBlock(pos.x, pos.y, pos.z) === B.suikomi ? 'すいこみ箱' : 'チェスト') : kind === 'hearth' ? 'まもりの灯' : kind === 'ench' ? 'ちからの台' : kind === 'trade' ? 'こうかん：' + VJOBS[ent.vs & 3] : '持ち物';
     this.enchS = null; $('bSort').hidden = creative || kind === 'trade' || kind === 'ench' || kind === 'furnace' || kind === 'hearth'; $('bStash').hidden = kind !== 'chest'; $('scrNotes').hidden = kind !== 'inv'; { const pk = kind === 'chest' && ent && ent.pk; $('bPack').hidden = creative || !(pk || (kind === 'inv' && player.pack.length)); $('bPack').textContent = pk ? 'もどる' : 'しょいこ'; if (pk) $('bStash').hidden = false; }
     const hasRec = (kind === 'inv' && !creative) || kind === 'table';
     $('recipes').style.display = hasRec ? '' : 'none';

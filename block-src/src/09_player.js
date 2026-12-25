@@ -298,6 +298,7 @@ class Player {
       while (dz !== 0 && !this.hasFloor(world, this.x, this.z + dz)) { if (Math.abs(dz) < st) dz = 0; else dz -= Math.sign(dz) * st; }
       while (dx !== 0 && dz !== 0 && !this.hasFloor(world, this.x + dx, this.z + dz)) { if (Math.abs(dx) < st) dx = 0; else dx -= Math.sign(dx) * st; if (Math.abs(dz) < st) dz = 0; else dz -= Math.sign(dz) * st; }
     }
+    if (this.onGround && !this.flying) { const v = HAKO.belt(world, this); if (v) { dx += v[0] * dt; dz += v[1] * dt; } }
     const ox = this.x, oy = this.y, oz = this.z, wasG = this.onGround;
     const lift = moveStep(world, this, dx, dy, dz, this.flying || inW || inL || ladder ? 0 : 0.6);
     if (lift > 0) this.stepLift = Math.min(0.7, (this.stepLift || 0) + lift);   // 目の高さは なめらかに追いつかせる
@@ -564,7 +565,7 @@ class Player {
   use(world) {
     const t = this.target, it = this.held(), def = it ? ITEMS[it.id] : null;
     if (this.targetMob) { const act = mobUse(this.targetMob, it); if (act) return this.useOnMob(this.targetMob, act, it); }
-    if (t && !this.sneaking) { const b = BLOCKS[t.id]; if (b.interact) { this.swing(); this.interactBlock(world, t, b.interact); return true; } }
+    if (t && !this.sneaking) { const b = BLOCKS[t.id]; if (b.interact && !((t.id === B.oshidashi || t.id === B.tsumitori) && it && isBlk(it.id) && KM[it.id])) { this.swing(); this.interactBlock(world, t, b.interact); return true; } }
     if (!it) return false;
     if (world.dim === 3 && (isBlk(it.id) || def.bucket || def.vehicle || (def.tool && def.tool.type === 'lighter'))) { ui.toast('大穴の中では 置けない', 1.5); return false; }
     if (def.tool && def.tool.type === 'lighter') return t ? this.useLighter(world, t) : false;
@@ -665,6 +666,9 @@ class Player {
       if (!world.hasSupport(id, meta, px, py, pz)) return false;
     } else if (id === B.hanten || id === B.okure) { if (!world.hasSupport(id, 0, px, py, pz)) return false; meta = lf; }
     else if (BLOCKS[id].wall) { if (t.ny !== 0 || (px === t.x && pz === t.z)) { ui.toast('かべに つける物です', 2); return false; } meta = F4.findIndex(d => d[0] === -t.nx && d[1] === -t.nz); if (!world.hasSupport(id, meta, px, py, pz)) return false; }
+    else if (id === B.okuri) meta = lf;   // 見ている向きへ はこぶ
+    else if (id === B.suikomi) meta = t.ny === 0 && (px !== t.x || pz !== t.z) ? F4.findIndex(d => d[0] === -t.nx && d[1] === -t.nz) : 4;   // つけた先へ 入れる
+    else if (id === B.oshidashi) meta = this.pitch < -0.9 ? 4 : this.pitch > 0.9 ? 5 : toward;   // 顔を 自分へ。見おろして置くと 上むき
     else if (BLOCKS[id].kagu) meta = toward;
     else if (BLOCKS[id].support) { if (!world.hasSupport(id, 0, px, py, pz)) return false; }
     else if (BLOCKS[id].facing) meta = toward;
@@ -795,7 +799,7 @@ class Player {
     } else if (kind === 'trap') { world.setBlock(t.x, t.y, t.z, t.id, t.meta ^ 4, 1); sfxAt('door', t.x, t.y, t.z); }
     else if (kind === 'hearth') { ui.open('hearth', null, t); sfx('click'); }
     else if (kind === 'lever' || kind === 'button' || kind === 'okure' || kind === 'otobako') KARA.touch(world, t, kind, this);
-    else if (kind === 'ooana') ANA.open(t);
+    else if (kind === 'ooana') ANA.open(t); else if (kind === 'oshidashi' || kind === 'tsumitori') HAKO.touch(world, t, this);
     else if (kind === 'nabe') COOK.use(world, t);
     else if (kind === 'michi') MICHI.open(t); else if (kind === 'pic') PIC.open(t); else if (kind === 'kazaru') HOME.put(world, t); else if (kind === 'sit') HOME.sit(world, t);
     else if (kind === 'sign') ui.editSign(t.x, t.y, t.z);

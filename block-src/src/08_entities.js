@@ -92,6 +92,7 @@ function itemTick(world, e) {
       }
     }
   }
+  if (e.onGround) { const v = HAKO.belt(world, e, true); if (v) { e.vx = v[0]; e.vz = v[1]; if (e.age > 4000) e.age = 200; } }
   moveAABB(world, e, e.vx * 0.05, e.vy * 0.05, e.vz * 0.05);
   if (e.onGround) { e.vx *= 0.6; e.vz *= 0.6; } else { e.vx *= 0.98; e.vz *= 0.98; }
   if (e.y < -20) e.dead = true;
@@ -716,8 +717,8 @@ function mobTick(world, e) {
   } else if (e.onGround) { e.vx *= 0.5; e.vz *= 0.5; }
   if (fl) { e.vy = Math.min(e.vy * 0.8 + 0.9, 2.2); e.vx *= 0.85; e.vz *= 0.85; }
   else { e.vy -= (d.flutter && e.vy < 0) ? 0.5 : 1.4; if (d.flutter && e.vy < -2.5) e.vy = -2.5; }
-  const ox = e.x, oz = e.z;
-  moveStep(world, e, e.vx * 0.05, e.vy * 0.05, e.vz * 0.05, fl ? 0 : 0.6);   // 階段やハーフブロックは そのまま歩いてのぼる
+  const bv = e.onGround ? HAKO.belt(world, e) : null, ox = e.x + (bv ? bv[0] * 0.05 : 0), oz = e.z + (bv ? bv[1] * 0.05 : 0);
+  moveStep(world, e, (e.vx + (bv ? bv[0] : 0)) * 0.05, e.vy * 0.05, (e.vz + (bv ? bv[1] : 0)) * 0.05, fl ? 0 : 0.6);   // 階段やハーフブロックは そのまま歩いてのぼる
   const moved = Math.hypot(e.x - ox, e.z - oz);
   e.walk += moved * 2.6; e.walkAmp += (Math.min(1, moved * 14) - e.walkAmp) * 0.3;
   if (e.y < -20) e.dead = true;
