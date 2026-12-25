@@ -7,7 +7,7 @@ while(Date.now()<end){g++;const n=1+(R()*4|0),boss=R()<.12;const pl=[...Array(Ma
   for(const f of M.f){(f.i in H?H[f.i]:H[f.i]=[]).push([t,f.st,f.move&&f.move.id,f.x.toFixed(2),f.y.toFixed(2),f.vy.toFixed(1),f.ky.toFixed(1),f.ground].join(' '));if(H[f.i].length>9)H[f.i].shift();for(const k of['x','y','vx','vy','kx','ky','hibi','gauge','guard','stun'])if(!Number.isFinite(f[k]))note('数字でない '+k,id+' '+f.st);
    if(f.st==='out')continue;const d=dur[f.i];if(d.st===f.st&&!(f.t<d.t))d.n++;else d.n=0;d.st=f.st;d.t=f.t;if(d.n>400&&!['idle','run','guard','respawn','air','ledge'].includes(f.st))note('とまった '+f.st,id+' '+f.key+' t'+M.t+' n'+(f.move&&f.move.id));
    if(f.st==='air'&&d.n>600)note('空中 10秒',id+' '+f.key+` x${f.x.toFixed(1)} y${f.y.toFixed(1)} vy${f.vy}`);
-   if(f.y<-.3&&f.y>-1.1&&f.st!=='ledge'&&f.st!=='climb'&&Math.abs(f.x)<M.S.half-.6)note('床の中 '+f.st,id+' '+f.key+' x'+f.x.toFixed(2)+' y'+f.y.toFixed(2)+' '+(f.move&&f.move.id)+' '+H[f.i].join(' | '));
+   if(f.y<-.3&&f.y>-1.1&&f.st!=='ledge'&&f.st!=='climb'&&Math.abs(f.x)<M.H(f.x)-.6)note('床の中 '+f.st,id+' '+f.key+' x'+f.x.toFixed(2)+' y'+f.y.toFixed(2)+' '+(f.move&&f.move.id)+' '+H[f.i].join(' | '));
    if(f.st==='attack'&&!f.move)note('技なしの攻撃',id);f.hz=f.hold>=0&&f.st!=='hold'&&f.st!=='throw'?(f.hz||0)+1:0;if(f.hz>1)note('つかみ残り '+f.st,id+' '+f.key);
    if(f.gauge>100.01||f.gauge<0||f.guard>100.01)note('ゲージはみだし',id);if(f.free&&f.ground!==null&&['idle','run'].includes(f.st)&&f.t>2)note('地上で自由落下',id);if(f.bare&&!M.shots.some(s=>s.k==='mori'&&s.own===f.i))note('銛が もどらない',id);}
   if(M.shots.length>40)note('弾が多すぎ',id+M.shots.length);

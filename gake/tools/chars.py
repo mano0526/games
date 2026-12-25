@@ -29,7 +29,7 @@ def nz(P,f,seed=0):
     q=P*f+seed; x,y,z=q[...,0],q[...,1],q[...,2]
     return (np.sin(x+1.7*np.sin(y*.9+z*.4))+np.sin(y*1.13+1.4*np.sin(z*1.1+x*.5))+np.sin(z*.93+1.6*np.sin(x*.8+y*.7)))/3
 # ---- 骨 ----
-SCALE={'kurogane':1.13,'shigure':1.0,'hibana':.97,'nagi':.98,'misaki':.96,'amane':.97,'iwao':1.12,'lift':1,'bell':1}[WHO]; BK={'kurogane':1.28,'shigure':1.0,'hibana':1.0,'nagi':.97,'misaki':.96,'amane':.93,'iwao':1.30,'lift':1,'bell':1}[WHO]
+SCALE={'kurogane':1.13,'shigure':1.0,'hibana':.97,'nagi':.98,'misaki':.96,'amane':.97,'iwao':1.12,'lift':1,'bell':1,'flap':1}[WHO]; BK={'kurogane':1.28,'shigure':1.0,'hibana':1.0,'nagi':.97,'misaki':.96,'amane':.93,'iwao':1.30,'lift':1,'bell':1,'flap':1}[WHO]
 SH=.185*({'kurogane':1.18,'iwao':1.22}.get(WHO,1)); dr=A(.7071,0,-.7071); sL=A(SH,.012,1.445); eL=sL+dr*.285; wL=eL+dr*.255; fL=wL+dr*.17
 hL=A(.095,0,.945); kL=A(.112,-.012,.515); aL=A(.122,.018,.095); tL=A(.132,-.125,.03)
 BON={'hips':((0,0,.985),(0,0,1.10),None),'spine':((0,0,1.10),(0,.005,1.28),'hips'),'chest':((0,.005,1.28),(0,.02,1.50),'spine'),'neck':((0,.02,1.50),(0,.01,1.60),'chest'),'head':((0,.01,1.60),(0,.01,1.82),'neck')}
@@ -76,9 +76,9 @@ def along(P,a,b): a,b=A(*a),A(*b); d=b-a; return ((P-a)@d)/(d@d)
 def rng_(t,a,b,L): return np.maximum(a-t,t-b)*L
 def belt(P,z,o=.012,h=.022): return smax(shell(torso(P),o,.004),np.abs(P[...,2]-z-.02*P[...,1])-h,.004)
 def buckle(P,z,y): return np.maximum(box(P,(0,y,z),(.028,.006,.026),.005),-box(P,(0,y,z),(.017,.02,.015),.003))
-if WHO not in('lift','bell'):
+if WHO not in('lift','bell','flap'):
   part('boot',boot,(.0,-.24,-.02),(.24,.13,.42),'leather',['shin','foot'],1500,both=True)
-if WHO not in('lift','bell'):
+if WHO not in('lift','bell','flap'):
   part('glove',fist,wL-A(.09,.1,.15),wL+A(.20,.1,.08),'glove',['hand'],1500,.0028,both=True)
 if WHO=='shigure':
     part('shirt',lambda P:smax(U(.05,torso(P,.012),arm(P,.014),arm(mir(P),.014)),np.maximum(Zc(P,1.0,1.535),np.maximum(along(P,eL,wL)-.75,along(mir(P),eL,wL)-.75)*.25),.01),(-.55,-.2,.88),(.55,.22,1.6),'indigo',['hips','spine','chest','armL','armR','foreL','foreR'],4200,.006,sim=.09)
@@ -461,6 +461,20 @@ if WHO=='lift':
     part('planks',planks,(-1.52,-1.25,-.13),(1.52,1.25,.03),'woodh',['hips'],3200,.012)
     part('beams',lambda P:np.minimum(box(P,(0,-.82,-.19),(1.52,.09,.095),.012),box(P,(0,.86,-.19),(1.52,.09,.095),.012))+.004*nz(P*A(1,9,9),5),(-1.6,-1.0,-.32),(1.6,1.0,-.06),'woodh',['hips'],1000,.011)
     part('bands',lambda P:np.minimum(np.minimum(box(P,(1.36,0,-.10),(.055,1.18,.20),.012),box(P,(-1.36,0,-.10),(.055,1.18,.20),.012)),1e9),(-1.5,-1.28,-.34),(1.5,1.28,.14),'iron',['hips'],700,.011)
+if WHO=='flap':
+    # はね床：ちょうつがいは x=0、外へ 3m。奥行きは 舞台と 同じ（-2.55〜3.9）
+    def planks(P):
+        x=P[...,0]; n=10; w=2.98/n; i=np.clip(np.floor(x/w),0,n-1); cx=(i+.5)*w; sd=np.sin(i*17.3+2); q=np.stack([x-cx,P[...,1]-.675-sd*.05,P[...,2]+.055-sd*.006],-1); return box(q,(0,0,0),(w/2-.008,3.22,.048),.012)+.0035*nz(P*A(9,.8,3),6)
+    part('planks',planks,(-.05,-2.75,-.14),(3.05,4.05,.03),'woodh',['hips'],4200,.0145)
+    part('beams',lambda P:np.minimum(np.minimum(box(P,(1.45,-1.95,-.25),(1.40,.11,.14),.015),box(P,(1.45,.9,-.25),(1.40,.11,.14),.015)),np.minimum(box(P,(1.45,3.5,-.25),(1.40,.11,.14),.015),box(P,(2.72,.70,-.215),(.085,2.95,.09),.012)))+.004*nz(P*A(1,7,7),5),(-.05,-2.6,-.45),(3.0,4.0,-.08),'woodh',['hips'],1500,.014)
+    def iron(P):
+        d=None
+        for y in(-2.05,.9,3.45): k=np.minimum(box(P,(.42,y,.004),(.42,.075,.012),.006),box(P,(2.80,y,.004),(.20,.075,.012),.006)); d=k if d is None else np.minimum(d,k)
+        for y in(-2.05,.9,3.45):
+            d=np.minimum(d,np.maximum(np.hypot(P[...,0]-.0,P[...,2]+.02)-.045,np.abs(P[...,1]-y)-.17))
+            for x in(.18,.42,.68,2.72,2.90): d=np.minimum(d,np.sqrt((P[...,0]-x)**2+(P[...,1]-y)**2+((P[...,2]-.012)*1.5)**2)-.024)
+        d=np.minimum(d,box(P,(3.0,.675,-.055),(.018,3.24,.062),.006)); return d+.0015*nz(P*30,4)
+    part('iron',iron,(-.1,-2.65,-.16),(3.06,4.0,.08),'iron',['hips'],2600,.0125)
 if WHO=='bell':
     # 大鐘：底が z=1、高さ 2.35。たて・横の帯、上の だんの 突起、つく所の 花の座、龍の つり手
     BZ=np.array([0,.06,.16,.45,1.0,1.5,1.72,1.86,1.95,2.0]); BR=np.array([.965,.985,.955,.885,.835,.800,.745,.62,.42,.0])
@@ -646,7 +660,7 @@ if MODE=='view':
     # 武器を 手もとへ
     for p in PARTS:
         if p.get('wpn'): p['raw'].location=(-1.2+.75,0,.95)
-    world_sky(s); sun(s,4.5); fl=mesh_obj('f',[(-9,-9,0),(9,-9,0),(9,9,0),(-9,9,0)],[(0,1,2,3)],material('g')[0]); setup(s,int(os.environ.get('RES','1100')),int(os.environ.get('RES','1100')),int(os.environ.get('SPP','40'))); camera(s,(-1.6,-4.6,1.35),(.02,0,.93),28 if not WPN else 30) if WHO!='bell' else camera(s,(-2,-7,1.9),(0,0,2.1),28); render(s,OUT+f'/v_{WHO}.png')
+    world_sky(s); sun(s,4.5); fl=mesh_obj('f',[(-9,-9,0),(9,-9,0),(9,9,0),(-9,9,0)],[(0,1,2,3)],material('g')[0]); setup(s,int(os.environ.get('RES','1100')),int(os.environ.get('RES','1100')),int(os.environ.get('SPP','40'))); camera(s,(-1.6,-4.6,1.35),(.02,0,.93),28 if not WPN else 30) if WHO not in('bell','flap') else camera(s,(3.6,-9,3.2),(1.5,0,-.2),34) if WHO=='flap' else camera(s,(-2,-7,1.9),(0,0,2.1),28); render(s,OUT+f'/v_{WHO}.png')
     camera(s,(-.35,-1.7,1.62),(0,0,1.5),30); s.render.resolution_x=s.render.resolution_y=700; render(s,OUT+f'/vf_{WHO}.png')
     camera(s,(1.1,2.2,1.6),(0,0,1.4),30); render(s,OUT+f'/vb_{WHO}.png')
 else:
