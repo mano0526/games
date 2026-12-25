@@ -9,7 +9,7 @@ const Catch = {
   throw() {
     const s = Game.s; if (this.on || this.fly || P.mount && P.mount.sp.ride === 'fly' && !P.ground) return; const k = ROPES.find(r => r === s.rope && s.inv[r] > 0) || ROPES.find(r => s.inv[r] > 0); const t = this.findAim(); if (!k && !(t && t.boss)) { UI.toast('綱が ない！ 草せんいを あつめて つくろう'); Au.play('no'); return; } if (Game.s.mons.length >= 240) { UI.toast('なかまが いっぱい。だれかを 島に かえそう'); return; } if (P.mount) P.unmount(); const from = new T.Vector3(P.pos.x, P.pos.y + 1.4, P.pos.z); if (t) P.yaw = Math.atan2(t.pos.x - P.pos.x, t.pos.z - P.pos.z); else P.yaw = P.cy; Au.play('throw'); this.fly = { t, k, from, l: 0, end: t ? null : from.clone().add(new T.Vector3(Math.sin(P.cy) * 13, -1, Math.cos(P.cy) * 13)) }; Fx.rope.visible = true;
   },
-  hand(i = 1) { const b = P.a.b, v = b['g' + i + '31'].getWorldPosition(new T.Vector3()), w = b[i ? 'hand' : 'hand2'].getWorldPosition(new T.Vector3()); return v.lerp(w, .12); },
+  hand(i = 1) { const b = P.a.b; if (P.tugW > .3) { const H = b[i ? 'hand' : 'hand2']; H.updateWorldMatrix(true, false); return P.handRest().h[i].hole.clone().applyMatrix4(H.matrixWorld); } const v = b['g' + i + '31'].getWorldPosition(new T.Vector3()), w = b[i ? 'hand' : 'hand2'].getWorldPosition(new T.Vector3()); return v.lerp(w, .12); },
   // 綱は 前の 手 → 後ろの 手 → 足もとへ たれる
   grip(c) { const a = this.hand(0), b = this.hand(1), R = Fx.ropeB, x = -Math.sin(P.yaw), z = -Math.cos(P.yaw), e = new T.Vector3(b.x + x * .55, P.pos.y + .06, b.z + z * .55); Fx.setRope(R[0], a, b, 0, 0, c); Fx.setRope(R[1], b, e, .22, 0, c); return a; },
   update(dt) {

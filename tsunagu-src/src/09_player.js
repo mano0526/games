@@ -54,6 +54,7 @@ const P = {
   rail(p, ox, oz) { for (const B of W.bridges) { const s0 = (ox - B.x) * B.uz - (oz - B.z) * B.ux, t = ((p.x - B.x) * B.ux + (p.z - B.z) * B.uz) / B.len; if (t < .02 || t > .98 || Math.abs(s0) > 1.36) continue; const y = W.by(B, t); if (p.y < y - .5 || p.y > y + .85) continue; const s = (p.x - B.x) * B.uz - (p.z - B.z) * B.ux, d = clamp(s, -1.3, 1.3) - s; p.x += B.uz * d; p.z -= B.ux * d; } },
   wash() { this.sta = 40; const I = W.isleAt(this.pos.x, this.pos.z) || W.isles[0]; const t = I.towers[0]; UI.fade(() => { this.unmount(); this.pos.set(I.cx + t[0] + 1.5, 0, I.cz + t[1]); this.pos.y = W.h(this.pos.x, this.pos.z); this.vel.set(0, 0, 0); UI.toast('波に 流されて、浜に 打ちあげられた'); }); },
   pose(dt) {
+    if (this._fk) { for (const [n, r] of this._fk) this.a.b[n].rotation.copy(r); this._fk = null; }
     const a = this.a, b = a.b, t = performance.now() * .001; this.ph = (this.ph || 0) + dt * (this.spd < .2 ? 1.5 : Math.min(17, this.spd * Math.PI / (2 * this.stride()))); const w = Math.sin(this.ph), k = clamp(this.spd / 4.5, 0, 1), rn = clamp((this.spd - 5) / 3, 0, 1); this.sqz = damp(this.sqz || 0, 0, 11, dt); let y = 0; const set = (n, x = 0, yy = 0, z = 0, sp = 18) => { const o = b[n]; o.rotation.x = damp(o.rotation.x, x, sp, dt); o.rotation.y = damp(o.rotation.y, yy, sp, dt); o.rotation.z = damp(o.rotation.z, z, sp, dt); };
     let bx = k * .1 + rn * .16, by = w * k * .1, bz = 0, a0 = [w * k * (.7 + rn * .4), 0, .08 + rn * .1], a1 = [-w * k * (.7 + rn * .4), 0, -.08 - rn * .1], l0 = -w * k * (.75 + rn * .35), l1 = w * k * (.75 + rn * .35), hx = 0, hy = 0; const br = Math.sin(t * 1.9) * .025 * (1 - k);
     if (this.mount) { const e = this.mount; y = e.hh * (e.sp.ride === 'fly' ? .62 : .55) + (e.air || 0) + Math.abs(Math.sin(e.ph)) * .06 - .43; l0 = l1 = -1.15; bx = .12 + k * .16; a0 = [-.85, 0, .2]; a1 = [-.85, 0, -.2]; b.l0.rotation.z = .5; b.l1.rotation.z = -.5; } else { b.l0.rotation.z = damp(b.l0.rotation.z, 0, 9, dt); b.l1.rotation.z = damp(b.l1.rotation.z, 0, 9, dt); }
@@ -66,8 +67,29 @@ const P = {
     const r = b.body.userData.r; this.drop = damp(this.drop || 0, free ? lg.drop : 0, 12, dt); set('body', bx * .55, by * -.25, bz, fast); set('chest', bx * .45, by * 1.25, 0, fast); b.body.position.y = r.y + br * .3 + this.drop - (this.dg > 0 ? .3 : 0); const br0 = b.body.rotation.x, kn = this.dg > 0 ? 2.1 : this.mount ? 1.35 : this.swim ? .3 : .75;
     set('head', hx - bx * .55, hy - by * .7 + Math.sin(t * .7) * .1 * (1 - k)); set('a0', a0[0], a0[1], a0[2], fast); set('a1', a1[0], a1[1], a1[2], fast); const ez = Catch.on ? 1 : 0; set('e0', e0, 0, -.35 * ez, fast); set('e1', e1, 0, .75 * ez, fast); set('hand', -.12, 0, 0); set('hand2', -.12, 0, 0);
     [l0, l1].forEach((fk, i) => { const q = lg.a[i], w_ = this.ikw, L = b['l' + i], K = b['k' + i], F = b['f' + i]; const fl = kn * (this.ground || this.mount ? 1 : i ? .5 : 1.4); L.rotation.x = lerp(damp(L.rotation.x, fk, 16, dt), q[0] - br0, w_); K.rotation.x = lerp(damp(K.rotation.x, fl, 16, dt), q[1], w_); F.rotation.x = lerp(damp(F.rotation.x, .35, 12, dt), q[2], w_); });
-    this.hands(dt, t); this.cloth(dt, k, rn, b, t); const v = (this.sqz + br * .15) * .45; a.g.scale.set(1 - v * .5, 1 + v, 1 - v * .5); a.g.position.set(this.pos.x, this.pos.y + y, this.pos.z); a.g.rotation.y = this.yaw; a.flash(this.inv > .4 && this.hurtT > .2); a.g.visible = !(this.camD < 1.1);
+    this.hands(dt, t); this.cloth(dt, k, rn, b, t); const v = (this.sqz + br * .15) * .45; a.g.scale.set(1 - v * .5, 1 + v, 1 - v * .5); a.g.position.set(this.pos.x, this.pos.y + y, this.pos.z); a.g.rotation.y = this.yaw; this.tugArms(); a.flash(this.inv > .4 && this.hurtT > .2); a.g.visible = !(this.camD < 1.1);
     if (this.kite) this.kite.visible = !!this.glide;
+  },
+  // 綱引きの 腕：綱の 線を 先に 決め、その上に 両手を のせて、手首・ひじ・肩を 逆算する（左手が 前、右手が 後ろ）
+  handRest() {
+    if (this._hr && this._hr.a === this.a) return this._hr; const b = this.a.b, ax = this.a.fax, o = { a: this.a, h: [0, 1].map(i => {
+      const r = f => b['g' + i + f + '1'].userData.r, u = r(2).clone().sub(r(5)).normalize(), m = r(2).clone().add(r(3)).add(r(4)).add(r(5)).multiplyScalar(.25), f = m.clone().normalize(); f.addScaledVector(u, -f.dot(u)).normalize();
+      const p = ax['g' + i + '3'].clone().cross(f); p.addScaledVector(u, -p.dot(u)).addScaledVector(f, -p.dot(f)).normalize(); const d = u.clone().multiplyScalar(Math.cos(.6)).addScaledVector(f, Math.sin(.6));
+      return { q: new T.Matrix4().makeBasis(d, p, d.clone().cross(p)).invert(), hole: m.addScaledVector(p, .034).addScaledVector(f, -.006) };
+    }) }; return this._hr = o;
+  },
+  tugArms() {
+    const w = this.tugW = Catch.on ? this.brace : 0; if (w < .02) return; const a = this.a, b = a.b, R = this.handRest(), V = () => new T.Vector3(), Q = () => new T.Quaternion(); this._fk = ['a0', 'a1', 'e0', 'e1', 'hand', 'hand2'].map(n => [n, b[n].rotation.clone()]);
+    a.g.updateMatrixWorld(true); const inv = a.g.matrixWorld.clone().invert(), at = o => o.getWorldPosition(V()).applyMatrix4(inv), rot = o => { const q = o.quaternion.clone(); for (let p = o.parent; p !== a.g; p = p.parent) q.premultiply(p.quaternion); return q; };
+    const s0 = at(b.a0), s1 = at(b.a1), e = Catch.on, pl = Catch.pull ? 1 : 0; this.tugP = damp(this.tugP || 0, pl, 9, 1 / 60); const t = new T.Vector3(e.pos.x, (e.pos.y || 0) + (e.hh || 1) * .5 + (e.air || 0), e.pos.z).applyMatrix4(inv), c = s0.clone().add(s1).multiplyScalar(.5); c.x -= .03; c.y -= .15; c.z += .41 - this.tugP * .05; const dir = t.sub(c).normalize(); if (dir.z < .5) dir.set(dir.x * .5, dir.y * .5, 1).normalize();
+    for (let i = 0; i < 2; i++) {
+      const sd = i ? -1 : 1, S = i ? s1 : s0, A = b['a' + i], E = b['e' + i], H = b[i ? 'hand' : 'hand2'], h = R.h[i], g = c.clone().addScaledVector(dir, i ? -.17 : 0), pn = new T.Vector3(-sd * .5, .85, 0); pn.addScaledVector(dir, -pn.dot(dir)).normalize();
+      const HQ = Q().setFromRotationMatrix(new T.Matrix4().makeBasis(dir, pn, dir.clone().cross(pn)).multiply(h.q)), tg = g.clone().sub(h.hole.clone().applyQuaternion(HQ)), l1 = E.position.length(), l2 = H.position.length(), D = tg.clone().sub(S), L = clamp(D.length(), .12, l1 + l2 - .006); D.normalize();
+      const po = new T.Vector3(sd * 1.7, -1, -.1); po.addScaledVector(D, -po.dot(D)).normalize(); const ca = clamp((l1 * l1 + L * L - l2 * l2) / (2 * l1 * L), -1, 1), el = S.clone().addScaledVector(D, l1 * ca).addScaledVector(po, l1 * Math.sqrt(1 - ca * ca)), hp = S.clone().addScaledVector(D, L);
+      const pq = rot(A.parent), aq = rot(A), u0 = E.position.clone().normalize(), aq2 = Q().setFromUnitVectors(u0.clone().applyQuaternion(aq), el.clone().sub(S).normalize()).multiply(aq), eq = aq2.clone().multiply(E.quaternion), f0 = H.position.clone().normalize(), eq2 = Q().setFromUnitVectors(f0.clone().applyQuaternion(eq), hp.clone().sub(el).normalize()).multiply(eq);
+      const rel = eq2.clone().invert().multiply(HQ), k = rel.x * f0.x + rel.y * f0.y + rel.z * f0.z, tw = new T.Quaternion(f0.x * k, f0.y * k, f0.z * k, rel.w).normalize(); eq2.multiply(Q().slerp(tw, .55));
+      A.quaternion.slerp(pq.invert().multiply(aq2), w); E.quaternion.slerp(aq2.clone().invert().multiply(eq2), w); H.quaternion.slerp(eq2.clone().invert().multiply(HQ), w);
+    }
   },
   // 手の にぎり・まばたき・目線（いちばん 近い 仲間や 相手を 見る）
   hands(dt, t) {
