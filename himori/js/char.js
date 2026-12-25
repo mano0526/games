@@ -112,6 +112,9 @@ export class Char{
   mkF(s){return{s,p:V(),y:0,on:0,t:1,f:V(),to:V(),fy:0,ty:0,d:.2}}
   play(n,sp=1){const m=MV[n];this.at={n,m,t:0,sp,w:m.w/sp,a:m.a/sp,r:m.r/sp,from:{p:this.sw.p.clone(),q:this.sw.q.clone(),c:[...this.sw.c],h:[...this.sw.h]},moved:0};this.forceStep=1;return this.at}
   get tot(){return this.at?this.at.w+this.at.a+this.at.r:0}
+  // 受けられた刀は そこで止まって はね返る（体を 通りぬけない）
+  blocked(){const a=this.at;if(!a||a.bk!==undefined||a.t<a.w||a.t>a.w+a.a||a.m.k.length<2)return;const u=(a.t-a.w)/a.a;a.bk=u*u*(3-2*u)*.35+u*.65;a.bt=a.t}
+  bkU(a){const q=Math.min(1,(a.t-a.bt)/.11);return Math.max(0,a.bk-.42*(1-Math.pow(1-q,3)))}
   phase(){const a=this.at;if(!a)return'';return a.t<a.w?'w':a.t<a.w+a.a?'a':'r'}
   lerpK(o,a,b,k){o.p.lerpVectors(a.p,b.p,k);o.q.slerpQuaternions(a.q,b.q,k);for(let i=0;i<3;i++){o.c[i]=a.c[i]+(b.c[i]-a.c[i])*k;o.h[i]=a.h[i]+(b.h[i]-a.h[i])*k}}
   // dt: 秒。mv: このフレームの速度(world)。前もって pos/yaw/vel を決めておく
@@ -127,7 +130,7 @@ export class Char{
     for(let i=0;i<22;i++){if(smp(c0,i,ta)&&smp(c1,i,tb))L[i].slerpQuaternions(ta,tb,k);else L[i].identity()}
     // ---- 刀の動き ----
     const s=this.sw,a=this.at;let stK=ST[this.stance];
-    if(a){a.t+=dt;const m=a.m,ks=m.k;if(a.t<a.w){let u=a.t/a.w;u=1-Math.pow(1-u,2.6);this.lerpK(s,a.from,ks[0],u);const ex=Math.max(0,a.t/a.w-.6);s.h[2]-=ex*.05}else if(a.t<a.w+a.a){let u=(a.t-a.w)/a.a;u=u*u*(3-2*u)*.35+u*.65;let i=0;while(i<ks.length-2&&u>ks[i+1].t)i++;const p=ks[i],n=ks[i+1];this.lerpK(s,p,n,(u-p.t)/(n.t-p.t))}else{const u=(a.t-a.w-a.a)/a.r,e=ks[ks.length-1];const f=1-Math.pow(1-Math.min(1,u*2.2),3);this.lerpK(s,e,e,0);const ov={p:e.p.clone().add(V(0,-.02,-.03)),q:e.q,c:[e.c[0]*1.12,e.c[1]*1.05,e.c[2]],h:e.h};this.lerpK(s,e,ov,f);if(u>.42)this.lerpK(s,ov,stK,sm(.42,1,u))}
+    if(a){a.t+=dt;const m=a.m,ks=m.k;if(a.t<a.w){let u=a.t/a.w;u=1-Math.pow(1-u,2.6);this.lerpK(s,a.from,ks[0],u);const ex=Math.max(0,a.t/a.w-.6);s.h[2]-=ex*.05}else if(a.t<a.w+a.a){let u=(a.t-a.w)/a.a;u=u*u*(3-2*u)*.35+u*.65;if(a.bk!==undefined)u=this.bkU(a);let i=0;while(i<ks.length-2&&u>ks[i+1].t)i++;const p=ks[i],n=ks[i+1];this.lerpK(s,p,n,(u-p.t)/(n.t-p.t))}else if(a.bk!==undefined){const u=(a.t-a.w-a.a)/a.r,z=this.bkU(a);let i=0;while(i<ks.length-2&&z>ks[i+1].t)i++;this.lerpK(s,ks[i],ks[i+1],(z-ks[i].t)/(ks[i+1].t-ks[i].t));if(u>.12)this.lerpK(s,s,stK,sm(.12,1,u))}else{const u=(a.t-a.w-a.a)/a.r,e=ks[ks.length-1];const f=1-Math.pow(1-Math.min(1,u*2.2),3);this.lerpK(s,e,e,0);const ov={p:e.p.clone().add(V(0,-.02,-.03)),q:e.q,c:[e.c[0]*1.12,e.c[1]*1.05,e.c[2]],h:e.h};this.lerpK(s,e,ov,f);if(u>.42)this.lerpK(s,ov,stK,sm(.42,1,u))}
       this.one=damp(this.one,m.one?1:0,m.one?60:8,dt);if(a.t>=a.w+a.a+a.r)this.at=null}
     else{const r=this.stR||13;const u=1-Math.exp(-r*dt);this.lerpK(s,{p:s.p.clone(),q:s.q.clone(),c:[...s.c],h:[...s.h]},stK,u);this.one=damp(this.one,this.drawn?0:1,6,dt)}
     const br=Math.sin(this.t*1.7),wt=1-W;
