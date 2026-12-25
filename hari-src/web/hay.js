@@ -41,7 +41,7 @@ export class Hay{
   build(seed,scale,hgt){const R=rngOf(seed),b=[];for(let i=0;i<7;i++)b.push([R()*6.28,R()*1.5,.35+R()*.5,(R()-.5)*.30]);
     for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=-SIZE/2+i*CELL,z=-SIZE/2+j*CELL,an=Math.atan2(z,x),rr=2.15*scale*(1+.07*Math.sin(an*2+b[0][0])+.05*Math.sin(an*3+b[1][0])+.03*Math.sin(an*7+b[2][0])),d=Math.hypot(x,z)/rr;let h=d<1?hgt*Math.pow(1-Math.pow(d,1.9),.95):0;for(const q of b){const dx=x-Math.cos(q[0])*q[1]*scale,dz=z-Math.sin(q[0])*q[1]*scale;h+=q[3]*Math.exp(-(dx*dx+dz*dz)/(q[2]*q[2]))*Math.max(0,1-d*d)}h+=(Math.sin(x*9+b[3][0])*Math.sin(z*8+b[4][0])*.018+Math.sin(x*21+1)*Math.sin(z*19)*.007)*Math.max(0,1-d);this.ht[j*N+i]=Math.max(0,h)}
     this.h.set(this.ht);this.h0.set(this.ht);this.act=[];for(const c of this.cl)c.g=1;for(const f of this.fly){f.on=false;this.fm[f.v].setMatrixAt(f.i,Z0)}this.fm.forEach(m=>m.instanceMatrix.needsUpdate=true);this.refresh(0,0,N-1,N-1)}
-  dep(x,z){return Math.max(0,this.H(x,z,this.h0)-this.H(x,z,this.h))}
+  dep(x,z){return Math.max(this.dm||0,this.H(x,z,this.h0)-this.H(x,z,this.h))}
   dB(x,z){return this.strata?1-Math.min(1,this.dep(x,z)*.5):1}
   region(x,z,r){const i=(x-CX+SIZE/2)/CELL,j=(z-CZ+SIZE/2)/CELL,q=r/CELL;return[Math.max(0,Math.floor(i-q)),Math.max(0,Math.floor(j-q)),Math.min(N-1,Math.ceil(i+q)),Math.min(N-1,Math.ceil(j+q))]}
   touch(r){const ar=q=>(q[2]-q[0]+1)*(q[3]-q[1]+1);// 近い所だけ まとめる（はなれた所を つなぐと その間まで 計算してしまう）
@@ -53,7 +53,7 @@ export class Hay{
   // 見た目を 表から作りなおす（変わった所だけ）
   refresh(i0,j0,i1,j1,ao=true){const h=this.h,P=this.geo.attributes.position.array,NM=this.geo.attributes.normal.array,A=this.geo.attributes.hao.array,DP=this.geo.attributes.dep.array;
     const at=(i,j)=>h[Math.max(0,Math.min(N-1,j))*N+Math.max(0,Math.min(N-1,i))];
-    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*N+i;P[k*3+1]=h[k]>.004?h[k]:-.03;DP[k]=this.strata?Math.max(0,this.h0[k]-h[k]):0;const dx=(at(i-1,j)-at(i+1,j))/(2*CELL),dz=(at(i,j-1)-at(i,j+1))/(2*CELL),l=Math.hypot(dx,1,dz);NM[k*3]=dx/l;NM[k*3+1]=1/l;NM[k*3+2]=dz/l;if(!ao)continue;
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*N+i;P[k*3+1]=h[k]>.004?h[k]:-.03;DP[k]=this.strata?Math.max(this.dm||0,this.h0[k]-h[k]):0;const dx=(at(i-1,j)-at(i+1,j))/(2*CELL),dz=(at(i,j-1)-at(i,j+1))/(2*CELL),l=Math.hypot(dx,1,dz);NM[k*3]=dx/l;NM[k*3+1]=1/l;NM[k*3+2]=dz/l;if(!ao)continue;
       let o=0;for(const[q,w]of[[2,.34],[5,.38],[9,.30]]){let s=0;for(const[a,b]of D8)s+=Math.max(0,Math.min(1.2,(at(i+Math.round(a*q),j+Math.round(b*q))-h[k])/(q*CELL)));o+=w*s/8}const v=Math.max(.26,1-1.12*o);A[k]=this.ao[k]=v}
     for(const n of ao?['position','normal','dep','hao']:['position','normal','dep'])this.geo.attributes[n].needsUpdate=true;
     const x0=CX-SIZE/2+i0*CELL-.05,x1=CX-SIZE/2+i1*CELL+.05,z0=CZ-SIZE/2+j0*CELL-.05,z1=CZ-SIZE/2+j1*CELL+.05;for(const c of this.cl)if(c.x>=x0&&c.x<=x1&&c.z>=z0&&c.z<=z1)this.place(c);this.dirty=true}
