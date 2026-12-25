@@ -24,7 +24,9 @@ export class Sim {
   }
   // 回が 変わる：潮・敵・ノルマ（夜通しは 段も 上がる）
   setW(w) { this.wave = w; this.wi = wvOf(w, this.o.end); if (this.o.end) { const b = mkD(this.o.diff).v, q = Math.min(10, b[0] + w), x = Math.max(0, b[0] + w - 10); this.D = mkD([q, ...b.slice(1).map(v => Math.min(10, v + w))]); this.need = Math.round(this.D.q[1] * (w < 2 ? .62 : .75)) + x * 3; this.D.hp *= 1 + x * .12; this.D.dmg *= 1 + x * .1; } else this.need = this.D.q[w]; this.wq = Math.min(2, w); }
-  modW() { if (this.o.sea !== undefined) return this.wave === this.o.start ? this.o.sea : 0; if (Math.random() > this.D.sea[this.wave ? 1 : 0]) return 0; if (this.ml.length > 3) this.ml.length = 0; const k = [1, 2, 3, 4, 5].filter(k => !this.ml.includes(k)), m = k[Math.random() * k.length | 0]; this.ml.push(m); return m; }
+  // きょうの海（daily.js）：o.dy={ m:[特別な海×3], w:[[4人の道具]×3] }。回の合間に 道具が 入れかわる
+  swapW() { const y = this.o.dy; if (!y) return; this.P.forEach((s, i) => { const w = y.w[this.wave % 3][i]; if (s.w === w) return; s.w = w; s.ch = s.heat = s.roll = s.sw = s.su = s.cd = s.fire = s.aiming = 0; s.sl = 0; }); }
+  modW() { if (this.o.dy) return this.o.dy.m[this.wave % 3]; if (this.o.sea !== undefined) return this.wave === this.o.start ? this.o.sea : 0; if (Math.random() > this.D.sea[this.wave ? 1 : 0]) return 0; if (this.ml.length > 3) this.ml.length = 0; const k = [1, 2, 3, 4, 5].filter(k => !this.ml.includes(k)), m = k[Math.random() * k.length | 0]; this.ml.push(m); return m; }
   // ── 合図：0 こっち・1 あれを ねらえ・2 たすけて・3 玉を たのむ（9=仲間の へんじ）。仲間（COM）が したがう ──
   sig(i, k, id = -1) { const s = this.P[i]; if (this.t < (s.sgt || 0) || this.phase === 'end') return false; s.sgt = this.t + 1.2; this.e('sig', i, k, id); this.order(i, k, id); return true; }
   order(i, k, id) { if (k > 3) return; this.cmd = { i, k, id, t: this.t + (k === 1 ? 9 : 6) }; if (this.slave) return; let b = null, m = 1e9; for (const s of this.P) if (s.com && !s.down) { const d = Math.hypot(s.p.x - this.P[i].p.x, s.p.z - this.P[i].p.z); if (d < m) { m = d; b = s; } } if (b) this.rp = [b.i, this.t + .35]; }
@@ -81,7 +83,7 @@ export class Sim {
       if (this.pt <= 0) { const ok = this.got >= this.need; this.res.push({ got: this.got, need: this.need, ok }); if (!ok) return this.fin(false, 'quota'); if (this.wave === 2 && !this.o.end) return this.fin(true, 'clear'); this.phase = 'rest'; this.pt = 9; this.clr(); this.e('clear', this.wave); }
       return;
     }
-    if (this.phase === 'rest' && this.pt <= 5.5 && !this.nx) { this.nx = 1; this.setW(this.wave + 1); this.mod = this.modW(); this.got = 0; this.goal = this.gp(this.wi.tide); this.newL(); this.e('tide', this.wi.tide); for (const s of this.P) { if (s.down) this.revive(s, -1); s.carry = 0; } }
+    if (this.phase === 'rest' && this.pt <= 5.5 && !this.nx) { this.nx = 1; this.setW(this.wave + 1); this.mod = this.modW(); this.swapW(); this.got = 0; this.goal = this.gp(this.wi.tide); this.newL(); this.e('tide', this.wi.tide); for (const s of this.P) { if (s.down) this.revive(s, -1); s.carry = 0; } }
     if (this.phase === 'rest' && this.pt <= 0) { this.nx = 0; this.phase = 'ready'; this.pt = 2.6; }
   }
   // 泡：海から 炉の ほうへ 風で 流れ、通りすぎて いく。割った所に 灯り玉が おちる（炉の上なら そのまま入る）
