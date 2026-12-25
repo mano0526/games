@@ -19,7 +19,7 @@ export const FOLK={
 export const UP={
  egg:{n:'味玉',d:'追加で注文が入る。1杯 +120円',p:4500,c:'具',top:1},moni:{n:'ゆで時計',d:'注文どおりの硬さになると 鈴が鳴る',p:6000,c:'設備'},shio:{n:'塩ラーメン',d:'新しい品書き。だしの味が そのまま出る',p:9000,c:'品'},corn:{n:'コーン',d:'味噌に よく合う。1杯 +80円',p:3500,c:'具',top:1},
  seat6:{n:'席を 1つ増やす',d:'6席になる',p:9000,c:'店'},pay:{n:'券売機を直す',d:'お金も券売機で受け取る。会計が いらなくなる',p:15000,c:'設備'},boil:{n:'ゆで釜の 残り3つ',d:'6玉まで いっしょに ゆでられる',p:12000,c:'設備'},wash:{n:'食器洗い機',d:'どんぶりを 流しに置くだけで 洗い終わる',p:16000,c:'設備'},
- tonkotsu:{n:'豚骨ラーメン',d:'もう1つの寸胴で炊く。強火で 長く',p:26000,c:'品',also:['kiku','beni']},seat7:{n:'席を もう1つ',d:'7席になる',p:18000,c:'店'},seat8:{n:'席を さらに1つ',d:'8席で 満席',p:30000,c:'店'},fridge:{n:'大きい冷蔵庫',d:'ねぎ・もやしが 次の日も使える',p:14000,c:'設備'},knife:{n:'よく切れる包丁',d:'具が きれいに切れる。具の点が 上がる',p:11000,c:'設備'},lamp:{n:'大きな赤ちょうちん',d:'表通りからも見える。客が 増える',p:20000,c:'店'}};
+ tonkotsu:{n:'豚骨ラーメン',d:'もう1つの寸胴で炊く。強火で 長く',p:26000,c:'品',also:['kiku','beni']},seat7:{n:'席を もう1つ',d:'7席になる',p:18000,c:'店'},seat8:{n:'席を さらに1つ',d:'8席で 満席',p:30000,c:'店'},fridge:{n:'大きい冷蔵庫',d:'ねぎ・もやしが 次の日も使える',p:14000,c:'設備'},dashi:{n:'濃いだしの 作りおき',d:'水の代わりに だしを 足せる。味が 薄まりにくい',p:13000,c:'設備'},knife:{n:'よく切れる包丁',d:'具が きれいに切れる。具の点が 上がる',p:11000,c:'設備'},lamp:{n:'大きな赤ちょうちん',d:'表通りからも見える。客が 増える',p:20000,c:'店'}};
 // 日ごとの ようす。前の晩の 帳簿で 知らせる（運だけに しない）。w＝出やすさ f＝客の数 pat＝待てる長さ
 export const EV={
  none:{w:5,f:1,pat:1},
@@ -41,6 +41,19 @@ export const STA=[3,8,15],STORY={
  mitsuko:['主人がね、ここの味が 好きだったの','ひとりだと、夜が 長くてねえ','ここに来ると、にぎやかで いいわ'],
  rin:['湯気が きれいで、つい 撮っちゃいます','ここの写真、すごく 見られてます！','写真展に 出すんです。題は「夜鳴き軒」'],
  saeki:['いつも、決めるのに 時間がかかって','ここでは、迷うのも 楽しいです','今日は 迷いませんでした。ここにしよう、って']};
+// 店の 目標：1つずつ。買い物に 鍵は かけない（めあてと ごほうびだけ）
+const fans=(s,i)=>Object.keys(FOLK).filter(k=>(s.fan[k]||0)>=STA[i]).length;
+export const GOAL=[
+ {n:'会心の一杯を 出す',r:1000,f:(s,D)=>D.perfect>=1},
+ {n:'評判を 2.5に する',r:1500,f:s=>s.rep>=2.5,v:s=>s.rep.toFixed(1)},
+ {n:'1日で 15,000円 売り上げる',r:2000,f:(s,D)=>D.sales>=15000},
+ {n:'お客さん 3人から 話を 聞く',r:2000,f:s=>fans(s,0)>=3,v:s=>fans(s,0)+'人'},
+ {n:'品書きを 3つに する',r:2500,f:s=>s.menu.length>=3},
+ {n:'会心の一杯を ぜんぶで 30杯',r:3000,f:s=>s.pfs>=30,v:s=>s.pfs+'杯'},
+ {n:'1日で 30,000円 売り上げる',r:4000,f:(s,D)=>D.sales>=30000},
+ {n:'席を 8つに する',r:5000,f:s=>!!s.up.seat8},
+ {n:'15人以上 来た日に 満足度 75点',r:6000,f:(s,D)=>D.n>=15&&D.avg>=75},
+ {n:'9人みんなを 常連に する',r:20000,f:s=>fans(s,2)>=9,v:s=>fans(s,2)+'人'}];
 export const SEATS=[1,2,3,4,5,0,6,7],SX=i=>-1.9+.62*i;
 const R0=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const cl=(x,a=0,b=1)=>x<a?a:x>b?b:x;
@@ -49,7 +62,7 @@ export const strOf=a=>a<.12?-1:a<.41?0:a<.69?1:a<=.94?2:3;
 const yen=x=>Math.round(x/10)*10;
 export function fresh(){return {v:1,day:1,money:12000,rep:1.4,menu:['shoyu','miso'],up:{},tops:['chashu','menma','negi','nori','naruto','moyashi'],stock:{noodle:16,chashu:20,menma:16,negi:18,nori:16,naruto:16,egg:0,moyashi:12,corn:0,kiku:0,beni:0,bone:1},pots:[{w:24,q:62,heat:1,sc:0,bone:.75},{w:0,q:0,heat:0,sc:0,bone:0}],met:{},hist:[],best:0,clean:88,bowls:10,seed:Date.now()%1e6|0,tut:0,prices:{}}}
 export class Sim{
- constructor(s,o={}){this.s=s;this.o=o;this.R=R0(s.seed+s.day*7919);this.ev=[];this.cs=[];this.bowls=[null,null,null,null,null];this.holes=[null,null,null,null,null,null];this.t=0;this.phase='prep';this.id=1;this.dirty=0;this.door=0;this.seats=SEATS.map(i=>({i,c:null,dish:null,mess:0,money:0}));this.day=this.newDay();this.combo=0;this.spots=[];this.easy=s.day<=1?1.9:s.day===2?1.35:s.day===3?1.15:1;this.hour=17.5;this.svc=null;s.us??={};s.fan??={};this.ek=evOf(s);this.E=EV[this.ek]}
+ constructor(s,o={}){this.s=s;this.o=o;this.R=R0(s.seed+s.day*7919);this.ev=[];this.cs=[];this.bowls=[null,null,null,null,null];this.holes=[null,null,null,null,null,null];this.t=0;this.phase='prep';this.id=1;this.dirty=0;this.door=0;this.seats=SEATS.map(i=>({i,c:null,dish:null,mess:0,money:0}));this.day=this.newDay();this.combo=0;this.spots=[];this.easy=s.day<=1?1.9:s.day===2?1.35:s.day===3?1.15:1;this.hour=17.5;this.svc=null;s.us??={};s.fan??={};s.goal??=0;s.pfs??=0;this.ek=evOf(s);this.E=EV[this.ek]}
  newDay(){return {sales:0,tips:0,cost:0,buy:0,n:0,lost:0,best:0,sat:[],per:{},perfect:0,maxc:0,rep0:this.s.rep}}
  e(k,d={}){if('k' in d)throw Error('できごとの中身に k は使わない '+k);this.ev.push({k,...d})}
  nseat(){return 5+(this.s.up.seat6?1:0)+(this.s.up.seat7?1:0)+(this.s.up.seat8?1:0)}
@@ -127,7 +140,7 @@ export class Sim{
  // ---- 仕込み・仕入れ
  heat(i){const p=this.s.pots[i];p.heat=(p.heat+1)%4;this.e('heat',{i,h:p.heat})}
  skim(i){const p=this.s.pots[i];const v=p.sc;p.sc=Math.max(0,p.sc-.5);this.e('skim',{i,v});return v}
- water(i,n=4){const p=this.s.pots[i];n=Math.min(n,30-p.w);if(n<=0)return 0;p.q=p.w>0?p.q*p.w/(p.w+n*.8):0;p.w+=n;this.e('water',{i});return n}
+ water(i,n=4){const p=this.s.pots[i];n=Math.min(n,30-p.w);if(n<=0)return 0;p.q=p.w>0?(this.s.up.dashi?(p.q*p.w+Math.max(58,p.q*.92)*n)/(p.w+n):p.q*p.w/(p.w+n*.8)):0;p.w+=n;this.e('water',{i});return n}
  bone(i){const p=this.s.pots[i];if(this.s.stock.bone<=0)return 'none';this.s.stock.bone--;p.bone=Math.min(1.25,p.bone+.9);this.e('bone',{i});return 0}
  cost(k){return Math.round((k==='noodle'?55:k==='bone'?1800:TOP[k].c)*(this.E.cost||1))}
  buy(k,n){const m=this.phase==='break'?1.25:1;const c=Math.round(this.cost(k)*n*m);if(c>this.s.money)return 'poor';this.s.money-=c;this.day.buy+=c;this.s.stock[k]+=n;this.e('buy',{item:k,n,c});return 0}
@@ -138,6 +151,7 @@ export class Sim{
  wipe(sp){sp.a=Math.max(0,sp.a-.5);if(sp.a<=0){this.spots.splice(this.spots.indexOf(sp),1);this.s.clean=Math.min(100,this.s.clean+5);this.e('wiped',{left:this.spots.length})}}
  endDay(){const s=this.s,D=this.day;const rent=2200+(this.nseat()-5)*250,gas=600+s.pots.reduce((a,p)=>a+(p.heat?250:0),0);D.rent=rent;D.gas=gas;s.money-=rent+gas;s.clean=cl(s.clean-this.spots.length*4-this.dirty*1.5-D.n*.6+4,20,100);D.avg=D.sat.length?D.sat.reduce((a,b)=>a+b,0)/D.sat.length:0;D.profit=D.sales-D.buy-rent-gas;D.bad={};if(!s.up.fridge)for(const k of['negi','moyashi']){const v=Math.floor(s.stock[k]*.5);if(v){s.stock[k]-=v;D.bad[k]=v}}
   s.pots.forEach((p,i)=>{if(p.w>0){const h=p.heat?1:0;p.w=Math.max(0,p.w-h*2.5);if(h)p.q=Math.min(100,p.q+(100-p.q)*.24*Math.min(1,p.bone));else p.q=Math.max(0,p.q-7);p.bone=Math.max(.15,p.bone-.38);p.sc=Math.min(1,p.sc+.35)}});this.dirty=0;for(const x of this.seats){x.dish=null;x.mess=0;x.money=0}this.bowls.fill(null);this.holes.fill(null);s.hist.push({d:s.day,sales:D.sales,profit:D.profit,n:D.n,avg:Math.round(D.avg),rep:+s.rep.toFixed(2)});if(s.hist.length>60)s.hist.shift();s.best=Math.max(s.best,D.sales);
+  s.pfs+=D.perfect;D.goals=[];while(GOAL[s.goal]&&GOAL[s.goal].f(s,D)){s.money+=GOAL[s.goal].r;D.goals.push(s.goal++)}
   let help=0;if(s.money<3000){help=6000-Math.min(3000,s.money);s.money+=help}D.help=help;s.day++;s.seed=(s.seed*31+7)%1e6|0;return D}
 }
 export const turn=(a,b,k)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return a+d*Math.min(1,k)};
