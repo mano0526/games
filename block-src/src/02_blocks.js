@@ -454,6 +454,8 @@ defItem(425, 'oozuchi', '大岩のつち', { stack: 1, tool: { type: 'sword', ti
 defItem(426, 'hoshigari', '星がりのカマ', { stack: 1, tool: { type: 'sword', tier: 4, speed: 2, dur: 900, dmg: 8, mat: 'diamond', cool: 0.42, drain: true }, tip: '敵を たおすと ハート1つ もどる' });
 // 廃坑の おくの 宝：かべを 3×3マス まとめて ほる（しゃがむと 1マスだけ）。作れない
 defItem(427, 'oyakata', '親方のツルハシ', { stack: 1, tool: { type: 'pick', tier: 3, speed: 6, dur: 2600, dmg: 5, mat: 'iron', wide: true }, tip: '3×3マスを まとめて ほる（しゃがむと 1マス）' });
+// さしがね：むけた面と つながった 同じブロックを まとめて 1だん のばす（09e_wand.js）
+defItem(428, 'sashigane', 'さしがね', { stack: 1, tool: { type: 'wand', tier: 0, speed: 1, dur: 600, dmg: 1, mat: 'iron' }, tip: 'かべや床を まとめて のばす（しゃがむと 横1列）' });
 const ARMOR_MATS = [
   { k: 'iron', n: '鉄', def: [2, 6, 5, 2], dur: [165, 240, 225, 195], mat: 259 },
   { k: 'diamond', n: 'ダイヤ', def: [3, 8, 6, 3], dur: [363, 528, 495, 429], mat: 261 }
@@ -601,6 +603,7 @@ shapeless(B.mossy_cobble, 1, [B.cobble, B.moss], 'block');
 shaped(B.altar, 1, ['OSO', 'SDS', 'OSO'], { O: B.obsidian, S: I.shadow_shard, D: I.diamond }, 'block');
 
 // ---- 畑と動物 ----
+shaped(I.sashigane, 1, ['I  ', 'I  ', 'SII'], { S: I.stick, I: I.iron_ingot }, 'tool');
 shaped(I.shears, 1, [' I', 'I '], { I: I.iron_ingot }, 'tool');
 shapeless(I.pumpkin_seeds, 4, [B.pumpkin], 'food');
 shapeless(I.melon_seeds, 1, [I.melon_slice], 'food');

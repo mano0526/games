@@ -655,7 +655,7 @@ const _holdKind = {};
 function holdKind(id) {
   let k = _holdKind[id]; if (k !== undefined) return k;
   if (isBlk(id) && !ICON[id]) k = 0;
-  else { const d = ITEMS[id], t = d && d.tool ? d.tool.type : ''; k = (t && t !== 'lighter' && t !== 'shears') || id === I.stick || id === I.arrow || id === I.bow_p1 || id === I.bow_p2 ? 2 : 1; }
+  else { const d = ITEMS[id], t = d && d.tool ? d.tool.type : ''; k = (t && t !== 'lighter' && t !== 'shears' && t !== 'wand') || id === I.stick || id === I.arrow || id === I.bow_p1 || id === I.bow_p2 ? 2 : 1; }
   return (_holdKind[id] = k);
 }
 

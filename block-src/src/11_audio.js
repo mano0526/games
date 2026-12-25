@@ -115,6 +115,9 @@ const audio = {
       case 'xp': T(0.1, 'sine', (1100 + Math.random() * 500) * r, 1700 * r, 0.22, 0.003); break;
       case 'levelup': [784, 988, 1175, 1568].forEach((f, i) => T(0.22, 'sine', f, f, 0.22, 0.004, null, i * 0.085)); T(0.5, 'triangle', 392, 392, 0.12, 0.01, null, 0.26); break;
       case 'pop': T(0.07, 'sine', 620 * r, 1250 * r, 0.3); break;
+      case 'saezuri': { const k = 2 + (Math.random() * 4 | 0); for (let i = 0; i < k; i++) { const f = (2400 + Math.random() * 1500) * r; T(0.07 + Math.random() * 0.06, 'sine', f, f * (Math.random() < 0.5 ? 1.35 : 0.78), 0.075, 0.012, null, i * (0.1 + Math.random() * 0.05)); } break; }
+      case 'fukuro': [0, 0.34, 0.5].forEach((q, i) => T(i ? 0.26 : 0.18, 'sine', 392 * r, 350 * r, 0.16, 0.04, [5, 6], q)); break;
+      case 'habataki': for (let i = 0; i < 5; i++) N(0.045, 'bandpass', 1500 * r, 700, 0.8, 0.22 - i * 0.03, 0.006, i * 0.062); break;
       case 'click': T(0.025, 'square', 760, 700, 0.12); break;
       case 'deny': T(0.09, 'square', 170, 150, 0.16); break;
       case 'craft': T(0.05, 'triangle', 240, 150, 0.4); N(0.04, 'lowpass', 1500, 700, 1, 0.25); T(0.09, 'triangle', 523, 0, 0.22, 0.004, null, 0.07); T(0.09, 'triangle', 659, 0, 0.22, 0.004, null, 0.13); T(0.16, 'triangle', 784, 0, 0.25, 0.004, null, 0.19); break;

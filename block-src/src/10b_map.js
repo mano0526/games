@@ -209,7 +209,7 @@ const map = {
   // ---------- 小さな地図 ----------
   drawMini() {
     const cv = $('mini'), on = !!settings.minimap && !game.isDemo && (game.state === 'playing' || game.state === 'paused') && !this.open && !game.world.dim;
-    if (cv.hidden === on) cv.hidden = !on;
+    if (cv.hidden === on) cv.hidden = !on; $('app').classList.toggle('nomini', !on);
     if (!on) return;
     const ctx = this.mctx || (this.mctx = cv.getContext('2d')), S = cv.width, x0 = Math.floor(player.x) - S / 2, z0 = Math.floor(player.z) - S / 2;
     ctx.fillStyle = '#16130f'; ctx.fillRect(0, 0, S, S);
