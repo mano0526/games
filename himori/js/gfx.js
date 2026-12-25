@@ -7,7 +7,7 @@ export const Q={ // 画質
   ultra:{sd:40,px:1.34,shadow:4096,ao:2,vol:28,ssr:36,grass:1.25,far:120,msaa:4,lights:8,rain:1.3,bloom:1,mb:1,pom:14}};
 export const U={ // 全素材で共有する値
   uT:{value:0},uWet:{value:1},uRain:{value:1},uWind:{value:new T.Vector4(.8,0,.6,1)},uNoise:{value:null},uMossD:{value:null},uMossN:{value:null},
-  uPrev:{value:null},uPrevD:{value:null},uPrevVP:{value:new T.Matrix4()},uPrevInvP:{value:new T.Matrix4()},uSSR:{value:0},uSun:{value:new T.Vector3(0,1,0)},uSunC:{value:new T.Color()},uHero:{value:new T.Vector3()},uSnow:{value:0},uTrk:{value:null}};
+  uPrev:{value:null},uPrevD:{value:null},uPrevVP:{value:new T.Matrix4()},uPrevInvP:{value:new T.Matrix4()},uSSR:{value:0},uSun:{value:new T.Vector3(0,1,0)},uSunC:{value:new T.Color()},uHero:{value:new T.Vector3()},uSnow:{value:0},uFire:{value:0},uTrk:{value:null}};
 export const TRK=40; // 足あとの絵が受けもつ広さ（m）。くり返して使う
 const loader=new T.TextureLoader();let aniso=8;
 // 実写スキャンの素材（Poly Haven）は画質で大きさを変える。無ければ一段下を使う
