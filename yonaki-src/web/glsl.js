@@ -15,7 +15,11 @@ float sq(float x){return x*x;} float lum(vec3 c){return dot(c,vec3(.2126,.7152,.
 vec3 g6(highp sampler3D t,vec2 g,float lz,float nz,vec2 gn,vec3 n){vec2 u=(clamp(g,vec2(0.),gn-1.)+.5)/gn;vec3 n2=n*n;ivec3 s=ivec3(n.x<0.?1:0,n.y<0.?3:2,n.z<0.?5:4);float d=1./(6.*nz);
  return n2.x*texture(t,vec3(u,(float(s.x)*nz+lz+.5)*d)).rgb+n2.y*texture(t,vec3(u,(float(s.y)*nz+lz+.5)*d)).rgb+n2.z*texture(t,vec3(u,(float(s.z)*nz+lz+.5)*d)).rgb;}
 float outside(vec3 P){return smoothstep(3.22,3.42,P.z);}
-vec3 probe(vec3 P,vec3 N){vec3 n=vec3(N.x,-N.z,N.y);float k=outside(P);vec3 r=vec3(0.);
+// 昼の雨：日ざしを くもり空の 光に ならす（明るい所だけ おさえて、青灰色に 寄せる）
+vec3 ovc(vec3 c,float t,float h){float l=lum(c),e=max(l-t,0.);float m=min(l,t)+e/(1.+e/h);return mix(c*(m/max(l,1e-4)),vec3(.90,1.,1.10)*m,clamp(e/h,0.,1.)*.75);}
+vec3 probe0(vec3 P,vec3 N);
+vec3 probe(vec3 P,vec3 N){vec3 c=probe0(P,N);if(uDay*uRain>0.){float k=outside(P);c=mix(c,ovc(c,mix(.45,.35,k),mix(.25,.95,k)),uRain);}return c;}
+vec3 probe0(vec3 P,vec3 N){vec3 n=vec3(N.x,-N.z,N.y);float k=outside(P);vec3 r=vec3(0.);
  if(k<1.){float z=0.;for(int i=0;i<4;i++)z+=clamp((P.y-uZi[i])/(uZi[i+1]-uZi[i]),0.,1.);r=g6(tPi,vec2((P.x-uGi.x)/uGi.y,(-P.z-uGi.z)/uGi.w),z,5.,uGn.xy,n);}
  if(k>0.){float z=0.;for(int i=0;i<2;i++)z+=clamp((P.y-uZo[i])/(uZo[i+1]-uZo[i]),0.,1.);r=mix(r,g6(tPo,vec2((P.x-uGo.x)/uGo.y,(-P.z-uGo.z)/uGo.w),z,3.,uGm.xy,n),k);}return r;}
 vec3 bx(vec3 R,vec3 P,vec3 c){vec3 a=(vec3(2.9,2.72,3.3)-P)/R,b=(vec3(-2.9,0.,-2.3)-P)/R;vec3 m=max(a,b);float t=min(min(m.x,m.y),m.z);return P+R*max(t,0.)-c;}
@@ -115,9 +119,9 @@ void main(){vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec3 V=normalize(cam
  vec3 L,ind;float nv=max(dot(N,V),1e-3);vec3 F0=mix(vec3(.04),alb,me),dif=alb*(1.-me);
 #if defined(LMAP)||defined(PV)
 #ifdef LMAP
- ind=texture(tLm,vLm).rgb;ind=ind*ind*ind*uLx;if(uDay>0.){vec3 d=texture(tLd,vLm).rgb;ind=mix(ind,d*d*d*uLy,uDay);}
+ ind=texture(tLm,vLm).rgb;ind=ind*ind*ind*uLx;if(uDay>0.){vec3 d=texture(tLd,vLm).rgb;d=d*d*d*uLy;if(uRain>0.){float k=outside(vP);vec3 e=max(d-ind,0.);d=mix(d,min(ind,d)+ovc(e,mix(.02,.25,k),mix(.09,.95,k)),uRain);}ind=mix(ind,d,uDay);}
 #else
- ind=vCol*vCol*vCol*mix(uLx,uLy,uDay);
+ ind=vCol*vCol*vCol*mix(uLx,uLy,uDay);if(uDay*uRain>0.){float k=outside(vP);ind=mix(ind,ovc(ind,mix(.35,.35,k),mix(.2,.95,k)),uRain);}
 #endif
 vec3 i0=ind;
 #ifdef TEXN
@@ -224,4 +228,4 @@ vec3 smp(vec3 d,float l){vec2 u=vec2(atan(d.x,-d.z)/6.2831853+.5,asin(clamp(d.y,
 void main(){vec2 s=v*2.-1.;vec3 d=uF==0?vec3(1.,-s.y,-s.x):uF==1?vec3(-1.,-s.y,s.x):uF==2?vec3(s.x,1.,s.y):uF==3?vec3(s.x,-1.,-s.y):uF==4?vec3(s.x,-s.y,1.):vec3(-s.x,-s.y,-1.);d=normalize(d);
  if(uRo<.02){o0=vec4(smp(d,0.),1.);return;}vec3 u=abs(d.y)<.99?vec3(0,1,0):vec3(1,0,0);vec3 t=normalize(cross(u,d)),b=cross(d,t);float a=uRo*uRo;vec3 S=vec3(0.);float W=0.;const int N=48;
  for(int i=0;i<N;i++){float x=(float(i)+.5)/float(N),ph=float(i)*2.39996;float c=sqrt((1.-x)/(1.+(a*a-1.)*x)),q=sqrt(1.-c*c);vec3 h=t*q*cos(ph)+b*q*sin(ph)+d*c;vec3 l=normalize(2.*dot(d,h)*h-d);float n=dot(d,l);if(n>0.){S+=smp(l,1.5+uRo*4.)*n;W+=n;}}o0=vec4(S/W,1.);}`;
-export const FS_SKY = /*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vL;in vec2 vUv;`+COMMON+/*glsl*/`void main(){vec3 d=normalize(vP-cameraPosition);vec3 n=mix(vec3(.010,.013,.024),vec3(.030,.026,.030),pow(1.-clamp(d.y,0.,1.),4.));float s=step(.9986,h13(floor(d*260.)))*h13(floor(d*260.)+7.)*.12;n+=s*smoothstep(.1,.5,d.y);vec3 y=mix(vec3(1.5,2.3,4.2),vec3(3.4,3.6,3.8),pow(1.-clamp(d.y,0.,1.),3.))*1.1;float c=smoothstep(.45,.8,fbm(d.xz/max(d.y,.08)*.9+uT*.004));y=mix(y,vec3(5.),c*.75);o0=vec4(mix(n,y,uDay),1.);o1=vec4(.5,1.,1.,0.);}`;
+export const FS_SKY = /*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vL;in vec2 vUv;`+COMMON+/*glsl*/`void main(){vec3 d=normalize(vP-cameraPosition);vec3 n=mix(vec3(.010,.013,.024),vec3(.030,.026,.030),pow(1.-clamp(d.y,0.,1.),4.));float s=step(.9986,h13(floor(d*260.)))*h13(floor(d*260.)+7.)*.12;n+=s*smoothstep(.1,.5,d.y);vec3 y=mix(vec3(1.5,2.3,4.2),vec3(3.4,3.6,3.8),pow(1.-clamp(d.y,0.,1.),3.))*1.1;float c=smoothstep(.45,.8,fbm(d.xz/max(d.y,.08)*.9+uT*.004));y=mix(y,vec3(5.),c*.75);y=mix(y,vec3(1.75,1.9,2.05)*(.8+.35*fbm(d.xz/max(d.y,.12)*.7+uT*.01)),uRain);o0=vec4(mix(n,y,uDay),1.);o1=vec4(.5,1.,1.,0.);}`;

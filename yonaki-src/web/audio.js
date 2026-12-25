@@ -31,15 +31,15 @@ export class Audio_{
   case'serve':this.play('bowl',p);this.noise({f:260,d:.09,v:.30,p,ft:'lowpass'});break;
   case'coin':for(let i=0;i<4;i++)this.modes(p,3300+R()*1500,[[1,.4,.13],[1.53,.3,.1],[2.4,.2,.06]],.14,i*.055+R()*.02);break;
   case'kaching':this.play('coin',p);this.modes(p,1760,[[1,.5,.5],[2.7,.25,.3]],.14,.16);break;
-  case'ticket':this.tone({f:1980,d:.09,v:.15,w:'square',p});this.tone({f:2640,d:.16,v:.13,w:'square',dl:.1,p});for(let i=0;i<9;i++)this.noise({f:3000+R()*600,d:.025,v:.23,dl:.32+i*.035,p,q:3});break;
-  case'door':for(let i=0;i<6;i++)this.noise({f:260+R()*160,d:.09,v:.32,dl:i*.055,p,q:.7});this.noise({f:180,d:.12,v:.84,dl:.36,p,ft:'lowpass'});this.modes(p,2900,[[1,.35,.35],[1.41,.25,.3]],.05,.05);break;
+  case'ticket':this.tone({f:1980,d:.09,v:.315,w:'square',p});this.tone({f:2640,d:.16,v:.273,w:'square',dl:.1,p});for(let i=0;i<9;i++)this.noise({f:3000+R()*600,d:.025,v:.483,dl:.32+i*.035,p,q:3});break;
+  case'door':for(let i=0;i<7;i++){this.noise({f:420+R()*260,d:.10,v:.95,dl:i*.055,p,q:.5,pink:1});this.noise({f:2400+R()*900,d:.03,v:.20,dl:i*.055+.02,p,q:2})}this.noise({f:320,d:.14,v:2.2,dl:.40,p,ft:'lowpass',pink:1});this.modes(p,2900,[[1,.35,.35],[1.41,.25,.3]],.10,.05);break;
   case'dish':this.play('bowl',p,1);this.modes(p,1700,[[1,.4,.2],[2.2,.2,.1]],.12,.07);break;
   case'wash':this.noise({f:2300,d:.28,v:.24,p,q:.5,a:.05});this.play('bowl',p,.5);break;
   case'wipe':this.noise({f:1100,f2:1900,d:.2,v:.22,p,a:.05,q:.8});break;
   case'burn':this.noise({f:3800,d:.9,v:.22,p,a:.08,q:.6});break;
   case'heat':this.noise({f:300,d:.35,v:.35,p,a:.02,ft:'lowpass'});for(let i=0;i<3;i++)this.noise({f:4200,d:.012,v:.2,dl:i*.06,p});break;
   case'water':this.noise({f:1400,f2:700,d:.9,v:.26,p,a:.08,q:.5});break;
-  case'slurp':{const n=5+R()*3|0;for(let i=0;i<n;i++)this.noise({f:1700+R()*1500,f2:2600+R()*1400,d:.085,v:.26,dl:i*.075,p,q:2.6,a:.02});break}
+  case'slurp':{const n=5+R()*3|0;for(let i=0;i<n;i++)this.noise({f:1700+R()*1500,f2:2600+R()*1400,d:.085,v:.572,dl:i*.075,p,q:2.6,a:.02});break}
   case'step':this.noise({f:210+R()*90,d:.06,v:.17*x,p,ft:'lowpass'});break;
   case'buy':this.noise({f:240,d:.12,v:.34,ft:'lowpass'});this.modes(null,1100,[[1,.3,.12]],.08,.05);break;
   case'big':for(const [i,f]of[392,523,659,784,1047].entries())this.modes(null,f,[[1,.5,1.1],[2,.2,.6],[3,.08,.3]],.13,i*.09);break;
