@@ -60,7 +60,7 @@ async def main():
     r = await s.ev(f"""() => {{ const k = {K}, p = k.player, o = window.__o, I = k.I, B = k.B; for (const e of k.ents) e.dead = true;
       const sh = k.spawnMob('sheep', o[0] + 1.5, o[1], o[2] + 3.5), cw = k.spawnMob('cow', o[0] - 1.5, o[1], o[2] + 3.5), ch = k.spawnMob('chicken', o[0] + 3.5, o[1], o[2] + 3.5); window.__a = [sh, cw, ch];
       p.inv[0] = {{ id: I.dye_cyan, n: 1, d: 0 }}; p.sel = 0; const a0 = k.mobUse(sh, p.held()); p.useOnMob(sh, a0, p.held()); const col = sh.color;
-      p.inv[0] = {{ id: I.shears, n: 1, d: 0 }}; const a1 = k.mobUse(sh, p.held()); p.useOnMob(sh, a1, p.held()); const wool = k.ents.filter(e => e.kind === 'item').map(e => k.ITEMS[e.id].key); const a2 = k.mobUse(sh, p.held());
+      p.inv[0] = {{ id: I.shears, n: 1, d: 0 }}; const a1 = k.mobUse(sh, p.held()); p.useOnMob(sh, a1, p.held()); const wool = k.ents.filter(e => e.kind === 'item' && !e.dead).map(e => k.ITEMS[e.id].key); const a2 = k.mobUse(sh, p.held());
       p.inv[0] = {{ id: I.bucket, n: 1, d: 0 }}; const a3 = k.mobUse(cw, p.held()); p.useOnMob(cw, a3, p.held()); const milk = p.inv[0].id === I.milk_bucket;
       ch.eggT = 2; return [a0, col, a1, [...new Set(wool)], sh.sheared, a2, a3, milk]; }}""")
     await s.wait(700)

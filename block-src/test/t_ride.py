@@ -108,7 +108,7 @@ async def main():
     check('空中で ジャンプすると 滑空する（ゆっくり落ちて 前へ進む）', r[0] == 64 and g[0] and g[1] > -9 and g[2] > 7 and g[5] == 64, (r, g))
     await s.ev(f"() => {{ const p = {K}.player; p.pitch = -0.9; }}")
     for _ in range(40):
-        if not await s.ev(f"() => {K}.player.gliding"): break
+        if await s.ev(f"() => {{ const p = {K}.player; return !p.gliding && (p.onGround || p.inWater); }}"): break
         await s.wait(300)
     g = await s.ev(f"() => {{ const p = {K}.player; return [p.gliding, p.hp, p.onGround || p.inWater, p.armor[1] && {K}.itemDmg(p.armor[1].d)]; }}")
     check('着地すると 滑空が おわる・羽が 少し すりへる', (not g[0]) and g[2] and g[3] >= 1, g)
