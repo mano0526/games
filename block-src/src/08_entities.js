@@ -534,7 +534,7 @@ function mkMob(type, x, y, z) {
 }
 function spawnMob(type, x, y, z) { return addEnt(mkMob(type, x, y, z)); }
 function hurtMob(e, dmg, fromX, fromZ, kb) {
-  if (e.hurt > 0 || e.hp <= 0) return false;
+  if (e.hurt > 0 || e.hp <= 0 || e.nap > 0) return false;
   if (e.remote) {   // ほかの人が動かしている生き物：たたいたことを持ち主に伝える（体力は持ち主が決める）
     if (MOBS[e.type].tochi && TOCHI.hurt(e, 1) === 0) return false;
     e.hurt = 10; sfxAt('hurt_' + MOBS[e.type].voice, e.x, e.y, e.z);
@@ -557,6 +557,7 @@ function hurtMob(e, dmg, fromX, fromZ, kb) {
   }
   if (e.type === 'zombi' && e.hp > 0) callPack(e);
   if (e.type === 'oogumo') e.mad = 400;
+  if (e.hp <= 0 && AIBO.faint(e)) return true;
   if (e.hp <= 0) { e.death = 1; sfxAt('die_' + MOBS[e.type].voice, e.x, e.y, e.z); }
   return true;
 }
@@ -570,6 +571,7 @@ function mobTick(world, e) {
   const d = MOBS[e.type];
   e.age++;
   if (e.hurt > 0) e.hurt--; if (e.atkCd > 0) e.atkCd--; if (e.kb > 0) e.kb--;
+  if (e.type === 'dog' && e.tamer && e.hp > 0 && AIBO.tick(world, e)) return;
   if (e.hp <= 0) {
     e.death++;
     const dT = d.deathT || (d.boss ? 50 : 13);
@@ -1119,13 +1121,13 @@ function drawMob(world, e, x, y, z, alpha) {
       else if (id === 'arm0') { rx = -sw * 0.6 - nod * 1.2; rz = 0.05; } else if (id === 'arm1') { rx = sw * 0.6; rz = -0.05; }
       else if (id === 'head' || id.charCodeAt(0) === 106 && id !== 'j1apron') { rx = e.headPitch * 0.6 + nod; rz = Math.sin(t * 0.045 + e.spinSeed0) * 0.05; }
     } else
-    if (d.model === 'dog') {
+    if (d.model === 'dog') { const sitP = e.sit || e.nap > 0;
       if (id === 'collar' && !e.tamer) continue;
-      if (id === 'tail') { ry = Math.sin(t * (e.tamer ? 0.6 : 0.25)) * 0.5; rx = e.sit ? 0.9 : 0.5; }
-      else if (id === 'leg0' || id === 'leg3') rx = e.sit ? (id === 'leg3' ? -1.35 : 0) : sw * 0.9;
-      else if (id === 'leg1' || id === 'leg2') rx = e.sit ? (id === 'leg2' ? -1.35 : 0) : -sw * 0.9;
-      else if (id === 'body') { if (e.sit) { rx = -0.42; oy = -1.2; } }
-      else { rx = e.headPitch + Math.sin(t * 0.05 + e.spinSeed0) * 0.06 - (e.swing > 0 ? 0.4 : 0); if (e.sit) oy = 1.4; }
+      if (id === 'tail') { ry = Math.sin(t * (e.tamer ? 0.6 : 0.25)) * 0.5; rx = sitP ? 0.9 : 0.5; }
+      else if (id === 'leg0' || id === 'leg3') rx = sitP ? (id === 'leg3' ? -1.35 : 0) : sw * 0.9;
+      else if (id === 'leg1' || id === 'leg2') rx = sitP ? (id === 'leg2' ? -1.35 : 0) : -sw * 0.9;
+      else if (id === 'body') { if (sitP) { rx = -0.42; oy = -1.2; } }
+      else { rx = e.headPitch + Math.sin(t * 0.05 + e.spinSeed0) * 0.06 - (e.swing > 0 ? 0.4 : 0); if (sitP) oy = 1.4; }
     } else
     if (d.model === 'zombi') {
       const lunge = e.swing > 0 ? Math.sin(e.swing / 8 * Math.PI) : 0, w2 = Math.sin(t * 0.07 + e.spinSeed0);
@@ -1496,7 +1498,7 @@ function setBaby(e, ticks) { const d = MOBS[e.type]; e.baby = ticks; if (ticks >
 function mobEx(e) {
   const o = {}; let any = false;
   if (e.baby > 0) { o.b = e.baby; any = true; } if (e.sheared) { o.s = 1; any = true; } if (e.color) { o.c = e.color; any = true; }
-  if (e.tamer) { o.o = e.tamer; any = true; } if (e.sit) { o.t = 1; any = true; } if (e.breedCd > 0) { o.cd = e.breedCd; any = true; }
+  if (e.tamer) { o.o = e.tamer; any = true; if (e.type === 'dog') { o.bd = e.bond | 0; o.nm = e.nmI | 0; if (e.nap > 0) o.np = e.nap; } } if (e.sit) { o.t = 1; any = true; } if (e.breedCd > 0) { o.cd = e.breedCd; any = true; }
   if (e.type === 'sato') { o.v = e.vs; if (e.home) o.hm = e.home; any = true; }
   if (e.saddle) { o.sd = 1; any = true; } if (e.tameN > 0) { o.tn = e.tameN; any = true; }
   if (e.hk) { o.nk = e.hk; o.nx = [r2(e.hx), r2(e.hz)]; any = true; }
@@ -1507,6 +1509,7 @@ function applyEx(e, o) {
   if (o.b > 0) setBaby(e, Math.min(24000, o.b | 0)); if (o.s) e.sheared = true; if (o.c > 0 && o.c < 16) e.color = o.c | 0;
   if (typeof o.o === 'string') e.tamer = o.o.slice(0, 40); if (o.t) e.sit = true; if (o.cd > 0) e.breedCd = Math.min(12000, o.cd | 0);
   if (typeof o.nk === 'string' && MOBS[e.type].tochi) { e.hk = o.nk.slice(0, 16); if (Array.isArray(o.nx)) { e.hx = +o.nx[0] || 0; e.hz = +o.nx[1] || 0; } }
+  if (e.type === 'dog' && e.tamer) { e.bond = clamp(o.bd | 0, 0, 400); e.nmI = clamp(o.nm | 0, 0, AIBO_NAMES.length) || 1 + rnd(AIBO_NAMES.length); e.nap = clamp(o.np | 0, 0, AIBO_NAP); e.snT = 1200; e.maxHp = AIBO.maxHp(e); }
   if (o.sd) e.saddle = true; if (o.tn > 0) e.tameN = Math.min(9, o.tn | 0);
   if (o.v > 0) e.vs = o.v >>> 0; if (Array.isArray(o.hm) && o.hm.length === 5) e.home = o.hm.map(n => n | 0);
   if (e.type === 'sato' && e.home) { e.vst = (e.home[4] !== 1 && Math.abs(e.x - e.home[0] - 0.5) < 2.6 && Math.abs(e.z - e.home[2] - 0.5) < 2.6) ? 0 : 2; e.vt = 100 + rnd(500); e.vin = 0; }   // 家の中で しまわれたなら、家の中から
@@ -1560,15 +1563,17 @@ function passiveGoal(world, e, d) {
 // イヌ：野生は 肉を持った人についていく。なついたら 飼い主についていき、近くの敵にかみつく。「おすわり」中は動かない
 function dogGoal(world, e, d) {
   if (!e.tamer) { const T = foodHolder(e, MEATS, 8); return T ? [T.x, T.z, d.speed * 1.3, 2.2] : null; }
-  if (e.sit) return null;
+  if (e.sit || e.nap > 0) return null;
   const O = ownerOf(e);
   if (!O) return [e.x, e.z, 0, 99];   // 飼い主がいない間は その場で待つ
   let tg = null, td = 9;
   for (const o of ents) { if (o.kind !== 'mob' || o.dead || o.hp <= 0 || !MOBS[o.type].hostile || MOBS[o.type].boss || MOBS[o.type].fly || !o.awake) continue; const dd = Math.hypot(o.x - e.x, o.y - e.y, o.z - e.z); if (dd < td && Math.hypot(o.x - O.x, o.z - O.z) < 14) { td = dd; tg = o; } }
   if (tg) {
-    if (td < 1.5 && e.atkCd === 0) { e.atkCd = 16; e.swing = 6; hurtMob(tg, 4, e.x, e.z, 4); sfxAt('say_dog', e.x, e.y, e.z); }
+    if (td < 1.5 && e.atkCd === 0) { e.atkCd = 16; e.swing = 6; hurtMob(tg, AIBO.lv(e) >= 4 ? 7 : 4, e.x, e.z, 4); if (tg.hp <= 0) AIBO.add(e, 2); sfxAt('say_dog', e.x, e.y, e.z); }
     return [tg.x, tg.z, d.speed * 1.7, 1.0];
   }
+  if (e.dg) return AIBO.goal(world, e, d);
+  if (O === player) { const F = AIBO.fetch(e, d, O); if (F) return F; }
   const dd = Math.hypot(O.x - e.x, O.y - e.y, O.z - e.z);
   if (dd > 14 && e.age % 20 === 0) {   // はなれすぎたら 飼い主のそばへ とぶ
     for (let k = 0; k < 8; k++) { const x = Math.floor(O.x) + rnd(5) - 2, z = Math.floor(O.z) + rnd(5) - 2, y = findFloor(world, x, Math.floor(O.y) + 2, z); if (y !== null && world.isLoaded(x, z)) { e.x = x + 0.5; e.y = y; e.z = z + 0.5; e.vx = e.vy = e.vz = 0; break; } }
@@ -1705,7 +1710,8 @@ function mobUse(e, it) {
     const meat = MEATS.indexOf(id) >= 0;
     if (!e.tamer) return meat ? 'tame' : null;
     if (e.tamer !== me) return null;
-    if (meat && e.hp < e.maxHp) return 'heal';
+    if (meat && (e.hp < e.maxHp || e.nap > 0)) return 'heal';
+    if (e.nap > 0 || player.sneaking) return 'pet';
     return 'sit';
   }
   const foods = MOB_FOOD[e.type];
@@ -1725,10 +1731,11 @@ function applyMobUse(e, act, who, arg) {
   else if (act === 'dye') { if (arg >= 0 && arg < 16) e.color = arg | 0; }
   else if (act === 'tame') {
     if (e.tamer || e.type !== 'dog') return;
-    if (rnd(3) === 0) { e.tamer = String(who); e.sit = false; e.hp = e.maxHp; heartFx(e, 10); sfxAt('say_dog', e.x, e.y, e.z); }
+    if (rnd(3) === 0) { e.tamer = String(who); e.sit = false; AIBO.start(e); e.hp = e.maxHp; heartFx(e, 10); if (e.tamer === meId()) AIBO.say(e, 'が なかまに なった！', 5); sfxAt('say_dog', e.x, e.y, e.z); }
     else fxPuff(e.x, e.y + e.h, e.z, 6, 0.4, 0.4, 0.4, { speed: 0.8, life: 0.6, size: 0.08, up: 0.6 });
   }
-  else if (act === 'heal') { e.hp = Math.min(e.maxHp, e.hp + 6); heartFx(e, 3); }
+  else if (act === 'pet') { if (e.type === 'dog' && e.tamer === who) AIBO.pet(e); }
+  else if (act === 'heal') { if (e.nap > 0) AIBO.wake(e); if (e.type === 'dog') AIBO.add(e, 2); e.hp = Math.min(e.maxHp, e.hp + 6); heartFx(e, 3); }
   else if (act === 'saddle') { if (e.type === 'horse' && !e.saddle) { e.saddle = true; e.swing = 14; sfxAt('equip', e.x, e.y, e.z); heartFx(e, 3); } }
   else if (act === 'busy') { if (e.type === 'sato') e.busy = 50; }
   else if (act === 'traded') { if (e.type === 'sato') { e.busy = 50; e.swing = 12; sfxAt('say_sato', e.x, e.y, e.z); fxPuff(e.x, e.y + e.h + 0.1, e.z, 6, 0.4, 0.95, 0.5, { glow: true, speed: 0.5, life: 0.8, size: 0.07, up: 0.8, grav: 0, spread: 0.5 }); } }

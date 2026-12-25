@@ -506,7 +506,7 @@ class Player {
       this.exh += 0.005;
     } else world.setBlock(t.x, t.y, t.z, 0, 0);
     if (id === B.hoshi_crystal) crystalBurst(world, t.x, t.y, t.z);
-    this.stats.broken++; this.stat('break', id); if (this.mode === 0 || this.mode === 1) takara.dug(world, t.x, t.y, t.z);
+    this.stats.broken++; this.stat('break', id); if (this.mode === 0 || this.mode === 1) { AIBO.dug(world, t.x, t.y, t.z); takara.dug(world, t.x, t.y, t.z); }
   }
   attack(e) {
     if (e.type === 'dog' && e.tamer === meId()) { this.swing(); this.cool = 0.32; return; }   // 自分のイヌは たたけない
@@ -547,8 +547,8 @@ class Player {
       this.x = e.x; this.y = e.y; this.z = e.z; e.dead = true; this.mount(rideRec(e)); return true;
     }
     if (act === 'trade') { ui.open('trade', e); sfx('click'); sfxAt('say_sato', e.x, e.y, e.z); return true; }
-    this.swing();
-    if (act === 'wait') return true;
+    this.swing(); if (act === 'wait') return true;
+    if (act === 'pet') AIBO.say(e, e.nap > 0 ? '休んでいる… 肉をあげると すぐ元気になる' : 'うれしそう'); else if (act === 'sit') AIBO.say(e, e.sit ? 'ついてくる' : 'おすわり');
     const me = meId(), arg = act === 'dye' ? DYE.indexOf(it.id) : 0;
     if (e.remote) net.dm(e.owner, { t: 'use', n: e.rnid, a: act, c: arg }); else applyMobUse(e, act, me, arg);
     if (act === 'saddle') this.useHeldOne();
