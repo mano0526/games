@@ -351,6 +351,8 @@
 - 泳いでいる間は 手すりと 金網を すりぬける（`stepP` の `rail`。仲間は 海へ落ちるので しない）。試験 `test/rail.mjs`。
 - **道具は 12種・必殺は 11種（2026-12-25）**：8 投網（弾 k=5→`net5`。ざこを しばる `e.dz`）・9 放水ホース（`ps`＝押す水）・10 くさり錨（弾 k=4→`stepA`。行きと帰りで 1回ずつ）・11 太鼓（`beat`。3打目が大きい）／必殺 8 墨の雨・9 大玉（`roll5`。全端末が 同じ計算）・10 夕凪（敵だけ `stepE` の時間を 遅く）。場に残る必殺の `f` は 4・5・6。とぶ物の絵は main.js の `flying`。
   - 道具を足す所：squid.js `WPN`・`MZ`・構え／sim.js `FS`・`weapon`／com.js `RG`・`RM`・`ML`・先読み／hand.js `NW`・`NEAR`・`FAR`／daily.js／main.js `WD`・`fire`／art.js `WI`／net.js `shots`／audio.js と sfx.py の `fire番号`／gear.py。必殺は `SPN`・`SPT`・`SPD`・`FT`・`super_`・`field`、hand.js `NS`、com.js `power`、main.js の `whirl` の音、fxs.js、art.js `SP_I`、net.js の `f` の上限。
+  - ブラシ（`brush`）＝押すたびに ふる・しぶき `drops`、.2秒 おしたままで 塗りながら 走る（`s.roll`、敵のインクの上でも おそくならない）。太鼓（`drum`）＝拍子に 合わせて 3打で n=3「ぴったり」。投網＝0.45秒 後に しぼる `nq`、床の玉を 投げた人へ `netE`。連打は 1コマの中の 押し直しも 数える（input.js の `fe`→`I.fe`）。試験 `test/mash.py`。
+  - 特別な海 6 大潮（炉が 低→中→高 と 動く。`ORD`・`TH`・`setT`・`rise`・つぎの炉 `ngo()`、できごと `surge`）、7 停電の夜（main.js `dark`・`lit`＝玉を 持つほど 明るい。`uLp` は 5個）。大群は 雑魚1.9倍・大物+2。
   - **試験用の カメラで 近くから 撮る時は `__sv.U.uNear.value=.3; __sv.U.uNr.value=0`**（カメラより 手前の物を 透かす しくみで、道具だけ 消えて見える。不具合と まちがえた）。
 - 未確認：本物のGPUでの速さ、iPhone・Android実機、コントローラー実機。Firebase 本番でのオンライン。
 
