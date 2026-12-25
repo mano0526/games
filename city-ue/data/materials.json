@@ -1,0 +1,1366 @@
+{
+"M_Bark": {
+"kind": "surface",
+"color": [
+0.05,
+0.04,
+0.032
+],
+"rough": 0.7,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Car_amber": {
+"kind": "surface",
+"color": [
+1,
+0.3,
+0.02
+],
+"rough": 0.2,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 3
+},
+"M_Car_brake": {
+"kind": "surface",
+"color": [
+1,
+0.03,
+0.012
+],
+"rough": 0.2,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 8
+},
+"M_Car_bulb": {
+"kind": "surface",
+"color": [
+1,
+0.93,
+0.8
+],
+"rough": 0.2,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 30
+},
+"M_Car_chrome": {
+"kind": "surface",
+"color": [
+0.72,
+0.73,
+0.75
+],
+"rough": 0.07,
+"metal": 1,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Car_disc": {
+"kind": "surface",
+"color": [
+0.33,
+0.31,
+0.29
+],
+"rough": 0.35,
+"metal": 1,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Car_drl": {
+"kind": "surface",
+"color": [
+1,
+0.94,
+0.84
+],
+"rough": 0.2,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 20
+},
+"M_Car_gap": {
+"kind": "surface",
+"color": [
+0.012,
+0.012,
+0.013
+],
+"rough": 0.6,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Car_glass": {
+"kind": "carglass",
+"color": [
+0.02,
+0.025,
+0.025
+],
+"rough": 0.05,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Car_lens": {
+"kind": "carglass",
+"color": [
+0.8,
+0.82,
+0.85
+],
+"rough": 0.05,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Car_lensred": {
+"kind": "surface",
+"color": [
+0.5,
+0.01,
+0.008
+],
+"rough": 0.08,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 1
+},
+"M_Car_mesh": {
+"kind": "surface",
+"color": [
+0.02,
+0.02,
+0.02
+],
+"rough": 0.4,
+"metal": 0.3,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Car_paint": {
+"kind": "carpaint",
+"color": [
+0.3,
+0.01,
+0.01
+],
+"rough": 0.3,
+"metal": 0.4,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Car_plate_plate1": {
+"kind": "surface",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.6,
+"metal": 0,
+"uv": 0,
+"scale": 1.0,
+"emis": 0,
+"c": "T_plate1"
+},
+"M_Car_plate_plate2": {
+"kind": "surface",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.6,
+"metal": 0,
+"uv": 0,
+"scale": 1.0,
+"emis": 0,
+"c": "T_plate2"
+},
+"M_Car_plate_plate3": {
+"kind": "surface",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.6,
+"metal": 0,
+"uv": 0,
+"scale": 1.0,
+"emis": 0,
+"c": "T_plate3"
+},
+"M_Car_rim": {
+"kind": "surface",
+"color": [
+0.42,
+0.43,
+0.45
+],
+"rough": 0.22,
+"metal": 1,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Car_rimdk": {
+"kind": "surface",
+"color": [
+0.035,
+0.035,
+0.038
+],
+"rough": 0.3,
+"metal": 0.6,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Car_seat": {
+"kind": "surface",
+"color": [
+0.012,
+0.012,
+0.013
+],
+"rough": 0.6,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Car_stripe": {
+"kind": "surface",
+"color": [
+0.62,
+0.6,
+0.56
+],
+"rough": 0.3,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Car_taxi": {
+"kind": "surface",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.6,
+"metal": 0,
+"uv": 0,
+"scale": 1.0,
+"emis": 0,
+"c": "T_taxi"
+},
+"M_Car_tire": {
+"kind": "surface",
+"color": [
+0.02,
+0.02,
+0.02
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Car_trim": {
+"kind": "surface",
+"color": [
+0.012,
+0.012,
+0.013
+],
+"rough": 0.6,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Car_under": {
+"kind": "surface",
+"color": [
+0.012,
+0.012,
+0.013
+],
+"rough": 0.6,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Curb": {
+"kind": "surface",
+"color": [
+0.55,
+0.55,
+0.55
+],
+"rough": 0.35,
+"metal": 0,
+"uv": 1,
+"scale": 0.4,
+"emis": 0,
+"c": "T_conc_C",
+"n": "T_conc_N"
+},
+"M_Emit_16": {
+"kind": "surface",
+"color": [
+1.0,
+0.5769230769230769,
+0.2692307692307692
+],
+"rough": 0.6,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 30.0
+},
+"M_Emit_17": {
+"kind": "surface",
+"color": [
+0.7608695652173914,
+0.8913043478260869,
+1.0
+],
+"rough": 0.6,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 13.799999999999999
+},
+"M_Emit_18": {
+"kind": "surface",
+"color": [
+1.0,
+0.6888888888888889,
+0.37777777777777777
+],
+"rough": 0.6,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 13.5
+},
+"M_Emit_2": {
+"kind": "surface",
+"color": [
+0.55,
+0.54,
+0.51
+],
+"rough": 0.6,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 1.5
+},
+"M_Emit_21": {
+"kind": "surface",
+"color": [
+1.0,
+0.03888888888888889,
+0.016666666666666666
+],
+"rough": 0.6,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 13.5
+},
+"M_Emit_24": {
+"kind": "surface",
+"color": [
+1.0,
+0.024999999999999998,
+0.008571428571428572
+],
+"rough": 0.6,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 21.0
+},
+"M_Emit_25": {
+"kind": "surface",
+"color": [
+1.0,
+0.3538461538461538,
+0.019230769230769232
+],
+"rough": 0.6,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 19.5
+},
+"M_Emit_26": {
+"kind": "surface",
+"color": [
+0.05833333333333333,
+1.0,
+0.4166666666666667
+],
+"rough": 0.6,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 18.0
+},
+"M_Emit_27": {
+"kind": "surface",
+"color": [
+1.0,
+0.96,
+0.8800000000000001
+],
+"rough": 0.6,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 7.5
+},
+"M_Emit_29": {
+"kind": "surface",
+"color": [
+0.29411764705882354,
+1.0,
+0.6470588235294118
+],
+"rough": 0.6,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 2.55
+},
+"M_Facade_brick2_t0_w0": {
+"kind": "facade",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.42,
+"emis": 3.0,
+"c": "T_brick2_C",
+"n": "T_brick2_N",
+"win": "T_window0"
+},
+"M_Facade_brick_t0_w0": {
+"kind": "facade",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.62,
+"emis": 3.0,
+"c": "T_brick_C",
+"n": "T_brick_N",
+"win": "T_window0"
+},
+"M_Facade_brick_t1_w0": {
+"kind": "facade",
+"color": [
+0.72,
+0.66,
+0.62
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.62,
+"emis": 3.0,
+"c": "T_brick_C",
+"n": "T_brick_N",
+"win": "T_window0"
+},
+"M_Facade_brick_t2_w1": {
+"kind": "facade",
+"color": [
+1.12,
+1.0,
+0.88
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.62,
+"emis": 3.0,
+"c": "T_brick_C",
+"n": "T_brick_N",
+"win": "T_window1"
+},
+"M_Facade_conc_t0_w1": {
+"kind": "facade",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.34,
+"emis": 3.0,
+"c": "T_conc_C",
+"n": "T_conc_N",
+"win": "T_window1"
+},
+"M_Facade_conc_t1_w2": {
+"kind": "facade",
+"color": [
+0.72,
+0.66,
+0.62
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.34,
+"emis": 3.0,
+"c": "T_conc_C",
+"n": "T_conc_N",
+"win": "T_window2"
+},
+"M_Facade_plast_t2_w1": {
+"kind": "facade",
+"color": [
+1.12,
+1.0,
+0.88
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.4,
+"emis": 3.0,
+"c": "T_plast_C",
+"n": "T_plast_N",
+"win": "T_window1"
+},
+"M_Facade_plast_t3_w0": {
+"kind": "facade",
+"color": [
+0.8,
+0.88,
+0.98
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.4,
+"emis": 3.0,
+"c": "T_plast_C",
+"n": "T_plast_N",
+"win": "T_window0"
+},
+"M_Facade_stone_t0_w2": {
+"kind": "facade",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.4,
+"emis": 3.0,
+"c": "T_stone_C",
+"n": "T_stone_N",
+"win": "T_window2"
+},
+"M_Glass": {
+"kind": "glass",
+"color": [
+0.6,
+0.7,
+0.7
+],
+"rough": 0.03,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Graffiti": {
+"kind": "masked",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.7,
+"metal": 0,
+"uv": 0,
+"scale": 1.0,
+"emis": 0,
+"c": "T_graffiti"
+},
+"M_Grass": {
+"kind": "surface",
+"color": [
+0.07,
+0.1,
+0.04
+],
+"rough": 0.8,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Leaf": {
+"kind": "masked",
+"color": [
+1.0,
+0.95,
+0.42
+],
+"rough": 0.45,
+"metal": 0,
+"uv": 0,
+"scale": 1.0,
+"emis": 0,
+"c": "T_leaf"
+},
+"M_Mark_White": {
+"kind": "surface",
+"color": [
+0.5,
+0.49,
+0.45
+],
+"rough": 0.4,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Mark_Yellow": {
+"kind": "surface",
+"color": [
+0.42,
+0.25,
+0.035
+],
+"rough": 0.4,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Metal_1": {
+"kind": "surface",
+"color": [
+0.04,
+0.044,
+0.047
+],
+"rough": 0.4,
+"metal": 1,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Metal_14": {
+"kind": "surface",
+"color": [
+0.055,
+0.036,
+0.028
+],
+"rough": 0.4,
+"metal": 1,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Metal_3": {
+"kind": "surface",
+"color": [
+0.27,
+0.28,
+0.29
+],
+"rough": 0.4,
+"metal": 1,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Metal_4": {
+"kind": "surface",
+"color": [
+0.42,
+0.43,
+0.45
+],
+"rough": 0.4,
+"metal": 1,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Paint_0": {
+"kind": "surface",
+"color": [
+0.014,
+0.014,
+0.016
+],
+"rough": 0.4,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Paint_1": {
+"kind": "surface",
+"color": [
+0.04,
+0.044,
+0.047
+],
+"rough": 0.4,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Paint_10": {
+"kind": "surface",
+"color": [
+0.48,
+0.42,
+0.32
+],
+"rough": 0.4,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Paint_11": {
+"kind": "surface",
+"color": [
+0.03,
+0.16,
+0.17
+],
+"rough": 0.4,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Paint_12": {
+"kind": "surface",
+"color": [
+0.16,
+0.02,
+0.03
+],
+"rough": 0.4,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Paint_13": {
+"kind": "surface",
+"color": [
+0.75,
+0.16,
+0.02
+],
+"rough": 0.4,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Paint_15": {
+"kind": "surface",
+"color": [
+0.2,
+0.11,
+0.055
+],
+"rough": 0.4,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Paint_2": {
+"kind": "surface",
+"color": [
+0.55,
+0.54,
+0.51
+],
+"rough": 0.4,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Paint_30": {
+"kind": "surface",
+"color": [
+0.5,
+0.05,
+0.028
+],
+"rough": 0.4,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Paint_31": {
+"kind": "surface",
+"color": [
+0.035,
+0.036,
+0.04
+],
+"rough": 0.4,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Paint_40": {
+"kind": "surface",
+"color": [
+0.2,
+0.2,
+0.2
+],
+"rough": 0.4,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Paint_5": {
+"kind": "surface",
+"color": [
+0.42,
+0.022,
+0.022
+],
+"rough": 0.4,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Paint_6": {
+"kind": "surface",
+"color": [
+0.022,
+0.095,
+0.06
+],
+"rough": 0.4,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Paint_7": {
+"kind": "surface",
+"color": [
+0.03,
+0.085,
+0.24
+],
+"rough": 0.4,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Paint_8": {
+"kind": "surface",
+"color": [
+0.6,
+0.34,
+0.03
+],
+"rough": 0.4,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+},
+"M_Road": {
+"kind": "ground",
+"color": [
+0.8,
+0.8,
+0.8
+],
+"rough": 0.55,
+"metal": 0,
+"uv": 1,
+"scale": 0.1923076923076923,
+"emis": 0,
+"c": "T_asphalt_C",
+"n": "T_asphalt_N"
+},
+"M_Shop_0": {
+"kind": "shop",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.05,
+"metal": 0,
+"uv": 0,
+"scale": 1.0,
+"emis": 2.5,
+"c": "T_shop_0",
+"front": "T_shop_0_front"
+},
+"M_Shop_1": {
+"kind": "shop",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.05,
+"metal": 0,
+"uv": 0,
+"scale": 1.0,
+"emis": 2.5,
+"c": "T_shop_1",
+"front": "T_shop_1_front"
+},
+"M_Shop_2": {
+"kind": "shop",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.05,
+"metal": 0,
+"uv": 0,
+"scale": 1.0,
+"emis": 2.5,
+"c": "T_shop_2",
+"front": "T_shop_2_front"
+},
+"M_Shop_3": {
+"kind": "shop",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.05,
+"metal": 0,
+"uv": 0,
+"scale": 1.0,
+"emis": 2.5,
+"c": "T_shop_3",
+"front": "T_shop_3_front"
+},
+"M_Shop_4": {
+"kind": "shop",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.05,
+"metal": 0,
+"uv": 0,
+"scale": 1.0,
+"emis": 2.5,
+"c": "T_shop_4",
+"front": "T_shop_4_front"
+},
+"M_Shop_5": {
+"kind": "shop",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.05,
+"metal": 0,
+"uv": 0,
+"scale": 1.0,
+"emis": 2.5,
+"c": "T_shop_5",
+"front": "T_shop_5_front"
+},
+"M_Shop_6": {
+"kind": "shop",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.05,
+"metal": 0,
+"uv": 0,
+"scale": 1.0,
+"emis": 0.6,
+"c": "T_shop_6",
+"front": "T_shop_6_front"
+},
+"M_Shutter": {
+"kind": "surface",
+"color": [
+0.45,
+0.47,
+0.5
+],
+"rough": 0.45,
+"metal": 0.6,
+"uv": 1,
+"scale": 0.6,
+"emis": 0,
+"c": "T_conc_C"
+},
+"M_Sign_0": {
+"kind": "surface",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.4,
+"metal": 0,
+"uv": 0,
+"scale": 1.0,
+"emis": 2.5,
+"c": "T_signs",
+"e": "T_signs"
+},
+"M_Sign_1": {
+"kind": "surface",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.4,
+"metal": 0,
+"uv": 0,
+"scale": 1.0,
+"emis": 0,
+"c": "T_signs",
+"e": null
+},
+"M_Tower_0": {
+"kind": "surface",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.12,
+"metal": 0,
+"uv": 0,
+"scale": 1.0,
+"emis": 2.5,
+"c": "T_tower0_C",
+"e": "T_tower0_E"
+},
+"M_Tower_1": {
+"kind": "surface",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.12,
+"metal": 0,
+"uv": 0,
+"scale": 1.0,
+"emis": 2.5,
+"c": "T_tower1_C",
+"e": "T_tower1_E"
+},
+"M_Tower_2": {
+"kind": "surface",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.12,
+"metal": 0,
+"uv": 0,
+"scale": 1.0,
+"emis": 2.5,
+"c": "T_tower2_C",
+"e": "T_tower2_E"
+},
+"M_Walk": {
+"kind": "ground",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.5,
+"metal": 0,
+"uv": 1,
+"scale": 0.32894736842105265,
+"emis": 0,
+"c": "T_walk_C",
+"n": "T_conc_N"
+},
+"M_Wall_brick2_t0": {
+"kind": "surface",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.42,
+"emis": 0,
+"c": "T_brick2_C",
+"n": "T_brick2_N"
+},
+"M_Wall_brick_t0": {
+"kind": "surface",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.62,
+"emis": 0,
+"c": "T_brick_C",
+"n": "T_brick_N"
+},
+"M_Wall_brick_t1": {
+"kind": "surface",
+"color": [
+0.72,
+0.66,
+0.62
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.62,
+"emis": 0,
+"c": "T_brick_C",
+"n": "T_brick_N"
+},
+"M_Wall_brick_t2": {
+"kind": "surface",
+"color": [
+1.12,
+1.0,
+0.88
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.62,
+"emis": 0,
+"c": "T_brick_C",
+"n": "T_brick_N"
+},
+"M_Wall_conc_t0": {
+"kind": "surface",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.34,
+"emis": 0,
+"c": "T_conc_C",
+"n": "T_conc_N"
+},
+"M_Wall_conc_t1": {
+"kind": "surface",
+"color": [
+0.72,
+0.66,
+0.62
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.34,
+"emis": 0,
+"c": "T_conc_C",
+"n": "T_conc_N"
+},
+"M_Wall_plast_t0": {
+"kind": "surface",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.4,
+"emis": 0,
+"c": "T_plast_C",
+"n": "T_plast_N"
+},
+"M_Wall_plast_t2": {
+"kind": "surface",
+"color": [
+1.12,
+1.0,
+0.88
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.4,
+"emis": 0,
+"c": "T_plast_C",
+"n": "T_plast_N"
+},
+"M_Wall_plast_t3": {
+"kind": "surface",
+"color": [
+0.8,
+0.88,
+0.98
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.4,
+"emis": 0,
+"c": "T_plast_C",
+"n": "T_plast_N"
+},
+"M_Wall_stone_t0": {
+"kind": "surface",
+"color": [
+1,
+1,
+1
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.4,
+"emis": 0,
+"c": "T_stone_C",
+"n": "T_stone_N"
+},
+"M_Wall_stone_t1": {
+"kind": "surface",
+"color": [
+0.72,
+0.66,
+0.62
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.4,
+"emis": 0,
+"c": "T_stone_C",
+"n": "T_stone_N"
+},
+"M_Wall_stone_t2": {
+"kind": "surface",
+"color": [
+1.12,
+1.0,
+0.88
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.4,
+"emis": 0,
+"c": "T_stone_C",
+"n": "T_stone_N"
+},
+"M_Wall_stone_t3": {
+"kind": "surface",
+"color": [
+0.8,
+0.88,
+0.98
+],
+"rough": 0.75,
+"metal": 0,
+"uv": 1,
+"scale": 0.4,
+"emis": 0,
+"c": "T_stone_C",
+"n": "T_stone_N"
+},
+"M_Water": {
+"kind": "surface",
+"color": [
+0.008,
+0.014,
+0.02
+],
+"rough": 0.06,
+"metal": 0,
+"uv": 1,
+"scale": 1.0,
+"emis": 0
+}
+}

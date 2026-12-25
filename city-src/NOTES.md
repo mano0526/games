@@ -19,3 +19,13 @@
 - js/game.js＝遊び（数値は `CAR` の表と `M`）、gfx.js・shaders.js＝描画、input.js、audio.js。単位は m・秒、x東 y北 z上。試すときは `index.html?manual=1`＋`window.__ny`。
 - 失敗の記録：加算の光は `premultipliedAlpha:true` が要る（ないと透明度0で消える）。1行のコードの途中に `//` を入れない。直したら必ず `node --check`。
 - 直した読みこみ量に合わせて gfx.js の `total` と index.html の表示を変える。
+
+## ブラウザ版の第2版（影・店・葉）
+- 影：街灯2本＋自車の前照灯（sampler2DShadow）。**影の絵は、使う前に一度 `setRenderTarget`＋`clear` して実体を作る**（しないと深度の型が合わず、街が全部消える）。画質 0〜2 は `G.q.shadow`、スマホは控えめ。
+- 店：`web_shop.py` が7種の店内を奥と手前の2枚で描く（labels → 0b 0f … → pack）。看板と店の対応は `web_world.py` の `INN`。
+- 葉と髪：alphaToCoverage。動きぼけの印は alpha 1＝ぼかす、2＝ぼかさない。
+
+## Unreal への引っ越しセット（../city-ue、手順は README.md）
+- `ue_export.py`（書き出し）→ `ue_check.py`（書き出した物だけを読み直して描く）→ `ue_fake.py x,-y`／`y,x`（にせの unreal で取りこみ手順を通す）。**本物の Unreal では未確認。**
+- 材質の決まりは `data/materials.json` の1か所。確認の絵と Unreal の両方がこれを読む。
+- はまった所：①人は基本姿勢（REST）で出す。IKの相手がないと膝が曲がる ②骨格の物の名前は全員 `Armature`（違うと動きを共有できない）③人の原点は腰。足の高さは `data/people.json` ④動きだけのFBXは、Blender で読むと最初の姿勢が「基本姿勢」になる。確かめる時は骨ごとに姿勢を写す ⑤看板は ex=0 が光る方 ⑥Unreal の列挙名は版でつづりが違うので `enum()` で探す。
