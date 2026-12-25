@@ -1,5 +1,5 @@
 // 自分で 考えて 動く 店員：アルバイトと、画面なしの 試験の 両方で 使う。手は ぜんぶ op を 通る
-import {FC,SC,MENU,SEAT,SX,SIDE} from './sim.js';import {KB,route,atSeat,AT,PASS,clampPos,BEER,GYP,RICE} from './geo.js';
+import {FC,SC,MENU,SEAT,SX,SIDE} from './sim.js';import {HD,KB,route,atSeat,AT,PASS,clampPos,BEER,GYP,RICE} from './geo.js';
 const SLOTX=i=>-.72+.27*i;
 export class Bot{
  // role：hall 客席／cook 調理／both なんでも。o.do(名前,引数)、o.sk うまさ 0〜1、o.claim みんなで 使う「いま やる人」の 表
@@ -25,6 +25,7 @@ export class Bot{
   if(hall){for(const b of S.pass)if(b&&S.target(b))add('grab','b'+b.id,.2,AT.pass(1),[PASS(S.pass.indexOf(b)),1.1,.02],.45,()=>S.pass.includes(b),()=>D('grab',b.id));
    S.seats.forEach((x,i)=>{if(x.money&&!(x.c&&x.c.st==='pay'))add('collect','m'+x.i,1.2,atSeat(x.i,1),[SEAT(x.i).lx,SEAT(x.i).ly,SEAT(x.i).lz],.5,()=>x.money>0,()=>D('collect',i));if(x.dish&&!x.c)add('pick','d'+x.i,1.4,atSeat(x.i,1),seatAt(x.i),.5,()=>!!x.dish,()=>D('pick',i))});
    if(S.dirty>0&&(S.clean()<4||S.dirty>3||!S.svc))add('wash','wash',S.clean()<2?.4:2.4,AT.sink,[-1.63,.9,-1.95-KB],1.1,()=>S.dirty>0,()=>D('wash'));
+   {const F=S.s.deco?.drf;if(Array.isArray(F)&&(S.s.dr||0)<(S.cs.length?9:20)&&S.s.money>3000)add('drfill','drf',2.6,{x:cl(F[0]+Math.sin(F[3])*.8,-2.5,2.5),z:cl(F[2]+Math.cos(F[3])*.8,1.5,2.9+HD)},[F[0],1.0,F[2]],.3,()=>(S.s.dr||0)<24,()=>{for(let i=0;i<4;i++)D('drfill')})}
    if(S.phase==='close')for(const q of S.spots)add('wipe','s'+q.id,3,q.kit?{x:q.x,z:-1.14}:{x:q.x-.3,z:Math.max(1.5,q.z-.35)},[q.x,.02,q.z],.8,()=>S.spots.includes(q),()=>D('wipe',q.id))}
   if(cook)this.cook(S,add,D);return L}
  cook(S,add,D){const s=S.s,rn=this.rn,sk=this.sk,w=S.cs.filter(c=>c.st==='wait');const hx=i=>[-.72+(i%3-1)*.285,.95,(i<3?-1.815:-2.055)-KB];

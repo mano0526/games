@@ -56,6 +56,8 @@ def solid(c,s,yaw=0,kind=0):
     M=STATE['M']; p=M[:3,:3]@np.asarray(c,float)+M[:3,3]; COL.append([*map(float,p),*[float(q)/2 for q in s],float(yaw+math.atan2(M[1,0],M[0,0])),kind])
 def ramp(a,b,w):             # 低い方の まん中 a → 高い方の まん中 b、はば w
     M=STATE['M']; a=M[:3,:3]@np.asarray(a,float)+M[:3,3]; b=M[:3,:3]@np.asarray(b,float)+M[:3,3]; RAMP.append([*map(float,a),*map(float,b),float(w)])
+def climb(a,b):              # はしご：下の 足もと a → 上の 足もと b（ゲームの 当たり。形は 別に 作る）
+    M=STATE['M']; a=M[:3,:3]@np.asarray(a,float)+M[:3,3]; b=M[:3,:3]@np.asarray(b,float)+M[:3,3]; RAMP.append([*map(float,a),*map(float,b),1.,1])
 def tube(pts,r,mat,tint=(1,1,1),seg=8,E=0,cap=False,uv=1.):
     p=np.asarray(pts,float); n=len(p); d=nrm(np.gradient(p,axis=0)); up=np.array([0,0,1.]) if abs(d[0][2])<.9 else np.array([1.,0,0]); r=np.broadcast_to(r,(n,)); V=[];N=[];U=[]; A=nrm(np.cross(d[0],up)); s=0
     for i in range(n):

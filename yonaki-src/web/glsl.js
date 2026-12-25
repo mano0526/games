@@ -170,6 +170,10 @@ vec3 i0=ind;
 #endif
 #ifdef SOUPY
  float dep=0.;if(uSoup.w>0.&&length(vP.xz-uSoup.xy)<uSoup.w)dep=max(0.,uSoup.z-vP.y)/max(V.y,.25);
+#ifdef BOWL
+ if(dot(normalize(vN),vec3(0.,1.,0.))<.02)dep=0.; // 丼の 外がわは 汁の 色に しない
+#endif
+
 #endif
  vec3 c=dif*ind;vec3 lq=vec3(0.);
  for(int i=0;i<NL;i++){float a=att(i,vP,L);if(a<.002)continue;float n=dot(N,L);
