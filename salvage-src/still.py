@@ -67,6 +67,7 @@ for q in R['M']:
     if np.ptp(P, 0).max() < 1e-4 or len(F) == 0: continue
     # 同じ位置の点を まとめて なめらかに
     me = bpy.data.meshes.new(q['name'] or q['kind']); me.from_pydata(np.stack([P[:, 0], -P[:, 2], P[:, 1]], 1).tolist(), [], F.tolist()); ob = bpy.data.objects.new(me.name, me); s.collection.objects.link(ob)
+    if q['uv'] and q['name'] == 'flag' and (cams[0] or R['pos'])[2] < P[:, 2].mean(): u_ = D(q['uv'], 'f4').reshape(-1, 2).copy(); u_[:, 0] = 1 - u_[:, 0]; q['uv'] = base64.b64encode(u_.tobytes())  # うらから見る旗：字が読める向きに
     if q['uv']: uv = np.tile(D(q['uv'], 'f4').reshape(-1, 2), (k, 1))[F.ravel()]; l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', uv.astype('f4').ravel())
     if q['tint']: c = np.tile(D(q['tint'], 'f4').reshape(-1, 3), (k, 1)); a = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.c_[c, np.ones(len(c))].astype('f4').ravel())
     if q.get('ob'): a = me.attributes.new('Ob', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', np.tile(D(q['ob'], 'f4').reshape(-1, 3), (k, 1)).astype('f4').ravel())
