@@ -1,0 +1,13 @@
+# 倒し方講座：9つとも 自動操作で 最後まで できるか。python les.py [番号…]
+import sys; from shot import *
+KS = [int(x) for x in sys.argv[1:]] or [1, 4, 2, 3, 7, 8, 11, 9, 5]
+with sync_playwright() as p:
+    b, g, errs = open_page(p, 'salvage.html?manual=1&st=0&q=low', 640, 360, False); g.wait_for_function('window.__sv&&(__sv.ready||__sv.err)', timeout=90000)
+    for k in KS:
+        g.reload(); g.wait_for_function('window.__sv&&(__sv.ready||__sv.err)', timeout=90000)
+        g.evaluate("async()=>{const m=await import('./salvage/src/com.js');window.__think=m.think;__sv.V.render=()=>{}}")
+        g.evaluate("()=>document.querySelector('#les1').click()"); g.evaluate(f"()=>document.querySelector('#l{k}').click()")
+        r = g.evaluate("""()=>{const S=__sv.sim,st=S.step.bind(S);S.step=(d,I)=>{const q=S.o.human[0];I[q]=window.__think(S,S.P[q],d);st(d,I)};
+          let i=0,n=0;const t=[];for(;i<5400;i++){__sv.step(1/60);const m=document.querySelectorAll('#les li.y').length;if(m>n){n=m;t.push((i/60).toFixed(0)+'秒:'+m)}if(document.querySelector('#les p'))break}
+          return [document.querySelector('#les h3').textContent,document.querySelector('#les p')?'○':'×',t.join(' '),'次',document.querySelector('#les button')?.textContent||'']}"""); print(*r, flush=True)
+    print('エラー', errs)

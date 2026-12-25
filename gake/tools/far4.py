@@ -35,15 +35,31 @@ land()
 T0=asset('tree_small_02','tree_small_02_LOD1',haze=HZ); T1=asset('island_tree_01','island_tree_01_LOD1',haze=HZ); random.shuffle(trees); print('木',len(trees))
 for x,y,z,cy in trees[:6500]:
     if y<=cy+6: put(T0 if random.random()<.6 else T1,(x,y,z-.4),ru(.7,1.7)*max(1,cy/420),ru(0,6.28),ru(-.15,.15))
-# 滝：細い 白いすじ
-def fall(x,y,z0,z1,w):
-    m,t,b,o=material('fall'); g=t.add('ShaderNodeNewGeometry').outputs['Position']; uv=t.add('ShaderNodeTexCoord').outputs['Generated']; ux=t.add('ShaderNodeSeparateXYZ',{0:uv}).outputs[0]; n=t.noise(t.vm('MULTIPLY',g,(1.3,1,.05)),1,9,.7); e=t.m('SUBTRACT',1,t.m('ABSOLUTE',t.m('SUBTRACT',t.m('MULTIPLY',ux,2),1))); t.set(b,'Base Color',(.95,.97,1.0)); t.set(b,'Roughness',.6); t.set(b,'Alpha',t.m('MULTIPLY',t.rng(n,.42,.70),t.rng(e,.0,.9))); t.set(b,'Emission Color',(.8,.9,1)); t.set(b,'Emission Strength',.22); hazed(t,b,o,HZ*.6); nz=60; V=[];F=[]
-    for j in range(nz+1): f=j/nz; ww=w*(1+f*1.5); V+=[(x-ww/2+.25*w*math.sin(f*5),y-f*4,z0+(z1-z0)*f),(x+ww/2+.25*w*math.sin(f*5),y-f*4,z0+(z1-z0)*f)]
-    for j in range(nz): F.append((j*2,j*2+1,j*2+3,j*2+2))
-    mesh_obj('fall',V,F,m)
-fall(112,226,40,-110,3.0); fall(-88,632,48,-110,6)
+# 滝：岩はだに そって 落ちる 白いすじ。上は 細い流れが 木かげから しみ出し、だんだん 広がる（板のまま 置くと 上の端が 四角く見える）
+bpy.context.view_layer.update(); DG=bpy.context.evaluated_depsgraph_get(); RK=[o for o in s.objects if o.name.startswith('pil')]
+from mathutils.bvhtree import BVHTree
+def fall(x,y,z0,z1,w,far):
+    m,t,b,o=material('fall'); g=t.add('ShaderNodeNewGeometry').outputs['Position']; uv=t.add('ShaderNodeSeparateXYZ',{0:t.add('ShaderNodeUVMap').outputs['UV']}); u,v=uv.outputs[0],uv.outputs[1]
+    n=t.noise(t.vm('MULTIPLY',g,(4.2/w,1,.16/w)),1,9,.7); e=t.m('SUBTRACT',1,t.m('ABSOLUTE',t.m('SUBTRACT',t.m('MULTIPLY',u,2),1))); br=t.noise(t.vm('MULTIPLY',g,(1.6/w,1,.30/w)),1,6,.7)
+    al=t.m('MULTIPLY',t.rng(n,.40,.66),t.rng(t.m('ADD',e,t.m('MULTIPLY',t.m('SUBTRACT',br,.5),1.5)),.12,.62)); al=t.m('MULTIPLY',al,t.rng(t.m('ADD',v,t.m('MULTIPLY',t.m('SUBTRACT',n,.5),.10)),.0,.10)); al=t.m('MULTIPLY',al,t.rng(v,1.0,.72))
+    t.set(b,'Base Color',(.95,.97,1.0)); t.set(b,'Roughness',.6); t.set(b,'Alpha',al); t.set(b,'Emission Color',(.8,.9,1)); t.set(b,'Emission Strength',.22); hazed(t,b,o,HZ*.6)
+    tr=[BVHTree.FromObject(k,DG) for k in RK if abs(k.data.vertices[0].co.x-x)<130 and abs(k.data.vertices[0].co.y-y)<130]; nz=150; nu=6; V=[];F=[];U=[]; yy=1e9
+    for j in range(nz+1):
+        f=j/nz; z=z0+(z1-z0)*f; ww=w*(.22+.78*min(1,f/.16)**.8)*(1+f*1.3); cx=x+.22*w*math.sin(f*7)+.5*w*N(Vector((x,1,f*9)))*max(0,1-f*3)
+        hs=[h[0].y for k in tr for q0 in (-.4,0,.4) for h in [k.ray_cast(Vector((cx+q0*ww,y-far,z)),Vector((0,1,0)))] if h[0]]; yy=min(yy,(min(hs) if hs else yy)-.12*w)
+        for i in range(nu+1): V.append((cx+(i/nu-.5)*ww,yy+.10*w*(2*i/nu-1)**2,z)); U.append((i/nu,f))
+    print('滝',x,len(tr),V[0],V[-1])
+    for j in range(nz):
+        for i in range(nu): a=j*(nu+1)+i; F.append((a,a+1,a+nu+2,a+nu+1))
+    ob=mesh_obj('fall',V,F,m); me=(ob or bpy.context.scene.objects['fall']).data; lay=me.uv_layers.new(name='UVMap')
+    for l in me.loops: lay.data[l.index].uv=U[l.vertex_index]
+fall(112,226,46,-110,3.0,60); fall(-88,632,56,-110,6,80)
 if q=='pano':
     setup(s,1024,512,64); c=camera(s,(0,-2,3),(0,100,3),50); c.data.type='PANO'; c.data.panorama_type='EQUIRECTANGULAR'; s.render.image_settings.file_format='HDR'; render(s,OUT+'/env4.hdr')
 else:
     w,h,spp={'lo':(960,540,16),'hi':(4096,2304,72),'mid':(3072,1728,56)}[q]; setup(s,w,h,spp); s.cycles.tile_size=2048; s.cycles.transparent_max_bounces=20
-    camera(s,(0,-46,7),(0,100,16),78); s.view_settings.exposure=float(os.environ.get('EXP','.0')); render(s,OUT+f'/far4_{q}.png')
+    camera(s,(0,-46,7),(0,100,16),78); s.view_settings.exposure=float(os.environ.get('EXP','.0')); 
+    bx=os.environ.get('BOX')  # 一部だけ描き直す時：左,上,右,下（4096×2304の点）を ; でつなぐ
+    if bx:
+        for i,k in enumerate(bx.split(';')): x0,y0,x1,y1=map(float,k.split(',')); r=s.render; r.use_border=r.use_crop_to_border=True; r.border_min_x=x0/4096; r.border_max_x=x1/4096; r.border_min_y=1-y1/2304; r.border_max_y=1-y0/2304; render(s,OUT+f'/far4_box{i}.png')
+    else: render(s,OUT+f'/far4_{q}.png')

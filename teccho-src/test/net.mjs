@@ -9,7 +9,7 @@ for(const mode of MD){const n=3;ord={};Q.length=0;B.n=0;const men=[];for(let i=0
  const o={n,mode,law:process.env.LAW?JSON.parse(process.env.LAW):{},lv:2,time:['bomb','duel'].includes(mode)?0:110,lim:0,win:3,tod:0};for(const p of P)if(p!=='H')N[p].n.begin(o,men,p);N.H.n.begin(o,men,'H');for(const p of P)N[p].G.log={};
  let mism=0,mx=0,pe=0,pn=0,ghost=0;const dt=1/60;let i=0;const end=60*60*9;let done=0;
  for(;i<end&&done<90;i++){T+=dt;for(let k=0;k<Q.length;k++)if(Q[k].t<=T){}Q.sort((a,b)=>a.t-b.t);while(Q.length&&Q[0].t<=T){const q=Q.shift();N[q.to].n.got(q.from,JSON.parse(q.s))}
-  for(const p of P){const G=N[p].G,m=G.me;if(m.alive&&G.st==='play'&&m.ai&&m.ai.st){G.think(m,dt);G.sup.think(m,dt)}if(!m.alive&&m.resT<=0)m.want=1;G.step(dt)}
+  for(const p of P){const G=N[p].G,m=G.me;if(m.alive&&G.st==='play'&&m.ai&&m.ai.st){G.think(m,dt);G.sup.think(m,dt)}if(!m.alive&&m.resT<=0)m.want=1;if(Math.random()<.004)G.ping(m);G.step(dt)}
   const H=N.H;if(H.G.st==='over')done++;if(i%6===0)for(const p of P)if(p!=='H'){const {G,n}=N[p];for(const m of G.men){const h=H.n.nid.get(m.nid);if(!!m.alive!==!!h.alive){m.mm=(m.mm||0)+.1;mx=Math.max(mx,m.mm);if(m.mm>1.2){mism++;m.mm=0}}else{m.mm=0;if(m.alive&&m!==G.me){const d=Math.hypot(m.x-h.x,m.z-h.z);pe+=d;pn++;if(d>4)ghost++}}}}}
  const key=G=>{const n=G.net,f=t=>t<0?t:n.ft(t),sc=n.fl?[G.sc[1],G.sc[0]]:G.sc;return JSON.stringify([sc.map(Math.round),G.st,f(G.over),[...G.men].sort((a,b)=>a.nid-b.nid).map(m=>[m.nid,m.k,m.d,m.a,m.cap]),G.siege?G.siege.hist.map(f):0])};const K=P.map(p=>key(N[p].G));const same=K.every(k=>k===K[0]);const L=N.H.G.log;
  const cl=P.slice(1).map(p=>N[p].G.me);const kills=cl.map(m=>m.k+'/'+m.d).join(' ');if(!same||mism>0||H0(N.H.G)!=='over')bad++;
