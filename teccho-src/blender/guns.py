@@ -114,7 +114,7 @@ def pack(name):
             F+=[(r[0],r[i],r[i+1]) for i in range(1,len(r)-1)]
         bm.free(); e.to_mesh_clear(); d=out.setdefault(f'{part}:{mat}',[[],[],[],[],0]); d[0]+=P; d[1]+=N; d[2]+=E; d[3]+=[tuple(a+d[4] for a in f) for f in F]; d[4]+=len(P)
     np.savez(f'{S}/gun_{name}.npz',**{f'{k}|{a}':np.array(v[i],'u4' if a=='F' else 'f4') for k,v in out.items() for i,a in enumerate('PNEF')}); print(name,sum(len(v[3]) for v in out.values()),list(out))
-    C=dict(gun=(.035,.036,.038),poly=(.03,.03,.028),steel=(.12,.12,.12),rub=(.02,.02,.02),lens=(.05,.1,.12),brass=(.55,.38,.14),copper=(.5,.25,.12),nylon=(.10,.09,.06),shell=(.35,.03,.02),dot=(.8,.8,.8))
+    C=dict(gun=(.035,.036,.038),poly=(.03,.03,.028),steel=(.12,.12,.12),rub=(.02,.02,.02),lens=(.05,.1,.12),brass=(.55,.38,.14),copper=(.5,.25,.12),nylon=(.10,.09,.06),shell=(.35,.03,.02),dot=(.8,.8,.8),olive=(.06,.068,.036))
     for o,mat,part in ITEMS:
         for i,s in enumerate(o.material_slots):
             nm=f'{mat}{i}'; m=bpy.data.materials.get(nm)
@@ -122,4 +122,4 @@ def pack(name):
             s.link='OBJECT'; s.material=m
 def shot(path,frm,to,ln=60,W=900):
     sc=bpy.context.scene; c=bpy.data.objects.new('c',bpy.data.cameras.new('c')); CO.objects.link(c); sc.camera=c; c.location=frm; c.data.lens=ln; c.data.clip_start=.01; c.rotation_euler=(Vector(to)-Vector(frm)).to_track_quat('-Z','Y').to_euler(); w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; nt=w.node_tree; e=nt.nodes.new('ShaderNodeTexEnvironment'); e.image=bpy.data.images.load(f'{S}/hdr/industrial_sunset_02_puresky_1k.hdr'); nt.links.new(e.outputs[0],nt.nodes['Background'].inputs[0]); sc.render.engine='CYCLES'; sc.cycles.samples=24; sc.cycles.use_denoising=True; sc.render.resolution_x=W; sc.render.resolution_y=W//2; sc.view_settings.exposure=1.2; sc.render.film_transparent=False; sc.render.filepath=path; bpy.ops.render.render(write_still=True)
-n=sys.argv[1]; dict(ar=ar,sg=sg)[n](); pack(n); shot(f'{S}/g_{n}.png',(.35,1.15,.35),(.1,0,0)); shot(f'{S}/g_{n}2.png',(-.45,-.75,.35),(.06,0,.02))
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'guns2.py')).read()); n=sys.argv[1]; dict(ar=ar,sg=sg,sm=sm,mg=mg,pi=pi)[n](); pack(n); shot(f'{S}/g_{n}.png',(.35,1.15,.35),(.1,0,0)); shot(f'{S}/g_{n}2.png',(-.45,-.75,.35),(.06,0,.02))
