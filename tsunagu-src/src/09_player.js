@@ -3,7 +3,7 @@ const P = {
   isP: true, side: 'ally', pos: new T.Vector3(), vel: new T.Vector3(), yaw: 0, cy: 0, cp: .26, zoom: 5.2, r: .35, hh: 1.75, hp: 100, max: 100, sta: 100, spd: 0, ground: true, inv: 0, fx: {}, combo: 0, atkT: 0, cdT: 0, dead: false, mount: null, sp: { el: 'none' }, wp: 'staff', charge: 0, cam: new T.Vector3(), look: new T.Vector3(), sh: 0,
   init() { this.a = Art.hero(); W.scene.add(this.a.g); this.a.g.position.copy(this.pos); this.wm = {}; this.setWeapon(Game.s.wp || 'staff'); this.recalc(); },
   recalc() { const s = Game.s, L = s.lv, c = s.cloth >= 0 ? CLOTH[s.cloth] : { def: 5, hp: 0 }; const f = this.max ? this.hp / this.max : 1; this.max = 100 + (L - 1) * 14 + c.hp + s.pt.hp * 20; this.hp = clamp(Math.round(this.max * f), 1, this.max); this.def = c.def + L * 1.1; this.maxSta = 100 + s.pt.sta * 12; },
-  atk() { return (TIER_ATK[Game.s.weap[this.wp]] + Game.s.lv * .7) * (1 + Game.s.pt.atk * .06) * (this.buff('atk') || 1) * (1 + Cave.k('atk')); },
+  atk() { return (TIER_ATK[Game.s.weap[this.wp]] + Game.s.lv * .7) * (1 + Game.s.pt.atk * .06) * (this.buff('atk') || 1) * (1 + Cave.k('atk')) * Duel.pow(); },
   buff(k) { const b = Game.s.buff; return b && b[0] === k && b[2] > 0 ? b[1] : 0; },
   setWeapon(k) { this.wp = k; Game.s.wp = k; if (this.wmesh) this.wmesh.removeFromParent(); const key = k + Game.s.weap[k]; this.wmesh = this.wm[key] || (this.wm[key] = Art.weapon(k, Game.s.weap[k])); (k === 'bow' ? this.a.b.hand2 : this.a.b.hand).add(this.wmesh); this.wmesh.rotation.set(k === 'bow' ? 0 : 1.35, 0, 0); this.wmesh.position.set(0, -.095, .015); this.wmesh.scale.setScalar(k === 'bow' ? .95 : .78); },
   hurt(d, o = {}) {
