@@ -64,7 +64,7 @@ const fishing = {
   },
   lose(msg, wear) { this.end(); ui.toast(msg, 3); if (wear) player.wearHeld(wear); },
   splash(n, sp) { fxPuff(this.x, this.wy + 0.05, this.z, n, 0.75, 0.88, 1, { speed: sp, life: 0.5, size: 0.05, up: sp * 0.8, grav: 9, spread: 0.25 }); },
-  wait0() { const rain = game.world.wx > 0; this.wait = (4 + Math.random() * 7) * (rain ? 0.65 : 1) * (this.open < 14 ? 1.6 : 1); this.got = null; this.t = 0; this.ph = 'wait'; },
+  wait0() { const rain = game.world.wx > 0; this.wait = (4 + Math.random() * 7) * (rain ? 0.65 : 1) * NAKA.fishK(this) * (this.open < 14 ? 1.6 : 1); this.got = null; this.t = 0; this.ph = 'wait'; },
   step(world, dt, held) {
     if (!this.on) return;
     const h = player.held(), d = Math.hypot(this.x - player.x, this.y - player.y, this.z - player.z);

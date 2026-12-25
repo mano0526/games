@@ -31,6 +31,10 @@ const ACHS = [
   { id: 'tomo4', title: '灯を 4の段まで そだてる', hint: '段が上がるほど、来る波も ほうびも 大きい。壁や うちだし箱で そなえよう', icon: B.tomoshibi },
   { id: 'suwaru', title: 'いすに すわる', hint: '板4まいと棒2本で いす2つ。すわると おなかが へらず、体力も はやく もどる', icon: B.isu },
   { id: 'kazaru', title: '物を かざる', hint: 'かざりだな（板3・棒2）や がく（棒8・羊毛1）を かべにつけ、物を持って「使う」。くらしの物の 種類も ふえる', icon: B.tana },
+  { id: 'neko', title: 'ネコと くらす', hint: '森や サクラの丘にいるネコに 魚をあげる（何回か必要）。家に すわらせておくと バクダケが 近づかない', icon: I.aji },
+  { id: 'hachi', title: 'はちみつを とる', hint: '板6・黄色い花2・小麦1で 巣箱。花と畑の そばに 置く。とるのは 夜か、たき火の そばで', icon: I.hachimitsu },
+  { id: 'jidou', title: 'はたけを まかせる', hint: 'つみとり石を 作物の列の はしに 置き、うしろに チェスト。よる見石を つなぐと 毎晩 じどうで 刈って 植え直す', icon: B.tsumitori },
+  { id: 'michi', title: 'みちしるべを つなぐ', hint: 'みちしるべの石（石レンガ5・鉄1・水晶のかけら1）を 2か所に 置いて 使うと、石から石へ 飛べる', icon: B.michi },
   { id: 'shashin', title: 'けしきを うつす', hint: 'うつし箱（板7・鉄1・ガラス1）で 好きな けしきを 写真に とろう。「えの がく」に かざれる。自分で えがいた絵も かざれる', icon: I.utsushi },
   { id: 'shoiko', title: 'しょいこを せおう', hint: '糸2・羊毛1・チェスト1・棒5本。手に持って「使う」と 荷物が 9マス ふえる。鉄や ヒスイで さらに 大きく できる', icon: I.shoiko },
   { id: 'tanomi', title: '村の たのみごとに こたえる', hint: '頭の上に「！」が出ている 村人に「使う」。わたせる物を 持っていると ♥に かわる', icon: I.bread },
@@ -292,7 +296,7 @@ const game = {
     const tr = this.arrive; this.arrive = null;   // べつの世界へ移ってきたところか
     this.state = 'playing'; ui.hideMenu(); $('hud').classList.remove('off'); $('app').classList.add('playing');
     player.invDirty = true; ui.hp = ui.food = ui.air = ui.armor = ui.sel = -99; this.last = performance.now();
-    ui.dayBanner(tr || this.world.dim ? DIM_NAMES[this.world.dim] : SEASON.text(this.world.day));
+    ui.dayBanner(tr && tr.kind === 'michi' ? tr.m.n : tr || this.world.dim ? DIM_NAMES[this.world.dim] : SEASON.text(this.world.day));
     if (tr) this.onArrive(tr);
     if (this.isNew) {
       const tips = player.mode === 0 ? ['ようこそ！ まずは木をなぐって原木を集めよう', '左上の「めあて」に つぎに やることが 出ます'] : ['クリエイティブへようこそ。持ち物を開くと全部のブロックを選べます'];
@@ -445,7 +449,7 @@ const game = {
       const w = this.world; if (!w || this.isDemo) { this.sleeping = false; ui.fade(false); return; }
       w.time = 0; w.day++; player.hp = Math.min(player.maxHp(), player.hp + 4);
       for (const e of ents) if (e.kind === 'mob' && MOBS[e.type].hostile && !MOBS[e.type].boss) e.dead = true;
-      ui.fade(false); this.sleeping = false; ui.dayBanner(SEASON.text(w.day)); sfx('dawn'); this.onStat('sleep', 0); this.save();
+      ui.fade(false); this.sleeping = false; ui.dayBanner(SEASON.text(w.day)); sfx('dawn'); this.onStat('sleep', 0); NAKA.morning(); this.save();
     }, 1500);
   },
   wake() { if (!this.inBed) return; this.inBed = false; ui.fade(false); ui.sleepHud(false); },
@@ -454,7 +458,7 @@ const game = {
     const was = this.inBed; this.wake();
     for (const e of ents) if (!e.remote && e.kind === 'mob' && MOBS[e.type].hostile && !MOBS[e.type].boss) { e.dead = true; e.noCredit = true; }
     if (was) { const h = HEARTH.guard(this.world, player.x, player.y, player.z); if (h) { player.hp = player.maxHp(); player.fx.speed = Math.max(player.fx.speed || 0, 1200 * h.lv); ui.toast('ぐっすり ねむれた！（体力ぜんかい・足がはやい）', 4); }
-      player.hp = Math.min(player.maxHp(), player.hp + 4); this.onStat('sleep', 0); }
+      player.hp = Math.min(player.maxHp(), player.hp + 4); this.onStat('sleep', 0); NAKA.morning(); }
     ui.dayBanner(SEASON.text(day || this.world.day)); sfx('dawn');
   },
   summonBoss(x, y, z) {
@@ -555,7 +559,8 @@ const game = {
   // 着いた先の読みこみが終わった。false を返すと、もう少し読みこみを続ける
   finishArrive() {
     const a = this.arrive, w = this.world; a.done = true;
-    if (a.kind === 'gate') {
+    if (a.kind === 'michi') MICHI.land(w, a);
+    else if (a.kind === 'gate') {
       let g = a.g;
       if (g && w.getBlock(g.x, g.y, g.z) !== B.homura_gate) { this.gateDel(g.id); g = null; }   // 前にあった門が こわされていた
       if (!g) { g = buildGate(w, a.tx, a.ty, a.tz); this.gateAdd(w.dim, g.x, g.y, g.z); }
@@ -573,6 +578,7 @@ const game = {
     return true;
   },
   onArrive(a) {
+    if (a.kind === 'michi') { MICHI.arrived(a); return; }
     const d = this.world.dim; if (d === 0) ANA.arrive();
     if (d === 1) { this.unlock('homura'); if (!this.ach.rod && player.mode === 0) setTimeout(() => { if (this.state === 'playing' && this.world.dim === 1) ui.toast('ここは ホムラの底。溶岩に気をつけて。やけレンガの「とりで」を探そう（方向は 開拓ノートに出ます）', 8); }, 2500); }
     else if (d === 2 && !this.soraDone && this.diff > 0) setTimeout(() => { if (this.state === 'playing' && this.world.dim === 2) ui.toast('ここは ソラのはて。柱の上の結晶をこわしてから、ホシクイに いどもう', 8); }, 2500);
@@ -668,6 +674,7 @@ const game = {
     if (settings.fpsCap && now - this.last < 1000 / settings.fpsCap - 3) return;   // コマ数の上限
     let dt = (now - this.last) / 1000; this.last = now;
     if (!(dt > 0)) dt = 0.016;
+    PAD.frame(Math.min(dt, 0.1));
     this.frames++; this.fpsT += Math.min(dt, 2);
     // 重いときは自動で軽くする：2秒ごとに様子を見て、画質→見える距離の順に下げる。軽くなったら少しずつもどす
     if (this.state === 'playing') gfxAuto(dt); else GFX.dt = Math.min(dt, 0.1);
@@ -737,7 +744,7 @@ const game = {
     { const gk = clamp(player.gateT / 70, 0, 1); if (gk > 0) { cam.fov += gk * 12 + Math.sin(R.time * 11) * 6 * gk; cam.roll = Math.sin(R.time * 7) * 0.07 * gk; } ui.gateFx(gk); }   // 門の中：けしきが ゆらぐ
     const alpha = sim ? this.acc / 0.05 : 1;
     SEASON.frame(w, dt); drawEntities(w, cam, alpha);
-    HOME.draw(w, cam); VIL.draw(w, cam); LIFEZ.draw(w, cam); WAZA.draw(w, cam);
+    HOME.draw(w, cam); VIL.draw(w, cam); NAKA.draw(w, cam); LIFEZ.draw(w, cam); WAZA.draw(w, cam);
     if (net.on) drawPeers(w, cam);
     if (player.ride && !player.dead && this.state !== 'loading') drawRide(w, rideCode(player), player.ride.yaw, player.x, player.y, player.z, cam, player.ride.walk, player.ride.walkAmp);   // 自分の乗り物（自分の目線でも 見える）
     if (settings.view && !player.dead && this.state !== 'loading') drawSelf(w, cam);
@@ -799,5 +806,5 @@ function startApp(data) {
   game.boot();
 }
 try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => { if (game.world && !game.isDemo) { game.save(); return { resume: game.online ? '@' + net.code : game.worldId }; } return {}; }); } catch (e) { }
-window.__kk = { NEAR, PIC, AIBO, netGive, applyMobUse, mobEx, applyEx, get MOB_USED() { return MOB_USED; }, TOCHI, TC_ID, MOBS, ACHS, SEASON, SEASONAL, WAZA, WAND, LIFEZ, LIFE, GOAL, GOAL_MAKE, GOAL_SEQ, ANA, ANA_BO, VIL, VLV, COOK, CK, DISHES, CUISINE, HOME, kaguParts, sites, FLUID0: (x, y, z) => fluidAt(game.world, x, y, z), takara, SEA_FISH, seaSpawn, HEARTH, RAID, DECO, KARA, KM, fishing, FISH, sortStacks, pickW, SPAWN_NIGHT, SPAWN_RED, SPAWN_CAVE, NIGHT, nightKind, SONGS, SHAPE, GFX, FAR, farUpdate, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
+window.__kk = { ANIMAL_POOL, NEAR, PAD, NAKA, PIC, MICHI, HAKO, AIBO, netGive, applyMobUse, mobEx, applyEx, get MOB_USED() { return MOB_USED; }, TOCHI, TC_ID, MOBS, ACHS, SEASON, SEASONAL, WAZA, WAND, LIFEZ, LIFE, GOAL, GOAL_MAKE, GOAL_SEQ, ANA, ANA_BO, VIL, VLV, COOK, CK, DISHES, CUISINE, HOME, kaguParts, sites, FLUID0: (x, y, z) => fluidAt(game.world, x, y, z), takara, SEA_FISH, seaSpawn, HEARTH, RAID, DECO, KARA, KM, fishing, FISH, sortStacks, pickW, SPAWN_NIGHT, SPAWN_RED, SPAWN_CAVE, NIGHT, nightKind, SONGS, SHAPE, GFX, FAR, farUpdate, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(startApp); else startApp((window.claude && window.claude.hot && window.claude.hot.data) || {});

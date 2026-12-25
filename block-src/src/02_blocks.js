@@ -306,6 +306,14 @@ _kg(760, 'dai', 'かざり台', { solid: true, interact: 'kazaru', ent: 'chest',
 _kg(761, 'nabe', 'なべ', { solid: true, interact: 'nabe', ent: 'chest', tex: 'smooth_stone', sound: 'stone', tool: 'pick', hard: 1.5, light: 10 });   // 09d_cook.js
 _kg(762, 'ooana', 'ためしの大穴', { solid: true, interact: 'ooana', tex: 'stone_bricks', sound: 'stone', tool: 'pick', hard: 2, light: 7 });   // 10h_ana.js
 _kg(780, 'e_waku', 'えの がく', { wall: true, support: 'wall', interact: 'pic', ent: 'pic', tex: 'planks_spruce', hard: 0.5 });   // 10n_pic.js
+_kg(781, 'michi', 'みちしるべの石', { solid: true, interact: 'michi', ent: 'sign', tex: 'stone_bricks', sound: 'stone', tool: 'pick', hard: 2, light: 9 });   // 10o_michi.js
+// 物を運ぶ からくり（05c_hako.js）
+_kg(782, 'okuri', 'おくり床', { solid: true, tex: 'smooth_stone', sound: 'stone', tool: 'pick', hard: 0.8 });
+_kg(783, 'suikomi', 'すいこみ箱', { solid: true, interact: 'chest', ent: 'chest', tex: 'smooth_stone', sound: 'stone', tool: 'pick', hard: 2 });
+_kg(784, 'oshidashi', 'おしだし石', { solid: true, interact: 'oshidashi', tex: 'cobble', sound: 'stone', tool: 'pick', hard: 1.5 });
+_kg(785, 'oshi_te', 'おしだし石の手', { solid: true, tex: 'planks_oak', sound: 'wood', tool: 'pick', hard: 1.5, drop: () => [] });
+_kg(787, 'subako', 'ハチの巣箱', { solid: true, interact: 'subako', tex: 'planks_oak', hard: 0.8 });   // 09h_naka.js
+_kg(786, 'tsumitori', 'つみとり石', { solid: true, interact: 'tsumitori', tex: 'cobble', sound: 'stone', tool: 'pick', hard: 1.5 });
 for (let i = 0; i < NB; i++) if (BLOCKS[i] && typeof BLOCKS[i].drop === 'string') BLOCKS[i].drop = B[BLOCKS[i].drop];
 
 // ブロックをそのままアイテムとしても登録（持てないものは除く）
@@ -459,6 +467,7 @@ defItem(426, 'hoshigari', '星がりのカマ', { stack: 1, tool: { type: 'sword
 defItem(427, 'oyakata', '親方のツルハシ', { stack: 1, tool: { type: 'pick', tier: 3, speed: 6, dur: 2600, dmg: 5, mat: 'iron', wide: true }, tip: '3×3マスを まとめて ほる（しゃがむと 1マス）' });
 // さしがね：むけた面と つながった 同じブロックを まとめて 1だん のばす（09e_wand.js）
 defItem(429, 'utsushi', 'うつし箱', { stack: 1, tip: '使うと けしきを 写真に とる（しゃがんで使うと アルバム）' });
+defItem(430, 'hachimitsu', 'はちみつ', { food: [5, 8], tip: '巣箱で とれる。よく きく' });
 defItem(428, 'sashigane', 'さしがね', { stack: 1, tool: { type: 'wand', tier: 0, speed: 1, dur: 600, dmg: 1, mat: 'iron' }, tip: 'かべや床を まとめて のばす（しゃがむと 横1列）' });
 const ARMOR_MATS = [
   { k: 'iron', n: '鉄', def: [2, 6, 5, 2], dur: [165, 240, 225, 195], mat: 259 },
@@ -607,6 +616,7 @@ shapeless(B.mossy_cobble, 1, [B.cobble, B.moss], 'block');
 shaped(B.altar, 1, ['OSO', 'SDS', 'OSO'], { O: B.obsidian, S: I.shadow_shard, D: I.diamond }, 'block');
 
 // ---- 畑と動物 ----
+shaped(B.michi, 1, [' K ', 'BIB', 'BBB'], { K: I.kessho_kakera, I: I.iron_ingot, B: B.stone_bricks }, 'tool'); shaped(B.michi, 1, [' D ', 'BGB', 'BBB'], { D: I.glow_dust, G: I.gold_ingot, B: B.stone_bricks }, 'tool');
 shaped(I.utsushi, 1, ['PIP', 'PGP', 'PPP'], { P: '#planks', I: I.iron_ingot, G: B.glass }, 'tool'); shaped(B.e_waku, 2, ['SSS', 'SPS', 'SSS'], { S: I.stick, P: '#planks' }, 'build');
 shaped(I.sashigane, 1, ['I  ', 'I  ', 'SII'], { S: I.stick, I: I.iron_ingot }, 'tool');
 shaped(I.shears, 1, [' I', 'I '], { I: I.iron_ingot }, 'tool');
@@ -625,9 +635,11 @@ shaped(B.tomoshibi, 1, ['CTC', 'BBB', ' B '], { C: I.coal, T: B.torch, B: B.ston
 // からくり：スイッチ・かくし壁は 木と石だけで作れる。線から先は ひかりの粉か 水晶のかけら
 shaped(B.lever, 1, ['T', 'C'], { T: I.stick, C: B.cobble }, 'kara'); shapeless(B.button, 1, [B.stone], 'kara'); shaped(B.fumiita, 1, ['SS'], { S: B.stone }, 'kara');
 shaped(B.kabe_stone_bricks, 2, ['WT', 'TW'], { W: B.stone_bricks, T: I.stick }, 'kara'); shaped(B.kabe_planks_oak, 2, ['WT', 'TW'], { W: B.planks_oak, T: I.stick }, 'kara'); shaped(B.kabe_cobble, 2, ['WT', 'TW'], { W: B.cobble, T: I.stick }, 'kara');
+shaped(B.subako, 1, ['PPP', 'FWF', 'PPP'], { P: '#planks', F: B.flower_yellow, W: I.wheat }, 'food');
+shaped(B.suikomi, 1, ['I I', 'IHI', ' I '], { I: I.iron_ingot, H: B.chest }, 'kara');
 for (const g of [I.glow_dust, I.kessho_kakera]) {
   shapeless(B.hibiki, 12, [I.iron_ingot, g], 'kara'); shaped(B.k_lamp, 2, [' G ', 'GDG', ' G '], { G: B.glass, D: g }, 'kara'); shaped(B.hanten, 1, ['TD', 'SS'], { T: B.torch, D: g, S: B.stone }, 'kara'); shaped(B.okure, 1, ['DTD', 'SSS'], { T: I.stick, D: g, S: B.stone }, 'kara');
-  shaped(B.yorumi, 1, ['GGG', 'DDD', 'PPP'], { G: B.glass, D: g, P: '#planks' }, 'kara'); shaped(B.mihari, 1, ['CCC', 'DID', 'CCC'], { C: B.cobble, D: g, I: I.iron_ingot }, 'kara'); shaped(B.uchidashi, 1, ['CCC', 'CBC', 'CDC'], { C: B.cobble, B: I.bow, D: g }, 'kara'); shaped(B.otobako, 1, ['PPP', 'PDP', 'PPP'], { P: '#planks', D: g }, 'kara');
+  shaped(B.yorumi, 1, ['GGG', 'DDD', 'PPP'], { G: B.glass, D: g, P: '#planks' }, 'kara'); shaped(B.mihari, 1, ['CCC', 'DID', 'CCC'], { C: B.cobble, D: g, I: I.iron_ingot }, 'kara'); shaped(B.okuri, 6, ['PPP', 'IDI'], { P: '#planks', I: I.iron_ingot, D: g }, 'kara'); shaped(B.oshidashi, 1, ['PPP', 'CIC', 'CDC'], { P: '#planks', C: B.cobble, I: I.iron_ingot, D: g }, 'kara'); shaped(B.tsumitori, 1, ['I I', 'CDC', 'CCC'], { I: I.iron_ingot, C: B.cobble, D: g }, 'kara'); shaped(B.uchidashi, 1, ['CCC', 'CBC', 'CDC'], { C: B.cobble, B: I.bow, D: g }, 'kara'); shaped(B.otobako, 1, ['PPP', 'PDP', 'PPP'], { P: '#planks', D: g }, 'kara');
 }
 shaped(I.rod, 1, ['  S', ' SI', 'S I'], { S: I.stick, I: I.string }, 'tool');
 for (const f of [I.aji, I.saba, I.tai, I.funa, I.ayu, I.koi, I.iwana, I.fugu, I.namazu]) shapeless(I.ushio, 1, [I.bowl, f, I.carrot, B.mushroom_brown], 'food');
@@ -690,7 +702,8 @@ function itemName(id) { return ITEMS[id] ? ITEMS[id].name : '？'; }
 function maxStack(id) { return ITEMS[id] ? ITEMS[id].stack : 64; }
 
 // ---------------- 動物の好物 ----------------
-const MOB_FOOD = { cow: [267], sheep: [267], pig: [346, 347], chicken: [266, 349, 350], horse: [269, 346, 267] };   // 小麦／ニンジン・ジャガイモ／種
+const FISH_FOOD = [I.aji, I.saba, I.tai, I.katsuo, I.funa, I.ayu, I.koi, I.iwana, I.medaka, I.namazu, I.yakizakana];
+const MOB_FOOD = { neko: FISH_FOOD, pengin: FISH_FOOD, yagi: [267], cow: [267], sheep: [267], pig: [346, 347], chicken: [266, 349, 350], horse: [269, 346, 267] };   // 小麦／ニンジン・ジャガイモ／種
 const MEATS = [271, 272, 273, 274, 275, 276, 277, 278];
 // 経験値：次のレベルまでに いる数（本家と同じ式）／鉱石をほった時の数 [少ない, 多い]／かまどから取り出した時の1こあたり
 function xpNeed(lv) { return lv >= 30 ? 112 + (lv - 30) * 9 : lv >= 15 ? 37 + (lv - 15) * 5 : 7 + lv * 2; }

@@ -18,21 +18,82 @@ item('wcount')
 lathe('f_iron', [(0, 0), (.165, 0), (.168, .006), (.150, .014), (.045, .030), (.030, .050)], (0, 0, 0), 36); lathe('f_chrome', [(.028, .03), (.028, .40), (.034, .402), (.034, .43), (.022, .44), (.022, .56)], (0, 0, 0), 24); lathe('f_chrome', [(.03, .56), (.10, .575), (.165, .585), (.170, .592), (.170, .606), (.162, .612)], (0, 0, 0), 40)
 lathe('f_vinyl', [(.160, .606), (.176, .612), (.184, .628), (.182, .648), (.168, .664), (.120, .672), (.06, .668), (0, .664)], (0, 0, 0), 44, wob=.006, dens=1.2); tube('f_vinyl', [(math.cos(a) * .179, math.sin(a) * .179, .655) for a in np.linspace(0, TAU, 40)], .0035, 6)
 lathe('f_chrome', [(.122, .215), (.128, .209), (.134, .215), (.128, .221), (.122, .215)], (0, 0, 0), 32); [tube('f_chrome', [(0, 0, .215), (math.cos(a) * .128, math.sin(a) * .128, .215)], .006, 6) for a in (0, TAU / 3, TAU * 2 / 3)]; item('wstool')
+# ---- ついでの品：餃子・丼・生ビール（2026-12-25）
+mat('f_steel', ct='steel', sc=.6, ro=(1, .06), me=1, dirt=0); mat('f_cast', tint=(.030, .029, .028), ro=(1, .46), me=.5, dirt=0); mat('f_hot', tint=(.022, .020, .018), ro=(1, .20), me=.55, dirt=0); mat('f_black', tint=(.025, .024, .024), ro=(1, .34), dirt=0, coat=.3); mat('f_red', tint=(.50, .035, .025), ro=(1, .28), dirt=0, coat=.4); mat('f_white', tint=(.80, .785, .74), ro=(1, .13), dirt=0, coat=.5); mat('f_blue', tint=(.045, .085, .24), ro=(1, .14), dirt=0, coat=.5); mat('f_wood', tex='oak_veneer_01', sc=.4, tint=(.62, .42, .27), ro=(1, .05), dirt=0, gr='v'); mat('f_brass', tint=(.70, .47, .17), ro=(1, .24), me=1, dirt=0)
+mat('gyb', ct='gyb', ro=(1, 0), dirt=0, sss=1); mat('gysk', tint=(1, 1, 1), ro=(1, .30), dirt=0, sss=1); mat('donb', ct='donb', ro=(1, 0), dirt=0, coat=.5); mat('rice', tint=(.86, .845, .79), ro=(1, .26), dirt=0, sss=1); mat('mugg', tint=(.92, .96, 1), ro=(0, .03), alpha=2, thick=1, dirt=0); mat('beer', ct='beer', ro=(1, .10), dirt=0, em=.10, coat=.3); mat('foam', tint=(.90, .87, .79), ro=(1, .55), dirt=0, sss=1)
+def col(o, C): c = o.data.color_attributes.new('col', 'FLOAT_COLOR', 'POINT'); c.data.foreach_set('color', np.c_[np.asarray(C), np.ones(len(C))].astype('f4').ravel()); return o
+def ssn(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+# 焼き台：ステンレスの 箱に 鋳物の 四角い鍋。ふたは 奥の ちょうつがい（別の物＝うごく）
+def griddle():
+    w, d = .275, .29; box('f_steel', -w, -d, .06, w, d, .742, bev=.006); [box('f_black', sx * (w - .04) - .02, sy * (d - .05) - .02, 0, sx * (w - .04) + .02, sy * (d - .05) + .02, .06, bev=.004) for sx in (-1, 1) for sy in (-1, 1)]
+    box('f_steel', -w - .004, -d - .010, .60, w + .004, -d + .004, .748, bev=.004); box('f_steel', -w + .03, -d - .004, .11, w - .03, -d + .002, .565, bev=.003)
+    for i in range(9): box('f_black', -w + .09, -d - .0055, .16 + i * .017, w - .09, -d - .003, .167 + i * .017, bev=.001)
+    with at((.15, -d - .010, .672), rx=math.pi / 2): lathe('f_black', [(0, 0), (.030, 0), (.030, .006), (.024, .010), (.022, .030), (.018, .034), (0, .034)], seg=36); box('f_white', -.0015, .004, .034, .0015, .020, .0350, bev=.0004); lathe('f_chrome', [(.031, 0), (.036, 0), (.036, .003), (.031, .004)], seg=36)
+    with at((-.02, -d - .010, .672), rx=math.pi / 2): lathe('f_chrome', [(.030, 0), (.034, 0), (.034, .009), (.030, .011)], seg=36); lathe('f_white', [(0, .004), (.030, .004)], seg=30); [box('f_black', -.0007, .021, .0045, .0007, .027, .0052, bev=0).data.transform(Matrix.Rotation(a, 4, 'Z')) for a in np.linspace(-2.2, 2.2, 9)]; tube('f_red', [(0, 0, .007), (.013, .016, .007)], .0010, 5)
+    with at((-.17, -d - .010, .672), rx=math.pi / 2): lathe('f_red', [(0, 0), (.008, 0), (.007, .004), (0, .006)], seg=20)
+    # 鋳物の 鍋：ふちが 立って、底は 油で てかる
+    x0, x1, y0, y1, z0, z1 = -.205, .205, -.165, .165, .748, .800; t = .010
+    box('f_steel', -w, -d, .742, w, d, .750, bev=.003); [box('f_cast', *b, bev=.0035, seg=3) for b in ((x0 - t, y0 - t, .746, x1 + t, y0, z1), (x0 - t, y1, .746, x1 + t, y1 + t, z1), (x0 - t, y0 - .002, .746, x0, y1 + .002, z1), (x1, y0 - .002, .746, x1 + t, y1 + .002, z1))]; box('f_hot', x0 - .002, y0 - .002, .745, x1 + .002, y1 + .002, .757, bev=.001)
+    for s in (-1, 1): tube('f_cast', curve([(s * (x1 + t), -.05, .786), (s * (x1 + .042), -.045, .789), (s * (x1 + .046), 0, .790), (s * (x1 + .042), .045, .789), (s * (x1 + t), .05, .786)], 16), .0065, 8); lathe('f_steel', [(.008, 0), (.012, 0), (.012, .03), (.008, .03)], (s * .19, .185, .795), 16).data.transform(Matrix.Identity(4))
+griddle(); item('gyd')
+box('f_steel', -.213, -.344, 0, .213, 0, .007, bev=.003); [box('f_steel', *b, bev=.003) for b in ((-.213, -.344, -.016, .213, -.338, .004), (-.213, -.006, -.016, .213, 0, .004), (-.213, -.344, -.016, -.207, 0, .004), (.207, -.344, -.016, .213, 0, .004))]; box('f_wood', -.07, -.262, .040, .07, -.236, .062, bev=.008, seg=3)
+for s in (-1, 1): tube('f_chrome', [(s * .055, -.249, .005), (s * .055, -.249, .045)], .005, 8)
+item('gylid')   # ふた：原点＝奥の ちょうつがい
+def dumpling(sd):   # ひだを よせて とじた 餃子。長さ .080
+    g = np.random.default_rng(sd); nu, nv = 60, 26; u = np.linspace(-1, 1, nu); v = np.linspace(0, 1, nv); U, W_ = np.meshgrid(u, v); en = np.sqrt(np.clip(1 - np.abs(U) ** 2.6, 0, 1)); H = .0205 * (.35 + .65 * en) * (1 + g.normal(0, .04)); wd = .0122 * en + .0008
+    x = -np.cos(np.pi * W_) * wd * (1 + .16 * np.sin(np.pi * W_)); z = np.sin(np.pi * W_) ** .72 * H; rg = np.exp(-((W_ - .5) / .055) ** 2); z = z + rg * .0062 * (.5 + .5 * en); x = x + rg * .0016 + .004 * U * U
+    ph = U * 3.4 + g.normal(0, .05); saw = (ph % 1) ** 1.6; pl = ssn(.12, .44, W_) * ssn(.56, .47, W_) * (1 - np.abs(U) ** 6); x = x - pl * (saw - .4) * .0030; z = z + pl * (saw - .4) * .0016; z = z + rg * .0010 * np.sin(U * 17 + g.random() * 6); bl = np.sin(U * 5 + g.random() * 6) * np.sin(W_ * 7 + g.random() * 6); x = x + bl * .0006 * np.sin(np.pi * W_); y = U * .040
+    P = np.stack([x, y, np.maximum(z, 0)], -1); o = grid(P, np.stack([U, W_], -1), 'gysk', flip=True); s_ = np.sin(np.pi * W_); n_ = .5 + .5 * np.sin(U * 9 + sd) * np.sin(W_ * 11 + sd * 2); C = np.array([.84, .735, .53]) * np.ones((nv, nu, 3)); C = C * (1 - .20 * (pl * (1 - saw))[..., None]); fl = (ssn(.45, .9, s_) * (1 - rg) * (.35 + .65 * n_) * en)[..., None] * .42; C = C * (1 - fl) + np.array([.60, .52, .30]) * fl; r_ = rg[..., None] * .55; C = C * (1 - r_) + np.array([.90, .81, .62]) * r_; b_ = ssn(.34, .02, s_)[..., None] * .8; C = C * (1 - b_) + np.array([.72, .44, .16]) * b_; return col(o, C.reshape(-1, 3))
+for i in range(6):
+    with at(((i - 2.5) * .0285, 0, .0004)): dumpling(20 + i)
+G = np.stack(np.meshgrid(np.linspace(-1, 1, 40), np.linspace(-1, 1, 24)), -1); zz = .0009 * np.sin(G[..., 0] * 7) * np.cos(G[..., 1] * 5) * (np.abs(G).max(-1) > .8) + .0025 * ssn(.86, 1., np.abs(G).max(-1)); grid(np.stack([G[..., 0] * .095, G[..., 1] * .052, zz], -1), G * .5 + .5, 'gyb'); item('gy6')   # 6こ つながった 羽根つき。原点＝焼き面
+lathe('f_white', [(0, .006), (.050, .006), (.052, 0), (.056, 0), (.058, .007), (.078, .011), (.0885, .018), (.0895, .0195), (.088, .0205), (.076, .0138), (.056, .0098), (0, .0092)], seg=64, sx=1.30, sy=.86); lathe('f_blue', [(.0815, .01735), (.0845, .0189)], seg=64, sx=1.30, sy=.86); [setattr(v.co, 'z', v.co.z + .0004) for v in OBJ[-1].data.vertices]; item('gyp')
+# 丼と ご飯
+BOWL = [(0, .012), (.030, .012), (.032, .000), (.036, .000), (.038, .014), (.060, .024), (.082, .045), (.0955, .070), (.1005, .083), (.1022, .0845), (.1005, .0855), (.0985, .083), (.093, .069), (.079, .046), (.057, .028), (.030, .0195), (0, .0185)]
+lathe('donb', BOWL, seg=72, uv01=True); item('donb')
+def rice(n, R, z0, dome, sd):
+    g = np.random.default_rng(sd); q0 = lathe('rice', [(0, z0 + dome - .003), (R * .4, z0 + dome * .82 - .003), (R * .75, z0 + dome * .40 - .003), (R * .97, z0 - .003), (R * .98, z0 - .012)], seg=40, wob=.01, flip=True); col(q0, np.full((len(q0.data.vertices), 3), .80)); V, F, C = [], [], []; m = 5; an = np.arange(m) / m * TAU
+    for _ in range(n):
+        r = R * math.sqrt(g.random()) * .97; t = g.random() * TAU; q = np.array([r * math.cos(t), r * math.sin(t), z0 + dome * (1 - (r / R) ** 2) + g.uniform(-.0022, .0014)]); M_ = np.array(Euler((g.normal(0, .5), g.normal(0, .5), g.random() * 6.3)).to_matrix()); L_ = g.uniform(.0030, .0038); w = g.uniform(.00125, .0016); b = len(V); k = g.uniform(.90, 1.04)
+        for a, rr in ((-1, .35), (-.25, 1), (.9, .50)): V += [q + M_ @ np.array([a * L_, rr * w * math.cos(c), rr * w * .85 * math.sin(c)]) for c in an]; C += [[k, k, k * .985]] * m
+        for j in range(2): F += [[b + j * m + i, b + j * m + (i + 1) % m, b + (j + 1) * m + (i + 1) % m, b + (j + 1) * m + i] for i in range(m)]
+        F += [[b + i for i in range(m)][::-1], [b + 2 * m + i for i in range(m)]]
+    col(add('rice', V, F, 'rice', [[(0, 0)] * len(f) for f in F]), C)
+rice(1750, .0885, .0560, .0130, 5); item('nd_rice'); rice(330, .040, .024, .008, 6); item('nd_ricel')
+# ジョッキ：あつい ガラス、たての みぞ
+p_ = [(0, .0), (.034, .0), (.0375, .003), (.0385, .012), (.0385, .112), (.0378, .122), (.0372, .130), (.0364, .1325), (.0352, .130), (.0345, .118), (.0335, .018), (.030, .012), (0, .0115)]; a_ = np.linspace(0, TAU, 97); P = np.array([[(r * (1 - .035 * ((abs(math.sin(a * 6)) ** .6) if 2 <= i <= 4 else 0)) * math.cos(a), r * (1 - .035 * ((abs(math.sin(a * 6)) ** .6) if 2 <= i <= 4 else 0)) * math.sin(a), z) for a in a_] for i, (r, z) in enumerate(p_[:3] + [(.0385, .055)] + p_[3:])]); grid(P, np.stack(np.meshgrid(a_, np.arange(len(P))), -1), 'mugg')
+tube('mugg', curve([(.036, 0, .108), (.056, 0, .112), (.069, 0, .098), (.071, 0, .070), (.066, 0, .040), (.052, 0, .024), (.036, 0, .026)], 30), .0062, 12); item('mug')
+q = np.linspace(0, 1, 9); lathe('beer', [(0, 0)] + [(.0331, t) for t in q] + [(.0331, 1.0), (0, 1.0)], seg=48, uv01=True); item('beerl')   # 高さ 1（ゲームで のばす）
+g__ = np.random.default_rng(9); lathe('foam', [(0, 0), (.0333, 0), (.0333, .5), (.0333, 1.)], seg=48); item('foams')
+G = []; n = 26
+for j in range(n + 1): r = j / n; G.append([(r * .0342 * math.cos(t), r * .0342 * math.sin(t), .0042 * (1 - r ** 4) + .0011 * math.sin(r * 9 + 2 * math.cos(t * 2)) * (1 - r) + .0005 * math.sin(r * 31 + t * 5) * math.sin(t * 7 + r * 17)) for t in np.linspace(0, TAU, 49)])
+grid(np.array(G), np.array(G)[..., :2] * 9, 'foam'); item('foamt')
+# ビールサーバー：台の 上に 立つ 塔（細い。うしろの 配膳台が 見えるように）
+lathe('f_steel', [(0, 0), (.062, 0), (.064, .004), (.062, .010), (.040, .013), (.034, .018)], seg=44, sx=1.0, sy=1.0); lathe('f_chrome', [(.034, .010), (.0300, .020), (.0290, .240), (.0335, .245), (.0345, .252), (.0335, .262), (.020, .275), (0, .279)], seg=40); lathe('f_brass', [(.0296, .030), (.0310, .033), (.0296, .036)], seg=40)
+box('f_white', -.024, .0265, .092, .024, .0300, .190, bev=.004, seg=3); box('f_brass', -.0265, .0255, .0895, .0265, .0285, .1925, bev=.004, seg=3)
+with at((0, .026, .222), rx=-math.pi / 2): lathe('f_chrome', [(0, 0), (.013, 0), (.013, .020), (.010, .026), (.010, .052), (0, .054)], seg=24)
+tube('f_chrome', curve([(0, .066, .222), (0, .078, .218), (0, .082, .205), (0, .082, .170)], 16), .0065, 12); tube('f_chrome', [(0, .068, .226), (0, .069, .250)], .005, 10); box('f_steel', -.075, .010, 0, .075, .150, .014, bev=.004)
+for i in range(11): box('f_black', -.062, .024 + i * .011, .0142, .062, .029 + i * .011, .0150, bev=0)
+item('tap')
+lathe('f_black', [(0, 0), (.006, 0), (.0075, .010), (.011, .050), (.0125, .085), (.010, .098), (0, .101)], seg=24); item('taph')   # 引く 取っ手（動く）
 OUT = {}; g_ = np.random.default_rng(2)
 for n, L in IT.items():
     bpy.ops.object.select_all(action='DESELECT')
     for o in L:
         o.select_set(True); k = MAT[o['mat']]
         if o.data.users > 1: o.data = o.data.copy()
-        u = o.data.uv_layers['UVMap'].data; a = np.zeros(len(u) * 2, 'f4'); u.foreach_get('uv', a); u.foreach_set('uv', a / k['sc']); c = o.data.color_attributes.new('col', 'FLOAT_COLOR', 'POINT'); c.data.foreach_set('color', np.ones(len(o.data.vertices) * 4, 'f4'))
+        u = o.data.uv_layers['UVMap'].data; a = np.zeros(len(u) * 2, 'f4'); u.foreach_get('uv', a); u.foreach_set('uv', a if k['ct'] in ('gyb', 'donb', 'beer') else a / k['sc']); 'col' in o.data.color_attributes or o.data.color_attributes.new('col', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', np.ones(len(o.data.vertices) * 4, 'f4'))
     bpy.context.view_layer.objects.active = L[0]
     if len(L) > 1: bpy.ops.object.join()
     o = bpy.context.view_layer.objects.active; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.name = o.data.name = n; OUT[n] = o
 sc.render.engine = 'CYCLES'; sc.cycles.samples = 48; w = bpy.data.worlds.new('w'); sc.world = w; w.light_settings.distance = .16; sc.render.bake.use_clear = False
+SMALL = ('gy6', 'gyp', 'donb', 'nd_rice', 'nd_ricel', 'tap', 'taph', 'gyd', 'gylid')
 for n, o in OUT.items():
+    if n in ('mug', 'beerl', 'foams', 'foamt'): continue
+    w.light_settings.distance = .02 if n in ('gy6', 'nd_rice', 'nd_ricel') else .05 if n in SMALL else .16
     for q in OUT.values(): q.hide_render = q is not o
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; a = o.data.color_attributes.new('ao', 'FLOAT_COLOR', 'POINT'); o.data.color_attributes.active_color = a; bpy.ops.object.bake(type='AO', target='VERTEX_COLORS'); m = len(o.data.vertices) * 4; v = np.zeros(m, 'f4'); a.data.foreach_get('color', v); v = v.reshape(-1, 4); X = np.zeros(m // 4 * 3); o.data.vertices.foreach_get('co', X); X = X.reshape(-1, 3)
-    d = np.clip(v[:, :1], .10, 1) * (1 - .22 * (np.sin(X[:, :1] * 9.1 + 1) * np.sin(X[:, 1:2] * 13 + X[:, 2:3] * 7) * .5 + .5)); u = np.ones((m // 4, 4), 'f4'); u[:, :3] = d; c = o.data.color_attributes['col']; c.data.foreach_set('color', u.ravel()); o.data.color_attributes.remove(a); o.data.color_attributes.active_color = c   # 使いこんだ むら
+    d = np.clip(v[:, :1], .10, 1) * (1 - (0 if n in SMALL else .22) * (np.sin(X[:, :1] * 9.1 + 1) * np.sin(X[:, 1:2] * 13 + X[:, 2:3] * 7) * .5 + .5)); u = np.ones((m // 4, 4), 'f4'); c = o.data.color_attributes['col']; c0 = np.zeros(m, 'f4'); c.data.foreach_get('color', c0); u[:, :3] = c0.reshape(-1, 4)[:, :3] * d; c.data.foreach_set('color', u.ravel()); o.data.color_attributes.remove(a); o.data.color_attributes.active_color = c   # 使いこんだ むら
 json.dump({m.name: MAT[m.name] for m in bpy.data.materials if m.name in MAT}, open(f'{S}/furn.json', 'w'))
 for m in bpy.data.materials: m.node_tree.nodes.clear()
 bpy.ops.export_scene.gltf(filepath=f'{S}/furn.glb', export_format='GLB', export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True); print({n: len(o.data.polygons) for n, o in OUT.items()}, os.path.getsize(f'{S}/furn.glb') >> 10)
