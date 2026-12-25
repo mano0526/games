@@ -35,7 +35,7 @@ if pv:
         ok=bad&(w>0); q[ok]=s[ok]/w[ok][:,None,None]; bad&=~ok
     q=np.moveaxis(q,3,0); a=np.concatenate([q,np.ones((*q.shape[:-1],1))],-1).astype('f2'); pr.update(o=blob(a),dim=[nx,ny,nz*6],nz=nz,z=J['probe']['z'],x0=-24,y0=-15,st=2); print('光の格子',q.mean((1,2,3)).round(3).tolist())
 # 銃
-for g in('ar','sg'):
+for g in('ar','sg','sm','mg','pi'):
     z=np.load(f'{S}/gun_{g}.npz')
     for k in sorted({q.split('|')[0] for q in z.files}): P,N,E,F=[z[f'{k}|{a}'] for a in 'PNEF']; mesh(f'gun_{g}:{k}',F=F,pos=('f3',P.astype('f4')),nor=nq(N),edge=u8(np.repeat(E[:,None],4,1)))
 if os.path.exists(f'{S}/gun_sn.npz'):
