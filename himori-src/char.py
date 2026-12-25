@@ -203,7 +203,9 @@ def arms(m,o,sides='LR'):
     b=o.get('bulk',1)
     for s in'LR':
         x=1 if s=='L' else -1;a,f,h=[PV[k+s] for k in('arm','fore','hand')];d=nrm(h-a);wf=lambda P,s=s:wchain(P,['chest','clav'+s,'arm'+s,'fore'+s,'hand'+s],h+d*.1,[0,.03,.055,.055,.02])
-        limb(m,[[x*.10,1.425,-.02],[x*.155,1.432,-.02],a+d*.07,a+d*.17,f,f+d*.03],np.array([.066,.071,.071,.067,.063,.062])*b,o.get('sleeve','cloth1'),wf,fold=.009,seed=20+x,joint=[(.95,.06,.003)],n=44,k=36)
+        limb(m,[[x*.050,1.440,-.022],[x*.105,1.437,-.022],[x*.155,1.424,-.02],a+d*.075,a+d*.17,f,f+d*.035],np.array([.040,.054,.062,.064,.064,.069,.074])*b,o.get('sleeve','cloth1'),wf,fold=.0075,seed=20+x,joint=[(.30,.05,.0035),(.93,.07,.0045)],sag=.007,n=54,k=40)
+        if o.get('sode') is None: # 着物の そでつけの縫い目
+            q=a+d*.055;up=nrm(np.cross(d,[0,0,1.]))*x;up=up if up[1]>0 else -up;cord(m,[q+(up*math.cos(k)+np.array([0,0,1.])*math.sin(k))*.0665*b for k in np.linspace(0,6.283,25)],.0016,o.get('sleeve','cloth1'),wf,k=4)
         limb(m,[f-d*.05,f+d*.05,f+d*.14,h-d*.005],np.array([.058,.056,.047,.036])*b,'mail' if o.get('kote',1) else 'wrap',wf,fold=.003,seed=31,n=36,k=30)
         if o.get('kote',1):
             g=np.array([0,0,1.]);up=np.cross(d,g)*x;up=up if up[1]>0 or up[0]*x>0 else -up
