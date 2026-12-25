@@ -71,20 +71,21 @@ LT=((-1.0,5.22),(1.0,5.22),(-5.7,2.42),(-3.7,2.42),(3.7,2.42),(5.7,2.42))
 if GEO:
     for x,z in LT: boxm((x,.62,z-.18),(.34,.34,.54))
     def card(x0,x1,y,z0,z1): mesh_obj('card',[(x0,y,z0),(x1,y,z0),(x1,y,z1),(x0,y,z1)],[(0,1,2,3)])
-    card(-7.6,7.6,3.95,-.1,1.7); card(-19,19,7.2,-20,7)
+    card(-7.6,7.6,3.95,-.1,1.7); card(-17.2,17.2,7.2,-20,1.5)
 else:
     # ---- 紅葉の海：崖の下から せり上がる 木々。闘士の 後ろ（左右の 外）は 低く、遠い はしだけ 高く
     L=leafmesh(); TA=maple(asset('island_tree_01','island_tree_01_LOD0')); TB=maple(asset('tree_small_02','tree_small_02_LOD0'),.03)
-    def top(x,y): a=abs(x); return -8.0-(.6 if x>0 else 0)+max(0,a-12.0)*(1.25 if x<0 else 1.0)+.55*(y-5)+1.3*N(Vector((x*.35,y*.4,5)))
+    def top(x,y): a=abs(x); return -6.9-(.5 if x>0 else 0)-max(0,a-7)*.22-max(0,a-11.2)**2*1.0+.30*(y-5)+1.0*N(Vector((x*.4,y*.4,5)))  # 絵の はし（|x|=16.9）までに 消える 小山
     bb=lambda me:max(v.co.z for v in me.vertices); HB=bb(TB); HA=bb(TA); print('木の高さ',HA,HB); n=0
     for row in range(7):
-        y=5.2+row*1.7; x=-21+ru(0,2)
-        while x<21:
+        y=5.2+row*1.7; x=-14.4+ru(0,1.5)
+        while x<14.4:
             me=TB if row<3 or random.random()<.6 else TA; h=HB if me is TB else HA; k=ru(1.25,1.9); drop=ru(0,1.2)
             put(me,(x,y+ru(-.6,.6),top(x,y)-h*k-drop),k,ru(0,6.28),ru(-.12,.12),ru(-.12,.12)); n+=1; x+=ru(2.0,3.2)
         for d in (5.5,10.5):  # 下の だん
-            x=-19+ru(0,2)
-            while x<19: me=TB; k=ru(1.4,2.0); put(me,(x,y+ru(-.6,.6),top(x*.6,y)-d-HB*k),k,ru(0,6.28)); n+=1; x+=ru(2.6,3.8)
+            x=-12+ru(0,2)
+            while x<12: me=TB; k=ru(1.4,2.0); put(me,(x,y+ru(-.6,.6),top(x*.6,y)-d-HB*k),k,ru(0,6.28)); n+=1; x+=ru(2.6,3.8)
+    put(TB,(-11.6,6.4,-.4-HB*1.25),1.25,2.1); put(TB,(-9.6,7.2,-2.6-HB*1.2),1.2,.6); put(TB,(11.4,6.6,-2.4-HB*1.2),1.2,4.0)
     print('木',n)
     # ---- 落ち葉：床の 奥と 手前の ふち・棚・崖に たまる
     D=1.0 if q!='lo' else .5

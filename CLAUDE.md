@@ -558,6 +558,7 @@
   - 1つの姿を コマごとに 見るのは `gake/tools/pose.js 闘士 技:コマ,… 出力.jpg [距離] [場所]`と `cloth.js`。
 - **第31版（5つ目の場所 `momiji`・変わり試合）**：はね床は sim.js の `FL`（留め具の量・合図・下がっている間・巻き上げ）と `this.fl`（0 左・1 右）。**床の はしは `S.half` でなく `this.H(x)`、COMの考えは `this.Hc(x)`** を見る（足す仕掛けも これに合わせる）。絵は gfx.js の `flapObj`／`updFlap`（鎖は リフトと 同じ `chain`）、形は chars.py の WHO=flap。舞台と 遠景は `autumn.py`（紅葉の色 `maple`・夕方の光）・`stage5.py`・`far5.py`。見るのは `gake/tools/flapv.js 出力.jpg [ゆるみ:コマ,…]`。**足場の柱は 闘士より 奥に 置く**（手前だと 闘士を かくす）。
   - 変わり試合は sim.js の `MODS`・`opt.mod`（番号は 部屋と 記録で 使うので ならびを かえない）。足したら 7人・5か所で COM同士を 最後まで 回す。
+- **第32版（関所やぶり）**：`trek.js`（決まりだけ。札は たねと 関所の番号で 決まる・力の表 `POW`）、main.js の `K`（いまの旅）・画面 solo／trek／kres。力は sim.js の 参加者 `px`（atk・gain・leech・edge は `f.px`、spd・jmp・wt は `f.c` に 入る）。保存 `gk_trekrun`（途中）・`gk_trek`（記録）。釣り合いは `tools/trek.mjs 強さ 回数 0|1|2|r`（いつも ゆるい札＝主まで 行けるが 勝てない、いつも きつい札＝途中で 倒れやすいが 主に 勝てる、が 目安）、画面は `tools/trekv.js はば 高さ 出力の頭 勝つ数`。
 - **第19版（つかみボタン・練習場の案内）**：わりあてに `t`＝つかみ（main.js の `grabIn` が 守り＋攻撃に かえる。sim.js は 知らない）。前の保存は `fixK` が 直す（自分で きめたボタンは とらない）。ボタンの名前は `padN(番号)`（PS・Switch・Xbox を 見分ける。**名前を 決め打ちしない**）、練習場の案内は `labGuide()`（`LO.gd` で 消せる）。試験 `gake/tools/pad.js [絵の出力先]`（ONE=ps|sw|kb で 絵1枚）。
   - 直した不具合：コントローラーの START が、中断した 同じ瞬間に「つづける」も 押したことに なり、ずっと 中断できなかった。**1回の ひと押しは 押した時の 画面（`sc0`）で だけ 使う。操作の 試験は 値を 直接 よばず、ボタンを 押して 画面が かわる所まで 見る。**
 - Poly Haven は `api.polyhaven.com`・`dl.polyhaven.org` から 取れる（第15版で 使った）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
