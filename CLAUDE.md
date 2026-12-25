@@ -253,6 +253,9 @@
 - 主人公の 体・服を いじったら `hero`（顔・正面・走り）と `tug2`（綱引き）を 必ず 撮って見る（ひじの 肌を 消した時、首元まで 消えたことがある）。髪は `locks()`、まゆは `brows()`（hero_mh.py）。
 - 見本の絵（scene.py）は `STRIPS=20` で 帯に分けて描き、`strips.py` で つなぐ（この環境は 手が空くと 機械ごと 止まるため。もう一度 動かせば 続きから）。
 - 主人公の骨：root body chest neck head／s a e hand（0＝左手 `hand2`、1＝右手 `hand`）／指 `g{手}{指1〜5}{関節1〜3}`／l k f t（足）／目 y・まぶた u w／布 cb cf c0 c1 ht。指は `a.grip(手, 0〜1)`、まばたき・目線は `a.face()`。綱は `Fx.mkRope`／`setRope`（より目は シェーダー）、両手を通すのは `Catch.grip`。綱引き中の 腕は `P.tugArms`（綱の線 → 手 → ひじ・肩の順に 逆算）。
+- **綱の洞**（12e_cave.js `Cave`・画面は 13b_caveui.js。`UI.〜` を 足す物は 13_ui.js より後の番号の ファイルへ）：世界の x=1500 に 1部屋ずつ 作る（`room(階, 種類, ごほうび)`）。`W.h`・`W.collide` は x>1200 なら 洞に まわす（拠点の 仲間は 島で 働き続けるので、**`Cave.on` で 切りかえない**）。拾った物は `Game.give` でなく `Cave.got`（袋）。部屋の種類 `CAVE_KIND`、結び目 `CAVE_KNOT`、見た目 `CAVE_TH`。地面の穴は `Land.ground` の `userData.ho`（2つまで）で 切りぬく。入口の場所 `Cave.spot` は 計算で決まる（保存しない）。
+- 直した不具合：`Ent.help`（なかまを よぶ）が 倒れた仲間まで 起こしていて、経験値が 何度も入っていた。**`e.state` を 書きかえる時は faint／caught／tug を 必ず のぞく。**
+- 洞の試験：`F=階 LV=レベル QUIET=1 LOOP=7 CARG="… --disable-gpu-compositing" … cave`（7部屋 約45秒。CARG は play.js の元の値に 足す。付けないと 文字の重ね合わせの 計算で 何分も 止まる）。`VIEW=1 NOHUD=1` で 絵。**画面の試験は 1つずつ。見本の絵（scene.py）と 重ねると 記憶が 足りずに 落ちる。**
 - 島の地形の式 `W.shape` と 木のならび（種 `d.seed`）は 保存データと つながっているので、変えるときは注意。
 - テスト：`node tsunagu-src/test/play.js 出力先 場面 はば 高さ 画質`。場面＝first（始めてから 最初の仲間まで。HOLD=1 で おしっぱなしの 下手な人） start catch base boss winch dbg（ヌシを綱で仲間に） phone save look lineup hero all（ヌシ全部、FROM/TO） end（最後のヌシ→おわり） fin（おわりの場面だけ、SH=1234f） bld（建物を4つずつ、KS=hut,farm1+berry TM=時刻） menu（建てる画面） tug（綱引きの 構えを 横から） tug2（近い・遠い・高い 相手で 手と綱の 折れを 測る。0〜10度なら よい）。base は `VIEWS=1`昼・`VIEWS=2`夜。lineup（SP=名前,… を ならべて撮る） run（`test/bot.js` が 最初から 最後まで 遊ぶ。MIN=分、MISS=.6 で 6割よけそこねる 下手な腕前） perf（岩の前で 1コマの時間） cam（カメラが 物の中に 入る回数） retry（ヌシに 負けて 再挑戦） probe（橋の往復） ride count（島に 出る 種類を数える） pad（にせの コントローラーだけで 操作）。`NOHUD=1` で 絵だけ .jpg に撮る（ずっと速い。重い場面は これで）。描画は `--in-process-gpu`（付けないと 何倍も 待たされる）。この環境は GPU が無いので mid は遅い。流れの試験は low で。
 
