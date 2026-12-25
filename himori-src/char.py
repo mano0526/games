@@ -93,7 +93,7 @@ def head(m,skin='skin',mask=True,menpo=None,eyes=True,beard=False,brow=False):
             q=M();lathe(q,[(0,-.0070)]+[(.0070*math.cos(a),.0070*math.sin(a)) for a in np.linspace(-1.3,1.3,7)]+[(0,.0070)],'hair',k=12);app(m,rig(M().merge(q,t=c+[s*.0295,.0035,.0845]),HD)) # 黒目
             if brow:
                 for i in range(26):w=i/25;p=c+np.array([s*(.013+.036*w),.0215+.010*w-.012*w*w,.0985-.020*w*w]);cord(m,[p,p+[s*.006,.0035*(1-w),.003],p+[s*.012,.001-.003*w,.001-.004*w]],[.0017,.0015,.0004],'hair',HD,k=3)
-            for up in(0,1):sheet(m,lambda a,b:c+[s*.030+(a-.5)*.031,.004+(1 if up else -1)*(.0128-b*(.0085 if up else .0065)-abs(a-.5)**2*.022),.0815+.0095*math.cos((a-.5)*2.6)-.002*(1-b)],8,4,skin,lambda P:one(P,'head'),.0015,flip=bool(up))
+            for up in(0,1):sheet(m,lambda a,b:c+[s*.030+(a-.5)*.031,.004+(1 if up else -1)*(.0128-(.0022 if up else 0)-b*(.0075 if up else .0065)-abs(a-.5)**2*.022),.0815+.0095*math.cos((a-.5)*2.6)-.002*(1-b)],8,4,skin,lambda P:one(P,'head'),.0015,flip=bool(up))
     # 首・耳
     limb(m,[[0,1.42,-.03],[0,1.5,-.026],[0,1.60,-.01]],[.066,.058,.06],skin,TORSO,fold=0,k=24,n=8)
     for s in(-1,1):
@@ -131,7 +131,7 @@ def hair_top(m,knot=True,seed=1,mat='hair',long=False):
             e=g.normal(0,1,3);L=.46 if long else .11;cord(m,[k+e*.006,k+[0,.035,-.03]+e*.009,k+[0,-.02 if long else .03,-.085]+e*.014,k+[0,-L,-.10 if long else -.13]+e*(.03 if long else .02)],[.003,.004,.0035,.001],mat,HD if not long else lambda P:wchain(P,['chest','neck','head'],PV['head']+[0,.2,0],.05),k=3,n=9)
         for q in range(3):cord(m,[k+[math.cos(a)*.015,.012+q*.006,-.008+math.sin(a)*.015] for a in np.linspace(0,6.28,11)],.0035,'cord',HD,k=5)
     for i in range(70):
-        if long: # 前髪は わきへ流し、目もとを あける
+        if g.random()<(1 if long else .8): # 前髪は わきへ流し、目もとを あける
             a=g.uniform(.42,1.35)*(1 if g.random()<.62 else -1);sg=np.sign(a);p=c+np.array([math.sin(a)*.079,.055,math.cos(a)*.094]);cord(m,[p,p+[sg*.010+g.normal(0,.004),-.035,.012],p+[sg*.016+g.normal(0,.008),-.085,-.004]],[.0013,.0010,.0003],mat,HD,k=3);continue
         a=g.uniform(-1.3,1.3);p=c+np.array([math.sin(a)*.078,.055,math.cos(a)*.092]);cord(m,[p,p+[g.normal(0,.014),-.035,.016],p+[g.normal(0,.03),-.09,.012]],[.0012,.0009,.0003],mat,HD,k=3)
 def kasa(m):
@@ -283,17 +283,26 @@ def fur(m):
     q=sheet(m,lambda u,v:np.array([math.sin((u-.5)*5.2)*(.10+.135*v**.7),1.475-.12*v**1.5-.03*abs(math.sin((u-.5)*5.2))*v,math.cos((u-.5)*5.2)*(.085+.095*v)*-1-.01]),50,12,'fur',wf,.012,flip=False)
     k=5200;i=g.integers(0,49,k);j=g.integers(0,11,k);p=q[i,j]+(q[i+1,j]-q[i,j])*g.random((k,1))+(q[i,j+1]-q[i,j])*g.random((k,1));o=nrm(p-[0,1.40,-.02]);d=nrm(o*.9+[0,-.9,0]+g.normal(0,.25,(k,3)))*g.uniform(.03,.075,(k,1));w=nrm(np.cross(d,o))*.0022;V=np.stack([p-w,p+w,p+d],1).reshape(-1,3);F=np.arange(k*3).reshape(-1,3);J,W=wf(V);m.add(V,np.vstack([F,F[:,::-1]]),np.tile([[0,0],[.01,0],[0,.1]],(k,1)),'fur',N=np.repeat(nrm(o+[0,.3,0]),3,0),J=J,W=W,rnd=.5)
 def mask_cloth(m):
-    c=np.array([0,1.665,.018])
-    sheet(m,lambda u,v:c+[math.sin((u-.5)*6.28)*(.082-.006*v+.003*math.sin(u*60+v*5)),-.010-.105*v+.014*math.cos((u-.5)*6.28)*(1-v),math.cos((u-.5)*6.28)*(.104-.014*v+.003*math.sin(u*47))+.012*math.exp(-((u-.5)*22)**2)*(1-v)],60,14,'sash',HD,.004,flip=True)
+    """覆面：顔の形に そわせた布。鼻の山・ほほの しわ・首もとの たるみ"""
+    c=np.array([0,1.665,.018]);e=lambda x,y,cx,cy,sx,sy:math.exp(-((abs(x)-cx)/sx)**2-((y-cy)/sy)**2)
+    def f(u,v):
+        a=(u-.5)*6.2832;ca,sa=math.cos(a),math.sin(a);fr=max(0,ca);y=(-.010+.010*(1-fr))*(1-v)+(-.112-.020*fr)*v
+        q=max(.60,math.sqrt(max(0,1-(max(y,-.108)/.112)**2)));jaw=min(1,max(0,(-.03-y)/.07));jaw=jaw*jaw*(3-2*jaw)
+        x=q*.0835*sa*(1-.20*jaw);z=q*.103*ca-(jaw*.028 if ca<0 else 0)
+        if ca>0:z+=e(x,y,0,-.024,.015,.026)*.030+e(x,y,0,-.066,.026,.016)*.010+e(x,y,0,-.094,.024,.016)*.016+e(x,y,.046,-.018,.024,.02)*.005
+        w=.0022*math.sin(y*150+abs(a)*4.2)*min(1,abs(sa)*1.4)+.0016*math.sin(u*70+v*9)*v;return c+[x+sa*w,y+.0016*math.sin(u*41),z+ca*w]
+    sheet(m,f,80,26,'sash',HD,.0035,flip=True)
+    for s in(-1,1): # 後ろの結び目
+        cord(m,[c+[0,-.006,-.105],c+[s*.018,-.004,-.122],c+[s*.030,-.05,-.128],c+[s*.036,-.11,-.118]],[.006,.008,.007,.004],'sash',HD,k=6)
 def build(kind):
     m=M();o=dict(hero=dict(sode='L',kus=4,soden=6),bandit=dict(kote=0,suneate=0),spear=dict(sode='',kus=3),brute=dict(kote=1,suneate=1,bulk=1.16),boss=dict(sode='LR',kus=6,soden=8,bulk=1.04))[kind]
     legs(m,o);torso(m,o);arms(m,o);belt(m,o,swords=kind in('hero','boss','bandit'))
     if kind in('hero','boss','spear'):do_(m,o)
     if kind=='hero':head(m,brow=True);menpo(m,mat='menpo');hair_top(m,True,long=True);kasa(m)
-    if kind=='bandit':head(m);mask_cloth(m);hair_top(m,True,seed=4)
-    if kind=='spear':head(m);hair_top(m,False,seed=6);jingasa(m);mask_cloth(m)
-    if kind=='brute':head(m);hair_top(m,True,seed=9);menpo(m,True);fur(m)
-    if kind=='boss':head(m);menpo(m,True);kabuto(m)
+    if kind=='bandit':head(m,brow=True);mask_cloth(m);hair_top(m,True,seed=4)
+    if kind=='spear':head(m,brow=True);hair_top(m,False,seed=6);jingasa(m);mask_cloth(m)
+    if kind=='brute':head(m,brow=True);hair_top(m,True,seed=9);menpo(m,True);fur(m)
+    if kind=='boss':head(m,brow=True);menpo(m,True,'menpo');kabuto(m)
     return m.fin()
 def yumi():
     """和弓：握りは下から三分の一。+Z が上、+Y が射手の側"""

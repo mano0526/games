@@ -19,7 +19,7 @@ def job(n):
     blib.rng.bit_generator.state=np.random.default_rng(sum(map(ord,n))).bit_generator.state;setup(40);G=dict(env=env,trees=trees,char=char,rk=rk);out={}
     if n in CH:
         m=char.build(n);bake_ao(m,.22,False)
-        if n=='hero': # 笠のかげで 目もとが つぶれないように
+        if 1: # 笠のかげで 目もとが つぶれないように
             i=(m.P[:,1]>1.56)&(m.P[:,2]>.05)&(np.abs(m.P[:,0])<.085)&(m.P[:,1]<1.74);print('顔',i.sum(),m.C[i,0].mean());m.C[i,0]=.55+.45*m.C[i,0]
         out[n]=m
     elif n in WP:out[n]=bake_ao(dict(katana=char.katana,nodachi=lambda:char.katana(1.02,.036),yari=char.yari,kanabo=char.kanabo,yumi=char.yumi)[n](),.05,False)
