@@ -400,13 +400,17 @@ function rmat(kind, o = {}) {
 }
 // 毛：うすい 皮を なん枚も 重ね、粒ごとに 切りぬく（シェル方式）
 function furMat(len, o = {}) {
-  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .92 }); const u = m.userData.u = { uFl: { value: 0 }, uLen: { value: len }, uWind: Art.wind, uMv: { value: new T.Vector3() }, uDen: { value: (o.den || 52) * 2.9 }, uWet: Art.wet }; m.customProgramCacheKey = () => 'fur2';
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = 'attribute float aS;attribute float aL;varying vec3 vB;varying float vS;varying vec3 vWN;uniform float uLen,uWind;uniform vec3 uMv;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-    vB=position;vS=aS;float L=uLen*aL;vec3 lie=vec3(0.,-.55,-.6)+uMv+vec3(sin(uWind*1.9+position.y*5.),0.,cos(uWind*1.5+position.x*5.))*.14;lie-=objectNormal*dot(lie,objectNormal);transformed+=objectNormal*L*aS*.92+lie*L*aS*aS*.75;vWN=mat3(modelMatrix)*objectNormal;`);
-    s.fragmentShader = 'varying vec3 vB;varying float vS;varying vec3 vWN;uniform float uFl,uDen,uWet;\n' + GLN + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .92 }); const u = m.userData.u = { uFl: { value: 0 }, uLen: { value: len }, uWind: Art.wind, uMv: { value: new T.Vector3() }, uDen: { value: (o.den || 52) * 4.4 }, uWet: Art.wet, sunV: Land.sunV }; m.customProgramCacheKey = () => 'fur5';
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = 'attribute float aS;attribute float aL;varying vec3 vB;varying float vS;varying vec3 vWN;varying vec3 vTg;uniform float uLen,uWind;uniform vec3 uMv;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    vB=position;vS=aS;float L=uLen*aL;vec3 lie=vec3(0.,-.55,-.6)+uMv+vec3(sin(uWind*1.9+position.y*5.),0.,cos(uWind*1.5+position.x*5.))*.14;lie-=normal*dot(lie,normal);float ll=length(lie);lie*=1./max(.42,ll);transformed+=normal*L*aS*(1.-.36*min(1.,ll*2.))+lie*L*aS*1.15;vWN=mat3(modelMatrix)*objectNormal;vec3 tg_=normal*.6+lie*1.15;
+    #ifdef USE_SKINNING
+    tg_=(skinMatrix*vec4(tg_,0.)).xyz;
+    #endif
+    vTg=normalMatrix*tg_;`);
+    s.fragmentShader = 'varying vec3 vB;varying float vS;varying vec3 vWN;varying vec3 vTg;uniform float uFl,uDen,uWet;uniform vec3 sunV;\n' + GLN + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       float fw=length(fwidth(vB))*uDen*1.15,oc=exp2(-ceil(max(0.,log2(max(fw,.001)))));vec3 c=vB*uDen*oc,ci=floor(c),cf=fract(c)-.5;float r0=h31(ci),cl=vn(vB*13.),lk=vn(vB*46.);vec3 of=(vec3(h31(ci+1.7),h31(ci+4.1),h31(ci+9.3))-.5)*.5;float rd=length(cf-of),tip=(.42+.58*r0)*mix(.62,1.15,lk)*mix(.8,1.1,cl);if(vS>0.&&(vS>tip||rd>.62*(1.-vS/tip*.78)))discard;
-      float rt=mix(.34,1.22,pow(vS,.75));diffuseColor.rgb*=rt*(.7+.6*r0)*(.66+.5*cl)*(.78+.44*lk);diffuseColor.rgb*=1.-.25*smoothstep(.3,-.6,normalize(vWN).y);diffuseColor.rgb*=1.-uWet*.35;`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.95,.6,vS)*(1.-uWet*.45);').replace('#include <opaque_fragment>', 'float rim=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);outgoingLight+=diffuseColor.rgb*rim*vS*reflectedLight.directDiffuse*2.;outgoingLight=mix(outgoingLight,vec3(1.6),uFl);\n#include <opaque_fragment>'); };
+      float rt=mix(.24,1.2,pow(vS,.85));diffuseColor.rgb*=rt*(.7+.6*r0)*(.66+.5*cl)*(.78+.44*lk);diffuseColor.rgb*=1.-.25*smoothstep(.3,-.6,normalize(vWN).y);diffuseColor.rgb*=1.-uWet*.35;`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.95,.6,vS)*(1.-uWet*.45);').replace('#include <opaque_fragment>', 'float ig=dot(reflectedLight.indirectDiffuse,vec3(.3,.5,.2))/max(.01,dot(diffuseColor.rgb,vec3(.3,.5,.2)));outgoingLight+=(diffuseColor.rgb*ig-reflectedLight.indirectDiffuse)*.7;vec3 tk=normalize(vTg+of*.7),vk=normalize(vViewPosition),lk_=sunV;float tl=dot(tk,normalize(lk_+vk)),sn=sqrt(max(0.,1.-tl*tl)),sq=sn*sn,s1=sq*sq,s2=max(0.,1.-(tl+.16)*(tl+.16));s1*=s1;s1*=s1;s1*=s1;s1*=s1;s2*=s2;s2*=s2;s2*=s2;float lit=dot(reflectedLight.directDiffuse,vec3(.33))/max(.02,dot(diffuseColor.rgb,vec3(.33)));outgoingLight+=(vec3(1.)*s1*.055+diffuseColor.rgb*s2*.34)*lit*smoothstep(.25,1.,vS)*(.4+1.2*r0);float rim=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);outgoingLight+=diffuseColor.rgb*rim*vS*reflectedLight.directDiffuse*2.;outgoingLight=mix(outgoingLight,vec3(1.6),uFl);\n#include <opaque_fragment>'); };
   return m;
 }
 // 体に つける 本物の 葉（骨の 名前と 葉の 板）
