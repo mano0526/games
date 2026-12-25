@@ -16,6 +16,7 @@ class Player {
     this.stats = { broken: 0, placed: 0, kills: 0, deaths: 0, crafted: 0, dist: 0 };
     this.burnT = 0; this.gateT = 0; this.gateWait = false;   // 火がついている残り時間／門の中にいる時間／門から出るまで待つ
     this.fx = { regen: 0, speed: 0, str: 0, fire: 0, night: 0 };   // くすりの効き目の のこり（20＝1秒）
+    this.chi = {}; this.chiSeen = {}; this.dj = false;   // 土地のヌシの 力・気配を 感じた場所・空中ジャンプを 使ったか
     this.ride = null; this.gliding = false; this.airT = 0; this.jumpWas = false; this.sneakHold = false; this.glAcc = 0; this.glWear = 0; this.h = 1.8;   // 乗り物（ride＝{t, hp, c, s, tm, n, yaw, …}）と 滑空
     this.trades = {};   // 村人との こうかん：{村人の番号: [日にち, 1つ目を使った回数, …]}
     this.xpLv = 0; this.xpPt = 0; this.enchSeed = (Math.random() * 0x7fffffff) | 0;   // 経験値：レベルと、そのレベルの中で ためた数
@@ -255,9 +256,9 @@ class Player {
     }
     // 滑空：「ソラの羽」を つけて、空中で ジャンプ
     this.airT = this.onGround || inW || inL || ladder || this.flying ? 0 : this.airT + dt;
-    const wing = this.armor[1] && ITEMS[this.armor[1].id].glide;
+    const wing = this.armor[1] && ITEMS[this.armor[1].id].glide, dj = TOCHI.jump2(jump);
     if (this.gliding && (!wing || this.airT === 0)) this.gliding = false;
-    else if (!this.gliding && wing && jump && !this.jumpWas && this.airT > 0.22) { this.gliding = true; this.glAcc = 0; sfx('glide', 0.5); game.onStat('glide', 0); }
+    else if (!dj && !this.gliding && wing && jump && !this.jumpWas && this.airT > 0.22) { this.gliding = true; this.glAcc = 0; sfx('glide', 0.5); game.onStat('glide', 0); }
     this.jumpWas = jump;
     if (this.gliding) { this.glide(world, dt); return; }
     this.sneaking = sneak && !this.flying;
@@ -304,7 +305,7 @@ class Player {
     else if (this.y < oy) this.fallDist += oy - this.y;
     if (this.onGround) {
       if (this.flying) this.flying = false;
-      if (this.fallDist > 3.4 && this.mode === 0) { const bt = this.armor[3], dmg = Math.floor((this.fallDist - 3) * (1 - (bt ? enchOf(bt.d, 2) * 0.15 : 0))); if (dmg > 0) this.damage(dmg, this.x, this.z, 0, '落下', true); }
+      if (this.fallDist > 3.4 && this.mode === 0) { const bt = this.armor[3], dmg = Math.floor((this.fallDist - 3) * (1 - (bt ? enchOf(bt.d, 2) * 0.15 : 0)) * (this.chi.yuki ? 0.5 : 1)); if (dmg > 0) this.damage(dmg, this.x, this.z, 0, '落下', true); }
       if (this.fallDist > 0.7 && !wasG) { const below = world.getBlock(fx, Math.floor(this.y - 0.2), fz); if (below) sfx('step_' + BLOCKS[below].sound, 0.6); }
       this.fallDist = 0;
     }
@@ -419,6 +420,7 @@ class Player {
     const can = !b.needTool || (match && tool.tier >= b.level);
     const ef = match && enchKind(this.held().id) === 'tool' ? enchOf(this.held().d, 0) : 0;   // 「はやほり」
     let t = b.hard * (can ? 1.5 : 5) / (match ? tool.speed + (ef ? ef * ef + 1 : 0) : 1);
+    if (this.chi.suna && b.tool === 'shovel') t *= 0.5;   // 「ほりぬく力」
     if (this.headIn === 1) t *= 3;
     if (!this.onGround && !this.flying) t *= 2;
     if (match && tool.wide && !this.sneaking) t *= 1.9;
@@ -525,7 +527,7 @@ class Player {
       fxPuff(e.x + (this.x - e.x) * 0.25, e.y + e.h * 0.62, e.z + (this.z - e.z) * 0.25, kill ? 12 : 6, 1, 0.95, 0.75, { glow: true, speed: kill ? 5 : 3, life: 0.22, size: 0.07, up: 0.2, grav: 0, spread: 0.1 });
       if (crit) fxPuff(e.x, e.y + e.h * 0.7, e.z, 10, 1, 0.9, 0.3, { glow: true, speed: 3, life: 0.4, size: 0.06 });
       if (tool && tool.type !== 'lighter' && tool.type !== 'shears' && tool.type !== 'bow') this.wearHeld(tool.type === 'sword' ? 1 : 2);
-      this.exh += 0.1; ANA.hit(e, dmg, tool); WAZA.hit(e, dmg, crit, tool);
+      this.exh += 0.1; ANA.hit(e, dmg, tool); WAZA.hit(e, dmg, crit, tool); if (tool && (tool.type === 'pick' || tool.type === 'lighter')) TOCHI.chip(e, tool.type === 'pick' ? 1 : 2);
     }
   }
   // 友だちへの攻撃（ルールでオンのときだけ）
@@ -909,7 +911,7 @@ class Player {
   serialize() {
     const day = game.world ? game.world.day : 0, tr = {}; for (const k in this.trades) if (this.trades[k][0] === day) tr[k] = this.trades[k];   // きょうの分だけ のこす
     const ak = {}; for (const k in this.ask) if (day - this.ask[k][0] < 5) ak[k] = this.ask[k];
-    return { life: this.life, goal: this.goal, ana: this.ana, anaB: this.anaB, trades: tr, vil: this.vil, ask: ak, ride: this.ride, x: this.x, y: this.y, z: this.z, yaw: this.yaw, pitch: this.pitch, hp: this.hp, food: this.food, sat: this.sat, air: this.air, inv: this.inv, pack: this.pack, ate: Object.keys(this.ate).map(Number), dish: Object.keys(this.dish).map(Number), armor: this.armor, sel: this.sel, spawn: this.spawn, flying: this.flying, stats: this.stats, dead: this.dead, deathPos: this.deathPos, xpLv: this.xpLv, xpPt: this.xpPt, enchSeed: this.enchSeed, fx: this.fx, fish: this.fish };
+    return { chi: this.chi, chiSeen: this.chiSeen, life: this.life, goal: this.goal, ana: this.ana, anaB: this.anaB, trades: tr, vil: this.vil, ask: ak, ride: this.ride, x: this.x, y: this.y, z: this.z, yaw: this.yaw, pitch: this.pitch, hp: this.hp, food: this.food, sat: this.sat, air: this.air, inv: this.inv, pack: this.pack, ate: Object.keys(this.ate).map(Number), dish: Object.keys(this.dish).map(Number), armor: this.armor, sel: this.sel, spawn: this.spawn, flying: this.flying, stats: this.stats, dead: this.dead, deathPos: this.deathPos, xpLv: this.xpLv, xpPt: this.xpPt, enchSeed: this.enchSeed, fx: this.fx, fish: this.fish };
   }
   load(o) {
     for (const k of ['x', 'y', 'z', 'yaw', 'pitch', 'hp', 'food', 'sat', 'air', 'sel', 'spawn', 'flying', 'deathPos', 'xpLv', 'xpPt', 'enchSeed']) if (o[k] !== undefined) this[k] = o[k];
@@ -923,6 +925,7 @@ class Player {
     this.vil = {}; if (o.vil && typeof o.vil === 'object') for (const k in o.vil) { const r = o.vil[k]; if (Array.isArray(r)) this.vil[k] = [clamp(r[0] | 0, 0, 999), clamp(r[1] | 0, 0, 4)]; }
     this.ask = {}; if (o.ask && typeof o.ask === 'object') for (const k in o.ask) { const r = o.ask[k]; if (Array.isArray(r) && r.length === 4) this.ask[k] = r.map(n => n | 0); }
     this.ate = {}; this.dish = {}; for (const k of ['ate', 'dish']) if (Array.isArray(o[k])) for (const i of o[k]) if (ITEMS[i]) this[k][i] = 1;
+    this.chi = {}; if (o.chi && typeof o.chi === 'object') for (const k of TC_KEYS) if (o.chi[k]) this.chi[k] = 1; this.chiSeen = {}; if (o.chiSeen && typeof o.chiSeen === 'object') for (const k in o.chiSeen) if (/^-?\d+_-?\d+$/.test(k)) this.chiSeen[k] = 1;
     this.life = {}; if (o.life && typeof o.life === 'object') for (const q of LIFE) if (o.life[q[0]]) this.life[q[0]] = 1;
     this.fish = {}; if (o.fish && typeof o.fish === 'object') for (const f of FISH) { const q = o.fish[f[0]]; if (Array.isArray(q)) this.fish[f[0]] = [q[0] | 0, +q[1] || 0]; }
     this.ride = null; this.h = 1.8; if (o.ride && RIDE_EYE[o.ride.t]) { const q = o.ride; this.ride = { t: q.t, hp: +q.hp || 1, c: q.c | 0, s: q.s ? 1 : 0, tm: q.tm ? String(q.tm) : null, n: q.n | 0, yaw: +q.yaw || 0, wild: 0, rv: 0, walk: 0, walkAmp: 0 }; if (q.t === 'horse') this.h = 2.5; }

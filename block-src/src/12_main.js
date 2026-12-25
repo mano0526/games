@@ -59,6 +59,8 @@ const ACHS = [
   { id: 'diamond', title: 'ダイヤを見つける', hint: '地下深く（高さ15より下）を鉄のツルハシでほろう', icon: I.diamond },
   { id: 'dpick', title: 'ダイヤのツルハシ', hint: 'ダイヤ3こと棒2本。黒曜石がほれる', icon: I.diamond_pick },
   { id: 'obsidian', title: '黒曜石を手に入れる', hint: '溶岩のみなもとに水をかけるとできる。バケツが役に立つ', icon: B.obsidian },
+  { id: 'tochi', title: '土地のヌシに みとめられる', hint: '各地に 大きな ヌシが ねむっている。けはいを たどって しるしの場所へ。たおすと ふしぎな力が やどる', icon: I.jade },
+  { id: 'tochi4', title: '4つの力を そろえる', hint: '森・砂・雪・花の ヌシを ぜんぶ しずめる', icon: I.golden_apple },
   { id: 'altar', title: 'めざめの祭壇をつくる', hint: '黒曜石4・カゲのかけら4・ダイヤ1。置いて使うと…', icon: B.altar },
   { id: 'king', title: 'カゲの王をたおす', hint: '祭壇を使うと現れる。よろいと食べ物の準備を忘れずに', icon: B.crown_block },
   { id: 'flint', title: '火打ち金をつくる', hint: '砂利をほると ときどき出る「火打ち石」と、鉄インゴットで作る', icon: I.flint_steel },
@@ -211,7 +213,7 @@ const game = {
   },
   disposeWorld() {
     if (this.world) { this.world.dispose(); this.world = null; }
-    stopGenWorkers(); _activeWorld = null; ents = []; PT.n = 0; this.boss = null; RAID.on = false; RAID.seen = null; HEARTH.at = -99; HEARTH.w = null; HEARTH.list = []; this.limbo = [[], [], [], []]; this.arrive = null; ui.gateFx(0);
+    stopGenWorkers(); _activeWorld = null; ents = []; PT.n = 0; this.boss = null; TOCHI.reset(); RAID.on = false; RAID.seen = null; HEARTH.at = -99; HEARTH.w = null; HEARTH.list = []; this.limbo = [[], [], [], []]; this.arrive = null; ui.gateFx(0);
     ui.dark(false); ui.fade(false);
   },
   showTitle() {
@@ -266,7 +268,7 @@ const game = {
     if (this.online) { w.net = net; net.world = w; net.own = !!(net.known().find(o => o.code === net.code) || {}).own; }
     this.rules = Object.assign(this.defaultRules(meta.diff), meta.rules || {});
     if (this.online) net.applyTime();
-    if (!this.online) { this.gates = new Map(); if (Array.isArray(meta.gates)) for (const g of meta.gates) this.gateIn(g && g.id, g); }
+    if (!this.online) { this.gates = new Map(); if (Array.isArray(meta.gates)) for (const g of meta.gates) this.gateIn(g && g.id, g); TOCHI.done = {}; if (meta.tochi && typeof meta.tochi === 'object') for (const k in meta.tochi) TOCHI.doneIn(k, meta.tochi[k]); }
     this.soraDone = !!meta.sora; this.soraT = 0;
     restoreMobs(w, meta.mobs);
     if ((meta.dim | 0) && !(meta.player && meta.player.dead)) w.switchDim(meta.dim | 0);   // べつの世界でやめたときは、そこから（力つきていたら もとの世界から）
@@ -357,7 +359,7 @@ const game = {
     if (this.online) { net.savePlayer(); return Promise.resolve(); }
     const w = this.world; w.flushAll();
     const meta = { id: this.worldId, name: this.name, seed: w.seed, mode: player.mode, diff: this.diff, day: w.day, time: w.time, tick: w.tick, player: JSON.parse(JSON.stringify(player.serialize())), ach: Object.assign({}, this.ach), ended: this.ended, savedAt: Date.now(), ver: 2,
-      rules: Object.assign({}, this.rules), gv0: w.gv0, mobs: collectMobs(w), map: map.save(true), dim: w.dim, gates: [...this.gates.values()], sora: this.soraDone ? 1 : 0 };
+      rules: Object.assign({}, this.rules), gv0: w.gv0, mobs: collectMobs(w), map: map.save(true), dim: w.dim, gates: [...this.gates.values()], tochi: Object.assign({}, TOCHI.done), sora: this.soraDone ? 1 : 0 };
     if (w.rgv) meta.rgv = Object.fromEntries(w.rgv);
     const entries = []; for (const k of w.savedDirty) entries.push([k, w.saved.get(k)]); w.savedDirty.clear();
     this.saveChain = this.saveChain.then(() => storage.save(meta, entries)).catch((e) => { for (const [k] of entries) w.savedDirty.add(k); if (!this.saveWarned) { this.saveWarned = true; ui.toast('セーブに失敗しました。ブラウザの空き容量が足りないのかもしれません', 6); } });
@@ -454,7 +456,7 @@ const game = {
     ui.dayBanner(SEASON.text(day || this.world.day)); sfx('dawn');
   },
   summonBoss(x, y, z) {
-    if (this.boss && !this.boss.dead) { ui.toast('カゲの王はもう目を覚ましている'); return; }
+    if (this.boss && !this.boss.dead && this.boss.type === 'king') { ui.toast('カゲの王はもう目を覚ましている'); return; }
     if (this.diff === 0) { ui.toast('「のんびり」ではカゲの王は現れません'); return; }
     const w = this.world;
     let sx = x + 0.5, sz = z + 0.5, sy = null;
@@ -467,6 +469,7 @@ const game = {
     if (player.mode === 1) ui.toast('クリエイティブでは、カゲの王はおそってきません', 5);
   },
   bossDefeated(type) {
+    if (MOBS[type].tochi) { this.boss = null; return; }   // 土地のヌシの ごほうびは TOCHI.won
     this.boss = null; ui.dark(false); ui.flash(); sfx('victory'); this.shake = 0.4;
     if (type === 'hoshikui') {   // さいごのボス。ここで「おわりの画面」
       this.unlock('hoshikui');
@@ -649,7 +652,7 @@ const game = {
     tickEntities(w);
     // ボスがたおれたかは、ここ（生き物を動かしたすぐ後）で見る。あとの「ボスがいなければ出す」より先に見ないと、たおした瞬間に 次のボスが出てしまう
     if (this.boss && this.boss.dead) { if (this.boss.hp <= 0) this.bossDefeated(this.boss.type); else { this.boss = null; this.bossLost = 120; } }   // 倒した以外で消えた＝ほかの人の端末に移った
-    KARA.tick(w); HEARTH.tick(w); HOME.tick(w); COOK.tick(w); VIL.tick(w); ANA.tick(w);
+    KARA.tick(w); HEARTH.tick(w); HOME.tick(w); COOK.tick(w); VIL.tick(w); ANA.tick(w); TOCHI.tick(w); TOCHI.ram(w);
     WX.tick(w); NIGHT.tick(w);
     if (w.tick % 20 === 0) { sites.tick(w); spawnCycle(w); if (w.dim) this.dimTick(); else if (!this.ach.village && w.tick % 60 === 0) { const V = this.villageNear(player.x, player.z); if (V && Math.abs(V.x - player.x) < V.rad && Math.abs(V.z - player.z) < V.rad) { this.unlock('village'); ui.toast('村を見つけた！ サトビトに「使う」で 物を こうかんできる', 7); } } if (!this.ach.dog && w.tick % 100 === 0) { const me = meId(); for (const e of ents) if (e.type === 'dog' && e.tamer === me) { this.unlock('dog'); break; } } }
     if (w.tick % 10 === 0) map.mark();
@@ -736,7 +739,7 @@ const game = {
     if (net.on) drawPeers(w, cam);
     if (player.ride && !player.dead && this.state !== 'loading') drawRide(w, rideCode(player), player.ride.yaw, player.x, player.y, player.z, cam, player.ride.walk, player.ride.walkAmp);   // 自分の乗り物（自分の目線でも 見える）
     if (settings.view && !player.dead && this.state !== 'loading') drawSelf(w, cam);
-    WX.draw(w, cam); HEARTH.draw(w, cam, dt); takara.glow(w, cam, dt); NIGHT.draw(w, cam, dt);
+    WX.draw(w, cam); HEARTH.draw(w, cam, dt); takara.glow(w, cam, dt); TOCHI.draw(w, cam); NIGHT.draw(w, cam, dt);
     fishing.draw(cam);
     drawParticles(w, cam);
     const t = fishing.on ? null : player.target;
@@ -793,5 +796,5 @@ function startApp(data) {
   game.boot();
 }
 try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => { if (game.world && !game.isDemo) { game.save(); return { resume: game.online ? '@' + net.code : game.worldId }; } return {}; }); } catch (e) { }
-window.__kk = { ACHS, SEASON, SEASONAL, WAZA, WAND, LIFEZ, LIFE, GOAL, GOAL_MAKE, GOAL_SEQ, ANA, ANA_BO, VIL, VLV, COOK, CK, DISHES, CUISINE, HOME, kaguParts, sites, FLUID0: (x, y, z) => fluidAt(game.world, x, y, z), takara, SEA_FISH, seaSpawn, HEARTH, RAID, DECO, KARA, KM, fishing, FISH, sortStacks, pickW, SPAWN_NIGHT, SPAWN_RED, SPAWN_CAVE, NIGHT, nightKind, SONGS, SHAPE, GFX, FAR, farUpdate, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
+window.__kk = { get MOB_USED() { return MOB_USED; }, TOCHI, TC_ID, MOBS, ACHS, SEASON, SEASONAL, WAZA, WAND, LIFEZ, LIFE, GOAL, GOAL_MAKE, GOAL_SEQ, ANA, ANA_BO, VIL, VLV, COOK, CK, DISHES, CUISINE, HOME, kaguParts, sites, FLUID0: (x, y, z) => fluidAt(game.world, x, y, z), takara, SEA_FISH, seaSpawn, HEARTH, RAID, DECO, KARA, KM, fishing, FISH, sortStacks, pickW, SPAWN_NIGHT, SPAWN_RED, SPAWN_CAVE, NIGHT, nightKind, SONGS, SHAPE, GFX, FAR, farUpdate, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(startApp); else startApp((window.claude && window.claude.hot && window.claude.hot.data) || {});

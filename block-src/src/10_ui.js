@@ -420,7 +420,7 @@ const ui = {
   openNotes() {
     const box = $('notes'); box.innerHTML = ''; let next = true, done = 0;
     for (const b of $('noteTabs').children) b.classList.toggle('on', b.dataset.t === (this.noteTab || 'goal'));
-    if (this.noteTab === 'life') { LIFEZ.dex(box); this.showMenu('mNotes', true, true); return; }
+    if (this.noteTab === 'life') { LIFEZ.dex(box); TOCHI.list(box); this.showMenu('mNotes', true, true); return; }
     if (this.noteTab === 'cook') { this.paintCookDex(box); this.showMenu('mNotes', true, true); return; }
     if (this.noteTab === 'fish') { this.paintFishDex(box); this.showMenu('mNotes', true, true); return; }
     for (const a of ACHS) {

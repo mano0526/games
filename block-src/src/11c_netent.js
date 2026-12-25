@@ -81,7 +81,7 @@ function netTake(m) {
   if (MOBS[e.type].boss) bossSeen(e);
 }
 // ボスが自分の画面に現れた（体力バーを出す。暗くするのは カゲの王だけ）
-function bossSeen(e) { game.boss = e; game.bossLost = 0; ui.dark(e.type === 'king'); }
+function bossSeen(e) { if (MOBS[e.type].tochi) return; game.boss = e; game.bossLost = 0; ui.dark(e.type === 'king'); }
 
 // 矢をうったことを、同じ世界の近くの人に知らせる
 function netShot(s) {
@@ -90,7 +90,7 @@ function netShot(s) {
 }
 // ---- 送る側：自分が動かしているものの一覧 ----
 function entRec(e) {
-  if (e.kind === 'mob') return [e.nid, 0, e.type, r2(e.x), r2(e.y), r2(e.z), r2(e.yaw), Math.max(0, Math.ceil(e.hp)), (e.awake ? 1 : 0) | (e.swing > 0 ? 2 : 0) | (e.slam > 6 || e.fuse > 0 ? 4 : 0) | (e.onGround ? 8 : 0) | (e.breath ? 16 : 0) | (e.land ? 32 : 0) | (e.baby > 0 ? 64 : 0) | (e.sheared ? 128 : 0) | (e.sit ? 256 : 0) | (e.love > 0 ? 512 : 0) | (e.burnT > 0 ? 1024 : 0), e.type === 'sheep' || e.type === 'sakana' ? e.color | 0 : e.type === 'dog' ? (e.tamer || 0) : e.type === 'sato' ? e.vs : e.type === 'horse' ? (e.color & 7) | (e.saddle ? 8 : 0) | (e.tamer ? 16 : 0) : 0];
+  if (e.kind === 'mob') return [e.nid, 0, e.type, r2(e.x), r2(e.y), r2(e.z), r2(e.yaw), Math.max(0, Math.ceil(e.hp)), (e.awake ? 1 : 0) | (e.swing > 0 ? 2 : 0) | (e.slam > 6 || e.fuse > 0 ? 4 : 0) | (e.onGround ? 8 : 0) | (e.breath ? 16 : 0) | (e.land ? 32 : 0) | (e.baby > 0 ? 64 : 0) | (e.sheared ? 128 : 0) | (e.sit ? 256 : 0) | (e.love > 0 ? 512 : 0) | (e.burnT > 0 ? 1024 : 0), e.type === 'sheep' || e.type === 'sakana' ? e.color | 0 : e.type === 'dog' ? (e.tamer || 0) : e.type === 'sato' ? e.vs : e.type === 'horse' ? (e.color & 7) | (e.saddle ? 8 : 0) | (e.tamer ? 16 : 0) : MOBS[e.type].tochi ? TOCHI.code(e) : 0];
   if (e.kind === 'item') return [e.nid, 1, e.id, e.n, e.d, r2(e.x), r2(e.y), r2(e.z)];
   if (e.kind === 'falling') return [e.nid, 2, e.id, r2(e.x), r2(e.y), r2(e.z)];
   if (e.kind === 'primed') return [e.nid, 4, e.fuse | 0, r2(e.x), r2(e.y), r2(e.z)];
@@ -144,7 +144,7 @@ function puppetLook(e, r) {
   const b = r[8] | 0, baby = !!(b & 64);
   if (baby !== (e.baby > 0)) setBaby(e, baby ? 1e9 : 0);
   e.sheared = !!(b & 128); e.sit = !!(b & 256); if ((b & 512) && !(e.love > 0)) heartFx(e, 5); e.love = (b & 512) ? 100 : 0;
-  if (e.type === 'sheep' || e.type === 'sakana') e.color = clamp(r[9] | 0, 0, 15); else if (e.type === 'dog') e.tamer = typeof r[9] === 'string' ? r[9] : null; else if (e.type === 'sato') e.vs = (+r[9] || 0) >>> 0; else if (e.type === 'horse') { const q = r[9] | 0; e.color = q & 7; e.saddle = !!(q & 8); e.tamer = (q & 16) ? (e.tamer || '?') : null; }
+  if (MOBS[e.type].tochi) { e.st = r[9] & 7; e.ar = (r[9] >> 3) & 7; } else if (e.type === 'sheep' || e.type === 'sakana') e.color = clamp(r[9] | 0, 0, 15); else if (e.type === 'dog') e.tamer = typeof r[9] === 'string' ? r[9] : null; else if (e.type === 'sato') e.vs = (+r[9] || 0) >>> 0; else if (e.type === 'horse') { const q = r[9] | 0; e.color = q & 7; e.saddle = !!(q & 8); e.tamer = (q & 16) ? (e.tamer || '?') : null; }
 }
 function updPuppet(e, r) {
   if (e.kind === 'mob') {
@@ -172,7 +172,8 @@ function puppetTick(world, e) {
   e.x += (e.tx - e.x) * 0.45; e.y += (e.ty - e.y) * 0.45; e.z += (e.tz - e.z) * 0.45;
   if (e.kind === 'mob') {
     if (e.swing > 0) e.swing--;
-    if (e.slam > 0) { e.slam--; if (e.slam === 6 && MOBS[e.type].boss) kingSlamFx(e); }
+    if (e.slam > 0) { e.slam--; if (e.slam === 6 && MOBS[e.type].boss && !MOBS[e.type].tochi) kingSlamFx(e); }
+    if (MOBS[e.type].tochi) TOCHI.puppet(world, e);
     if (e.burnT > 0 && e.age % 2 === 0) fxPuff(e.x + (Math.random() - 0.5) * e.hw * 2, e.y + Math.random() * e.h, e.z + (Math.random() - 0.5) * e.hw * 2, 1, 1, 0.55 + Math.random() * 0.3, 0.15, { glow: true, speed: 0.3, life: 0.5, size: 0.08, up: 1.2, grav: 0 });   // もえている（動かしているのは ほかの人）
     if (e.type === 'gaikotsu') e.fuse = e.fuseOn ? Math.min(80, (e.fuse || 0) + 1) : 0;
     else if (e.type === 'zombi') { e.fuse = e.fuseOn ? Math.max(1, (e.fuse || 40) - 1) : 0; if (e.fuse) riseFx(world, e); }
@@ -208,6 +209,7 @@ net.onDm = function (raw) {
   const from = this.peers.get(m.f);
   switch (m.t) {
     case 'hit': { const e = ownEnt(m.n); if (e && e.kind === 'mob' && e.hurt <= 5) { e.hurt = 0; e.lastBy = m.f; e.pk = 1; e.hb = clamp(m.b | 0, 0, 200); e.hl = clamp(m.l | 0, 0, 3); hurtMob(e, +m.d || 1, +m.x || 0, +m.z || 0, m.k); } break; }   // たたいた側で間隔は見ているので、こちらでは少しゆるく受け付ける
+    case 'chip': { const e = ownEnt(m.n); if (e && e.kind === 'mob' && MOBS[e.type].tochi) TOCHI.chip(e, clamp(m.k | 0, 1, 2)); break; }
     case 'stun': { const e = ownEnt(m.n); if (e && e.kind === 'mob' && e.hp > 0) WAZA.stun(e, clamp(m.k | 0, 0, 40)); break; }
     case 'dmg': if (!player.dead) player.damage(+m.a || 0, +m.x || 0, +m.z || 0, +m.k || 0, String(m.s || '')); break;
     case 'pvp': if (game.rules.pvp && !player.dead) player.damage(+m.a || 0, +m.x || 0, +m.z || 0, +m.k || 0, from ? from.name : 'だれか'); break;

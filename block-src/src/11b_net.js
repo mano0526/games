@@ -148,6 +148,7 @@ const net = {
     game.gates = new Map();   // 門の一覧（全員共通）
     sub(R.child('gates'), 'child_added', (s) => game.gateIn(s.key, s.val()));
     sub(R.child('gates'), 'child_removed', (s) => game.gates.delete(s.key));
+    TOCHI.done = {}; for (const ev of ['child_added', 'child_changed']) sub(R.child('tochi'), ev, (s) => TOCHI.doneIn(s.key, s.val()));   // 土地のヌシを たおした日（全員共通）
     sub(R.child('pins'), 'child_added', (s) => map.pinIn(s.key, s.val()));
     sub(R.child('pins'), 'child_changed', (s) => map.pinIn(s.key, s.val()));
     sub(R.child('pins'), 'child_removed', (s) => map.pinOut(s.key));
@@ -200,6 +201,7 @@ const net = {
   async countAt(code) { try { return (await withTimeout(this.db.ref('np/block/w/' + code + '/pl').once('value'), 8000)).numChildren(); } catch (e) { return -1; } },
   async exists(code) { try { return (await withTimeout(this.db.ref('np/block/w/' + code + '/meta').once('value'), 8000)).val() !== null; } catch (e) { return null; } },
 
+  tochiSet(k, d) { if (this.on) this.root.child('tochi/' + k).set(d).catch((e) => this.fail(e)); },
   pinSet(id, v) { if (this.on) this.root.child('pins/' + id).set({ x: v.x, z: v.z, n: v.n, c: v.c, by: v.by }).catch((e) => this.fail(e)); },
   pinDel(id) { if (this.on) this.root.child('pins/' + id).remove().catch((e) => this.fail(e)); },
   gateSet(g) { if (this.on) this.root.child('gates/' + g.id).set({ d: g.d, x: g.x, y: g.y, z: g.z }).catch((e) => this.fail(e)); },
@@ -242,7 +244,7 @@ const net = {
     if (adopt) for (const [nid, e] of p.ents) {
       if (e === true || (e.kind !== 'mob' && e.kind !== 'item') || (e.kind === 'mob' && e.hp <= 0)) continue;
       e.remote = false; e.owner = null; e.nid = _nid++; e._ns = ''; e.vx = e.vy = e.vz = 0; got.push(nid); p.ents.set(nid, true);
-      if (e.kind === 'mob' && MOBS[e.type].boss) game.boss = e;
+      if (e.kind === 'mob' && MOBS[e.type].boss && !MOBS[e.type].tochi) game.boss = e;
     }
     this.dropPeer(p); this.peers.delete(pid);
     if (adopt) { this.recoverAl(pid, new Set(got)); if (got.length) this.dm(pid, { t: 'adopted', ids: got }); }   // もどってきたときに二重にならないよう、引き取った分を伝えておく

@@ -123,6 +123,11 @@ const MOBS = {
   rock: { name: 'イワコロ', hw: 0.4, h: 0.8, hp: 14, speed: 0, model: 'rock', voice: 'rock', hostile: true, dmg: 3, hop: true, drops: () => [[B.cobble, 1 + rnd(2)], [I.coal, rnd(2)], [B.ore_iron, Math.random() < 0.12 ? 1 : 0]] },
   wisp: { name: 'ヒトダマ', hw: 0.25, h: 0.55, hp: 8, speed: 2.4, model: 'wisp', voice: 'wisp', hostile: true, dmg: 3, fly: true, glow: true, drops: () => [[I.glow_dust, 1 + rnd(2)]] },
   king: { name: 'カゲの王', hw: 0.7, h: 4.1, hp: 160, speed: 2.0, model: 'king', voice: 'king', hostile: true, dmg: 7, boss: true, scale: 2.2, drops: () => [[B.crown_block, 1], [I.shadow_shard, 6], [I.diamond, 3], [I.golden_apple, 2]] },
+  // 土地のヌシ（動きと くわしい説明は 10l_nushi.js）
+  morinushi: { name: 'モリヌシ', tochi: 'mori', col: [0.5, 0.9, 0.35], hw: 1.0, h: 2.6, hp: 260, speed: 3.3, model: 'morinushi', voice: 'nmori', hostile: true, dmg: 6, boss: true, scale: 2, drops: () => [[I.diamond, 2], [I.golden_apple, 1], [I.raw_pork, 6]] },
+  sunanushi: { name: 'スナヌシ', tochi: 'suna', col: [1, 0.75, 0.3], hw: 1.1, h: 2, hp: 230, speed: 2.9, model: 'sunanushi', voice: 'nsuna', hostile: true, dmg: 5, boss: true, scale: 2, fireproof: true, drops: () => [[I.diamond, 2], [I.gold_ingot, 6], [I.golden_apple, 1]] },
+  yukinushi: { name: 'ユキヌシ', tochi: 'yuki', col: [0.6, 0.9, 1], hw: 1.0, h: 3.5, hp: 270, speed: 2.5, model: 'yukinushi', voice: 'nyuki', hostile: true, dmg: 6, boss: true, scale: 2, drops: () => [[I.diamond, 3], [I.jade, 3], [I.golden_apple, 1]] },
+  hananushi: { name: 'ハナヌシ', tochi: 'hana', col: [1, 0.55, 0.75], hw: 1.1, h: 2.2, hp: 250, speed: 0, model: 'hananushi', voice: 'nhana', hostile: true, dmg: 6, boss: true, scale: 2, drops: () => [[I.diamond, 2], [I.jade, 4], [I.golden_apple, 1]] },
   yumikage: { name: 'ユミカゲ', hw: 0.3, h: 1.95, hp: 18, speed: 2.2, model: 'yumikage', voice: 'yumi', hostile: true, dmg: 4, burns: true, drops: () => [[I.arrow, rnd(3)], [I.shadow_shard, rnd(2)], [I.bow, Math.random() < 0.06 ? 1 : 0]] },
   bakudake: { name: 'バクダケ', hw: 0.42, h: 1.2, hp: 18, speed: 2.1, model: 'bakudake', voice: 'dake', hostile: true, dmg: 26, drops: () => [[I.pop_powder, 1 + rnd(2)]] },
   itohaki: { name: 'イトハキ', hw: 0.4, h: 0.75, hp: 14, speed: 2.7, model: 'itohaki', voice: 'ito', hostile: true, dmg: 3, drops: () => [[I.string, 1 + rnd(2)]] },
@@ -161,7 +166,44 @@ function quadruped(o) {
   [['leg0', -lx, -lz], ['leg1', lx, -lz], ['leg2', -lx, lz], ['leg3', lx, lz]].forEach(([n, x, z]) => p.push(part(n, x - lw / 2, 0, z - lw / 2, x + lw / 2, o.legH, z + lw / 2, x, o.legH, z)));
   return p;
 }
+function nushiModels() {
+  // モリヌシ：背中に 木が 生えた 大イノシシ
+  const legs = (h, w, x, z0, z1) => [['leg0', -x, z0], ['leg1', x, z0], ['leg2', -x, z1], ['leg3', x, z1]].map(([n, a, z]) => part(n, a - w / 2, 0, z - w / 2, a + w / 2, h, z + w / 2, a, h, z));
+  MODELS.morinushi = [part('body', -6, 5, -8, 6, 15, 9, 0, 10, 0), part('hump', -5, 14, -8, 5, 18, 4, 0, 10, 0), part('moss', -5.5, 14.4, 2, 5.5, 16, 9.4, 0, 10, 0), part('trunk', -1, 17, -4, 1, 24, -2, 0, 10, 0), part('leafA', -4, 22, -7, 4, 27, 1, 0, 10, 0), part('leafB', -2.5, 27, -5.5, 2.5, 30, -0.5, 0, 10, 0),
+    part('head', -4.5, 5, -15, 4.5, 14, -7, 0, 11, -8), part('snout', -2.5, 5, -19, 2.5, 9.5, -15, 0, 11, -8), part('tuskL', -4, 5.5, -19.5, -2.6, 10.5, -17.5, 0, 11, -8), part('tuskR', 2.6, 5.5, -19.5, 4, 10.5, -17.5, 0, 11, -8), part('ear0', -5.5, 12, -11, -3, 16, -9.5, 0, 11, -8), part('ear1', 3, 12, -11, 5.5, 16, -9.5, 0, 11, -8),
+    part('glow0', -3.6, 10, -15.12, -1.8, 11.4, -15, 0, 11, -8), part('glow1', 1.8, 10, -15.12, 3.6, 11.4, -15, 0, 11, -8)].concat(legs(6, 3.4, 4, -5.5, 6.5));
+  // スナヌシ：岩のからの 大サソリ
+  const S = MODELS.sunanushi = [part('body', -6, 3, -6, 6, 9, 7, 0, 5, 0), part('shell0', -5, 9, -5, 5, 11, -1, 0, 5, 0), part('shell1', -5.5, 9, 0, 5.5, 11.6, 5, 0, 5, 0), part('head', -4, 3, -9, 4, 8, -6, 0, 5, -6), part('glow0', -3, 5.6, -9.12, -1, 7, -9, 0, 5, -6), part('glow1', 1, 5.6, -9.12, 3, 7, -9, 0, 5, -6),
+    part('clawaL', -9, 3.5, -12, -6.5, 6.5, -4, -6, 5, -4), part('clawbL', -11.5, 2.5, -19, -6, 7.5, -12, -6, 5, -4), part('clawcL', -10.5, 3.5, -23, -8.8, 6.5, -19, -6, 5, -4), part('clawdL', -7.6, 3.5, -22, -6, 6.5, -19, -6, 5, -4),
+    part('clawaR', 6.5, 3.5, -12, 9, 6.5, -4, 6, 5, -4), part('clawbR', 6, 2.5, -19, 11.5, 7.5, -12, 6, 5, -4), part('clawcR', 8.8, 3.5, -23, 10.5, 6.5, -19, 6, 5, -4), part('clawdR', 6, 3.5, -22, 7.6, 6.5, -19, 6, 5, -4),
+    part('tail0', -3, 5, 7, 3, 9.5, 12, 0, 6, 7), part('tail1', -2.5, 8, 11, 2.5, 14, 15, 0, 6, 7), part('tail2', -2.2, 13, 12, 2.2, 19, 15.5, 0, 6, 7), part('tail3', -2, 18, 8, 2, 22, 13, 0, 6, 7), part('sting', -1.2, 16.5, 5, 1.2, 21, 8, 0, 6, 7)];
+  for (let i = 0; i < 6; i++) { const s = i & 1 ? 1 : -1, z = -4 + (i >> 1) * 4; S.push(part('leg' + i + 'a', s > 0 ? 6 : -12, 6, z - 0.8, s > 0 ? 12 : -6, 7.6, z + 0.8, s * 6, 6, z), part('leg' + i + 'b', s > 0 ? 11 : -12.6, 0, z - 0.7, s > 0 ? 12.6 : -11, 7, z + 0.7, s * 6, 6, z)); }
+  // ユキヌシ：うでの長い 雪の大ザル。氷の板は 残りの まい数だけ 描く
+  MODELS.yukinushi = [part('leg0', -6, 0, -3, -1, 8, 3, -3.5, 8, 0), part('leg1', 1, 0, -3, 6, 8, 3, 3.5, 8, 0), part('body', -7, 7, -4.5, 7, 21, 4.5, 0, 8, 0), part('mane', -7.5, 17, -5, 7.5, 23, 5, 0, 8, 0), part('head', -4, 20, -8, 4, 28, 0, 0, 21, -3), part('snout', -2.5, 20.5, -9.6, 2.5, 24, -8, 0, 21, -3), part('brow', -4.4, 25.5, -8.8, 4.4, 27, -7, 0, 21, -3),
+    part('glow0', -3, 24, -8.12, -1.2, 25.4, -8, 0, 21, -3), part('glow1', 1.2, 24, -8.12, 3, 25.4, -8, 0, 21, -3), part('arm0', -11.5, 6, -2.5, -7, 21, 2.5, -8, 20, 0), part('fist0', -12.2, 1, -3.4, -6.4, 7, 3.4, -8, 20, 0), part('arm1', 7, 6, -2.5, 11.5, 21, 2.5, 8, 20, 0), part('fist1', 6.4, 1, -3.4, 12.2, 7, 3.4, 8, 20, 0),
+    part('ice0', -5, 9, -6.5, 5, 18, -4.6, 0, 8, 0), part('ice1', -13, 19, -3.6, -6, 25, 3.6, 0, 8, 0), part('ice2', 6, 19, -3.6, 13, 25, 3.6, 0, 8, 0), part('ice3', -5.5, 10, 4.6, 5.5, 20, 7, 0, 8, 0)];
+  // ハナヌシ：背中に 花が さいた 大ガエル
+  MODELS.hananushi = [part('body', -8, 2, -7, 8, 9, 8, 0, 3, 6), part('head', -7.5, 7, -10, 7.5, 12, 1, 0, 3, 6), part('jaw', -7, 3, -10.6, 7, 7, -2, 0, 6, 0), part('sac', -4.5, 1.6, -9.6, 4.5, 4.4, -4, 0, 3, 6), part('eyeL', -7, 11.6, -7, -3, 15, -3, 0, 3, 6), part('eyeR', 3, 11.6, -7, 7, 15, -3, 0, 3, 6), part('glow0', -6.2, 12.4, -7.12, -3.8, 14, -7, 0, 3, 6), part('glow1', 3.8, 12.4, -7.12, 6.2, 14, -7, 0, 3, 6),
+    part('pad', -6, 9, 0, 6, 10, 9, 0, 3, 6), part('petA', -4.5, 10, 2, 4.5, 12, 7, 0, 3, 6), part('petB', -2.5, 10, 0, 2.5, 12.6, 9, 0, 3, 6), part('core', -1.5, 12, 3, 1.5, 14, 6, 0, 3, 6), part('tongue', -1, 6, -50, 1, 7.2, -9, 0, 6.6, -9),
+    part('leg0', -11, 0, -7, -7.5, 5, -3.5, -8, 5, -5), part('leg1', 7.5, 0, -7, 11, 5, -3.5, 8, 5, -5), part('leg2', -12, 0, 0, -7, 7, 9, -8, 6, 6), part('leg3', 7, 0, 0, 12, 7, 9, 8, 6, 6)];
+}
+const NUSHI_PAL = {
+  morinushi: { _: ['#5b4330', '#6a4e38', '#4e3928', '#735640'], moss: ['#4f7a34', '#5d8a3e', '#44692c'], hump: ['#4f7a34', '#5d8a3e', '#44692c', '#6b4f39'], trunk: ['#4a3423', '#57402c'], leafA: ['#4c8f3a', '#5aa346', '#3f7a30', '#67b350'], leafB: ['#5aa346', '#6fbd57', '#4c8f3a'], snout: ['#a5765c', '#96694f'], tuskL: ['#efe6cf', '#dccfae'], tuskR: ['#efe6cf', '#dccfae'], leg: ['#46331f', '#3b2a19'], glow: ['#ffcf4a', '#ffe07a'] },
+  sunanushi: { _: ['#a87843', '#b9874e', '#976a39', '#c4945a'], shell: ['#8a5f38', '#7b5330', '#9a6c42'], head: ['#8a5f38', '#7b5330'], claw: ['#b9874e', '#a4713c', '#cf9c5e'], tail: ['#a87843', '#976a39', '#c4945a'], sting: ['#4a1f16', '#64291c', '#8c3a26'], leg: ['#74502f', '#664526'], glow: ['#ff6a3a', '#ff8e55'] },
+  yukinushi: { _: ['#e9eef2', '#dde5ec', '#f4f7f9', '#d2dce5'], head: ['#8fa3b5', '#7f94a7', '#9db0c0'], snout: ['#6f8496', '#627688'], brow: ['#f4f7f9', '#e2e9ef'], fist: ['#8fa3b5', '#7f94a7'], ice: ['#8fd3ef', '#a9e2f7', '#6fbfe2', '#d3f3fd'], glow: ['#5ae0ff', '#9af0ff'] },
+  hananushi: { _: ['#4f8f58', '#5c9f63', '#43804c', '#69ad6c'], jaw: ['#d9d59a', '#cfc98a', '#e4e0ac'], sac: ['#e9dfa8', '#f0e8ba'], eye: ['#6fb36a', '#5c9f63'], pad: ['#2f6b3c', '#397a46'], pet: ['#f29ac0', '#f7b3d0', '#e983b0'], core: ['#ffd65a', '#f2bd38'], tongue: ['#e0607a', '#cf4f69'], leg: ['#43804c', '#397341'], glow: ['#ffd23f', '#ffe27a'] },
+};
+function paintNushi(m, id, f, g) {
+  const Q = NUSHI_PAL[m], k = id in Q ? id : Object.keys(Q).find(q => q !== '_' && id.startsWith(q)) || '_', pal = CP(Q[k]); g.fill(pal);
+  if (k === 'glow') { if (m === 'hananushi' && f === 5) g.rect(g.w >> 1, 0, 1, g.h, C('#1d1406')); return; } const R0 = (n, c) => { for (let i = 0; i < n; i++) g.px(Math.floor(g.rng() * g.w), Math.floor(g.rng() * g.h), C(c)); };
+  if (f !== 2 && f !== 3) { for (let x = 0; x < g.w; x++) if (g.rng() < 0.6) g.px(x, g.h - 1, pal[pal.length - 2 < 0 ? 0 : 2 % pal.length]); }
+  if (m === 'morinushi') { if (k === '_' && f !== 3) for (let i = 0; i < g.w * g.h / 14; i++) { const x = Math.floor(g.rng() * g.w), y = Math.floor(g.rng() * (g.h - 2)); g.px(x, y, C('#3d2b1c')); g.px(x, y + 1, C('#3d2b1c')); } if (id === 'body' && f < 2) for (let x = 0; x < g.w; x++) for (let y = 0; y < 1 + g.rng() * 3; y++) g.px(x, y, C('#4f7a34')); if (id === 'snout' && f === 5) { g.rect(1, 1, 1, 2, C('#4a2f24')); g.rect(g.w - 2, 1, 1, 2, C('#4a2f24')); } if (k.startsWith('leaf')) R0(g.w * g.h / 9, '#f0c0d4'); if (k === 'leg' && f !== 2 && f !== 3) g.rect(0, g.h - 1, g.w, 1, C('#1f160d')); }
+  else if (m === 'sunanushi') { if (k === '_' || k === 'shell' || k === 'tail') { R0(g.w * g.h / 12, '#e0b67a'); if (f === 2) for (let y = 2; y < g.h; y += 4) g.rect(0, y, g.w, 1, C('#6b4727')); } if (k === 'claw' && f === 2) g.rect(0, 0, g.w, 1, C('#5d3d20')); }
+  else if (m === 'yukinushi') { if (k === '_') for (let i = 0; i < g.w * g.h / 10; i++) { const x = Math.floor(g.rng() * g.w), y = Math.floor(g.rng() * (g.h - 2)); g.px(x, y, C('#bccbd8')); g.px(x, y + 1, C('#bccbd8')); } if (k === 'ice') { for (let i = 0; i < Math.max(g.w, g.h); i++) { g.px(i, (i * 2 + 3) % g.h, C('#ffffff')); } R0(4, '#ffffff'); } if (id === 'snout' && f === 5) { g.rect(1, 0, g.w - 2, 1, C('#2c3742')); g.rect(1, 2, g.w - 2, 1, C('#38454f')); } }
+  else { if (k === '_' && f !== 3) for (let i = 0; i < g.w * g.h / 34; i++) { const x = Math.floor(g.rng() * (g.w - 2)), y = Math.floor(g.rng() * (g.h - 2)); g.rect(x, y, 2, 2, C('#2f6b3c')); } if (id === 'head' && f === 5) g.rect(0, g.h - 1, g.w, 1, C('#2a4f30')); if (k === 'pad' && f === 2) for (let y = 0; y < g.h; y++) g.px(g.w >> 1, y, C('#58a060')); }
+}
 function buildModels() {
+  nushiModels();
   MODELS.sheep = quadruped({ bw: 10, bh: 9, bd: 14, legH: 6, legW: 3, hw: 6, hh: 6, hd: 6, hy: 10 });
   MODELS.pig = quadruped({ bw: 10, bh: 8, bd: 14, legH: 5, legW: 4, hw: 8, hh: 8, hd: 7, hy: 6 });
   MODELS.pig.push(part('snout', -2, 7, -15, 2, 10, -13, 0, 10, -6));
@@ -264,6 +306,7 @@ function buildMobAtlas() {
 let MOB_USED = 0;
 function paintMob(m, id, f, g) {
   if (m.length === 3 && m.startsWith('pl')) { paintHuman(id, f, g, [0, +m[2] % 6, 0, +m[2], 0]); return; }
+  if (NUSHI_PAL[m]) { paintNushi(m, id, f, g); return; }
   if (id.startsWith('glow')) { const q = m === 'oogumo' ? ['#ff5a3c', '#ff7a52'] : m === 'gaikotsu' ? ['#7fd6ff', '#a6e6ff'] : m === 'zombi' ? ['#ffb347', '#ffc870'] : ['#fff2a8', '#fff8d0']; g.fill(CP(q)); return; }
   if (m === 'sakana') { g.fill(CP(f === 3 ? ['#ffffff', '#f2f2f2'] : f === 2 ? ['#a8a8a8', '#989898', '#b4b4b4'] : ['#d8d8d8', '#e6e6e6', '#cacaca'])); if (f < 2 && id === 'body') { g.rect(0, 0, g.w, 1, C('#9a9a9a')); g.rect(0, g.h - 1, g.w, 1, C('#ffffff')); for (let i = 1; i < g.w; i += 2) g.px(i, 2, C('#b0b0b0')); } if (f < 2 && id === 'nose') { g.px(0, 0, C('#101418')); g.px(1, 0, C('#f8f8f8')); } if (id === 'tail' && f < 2) for (let y = 0; y < g.h; y++) g.rect(0, y, g.w, 1, C(y & 1 ? '#a8a8a8' : '#c8c8c8')); return; }
   if (m === 'utsubo') { g.fill(CP(f === 3 || id === 'jaw' ? ['#d6c68a', '#c8b878'] : ['#7a6a2a', '#8c7a34', '#6a5a22'])); if (id !== 'jaw' && f !== 3) for (let i = 0; i < g.w * g.h / 7; i++) g.px(Math.floor(g.rng() * g.w), Math.floor(g.rng() * g.h), C(g.rng() < 0.6 ? '#3c3210' : '#c8b050')); if (id === 'head' && f < 2) { const x = f === 0 ? g.w - 3 : 2; g.px(x, 1, C('#f8f4d0')); g.px(x + (f ? -1 : 1), 1, C('#101010')); g.rect(0, g.h - 1, g.w, 1, C('#f4f0e0')); } if (id === 'head' && f === 5) { g.px(0, 1, C('#f8f4d0')); g.px(5, 1, C('#f8f4d0')); for (let x = 0; x < g.w; x += 2) g.px(x, g.h - 1, C('#ffffff')); } if (id === 'jaw' && f === 2) g.fill(CP(['#8a2a2a', '#a03838'])); return; }
@@ -493,11 +536,13 @@ function spawnMob(type, x, y, z) { return addEnt(mkMob(type, x, y, z)); }
 function hurtMob(e, dmg, fromX, fromZ, kb) {
   if (e.hurt > 0 || e.hp <= 0) return false;
   if (e.remote) {   // ほかの人が動かしている生き物：たたいたことを持ち主に伝える（体力は持ち主が決める）
+    if (MOBS[e.type].tochi && TOCHI.hurt(e, 1) === 0) return false;
     e.hurt = 10; sfxAt('hurt_' + MOBS[e.type].voice, e.x, e.y, e.z);
     fxPuff(e.x, e.y + e.h * 0.6, e.z, 5, 0.75, 0.1, 0.1, { speed: 2, life: 0.4, size: 0.05, grav: 10 });
     net.dm(e.owner, { t: 'hit', n: e.rnid, d: r2(dmg), x: r2(fromX), z: r2(fromZ), k: kb === undefined ? 5.5 : kb, b: e.hb | 0, l: e.hl | 0 }); e.hb = e.hl = 0;
     return true;
   }
+  if (MOBS[e.type].tochi) { dmg = TOCHI.hurt(e, dmg); if (!dmg) return false; }
   if (e.hb) { if (!MOBS[e.type].fireproof) e.burnT = Math.max(e.burnT | 0, e.hb); e.hb = 0; }   // 「もえる刃」「火の矢」
   if (e.hl) { e.loot = e.hl; e.hl = 0; }   // 「えものふやし」
   e.hp -= dmg; e.hurt = 10; e.awake = true;
@@ -573,6 +618,7 @@ function mobTick(world, e) {
   if (e.type === 'homurabi') { homurabiTick(world, e, canTarget, pdx, pdy, pdz, pd3, T); return; }
   if (e.type === 'ukikurage') { kurageTick(world, e, canTarget, pdx, pdy, pdz, pd3, T); return; }
   if (e.type === 'hoshikui') { hoshiTick(world, e, canTarget, T); return; }
+  if (d.tochi) { TOCHI.mob(world, e, T, canTarget); return; }
   if (d.boss) {
     kingTick(world, e, canTarget, pdx, pdz, pdist, pd3, T);
     wantYaw = e.moveYaw; wantSpeed = e.moving ? d.speed * (e.hp < e.maxHp / 2 ? 1.35 : 1) : 0; chasing = true;
@@ -739,7 +785,7 @@ function kingTick(world, e, canTarget, pdx, pdz, pdist, pd3, T) {
   }
 }
 // 弾の種類（dark）：0 ヒトダマ 1 カゲの王 2 ホムラビ（火がつく） 3 ウキクラゲ（当たると はじける） 4 ホシクイ
-const SHOT_COL = [[0.45, 0.8, 1], [0.55, 0.3, 1], [1, 0.55, 0.15], [1, 0.42, 0.12], [0.8, 0.7, 1], [1, 1, 1], [1, 1, 1], [0.95, 0.97, 0.92]], SHOT_SRC = ['ヒトダマ', 'カゲの王', 'ホムラビ', 'ウキクラゲ', 'ホシクイ', 'ユミカゲ', '矢', 'イトハキ'];
+const SHOT_COL = [[0.45, 0.8, 1], [0.55, 0.3, 1], [1, 0.55, 0.15], [1, 0.42, 0.12], [0.8, 0.7, 1], [1, 1, 1], [1, 1, 1], [0.95, 0.97, 0.92], [0.7, 0.92, 1]], SHOT_SRC = ['ヒトダマ', 'カゲの王', 'ホムラビ', 'ウキクラゲ', 'ホシクイ', 'ユミカゲ', '矢', 'イトハキ', 'ユキヌシ'];
 // 弾の種類（dark）：0〜4 光の弾、5 敵の矢、6 人の矢、7 イトハキの糸
 const ARROW_G = 20;   // 矢が落ちる速さ（ブロック/秒²）
 // 目から相手まで、かべに じゃまされずに見えるか
@@ -1031,6 +1077,7 @@ function drawArrow(world, e, x, y, z) {
   addColorBox(dynCol, _mm, -0.09, -0.012, 0.16, 0.09, 0.012, 0.34, 0.96 * r, 0.96 * g, 0.96 * b, 1);
   addColorBox(dynCol, _mm, -0.012, -0.09, 0.16, 0.012, 0.09, 0.34, 0.9 * r, 0.9 * g, 0.9 * b, 1);
 }
+const _po = {};
 function drawMob(world, e, x, y, z, alpha) {
   if (e.type === 'hoshikui') { drawHoshi(world, e, x, y, z, alpha); return; }
   const d = MOBS[e.type], model = MODELS[d.model], sc = (d.scale || 1) / 16 * (e.baby > 0 ? 0.55 : 1) * (e.big ? 1.6 : 1) * (e.fuse > 0 && e.type === 'bakudake' ? 1 + e.fuse / 30 * 0.28 : 1);
@@ -1048,10 +1095,11 @@ function drawMob(world, e, x, y, z, alpha) {
   const sheep = d.model === 'sheep', wc = sheep ? (e.sheared ? SHEARED_RGB : e.color ? TINT_RGB[e.color + 1] : null) : null;
   for (const p of model) {
     let rx = 0, ry = 0, rz = 0, ox = 0, oy = 0, oz = 0, pr = r, pg = g, pb = b;
-    const id = p.id, gl_ = id.charCodeAt(0) === 103 && id.startsWith('glow');
+    const id = p.id, gl_ = id.charCodeAt(0) === 103 && id.startsWith('glow'); let sz = 1;
     if (gl_) { pr = pg = pb = pile > 0.5 ? 0.5 : 2.2; _dynSky = 0; } else _dynSky = dsky;
     if (wc && id === 'body') { pr = r * wc[0]; pg = g * wc[1]; pb = b * wc[2]; }   // 毛の色（かられた後は はだの色）
     if (d.vehicle) { /* 動かない */ } else
+    if (d.tochi) { const o = _po; o.rx = o.ry = o.rz = o.ox = o.oy = o.oz = 0; o.sz = 1; if (!TOCHI.pose(e, id, t, sw, o)) continue; rx = o.rx; ry = o.ry; rz = o.rz; oy = o.oy; sz = o.sz; if (id.startsWith('ice')) { pr = r * 1.15; pg = g * 1.15; pb = b * 1.2; } } else
     if (d.model === 'sakana') { const q = SEA_FISH[(e.color | 0) % SEA_FISH.length][1]; pr = r * q[0]; pg = g * q[1]; pb = b * q[2]; const w = Math.sin(e.walk * 2.2); if (id === 'tail') ry = w * 0.6; else if (id === 'nose') ry = -w * 0.12; else if (id === 'pec0') rz = 0.5 + w * 0.3; else if (id === 'pec1') rz = -0.5 - w * 0.3; } else
     if (d.model === 'utsubo') { const k = id === 'head' || id === 'jaw' ? 0 : id === 'fin' ? 2 : id.charCodeAt(3) - 47; ox = Math.sin(e.walk * 1.5 - k * 1.05) * (0.4 + k * 0.75) - (k ? 0 : 0); ry = Math.cos(e.walk * 1.5 - k * 1.05) * 0.22; if (id === 'jaw') rx = e.swing > 0 ? -0.7 : -0.12 + Math.sin(t * 0.1) * 0.08; else if (id === 'head' && e.swing > 0) rx = 0.3; } else
     if (d.model === 'horse') {
@@ -1150,11 +1198,12 @@ function drawMob(world, e, x, y, z, alpha) {
       else if (id !== 'body') rx = e.headPitch + Math.sin(t * 0.05 + e.spinSeed0) * 0.06;
     }
     let M = _mm;
-    if (rx || ry || rz || ox || oy || oz) {
+    if (rx || ry || rz || ox || oy || oz || sz !== 1) {
       m4Translate(_mp, p.pv[0] + ox, p.pv[1] + oy, p.pv[2] + oz);
       if (ry) { m4RotY(_mt, ry); m4Mul(_mp, _mp, _mt); }
       if (rz) { m4RotZ(_mt, rz); m4Mul(_mp, _mp, _mt); }
       if (rx) { m4RotX(_mt, rx); m4Mul(_mp, _mp, _mt); }
+      if (sz !== 1) { m4Scale(_mt, 1, 1, Math.max(0.02, sz)); m4Mul(_mp, _mp, _mt); }
       m4Translate(_mt, -p.pv[0], -p.pv[1], -p.pv[2]); m4Mul(_mp, _mp, _mt);
       m4Mul(_mp, _mm, _mp); M = _mp;
     }
@@ -1450,12 +1499,14 @@ function mobEx(e) {
   if (e.tamer) { o.o = e.tamer; any = true; } if (e.sit) { o.t = 1; any = true; } if (e.breedCd > 0) { o.cd = e.breedCd; any = true; }
   if (e.type === 'sato') { o.v = e.vs; if (e.home) o.hm = e.home; any = true; }
   if (e.saddle) { o.sd = 1; any = true; } if (e.tameN > 0) { o.tn = e.tameN; any = true; }
+  if (e.hk) { o.nk = e.hk; o.nx = [r2(e.hx), r2(e.hz)]; any = true; }
   return any ? o : 0;
 }
 function applyEx(e, o) {
   if (!o || typeof o !== 'object') return;
   if (o.b > 0) setBaby(e, Math.min(24000, o.b | 0)); if (o.s) e.sheared = true; if (o.c > 0 && o.c < 16) e.color = o.c | 0;
   if (typeof o.o === 'string') e.tamer = o.o.slice(0, 40); if (o.t) e.sit = true; if (o.cd > 0) e.breedCd = Math.min(12000, o.cd | 0);
+  if (typeof o.nk === 'string' && MOBS[e.type].tochi) { e.hk = o.nk.slice(0, 16); if (Array.isArray(o.nx)) { e.hx = +o.nx[0] || 0; e.hz = +o.nx[1] || 0; } }
   if (o.sd) e.saddle = true; if (o.tn > 0) e.tameN = Math.min(9, o.tn | 0);
   if (o.v > 0) e.vs = o.v >>> 0; if (Array.isArray(o.hm) && o.hm.length === 5) e.home = o.hm.map(n => n | 0);
   if (e.type === 'sato' && e.home) { e.vst = (e.home[4] !== 1 && Math.abs(e.x - e.home[0] - 0.5) < 2.6 && Math.abs(e.z - e.home[2] - 0.5) < 2.6) ? 0 : 2; e.vt = 100 + rnd(500); e.vin = 0; }   // 家の中で しまわれたなら、家の中から
