@@ -37,4 +37,4 @@ export class Trial{
  stars(){return this.end<1?0:starOf(this.i,this.sec);}
 }
 export const starOf=(i,s)=>s==null?0:s<=TRIALS[i].star[0]?3:s<=TRIALS[i].star[1]?2:1;
-export const trialRun=(i,key,o={})=>{const d=TRIALS[i],K=['kurogane','shigure','hibana','nagi'],q=K.filter(k=>k!==key);return{pl:[{key,team:0,...o},...d.foes.map((f,j)=>({key:f.key||q[j%3],cpu:f.cpu,col:f.key===key?1:0,team:d.team?1:j+1}))],opt:{train:true,items:d.items||0,team:0}};};
+export const trialRun=(i,key,o={})=>{const d=TRIALS[i],K=['kurogane','shigure','hibana','nagi','misaki'],q=K.filter(k=>k!==key);return{pl:[{key,team:0,...o},...d.foes.map((f,j)=>({key:f.key||q[j%3],cpu:f.cpu,col:f.key===key?1:0,team:d.team?1:j+1}))],opt:{train:true,items:d.items||0,team:0}};};

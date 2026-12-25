@@ -64,7 +64,7 @@ export function drawLab(L,H,{txt,u,hw,hh,G,coarse,min}){const M=L.M,o=L.o,[a,b]=
    const m=f.move;if(f.st==='attack'&&m&&m.d&&!m.shot&&f.t<m.st+m.ac){const on=f.t>=m.st;for(const q of m.hb)if(q[2])circ(f.x+f.dir*q[0]*(f.c.h/1.8)**.5,f.y+q[1]*(f.c.h/1.8),q[2],on?'rgba(226,69,58,.45)':'',on?'#ff5a48':'rgba(230,176,60,.6)');}if(f.st==='attack'&&m?.counter&&f.t>=m.st&&f.t<m.st+m.ac)circ(f.x,f.y+1,1.1,'rgba(95,196,135,.25)','#5fc487');}
   for(const s of M.shots)circ(s.x,s.y,.35,'rgba(226,69,58,.4)','#ff5a48');}
  if(o.kb&&L.pathP&&L.pathT>0){const p=L.pathP;H.globalAlpha=Math.min(1,L.pathT/30);p.P.forEach(([x,y],i)=>{const [X,Y]=P(x,y);H.beginPath();H.arc(X,Y,(i===p.P.length-1?6:3.2)*u,0,7);H.fillStyle=p.ko?'#ff5a48':'#e9e2d4';H.fill();});H.globalAlpha=1;}
- const top=coarse&&hw>hh?96*u:50*u,F=(s,x,y,z,c,al='left',ft)=>txt(s,x,y,z*u,c,al,ft);
+ const top=coarse?(hw>hh?112*u:.125*hw+20*u):50*u,F=(s,x,y,z,c,al='left',ft)=>txt(s,x,y,z*u,c,al,ft);
  // 右上：技の数字
  if(o.fr){const h=L.hit,x=hw-16*u,w=246*u,y=top;H.fillStyle='rgba(10,13,16,.72)';H.fillRect(x-w,y,w,150*u);const r=(n,v,i,c='#f3ead8')=>{F(n,x-w+12*u,y+(24+i*21)*u,13.5,'#a39b8c');F(v,x-10*u,y+(24+i*21)*u,15,c,'right');};
   const m=h?.m,adv=L.adv;r('技',h?mvName(a.key,h.id)+(h.gd?'（守られた）':''):'—',0);r('出る／当たる／全体',m?`${m.st}／${m.ac}／${m.st+m.ac+m.rec}`:'—',1);r('ひび',h&&!h.gd?h.d.toFixed(1)+'%':'—',2);r('当てたあと',adv==null?'—':adv>0?`+${adv} 有利`:adv<0?`${adv} 不利`:'同時',3,adv>0?'#8fe0a8':adv<0?'#ff9a8a':'#f3ead8');r('場外になる ひび',h&&!h.gd?(h.ko?h.ko+'% から':'—'):'—',4,'#ffcf8a');r('いちばん長い コンボ',L.cb.max?`${L.cb.max}連・${L.cb.maxd.toFixed(0)}%`:'—',5);
