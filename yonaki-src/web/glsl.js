@@ -76,6 +76,12 @@ if(uDay>.5)vCol=vec3(uv1.x,1.-uv1.y,uv2.x);
 gl_Position=projectionMatrix*(viewMatrix*w);}`;
 export const FS = /*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vL;in vec2 vUv;`+COMMON+/*glsl*/`
 uniform sampler2D tC,tN,tEm,tLm,tLd,tMk;uniform vec3 uTint,uDc,uWc,uEc;uniform vec4 uM;/* 粗さ×,＋,金属,でこぼこ */uniform vec4 uK;/* よごれ,すれ,つや,すける */uniform float uSc,uEm,uLx,uLy,uWet;uniform vec4 uSoup;uniform vec3 uAb,uSs;uniform float uFlat;uniform float uTube;
+#ifdef CUT
+uniform float uCut;
+#endif
+#ifdef FACE
+uniform sampler2D tF;
+#endif
 #ifdef CLOTH
 uniform sampler2D tW;uniform vec4 uWv;/* 1mあたりの くり返し,織りの かたむき,織りの こい薄い,毛羽 */
 #endif
@@ -85,7 +91,11 @@ in vec2 vLm;
 #ifdef VCOL
 in vec3 vCol;
 #endif
-void main(){vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec3 V=normalize(cameraPosition-vP);vec2 uv=vUv/uSc;vec3 alb=vec3(1.);float al=1.;
+void main(){
+#ifdef CUT
+ if(vL.y>uCut)discard;
+#endif
+ vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec3 V=normalize(cameraPosition-vP);vec2 uv=vUv/uSc;vec3 alb=vec3(1.);float al=1.;
 #ifdef TEXC
  vec4 tc=texture(tC,uv);alb=tc.rgb;al=tc.a;
 #endif
@@ -115,6 +125,10 @@ void main(){vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec3 V=normalize(cam
  alb*=uTint;
 #ifdef SKN
  alb=mix(vec3(lum(alb)),alb,.80);
+#endif
+#ifdef FACE
+ // 肌：しわ・毛穴と、くぼみの 影。影の ふちは 血の色が にじむ
+ vec3 fc=texture(tF,uv).rgb;{mat3 tb=cot(Ng,vP,uv);N=normalize(tb*nm(fc.rg,1.));}float fo=clamp(fc.b*1.12,0.,1.);ro=clamp(ro+(1.-fo)*.18,.03,1.);vec3 fa=vec3(pow(fo,1.15),pow(fo,1.7),pow(fo,1.9));
 #endif
  float me=uM.z,ao=1.;
 #ifdef CLOTH
@@ -150,6 +164,9 @@ vec3 i0=ind;
 #ifdef CLOTH
  ind*=ao;
 #endif
+#ifdef FACE
+ ind*=fa;
+#endif
 #endif
 #ifdef SOUPY
  float dep=0.;if(uSoup.w>0.&&length(vP.xz-uSoup.xy)<uSoup.w)dep=max(0.,uSoup.z-vP.y)/max(V.y,.25);
@@ -161,9 +178,13 @@ vec3 i0=ind;
 #else
   float s=min(sh1(tSh,i,vP,Ng,.010,.0010),sh1(tSd,i,vP,Ng,.010,.0012));
 #ifdef SKN
-  vec3 w=clamp((n+vec3(.42,.20,.12))/(1.+vec3(.42,.20,.12)),0.,1.);w=w*w*(3.-2.*w)*.5+w*.5;c+=dif*uLC[i]*a/PI*w*mix(vec3(s),vec3(sqrt(s),s,s),.6);
+  vec3 w=clamp((n+vec3(.42,.20,.12))/(1.+vec3(.42,.20,.12)),0.,1.);w=w*w*(3.-2.*w)*.5+w*.5;
+#ifdef FACE
+  w*=mix(vec3(1.),fa,.6);
+#endif
+  c+=dif*uLC[i]*a/PI*w*mix(vec3(s),vec3(sqrt(s),s,s),.6);
 #elif defined(HAIR)
-  c+=dif*uLC[i]*a/PI*(max(n,0.)*.7+.3*max(.5+.5*n,0.))*s;
+  c+=dif*uLC[i]*a/PI*(max(n,0.)*.55+.15*max(.5+.5*n,0.))*s;
 #elif defined(SOFT)
   {float w=clamp((n+.18)/1.18,0.,1.);c+=dif*uLC[i]*a/PI*w*s
 #ifdef CLOTH
@@ -175,7 +196,7 @@ vec3 i0=ind;
 #endif
 #endif
 #ifdef HAIR
-  {vec3 T=normalize(tb0(vP,vUv,Ng));vec3 H=normalize(V+L);float th=dot(T,H);lq+=uLC[i]*a*s*(pow(max(0.,1.-sq(th+.08)),90.)*.020+alb*pow(max(0.,1.-sq(th-.10)),24.)*.10)*max(n*.6+.4,0.);}
+  {vec3 T=normalize(tb0(vP,vUv,Ng));vec3 H=normalize(V+L);float th=dot(T,H);lq+=uLC[i]*a*s*(pow(max(0.,1.-sq(th+.10)),140.)*.034+alb*pow(max(0.,1.-sq(th-.12)),30.)*.42)*max(n*.6+.4,0.);}
 #else
   if(n>0.){vec3 q=uLC[i]*a*s*spec(N,V,L,max(ro,.11),F0);
 #ifdef COAT
