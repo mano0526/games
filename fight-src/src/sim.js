@@ -2,6 +2,7 @@
    長さは 1/1000 m の整数、時間は 1/60 秒のコマ。状態 S は JSON にできる物だけで持つ。 */
 export const L=1,R=2,U=4,D=8,P1=16,P2=32,P3=64,SP=128,TH=256,IM=512,PA=1024,AS=2048,K1=4096,K2=8192,K3=16384; // クラシック：P1〜3＝弱中強パンチ、K1〜3＝弱中強キック／モダン：P1〜3＝弱中強
 export const OPEN=3800; // 開幕の間合い(mm)。2500→3000→3800（ユーザー指摘「もっと離していい」）。前ステップ1回では どの技も とどかず、ラッシュか とびこみで はじめて とどく
+export const STAGES=5; // 舞台の数（stage.js の LK）
 export const WALL=4600,ROUND=99*60,BAR=1000,DMAX=6000,SLV=10000,SMAX=30000;
 const BODY=430,GRAV=12,HB=330; // からだの半分のはば／重力／やられ判定の半分のはば
 
@@ -144,14 +145,34 @@ const ROUTE={l:['l','l','f_l'],m:['m','dm','f'],h:['h','f','s1']};      // ア�
 const nf=(c,x,f)=>({c,x,y:0,vx:0,vy:0,f,hp:CH[c].hp,dg:DMAX,bo:0,st:'idle',t:0,mv:'',n:0,hitn:0,conn:0,stun:0,jd:0,cmb:0,jug:0,
   buf:'',bk:0,bd:0,bt:0,bas:0,prev:0,used:0,dealt:0,lh:-999,pw:100,arm:0,rb:0,cv:0,rt:'',ri:0,rq:0,h:[],dt:0,dd:0,ps:0,pt:0,lo:0,aid:0,la:0,an:0,ex:100,ti:0,sl:1,lr:0,gk:''});
 export const TC={hp:1,dg:1,sg:1,ct:0}; // 練習の設定：体力を もどす／気力へらない／超必殺ゲージ満タン／ct 0ふつう 1カウンター 2スキに命中
-export function newMatch(c0,c1,need=2,training=0,md=[1,1],o=null){const S={fr:0,need,tr:training?1:0,tc:{...TC},md:[...md],win:[0,0],rd:0,ev:[],f:[],sg:[0,0],id:1};S.cs=[c0,c1];S.atk=[100,100];S.df=[100,100];if(o){S.atk=[...o.atk];S.df=[...o.df];S.sg=[...o.sg]}round(S);if(o)S.f.forEach((p,i)=>p.hp=Math.max(1,Math.floor(CH[p.c].hp*o.hp[i]/100)));return S}
-function round(S){S.rd++;S.ph='intro';S.pt=0;S.stop=0;S.time=ROUND;S.last=-1;S.pr=[];S.f=[nf(S.cs[0],-OPEN/2,1),nf(S.cs[1],OPEN/2,-1)];if(S.rd===1&&!S.tr)for(const p of S.f)p.st='enter'}
+export function newMatch(c0,c1,need=2,training=0,md=[1,1],o=null){const S={fr:0,need,tr:training?1:0,tc:{...TC},md:[...md],win:[0,0],rd:0,ev:[],f:[],sg:[0,0],id:1};S.cs=[c0,c1];S.atk=[100,100];S.df=[100,100];if(o?.fes)S.fes=o.fes;if(o?.atk){S.atk=[...o.atk];S.df=[...o.df];S.sg=[...o.sg]}round(S);if(o?.hp)S.f.forEach((p,i)=>p.hp=Math.max(1,Math.floor(CH[p.c].hp*o.hp[i]/100)));return S}
+/* ───── お祭りルール：ラウンドごとに お題が変わる（種 S.fes と 何ラウンド目かで 決まる。同じ お題は つづかない） ───── */
+export const RULES=[['bomb','花火玉','なぐって 相手へ とばせ！'],['wind','突風','風が かわるがわる 吹く'],['power','大一番','ダメージ 2.5倍'],['drive','気力 むげん','気力が へらない'],['super','超必 祭り','超必殺ゲージが どんどん たまる'],['moon','月の重力','高く とんで、長く うく'],['heal','吸血','あたえた ダメージの 半分 回復']];
+export const ruleOf=(fes,rd)=>RULES[(fes+(rd-1)*(1+(fes>>3)%6))%7][0];
+const rnd=(S,n)=>(Math.imul((S.fes^S.fr)+7,0x9E3779B1)>>>8)%n;
+export const BOMB={r:1050,dmg:1100,fuse:240,gap:150};
+function blast(S,I){const b=S.bm;S.bm=null;S.bt=BOMB.gap;ev(S,'boom',{x:b.x,y:b.y+250});for(let i=0;i<2;i++){const p=S.f[i],o=S.f[1-i];if(b.o===i||NOHURT[p.st]||Math.abs(p.x-b.x)>BOMB.r||p.y>1500)continue;
+  const dir=p.x===b.x?-p.f:p.x>b.x?1:-1,aw=dir>0?R:L,x=p.x,y=1000+p.y;S.stop=14;
+  if((FREE[p.st]||p.st==='block')&&p.y<=0&&I[i]&aw){set(p,'block');p.f=-dir;p.stun=24;p.vx=dir*90;pay(S,i,BAR);ev(S,'block',{i,x,y,big:true});continue}
+  const dmg=Math.floor(BOMB.dmg*(b.o<0?70:100)/100);p.hp=Math.max(0,p.hp-dmg);p.dealt=dmg;p.cmb=1;p.jug=1;p.an=1;p.la=S.id++;p.ex=70;p.rs=0;p.lh=S.fr;p.f=-dir;if(o.st==='throw')set(o,'idle');launch(p,dir*75,190);
+  ev(S,'hit',{i,x,y,dmg,big:true,sp:true,cmb:1,ko:p.hp<=0,dir,base:'bomb',sa:0,aid:p.la})}}
+function fes(S,I){const r=S.rule,F=S.f;
+  if(r==='super')for(let i=0;i<2;i++)sgain(S,i,45);
+  else if(r==='drive')for(const p of F){if(!p.bo)p.dg=DMAX}
+  else if(r==='wind'){const k=S.pt%420;if(k===60){S.wd=rnd(S,2)?1:-1;ev(S,'wind',{d:S.wd})}if(k===330)S.wd=0;if(S.wd)for(const p of F)if(p.st!=='thrown'&&p.st!=='throw'&&p.st!=='down')p.x=Math.max(-WALL,Math.min(WALL,p.x+S.wd*(p.y>0?34:p.st==='block'||p.st==='crouch'?8:17)))}
+  else if(r==='bomb'){const b=S.bm;if(!b){if(--S.bt<=0)S.bm={x:(rnd(S,7)-3)*700,y:4400,vx:0,vy:0,t:0,o:-1,aid:0};return}
+    b.t++;b.x+=b.vx;b.y+=b.vy;if(b.y>0||b.vy>0)b.vy-=6;if(b.y<=0){b.y=0;b.vy=b.vy<-40?Math.trunc(-b.vy*3/10):0;b.vx=Math.trunc(b.vx*8/10)}if(Math.abs(b.x)>WALL){b.x=Math.sign(b.x)*WALL;b.vx=-Math.trunc(b.vx/2)}
+    for(let i=0;i<2;i++){const p=F[i];if(p.st==='atk'&&b.aid!==p.aid){const m=CH[p.c].mv[p.mv],q=m.box;if(q&&p.t>=m.su&&p.t<m.su+m.ac&&hitBox([p.f>0?p.x+q[0]:p.x-q[1],p.f>0?p.x+q[1]:p.x-q[0],p.y+q[2]-200,p.y+q[3]],[b.x-320,b.x+320,b.y,b.y+1500])){b.aid=p.aid;b.o=i;b.vx=p.f*(m.dmg>=700?120:m.dmg>=450?95:70);b.vy=m.dmg>=700?62:48;b.t=Math.min(b.t,BOMB.fuse-70);S.stop=Math.max(S.stop,7);ev(S,'punt',{i,x:b.x,y:b.y+250})}}}
+    for(const q of S.pr)if(Math.abs(q.x-b.x)<450&&b.y<1500){b.o=q.o;b.vx=Math.sign(q.vx)*100;b.vy=50;q.dead=1;ev(S,'punt',{i:q.o,x:b.x,y:b.y+250})}
+    if(b.o>=0){const p=F[1-b.o],h=hurt(p);if(h&&hitBox([b.x-280,b.x+280,b.y,b.y+560],h)){blast(S,I);return}}
+    if(b.t>=BOMB.fuse)blast(S,I)}}
+function round(S){S.rd++;S.rule=S.fes?ruleOf(S.fes,S.rd):'';S.bm=null;S.bt=60;S.wd=0;S.ph='intro';S.pt=0;S.stop=0;S.time=ROUND;S.last=-1;S.pr=[];S.f=[nf(S.cs[0],-OPEN/2,1),nf(S.cs[1],OPEN/2,-1)];if(S.rd===1&&!S.tr)for(const p of S.f)p.st='enter'}
 const set=(p,st)=>{p.st=st;p.t=0};
 const FREE={idle:1,walkF:1,walkB:1,crouch:1,pg:1};
 export const isFree=p=>!!FREE[p.st];
 const STUN={hit:1,fly:1,flip:0,break:1,splat:1,crumple:1};
 const ev=(S,k,o)=>S.ev.push({k,...o});
-const pay=(S,i,n)=>{const p=S.f[i];if(S.tr&&S.tc.dg&&n>0)return;p.dg-=n;if(p.dg<=0){p.dg=0;if(!p.bo){p.bo=1;ev(S,'burn',{i,x:p.x,y:1200})}}};
+const pay=(S,i,n)=>{const p=S.f[i];if(n>0&&(S.tr&&S.tc.dg||S.rule==='drive'))return;p.dg-=n;if(p.dg<=0){p.dg=0;if(!p.bo){p.bo=1;ev(S,'burn',{i,x:p.x,y:1200})}}};
 const sgain=(S,i,n)=>{S.sg[i]=Math.min(SMAX,S.sg[i]+n)};
 const can=(p,n)=>!p.bo&&p.dg>=n;
 export const tot=p=>{const m=CH[p.c].mv[p.mv];return m.su+m.ac+m.re};
@@ -213,6 +234,8 @@ const wallNear=(p,dir)=>dir>0?p.x>WALL-1100:p.x<-WALL+1100;
 const JV=150,JG=8;
 const launch=(p,vx,vy)=>{p.vx=vx;p.vy=Math.trunc(vy*7/10);p.y=Math.max(p.y,1);set(p,'fly')};
 
+// お祭り：ダメージ2.5倍・吸血
+const fest=(S,i,d)=>{if(S.rule==='power')return Math.floor(d*5/2);if(S.rule==='heal'){const p=S.f[i];if(p.hp>0)p.hp=Math.min(CH[p.c].hp,p.hp+(d>>1))}return d};
 function applyHit(S,ai,di,m,opt){const a=S.f[ai],d=S.f[di],pj=!!opt.pj,hx=opt.x,hy=opt.y,inp=d.prev;
   const dir=opt.dir||(d.x===a.x?a.f:d.x>a.x?1:-1),aid=opt.aid||a.aid,rb=pj?0:a.rb;
   const rest=pj?0:Math.max(1,tot(a)-a.t),last=!m.multi||a.n>=m.multi[0];
@@ -242,7 +265,7 @@ function applyHit(S,ai,di,m,opt){const a=S.f[ai],d=S.f[di],pj=!!opt.pj,hx=opt.x,
   const at=d.st==='atk'||d.st==='throw'||d.st==='parry'||d.st==='recov'||d.st==='rush'||d.st==='dashF'||d.st==='dashB',dm=d.st==='atk'?CH[d.c].mv[d.mv]:null;
   const fc=S.tr&&di===1&&!was?S.tc.ct:0,pc=fc===2||at&&!was&&(dm?d.t>=dm.su+dm.ac:d.st!=='throw'||d.t>8),cc=fc>0||at&&!was;
   let sc=Math.floor(SCALE[Math.min(9,d.an-1)]*d.ex/100);if(m.sa)sc=Math.max(sc,20+m.sa*10);
-  dmg=Math.max(1,Math.floor(Math.floor(dmg*sc*(cc?120:100)/10000)*S.atk[ai]*S.df[di]/10000));
+  dmg=Math.max(1,Math.floor(Math.floor(dmg*sc*(cc?120:100)/10000)*S.atk[ai]*S.df[di]/10000));dmg=fest(S,ai,dmg);
   d.hp=Math.max(0,d.hp-dmg);d.dealt+=dmg;d.lh=S.fr;sgain(S,ai,gn*dmg);sgain(S,di,Math.floor(dmg*.7));
   if(!S.tr){if(pc)d.dg=Math.max(d.bo?0:1,d.dg-500);if(m.sa)d.dg=Math.max(d.bo?0:1,d.dg-Math.floor(500*m.sa/(m.multi?m.multi[0]:1)))}if(!a.bo)a.dg=Math.min(DMAX,a.dg+Math.floor(dmg*.25));
   d.f=-dir;S.stop=(m.multi&&!last?6:m.sa?20:m.sp||m.big?13:m.dmg>=500?11:9)+(pc?3:0);
@@ -289,7 +312,7 @@ function advance(S,i,inp){const p=S.f[i],o=S.f[1-i],c=CH[p.c],fwd=p.f>0?R:L;p.t+
        if(m.ch&&!p.bk&&p.t>=m.su+3&&(p.buf==='l'&&!p.bas||p.buf==='lp'||p.buf==='lk')){start(S,i,p.buf==='l'?(p.bd&D?'dl':'l'):(p.bd&D?CRO:STD)[p.buf]);break}}
      if(p.t>=T&&p.y<=0){p.vx=0;p.rb=0;p.cv=0;set(p,'idle')}break}
    case'throw':if(p.t>=THROW.su+THROW.ac+THROW.re+(p.conn?14:0)){p.gk='';set(p,'idle')}
-     if(p.conn&&p.t===28){const back=inp&(p.f>0?L:R);if(back)p.f=-p.f;const g=p.gk?c.mv[p.gk]:null,dm=Math.floor((g?g.dmg*p.pw:THROW.dmg*(o.pt?170:100))/100*S.atk[i]*S.df[1-i]/10000);o.x=p.x+p.f*600;o.hp=Math.max(0,o.hp-dm);o.dealt=dm;o.cmb=1;o.jug=9;o.lh=S.fr;o.y=g?160:500;launch(o,p.f*(g?g.kd[0]:80),g?g.kd[1]:190);S.stop=g?20:12;if(!g?.sa)sgain(S,i,2000);ev(S,'hit',{i:1-i,x:o.x,y:g?300:900,dmg:dm,big:true,thr:1,sp:g?1:0,sa:g?.sa||0,base:g?.base||'th',cmb:1,pc:!!o.pt,ko:o.hp<=0,dir:p.f})}
+     if(p.conn&&p.t===28){const back=inp&(p.f>0?L:R);if(back)p.f=-p.f;const g=p.gk?c.mv[p.gk]:null,dm=Math.floor((g?g.dmg*p.pw:THROW.dmg*(o.pt?170:100))/100*S.atk[i]*S.df[1-i]/10000*(S.rule==='power'?2.5:1));fest(S,i,S.rule==='heal'?dm:0);o.x=p.x+p.f*600;o.hp=Math.max(0,o.hp-dm);o.dealt=dm;o.cmb=1;o.jug=9;o.lh=S.fr;o.y=g?160:500;launch(o,p.f*(g?g.kd[0]:80),g?g.kd[1]:190);S.stop=g?20:12;if(!g?.sa)sgain(S,i,2000);ev(S,'hit',{i:1-i,x:o.x,y:g?300:900,dmg:dm,big:true,thr:1,sp:g?1:0,sa:g?.sa||0,base:g?.base||'th',cmb:1,pc:!!o.pt,ko:o.hp<=0,dir:p.f})}
      break;
    case'thrown':if(p.t<10&&p.buf==='th'&&!p.pt&&!o.gk){p.buf='';for(const q of[p,o]){set(q,'tech');q.vx=-q.f*95;q.conn=0}ev(S,'tech',{x:Math.trunc((p.x+o.x)/2),y:1200})}
      else if(o.st!=='throw')set(p,'idle');else{p.x=o.x+o.f*640;p.vx=0;const g=o.gk?CH[o.c].mv[o.gk].gr:null;if(g){const k=o.t-6,h=k<=0?0:k<13?Math.trunc(g[1]*k/13):k<18?g[1]:Math.trunc(g[1]*Math.max(0,22-k)/4);p.y=h;p.vy=0;p.x=o.x+o.f*(k<13?640-20*Math.max(0,k):k<18?380:380+Math.min(4,k-17)*150)}}break;
@@ -307,7 +330,7 @@ function advance(S,i,inp){const p=S.f[i],o=S.f[1-i],c=CH[p.c],fwd=p.f>0?R:L;p.t+
     if(o.st!=='thrown')p.f=o.x===p.x?p.f:o.x>p.x?1:-1;
     if(S.ph==='fight')control(S,i,inp);else{p.vx=0;if(p.st!=='idle')set(p,'idle')}}
   p.x+=p.vx;
-  if((p.y>0||p.vy>0)&&p.st!=='thrown'){p.y+=p.vy;p.vy-=p.st==='jump'||p.st==='atk'&&CH[p.c].mv[p.mv].air?JG:GRAV;
+  if((p.y>0||p.vy>0)&&p.st!=='thrown'){p.y+=p.vy;const g=p.st==='jump'||p.st==='atk'&&CH[p.c].mv[p.mv].air?JG:GRAV;p.vy-=S.rule==='moon'?g*5>>3:g;
     if(p.y<=0){p.y=0;p.vy=0;
       if(p.st==='fly'){set(p,'down');ev(S,'fall',{i,x:p.x})}
       else if(p.st==='jump'||p.st==='flip'||p.st==='atk'&&c.mv[p.mv].air){p.vx=0;p.lr=p.st==='atk'&&c.mv[p.mv].lr||3;set(p,'land');ev(S,'land',{i,x:p.x})}
@@ -377,7 +400,7 @@ export function step(S,in0,in1){S.fr++;S.ev=[];const I=[in0|0,in1|0];for(let i=0
     if(S.pt<66&&S.pt%3)return S}
   else if(S.ph==='over')return S;
   const x0=[S.f[0].x,S.f[1].x];advance(S,0,I[0]);if(S.stop>0&&S.f[0].st==='atk'&&CH[S.f[0].c].mv[S.f[0].mv].sa)return S;advance(S,1,I[1]);
-  if(S.ph==='fight'){if(!S.stop)collide(S,x0);
+  if(S.ph==='fight'){if(!S.stop)collide(S,x0);if(S.rule)fes(S,I);
     if(S.tr){if(S.tc.sg)S.sg=[SMAX,SMAX];for(const p of S.f)if(S.tc.hp&&S.fr-p.lh>60&&FREE[p.st]||p.hp<=0&&(p.st==='down'||FREE[p.st]))p.hp=CH[p.c].hp}
     else{const[a,b]=S.f,k=a.hp<=0||b.hp<=0;
      if(k||S.time<=0){const ra=a.hp*CH[b.c].hp,rb=b.hp*CH[a.c].hp;S.last=ra===rb?-1:ra>rb?0:1;

@@ -71,3 +71,12 @@
 - 失敗と原因：照らし合わせで「ずれた」と出た → 絵を描く時に 試合のデータへ `p.rg` を書きこんでいた。**絵の側から G に書かない。書く時は `hashOf` から外す**。
 - 試験：`x_rb.mjs`（遅れ・ゆれ・とりこぼし・速さのずれ・中継）、`x_net.cjs フォルダ [relay]`（2ページで 部屋→試合→再戦→退出。`?np=local`）。**本物の Firebase・はなれた回線では 一度も試せていない**（この環境から出られない）。公開は ユーザーの許可まち。
 - 登場（sim の状態 `enter`、1回戦だけ、66コマ）と 勝ちの動き（`win`）は キャラごと（`pose.js`）。勝ちぜりふは `solo.js` の `SAY[勝った人][相手]`。見る時は `test/pose.cjs 出力.jpg キャラ enter,win`。
+
+## 神社の舞台・達人・影・待つ間の練習・お祭りルール（2026-12-25〜26）
+- 舞台「紅葉の神社」「宵の神社」（`stage.js` の LK[3]・[4]、`v:1`）。絵は `model/alley/shrine.py`（alley.py の道具を読みこんで使う）→ `bake_sh.py` → `assets/sh_*`。描く順番：`env`（512×256）、`PART=fire back`、`PART=sky props`、`PART=fire props`、`mask`、`PART=sky back`（横3584・40サンプルで 10分くらい）。木・岩・草・写真は Poly Haven（CC0：tree_small_02／rock_moss_set_01／shrub_02／fern_02／grass_medium_01／rectangular_paving／japanese_stone_wall ほか。空は kloofendal_misty_morning_puresky）。葉の色は 物体ごとの色で そめる（形を 木の本数だけ 持つと メモリーが足りない）。
+- 場所の入れかえ：`PG[0]`＝路地だけの物、`PG[1]`＝神社だけの物。床と壁の絵は `TX`（共通の入れ物）の中身を かえる。もみじは `leaf`（大技で舞い上がる `gust`、突風 `blow()`）。
+- 舞台の数は `sim.js` の `STAGES`。設定の「おまかせ」は 番号 STAGES（前は 3 だったので `cfg.sn` で 直している）。
+- COMの強さ「達人」（`cpu.js` の lv 3）：反応を速くするのでなく 相手のくせ（起きあがりに なぐる/守る/とぶ、しゃがみ/立ちガード、とぶ回数）を おぼえて ねらう。試験 `test/lv.mjs`。
+- 影：アーケードを 一度も つづけずに 勝ちぬくと 6人目（自分と同じ技・達人・色4）。勝つと 色「影」（`SO.NC`＝色の数、記録は `kg`）。影の見た目は `realbody.js` の `uKg`。試験 `test/x_kage.cjs`。
+- オンラインで 相手を待つ間の練習（`waitGo`／`waitEnd`、`on.w`）。相手が来たら 自動で 部屋へもどる。
+- お祭りルール（COMと対戦・2人で対戦）：ラウンドごとに お題が変わる（`sim.js` の `RULES`・`fes`、見た目は `fesfx.js`）。種 `o.fes` で 全部決まるので リプレイも そのまま動く。花火玉は なぐった方向へ とび、相手に当たると はれつ。ガードもできる。試験 `test/x_fes.mjs`。

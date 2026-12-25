@@ -2,7 +2,7 @@
    じかに つながらない回線では、同じ物を Firebase 経由で送る（遅れは ふえるが 遊べる）。試合の中身は rollback.js。
    np/fight/r/{code}/ … m{v,t,pub} 部屋、p/0・p/1{id,name,c,col,md,rdy} 2人、go{n,c,col,md,st} 試合の始まり、
                         sg/{客のid}/o・a つなぐための合図、rl/0・1 中継 */
-import{LS}from'./audio.js';
+import{LS}from'./audio.js';import{STAGES}from'./sim.js';
 const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rid=n=>[...Array(n)].map(()=>AB[Math.random()*AB.length|0]).join(''),add=s=>new Promise((y,n)=>{const e=document.createElement('script');e.src=s;e.onload=y;e.onerror=()=>n(Error('読みこめない'));document.head.append(e)});
 export const esc=s=>String(s??'').slice(0,10).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 export const esc2=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -19,7 +19,7 @@ export class Room{constructor(ver,mine,cb){Object.assign(this,{ver,mine,cb,id:ri
   watch(){const w=(p,f)=>this.off.push(this.db.on(this.path(p),'value',(k,v)=>{if(!this.dead)f(v)}));
     w('m',v=>{if(!v&&this.m)this.end('相手が 部屋を とじました');this.m=v});
     w('p',v=>{const o=this.p[1-this.me]?.id;v=v||{};this.p=[v[0]||null,v[1]||null];const n=this.p[1-this.me];if(n&&n.id!==o){this.win=[0,0];this.link(n.id)}if(!n&&o){this.unlink();this.cb('left')}this.lb?.update({n:this.p[1]?2:1});
-      if(this.me===0&&this.p[0]?.rdy&&n?.rdy&&!this.busy){this.busy=1;const a=this.p;this.db.set(this.path('go'),{n:(this.go?.n||0)+1,c:[a[0].c,a[1].c],col:[a[0].col,a[1].col],md:[a[0].md,a[1].md],st:Math.random()*3|0})}this.cb('p')});
+      if(this.me===0&&this.p[0]?.rdy&&n?.rdy&&!this.busy){this.busy=1;const a=this.p;this.db.set(this.path('go'),{n:(this.go?.n||0)+1,c:[a[0].c,a[1].c],col:[a[0].col,a[1].col],md:[a[0].md,a[1].md],st:Math.random()*STAGES|0,fes:!this.pub&&a[0].fs?1+(Math.random()*9999|0):0})}this.cb('p')});
     w('go',v=>{if(!v||v.n===this.go?.n)return;const first=!this.go&&!this.p[this.me]?.rdy;this.go=v;if(!first){this.last=performance.now();this.cb('go',v)}});
     w('rl/'+(1-this.me),v=>{if(v)this.in(v)})}
   // じかに つなぐ：客のidごとに 1回ずつ（入れかわっても まざらない）

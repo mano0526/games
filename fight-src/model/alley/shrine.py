@@ -12,7 +12,7 @@ def photo(name,f,sc,box_=0,tint=(1,1,1),dark=.35,bump=.02,rough=1,moss=0,rot=(0,
     h=i('h',1);return q.fin(c,q.math('MULTIPLY',i('r',1),rough),q.bump(h,.9,bump))
 def toon(name,col,sc=2,rough=.45,wear=.25):   # 朱ぬりの 木
     q=M(name);n=q.noise(sc,dis=.8);g=q.noise(1,q.map(30,30,1.2),det=5);c=q.mix(q.ramp(n,.4,.7,0,.5),col,tuple(x*.45 for x in col));k=q.ramp(q.math('MULTIPLY_ADD',g,.35,q.noise(1.4,dis=1.4,det=12,ro=.7)),.80-wear*.3,.86-wear*.3);c=q.mix(k,c,(.10,.065,.04));return q.fin(c,q.mix(k,(rough,)*3,(.85,)*3),q.bump(q.math('ADD',q.math('MULTIPLY',g,.3),q.math('MULTIPLY',k,-.6)),.4,.006))
-pave=photo('pave','rectangular_paving',2.6,tint=(.92,.90,.86),dark=.30,bump=.02,moss=.35);gravel=photo('grv','gravel_floor_02',2.2,tint=(.95,.92,.88),dark=.25,moss=.15);swall=photo('sw','japanese_stone_wall',2.4,1,moss=.55,bump=.05);stone=photo('st_','rock_pitted_mossy',1.1,1,tint=(.95,.96,.98),dark=.3,bump=.012,moss=.3);step=photo('stp','stone_tiles_02',1.8,1,tint=(.8,.8,.8),moss=.45);cedar=photo('ced','japanese_cedar_planks',1.6,1,tint=(.55,.42,.34),dark=.5);dwood=photo('dw','dark_wood',1.5,1,tint=(.55,.42,.36));tile=photo('til','grey_roof_tiles',2.2,0,tint=(.55,.58,.62),dark=.35,bump=.05,moss=.25);bark=photo('brk','japanese_cedar_bark',1.8,1,bump=.05,moss=.3);ground=photo('gnd','forest_leaves_02',2.2,tint=(1.25,.85,.6),bump=.04)
+pave=photo('pave','rectangular_paving',2.6,tint=(1.25,1.2,1.12),dark=.45,bump=.03,moss=.42);gravel=photo('grv','gravel_floor_02',2.2,tint=(.95,.92,.88),dark=.25,moss=.15);swall=photo('sw','japanese_stone_wall',2.4,1,moss=.55,bump=.05);stone=photo('st_','rock_pitted_mossy',1.1,1,tint=(.95,.96,.98),dark=.3,bump=.012,moss=.3);step=photo('stp','stone_tiles_02',1.8,1,tint=(1.9,1.85,1.75),dark=.2,moss=.25);cedar=photo('ced','japanese_cedar_planks',1.6,1,tint=(.55,.42,.34),dark=.5);dwood=photo('dw','dark_wood',1.5,1,tint=(.55,.42,.36));tile=photo('til','grey_roof_tiles',2.2,0,tint=(.55,.58,.62),dark=.35,bump=.05,moss=.25);bark=photo('brk','japanese_cedar_bark',1.8,1,bump=.05,moss=.3);ground=photo('gnd','forest_leaves_02',2.2,tint=(1.25,.85,.6),bump=.04)
 red=toon('red',(.52,.045,.016));blk=simple('blk',(.02,.019,.02),.5,0,.4);gold=simple('gold',(.80,.52,.16),.28,1,.35,6,.1);white=simple('whi',(.72,.70,.64),.85,0,.3);straw=M('straw');straw=straw.fin(straw.mix(straw.noise(1,straw.map(40,40,40)),(.42,.29,.12),(.70,.54,.28)),.9,straw.bump(straw.noise(1,straw.map(70,70,12)),.6,.01));lanm=emit('lan',(1,.60,.26),5.0)
 # ───── 地面 ─────
 def grid(x0,x1,y0,y1,z,m,st=.12,amp=0):
@@ -23,7 +23,7 @@ box(0,2.83,.02,28,.18,.10,stone,b=.02)
 flm=pave;q=M.__new__(M);q.m=pave;q.t=pave.node_tree;q.co=[n for n in q.t.nodes if n.type=='TEX_COORD'][0].outputs['Object'];pud=q.ramp(q.noise(.55,q.map(1,2.0,1,loc=(3,1,0)),det=4,dis=.5),.60,.66,0,.55);damp=q.ramp(q.noise(.8,det=6),.45,.7,0,.6)
 # ───── 石の台・石段・鳥居 ─────
 TX0=.6
-for k in range(11):box(TX0,9.35+k*.42,.09+k*.17,3.7,.46,.18+k*.02,step,b=.02)
+for k in range(11):box(TX0,9.35+k*.42+2.5,(k+1)*.085,3.7,5.0,(k+1)*.17,step,b=.025),box(TX0,9.13+k*.42,(k+1)*.17-.022,3.74,.10,.05,stone,b=.015)
 for s in(-1,1):box(TX0+s*2.05,11.3,1.0,.42,4.6,2.0,stone,b=.05,rx=0)
 for x0,x1 in((-14,-1.45),(2.65,14)):
     w_=x1-x0;box((x0+x1)/2,9.6,.95,w_,.7,1.9,swall,b=.06);box((x0+x1)/2,9.45,1.95,w_,1.0,.16,stone,b=.04)
@@ -124,17 +124,20 @@ lf=[m for o in tr for m in o.data.materials if m and re.search('leav|leaf|twig',
 H0=max(o.dimensions.z for o in tr)
 TC={'r':(.62,.050,.018),'o':(.80,.20,.025),'y':(.82,.46,.05),'d':(.36,.028,.020),'g':(.14,.19,.035)};[leafcol(m) for m in set(lf)];LM=TC;print('面',sum(len(o.data.polygons) for o in tr))
 for x,y,z,h,k in((4.6,10.6,1.9,6.2,'r'),(9.6,10.2,1.9,7.2,'o'),(-2.6,12.0,1.9,6.5,'o'),(3.6,14.5,2.2,7.5,'y'),(-3.6,15.5,2.4,8.5,'r'),(7.0,14.8,2.2,8.6,'d'),(11.5,14,2.2,8.5,'y'),(-6.5,17,2.6,10,'y'),(-10,17.5,2.6,10,'r'),(5.2,19.5,3.0,9.5,'o'),(-2.4,20.5,3.4,9,'g'),(9.6,20.5,3.0,10.5,'r'),(14,18.5,2.6,10.5,'o'),(-13.5,18,2.6,10.5,'g'),(3.8,25,4.0,10,'r'),(-4.8,25,4.0,11,'o')):put(tr,x,y,z,h/H0,random.uniform(0,6.28),LM[k])
+for x,y,z,h in((-9.5,-8.5,0,9),(-6.5,-11,0,10),(-13,-6,0,10)):put(tr,x,y,z,h/H0,x,LM['r'])
 rk=load('rock_moss_set_01');sh=load('shrub_02');fe=load('fern_02');gr=load('grass_medium_01')
 for i in range(16):
     x=random.choice((random.uniform(3.4,12),random.uniform(-2.9,-1.5)));put(rk,x,9.0+random.uniform(-.15,.1),0,random.uniform(.5,1.0),random.uniform(0,6),pick=i)
 for i in range(34):x=random.uniform(2.9,13) if i%4 else random.uniform(-3,-1.6);put(random.choice((sh,fe,gr)),x,9.7+random.uniform(0,1.4),2.0,random.uniform(.8,1.5),random.uniform(0,6),pick=random.randrange(9))
 for i in range(10):put(random.choice((fe,gr)),random.uniform(4.6,9.2),5.2+random.uniform(-.6,.4),0,random.uniform(.7,1.2),random.uniform(0,6),pick=random.randrange(9))
 for x,y,s in((5.9,4.2,.9),(6.6,3.8,.6),(-5.9,4.0,.7)):put(rk,x,y,-.02,s*1.2,x,pick=int(s*10),g='back')
-# 山：遠くの 尾根
+# 山：遠くの 尾根（木の つぶつぶと 紅葉の まだら）
+def mtm(k,c):
+    q=M(f'mt{k}');n=q.noise([1.1,.8,.55][k],det=5,ro=.75);a=q.noise([.22,.13,.07][k],dis=.6);col=q.mix(q.ramp(a,.42,.62),c,(.30-.07*k,.12+.01*k,.05+.05*k));return q.fin(q.mix(q.ramp(n,.35,.65),tuple(x*.35 for x in c),col),1)
 for k,(y,h,c) in enumerate(((60,13,(.16,.13,.10)),(95,25,(.13,.15,.17)),(150,44,(.14,.18,.23)))):
     v=[];n=240
-    for i in range(n+1):x=(i/n-.5)*y*2.4;hh=h*(.62+.25*math.sin(x/y*5+k*2)+.12*math.sin(x/y*13+k)+.05*math.sin(x/y*37)+.025*math.sin(x/y*90+k)+.02*random.random());v+=[(x,y,-2),(x,y+h*.4,hh)]
-    mesh('mt',v,[(i*2,i*2+2,i*2+3,i*2+1) for i in range(n)],simple(f'mt{k}',c,.95,0,.4,.2))
+    for i in range(n+1):x=(i/n-.5)*y*2.4;hh=h*(.50+.25*math.sin(x/y*5+k*2)+.12*math.sin(x/y*13+k)+.05*math.sin(x/y*37)+.025*math.sin(x/y*90+k)+.02*random.random());v+=[(x,y,-2),(x,y+h*.4,hh)]
+    mesh('mt',v,[(i*2,i*2+2,i*2+3,i*2+1) for i in range(n)],mtm(k,c))
 # 落ち葉（床・石段・小物の足もと）
 def leaves(n,fn,g='back'):
     for key in'royd':
@@ -151,9 +154,9 @@ def spot():
 leaves(210,spot);leaves(420,lambda:(random.uniform(-10,11),random.uniform(2.8,9),-.02));leaves(160,lambda:(random.uniform(-1.2,2.4),9.2+(j:=random.randrange(11))*.42+random.uniform(-.1,.15),.20+j*.18));leaves(120,lambda:(random.uniform(2.7,12),random.uniform(9.0,9.9),2.03))
 # ───── 光 ─────
 w=D.worlds.new('w');sc.world=w;w.use_nodes=True;nt=w.node_tree;nt.nodes.clear();N=nt.nodes.new;L=nt.links.new
-tc=N('ShaderNodeTexCoord');mp=N('ShaderNodeMapping');mp.inputs['Rotation'].default_value=(0,0,math.radians(float(os.environ.get('SKYROT','40'))));env=N('ShaderNodeTexEnvironment');env.image=D.images.load(f'{TM}/sky.hdr');bg=N('ShaderNodeBackground');bg.inputs[1].default_value=float(os.environ.get('SKY','.9'));ow=N('ShaderNodeOutputWorld');L(tc.outputs['Generated'],mp.inputs[0]);L(mp.outputs[0],env.inputs[0]);L(env.outputs[0],bg.inputs[0]);L(bg.outputs[0],ow.inputs[0])
+tc=N('ShaderNodeTexCoord');mp=N('ShaderNodeMapping');mp.inputs['Rotation'].default_value=(0,0,math.radians(float(os.environ.get('SKYROT','40'))));env=N('ShaderNodeTexEnvironment');env.image=D.images.load(f'{TM}/sky.hdr');bg=N('ShaderNodeBackground');bg.inputs[1].default_value=float(os.environ.get('SKY','.55'));ow=N('ShaderNodeOutputWorld');L(tc.outputs['Generated'],mp.inputs[0]);L(mp.outputs[0],env.inputs[0]);L(env.outputs[0],bg.inputs[0]);L(bg.outputs[0],ow.inputs[0])
 exec(SRC[SRC.index('def light('):SRC.index("light('SUN'")])
-light('SUN',(-7,-5.5,8.5),(0,0,0),5.2,(1,.83,.62),.03)
-light('SUN',(9,30,13),(0,0,0),2.6,(1,.66,.38),.05)
+light('SUN',(-7,-6.5,6.6),(0,0,0),7.5,(1,.78,.52),.012)
+light('SUN',(9,30,13),(0,0,0),5,(1,.66,.38),.03)
 fire=light('POINT',(-5.1,5.0,3.2),(0,0,0),30,(1,.55,.22),.2,'fire');light('POINT',(-5.0,2.9,1.5),(0,0,0),7,(1,.5,.2),.1,'fire');light('POINT',(5.35,2.9,1.5),(0,0,0),7,(1,.5,.2),.1,'fire')
 exec(SRC[SRC.index('# ───── 焼く ─────'):])

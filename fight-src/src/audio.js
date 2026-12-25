@@ -57,6 +57,8 @@ const F={
  burn:t=>{O(t,.6,500,60,.6,'sawtooth');N(t,.5,1500,.6,.5,'lowpass',150)},
  go:t=>{for(const f of[392,523,784])O(t,.5,f,f,.22,'square');N(t,.25,3000,.4,.5)},
  ready:t=>{O(t,.25,262,262,.25,'square');O(t+.3,.25,262,262,.25,'square')},
+ boom:t=>{N(t,.09,5200,.4,1.3);O(t,.6,140,26,1.5,'triangle');N(t+.02,.9,1400,.4,1.1,'lowpass',70);for(let i=0;i<9;i++)N(t+.28+Math.random()*.7,.05,3000+Math.random()*3000,2,.28)},
+ wind:t=>{N(t,1.6,500,.8,.55,'bandpass',1500);N(t+.5,2.2,900,1.2,.35,'bandpass',420)},
  ko:t=>{F.hit3(t);O(t+.05,1.4,95,26,1.3,'sawtooth');N(t+.05,1.2,1800,.4,.8,'lowpass',60)},
  win:t=>[523,659,784,1047,784,1047].forEach((f,i)=>O(t+i*.11,i===5?.6:.16,f,f,.22,'square')),
  ui:t=>O(t,.06,660,880,.2,'square'),ok:t=>{O(t,.07,660,660,.22,'square');O(t+.07,.14,990,990,.22,'square')}};
