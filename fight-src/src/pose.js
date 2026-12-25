@@ -47,7 +47,7 @@ export const CM=[{l:['jabB',8,40],m:['gyaku',5,31],hp:['crossA',2,42],h:['mawash
  {l:['jabB',8,40],m:['crossC',5,42],h:['swing',4,47,,{tail:[.35,.10,.55,.40]}],hp:['push',8,46,,{bite:1}],lk:['lowk',6,46],mk:['maeL',5,50],clp:['crj',7,31],cmp:['crp',5,31],chp:['upper',5,34],
   dl:['lk1',10,34],dm:['swing',9,47,,{low:['low1',10,41,49],dn:.55,cr:1}],dh:['swing',4,47,,{tail:[1,-.34,.52,-.42],cr:1}],fm:['chop',2,40,,{low:['lun',12,52,68],rch:[.35,-.1]}],
   jp:['jabB',10,36,,{low:AIR,dn:.6}],jl:['jabB',10,36,,{low:AIR,dn:.75}],jmp:['crossC',6,38,,{low:AIR,dn:.7}],jh:['chop',8,34,,{low:AIR,dn:.2,rch:[.4,0]}],jhp:['chop',8,34,,{low:AIR,dn:.35,rch:[.4,0]}],jmk:['jkick',6,30],
-  n:['push',8,46,,{spit:1}],f:['push',8,46,,{spit:2,cr:1}],s1:['push',8,46,,{spit:1,hold:1}],d:['swing',4,47,,{tail:[.55,.85,.36,.31]}],b:['swing',4,47,,{tail:[1,-.34,.66,-.42],cr:1}],k:['swing',4,47,,{tail:[.45,.05,.28,.34]}],
+  n:['push',8,46,,{spit:1}],f:['push',8,46,,{spit:2,cr:1}],s1:['push',8,46,,{spit:2,hold:1}],d:['swing',4,47,,{tail:[.55,.85,.36,.31]}],b:['swing',4,47,,{tail:[1,-.34,.66,-.42],cr:1}],k:['swing',4,47,,{tail:[.45,.05,.28,.34]}],
   im:['crossB',2,42],rv:['crossB',4,42],s2:['swing',4,47,,{tail:[.55,.0,.42,.20]}],s3:['push',8,46]}];
 /* しっぽ技：[回る角度, しっぽを ぴんと のばす強さ0〜1, 上げ下げ, ふみこみ]。当たる瞬間に 半回転＝しっぽが 相手を向く */
 export function tailPose(p){if(p.st!=='atk')return null;const m=CH[p.c].mv[p.mv],op=CM[p.c][m.base]?.[4];if(!op?.tail)return null;const t=p.t,su=m.su,N=m.multi?m.multi[0]:1,g=m.multi?m.multi[1]:0,hit=su+Math.min(1,m.ac-1),PI=Math.PI,w=Math.max(3,Math.round(su*.45)),lh=hit+(N-1)*g,L=16,H=PI+op.tail[3];

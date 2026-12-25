@@ -46,7 +46,7 @@ def croc():
     d=su(d,el(0,-.12,-.050,.116,.15,.114),.05);d=su(d,el(0,-.215,-.028,.150,.105,.108),.08);d=sd(d,el(.016,.050,.330,.005,.006,.009),.004);d=sd(d,el(.064,.062,.050,.014,.013,.020),.006)
     hv,ht,_,_=marching_cubes(d,0,spacing=(h,h,h));hv+=[gx[0],gy[0],gz[0]];hv=smooth(hv,ht,2,.4);Nh=normals(hv,ht)
     if (Nh*(hv-hv.mean(0))).sum(1).mean()<0:ht=ht[:,::-1];Nh=-Nh
-    lx,ly,lz=hv.T;ax=np.abs(lx);m1=noise3(hv,16,4);m2=noise3(hv,40,6);bl=np.clip(sm(-.030,-.052,ly)*sm(.35,-.1,Nh[:,1])+sm(-.02,-.055,ly)*(lz<.02)*sm(-.02,.03,lz+.03),0,1)*sm(-.13,-.03,lz);c=skin_(hv,np.c_[Nh[:,0],Nh[:,1],-np.clip(Nh[:,1],0,1)],bl,m1,m2)
+    lx,ly,lz=hv.T;ax=np.abs(lx);m1=noise3(hv,16,4);m2=noise3(hv,40,6);bl=np.clip(sm(-.030,-.052,ly)*sm(.35,-.1,Nh[:,1])+sm(-.02,-.055,ly)*(lz<.02)*sm(-.02,.03,lz+.03),0,1)*sm(-.13,-.03,lz);bl=np.maximum(bl,sm(-.075,-.095,ly)*sm(-.05,.35,Nh[:,2]));c=skin_(hv,np.c_[Nh[:,0],Nh[:,1],-np.clip(Nh[:,1],0,1)],bl,m1,m2)
     bar=(lz>.115)*(ly<-.0)*(ly>-.09)*sm(.55,.75,np.sin(lz*95+2*m1));c=mixc(c,DRK,bar*.5);zz=np.clip(lz,.03,.34);mg=np.abs(ly-(-.033+.006*np.sin(zz*52+1.2)));mo=sm(.0075,.0045,mg)*(lz>.01);c=mixc(c,[.16,.07,.06],mo)
     hv2=hv*k+O;wh_=np.zeros((len(hv),len(BN)));u=sm(-.09,-.18,ly);wh_[:,IDX['Head']]=1-u;wh_[:,IDX['Neck']]=u*(1-sm(-.18,-.26,ly)*.7);wh_[:,IDX['Spine2']]=u*sm(-.18,-.26,ly)*.7;wy=-.033+.006*np.sin(zz*52+1.2);jw=(ly<wy)*sm(-.015,.040,lz-.35*np.clip(-ly-.085,0,1))*np.where(lz>.075,1,sm(-.115,-.085,ly));wh_=np.c_[wh_*(1-jw)[:,None],jw];M.add(hv2,ht,lin(c),.46,0,SCALE,wh_,Nh)
     Hd=IDX['Head'];wd=lambda z:np.interp(z,gz,hw[0,0])

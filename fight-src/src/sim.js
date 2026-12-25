@@ -143,7 +143,7 @@ export const CH=[
    lk:{n:'けたぐり',su:6,ac:3,re:12,oh:2,ob:-3,dmg:300,kb:36,box:[100,1230,250,1000],c:1},
    mk:{n:'つきとばし蹴り',su:10,ac:4,re:18,oh:3,ob:-4,dmg:700,kb:85,box:[100,1500,700,1600]},
    dl:{n:'足づめ',su:6,ac:3,re:9,oh:2,ob:-3,dmg:250,kb:32,box:[100,1110,0,650],lv:'l',c:1,ch:1},
-   dm:{n:'地はい爪',su:9,ac:3,re:19,oh:1,ob:-5,dmg:550,kb:48,box:[100,1420,0,600],lv:'l',c:1},
+   dm:{n:'低い爪',su:9,ac:3,re:19,oh:4,ob:-4,dmg:550,kb:48,box:[100,1420,0,600],lv:'l',c:1},
    dh:{n:'尾ばらい',su:12,ac:5,re:24,oh:0,ob:-11,dmg:900,kb:55,box:[100,1900,0,450],lv:'l',kd:[30,120],big:1},
    fm:{n:'おおいかぶさり',su:23,ac:3,re:18,oh:3,ob:-4,dmg:650,kb:40,box:[100,1380,400,1900],lv:'o',mv:[4,22,24],big:1},
    clp:{n:'しゃがみ小爪',su:5,ac:3,re:9,oh:3,ob:-2,dmg:300,kb:32,box:[100,1110,400,1050],c:1,ch:1},
@@ -160,7 +160,7 @@ export const CH=[
    d:{n:'しっぽ返し',cmd:'623',su:7,ac:8,re:36,oh:0,ob:-28,dmg:1150,kb:110,sp:1,box:[-300,1250,300,2500],kd:[110,240],big:1,v:{l:{su:6,dmg:1100,ob:-24},h:{su:10,re:42,dmg:1400,ob:-34},o:{inv:[0,14],dmg:1550}}},
    b:{n:'引き尾',cmd:'かんたん操作だけ',su:18,ac:5,re:20,oh:0,ob:-4,dmg:800,kb:90,sp:1,box:[100,2050,0,600],mv:[3,15,-62],lv:'l',kd:[60,130],big:1},
    k:{n:'大尾車',cmd:'236K',su:17,ac:22,re:22,oh:0,ob:-8,dmg:480,kb:60,sp:1,box:[-800,1650,500,1500],mv:[6,36,40],multi:[2,11],kd:[120,180],big:1,v:{l:{su:14,ac:11,multi:[1,11],mv:[5,22,34],dmg:850,ob:-7},h:{su:19,ac:33,multi:[3,11],mv:[7,49,48],dmg:430,ob:-11},o:{su:14,ac:33,multi:[3,11],mv:[5,45,56],dmg:450,ob:-5,kd:[70,260],jp:1}}},
-   s1:{n:'大水流',su:9,ac:30,re:40,oh:0,ob:-22,dmg:400,sp:1,sa:1,kb:34,box:[300,7000,900,1800],inv:[0,9],multi:[5,6],kd:[110,170],beam:1},
+   s1:{n:'大水流',su:9,ac:30,re:40,oh:0,ob:-22,dmg:400,sp:1,sa:1,kb:34,box:[300,7000,700,1500],inv:[0,9],multi:[5,6],kd:[110,170],beam:1},
    s2:{n:'尾の大嵐',su:10,ac:44,re:34,oh:0,ob:-24,dmg:660,sp:1,sa:2,kb:55,box:[-900,1800,0,1700],inv:[0,13],mv:[4,50,56],multi:[4,11],kd:[80,250],jp:1},
    s3:{n:'奥義・死の大回転',su:8,ac:4,re:62,oh:0,ob:0,dmg:4000,sp:1,sa:3,kb:0,gr:[1480,900],inv:[0,12],kd:[70,190],big:1}}}
 ];
@@ -255,7 +255,7 @@ function hurt(p,pj){ // やられ判定 [x0,x1,y0,y1]
   let top=1650;
   if(p.st==='atk'){const m=CH[p.c].mv[p.mv];if(m.inv&&p.t>=m.inv[0]&&p.t<m.inv[1])return null;if(pj&&m.pinv&&p.t>=m.pinv[0]&&p.t<m.pinv[1])return null;
     if(m.low)top=850;else if(m.cr)top=1100}
-  if(p.st==='crouch'||(p.st==='block'||p.st==='pg'||p.st==='hit')&&p.lo)top=1100;
+  if(p.st==='crouch'||(p.st==='block'||p.st==='pg'||p.st==='hit'&&!pj)&&p.lo)top=1100;   // のけぞり中は 高い弾でも 当たる（つながりが 切れないように）
   return[p.x-HB,p.x+HB,p.y+(p.y>0?350:0),p.y+top]}
 /* 練習の表示用：いまの当たり判定・やられ判定 */
 export function boxes(S){const o=[];for(let i=0;i<2;i++){const p=S.f[i],h=hurt(p);if(h)o.push([0,...h]);if(p.st==='atk'){const m=CH[p.c].mv[p.mv],b=m.box;if(b&&p.t>=m.su&&p.t<m.su+m.ac)o.push([1,p.f>0?p.x+b[0]:p.x-b[1],p.f>0?p.x+b[1]:p.x-b[0],p.y+b[2],p.y+b[3]])}if(p.st==='throw'&&p.t>=THROW.su&&p.t<THROW.su+THROW.ac)o.push([2,Math.min(p.x,p.x+p.f*(CH[p.c].thr||THROW.range)),Math.max(p.x,p.x+p.f*(CH[p.c].thr||THROW.range)),500,1400])}for(const q of S.pr)o.push([1,q.x-230,q.x+230,q.y-230,q.y+230]);return o}

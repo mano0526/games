@@ -27,7 +27,7 @@ export class Trail{constructor(sc){const g=this.g=new T.BufferGeometry();this.P=
     #include <colorspace_fragment>
     }`}));this.m.frustumCulled=false;this.m.renderOrder=4;this.m.visible=false;sc.add(this.m);this.h=[];this.fade=0;this.id=''}
  push(a,b,id){if(id!==this.id){this.h=[];this.id=id}this.h.unshift([...a,...b]);if(this.h.length>N)this.h.length=N;this.fade=1}
- tick(dt,live,col,cl){if(!live){this.fade=Math.max(0,this.fade-dt*7);if(!this.fade)this.h.length=0}const h=this.h;this.m.visible=h.length>2&&this.fade>0;if(!this.m.visible)return;if(col!=null)this.u.c.value.set(col);this.u.cl.value=cl?1:0;this.u.o.value=this.fade*.9;
+ tick(dt,live,col,cl){if(!live){this.fade=Math.max(0,this.fade-dt*7);if(!this.fade)this.h.length=0}const h=this.h;this.m.visible=h.length>2&&this.fade>0;if(!this.m.visible)return;if(col!=null)this.u.c.value.set(col);this.u.cl.value=cl?1:0;this.u.o.value=this.fade*.9*(this.op??1);
   const at=i=>h[Math.max(0,Math.min(h.length-1,i))];for(let i=0;i<ROW;i++){const x=i/S,j=Math.floor(x),f=x-j,p0=at(j-1),p1=at(j),p2=at(j+1),p3=at(j+2);for(let z=0;z<6;z++)this.P[i*6+z]=.5*(2*p1[z]+(p2[z]-p0[z])*f+(2*p0[z]-5*p1[z]+4*p2[z]-p3[z])*f*f+(3*p1[z]-p0[z]-3*p2[z]+p3[z])*f*f*f)}this.g.attributes.position.needsUpdate=true}}
 /* 流れる帯：体の1点が 通った道を、先が細い 光の帯で つなぐ（ラッシュ） */
 const M=14;
