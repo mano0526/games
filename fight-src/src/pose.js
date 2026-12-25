@@ -2,7 +2,7 @@
    前=f 上=u 左=s。手は 肩から 腕の長さを1、足と腰は 足もとの中心から 脚の長さを1 とする。向きは 四元数。
    もとは ぜんぶ 本物の人の動きの記録（clip.js）。記録に そのままの形が ない技は、記録の「上半身」と「下半身」を 組み合わせる。
    右向きのとき 奥が左手（前に出す手）、手前が右手。左向きのときは 左右を入れかえる（いつも胸が画面を向く）。 */
-import{CH,THROW}from'./sim.js';import{clip,CL}from'./clip.js';
+import{CH,THROW,thT}from'./sim.js';import{clip,CL}from'./clip.js';
 export const e2q=(e)=>{const c1=Math.cos(e[0]/2),s1=Math.sin(e[0]/2),c2=Math.cos(e[1]/2),s2=Math.sin(e[1]/2),c3=Math.cos((e[2]||0)/2),s3=Math.sin((e[2]||0)/2);return[s1*c2*c3+c1*s2*s3,c1*s2*c3-s1*c2*s3,c1*c2*s3-s1*s2*c3,c1*c2*c3+s1*s2*s3]};
 const ROT={hr:1,t:1,hd:1,fa:1,fb:1,cL:1,cR:1},slerp=(a,b,k)=>{let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3],s=d<0?-1:1;const o=a.map((v,i)=>v+(b[i]*s-v)*k),l=Math.hypot(...o)||1;return o.map(v=>v/l)};
 const mixA=(a,b,k,n)=>ROT[n]&&(a.length===4||b.length===4)?slerp(a.length===4?a:e2q(a),b.length===4?b:e2q(b),k):a.map((v,i)=>v+((b[i]||0)-v)*k);
@@ -54,8 +54,10 @@ export function tailPose(p){if(p.st!=='atk')return null;const m=CH[p.c].mv[p.mv]
   const a=t<w?-.45*io(cl(t/w)):t<hit?-.45+(H+.45)*((t-w)/(hit-w))**1.7:t<lh?H+(t-hit)/g*2*PI:H+(N-1)*2*PI+(2*PI-H)*io(cl((t-lh)/L));
   return[a,t<w?.35*t/w:t<lh+3?Math.min(1,.35+(t-w)/4):1-io(cl((t-lh-3)/14)),op.tail[1],op.tail[2]*(t<hit?((t+1)/(hit+1))**2:t<lh+3?1:1-io(cl((t-lh-3)/16)))]}
 /* 口の開き 0〜1 */
+/* 死の大回転：3回転（だんだん速く） */
+export const rollOf=p=>{const r=p.st==='throw'&&p.gk&&CH[p.c].mv[p.gk].rl;if(!r)return 0;const k=cl((p.t-11)/(r+4));return 6*Math.PI*k*k*(1.6-.6*k)};
 export function jawOf(p,clock){const br=.05+.04*Math.sin(clock*3.2);if(p.st==='atk'){const m=CH[p.c].mv[p.mv],op=CM[p.c][m.base]?.[4],t=p.t,su=m.su,e=su+m.ac;if(op?.bite)return t<su-2?cl(t/(su-3)):t<su+1?Math.max(0,1-(t-su+3)/3):.02;if(op?.spit)return t<su-3?.12:t<(m.beam?e:su+7)?.85:Math.max(.05,.85-(t-(m.beam?e:su+7))/8);if(m.gr)return t<su?1:.5;return m.big||m.sa?.55:.2}
-  if(p.st==='throw')return p.gk?(p.t<8?1:.04):.3;if(/^(hit|fly|crumple|splat|break|thrown)$/.test(p.st))return .5;if(p.st==='win')return p.t>14&&p.t<74?.95*Math.min(1,(p.t-14)/8,(74-p.t)/10):br;if(p.st==='enter')return p.t>18&&p.t<48?.9*Math.min(1,(p.t-18)/6,(48-p.t)/8):br;return p.bo?.35+.15*Math.sin(clock*5.2):br}
+  if(p.st==='throw')return p.gk?(p.t<8?1:.10):.3;if(/^(hit|fly|crumple|splat|break|thrown)$/.test(p.st))return .5;if(p.st==='win')return p.t>14&&p.t<74?.95*Math.min(1,(p.t-14)/8,(74-p.t)/10):br;if(p.st==='enter')return p.t>18&&p.t<48?.9*Math.min(1,(p.t-18)/6,(48-p.t)/8):br;return p.bo?.35+.15*Math.sin(clock*5.2):br}
 const BEAST=CH.map(c=>!!c.beast);
 /* 近くで当てた時は、手足の先が 相手の体を つきぬけないように そのぶん ふみこみを へらす。p.rg＝相手との きょり(m) */
 const near=(p,m,t,su,end,T)=>{if(!p.rg||!m.box||m.air||m.beam)return 0;const k=t<su?((t+1)/su)**2:t<end?1:Math.max(0,1-(t-end)/Math.max(1,T-end));return Math.max(0,Math.min(.34,(m.box[1]/1000-p.rg+.10)/.87))*k};
@@ -126,6 +128,9 @@ export function poseOf(p,clock,w=0,hk='h',fit){const tiger=BEAST[p.c],G1=tiger?.
    case'thrown':if(p.y>60){const k=io(cl(p.y/700));return mix(C('slip',13),up(tilt(C('slip',30),-.2),-.1),k)}return mix(id,join(arms(C('slip',13),C('cry',40)),id),out(cl(t/5)));case'tech':return mix(tilt(up(C('grd',82),0,-.1),-.3),id,io(cl(t/20)));
    case'throw':{const L=(f)=>C('lun',f),g=join(C('thr',34),L(44));
      // つかみ技：だき上げて 頭の上へ → たたきつける
+     // 死の大回転：とびついて かみ、体を まっすぐに のばして 回る → たたきつける
+     if(p.gk&&CH[p.c].mv[p.gk].rl){const T=thT(p),pr=e2q([1.30,0,0]),w=Math.sin(clock*26)*.05,z={...tilt(id,1.18),h:[-.42,.16,0],hr:pr,a:[-1.38,1.02+w,.10],b:[-1.42,.92-w,-.10],fa:e2q([1.9,0,0]),fb:e2q([1.9,0,0]),ka:[.2,-1,.2],kb:[.2,-1,-.2],l:[-.55,-.30,.30],r:[-.55,-.30,-.30],cl:.5,hd:e2q([.05,0,0])},d0=join(tilt(id,.80),L(56)),d={...d0,l:[.1,-.6,.45],r:[.1,-.6,-.45],hd:e2q([.55,0,0]),cl:.4};
+       return T<13?mix(g,z,io(cl((T-3)/9))):T<23?z:T<29?mix(z,d,((T-22)/6)**2):T<42?up(d,-.05):mix(up(d,-.05),id,io(cl((T-42)/14)))}
      if(p.gk){const b=join(tilt(C('thr',34),.10),CR),a0=up(tilt(id,-.22),.02),a={...a0,l:[.30,.92,.30],r:[.30,.92,-.30],el:[.2,-.3,1],er:[.2,-.3,-1],cl:.6},d0=join(tilt(id,.75),L(56)),d={...d0,l:[.78,-.55,.18],r:[.78,-.55,-.18],cl:.6};
        return t<9?mix(g,b,io(cl((t-4)/5))):t<18?mix(b,a,io((t-9)/9)):t<24?a:t<29?mix(a,d,((t-23)/5)**2):t<42?up(d,-.05):mix(up(d,-.05),id,io(cl((t-42)/14)))}if(p.conn)return t<14?mix(g,up(join(tilt(C('thr',30),-.2),L(50)),-.04,-.06),io(t/14)):t<30?join(tilt(C('swing',10+16*io(cl((t-12)/9))),.15),L(50+8*cl((t-14)/10))):mix(join(tilt(C('swing',26),.15),L(58)),id,io(cl((t-30)/15)));
      return t<THROW.su?mix(id,g,out((t+1)/THROW.su)):t<11?g:mix(g,id,io(cl((t-11)/18)))}

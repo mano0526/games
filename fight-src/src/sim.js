@@ -162,11 +162,13 @@ export const CH=[
    k:{n:'大尾車',cmd:'236K',su:17,ac:22,re:22,oh:0,ob:-8,dmg:480,kb:60,sp:1,box:[-800,1650,500,1500],mv:[6,36,40],multi:[2,11],kd:[120,180],big:1,v:{l:{su:14,ac:11,multi:[1,11],mv:[5,22,34],dmg:850,ob:-7},h:{su:19,ac:33,multi:[3,11],mv:[7,49,48],dmg:430,ob:-11},o:{su:14,ac:33,multi:[3,11],mv:[5,45,56],dmg:450,ob:-5,kd:[70,260],jp:1}}},
    s1:{n:'大水流',su:9,ac:30,re:40,oh:0,ob:-22,dmg:400,sp:1,sa:1,kb:34,box:[300,7000,700,1500],inv:[0,9],multi:[5,6],kd:[110,170],beam:1},
    s2:{n:'尾の大嵐',su:10,ac:44,re:34,oh:0,ob:-24,dmg:660,sp:1,sa:2,kb:55,box:[-900,1800,0,1700],inv:[0,13],mv:[4,50,56],multi:[4,11],kd:[80,250],jp:1},
-   s3:{n:'奥義・死の大回転',su:8,ac:4,re:62,oh:0,ob:0,dmg:4000,sp:1,sa:3,kb:0,gr:[1480,900],inv:[0,12],kd:[70,190],big:1}}}
+   s3:{n:'奥義・死の大回転',su:8,ac:4,re:62,oh:0,ob:0,dmg:4000,sp:1,sa:3,kb:0,gr:[1480,240],rl:44,inv:[0,12],kd:[70,190],big:1}}}
 ];
 // 弱・強・強化の必殺を べつの技として ならべる（n_l・n_h・n_o など。「d＋l」と「dl」が ぶつからないように _ をはさむ）。base は 絵をえらぶ用
 for(const c of CH)for(const k of Object.keys(c.mv)){const m=c.mv[k]={...c.mv[k],base:k};if(/^(d[lmh]|c[lmh]p)$/.test(k))m.cr=1;if(m.sp&&!m.sa)for(const s of['l','h','o']){if(c.mv[k+'_'+s])throw Error('技の名前が重なっています '+k+s);c.mv[k+'_'+s]={...m,...(m.v?.[s]||(s==='o'?{dmg:Math.floor(m.dmg*1.25)}:{}))};if(s==='o')c.mv[k+'_'+s].od=1}}
 export const THROW={su:5,ac:3,re:23,range:1130,dmg:1200};
+/* つかみの進みぐあい。rl のある技（死の大回転）は 14コマ目で とまって rl コマ まわしてから 続きへ */
+export const thT=p=>{const r=p.gk&&CH[p.c].mv[p.gk].rl||0,t=p.t;return t<15?t:t<15+r?14:t-r};
 export const RUSH={flashP:8,flashC:9,hit:6,free:24,end:45};
 export const rushV=t=>t<=8?35+10*t:t<=RUSH.free?105:Math.max(20,105-(t-RUSH.free)*4);
 const SCALE=[100,100,80,70,60,50,40,30,20,10];
@@ -341,11 +343,11 @@ function advance(S,i,inp){const p=S.f[i],o=S.f[1-i],c=CH[p.c],fwd=p.f>0?R:L;p.t+
        if(m.c&&(p.buf==='sp'||p.buf==='od'||p.bk&&p.buf)&&act(S,i,true))break;
        if(m.ch&&!p.bk&&p.t>=m.su+3&&(p.buf==='l'&&!p.bas||p.buf==='lp'||p.buf==='lk')){start(S,i,p.buf==='l'?(p.bd&D?'dl':'l'):(p.bd&D?CRO:STD)[p.buf]);break}}
      if(p.t>=T&&p.y<=0){p.vx=0;p.rb=0;p.cv=0;set(p,'idle')}break}
-   case'throw':if(p.t>=THROW.su+THROW.ac+THROW.re+(p.conn?14:0)){p.gk='';set(p,'idle')}
-     if(p.conn&&p.t===28){const back=inp&(p.f>0?L:R);if(back)p.f=-p.f;const g=p.gk?c.mv[p.gk]:null,dm=Math.floor((g?g.dmg*p.pw:THROW.dmg*(o.pt?170:100))/100*S.atk[i]*S.df[1-i]/10000*(S.rule==='power'?2.5:1));fest(S,i,S.rule==='heal'?dm:0);o.x=p.x+p.f*600;o.hp=Math.max(0,o.hp-dm);o.dealt=dm;o.cmb=1;o.jug=9;o.lh=S.fr;o.y=g?160:500;launch(o,p.f*(g?g.kd[0]:80),g?g.kd[1]:190);S.stop=g?20:12;if(!g?.sa)sgain(S,i,2000);ev(S,'hit',{i:1-i,x:o.x,y:g?300:900,dmg:dm,big:true,thr:1,sp:g?1:0,sa:g?.sa||0,base:g?.base||'th',cmb:1,pc:!!o.pt,ko:o.hp<=0,dir:p.f})}
+   case'throw':if(thT(p)>=THROW.su+THROW.ac+THROW.re+(p.conn?14:0)){p.gk='';set(p,'idle')}
+     if(p.conn&&thT(p)===28){const back=inp&(p.f>0?L:R);if(back)p.f=-p.f;const g=p.gk?c.mv[p.gk]:null,dm=Math.floor((g?g.dmg*p.pw:THROW.dmg*(o.pt?170:100))/100*S.atk[i]*S.df[1-i]/10000*(S.rule==='power'?2.5:1));fest(S,i,S.rule==='heal'?dm:0);o.x=p.x+p.f*600;o.hp=Math.max(0,o.hp-dm);o.dealt=dm;o.cmb=1;o.jug=9;o.lh=S.fr;o.y=g?160:500;launch(o,p.f*(g?g.kd[0]:80),g?g.kd[1]:190);S.stop=g?20:12;if(!g?.sa)sgain(S,i,2000);ev(S,'hit',{i:1-i,x:o.x,y:g?300:900,dmg:dm,big:true,thr:1,sp:g?1:0,sa:g?.sa||0,base:g?.base||'th',cmb:1,pc:!!o.pt,ko:o.hp<=0,dir:p.f})}
      break;
    case'thrown':if(p.t<10&&p.buf==='th'&&!p.pt&&!o.gk){p.buf='';for(const q of[p,o]){set(q,'tech');q.vx=-q.f*95;q.conn=0}ev(S,'tech',{x:Math.trunc((p.x+o.x)/2),y:1200})}
-     else if(o.st!=='throw')set(p,'idle');else{p.x=o.x+o.f*640;p.vx=0;const g=o.gk?CH[o.c].mv[o.gk].gr:null;if(g){const k=o.t-6,h=k<=0?0:k<13?Math.trunc(g[1]*k/13):k<18?g[1]:Math.trunc(g[1]*Math.max(0,22-k)/4);p.y=h;p.vy=0;p.x=o.x+o.f*(k<13?640-20*Math.max(0,k):k<18?380:380+Math.min(4,k-17)*150)}}break;
+     else if(o.st!=='throw')set(p,'idle');else{p.x=o.x+o.f*640;p.vx=0;const g=o.gk?CH[o.c].mv[o.gk].gr:null;if(g){const z=CH[o.c].mv[o.gk].rl,k=thT(o)-6,h=k<=0?0:k<13?Math.trunc(g[1]*k/13):k<18?g[1]:Math.trunc(g[1]*Math.max(0,22-k)/4);p.y=h;p.vy=0;p.x=o.x+o.f*(z?k<18?640+Math.min(8,Math.max(0,k))*18:784:k<13?640-20*Math.max(0,k):k<18?380:380+Math.min(4,k-17)*150)}}break;
    case'tech':p.vx=Math.trunc(p.vx*.88);if(p.t>=20){p.vx=0;set(p,'idle')}break;
    case'block':if(p.buf==='im'&&p.bd&fwd&&can(p,2*BAR)){pay(S,i,2*BAR);start(S,i,'rv');break}
    // falls through
