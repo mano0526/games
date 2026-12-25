@@ -11,11 +11,12 @@ def mats():
     uv=t.comb(t.add(t.math('DIVIDE',wrap(s[0]),56.),.5),t.add(t.math('DIVIDE',wrap(s[1]),56.),.5)); mk=t.rgb(t.tex(GEN+'road_marks.png',uv,True)[0]); st=t.rgb(t.tex(GEN+'road_state.png',uv,True)[0]); oil=t.tex(GEN+'road_oil.png',uv,True)[0]
     a1=t.scale(P,.5); rot=t.n('ShaderNodeVectorRotate',{'Vector':P,'Angle':.93},rotation_type='Z_AXIS'); a2=t.scale(rot.outputs[0],.437); f=t.ss(.42,.58,t.noise(P,.45,4))
     c=t.mix(f,t.tex(GEN+'asphalt_col.png',a1)[0],t.tex(GEN+'asphalt_col.png',a2)[0]); h=t.mixf(f,t.tex(GEN+'asphalt_h.png',a1,True)[0],t.tex(GEN+'asphalt_h.png',a2,True)[0])
-    c=t.mix(1.,c,t.mix(t.noise(P,.21,6,.62),(.55,.55,.57),(1.35,1.3,1.22)),'MULTIPLY'); c=t.mix(t.mul(st[2],.55),c,(.018,.018,.019)); c=t.mix(t.mul(oil,.6),c,(.009,.009,.010))
+    c=t.mix(1.,c,t.mix(t.noise(P,.21,6,.62),(.42,.42,.45),(1.5,1.44,1.34)),'MULTIPLY'); c=t.mix(t.mul(st[2],.75),c,(.018,.018,.019)); c=t.mix(t.mul(oil,.6),c,(.009,.009,.010))
     c=t.mix(mk[2],c,(.006,.006,.007)); c=t.mix(st[1],c,(.004,.004,.004))
     pw=t.mul(t.ss(.12,.55,h),.95); c=t.mix(t.mul(mk[0],pw),c,(.95,.93,.88)); c=t.mix(t.mul(mk[1],pw),c,(.85,.46,.05))
-    n=t.noise(P,2.3,6,.62); lvl=t.add(t.add(st[0],t.mul(t.sub(n,.5),.16)),t.mul(t.sub(t.noise(P,.13,3),.5),.22)); film=t.ss(.40,.56,lvl); wat=t.ss(.575,.60,t.sub(lvl,t.mul(h,.035)))
-    c=t.mix(film,c,t.mix(1.,c,(.52,.52,.55),'MULTIPLY')); r=t.mixf(film,.46,.17); r=t.add(r,t.mul(t.sub(h,.5),.12)); r=t.mixf(t.mx(mk[2],t.mul(mk[0],.5)),r,.16); r=t.mixf(wat,r,.018)
+    n=t.noise(P,2.3,6,.62); lvl=t.add(t.add(st[0],t.mul(t.sub(n,.5),.16)),t.mul(t.sub(t.noise(P,.13,3),.5),.22)); film=t.ss(.36,.54,lvl); wat=t.ss(.575,.60,t.sub(lvl,t.mul(h,.035)))
+    c=t.mix(film,c,t.mix(1.,c,(.52,.52,.55),'MULTIPLY')); r=t.mixf(film,t.mixf(t.ss(.35,.65,t.noise(t.scale(P,(1.,.35,1.)),.9,5,.6)),.24,.40),.15)   # 雨の中なので、乾いた所は無い。膜の厚さにむら
+    r=t.add(r,t.mul(t.sub(h,.5),.12)); r=t.mixf(t.mx(mk[2],t.mul(mk[0],.5)),r,.16); r=t.mixf(wat,r,.018)
     hh=t.mul(t.add(h,t.mul(st[1],-1.2)),t.mixf(wat,1.,0.)); nb=t.bump(hh,t.mixf(film,.75,.42),.006); nb=t.bump(n,.12,.03,nb)
     # 雨の波紋：ひと粒ごとに時間差。水たまりでは強く、膜の上でも少し
     fr=t.n('ShaderNodeValue'); fr.label='time'; fr.outputs[0].driver_add('default_value').driver.expression='frame/60'; tm=fr.outputs[0]; rip=None

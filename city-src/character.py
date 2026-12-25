@@ -121,7 +121,7 @@ def add_ik(arm,col):
 def arm_down(arm,s):
     b=arm.data.bones['upperarm01.'+s]; d=b.tail_local-b.head_local; return math.degrees(math.atan2(abs(d.x),-d.z))-5
 PRON=12
-SPREAD=-7.
+SPREAD=-12.
 @functools.lru_cache(None)
 def _palm(name,s):
     arm=D.objects[name]; h=lambda n:arm.data.bones[n+'.'+s].head_local; a=(h('finger3-1')-h('wrist')).normalized(); w=(h('finger5-1')-h('finger2-1')).normalized(); n=a.cross(w).normalized(); return n,w
@@ -162,7 +162,7 @@ def walk(arm,T,start,f0,f1,fps=60,speed=1.24,period=1.10,ground=lambda x,y:0.,ph
             qu=rd('upperarm01.'+s).rotation_difference(d(th,.13)); setrot(arm,'upperarm01.'+s,qu,f); qf=(qu@rd('lowerarm01.'+s)).rotation_difference(d(el,-.03)); setrot(arm,'lowerarm01.'+s,qu.inverted()@qf@qu,f); setrot(arm,'lowerarm02.'+s,R(axis(arm,'lowerarm02.'+s,False),sg*PRON),f)
             setrot(arm,'wrist.'+s,R('x',-4-5*sw)@R('y',sg*4),f)
             for k in range(1,6):
-                c=(10,20,25,30,34)[k-1]+3*sw
+                c=(10,23,26,28,30)[k-1]+3*sw
                 for j in(1,2,3):
                     bn=f'finger{k}-{j}.{s}'
                     if k==1: q=R(PALM(arm,s)[0],sg*0)@R(PALM(arm,s)[1],(16 if j==1 else 8)); setrot(arm,bn,q,f); continue
