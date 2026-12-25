@@ -140,11 +140,11 @@ export class Char{
     const ax=v1.copy(v).sub(this.pv).divideScalar(Math.max(dt,.004));this.pv.copy(v);const af=Math.sin(this.yaw)*ax.x+Math.cos(this.yaw)*ax.z,as=Math.cos(this.yaw)*ax.x-Math.sin(this.yaw)*ax.z;this.lean[0]=damp(this.lean[0],Math.max(-.22,Math.min(.24,af*.012+(sp>2.6?.10:0))),7,dt);this.lean[1]=damp(this.lean[1],Math.max(-.16,Math.min(.16,-as*.010)),7,dt);
     this.impV.addScaledVector(this.imp,-190*dt).multiplyScalar(Math.exp(-15*dt));this.imp.addScaledVector(this.impV,dt);this.impRV=(this.impRV-150*this.impR*dt)*Math.exp(-13*dt);this.impR+=this.impRV*dt;
     // ---- 腰・背骨 ----
-    const hb=HAB[this.kind]||HAB._;this.hbk=damp(this.hbk??1,this.at?.45:1,10,dt);const hbL=hb[1]*this.hbk;
+    const hb=HAB[this.kind]||HAB._;this.hbk=damp(this.hbk??1,this.rel?.25:this.at?.45:1,10,dt);const hbL=hb[1]*this.hbk;
     const E1=(x,y,z,o)=>o.setFromEuler(new T.Euler(x,y,z,'YXZ'));const cw=1-this.carry;const chY=s.c[0]*cw,chX=s.c[1]*cw,chZ=s.c[2]*cw;
     const hipW=E1(.05+chX*.25+this.crouch*.25,chY*.34-.10*wt,0,QT());const hipL=E1(0,this.ly,0,QT()).multiply(L[0]);const hq=QT().slerpQuaternions(hipW,hipL,W);const Y=QT().setFromAxisAngle(V(0,1,0),this.yaw);
     const ln=E1(this.lean[0]*.5+this.imp.z*.35,0,this.lean[1]*.5-this.imp.x*.35,QT());const G=this.gq,P=this.gp;G[0].copy(Y).multiply(ln).multiply(hq);
-    const gy=wd.height(this.pos.x,this.pos.z);this.rst=damp(this.rst||0,this.drawn<.1&&!this.at&&this.kind==='hero'&&this.crouch<.12?1:0,5,dt);const u_=1-this.rst*.8;/* 納めて立つ時は 腰も まっすぐ */const hyN=.95-.012+s.h[1]*u_+.006*br-this.crouch*.16,hz=s.h[2]*wt*u_;const hip=V(hx*W+s.h[0]*wt*u_,hy*W+hyN*wt-(W*.02),hz);hip.y+=Math.min(0,s.h[1])*W*.35-Math.min(1,this.crouch)*.13*W/* 構えて歩く時も 腰を落とす */-hb[0]*(1-Math.min(1,this.crouch))*this.hbk;P[0].copy(hip).multiplyScalar(S).applyQuaternion(Y).add(this.pos);P[0].y=hip.y*S+this.gyS(gy,dt);
+    const gy=wd.height(this.pos.x,this.pos.z);this.rst=damp(this.rst||0,this.drawn<.1&&!this.at&&(this.kind==='hero'||this.rel)&&this.crouch<.12?1:0,5,dt);const u_=1-this.rst*.8;/* 納めて立つ時は 腰も まっすぐ */const hyN=.95-.012+s.h[1]*u_+.006*br-this.crouch*.16,hz=s.h[2]*wt*u_;const hip=V(hx*W+s.h[0]*wt*u_,hy*W+hyN*wt-(W*.02),hz);hip.y+=Math.min(0,s.h[1])*W*.35-Math.min(1,this.crouch)*.13*W/* 構えて歩く時も 腰を落とす */-hb[0]*(1-Math.min(1,this.crouch))*this.hbk;P[0].copy(hip).multiplyScalar(S).applyQuaternion(Y).add(this.pos);P[0].y=hip.y*S+this.gyS(gy,dt);
     // 背骨：刀のための向き + 歩きのゆれ(薄め) 
     const spG=QT(),chG=QT();const cr=Math.min(1,this.crouch)*W*.34;const up=E1(.03+cr+hbL+chX*.55+this.lean[0]*.8+.012*br+this.imp.z,chY*.72+this.impR,chZ*.5+this.lean[1]*.6-this.imp.x,QT());
     const bodyG=Y.clone().multiply(E1(this.lean[0]*.4+cr*.5+hbL*.5+chX*.35+.04,chY*.85,this.lean[1]*.4,QT()));const locS=G[0].clone().multiply(L[1]),locC=locS.clone().multiply(L[2]);
@@ -201,7 +201,7 @@ export class Char{
     const e=P[j].copy(P[i]).addScaledVector(d,x).addScaledVector(pn,h);P[k].copy(P[i]).addScaledVector(d,L);const d1=V().subVectors(e,P[i]).normalize(),d2=V().subVectors(P[k],e).normalize();
     this.gq[i].copy(frame(d1,pn,q1)).multiply(seg[a].i);this.gq[j].copy(frame(d2,pn,q1)).multiply(seg[b].i)}
   feet(dt,wd,W,L,Y,sp,S){const G=this.gq,P=this.gp,moving=sp>.1;const steps=[];
-    const ST_={L:[.125,-.21,.55],R:[-.105,.20,-.06]};if(this.stance==='yari'||this.stance==='waki'){ST_.L=[.12,.24,.10];ST_.R=[-.12,-.24,-.75]}if(this.drawn<.1&&!this.at&&this.kind==='hero'&&this.crouch<.12){ST_.L=[.115,-.05,.30];ST_.R=[-.10,.07,-.10]/* 刀を納めて立つ時は 足を開かない */}else if(this.drawn<.5&&this.stance==='saya'){ST_.R=[-.10,.27,0];ST_.L=[.14,-.26,.6]}
+    const ST_={L:[.125,-.21,.55],R:[-.105,.20,-.06]};if(this.stance==='yari'||this.stance==='waki'){ST_.L=[.12,.24,.10];ST_.R=[-.12,-.24,-.75]}if(this.drawn<.1&&!this.at&&(this.kind==='hero'||this.rel)&&this.crouch<.12){ST_.L=[.115,-.05,.30];ST_.R=[-.10,.07,-.10]/* 刀を納めて立つ時は 足を開かない */}else if(this.drawn<.5&&this.stance==='saya'){ST_.R=[-.10,.27,0];ST_.L=[.14,-.26,.6]}
     const lunge=this.at&&(this.at.m.k.length?this.at.t>this.at.w*.55:0)?.17*(this.at.m.heavy?1.4:1):0;
     for(const s of['L','R']){const f=this.foot[s],o=ST_[s],x=s==='L'?1:-1;let z=o[1];if(lunge)z+=(z>0?1:-.5)*lunge;const id=V(o[0],0,z).multiplyScalar(S).applyQuaternion(Y).add(this.pos).addScaledVector(this.vel,this.at?.10:.13);const iy=this.yaw+o[2];
       if(this.first){f.p.copy(id);f.y=iy;f.t=1}

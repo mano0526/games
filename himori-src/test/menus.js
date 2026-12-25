@@ -1,0 +1,12 @@
+// 全部のメニューを 小さい画面で開き、はみ出し・小さすぎる字・画面の外を調べて撮る。node menus.js はば 高さ
+const {chromium}=require('playwright');const [,,w=844,h=390]=process.argv;
+(async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const c=await b.newContext({viewport:{width:+w,height:+h},hasTouch:true,isMobile:true});const pg=await c.newPage();const er=[];pg.on('pageerror',e=>er.push(e.stack.slice(0,300)));
+await pg.addInitScript(()=>{Object.assign(localStorage,{hm_clear:4,hm_ura:15,hm_kan:1,hm_jizo:'{"b":1023}',hm_prog:4})});
+await pg.goto('http://127.0.0.1:8899/himori.html?test=1&q=low');await pg.waitForFunction('window.ready',null,{timeout:90000});let n=0;
+const see=async t=>{await pg.waitForTimeout(250);const r=await pg.evaluate(()=>{const m=document.querySelector('#menu'),i=m.querySelector('.in');if(m.hidden||!i)return'メニュー無し';const R=i.getBoundingClientRect();let mf=99,out=0;for(const e of i.querySelectorAll('*'))if(e.childNodes.length&&[...e.childNodes].some(x=>x.nodeType===3&&x.textContent.trim())){const q=e.getBoundingClientRect();if(!q.width)continue;mf=Math.min(mf,parseFloat(getComputedStyle(e).fontSize));if(q.right>innerWidth+1||q.left<-1)out++}const bt=[...i.querySelectorAll('button')].map(x=>x.getBoundingClientRect().height);return `中身${i.scrollHeight}/見える${i.clientHeight} 横はみ出し${out+(i.scrollWidth>i.clientWidth+1?'※':'')} 字${mf.toFixed(1)} ボタン低${Math.min(...bt).toFixed(0)}`});console.log(t,r);await pg.screenshot({path:`mn_${w}_${n++}.png`})};
+const title=()=>pg.evaluate(()=>{__hm.toTitle();__hm.step(1/60);__hm.step(1/60)});
+for(const t of ['章をえらぶ','試練','裏の巻','教え','あそびかた','設定']){await title();await pg.evaluate(t=>{[...document.querySelectorAll('#tm button')].find(x=>x.textContent.startsWith(t)).click()},t);await see(t)}
+await title();await pg.evaluate(()=>{const {start,step,pause}=__hm;__hm.G.ch=0;start(0,1);for(let i=0;i<8;i++)step(1/60);pause()});await see('ひとやすみ');
+await title();await pg.evaluate(async()=>{const {nightGo,step,ui,G}=__hm;const T=await import('./himori/js/trials.js');nightGo();for(let i=0;i<8;i++)step(1/60);window.T_=T;const F_=(await import('./himori/js/game.js')).FUDA;ui.pick(F_.slice(0,3))});await see('護り札');
+await title();await pg.evaluate(()=>{const {nightGo,step,ui}=__hm;nightGo();for(let i=0;i<8;i++)step(1/60);ui.road(T_.MICHI.slice(0,3))});await see('辻');
+console.log(er.join('\n')||'エラーなし');await b.close()})()

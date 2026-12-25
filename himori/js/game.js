@@ -86,12 +86,19 @@ class En{
   // 氷の上で はじき飛ばされている間：仲間に ふれたら ぶつかる
   slide(ic,dt){const G=this.G,p=this.c.pos,q=this.kb.length();if(!ic||q<1.5||!this.live){this.sl=0;return}if((this.sf=(this.sf||0)+dt)>.045){this.sf=0;G.fx.water(V(p.x,p.y+.05,p.z),2,this.kb.clone().multiplyScalar(-.15),.5)}
     for(const o of G.en)if(o!==this&&o.live&&!o.dc&&!o.big&&o.s!=='van'&&o.s!=='fin'&&!(G.stat.t-(o.ct??-9)<.7)&&Math.hypot(o.c.pos.x-p.x,o.c.pos.z-p.z)<.88)return G.crash(this,o)}
+  // 気づいていない間：刀を納めて腕を下ろし、よそ見や 隣との目くばせ。気づきかけると 顔だけ こちらを向く
+  rest(dt){const c=this.c,G=this.G,sw=(c.wep==='katana'||c.wep==='nodachi')&&!c.shd&&!c.bow;
+    if(this.s==='idle'&&!this.big){c.rel=1;if(sw){c.drawn=0;c.freeR=1;this.rl=1}if(!c.bow&&!c.shd)c.carry=1;
+      if((this.gt=(this.gt??R()*1.5)-dt)<=0){this.gt=RR(1.1,2.6);const o=R()<.45&&G.en.find(o=>o!==this&&o.live&&o.c.pos.distanceTo(c.pos)<5.5);this.gz=o||[-.85,-.4,0,0,.4,.85][R()*6|0]}
+      if((this.al||0)>.15)c.look=G.h.c.bone('head');else if(this.gz&&this.gz.c)c.look=this.gz.c.bone('head');else{const a=c.yaw+(this.gz||0);c.look=V(c.pos.x+Math.sin(a)*4,c.pos.y+1.25,c.pos.z+Math.cos(a)*4)}}
+    else if(c.rel){c.rel=0;c.freeR=0;if(this.s==='fight')c.carry=0}
+    if(this.rl&&this.s!=='idle'&&this.s!=='wait'){if(this.s==='fin'||this.s==='cut')return;c.drawn=Math.min(1,c.drawn+dt*5);if(c.drawn>=1)this.rl=0}}
   stag(t){if(this.s==='van')this.show(true);this.s='stag';this.t=t;this.c.at=null;this.c.drawn=1;this.c.stance='guard';this.c.crouch=.5;this.q=null;this.red=0;if(this.G.tok===this)this.G.tok=null}
   kill(dir,o={}){const G=this.G;this.hp=0;if(o.iai){this.s='cut';this.t=o.wait??.30;this.dir=dir.clone();this.c.at=null;return}this.fallDown(dir,o.heavy?1.5:1.05)}
   fallDown(dir,p){this.s='dead';this.t=0;this.c.die(dir,p);this.G.killed(this,dir)}
   update(dt){const G=this.G,c=this.c,h=G.h,w=G.w;this.t-=dt;if(this.last)this.lt2+=dt;if(this.bar)this.bar=Math.max(0,this.bar-dt);if(this.ex>0)this.ex-=dt;if((this.pt-=dt)<0&&this.ps>0)this.ps=Math.max(0,this.ps-dt*.22);
     if(this.s==='dead'){c.update(dt,w);G.fx.trailUp(this.tr,false,null,null,dt);return}
-    const dx=h.pos.x-c.pos.x,dz=h.pos.z-c.pos.z,D=this.dist=Math.hypot(dx,dz)||.01,ya=Math.atan2(dx,dz);const v=V();let turn=5;c.look=this.s==='idle'&&D>13?null:h.c.bone('head');
+    const dx=h.pos.x-c.pos.x,dz=h.pos.z-c.pos.z,D=this.dist=Math.hypot(dx,dz)||.01,ya=Math.atan2(dx,dz);const v=V();let turn=5;c.look=this.s==='idle'?null:h.c.bone('head');this.rest(dt);
     if(this.s==='cut'){if(this.t<=0){/* 一拍おいて 朱がはじけて倒れる */const y=Math.atan2(this.dir.x,this.dir.z);this.G.fx.ink(this.c.bone('chest').clone(),V(-Math.cos(y),.3,Math.sin(y)),this.dir,1.7);this.fallDown(this.dir,1.15);return}}
     else if(G.intro&&G.intro.e===this){G.introAct(this,dt,v)}
     else if(this.s==='van'){turn=0;if(this.t<=0){this.appear()}else{c.pos.y=w.height(c.pos.x,c.pos.z);return}}

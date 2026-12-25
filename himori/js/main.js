@@ -26,6 +26,8 @@ class Menu{constructor(el,rows,o={}){this.el=el;this.rows=rows;this.o=o;this.i=0
   key(k){if(performance.now()<(this.wait||0))return;const n=this.vis.length,r=this.vis[this.i];if(k==='up'||(k==='left'&&!r.adj)){this.i=(this.i+n-1)%n;this.foc()}else if(k==='down'||(k==='right'&&!r.adj)){this.i=(this.i+1)%n;this.foc()}else if(k==='left')this.adj(-1);else if(k==='right')this.adj(1);else if(k==='ok')this.go();else if(k==='back'&&this.o.back){Snd.ui(2);this.o.back()}else if(k==='pause'&&this.o.pause)this.o.pause()}}
 const kan=n=>{const d='〇一二三四五六七八九';return n<10?d[n]:n<20?'十'+(n%10?d[n%10]:''):n<100?d[n/10|0]+'十'+(n%10?d[n%10]:''):String(n)};
 const setCur=m=>{cur=m;I&&I.clear()};
+// 下に続きがある時は はしを薄くして 矢印を出す
+{const e=$('menu').firstElementChild,f=()=>e.classList.toggle('mr',e.scrollTop+e.clientHeight<e.scrollHeight-10);e.addEventListener('scroll',f,{passive:true});const r=new ResizeObserver(f);for(const x of[e,$('mb'),$('mm')])r.observe(x)}
 function panel(h,body,rows,back){$('menu').classList.remove('fuda','os');$('menu').hidden=false;$('mh').innerHTML=fd(h);$('mb').innerHTML=body||'';const m=new Menu($('mm'),rows,{back,pause:back});$('menu').firstElementChild.scrollTop=0;setCur(m);return m}
 // ---------- 試練・章・装い ----------
 const tri=()=>store.get('hm_tri',{}),bits=b=>(b&1)+(b>>1&1)+(b>>2&1),lit=()=>{const t=tri();return TRI.reduce((a,x)=>a+bits(t[x.k]|0),0)},flames=b=>[1,2,4].map(i=>`<svg class="fm${b&i?' on':''}" viewBox="0 0 12 18"><path d="M6 1c4 5 5 7.500 5 10.500a5 5 0 0 1-10 0C1 8.500 2 6 6 1z"/></svg>`).join('');
