@@ -440,11 +440,11 @@ def far3():
     for i,R in enumerate(Rr): u=i/(len(Rr)-1); z=hh*(np.sin(u*math.pi*.5)**1.3)*(1+.07*np.sin(TH*23+i*.7)+.05*np.sin(TH*41-i*.9))+r.normal(0,1.15,len(TH))*(u>0); z[-1]=z[0]; P.append(np.c_[R*np.cos(TH)*1.12,R*np.sin(TH),z-2])
     P=np.array(P); c=np.array([.105,.15,.075])*(r.uniform(.45,1.35,P.shape[:2])[...,None]); 
     with at(lm=False,far=True): patch('dirt',P[:, ::-1],P[:, ::-1,:2]*.05,c[:, ::-1].reshape(-1,3),0,None,None)
-def roofs():   # 貨車の 屋根と コンテナの 上へ：はしご 8本（東西 4本ずつ）と、となりの 屋根へ 渡る 板
+def roofs():   # 貨車の 屋根と コンテナの 上へ：はしご 9本と、となりの 屋根へ 渡る 板
     B=FL+2.18+.40; K=FL+.02+2.59
     def lad(x,y,s,h,w): rungs((x,y+s*(w+.16)),(0,s),.25,h+.02,.75); climb((x,y+s*(w+.60),0),(x,y+s*(w-.95),h))
-    lad(-19.4,TR[1],1,K,1.25); lad(-9.9,TR[2],-1,B,1.28); lad(-22.,TR[0],-1,B,1.28); lad(-27.9,TR[0],1,B,1.28)      # 西
-    lad(27.6,TR[2],-1,K,1.25); lad(11.4,TR[2],1,B,1.28); lad(15.6,TR[0],1,B,1.28); lad(18.2,TR[3],-1,B,1.28); lad(2.6,TR[3],1,B,1.28)   # 東
+    lad(-19.4,TR[1],1,K,1.25); lad(-9.65,TR[2],-1,B,1.28); lad(-21.65,TR[0],-1,B,1.28); lad(-28.35,TR[0],1,B,1.28)      # 西
+    lad(27.6,TR[2],-1,K,1.25); lad(11.25,TR[2],1,B,1.28); lad(15.25,TR[0],1,B,1.28); lad(18.55,TR[3],-1,B,1.28); lad(2.25,TR[3],1,B,1.28)   # 東
     for q in(-.24,.24): c=rng.uniform(.75,1.); box((10.4,TR[3]+q,B+.03),(3.0,.44,.05),'plank',(c,c*.95,c*.88),.006,step=.8)
     solid((10.4,TR[3],B+.03),(3.0,.95,.06))
 def build():
