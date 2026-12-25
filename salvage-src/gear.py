@@ -157,7 +157,9 @@ g.lathe([(.05, 0), (.03, .02), (.025, .11), (0, .12)], 'beam', n=12, R=Zr, T=(0,
 for y in (-.55, -.1, .1, .55):
     for s in (-1, 1): g.box((s * .47, y, .05), (.13, .05, .04), 'steel', (.5, .3, .2), R=rotZ(rng.uniform(-.4, .4)), b=.01, scale=.3)
 # --- 機雷
-g = new('mine'); g.lathe([(max(.0, .36 * math.cos(t)), .36 * math.sin(t)) for t in np.linspace(-math.pi / 2, math.pi / 2, 19)], 'hull', (.62, .55, .5), n=30, scale=1.1); g.lathe([(.355, -.02), (.385, -.016), (.385, .016), (.355, .02)], 'beam', n=30)
+g = new('mine')  # カカエの 弱点：赤い さび止めと 白い帯。船の 浮標のように 遠くから 目に入る
+for t0, t1, c, m in ((-1.5708, -.36, (.95, .13, .055), 9), (-.36, .36, (.95, .90, .78), 7), (.36, 1.5708, (.95, .13, .055), 9)): g.lathe([(max(.0, .36 * math.cos(t)), .36 * math.sin(t)) for t in np.linspace(t0, t1, m)], 'steel', c, n=30, scale=1.1)
+g.lathe([(.355, -.02), (.385, -.016), (.385, .016), (.355, .02)], 'beam', n=30)
 for i in range(13):
     y = 1 - 2 * (i + .5) / 13; a = i * 2.39996; q = math.sqrt(1 - y * y); d = np.array([q * math.cos(a), y, q * math.sin(a)]); g.tube([d * .34, d * .375, d * .38, d * .46, d * .475], [.05, .05, .024, .02, .006], 'beam', (1, .9, .8), n=10, scale=.4)
 for i in range(20): a = i / 20 * 2 * math.pi; g.lathe([(.016, 0), (.012, .012), (0, .014)], 'steel', ST, n=6, R=rotZ(-math.pi / 2) if 0 else np.array([[0, math.cos(a), -math.sin(a)], [0, 0, 1], [0, math.sin(a), math.cos(a)]]) @ np.eye(3) if 0 else None, T=(math.cos(a) * .37, .017, math.sin(a) * .37))
