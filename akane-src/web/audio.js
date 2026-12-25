@@ -1,8 +1,10 @@
 // 音：効果音・エンジン・曲・無線の声。大きさは LV の表で そろえる
 import {clamp,lerp,damp,BASE,rnd} from './core.js';import LINES from './lines.json';
 const N=['boom','bigboom','far','gun','gunend','msl','flare','hit','tick','eng','ab','whine','wind','pass','buffet','seek','locked','alarm','stall','empty','reload','ui','ok','back','kill','charge','beam','slow','slowoff','zoom','crash'];
-const LV={boom:.75,bigboom:.95,far:.5,gun:.42,gunend:.38,msl:.8,flare:.5,hit:.8,tick:.45,pass:.7,seek:.16,alarm:.30,stall:.26,empty:.3,reload:.24,ui:.22,ok:.4,back:.3,kill:.5,charge:.7,beam:.9,slow:.8,slowoff:.45,zoom:.25,crash:1};
+const LV={boom:1,bigboom:1.15,far:0.6,gun:.42,gunend:.38,msl:.8,flare:0.8,hit:.8,tick:0.95,pass:.7,seek:0.32,alarm:0.6,stall:0.55,empty:0.55,reload:0.6,ui:0.45,ok:0.65,back:0.5,kill:0.85,charge:.7,beam:.9,slow:.8,slowoff:0.7,zoom:0.5,crash:1};
 const NAME={Y:'管制ヤシロ',K:'カガリ（ヤタ2）',S:'シオン（ヤタ3）',Z:'ゼーガ（敵隊長）',T:'輸送機タカ',D:'要塞ダイダラ',W:'機体'};
+// 声の大きさを そろえる（無音を のぞいた 平均の大きさを 0.17 に）
+function norm(b){const d=b.getChannelData(0),L=[];for(let i=0;i+1024<d.length;i+=1024){let e=0;for(let j=0;j<1024;j+=4)e+=d[i+j]**2;L.push(e/256)}const m=Math.max(...L,1e-9),q=L.filter(x=>x>m*.02);return clamp(.17/Math.sqrt(q.reduce((a,x)=>a+x,0)/q.length),.5,2.6)}
 export const A={vol:{all:.8,bgm:.6,se:.9,vo:1},b:{},vb:{},q:[],ready:false,
  async boot(){if(this.c)return;const c=this.c=new (window.AudioContext||window.webkitAudioContext)();this.m=c.createGain();const k=c.createDynamicsCompressor();k.threshold.value=-9;k.ratio.value=9;k.attack.value=.002;k.release.value=.16;this.m.connect(k).connect(c.destination);const g=()=>{const x=c.createGain();x.connect(this.m);return x};this.gs=g();this.gm=g();this.gv=g();this.lpS=c.createBiquadFilter();this.lpS.type='lowpass';this.lpS.frequency.value=20000;this.lpS.connect(this.gs);this.set();
   await Promise.all(N.map(async n=>{this.b[n]=await this.dec(`snd/${n}.mp3`)}));this.ready=true;this.loops()},
@@ -26,7 +28,7 @@ export const A={vol:{all:.8,bgm:.6,se:.9,vo:1},b:{},vb:{},q:[],ready:false,
  say(id,o={}){const l=LINES[id];if(!l)return;if(o.pr){this.q.length=0;this.stopV()}if(this.q.length>3&&!o.must)return;if(o.low&&(this.talk>0||this.q.length))return;this.q.push({id,...o,t:0})},
  stopV(){try{this.vs?.stop()}catch{}this.vs=null;this.talk=0},
  stepV(rt,hud){if(this.talk>0){this.talk-=rt;if(this.talk>0)return;if(this.duck){this.duck=false;this.c&&this.gm.gain.setTargetAtTime(this.vol.bgm**2,this.c.currentTime,.3)}}
-  const o=this.q.shift();if(!o)return;const l=LINES[o.id],b=this.vb[o.id];const len=b?b.duration+.12:Math.max(1.6,l[1].length*.13);this.talk=len+.18;if(l[0]!=='W')hud.cap={w:l[0],n:NAME[l[0]],s:l[1],l:len+.7,t:0};if(this.c){if(!b)this.pre([o.id]);else{const s=this.c.createBufferSource();s.buffer=b;s.connect(this.gv);s.start();this.vs=s}this.duck=true;this.gm.gain.setTargetAtTime(this.vol.bgm**2*.5,this.c.currentTime,.12)}},
+  const o=this.q.shift();if(!o)return;const l=LINES[o.id],b=this.vb[o.id];const len=b?b.duration+.12:Math.max(1.6,l[1].length*.13);this.talk=len+.18;if(l[0]!=='W')hud.cap={w:l[0],n:NAME[l[0]],s:l[1],l:len+.7,t:0};if(this.c){if(!b)this.pre([o.id]);else{const s=this.c.createBufferSource();s.buffer=b;const vg=this.c.createGain();vg.gain.value=b.nm??=norm(b);s.connect(vg).connect(this.gv);s.start();this.vs=s}this.duck=true;this.gm.gain.setTargetAtTime(this.vol.bgm**2*.5,this.c.currentTime,.12)}},
  clearV(){this.q.length=0;this.stopV()}
 };
 export {LINES,NAME};
