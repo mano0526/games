@@ -7,9 +7,14 @@ export const B = 'salvage/';
 export const prog = { n: 0, d: 0, cb: null }; const tick = p => { prog.n++; return p.then(r => { prog.d++; prog.cb && prog.cb(prog.d / prog.n); return r; }); };
 export async function loadBin(f, d = '') { // 形：先頭に JSON、うしろに 数の列
   return tick((async () => {
-    const r = await fetch(B + d + 'mdl/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); const b = await r.arrayBuffer(), n = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n, C = { f: Float32Array, b: Int8Array, H: Uint16Array, B: Uint8Array, I: Uint32Array };
+    const b = await binOf(B + d + 'mdl/' + f), n = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n, C = { f: Float32Array, b: Int8Array, H: Uint16Array, B: Uint8Array, I: Uint32Array };
     return h.map(m => { const g = new T.BufferGeometry(); for (const k in m.a) { const [of, ty, w, nm] = m.a[k], cnt = k === 'index' ? m.ni : m.n * w, arr = new C[ty](b, o + of, cnt); k === 'index' ? g.setIndex(new T.BufferAttribute(arr, 1)) : g.setAttribute(k, new T.BufferAttribute(arr, w, !!nm)); } g.userData = { mat: m.mat, name: m.name }; return g; });
   })());
+}
+// 縮めた .gz を 読む（salvage.html が GZ=1 の時だけ）。できない時は もとの .bin
+async function binOf(u) {
+  if (window.GZ && window.DecompressionStream) try { const r = await fetch(u + '.gz'); if (r.ok) { const b = await r.arrayBuffer(), h = new Uint8Array(b, 0, 2); return h[0] === 31 && h[1] === 139 ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; } } catch (e) { }
+  const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer();
 }
 export const json = f => tick(fetch(B + f).then(r => r.json()));
 const TL = new T.ImageBitmapLoader(); TL.setOptions({ colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); const TLf = new T.ImageBitmapLoader(); TLf.setOptions({ colorSpaceConversion: 'none', premultiplyAlpha: 'none', imageOrientation: 'flipY' });
