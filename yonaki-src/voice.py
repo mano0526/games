@@ -16,6 +16,10 @@ L=dict(
  mitsuko=dict(**{'in':'ごめんください。','ask':'お願い できるかしら。','o_shoyu':'おしょうゆを くださいな。','o_miso':'おみそを くださいな。','o_shio':'おしおを くださいな。','o_tonkotsu':'とんこつを くださいな。','best':'まあ、おいしいこと。','good':'ごちそうさまでした。','bad':'あら、ちょっとねえ。'}),
  rin=dict(**{'in':'おじゃましまーす。','ask':'すみませーん！','o_shoyu':'しょうゆ、お願いしまーす。','o_miso':'みそ、お願いしまーす。','o_shio':'しお、お願いしまーす。','o_tonkotsu':'とんこつ、お願いしまーす。','best':'すごい、きれい！ おいしい！','good':'おいしかったでーす！','bad':'うーん、いまいち かも。'}),
  saeki=dict(**{'in':'…こんばんは。','ask':'あの、すみません。','o_shoyu':'ええと、しょうゆで。','o_miso':'ええと、みそで。','o_shio':'ええと、しおで。','o_tonkotsu':'ええと、とんこつで。','best':'…おいしい。来て よかった。','good':'ごちそうさまです。','bad':'…ううん。'}))
+# 常連の ひとこと（web/sim.js の STORY と そろえる）
+for w,t in {'tadokoro': ['せんだいの頃から、この席でね。', 'せんだいは、湯切りの音が よかった。', 'いい音に なったなあ、あんたの湯切り。'], 'mori': ['終電まで、あと12分なんです。', '今度、昇進します。帰りは、もっと遅くなりそうで。', '今夜は終電、気にしません。ゆっくり食べます。'], 'kuga': ['この通りで、夜まで灯りがあるのは、ここだけだ。', '昔、自分でも、店をやっていた。', '…今度、だしの引き方を、教えてくれないか。'], 'haruka': ['残業のあと、ここの提灯を見ると、ほっとします。', '資格の試験、受けることにしました。', '受かりました！ 最初に、ここへ来たくて。'], 'kenta': ['部活のあとは、いくらでも入ります！', '次の試合、出られることになりました！', '負けました。でも、来年は勝ちます！'], 'gouda': ['この先の橋、うちが直してんだ。', '橋、もうすぐ仕上がるぜ。', '橋、開通だ！ 最初に渡って、ここへ来た。'], 'mitsuko': ['主人がね、ここの味が、好きだったの。', 'ひとりだと、夜が、長くてねえ。', 'ここに来ると、にぎやかで、いいわ。'], 'rin': ['湯気がきれいで、つい、撮っちゃいます。', 'ここの写真、すごく見られてます！', '写真展に出すんです。題は、よなきけん。'], 'saeki': ['いつも、決めるのに、時間がかかって。', 'ここでは、迷うのも、楽しいです。', '今日は、迷いませんでした。ここにしよう、って。']}.items():
+    for i,x in enumerate(t): L[w][f's{i}']=x
+for w,t in {'mori': 'いつもの、急ぎで。', 'kuga': 'いつものを、もらおう。', 'haruka': 'いつもの、ください。', 'kenta': 'いつもの、お願いします！', 'gouda': 'いつもの、たのむわ！', 'mitsuko': 'いつものを、くださいな。', 'rin': 'いつもの、お願いしまーす。', 'saeki': 'いつもの、お願いします。'}.items(): L[w]['o_us']=t
 sy=Synthesizer(Onnxruntime.load_once(filename=V+'/voicevox_onnxruntime-linux-x64-1.17.3/lib/libvoicevox_onnxruntime.so.1.17.3'),OpenJtalk(V+'/open_jtalk_dic_utf_8-1.11'),cpu_num_threads=2)
 for w in sys.argv[1:] or C:
     st,v,sp,pi,it=C[w]
@@ -23,6 +27,7 @@ for w in sys.argv[1:] or C:
         try:sy.load_voice_model(m)
         except Exception as e:print('もう ある',v)
     for k,t in L[w].items():
+        if os.environ.get('NEW') and os.path.exists(f'{O}/{w}_{k}.mp3'):continue
         q=sy.create_audio_query(t,st);q.speed_scale=sp;q.pitch_scale=pi;q.intonation_scale=it;q.pre_phoneme_length=.03;q.post_phoneme_length=.08
         b=wave.open(io.BytesIO(sy.synthesis(q,st)));x=np.frombuffer(b.readframes(b.getnframes()),np.int16).astype(np.float64)/32768;fs=b.getframerate();r=np.sqrt((x[np.abs(x)>.02]**2).mean());x=np.tanh(x*.17/r);subprocess.run(['ffmpeg','-v','error','-y','-f','s16le','-ar',str(fs),'-ac','1','-i','-','-b:a','56k',f'{O}/{w}_{k}.mp3'],input=(x*32000).astype(np.int16).tobytes())
     print(w,len(L[w]),flush=True)

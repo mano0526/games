@@ -76,20 +76,20 @@ function openShop(){sim.open(sim.phase==='break'?'night':(sim.s.day===1||!G.LUNC
 G.newGame=(cont)=>{G.s=cont?JSON.parse(localStorage.getItem(KEY)):fresh();startDay()};
 // 買った物を 店に 出す
 G.vis=()=>{const u=G.s.up;for(let i=0;i<8;i++){const v=i>=1&&i<=5||(i===0&&u.seat6)||(i===6&&u.seat7)||(i===7&&u.seat8);for(const q of g.part['stool'+i]||[])q.visible=!!v}for(const k in g.part){const m=/^up(0?)_(\w+)$/.exec(k);if(m)for(const q of g.part[k])q.visible=!!u[m[2]]!==!!m[1]}g.staticShadow();kit.board(G.s)};
-function startDay(){for(const c of[...ppl.live.keys()])ppl.remove(c);sim=G.sim=new Sim(G.s);kit.setSim(sim);G.vis();G.skipClean=false;P.x=.1;P.z=-1.14;P.yaw=.15;P.pitch=-.12;P.ty=null;P.tx=null;P.path=null;act=null;noren(false);mode='play';G.dayW=null;light(1);hud.play();hud.day();g.re=1}
+function startDay(){for(const c of[...ppl.live.keys()])ppl.remove(c);sim=G.sim=new Sim(G.s);kit.setSim(sim);G.vis();G.skipClean=false;P.x=.1;P.z=-1.14;P.yaw=.15;P.pitch=-.12;P.ty=null;P.tx=null;P.path=null;act=null;noren(false);mode='play';G.dayW=null;light(1);{const r=sim.ek==='rain';g.U.uRain.value=r?1:0;kit.rain.visible=r;au.loop('rain',r?.30:0,V(.6,1.4,3.4))}hud.play();hud.day();g.re=1}
 G.LUNCH=true;G.startDay=startDay;const isDay=()=>G.LUNCH&&((sim.phase==='prep'&&sim.s.day>1)||sim.phase==='lunch');function light(cut){const w=isDay();if(w===G.dayW)return;G.dayW=w;const f=()=>{g.setDay(w);au.music(w?'kaeri':'yonaki')};cut?f():hud.fade(f)}
 G.endDay=()=>{const D=sim.endDay();G.save();return D};G.nextDay=()=>{hud.fade(()=>startDay())};G.openShop=openShop;
 G.pause=(on)=>{if(on&&document.pointerLockElement)document.exitPointerLock();G.paused=on};
 G.discard=()=>{const b=tgt&&tgt.b&&tgt.k==='bowl'?tgt.b:sim.sel;if(b&&sim.bowls.includes(b)){sim.trash(b);au.play('dish',SLOT(b.i));say('作り直そう')}};
 function events(){for(const e of sim.ev){const c=e.c;const hp=c&&V(c.x,c.sit?1.2:1.5,c.z);switch(e.k){
  case'spawn':ppl.add(c).then(p=>{if(p)p.on=(k,p)=>{if(k==='slurp')au.play('slurp',V(p.c.x,1.2,p.c.z))}});break;case'despawn':ppl.remove(c);break;
- case'door':au.play('door',V(1.6,1,3.2));au.loop('street',e.o?.35:.10,V(1.4,1,3.4));break;
+ case'door':au.play('door',V(1.6,1,3.2));au.loop('street',e.o?.35:.10,V(1.4,1,3.4));if(sim.ek==='rain')au.loop('rain',e.o?.75:.30,V(.6,1.4,3.4));break;
  case'enter':hud.bub(c,null);voice(c,'in');say2('いらっしゃい！');break;case'ticket':au.play('ticket',V(2.6,1.1,2.6));break;
  case'sit':au.play('step',hp,2);hud.bub(c,'ask');voice(c,'ask');break;
- case'order':au.play('ok');hud.order(c);{const o=c.o;hud.say(c,(o.usual?'いつもの！　':'')+orderText(o));voice(c,'o_'+o.t)}break;
+ case'order':au.play('ok');hud.order(c);{const o=c.o;hud.say(c,(o.usual?'いつもの！　':'')+orderText(o));voice(c,o.usual&&c.who!=='tadokoro'?'o_us':'o_'+o.t)}break;
  case'firm':if(e.f>=0&&e.f<4){const L=sim.cs.filter(c=>c.st==='wait'&&!sim.bowls.some(b=>b&&b.nd&&b.cid===c.id));if(sim.s.up.moni&&L.some(c=>c.o.f===e.f))au.play('bell',HOLE(e.i))}else if(e.f===4)au.play('no');break;
  case'serve':hud.order(c,1);if(e.r.perfect){au.play('perfect',null,Math.min(1.5,1+(e.combo-1)*.06));hud.flash(e.combo>1?`会心　${e.combo}連`:'会心の一杯',1)}say2('おまちどう！');break;
- case'done':hud.say(c,e.line,e.good);voice(c,e.r.perfect?'best':e.good?'good':'bad');hud.score(c,e.r);break;
+ case'done':hud.say(c,e.line,e.good);voice(c,e.tale>=0&&e.tale!==null?'s'+e.tale:e.r.perfect?'best':e.good?'good':'bad');hud.score(c,e.r);if(e.tale!==null){au.play('ok',null,1.3);const n=c.f.n;setTimeout(()=>hud.toast(e.tale<0?`${n}の「いつもの」が できた`:e.tale===2?`${n}は、すっかり 常連だ`:`${n}と すこし 話した`),900)}break;
  case'up':G.vis();au.play('big');break;
  case'coin':au.play('kaching',V(P.x,1,0));hud.money(e.v,e.st&&LEDGE(e.st.i));break;
  case'say':{const L={late:'まだかな…',angry:'もう いいです',full:'いっぱいか…',kae:'替え玉 ください！'};hud.say(c,L[e.kk]||'',0);break}

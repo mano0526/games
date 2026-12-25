@@ -2,7 +2,7 @@
 export const COMMON = /*glsl*/`
 #define PI 3.14159265
 #define NL 4
-uniform float uT,uFr,uDay;uniform vec3 uLP[NL],uLD[NL],uLC[NL];uniform vec2 uLA[NL];uniform mat4 uLM[NL];uniform highp sampler2DShadow tSh,tSd;
+uniform float uT,uFr,uDay,uRain;uniform vec3 uLP[NL],uLD[NL],uLC[NL];uniform vec2 uLA[NL];uniform mat4 uLM[NL];uniform highp sampler2DShadow tSh,tSd;
 uniform highp sampler3D tPi,tPo;uniform float uZi[5],uZo[3];uniform vec4 uGi,uGo;uniform vec2 uGd;uniform vec3 uGn,uGm;uniform samplerCube tE0,tE1,tE2;uniform vec3 uE0,uE1,uE2;uniform vec4 uAmb;
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -189,7 +189,7 @@ void main(){if(fragZ()>sceneZ()+.004)discard;vec3 N=normalize(vN);vec3 V=normali
  // 結露と 手あか：下と すみが くもる
  float g=0.;vec3 add=vec3(0.);
 #ifdef PANE
- float y=clamp((1.55-vP.y)/1.1,0.,1.);float n=fbm(vP.xy*3.1+vP.zz*2.);g=smoothstep(.25,1.05,y*.8+n*.55)*.34+.03;float dr=smoothstep(.75,.98,vn(vec2(vP.x*46.+vP.z*46.,vP.y*1.6+floor(vP.x*46.)*3.7)))*smoothstep(.2,.8,y);g*=1.-dr*.6;add=(probe(vP-vec3(0.,0.,.25),vec3(0.,0.,-1.))+probe(vP+vec3(0.,0.,.5),vec3(0.,0.,1.)))*(.45+uDay*.75)*g;
+ float y=clamp((1.55-vP.y)/1.1,0.,1.);float n=fbm(vP.xy*3.1+vP.zz*2.);g=smoothstep(.25,1.05,y*.8+n*.55)*.34+.03;float dr=smoothstep(.75,.98,vn(vec2(vP.x*46.+vP.z*46.,vP.y*1.6+floor(vP.x*46.)*3.7)))*smoothstep(.2,.8,y);g*=1.-dr*.6;if(uRain>0.){float cx=floor(vP.x*30.),h=h12(vec2(cx,3.));vec2 q=vec2(fract(vP.x*30.)-.5+.22*sin(vP.y*21.+h*40.),0.);float ph=fract(vP.y*.7+uT*(.05+.11*h)+h*7.);float ln=step(.45,h)*smoothstep(.17,.04,abs(q.x))*smoothstep(.0,.03,ph)*exp(-ph*7.);vec2 dq=vP.xy*vec2(66.,58.);dq.x+=h12(vec2(floor(dq.y),9.))*17.;vec2 di=floor(dq);vec2 dh=h22(di);float dp=smoothstep(.20,.10,length(fract(dq)-.5-(dh-.5)*.62))*step(.60,h12(di+5.))*(.5+dh.y);g=clamp(g+(ln*.5+dp*.26)*uRain,0.,1.);}add=(probe(vP-vec3(0.,0.,.25),vec3(0.,0.,-1.))+probe(vP+vec3(0.,0.,.5),vec3(0.,0.,1.)))*(.45+uDay*.75)*g;
 #endif
  vec3 R=reflect(-V,N);vec3 c=env(R,.03,vP)*f;vec3 L;for(int i=0;i<NL;i++){float a=att(i,vP,L);c+=uLC[i]*a*spec(N,V,L,.10,vec3(.04))*.5;}
 #ifdef THICK
@@ -216,6 +216,9 @@ void main(){float z=sceneZ(),f=fragZ();vec2 p=vU*2.-1.;float r=dot(p,p);if(r>1.)
  if(vK<900.){float n=vn(vU*2.6+vK*3.7)*.55+vn(vU*5.8+vK*9.1+uT*.12)*.30+vn(vU*13.+vK)*.15;float a=smoothstep(1.,.05,r)*smoothstep(.22,.78,n+.22*(1.-r));a*=vC.a*clamp((z-f)/(vR*.7),0.,1.)*smoothstep(.12,.45,f);if(a<.002)discard;vec3 V=normalize(vP-cameraPosition);vec3 E=probe(vP,vec3(0,1,0))*.75+probe(vP,-V)*.35;vec3 L;for(int i=0;i<NL;i++){float t=att(i,vP,L);float g=dot(L,V);E+=uLC[i]*t/PI*(.20+.55*pow(max(g*.5+.5,0.),3.));}E=E/(1.+lum(E)*.25);o0=vec4(vC.rgb*E*a,a);}
  else if(vK<950.){if(f>z+.004)discard;float a=smoothstep(1.,.6,r)*vC.a;vec3 N=vec3(p,sqrt(max(0.,1.-r)));vec3 L;vec3 c=vec3(0.);for(int i=0;i<NL;i++)c+=uLC[i]*att(i,vP,L)*pow(max(dot(N,normalize(L+vec3(0,0,1))),0.),40.)*.2;o0=vec4((vC.rgb*probe(vP,vec3(0,1,0))+c)*a,a);}
  else{if(f>z)discard;float a=pow(max(0.,1.-r),2.)*vC.a;o0=vec4(vC.rgb*a,0.);}}`;
+// 雨の すじ（通りだけに ふる）
+export const VS_RN = /*glsl*/`in vec4 aS;uniform float uT;out vec2 vU;out vec3 vP;void main(){float sp=6.5+aS.w*2.5;vec3 p=vec3(aS.x,fract(aS.y-uT*sp/4.6)*4.6,aS.z);vec3 d=cameraPosition-p;vec3 r=normalize(vec3(d.z,0.,-d.x));vU=position.xy;p+=r*position.x*.0035+vec3(.05,1.,0.)*position.y*.13;vP=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
+export const FS_RN = /*glsl*/`layout(location=0) out vec4 o0;in vec2 vU;in vec3 vP;`+COMMON+DTEST+/*glsl*/`void main(){if(fragZ()>sceneZ())discard;vec3 E=probe(vP,vec3(0,1,0))+probe(vP,vec3(0,0,1))*.6;float a=(1.-abs(vU.x))*(1.-vU.y*vU.y)*uRain;o0=vec4(E*.40*a,a*.05);}`;
 export const FS_PF = /*glsl*/`layout(location=0) out vec4 o0;in vec2 v;uniform sampler2D tS;uniform float uRo,uMx;uniform int uF;
 vec3 smp(vec3 d,float l){vec2 u=vec2(atan(d.x,-d.z)/6.2831853+.5,asin(clamp(d.y,-1.,1.))/3.14159265+.5);vec3 c=textureLod(tS,u,l).rgb;return c*c*c*uMx;}
 void main(){vec2 s=v*2.-1.;vec3 d=uF==0?vec3(1.,-s.y,-s.x):uF==1?vec3(-1.,-s.y,s.x):uF==2?vec3(s.x,1.,s.y):uF==3?vec3(s.x,-1.,-s.y):uF==4?vec3(s.x,-s.y,1.):vec3(-s.x,-s.y,-1.);d=normalize(d);
