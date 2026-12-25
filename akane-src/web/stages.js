@@ -13,7 +13,7 @@ export const STAGES=[
    S.say('s1a',1);S.say('s1b',7.5);S.say('s1c',13);S.tok=11},tick(S){if(!nj(S)&&!S.w){S.w=1;S.say('s1d',.8);S.at(5,()=>{S.w=0;S.next()})}}},
   {go(S,f){if(f){const h=-1.4;S.player([5200,900,2600],h,280);wing(S,[5200,900,2600],h);S.left=Math.max(S.left,430)}S.obj='増援 4機を 撃墜せよ';S.say('s1e',.3);S.say('s1f',7);S.say('s1g',11.5);
    const m=S.me.p,ang=Math.atan2(m.x-0,m.z-(-6500));const sx=clamp(m.x*.4,-3000,3000),sz=m.z>-1500?m.z-5200:m.z+5200,h=sz<m.z?Math.PI-.0:0;const y=Math.max(S.g(sx,sz)+350,700);
-   en(S,[sx-120,y,sz],h,{lv:.55});en(S,[sx+120,y,sz+60],h,{lv:.55});en(S,[sx+300,y+60,sz+140],h,{lv:.7});zega(S,[sx,y+130,sz+20],h,{floor:80,flee:1,onFloor:()=>{const z=S.z;z.inv=true;z.hide=true;S.count();S.score(400,'敵の隊長を 退けた');S.say('s1h',.3);S.say('s1i',5);z.script=(q,dt)=>{q.steer(new V3(.3,.32,-1).normalize());q.i.t=1;q.sp=Math.min(620,q.sp+90*dt);if(q.p.distanceTo(S.me.p)>7000){q.alive=false;q.gone=true;q.deadT=99}}}})},
+   en(S,[sx-120,y,sz],h,{lv:.55});en(S,[sx+120,y,sz+60],h,{lv:.55});en(S,[sx+300,y+60,sz+140],h,{lv:.7,hunt:1});zega(S,[sx,y+130,sz+20],h,{floor:80,flee:1,onFloor:()=>{const z=S.z;z.inv=true;z.hide=true;S.count();S.score(400,'敵の隊長を 退けた');S.say('s1h',.3);S.say('s1i',5);z.script=(q,dt)=>{q.steer(new V3(.3,.32,-1).normalize());q.i.t=1;q.sp=Math.min(620,q.sp+90*dt);if(q.p.distanceTo(S.me.p)>7000){q.alive=false;q.gone=true;q.deadT=99}}}})},
    tick(S){if(!nj(S)&&!S.w){S.w=1;S.say('s1j',S.z?.inv?8:1.5);S.at(S.z?.inv?12:6,()=>S.win())}}}]},
 {id:2,name:'雲海の護衛',sub:'護衛',env:'peaks',song:'s2',map:[.65,.4],par:[190,20],goal:'輸送機タカを 北の空域まで 守る',
  setup(S){S.R=9000;const mk=(n,x,z)=>{const c=S.jet({team:0,type:'taka',perf:'taka',name:n,hp:230,r:24,ally:S.dif===0?.5:S.dif===2?1.1:.8,main:true},[x,1750,z],0,165);c.script=q=>{q.i.p=clamp((1750-q.p.y)/400-q.f.y*2,-1,1);q.i.r=clamp(q.rt.y*2,-1,1);q.i.y=clamp(q.f.x*-3,-1,1);q.i.t=0;if(q.dmgT<.1&&!q.cr&&q.hp<q.mhp*.5){q.cr=1;S.say('s2f')}else if(q.dmgT<.1&&S.t>(S.crT||0)&&q.last?.team===1){S.crT=S.t+40;S.say('s2e')}};c.onDead=()=>{S.say('s2j');if(S.tk.every(t=>!t.alive))S.at(2,()=>S.lose('taka'));else S.say('s2k',3)};return c};S.tkm=mk},
@@ -22,8 +22,8 @@ export const STAGES=[
  ph:[{z:13500},{z:4200},{z:-5200}].map((o,k)=>({go(S,f){if(f){S.tk=[S.tkm('タカ1',6500,o.z),S.tkm('タカ2',6380,o.z+190)];const p=[6640,1790,o.z+260];S.player(p,0,190);wing(S,p,0,{});if(k)S.score(0)}
    S.obj='輸送機を 守りぬけ';const L=S.tk.find(c=>c.alive).p,F=(x,y,z,h,q={})=>en(S,[L.x+x,L.y+y,L.z+z],h,{pref:'taka',...q});
    if(k===0){S.say('s2a',1);S.say('s2b',7);S.say('s2c',13);S.at(12,()=>{const L=S.tk[0].p;en(S,[L.x-200,L.y+60,L.z-4300],Math.PI,{lv:.4,pref:'taka'});en(S,[L.x+260,L.y+90,L.z-4400],Math.PI,{lv:.4,pref:'taka'})})}
-   if(k===1){S.say('s2d',.5);F(-3300,-350,-1500,1.9,{lv:.5});F(-3400,-300,-1300,1.9,{lv:.5});F(-3500,-420,-1650,1.9,{lv:.4})}
-   if(k===2){S.say('s2g',.3);S.say('s2h',6);F(500,300,4200,0,{lv:.5,sp:330});F(-400,250,4300,0,{lv:.5,sp:330});S.at(5,()=>{const L=S.tk.find(c=>c.alive)?.p;if(L)zega(S,[L.x+3200,L.y+500,L.z-1500],-1.9,{pref:'taka',hp:230})})}},
+   if(k===1){S.say('s2d',.5);F(-3300,-350,-1500,1.9,{lv:.5});F(-3400,-300,-1300,1.9,{lv:.5});F(-3500,-420,-1650,1.9,{lv:.6,pref:'',hunt:1});S.at(16,()=>{const m=S.me;en(S,[m.p.x-m.f.x*2600+400,m.p.y+500,m.p.z-m.f.z*2600],Math.atan2(m.f.x,-m.f.z),{lv:.5,hunt:1,sp:320})})}
+   if(k===2){S.say('s2g',.3);S.say('s2h',6);F(500,300,4200,0,{lv:.5,sp:330});F(-400,250,4300,0,{lv:.65,sp:330,pref:'',hunt:1});S.at(5,()=>{const L=S.tk.find(c=>c.alive)?.p;if(L)zega(S,[L.x+3200,L.y+500,L.z-1500],-1.9,{pref:'taka',hp:230})})}},
   tick(S){const d=STAGES[1].far(S);if(k<2){if(S.tk.find(c=>c.alive)?.p.z<[4200,-5200][k]&&S.t>5)S.next()}else if(d<0&&!S.w){S.w=1;S.say('s2i');S.at(6,()=>S.win())}}}))},
 {id:3,name:'白い盆地',sub:'地上攻撃',env:'basin',song:'s3',map:[.25,.35],par:[260,30],goal:'印のついた 地上目標を すべて壊す',
  setup(S){S.center.set(-6200,0,-3600);S.R=9500;S.left=540;const X=-7771,Z=-4571,G=(t,x,z,y,o)=>S.ground(t,X+x,Z+z,y,o);S.G0=G;
@@ -32,7 +32,7 @@ export const STAGES=[
   for(const [x,z] of[[640,420],[-520,560],[820,-620],[-980,-120],[120,-900]])G('sam',x,z,rnd(6));for(const [x,z] of[[120,90],[-130,-130],[300,330],[-420,200],[430,-120],[-640,-420]])G('aagun',x,z,rnd(6));
   for(let i=0;i<7;i++)G('truck',-60+i*34,330+i*9,1.32+Math.PI/2)},
  bar(S){return S.main?1-S.main.filter(c=>c.alive).length/S.main.length:0},
- ph:[{go(S){S.player([-1200,900,2600],-.74,290);wing(S,[-1200,900,2600],-.74);S.obj='印のある 目標を 壊せ';S.say('s3a',1);S.say('s3b',7);S.say('s3c',15);S.tok=14},tick(S){if(!S.r1&&S.rad.every(c=>!c.alive)){S.r1=1;S.say('s3d',.6)}if(S.main.filter(c=>c.alive).length<=5&&!S.w){S.w=1;S.say('s3f');S.at(3,()=>{S.w=0;S.next()})}}},
+ ph:[{go(S){S.player([-3300,900,500],-.72,290);wing(S,[-3300,900,500],-.72);S.obj='印のある 目標を 壊せ';S.say('s3a',1);S.say('s3b',7);S.say('s3c',15);S.tok=14},tick(S){if(!S.r1&&S.rad.every(c=>!c.alive)){S.r1=1;S.say('s3d',.6)}if(S.main.filter(c=>c.alive).length<=5&&!S.w){S.w=1;S.say('s3f');S.at(3,()=>{S.w=0;S.next()})}}},
   {go(S,f){if(f){S.player([-3300,900,-300],-.8,290);wing(S,[-3300,900,-300],-.8);S.main.slice(3,8).forEach(c=>{c.alive=false;c.wreck=true});S.left=Math.max(330,S.left);S.count();S.obj='のこりの 目標を 壊せ'}S.say('s3e',2);S.at(2,()=>{en(S,[-9900,900,-9200],2.4,{lv:.55});en(S,[-10100,940,-9000],2.4,{lv:.6})})},tick(S){if(!S.main.some(c=>c.alive)&&!S.w){S.w=1;S.say('s3g',.8);S.at(6,()=>S.win())}}}]},
 {id:4,name:'紅の峡谷',sub:'低空侵入',env:'canyon',song:'s4',map:[.5,.55],par:[190,20],goal:'谷を 低く飛びぬけ、奥の基地を 壊す',
  setup(S){S.R=11500;S.left=420;S.ceil=(x,z)=>S.low?1e9:RIVER[river(x,z)][2]+345;const k=(i,o,t,y=0,e={})=>{const r=RIVER[i],n=RIVER[i+1]||r;const dx=n[0]-r[0],dz=n[1]-r[1],l=Math.hypot(dx,dz)||1;return S.ground(t,r[0]-dz/l*o,r[1]+dx/l*o,y,e)};
