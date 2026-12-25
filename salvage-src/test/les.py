@@ -1,8 +1,8 @@
-# 倒し方講座：9つとも 自動操作で 最後まで できるか。python les.py [番号…]
+# 倒し方講座：9つとも 自動操作で 最後まで できるか。python les.py [番号…] [st=場所]
 import sys; from shot import *
-KS = [int(x) for x in sys.argv[1:]] or [1, 4, 2, 3, 7, 8, 11, 9, 5]
+ST = next((a[3:] for a in sys.argv if a.startswith('st=')), '0'); KS = [int(x) for x in sys.argv[1:] if x.isdigit()] or [1, 4, 2, 3, 7, 8, 11, 9, 5]
 with sync_playwright() as p:
-    b, g, errs = open_page(p, 'salvage.html?manual=1&st=0&q=low', 640, 360, False); g.wait_for_function('window.__sv&&(__sv.ready||__sv.err)', timeout=90000)
+    b, g, errs = open_page(p, 'salvage.html?manual=1&st='+ST+'&q=low', 640, 360, False); g.wait_for_function('window.__sv&&(__sv.ready||__sv.err)', timeout=90000)
     for k in KS:
         g.reload(); g.wait_for_function('window.__sv&&(__sv.ready||__sv.err)', timeout=90000)
         g.evaluate("async()=>{const m=await import('./salvage/src/com.js');window.__think=m.think;__sv.V.render=()=>{}}")

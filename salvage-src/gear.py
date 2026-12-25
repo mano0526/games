@@ -104,9 +104,9 @@ g.tube(circ(.05, 14, 0, 'z', (0, .385, 0)), .014, 'rope', (.55, .45, .35), n=6, 
 # --- 船の水密とびら（盾）。中心が原点、表 +z、幅1.1 高さ1.5
 g = new('shield'); hw, hh, rr = .56, .78, .2
 def rr2(s, t): a = t * 2 * math.pi; c, d = math.cos(a), math.sin(a); k = 5; q = (abs(c) ** k + abs(d) ** k) ** (-1 / k); return np.array([c * q * hw * s, d * q * hh * s])
-g.grid(56, 6, lambda u, v: (lambda p: (p[0], p[1], .02 + noise3(np.array([[p[0], p[1], 0]]), 2.6, 3)[0] * .035 * v))(rr2(1 - v * .999, 1 - u)), 'hull', (1.1, 1, .95), uvs=(3, .6)); g.grid(56, 6, lambda u, v: (lambda p: (p[0], p[1], -.02))(rr2(1 - v * .999, u)), 'hull', (.7, .6, .55), uvs=(3, .6))
+g.grid(56, 6, lambda u, v: (lambda p: (p[0], p[1], .02 + noise3(np.array([[p[0], p[1], 0]]), 2.6, 3)[0] * .035 * v))(rr2(1 - v * .999, u)), 'hull', (1.85, 1.65, 1.4), uvs=(3, .6)); g.grid(56, 6, lambda u, v: (lambda p: (p[0], p[1], -.02))(rr2(1 - v * .999, 1 - u)), 'hull', (.7, .6, .55), uvs=(3, .6))
 g.tube([np.r_[rr2(1, t), 0] for t in np.linspace(0, 1, 57)], .034, 'beam', (.9, .9, .9), n=10, scale=.6, cap=False); g.tube([np.r_[rr2(.8, t), .035] for t in np.linspace(0, 1, 57)], .016, 'beam', (.8, .8, .8), n=8, scale=.6, cap=False)
-g.lathe([(.0, 0), (.155, 0), (.165, .01), (.165, .035), (.135, .045), (.13, .03)], 'brass', (.6, .42, .2), n=26, scale=.5, R=Zr, T=(0, .33, .03)); g.lathe([(0, .031), (.13, .031)], 'glass', n=26, R=Zr, T=(0, .33, .03)); g.tube([p + np.array([0, -.16, .12]) for p in circ(.15, 26, 0, 'z')], .014, 'mast', (1, .4, .3), n=8, scale=.4, cap=False)
+g.lathe([(.0, 0), (.155, 0), (.165, .01), (.165, .035), (.135, .045), (.13, .03)], 'brass', (.6, .42, .2), n=26, scale=.5, R=Zr, T=(0, .33, .03)); g.lathe([(.13, .031), (0, .031)], 'glass', n=26, R=Zr, T=(0, .33, .03)); g.tube([p + np.array([0, -.16, .12]) for p in circ(.15, 26, 0, 'z')], .014, 'mast', (1, .4, .3), n=8, scale=.4, cap=False)
 for a in (0, 2.09, 4.19): g.tube([(0, -.16, .11), (math.cos(a) * .15, -.16 + math.sin(a) * .15, .12)], .011, 'mast', (1, .4, .3), n=6)
 g.lathe([(.05, 0), (.03, .02), (.025, .11), (0, .12)], 'beam', n=12, R=Zr, T=(0, -.16, .02))
 for y in (-.55, -.1, .1, .55):
