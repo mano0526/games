@@ -60,7 +60,7 @@ it('spear_copper', '銅の槍', 'spear', { dmg: 13, use: 26, kb: 5, len: 58, pal
 it('boom_wood', '木の ブーメラン', 'boom', { dmg: 9, use: 14, spd: 8, out: 20, pal: 'wood', d: '行きと 帰りで 2回 当たる。弾は いらない。' }); it('boom_tsuki', '三日月', 'boom', { dmg: 30, use: 12, spd: 12, out: 26, num: 2, pal: 'tsuki', glow: 1, d: '2まいまで いちどに とぶ。' });
 // --- 灯の杖：まわりが 明るいほど 速く うてる（このゲームの しん） ---
 it('staff_crystal', '水晶の 灯杖', 'staff', { dmg: 15, use: 36, spd: 7, pal: 'purple', glow: 1, d: '光の玉が 敵を おう。まわりが 明るいほど 速く うてる。' }); it('staff_hoshi', '星の 灯杖', 'staff', { dmg: 30, use: 34, spd: 8, num: 2, pal: 'hoshi', glow: 1, d: '玉が 2つ。まわりが 明るいほど 速く うてる。' });
-it('sword_midori', '根の剣', 'sword', { dmg: 23, use: 20, kb: 4, len: 38, pal: 'midori', leech: 1, glow: 1, d: '当てるたび 体力 +1。' }); it('sword_hoshi', '星くだき', 'sword', { dmg: 58, use: 27, kb: 8, len: 50, pal: 'hoshi', shape: 'great', starfall: 1, glow: 1, d: 'ふるたびに ねらった所へ 星が ふる。' });
+it('sword_midori', '根の剣', 'sword', { dmg: 32, use: 19, kb: 4, len: 38, pal: 'midori', leech: 1, glow: 1, d: '当てるたび 体力 +1。' }); it('sword_hoshi', '星くだき', 'sword', { dmg: 58, use: 27, kb: 8, len: 50, pal: 'hoshi', shape: 'great', starfall: 1, glow: 1, d: 'ふるたびに ねらった所へ 星が ふる。' });
 it('bow_tsuki', '月の弓', 'bow', { dmg: 24, use: 22, spd: 13, pal: 'tsuki', ghost: 1, glow: 1, d: '矢が 壁を すりぬける。' });
 it('pick_hoshi', '星がねの ツルハシ', 'pick', { pow: 170, use: 9, tier: 5, dmg: 24, pal: 'hoshi', wide: 1, spark: .16, glow: 1, d: 'いちばん 速く、3マスを まとめて くだく。きらめきも 出やすい。' });
 Object.assign(SETS, { midori: { n: 'みどりがねの よろい', d: '敵を たおすと 体力 +6' }, tsuki: { n: '月長石の よろい', d: '空中で もう1回 ジャンプ・ゆっくり おちる' }, hoshi: { n: '星がねの よろい', d: '攻撃 +25%・当てると 星が ふってくる' } });
