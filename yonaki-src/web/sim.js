@@ -55,7 +55,7 @@ export const EV={
  fest:{n:'夜市',d:'客が どっと来る。ただし 長くは 待てない',w:1.4,f:1.38,pat:.84},
  press:{n:'雑誌の取材',d:'評判が、上がるのも 下がるのも 2倍',w:1.2,f:1,pat:1,rep:2},
  cheap:{n:'市場の特売',d:'仕入れが 3割引き。ためこむなら この日',w:1.6,f:1,pat:1,cost:.7}};
-export const evOf=s=>{if(s.day<3)return 'none';if(s.day===3)return 'rain';const R=R0((s.day*92821^s.seed)|0);R();let q=0;for(const k in EV)q+=EV[k].w;q*=R();for(const k in EV){q-=EV[k].w;if(q<0)return k}return 'none'};
+export const evOf=s=>{if(s.day<3||MA.fest(s))return 'none';if(s.day===3)return 'rain';const R=R0((s.day*92821^s.seed)|0);R();let q=0;for(const k in EV)q+=EV[k].w;q*=R();for(const k in EV){q-=EV[k].w;if(q<0)return k}return 'none'};
 // 常連の ひとこと：満足して帰った 回数で すすむ
 export const STA=[3,8,15],STORY={
  tadokoro:['先代の頃から、この席でね','先代は、湯切りの音が よかった','いい音に なったなあ、あんたの湯切り'],
