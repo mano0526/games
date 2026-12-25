@@ -1,7 +1,7 @@
 // オンラインの 試合：ホストの端末だけが 体力・撃破・得点・時間を 決める。自分の動きと 銃は 自分の端末で すぐ動く。
 // 画面も 通信の方法も 知らない（send(相手,文,速い?) だけ 使う）ので、node だけで 試せる
-import {cl,mix} from './phys.js';import {Man,WP,ALL} from './game.js';import {GR} from './gear.js';import {Tags,Siege} from './modes.js';
-export const NETV=1;
+import {cl,mix} from './phys.js';import {Man,WP,ALL,ORD} from './game.js';import {GR} from './gear.js';import {Tags,Siege} from './modes.js';
+export const NETV=2;
 const wrap=a=>{while(a>Math.PI)a-=6.2831853;while(a<-Math.PI)a+=6.2831853;return a};const R2=v=>Math.round(v*100)/100,R3=v=>Math.round(v*1000)/1000;const num=(v,d=0,m=1e4)=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<=m?v:d;const vec=(a,m=200)=>Array.isArray(a)&&a.length>=3&&a.slice(0,3).every(v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<=m)?a.slice(0,3):null;
 export const clean=(s,n=10)=>String(s??'').replace(/[<>&"'`\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g,'').trim().slice(0,n);
 // 姿を 数の列に
@@ -71,7 +71,7 @@ export class NetGame{
   if(k==='r'){m.want=1;return}
   if(k==='k'){this.kit(m,d[1]);return}
   if(k==='p'){const p=d[1]&&{x:num(d[1].x,0,40),y:num(d[1].y,0,20),z:num(d[1].z,0,40)};if(m.sup==='m'&&(!p||G.sup.roof(p.x,p.y,p.z)||Math.hypot(p.x-m.x,p.z-m.z)>62))return;G.sup.use(m,p);return}}
- kit(m,k){if(!k||typeof k!=='object')return;const a=['ar','sm','sg','mg','sn'];const L=(Array.isArray(k.kit)?k.kit:[]).filter(w=>a.includes(w)).slice(0,2);if(L.length===2&&L[0]!==L[1])m.nk=[...L,'pi'];m.nat=k.att&&typeof k.att==='object'?Object.fromEntries(Object.entries(k.att).filter(([w,x])=>WP[w]&&['su','ex','he','lt'].includes(x))):{}}
+ kit(m,k){if(!k||typeof k!=='object')return;const a=ORD;const L=(Array.isArray(k.kit)?k.kit:[]).filter(w=>a.includes(w)).slice(0,2);if(L.length===2&&L[0]!==L[1])m.nk=[...L,'pi'];m.nat=k.att&&typeof k.att==='object'?Object.fromEntries(Object.entries(k.att).filter(([w,x])=>WP[w]&&['su','ex','he','lt'].includes(x))):{}}
  near(v,p,r){if(Math.hypot(v.x-p[0],v.z-p[2])<r)return 1;for(const h of v.hist)if(Math.hypot(h[1]-p[0],h[3]-p[2])<r&&p[1]>h[2]-.5&&p[1]<h[2]+2.4)return 1;return 0}
  gotC(d){const G=this.G,now=this.now(),k=d[0];
   if(k==='w'){for(const r of d[2]){const m=this.nid.get(r[0]);if(!m)continue;if(m===G.me){if(m.alive&&r[1]===m.ls){m.hp=r[11]}continue}if(r[1]!==m.ls)continue;m.hp=r[11];const T=this.T.get(m);T&&T.push(d[1],now,r)}return}

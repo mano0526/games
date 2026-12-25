@@ -39,7 +39,7 @@ DOCK=J.get('cfg',{}).get('map')=='dock'   # 銃・兵士は 港の world.bin だ
 sj=dict(bones=[]); parts=[]
 if not DOCK:
  # 銃
- for g in('ar','sg','sm','mg','pi'):
+ for g in('ar','sg','sm','mg','pi','dm'):
      z=np.load(f'{S}/gun_{g}.npz')
      for k in sorted({q.split('|')[0] for q in z.files}): P,N,E,F=[z[f'{k}|{a}'] for a in 'PNEF']; mesh(f'gun_{g}:{k}',F=F,pos=('f3',P.astype('f4')),nor=nq(N),edge=u8(np.repeat(E[:,None],4,1)))
  if os.path.exists(f'{S}/gun_sn.npz'):
