@@ -313,3 +313,14 @@ S.okuri = async ({ ev, step, shot }) => {
 S.aurora = async ({ ev, step, shot }) => {
   await ev(is => { const g = __ts, G = g.Game, W = g.W, P = g.P; G.start(null); G.s.dex = { itomaru: 1, hagama: 1 }; g.Wx.force = 'sun'; g.Cr.spawnT = 1e9; for (const i of W.isles) if (i.id <= is && !i.joined) { i.joined = 1; i.off = 0; W.place(i); W.rehash(); } for (const e of g.Cr.list) e.gone || e.free(); g.Cr.list = []; g.Cr.partner = null; W.t = +'.97'; const I = W.isles[is], x = I.cx + I.R * .45, z = I.cz + 8; P.pos.set(x, W.h(x, z), z); P.cy = P.yaw = 2.5; P.cp = -.12; for (const [a, d] of [[2.3, 6], [2.8, 8]]) { const e = g.Cr.add(g.newMon('oorarakko', 30), x + Math.sin(a) * d, z + Math.cos(a) * d, 'wild'); e.state = 'idle'; e.t = 99; e.yaw = a + 2.6; } W.grass(P.pos, true); g.Okuri.au = 1; }, +(process.env.IS || 3)); await step(30); for (const [i, y] of [[0, 2.5], [1, .6], [2, 4.4]]) { await ev(y => { __ts.P.cy = __ts.P.yaw = y; __ts.P.cp = -.12; __ts.P.camSm = undefined; }, y); await step(8); await shot('a' + i); }
 };
+// 光の粒：仲間に した時・たたいた時・岩を わった時・息・夜
+S.fxv = async ({ ev, step, shot }) => {
+  await ev(tm => { const g = __ts, G = g.Game, W = g.W, P = g.P; G.start(null); g.Cr.spawnT = 1e9; for (const e of g.Cr.list) e.gone || e.free(); g.Cr.list = []; W.t = tm; P.pos.set(6, W.h(6, 4), 4); P.yaw = P.cy = 2.2; P.cp = .1; P.camSm = undefined; W.grass(P.pos, true); }, +(process.env.TM || .4)); await step(20);
+  const at = (f, n, name) => ev(([f, n]) => { const g = __ts, P = g.P, F = g.Fx, x = P.pos.x + Math.sin(2.0) * 3, z = P.pos.z + Math.cos(2.0) * 3, y = g.W.h(x, z); new Function('g', 'F', 'P', 'x', 'y', 'z', f)(g, F, P, x, y, z); F.stop = 0; for (let i = 0; i < n; i++) g.Game.step(1 / 60); }, [f, n]).then(() => shot(name));
+  await at("F.burst(x,y+.6,z,['#ffd23d','#fff'],30,5);F.wave(x,y,z,4,'#ffd23d',.5);", 7, 'x1'); await step(40);
+  await at("F.burst(x,y+.8,z,['#ff7a2c','#ffd23d','#fff'],24,7);F.slash(P.pos,2.0,2.4);", 4, 'x2'); await step(40);
+  await at("F.burst(x,y+.4,z,['#b98a5a','#8c6844','#8a8580'],30,4.5,{floor:y});", 10, 'x3'); await step(40);
+  await at("for(let i=0;i<30;i++)F.p(P.pos.x+Math.sin(2)*1.2,P.pos.y+1,P.pos.z+Math.cos(2)*1.2,{c:i%3?'#ff6a20':'#fff',vx:Math.sin(2+(i%7-3)*.09)*(4+i*.2),vz:Math.cos(2+(i%7-3)*.09)*(4+i*.2),vy:(i%5)*.3-.3,l:.55,s:.13,g:0,gr:1.6});for(let i=0;i<14;i++)F.p(x,y+1+i*.06,z-1.5,{c:'#8a8580',vy:1.4,vx:(i%3-1)*.2,l:1.4,s:.12,g:-.6,gr:2});", 14, 'x4'); await step(60);
+  await at("['fire','water','bolt','leaf','ice','earth','none'].forEach((e,i)=>F.shot({el:e,r:.24,pos:new g.T.Vector3(x+i*.3-.4,y+.9,z+i*.6-1.6),vel:new g.T.Vector3(-.5,.1,.5),side:'ally',onHit(){}}));", 12, 'x6'); await step(60);
+  await at("F.burst(x,y+.8,z,['#7fd0ff','#fff'],20,5);F.burst(x+1,y+.8,z+1,['#8fc24d','#5b9132'],20,5);F.leaves(x,y+1.6,z-1,0,20,3);", 8, 'x5');
+};

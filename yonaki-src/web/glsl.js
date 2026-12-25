@@ -145,11 +145,11 @@ void main(){
  emt+=alb*uSg;
 #endif
 #ifdef SKN
- alb=mix(vec3(lum(alb)),alb,.80);
+ alb=mix(vec3(lum(alb)),alb,.88);
 #endif
 #ifdef FACE
  // 肌：しわ・毛穴と、くぼみの 影。影の ふちは 血の色が にじむ
- vec3 fc=texture(tF,uv).rgb;{mat3 tb=cot(Ng,vP,uv);N=normalize(tb*nm(fc.rg,1.));}float fo=clamp(fc.b*1.12,0.,1.);ro=clamp(ro+(1.-fo)*.18,.03,1.);vec3 fa=vec3(pow(fo,1.15),pow(fo,1.7),pow(fo,1.9));
+ vec3 fc=texture(tF,uv).rgb;{mat3 tb=cot(Ng,vP,uv);N=normalize(tb*nm(fc.rg,1.));}float fo=clamp(fc.b*1.12,0.,1.);ro=clamp(ro+(1.-fo)*.18,.03,1.);vec3 fa=vec3(pow(fo,1.7),pow(fo,2.5),pow(fo,2.8));
 #endif
  float me=uM.z,ao=1.;
 #ifdef CLOTH
@@ -168,6 +168,9 @@ void main(){
 #if defined(LMAP)||defined(PV)
 #ifdef LMAP
  ind=texture(tLm,vLm).rgb;ind=ind*ind*ind*uLx;if(uDay>0.){vec3 d=texture(tLd,vLm).rgb;d=d*d*d*uLy;if(uRain>0.){float k=outside(vP);vec3 e=max(d-ind,0.);d=mix(d,min(ind,d)+ovc(e,mix(.02,.25,k),mix(.09,.95,k)),uRain);}ind=mix(ind,d,uDay);}
+#ifdef WAIN
+ if(vP.y<(vP.z>4.&&vP.x<-.2&&vP.x>-2.55?.86:.985))ind*=.03;   // 腰板の 裏：すき間から 明るい 漆喰が 見えないように
+#endif
 #ifdef STL
  if(uMo>0.){vec3 m=texture(tLo,vLm).rgb;m=m*m*m*uLo;ind+=mfar(vP.x)*m.r+mnear(vP.x)*m.g+uMs[9].rgb*m.b;}
 #endif
@@ -208,7 +211,7 @@ vec3 i0=ind;
 #ifdef SKN
   vec3 w=clamp((n+vec3(.42,.20,.12))/(1.+vec3(.42,.20,.12)),0.,1.);w=w*w*(3.-2.*w)*.5+w*.5;
 #ifdef FACE
-  w*=mix(vec3(1.),fa,.6);
+  w*=mix(vec3(1.),fa,.85);
 #endif
   c+=dif*uLC[i]*a/PI*w*mix(vec3(s),vec3(sqrt(s),s,s),.6);
 #elif defined(HAIR)
