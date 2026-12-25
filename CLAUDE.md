@@ -594,7 +594,7 @@
 - アルチキ風「ワナワナ・ラン」は作成済み（2026-11-15）。ユーザー未確認。オンラインは Firebase 本番で未確認。
 - キッチンはユーザー未確認（2026-11-15：全22ステージ自動通しプレイOK、スマホの横画面でタイトルが大きすぎるのと、ステージ名とヒントの重なりを修正。オンラインボタンは右上）。
 - 一覧ページの「いま開いている部屋」は実施済み（2026-11-15）。
-- Firebase の「Permission denied」は 2026-12-25 の 夜に 直っていた（np/ の 読み書きが できる）。ただし この作業環境からは つなぎ替え先（`s-gke-….firebasedatabase.app`）が 通信の許可に なく、本番での 2台の つながりは 確かめられない（部屋を作る所までは できた。`REAL=1 online.js range`。**試したら np/teccho/r に 部屋が 残っていないか 見る**）。決まりの 中身：`{"rules":{".read":false,".write":false,"np":{"$game":{".read":true,".write":true}}}}`。
+- Firebase の「Permission denied」は 2026-12-25 の 夜に 直っていた（np/ の 読み書きが できる）。つなぎ替え先 `s-gke-apse1-nssi2-8.asia-southeast1.firebasedatabase.app` も 通信を 許可してもらい、`REAL=1 online.js range`（本番の Firebase。ページ3枚は 同じ機械の中）で 部屋→訓練場→対戦開始まで 確かめた。離れた 回線どうしは 未確認（**試したら np/teccho/r に 部屋が 残っていないか 見る**）。決まりの 中身：`{"rules":{".read":false,".write":false,"np":{"$game":{".read":true,".write":true}}}}`。
 - TURN サーバー未導入。
 - iPhone 実機での確認はまだ少ない。
 - あそび大全は ユーザー未確認。オンライン（Firebase 本番）も未確認。
