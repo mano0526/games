@@ -14,7 +14,7 @@ export class View{
   const bA=(1-a*.88)*Math.min(1,v/3.5)*(m.air?.1:1),t=g.time;const bx=Math.sin(this.ph)*.010*bA*(1+this.run*2.2),by=-Math.abs(Math.cos(this.ph))*.011*bA*(1+this.run*1.7)+Math.sin(t*1.6)*.0016*(1-a*.8),br=Math.sin(this.ph)*.014*bA*(1+this.run*2.5);
   // 壁に近い時は 銃を引いて立てる
   this.wall=damp(this.wall,cl(1-(o.front-.42)/.42),12,dt);const wl=this.wall*(1-a*.5);
-  const pos=V(...H.hip).lerp(V(0,-H.sight,-H.eye),a);let rx=0,ry=0,rz=0;pos.x+=bx+S.lx.x*.18*(1-a*.8);pos.y+=by+S.ly.x*.14*(1-a*.8)+S.j.x*(1-a*.6);pos.z+=S.z.x*(1-a*.35)*.9;rx+=S.p.x*(1-a*.72)*.55+S.ly.x*.55*(1-a*.86);ry+=S.y.x*.35*(1-a*.8)+S.lx.x*.75*(1-a*.86);rz+=br+S.r.x*.35*(1-a*.8)-S.lx.x*.7*(1-a)-S.sx.x*.045*(1-a*.7);
+  const pos=V(...H.hip).lerp(V(0,-H.sight,-H.eye),a);let rx=0,ry=0,rz=0;pos.x+=bx+S.lx.x*.18*(1-a*.8);pos.y+=by+S.ly.x*.14*(1-a*.8)+S.j.x*(1-a*.6);pos.z+=S.z.x*(1-a*.76)*.9;rx+=S.p.x*(1-a*.72)*.55+S.ly.x*.55*(1-a*.86);ry+=S.y.x*.35*(1-a*.8)+S.lx.x*.75*(1-a*.86);rz+=br+S.r.x*.35*(1-a*.8)-S.lx.x*.7*(1-a)-S.sx.x*.045*(1-a*.7);
   const rn=this.run;pos.x+=-.02*rn;pos.y+=-.055*rn;pos.z+=.03*rn;ry+=.62*rn;rx+=-.16*rn;rz+=.22*rn;pos.z+=.17*wl;pos.y-=.04*wl;rx+=.75*wl;if(m.cr>.05){pos.y-=.008*m.cr*(1-a);rz+=.06*m.cr*(1-a)}
   // 持ちかえ
   if(m.swT>0){const k=m.swT>.27?1-(m.swT-.27)/.25:m.swT/.27;pos.y-=.26*k*k;rx-=.7*k;rz+=.4*k}const gh=m.gh||m.gT>0?1:0;this.hk=damp(this.hk,gh,gh?13:9,dt);{const k=this.hk;pos.y-=.075*k;pos.x+=.045*k;pos.z+=.03*k;rz-=.42*k;rx-=.16*k;ry-=.12*k}if(m.mlT>0){const u=.58-m.mlT;const wi=pu(0,.12,.13,.22,u),st=pu(.13,.22,.27,.56,u);pos.z+=.07*wi-.30*st;pos.x+=.02*wi-.13*st;pos.y+=.03*wi+.05*st;ry+=.35*wi+1.45*st;rx+=.25*wi+.10*st;rz+=.2*wi-.45*st}if(m.sl>0){rz+=.16;pos.y-=.012}
