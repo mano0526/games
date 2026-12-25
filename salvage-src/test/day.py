@@ -2,7 +2,7 @@
 import sys; from shot import *
 with sync_playwright() as p:
     b, g, errs = open_page(p, 'salvage.html?manual=1&q=low', 1000, 562, False); o = sys.argv[1]; J = lambda s: g.evaluate(s); D = J("import('./salvage/src/daily.js').then(m=>m.dayPlan())"); print('きょう', D)
-    J("()=>{localStorage.removeItem('sv_rec');window.VR=__sv.V.render.bind(__sv.V);}"); g.screenshot(path=o + '_t.png'); g.click('#dy'); g.screenshot(path=o + '_d.png'); J("__sv.V.render=()=>{}"); g.click('#a')
+    J("()=>{localStorage.removeItem('sv_rec');window.VR=__sv.V.render.bind(__sv.V);}"); g.wait_for_selector('#go'); J("()=>document.querySelector('#ot').click()"); g.screenshot(path=o + '_t.png'); g.click('#dy'); g.screenshot(path=o + '_d.png'); J("__sv.V.render=()=>{}"); g.click('#a')
     for _ in range(90):
         if J("__sv.state==='play'"): break
         g.wait_for_timeout(1000)
