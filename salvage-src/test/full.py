@@ -9,4 +9,7 @@ with sync_playwright() as p:
         r = g.evaluate('''()=>{ const t=performance.now(); while(performance.now()-t<3000){ __sv.step(1/30); n++; if(__sv.sim.over&&__sv.sim.over.done===undefined){__sv.sim.over.done=n;} if(__sv.sim.over&&n-__sv.sim.over.done>150) break; } const s=__sv.sim; return {n,ph:s.phase,w:s.wave,pt:+s.pt.toFixed(0),got:s.got,need:s.need,E:s.E.length,over:s.over,st:__sv.state,res:s.res} }''')
         last = r
         if r['over'] and r['n'] - r['over'].get('done', 0) > 150: break
-    g.wait_for_timeout(4500); last['state'] = g.evaluate('__sv.state'); print(last); g.set_viewport_size(dict(width=1120, height=630)); g.evaluate('delete __sv.V.render;__sv.step(1/60)'); g.screenshot(path=f'/tmp/claude-0/s/856406335250/scratchpad/work/f{w}{d}{wp}.png'); print('秒', round(time.time() - T0), 'エラー', list(dict.fromkeys(errs))[:6]); b.close()
+    g.wait_for_timeout(4500); last['state'] = g.evaluate('__sv.state'); print(last); print('秒', round(time.time() - T0), 'エラー', list(dict.fromkeys(errs))[:6], flush=True); g.set_viewport_size(dict(width=1120, height=630)); g.evaluate('delete __sv.V.render;__sv.step(1/60)')
+    try: g.screenshot(path=f'/tmp/claude-0/s/856406335250/scratchpad/work/f{w}{d}{wp}.png', timeout=80000)
+    except Exception: print('（絵は 重くて撮れず）')
+    b.close()
