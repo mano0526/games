@@ -13,7 +13,7 @@ export const BOMB = { ink: 45, r: 2.9, dm: 190 }, SPN = ['ボムあらし', 'な
 export const GIFT = [{ n: '大タンク', up: 'インクが 長もち', dn: '足が すこし おそい', ink: .6, sp: .9 }, { n: '軽い長ぐつ', up: '足が 2割 はやい', dn: '3割 いたい', sp: 1.2, ht: 1.3 }, { n: 'こい墨', up: '威力 4割 アップ', dn: 'インクが はやく へる', dm: 1.4, ink: 1.4 }, { n: '厚いカッパ', up: 'いたみ 半分', dn: '必殺が たまりにくい', ht: .5, gn: .6 }, { n: '太鼓のバチ', up: '必殺が 2倍 たまる', dn: 'ボムのインクが 2倍', gn: 2, bm: 2 }, { n: '浮き玉の箱', up: 'ボムのインクが 半分', dn: '威力 1割 ダウン', bm: .5, dm: .9 }];
 const nrT = (e, t) => { if ((e.lh_ || 0) > t) return false; e.lh_ = t + 1.6; return true; };
 export const gf = (s, k) => { let v = 1; if (s.gf) for (const g of s.gf) v *= GIFT[g][k] || 1; return v; };
-const COMP = [.62, .5, .5]; export const MAXC = 3; const G = 17, HPM = 100;
+export const COMP = [.38, .22, .23]; export const MAXC = 3; const G = 17, HPM = 100;
 export class Sim {
   constructor(L, o = {}) {
     this.L = L; this.W = new World(L); this.paint = new Paint(this.W); this.nav = new Nav(this.W); this.chn = new Chase(this.W); this.O = []; this.V = []; this.gq = []; this.o = { diff: 1, wpn: [0, 1, 2, 0], human: [0], start: 0, ...o }; this.D = DIFF[this.o.diff]; this.ev = []; this.t = 0; this.E = []; this.B = []; this.S = []; this.R = []; this.eg = []; this.id = 1; this.total = 0; this.kills = 0; this.res = []; this.score = [0, 0, 0, 0].map(() => ({ k: 0, b: 0, d: 0, r: 0, dn: 0, dm: 0 }));
