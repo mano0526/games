@@ -1,6 +1,6 @@
 // みんなで 訓練場：穴・動き・命中率が 全員で そろうか、途中から はいる・ぬける、仲間の弾で 傷つかないか（画面なし・にせの遅れ80ms・抜け3%）
 import fs from 'fs';import {Game} from '../web/game.js';import {NetGame} from '../web/netgame.js';
-const W=JSON.parse(fs.readFileSync('/home/user/games/teccho/hall.json'));let T=0,bad=0;const Q=[],ord={};const ck=(n,v,x='')=>{console.log((v?'○ ':'× ')+n,x);if(!v)bad++};
+const W=JSON.parse(fs.readFileSync((process.env.TC||'/home/user/games/teccho')+'/hall.json'));let T=0,bad=0;const Q=[],ord={};const ck=(n,v,x='')=>{console.log((v?'○ ':'× ')+n,x);if(!v)bad++};
 const N={};const wire=(to,from,m,f)=>{const s=JSON.stringify(m);if(s.includes('NaN')||s.includes('null,null'))throw Error(s.slice(0,200));if(f&&Math.random()<.03)return;let t=T+.04+Math.random()*.03;const k=to+from+!!f;if(!f){t=Math.max(t,(ord[k]||0)+1e-6);ord[k]=t}Q.push({t,to,from,s})};
 const mk=p=>{const G=new Game(structuredClone(W));const n=new NetGame(G,{host:p==='H',now:()=>T+p.charCodeAt(1)*3||T,send:(to,m,f,sk)=>{if(p==='H'){for(const q in N)if(q!=='H'&&(!to||q===to)&&q!==sk)wire(q,'H',m,f)}else wire('H',p,m,f)}});G.ev=(k,e)=>{n.ev(k,e);(G.log[k]=(G.log[k]||0)+1);if(k==='hurt')G.hurtN=(G.hurtN||0)+1};G.log={};return N[p]={G,n}};
 const D=(i,p)=>({nid:i,team:0,name:p,pid:p,kit:['ar','sg'],sp:'s',sup:'m',att:{}});const o={n:1,mode:'range',rk:'lane',lv:2,time:0,lim:0,win:3,map:2,tod:0,law:{}};
