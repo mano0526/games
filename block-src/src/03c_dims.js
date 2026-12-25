@@ -1,7 +1,7 @@
 // ===== 03c_dims.js : べつの世界の地形（作業スレッドと共用） =====
 // dim 0＝もとの世界、1＝ホムラの底（溶岩の海と洞くつの世界）、2＝ソラのはて（空に浮かぶ島）
 // ※ここの地形も「出した版は変えない」。変えるときは新しいクラスを作って GENS に足す（dimGenClass で選ぶ）
-const DIM_NAMES = ['もとの世界', 'ホムラの底', 'ソラのはて'];
+const DIM_NAMES = ['もとの世界', 'ホムラの底', 'ソラのはて', 'ためしの大穴'];
 const H_LAVA = 31;          // ホムラの底：溶岩の海の高さ
 const HOMURA_SCALE = 8;     // もとの世界の8ブロック＝ホムラの底の1ブロック
 const FORT_CELL = 176;      // とりでを置くますの大きさ
@@ -273,4 +273,4 @@ function soraGateCells() { const out = []; for (let dz = -2; dz <= 2; dz++) for 
 
 GENS.h2 = HomuraGen; GENS.s2 = SoraGen;
 // 世界（dim）と版から、地形づくりのクラスを選ぶ
-function dimGenClass(gv, dim) { return dim === 1 ? GENS.h2 : dim === 2 ? GENS.s2 : (GENS[gv] || GENS[1]); }
+function dimGenClass(gv, dim) { return dim === 1 ? GENS.h2 : dim === 2 ? GENS.s2 : dim === 3 ? GENS.a3 : (GENS[gv] || GENS[1]); }

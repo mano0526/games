@@ -2,7 +2,7 @@
 // 生き物と落とし物は「持ち主の端末」が動かして、位置を配る。ほかの人の画面では影（e.remote = true）として表示する。
 
 // ---- 消えない生き物（動物）をしまう・もどす ----
-function keepsMob(e) { return e.kind === 'mob' && !MOBS[e.type].hostile && e.hp > 0; }
+function keepsMob(e) { return e.kind === 'mob' && !MOBS[e.type].hostile && !MOBS[e.type].swim && e.hp > 0; }
 // 生き物ひとつ分の記録：[種類, x, y, z, 体力, 向き, 世界(dim), その動物だけの状態]
 function mobRec(e) { return [e.type, r2(e.x), r2(e.y), r2(e.z), Math.max(1, Math.ceil(e.hp)), r2(e.yaw), 0, mobEx(e)]; }
 function spawnFromRec(r) {
@@ -39,11 +39,12 @@ function mobTarget(e) {
     const d = Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z);
     if (d < bd) { bd = d; best = p; }
   }
-  return best;
+  return e.raid ? RAID.target(e, best, bd) : best;
 }
 function hitTarget(T, amount, fx, fz, kb, src) {
   amount *= game.world && game.world.day <= 1 ? 0.7 : 1;   // 1日目は 少し やさしい
-  if (T === player) player.damage(amount, fx, fz, kb, src);
+  if (T.hearth) RAID.hit(amount, fx, fz);
+  else if (T === player) player.damage(amount, fx, fz, kb, src);
   else net.dm(T.pid, { t: 'dmg', a: r2(amount), x: r2(fx), z: r2(fz), k: kb, s: src });
 }
 function nearestPlayerDist(x, y, z) {
@@ -64,7 +65,7 @@ function offloadEnt(world, e) {
 function handOver(e) {
   const p = net.nearPeer(e.x, e.z); if (!p) return;
   const dl = Math.hypot(player.x - e.x, player.z - e.z);
-  if (net._npd + 10 < dl && dl > 18) netGive(e, p.pid);
+  if (net._npd + 10 < dl && dl > 18 && !e.raid) netGive(e, p.pid);
 }
 function netGive(e, pid) {
   net.dm(pid, { t: 'give', n: e.nid, m: mobRec(e).concat([e.awake ? 1 : 0, Math.ceil(e.hp)]) });   // 8番目＝起きているか、9番目＝体力
@@ -80,16 +81,16 @@ function netTake(m) {
   if (MOBS[e.type].boss) bossSeen(e);
 }
 // ボスが自分の画面に現れた（体力バーを出す。暗くするのは カゲの王だけ）
-function bossSeen(e) { game.boss = e; game.bossLost = 0; ui.dark(e.type === 'king'); }
+function bossSeen(e) { if (MOBS[e.type].tochi) return; game.boss = e; game.bossLost = 0; ui.dark(e.type === 'king'); }
 
 // 矢をうったことを、同じ世界の近くの人に知らせる
 function netShot(s) {
   if (!net.on) return;
-  for (const p of net.peers.values()) if (p.dim === game.world.dim && net.fresh(p) && Math.hypot(p.x - s.x, p.z - s.z) < 96) net.dm(p.pid, { t: 'shot', k: s.dark, p: [r2(s.x), r2(s.y), r2(s.z), r2(s.vx), r2(s.vy), r2(s.vz)], d: s.dmg });
+  for (const p of net.peers.values()) if (p.dim === game.world.dim && net.fresh(p) && Math.hypot(p.x - s.x, p.z - s.z) < 96) net.dm(p.pid, { t: 'shot', k: s.dark, p: [r2(s.x), r2(s.y), r2(s.z), r2(s.vx), r2(s.vy), r2(s.vz)], d: s.dmg, w: s.trap ? 1 : 0 });
 }
 // ---- 送る側：自分が動かしているものの一覧 ----
 function entRec(e) {
-  if (e.kind === 'mob') return [e.nid, 0, e.type, r2(e.x), r2(e.y), r2(e.z), r2(e.yaw), Math.max(0, Math.ceil(e.hp)), (e.awake ? 1 : 0) | (e.swing > 0 ? 2 : 0) | (e.slam > 6 || e.fuse > 0 ? 4 : 0) | (e.onGround ? 8 : 0) | (e.breath ? 16 : 0) | (e.land ? 32 : 0) | (e.baby > 0 ? 64 : 0) | (e.sheared ? 128 : 0) | (e.sit ? 256 : 0) | (e.love > 0 ? 512 : 0) | (e.burnT > 0 ? 1024 : 0), e.type === 'sheep' ? e.color | 0 : e.type === 'dog' ? (e.tamer || 0) : e.type === 'sato' ? e.vs : e.type === 'horse' ? (e.color & 7) | (e.saddle ? 8 : 0) | (e.tamer ? 16 : 0) : 0];
+  if (e.kind === 'mob') return [e.nid, 0, e.type, r2(e.x), r2(e.y), r2(e.z), r2(e.yaw), Math.max(0, Math.ceil(e.hp)), (e.awake ? 1 : 0) | (e.swing > 0 ? 2 : 0) | (e.slam > 6 || e.fuse > 0 ? 4 : 0) | (e.onGround ? 8 : 0) | (e.breath ? 16 : 0) | (e.land ? 32 : 0) | (e.baby > 0 ? 64 : 0) | (e.sheared ? 128 : 0) | (e.sit ? 256 : 0) | (e.love > 0 ? 512 : 0) | (e.burnT > 0 ? 1024 : 0) | (e.nap > 0 ? 2048 : 0), e.type === 'sheep' || e.type === 'sakana' ? e.color | 0 : e.type === 'dog' ? (e.tamer ? e.tamer + '|' + (e.bond | 0) + '|' + (e.nmI | 0) : 0) : e.type === 'sato' ? e.vs : e.type === 'horse' ? (e.color & 7) | (e.saddle ? 8 : 0) | (e.tamer ? 16 : 0) : MOBS[e.type].tochi ? TOCHI.code(e) : 0];
   if (e.kind === 'item') return [e.nid, 1, e.id, e.n, e.d, r2(e.x), r2(e.y), r2(e.z)];
   if (e.kind === 'falling') return [e.nid, 2, e.id, r2(e.x), r2(e.y), r2(e.z)];
   if (e.kind === 'primed') return [e.nid, 4, e.fuse | 0, r2(e.x), r2(e.y), r2(e.z)];
@@ -143,7 +144,7 @@ function puppetLook(e, r) {
   const b = r[8] | 0, baby = !!(b & 64);
   if (baby !== (e.baby > 0)) setBaby(e, baby ? 1e9 : 0);
   e.sheared = !!(b & 128); e.sit = !!(b & 256); if ((b & 512) && !(e.love > 0)) heartFx(e, 5); e.love = (b & 512) ? 100 : 0;
-  if (e.type === 'sheep') e.color = clamp(r[9] | 0, 0, 15); else if (e.type === 'dog') e.tamer = typeof r[9] === 'string' ? r[9] : null; else if (e.type === 'sato') e.vs = (+r[9] || 0) >>> 0; else if (e.type === 'horse') { const q = r[9] | 0; e.color = q & 7; e.saddle = !!(q & 8); e.tamer = (q & 16) ? (e.tamer || '?') : null; }
+  if (MOBS[e.type].tochi) { e.st = r[9] & 7; e.ar = (r[9] >> 3) & 7; } else if (e.type === 'sheep' || e.type === 'sakana') e.color = clamp(r[9] | 0, 0, 15); else if (e.type === 'dog') { const q = typeof r[9] === 'string' ? r[9].split('|') : null; e.tamer = q ? q[0] : null; if (q) { e.bond = +q[1] | 0; e.nmI = +q[2] | 0; e.maxHp = AIBO.maxHp(e); } e.nap = b & 2048 ? 2 : 0; } else if (e.type === 'sato') e.vs = (+r[9] || 0) >>> 0; else if (e.type === 'horse') { const q = r[9] | 0; e.color = q & 7; e.saddle = !!(q & 8); e.tamer = (q & 16) ? (e.tamer || '?') : null; }
 }
 function updPuppet(e, r) {
   if (e.kind === 'mob') {
@@ -171,7 +172,8 @@ function puppetTick(world, e) {
   e.x += (e.tx - e.x) * 0.45; e.y += (e.ty - e.y) * 0.45; e.z += (e.tz - e.z) * 0.45;
   if (e.kind === 'mob') {
     if (e.swing > 0) e.swing--;
-    if (e.slam > 0) { e.slam--; if (e.slam === 6 && MOBS[e.type].boss) kingSlamFx(e); }
+    if (e.slam > 0) { e.slam--; if (e.slam === 6 && MOBS[e.type].boss && !MOBS[e.type].tochi) kingSlamFx(e); }
+    if (MOBS[e.type].tochi) TOCHI.puppet(world, e);
     if (e.burnT > 0 && e.age % 2 === 0) fxPuff(e.x + (Math.random() - 0.5) * e.hw * 2, e.y + Math.random() * e.h, e.z + (Math.random() - 0.5) * e.hw * 2, 1, 1, 0.55 + Math.random() * 0.3, 0.15, { glow: true, speed: 0.3, life: 0.5, size: 0.08, up: 1.2, grav: 0 });   // もえている（動かしているのは ほかの人）
     if (e.type === 'gaikotsu') e.fuse = e.fuseOn ? Math.min(80, (e.fuse || 0) + 1) : 0;
     else if (e.type === 'zombi') { e.fuse = e.fuseOn ? Math.max(1, (e.fuse || 40) - 1) : 0; if (e.fuse) riseFx(world, e); }
@@ -207,6 +209,8 @@ net.onDm = function (raw) {
   const from = this.peers.get(m.f);
   switch (m.t) {
     case 'hit': { const e = ownEnt(m.n); if (e && e.kind === 'mob' && e.hurt <= 5) { e.hurt = 0; e.lastBy = m.f; e.pk = 1; e.hb = clamp(m.b | 0, 0, 200); e.hl = clamp(m.l | 0, 0, 3); hurtMob(e, +m.d || 1, +m.x || 0, +m.z || 0, m.k); } break; }   // たたいた側で間隔は見ているので、こちらでは少しゆるく受け付ける
+    case 'chip': { const e = ownEnt(m.n); if (e && e.kind === 'mob' && MOBS[e.type].tochi) TOCHI.chip(e, clamp(m.k | 0, 1, 2)); break; }
+    case 'stun': { const e = ownEnt(m.n); if (e && e.kind === 'mob' && e.hp > 0) WAZA.stun(e, clamp(m.k | 0, 0, 40)); break; }
     case 'dmg': if (!player.dead) player.damage(+m.a || 0, +m.x || 0, +m.z || 0, +m.k || 0, String(m.s || '')); break;
     case 'pvp': if (game.rules.pvp && !player.dead) player.damage(+m.a || 0, +m.x || 0, +m.z || 0, +m.k || 0, from ? from.name : 'だれか'); break;
     case 'ride': {   // ほかの人が、自分の動かしている乗り物・ウマに 乗りたい：ゆずる（こちらの一覧から消して、記録を わたす）
@@ -232,12 +236,14 @@ net.onDm = function (raw) {
     case 'give': netTake(m); break;
     case 'shot': {   // ほかの人（か、その人が動かす敵）が 矢をうった：自分の画面でも 同じ所から飛ばす
       const a = m.p; if (!from || from.dim !== this.world.dim || !Array.isArray(a) || a.length < 6 || (m.k !== 5 && m.k !== 6) || !a.every(v => typeof v === 'number' && isFinite(v))) break;
-      const sh = spawnShot(a[0], a[1], a[2], clamp(a[3], -70, 70), clamp(a[4], -70, 70), clamp(a[5], -70, 70), clamp(+m.d || 0, 0, 24), m.k); sh.foreign = true; sh.by = from.name; sfxAt('bowshot', a[0], a[1], a[2]);
+      const sh = spawnShot(a[0], a[1], a[2], clamp(a[3], -70, 70), clamp(a[4], -70, 70), clamp(a[5], -70, 70), clamp(+m.d || 0, 0, 24), m.k); sh.foreign = true; sh.trap = !!m.w; sh.by = from.name; sfxAt('bowshot', a[0], a[1], a[2]);
       break;
     }
     case 'boom': if (from && from.dim === this.world.dim) blast(this.world, +m.x || 0, +m.y || 0, +m.z || 0, clamp(+m.a || 0, 0, 40), clamp(+m.r || 0, 0, 8), String(m.s || '').slice(0, 20), false); break;   // ほかの人の端末が受け持つ はじけ（自分へのダメージは ここで決める）
     case 'use': { const e = ownEnt(m.n); if (e && e.kind === 'mob' && typeof m.a === 'string') applyMobUse(e, m.a, m.f, m.c | 0); break; }   // ほかの人が、自分の動かしている動物に えさ・ハサミなどを使った
     case 'adopted': if (Array.isArray(m.ids)) for (const nid of m.ids) { const e = ownEnt(nid); if (e) { e.dead = true; e._ns = ''; } } break;   // 通信が切れている間に、ほかの人が引き取った分
+    case 'raid': if (from && from.dim === this.world.dim) RAID.recv(m, from); break;   // よび火の夜の 灯の体力と波
+    case 'ana': ANA.recv(m); break;
     case 'kill': player.onKill({ type: m.ty }); break;
   }
 };
@@ -342,7 +348,7 @@ function drawSelf(world, cam) {
   s.x = p.x; s.y = p.y; s.z = p.z; s.yaw = p.yaw + (R.dbgYaw || 0); s.pitch = p.pitch; s.walk = p.bob * 1.9; s.walkAmp = p.bobAmp; s.swingT = p.swingT; s.sneaking = p.sneaking; s.sleeping = game.inBed;   // dbgYaw＝試験で 横から見るため
   s.armorC = armorCode(p.armor); s.rideC = rideCode(p); s.gliding = p.gliding;
   s.sprinting = p.sprinting; s.swim += ((p.inWater && !p.onGround && !p.flying && Math.hypot(p.vx, p.vz) > 0.6 ? 1 : 0) - s.swim) * 0.14;   // 走っている／泳いでいる（0〜1 で なめらかに）
-  s.held = h ? (p.drawT > 0.55 ? I.bow_p2 : p.drawT > 0.02 ? I.bow_p1 : h.id) : 0; s.hurtT = p.hurtT > 0 ? 1 : 0; s.eating = p.eating > 0; s.blocking = p.blocking; s.shield = !!p.armor[4];
+  s.bob = fishing.on; s.held = h ? (p.drawT > 0.55 ? I.bow_p2 : p.drawT > 0.02 ? I.bow_p1 : h.id) : 0; s.hurtT = p.hurtT > 0 ? 1 : 0; s.eating = p.eating > 0; s.blocking = p.blocking; s.shield = !!p.armor[4];
   drawHuman(world, MODELS.pl0, s, p.x - cam.x, p.y - cam.y, p.z - cam.z);
 }
 const RIDE_SIT = [0, -0.36, -0.3, 0.7];   // すわる高さ（ボート・トロッコ・ウマ）
@@ -355,6 +361,8 @@ function drawHuman(world, model, p, x, y, z) {
   m4Translate(_hm, x, y, z); m4RotY(_mr, p.yaw); m4Mul(_hm, _hm, _mr);
   if (p.sleeping) { m4Translate(_mr, 0, 0.22, -0.9); m4Mul(_hm, _hm, _mr); m4RotX(_mr, Math.PI / 2); m4Mul(_hm, _hm, _mr); }
   const rt = p.sleeping ? 0 : (p.rideC | 0) & 3, gl = !!p.gliding && !p.sleeping && !rt;   // 乗っている／滑空している
+  const seat = !rt && !p.sleeping && ((p.rideC | 0) & 256);   // いすに すわっている
+  if (seat) { m4Translate(_mr, 0, -0.62, 0); m4Mul(_hm, _hm, _mr); }
   if (rt) { m4Translate(_mr, 0, RIDE_SIT[rt], 0); m4Mul(_hm, _hm, _mr); }
   m4Scale(_mr, sc, sc, sc); m4Mul(_hm, _hm, _mr);
   const sk = p.sleeping ? 0 : gl ? 1 : (p.swim || 0), run = p.sprinting && !p.sleeping ? 1 : 0, st = R.time * 5.5;   // sk＝泳ぎの度合い、run＝走っている
@@ -367,10 +375,11 @@ function drawHuman(world, model, p, x, y, z) {
     if (id === 'head') { rx = p.sleeping ? 0 : clamp(p.pitch, -1.2, 1.2) + sk * 1.0; if (sn) { oy -= 1; oz = -4.5; } }
     else if (id === 'body') { if (sn) rx = -0.45; else rx = -0.13 * run * p.walkAmp; }   // 走ると 少し前かがみ
     else if (id === 'arm0') { rx = -sw * (0.8 + run * 0.55) + sk * (2.7 + Math.sin(st) * 0.75); rz = -0.04 - sk * 0.12; if (aim) { rx = 1.3 + p.pitch * 0.8; rz = -0.35; } else if (p.blocking) { rx = 1.0; rz = -0.5; } if (sn) { oy -= 1; oz = -4; rx += 0.25; } }
-    else if (id === 'arm1') { rx = sw * (0.8 + run * 0.55) + sk * (2.7 - Math.sin(st) * 0.75) + (p.held ? 0.32 * (1 - sk) : 0) + sp * 1.5 + (p.eating ? 1.2 + Math.sin(R.time * 22) * 0.12 : 0); rz = 0.04; if (aim) { rx = 1.45 + p.pitch * 0.8; rz = 0.1; } if (sn) { oy -= 1; oz = -4; rx += 0.25; } }
+    else if (id === 'arm1') { rx = sw * (0.8 + run * 0.55) + sk * (2.7 - Math.sin(st) * 0.75) + (p.held ? 0.32 * (1 - sk) : 0) + sp * 1.5 + (p.eating ? 1.2 + Math.sin(R.time * 22) * 0.12 : 0); rz = 0.04; if (aim) { rx = 1.45 + p.pitch * 0.8; rz = 0.1; } if (p.bob && !sk) rx = 0.95; if (sn) { oy -= 1; oz = -4; rx += 0.25; } }
     else if (id === 'leg0') rx = sw * (0.9 + run * 0.3) + (gl ? 0 : sk * Math.sin(st * 1.7) * 0.5);
     else if (id === 'leg1') rx = -sw * (0.9 + run * 0.3) - (gl ? 0 : sk * Math.sin(st * 1.7) * 0.5);
     if (rt && (id === 'leg0' || id === 'leg1')) { rx = rt === 3 ? -0.4 : -1.45; rz = (id === 'leg0' ? -1 : 1) * (rt === 3 ? 0.55 : 0.1); }   // すわる（ウマは またがる）
+    if (seat && (id === 'leg0' || id === 'leg1')) { rx = -1.5; rz = (id === 'leg0' ? -1 : 1) * 0.06; } else if (seat && id === 'arm0') rx = -0.45;
     if (gl && (id === 'arm0' || id === 'arm1')) { rx = 0.05; rz = (id === 'arm0' ? -1 : 1) * 0.3; }                                      // うでを 広げる
     let M = _hm;
     if (rx || rz || oy || oz) {
@@ -386,6 +395,10 @@ function drawHuman(world, model, p, x, y, z) {
       const wr = 0.74 * r, wg = 0.8 * g, wb = 0.98 * b;
       if (gl) { addColorBox(dynCol, M, -18, 13, 2.1, -1, 23.5, 2.9, wr, wg, wb, 1); addColorBox(dynCol, M, 1, 13, 2.1, 18, 23.5, 2.9, wr, wg, wb, 1); addColorBox(dynCol, M, -18, 12, 2.0, -12, 13, 3.0, wr * 0.8, wg * 0.8, wb * 0.85, 1); addColorBox(dynCol, M, 12, 12, 2.0, 18, 13, 3.0, wr * 0.8, wg * 0.8, wb * 0.85, 1); }
       else { addColorBox(dynCol, M, -3.6, 12.6, 2.1, -0.3, 23, 3.1, wr, wg, wb, 1); addColorBox(dynCol, M, 0.3, 12.6, 2.1, 3.6, 23, 3.1, wr, wg, wb, 1); }
+    }
+    if (id === 'body' && ((p.rideC | 0) & 192) === 128) {   // しょいこ：せなかの 木のわくと 荷物
+      const B2 = (p.rideC & 512) ? 1 : 0, q = (x0, y0, z0, x1, y1, z1, c) => addColorBox(dynCol, M, x0, y0, z0, x1, y1, z1, c[0] * r, c[1] * g, c[2] * b, 1), WD = [0.42, 0.28, 0.16], CL = [0.74, 0.6, 0.38], RP = [0.86, 0.78, 0.58];
+      q(-3.4, 12, 2.1, -2.6, 24.4 + B2, 3, WD); q(2.6, 12, 2.1, 3.4, 24.4 + B2, 3, WD); q(-3.8, 13, 3, 3.8, 21.4 + B2 * 2, 6 + B2, CL); q(-4, 15, 2.9, 4, 15.8, 6.2 + B2, RP); q(-4, 19, 2.9, 4, 19.8, 6.2 + B2, RP); q(-3.6, 21.4 + B2 * 2, 3, 3.6, 23.4 + B2 * 2, 5.6, [0.62, 0.24, 0.2]);
     }
     if (p.armorC) {   // 身につけている防具：体のまわりに 少し大きい箱を かぶせる（かぶとは 顔の前を あける）
       const ac = p.armorC, bb = pt.b, box = (mi, x0, y0, z0, x1, y1, z1, k) => { const c = ARMOR_RGB[mi - 1], q = k || 1; if (c) addColorBox(dynCol, M, x0, y0, z0, x1, y1, z1, c[0] * r * q, c[1] * g * q, c[2] * b * q, 1); };   // k＝ふちどり用に 少し暗く
@@ -427,7 +440,8 @@ function drawHuman(world, model, p, x, y, z) {
       m4RotY(_ht, Math.PI / 2); m4Mul(handM, handM, _ht); m4RotZ(_ht, kind === 2 ? -0.25 : -0.75); m4Mul(handM, handM, _ht);
       m4Scale(_ht, s, s, s); m4Mul(handM, handM, _ht); m4Translate(_ht, kind === 2 ? 0.3 : 0, kind === 2 ? 0.3 : 0.4, 0); m4Mul(handM, handM, _ht);
     }
-    addItemModel(dynTex, dynCol, handM, p.held, r, g, b);
+    addItemModel(dynTex, dynCol, handM, p.held === I.rod ? I.rod_h : p.held, r, g, b);
+    if (p.held === I.rod) { m4Point(_v3, handM, 0.42, 0.45, 0); p.tip = [_v3[0] - x + p.x, _v3[1] - y + p.y, _v3[2] - z + p.z]; }   // 竿先の場所（糸をつなぐ）
   }
 }
 // 名前の札（かべごしでも見える。遠いと距離を出す。画面の外にいるときは、いる方向のはしに出す）

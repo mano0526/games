@@ -18,7 +18,7 @@ const NIGHT = {
       this.said = w.day; ui.dayBanner(NIGHT_NAMES[k]); ui.toast(NIGHT_TIPS[k], 6); sfx(k === 1 ? 'redmoon' : k === 2 ? 'aurora' : k === 3 ? 'treasure' : 'aurora', k === 1 ? 0.9 : 0.7);
     }
     if (!k || game.state !== 'playing') return;
-    if (k === 2 && w.tick % 80 === 0 && player.mode === 0 && !player.dead && player.hp < 20 && WX.open(w, player.x, player.y, player.z)) { player.hp = Math.min(20, player.hp + 1); fxPuff(player.x, player.y + 1, player.z, 4, 0.4, 1, 0.75, { glow: true, speed: 0.4, life: 1, size: 0.05, up: 0.8, grav: 0 }); }
+    if (k === 2 && w.tick % 80 === 0 && player.mode === 0 && !player.dead && player.hp < player.maxHp() && WX.open(w, player.x, player.y, player.z)) { player.hp = Math.min(player.maxHp(), player.hp + 1); fxPuff(player.x, player.y + 1, player.z, 4, 0.4, 1, 0.75, { glow: true, speed: 0.4, life: 1, size: 0.05, up: 0.8, grav: 0 }); }
     if (k === 3) {
       if (w.wx === 0 && Math.random() < 0.02) this.streak(Math.random() * 6.283, 150 + Math.random() * 120, 0.5 + Math.random() * 0.5);
       if (this.fell !== w.day && t > 14300 && player.mode === 0 && !player.dead && WX.open(w, player.x, player.y, player.z)) this.fall(w);   // 外に出ている人の近くに 1晩1つ

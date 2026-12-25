@@ -21,6 +21,7 @@
 | hori-src/ | ホリアカシのソース（src/*.js・src/index.template.html・build.py・test/） |
 | gake.html ＋ gake/ | ガケップチ（場外ふっとばし対戦アクション、3D、1〜4人＋COM）。下の「ガケップチ」の章 |
 | block-src/ | block のソース一式（src/*.js・index.template.html・build.py・test/）と作業メモ NOTES.md |
+| akane.html ＋ akane/ | 茜ノ翼（戦闘機の空戦、3D、1人用）。**どちらも作った結果**。ソースは akane-src/（下の「茜ノ翼」の章） |
 | hari.html ／ hari/ | わらの中の針（1人用、3D）。**hari/ の中は作った結果**。ソースは hari-src/（下の「わらの中の針」の章） |
 | hari-log.html ／ hari/log/ | わらの中の針の 更新記録（log.js に 新しい順で足す。絵も ここ） |
 | hari-src/ | わらの中の針のソース（web/*.js と、素材・形・光の焼きこみを作る Python） |
@@ -240,6 +241,9 @@
 - **乗り物と ソラの羽（2026-11-18）**：乗っている間、乗り物は 生き物の一覧から はずして `player.ride`（記録）として持ち、動きは `player.ridePhysics`。おりる（しゃがむ）と その場に 生き物として もどす。ほかの人の乗り物には 連絡 `ride`→`rode` で ゆずってもらう。ボート・トロッコは `MOBS` の `vehicle`、ウマは `MOBS.horse`（なつかせる `tameEnd`・くら `e.saddle`・毛色 `e.color` 1〜5）。レールは 形 `S_RAIL`・`RAIL_CON`・`world.railFix`、トロッコは `rideCart`。ソラの羽（よろいのマス）は `player.gliding`／`glide`。ほかの人には 位置の記録の12・13番目（`rideCode`）と フラグ1024。通信の版 `NET_VER` 7。テスト `test/t_ride.py`、`test/mp20.py`。くわしくは block-src/NOTES.md。
 - **天気（2026-11-18、`block-src/src/10c_weather.js`）**：天気は「種」と「時計」だけで決まる（`weatherAt(seed, こま)`、1こま4分。時計 `WX.clock()` は 1人用＝`world.tick`、みんなの世界＝サーバーの時計。**通信は いらない**）。`WX.tick`／`WX.frame`／`WX.draw`、`world.wx`（0 晴れ／1 雨／2 かみなり）、`R.wx`（空の色・きり）。寒い所は雪（つもる）、砂漠は ふらない（`WX_COLD`）。試験用 `WX.force`。**入れ物の名前は `WX`（`wx` は「世界の x」で使われている）**。テスト `test/t_weather.py`、`test/mp21.py`。
 - **大改良（2026-12-24）**：絵（3段階 `gfxSet`・遠くの景色 `FAR`）、地形の版4（`03e_gen4.js`、`GEN_CUR = 4`。新しい世界だけ。**出したので変えない**）、ピアノの曲（昼・夜・洞窟 `SONGS`）、敵3種（`zombi`／`gaikotsu`／`oogumo`）、日がわりの夜（`10d_night.js` の `NIGHT`・`nightKind`）、ほる手応え（のり `digN`・急所 `digSpot`・鉱石の きらめき・ほりだしもの `digFinds`）、命中の止め `game.hitStop`。通信の版 `NET_VER` 9。テスト `t_dig`・`t_mobs`・`t_music`・`mp22`、強さを測る `test/bal.py`。くわしくは block-src/NOTES.md。
+- **2026-12-25 の追加**：荷物の整理（R キー）、釣り（`09b_fish.js`、魚14種と「さかな」の図鑑）、からくり（`05b_kara.js`、ブロック 729〜746。`KM[番号]` に種類を入れると 線と つながる）、まもりの灯と よび火の夜（`10e_hearth.js`、拠点の段1〜4・自分で えらんだ夜だけ 敵の波）。通信の版 `NET_VER` 10。強さは `test/bal_raid.py` で測る。くわしくは block-src/NOTES.md。
+- **2026-12-25 の追加その2**：地形の版5（`03g_gen5.js`、`GEN_CUR = 5`。沈没船・海のほこら・砂の宮・氷のいえ・野営地・サンゴ礁。**出したので変えない**）、海の生き物と 宝の地図（`09c_sea.js`）、海の中を 明るく（`R.openW`）、家具8種・すわる・柱時計・しょいこ（`10f_home.js`、ブロック 753〜760。形 `kaguParts` の座標は 整数だけ）、料理（`09d_cook.js`、なべ 761・料理 408〜423。体力の上限は `player.maxHp()`。**20 と 直接書かない**）、村の たのみごとと そだつ村（`10g_village.js`、記録は `player.vil`・`player.ask`）、ためしの大穴（`03h_ana.js`＝dim 3 の地形 GENS.a3・`10h_ana.js`。1階ごとに もどるか下りるか。**dm の中身に `f` を 使わない**）、地形の版6（`03i_gen6.js`、`GEN_CUR = 6`。廃坑・光るキノコの洞窟・水晶玉。**出したので変えない**）と 3×3のツルハシ（427 `tool.wide`）、画面の めあて（`10i_goal.js`、`player.goal`・`GOAL_MAKE`）。くわしくは block-src/NOTES.md。
+- **2026-12-25 の追加その3**：さしがね（`09e_wand.js`、持ち物428。かべや床を まとめて置く）、小さな生き物と図鑑（`10j_life.js`、`LIFE` の表・`player.life`。各自の端末だけの かざりで `ents` に入れない・通信しない）。戦いの読み合い（`09f_waza.js`、見切り・くずし・3段目のなぎはらい。`e.stunT`、連絡 `stun`）。季節（`10k_season.js`、5日ずつ・日にちだけで決まる・色は `TINT_RGB` 24〜29）。土地のヌシ（`10l_nushi.js`、`TOCHI`・`MOBS[…].tochi`・力は `player.chi`・たおした日 `tochi/`）。近くの箱から つくる・名前でさがす（`10m_near.js`）。相棒のイヌ（`09g_aibo.js`、`e.bond`・`e.nap`・`e.dg`。死なずに休む・ここほれワンワン）。うつし箱と えの がく（`10n_pic.js`、持ち物429・ブロック780。写真・自分で えがいた絵を かざる。`player.album`）。**区画の段1で `setBlock` すると 何も起きない（`areaLoaded(x, z, r, 2)`／`isLoaded` を先に見る）。ときどき×になる試験は 混雑のせいと決めず、失敗した瞬間の値を書き出す。**
 - **エラーを さがす時は 大文字小文字を 区別しない**（`PAGEERROR` を 見のがしていた、2026-12-24）。
 - できたもの：マルチ、設定の作り直し（4画面・キー設定）、バイオームの作り直し（gv2）、地図、ブロックの大量追加、べつの世界とボス、軽量化、動物を飼う・ふやす＋作物、弓矢と盾＋敵の種類、持ち方と持ち物画面の作り直し、経験値・力をこめる・くすり、村と村人＋見はり塔、乗り物（ボート・ウマ・トロッコ）と ソラの羽、天気。
 - ユーザーが 2026-11-18 に確定した予定は 全部できた（次は ユーザーの指摘・希望を待つ）。くわしくは block-src/NOTES.md。
@@ -377,7 +381,30 @@
   - 広いそでの闘士は、手を 真上へ上げると そでが 顔を かくす。手は 前寄り（z .4 前後）に。
   - 闘士を足す時に 触る所：chars.py（SCALE・BK・BH・WPN・形）→ MODE=bake → pack.py の一覧／anim.js（STY・base・CLIPS・STK・taunt・win）／gfx.js（FC2・COLS・arts・mark・clothDefs・残光の長さ）／sim.js（FIGHTERS・TUNE・硬直の表・THROW・X・LV1・COM）／main.js の flourish／combos.mjs／feats.js の人数／thumbs.js face。
   - シェーダーに 1行足す時は 必ず改行 `\n` で終える（次の行が #define だと 全体が こわれて その物だけ 見えなくなる）。
-- Poly Haven は 以前は通信できなかったが、2026-12-25 の環境の案内では `api.polyhaven.com`・`dl.polyhaven.org` が 許可されている（ガケップチでは まだ使っていない）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
+- **第14版（操作感・UI・バグ取り）**：
+  - 入力の手助けは sim.js：`aim(f)`（押した瞬間の向き `bx/by`）、`attack()` の はじめ（押しずれ1〜2コマを 直す）、`f.coy`（足が はなれてから 7コマは とべる）、`f.dnb`（急降下の 早押し）、`f.dw`（台おりは 5コマ 待つ）。確かめは `node gake/tools/feel.mjs`。
+  - `dw` を 毎コマ 入れ直すと COMが 台から おりられなくなり、試合が 3倍 長くなった。**入力の処理を いじったら 強さの試験で「時間」も 見る。**
+  - でたらめ操作の試験 `node gake/tools/fuzz.mjs 種`（45秒。止まった・床の中・控えのずれを 数える。「つかみ残り hit」は 画面が 止まっている間だけの 見かけ）。画面の操作の試験は `gake/tools/ops.js 0|1`（配信 8770 が いる）。
+  - `Match.snap()` は サドンデス `sd`・残り時間 `opt.time`・`over` と、COMが ねらう道具 `ai.it` の つなぎ直しも 持つ。
+  - 技表は `moves.js`（説明だけ。名前は sim.js から）。**技の中身を 変えたら 説明も 直す。** 操作の説明は 決め打ちせず `keyLine()` を使う。
+- **第15版（4つ目の場所「翠谷の風見台」gorge、`STAGES[3]`）**：
+  - 谷風は sim.js の `windAt(S,t)`（**時刻だけで 決まる**ので `snap()` に足す物は ない）。右→左の順に 7秒ずつ、はじめ1.5秒は 合図。ふっとび中・つかまれ中は のらない。絵は gfx.js の `flags()`（柱の布）と `gale()`（風のすじ）。`this.wind` は 布のゆれの強さで 使用ずみ。
+  - 絵は `green.py`（空・光・石灰岩・写し取りモデルの読みこみ `asset`/`put`）・`stage4.py`・`far4.py`。**Poly Haven（CC0）の 岩・草・木・木目を 使う**：環境変数 PH に `m/名前/名前.blend`＋`textures/` と `t/名前/diff.jpg・disp.jpg…` を 置く（使う名前は 3つの file の `asset(`・`box(` を見る）。
+  - 角の丸い形（`ring`）に 物を 配る時は 角度ではなく 周の長さで（角度だと 両はしに 片寄る）。
+  - 炉の主（勝ち抜き6戦目）は 一枚岩に 固定（`arcStart`）。
+- Poly Haven は `api.polyhaven.com`・`dl.polyhaven.org` から 取れる（第15版で 使った）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
+
+## 茜ノ翼（akane.html、2026-12-25 新規）
+- ユーザーの依頼：Unreal Engine で エースコンバット風の 超リアルな空戦。**この環境では Unreal は使えない**（www.unrealengine.com は 通信を許可しても 403 で断られる・GitHub の元データは権限なし・GPUなし）ので、Blender（pip の bpy）で作った素材＋three.js（WebGL2）で作った。1人用・オンラインなし。機体・人物・国・曲は 全部独自。
+- 遊びの核：**近づくほど ねらいが早く合い・よく効き・点が高い**。ぎりぎりの回避「見切り」と 低空飛行で「茜」がたまり、「茜ノ刻」（時間が遅くなり まとめて撃つ）。操縦は「らく」（曲がりたい方へ倒すだけ）と「本格」。区切り（ph）から やり直せる。
+- **作り方**：`bash akane-src/build.sh node_modulesのある場所`（three・esbuild）→ `akane/game.js`。`page.html` を直したら `akane.html` に写す。**日本語の文字を足したら `python3 akane-src/fonts.py 字の置き場` を必ず やり直す**（使う字だけの字体なので、足りない字は 別の書体になる）。
+- web/：core・sky（空と立体の雲）・world（地形・海・町）・model・fx（煙・爆発）・env（作戦ごとの光）・post（ぶれ・光・色）・sim（ルールだけ。画面なし＝node で試せる）・stages（5つの作戦）・view（カメラ・操縦席）・hud・audio・input・ui・main。無線の文は lines.json、声は audio/voice.py（VOICEVOX）、曲は audio/music.py（VSCO-2-CE の楽器音）、効果音は audio/sfx.py。
+- 素材の出どころは タイトルの「使った素材」に出している（**消さない**。VOICEVOX・OpenStreetMap・Sentinel-2 は 名前を出す決まり）。地形は 本物の標高と衛星写真（geo/）。
+- 座標：x＝東、y＝上、z＝南、単位は m。向き h の前は (sin h, 0, −cos h)。作戦4の川は stages.js の `RIVER`、天井は `S.ceil`。
+- 試験（置き場の直下で `python3 -m http.server 8777 --bind 127.0.0.1`）：`test/bot.js`＝画面なしで 人のまね（think.js）が飛び 難しさを測る（作戦 難度 回数 腕前）／`test/game.js`＝本物のページで操作と絵／`test/input.sh key|pad|touch`＝本物の入力で 全部の操作／`test/flat.js`＝地形の平らな場所さがし／`test/thumbs.sh`＝作戦えらびの絵。
+- 難しさの目安（2026-12-25、ロボット）：作戦1 約1〜1分半／2 約3分／3 約3〜6分／4 約3分／5 約4〜8分。むずかしい では 3・4・5 で 何度か落ちる。
+- ここで まちがえた：①基地を 谷の途中に置いたら 近すぎて 正面に入れられず、終わらなかった（**地上の目標は、まっすぐ2〜3km 近づける 平らな場所に**）②通りすぎた対空砲を ねらい続けて 目標が替わらなかった（うしろの印なし目標は 自動で外す）③カメラを 瞬間移動させて撮ると 動きのぼけで流れる（保存の `mb:false` で撮る）④効果音の警告・命中が 曲より小さかった（**音を足したら 大きさを測って 曲と比べる**）⑤鳥・ミサイルの煙は 作っただけで 遊ぶ目線で見ておらず、ほぼ見えていなかった（**足した物は 必ず 遊ぶ時のカメラで撮って見る**）。
+- 未確認：本物のGPUでの 1440p・毎秒60コマ（この環境に GPU がない。重い時は 解像度を自動で下げる）、実機、コントローラー実物、耳で聞いた音。
 
 ## 鉄潮（teccho.html、2026-12-25 新規）
 - ユーザーの依頼は「Unreal Engine で 超リアルな一人称の対戦」。**Unreal は この環境で手に入らなかった**（公式サイトは通信不可、GitHub の元データは権限なし、GPU なし）ので、素材・間接光は Blender（Cycles）、遊ぶ部分は three.js で作った。Unreal製とは 絶対に書かない。オンラインは なし。
@@ -394,9 +421,17 @@
 - 時間帯（第5版）：`g.setTod(0 夕暮れ|1 月夜)`（gfx.js）が 光の絵・空・頂点の光・太陽を 入れかえる。月夜の物は `night.bin`・`lm_n.avif`・`sky_n.avif` を 後から読む。焼くのは `TOD=n python bake.py pv 48`→`lm 20`、詰めるのは `pack.py 出力先 [n|nolm]`→`pack.mjs`。**map.py の配置を変えたら 夕暮れと月夜の 両方を 焼き直す**（光の絵の ならびが 変わる）。
 - 灯り `hitLamp`／`g.lamp(i,v)`、明るさ `G.lit(m)`→`m.lt`（月夜の 見つかりやすさ）、銃のライト `m.li`、支援 `support.js`（`GAIN`＝勢いの貯まり方。多すぎると 砲撃だらけになる）。敵のふち光 `uRm`（設定 `rim`）。
 - **できごと（ev）の名前を 足す時は 先に grep**（`shell` が 散弾の装填と 重なって 落ちた）。透明な物（文字・金網）は 焼いた光が 0 なので 格子の光 `probe` で 照らす。
+- 読みこみ：画質0・1は `teccho/t2/`（半分の絵。`python blender/half.py …/teccho` で 作る。**t/ の絵を 変えたら これも**）、形は `.bin.gz`（pack.mjs が いっしょに 作る。`.bin` は 古いブラウザー用）。
+- **小道具 `PROP.append` は `with at(…)` の 移動を 受けない**（港のセメント袋が 第1版から 宙に浮いていた）。配置を変えたら `python teccho-src/test/floating.py 作業場所` で 浮いている物を さがす。
+- 遊び方「認識票」は modes.js の `Tags`（出来事 `tag`。COM は `best(m)` で 取りに行く）。形は gear.js の `TagView`。設定「音の 向き」は main.js の `seeSnd`。
+- **2つ目の戦場「潮門ドック」（第6版、`S.map` 1）**：形は blender/dock.py（`from map import *`。高さ 底0・船の中2.1・岸3.4・甲板4.6）、光は day.py（朝）。作り方：作業場所を分けて `MAP=dock TS=作業場所/d2 python scene.py`→`bake.py pv 48`→`bake.py lm 20`→`pack.py 出力先`→`pack.mjs`。`teccho/dock.{bin,json}`・`t/lm_d.avif` になる（銃・兵士・こわれる物は 港の world.bin にだけ 入っている）。**灯りは10個まで**（scene.py が 止める）。
+- **場所の決まりごとは 1つの表**：港＝phys.js の `HARB`、ドック＝dock.py の `CFG`（海・出る場所・陣地・雨・きり・映りこみ・格子の高さ）。`ph.C`／`G.C`／`g.C` で見る。**座標や高さを 決め打ちで 足さない。** 入れかえは `g.swap(番号)`→main.js の `field()`（W・ph・nav・G・fx・view を 作り直す。**`window.__t.G` も 別の物に なる**ので、試験は `t.busy()` が 終わってから `t.G` を 取り直す）。
+- 遊び方「爆破」（`mode:'bomb'`、第7版）は modes.js の `Siege`（表 `SG`＝時間。`G.siege`）。攻めは いつも 西から（出る場所 `sp[0]`）・守りは 東から、組が 入れかわる。しるしは 場所の表の `site`（A・B）。守りが 先に着ける所に 置く。COM の考えは `Siege.plan`。攻め勝ち 5〜7割（COM同士）。倒れた後の 3倍速は main.js の `ffK`。見た目は gear.js の `SiegeView`。`win`＝何回 取れば 勝ちか（試験は 1）。
+- 満ち潮：`tideStep`（`G.tide`＝水面の高さ、`G.tdP` 1 警報／2 水、`G.deep(m)`、COM は `dryUp` で 上がる）。水面は FS_SEA の `TIDE`。**映りこみ（o1 の4つ目）は、面に足した 映りこみの量と 必ず同じにする**（合成側が その分を 引くので、ちがうと 真っ黒になる）。
 - 未確認：本物の GPU での速さ（1440p・60コマは 目標で、測れていない。画質「高い」で 1コマ 約550回・346万三角）、実機、耳で聞いた音。
 
 ## 残っている課題・案（ユーザーの要望順）
+- 茜ノ翼は ユーザー未確認（2026-12-25 作成）。
 - ホリアカシは ユーザー未確認（2026-12-24 作成）。
 - カートの作り直しは実施済み（2026-11-15）。ユーザーの実機確認待ち。特にオンライン（Firebase 本番）は作業環境から外に通信できないため未確認。
 - アルチキ風「ワナワナ・ラン」は作成済み（2026-11-15）。ユーザー未確認。オンラインは Firebase 本番で未確認。

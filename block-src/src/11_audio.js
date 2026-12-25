@@ -81,6 +81,8 @@ const audio = {
       const p = (head === 'hurt' ? 1.25 : head === 'die' ? 0.8 : 1) * r, L = head === 'die' ? 1.6 : head === 'hurt' ? 0.7 : 1, v = head === 'say' ? 0.5 : 0.8;
       switch (mat) {
         case 'sheep': T(0.38 * L, 'sawtooth', 430 * p, 370 * p, 0.16 * v, 0.03, [28, 26]); N(0.3 * L, 'bandpass', 1300, 1100, 2, 0.08 * v, 0.05); break;
+        case 'sakana': if (head !== 'say') N(0.09, 'bandpass', 900 * p, 500, 2, 0.4 * v, 0.004); break;
+        case 'utsubo': N(0.25 * L, 'bandpass', 420 * p, 180, 3, 0.7 * v, 0.02); T(0.2 * L, 'sawtooth', 95 * p, 60, 0.12 * v, 0.02); break;
         case 'pig': T(0.11 * L, 'square', 170 * p, 120 * p, 0.2 * v); T(0.13 * L, 'square', 190 * p, 110 * p, 0.2 * v, 0.004, null, 0.14 * L); N(0.25 * L, 'lowpass', 500, 300, 1, 0.12 * v); break;
         case 'cow': T(0.7 * L, 'sawtooth', 150 * p, 105 * p, 0.2 * v, 0.08, [6, 5]); N(0.6 * L, 'lowpass', 420, 260, 1, 0.1 * v, 0.1); break;
         case 'chicken': for (let i = 0; i < (head === 'die' ? 4 : 2); i++) T(0.06, 'square', (900 + Math.random() * 300) * p, 700 * p, 0.14 * v, 0.003, null, i * 0.11); break;
@@ -88,6 +90,10 @@ const audio = {
         case 'zombi': { const f = 92 * p; T(0.95 * L, 'sawtooth', f, f * 0.72, 0.17 * v, 0.16, [4.2, 7]); N(0.9 * L, 'bandpass', 520, 300, 5, 0.42 * v, 0.2); N(0.8 * L, 'bandpass', 1050, 760, 7, 0.16 * v, 0.24); break; }   // のどの おくの うなり
         case 'gai': for (let i = 0; i < (head === 'die' ? 9 : head === 'hurt' ? 3 : 5); i++) { const q = (620 + Math.random() * 900) * p; T(0.05, 'triangle', q, q * 0.8, 0.3 * v, 0.002, null, i * (0.05 + Math.random() * 0.05)); N(0.025, 'bandpass', q * 2, q * 1.6, 3, 0.3 * v, 0.001, i * 0.07); } break;
         case 'kumo': N(0.5 * L, 'highpass', 3600 * p, 5200, 1, 0.16 * v, 0.06); for (let i = 0; i < 6; i++) N(0.02, 'bandpass', 2200 * p, 1700, 4, 0.4 * v, 0.001, i * 0.055 + Math.random() * 0.02); break;
+        case 'nmori': T(0.7 * L, 'sawtooth', 120 * p, 62 * p, 0.42 * v, 0.03, [11, 14]); N(0.6 * L, 'bandpass', 480 * p, 220, 2, 0.6 * v, 0.03); T(0.22 * L, 'square', 210 * p, 120 * p, 0.12 * v, 0.01, null, 0.5 * L); break;
+        case 'nsuna': for (let i = 0; i < 9; i++) N(0.03, 'bandpass', (1800 + i * 160) * p, 1400, 5, 0.5 * v, 0.001, i * 0.045); T(0.6 * L, 'sawtooth', 74 * p, 48 * p, 0.35 * v, 0.05, [17, 9]); N(0.5 * L, 'highpass', 4200, 3000, 1, 0.14 * v, 0.05); break;
+        case 'nyuki': T(1.1 * L, 'sawtooth', 98 * p, 60 * p, 0.4 * v, 0.1, [5, 9]); T(1.0 * L, 'triangle', 196 * p, 118 * p, 0.25 * v, 0.1, [5, 14]); N(1.0 * L, 'bandpass', 700, 300, 1.2, 0.4 * v, 0.15); break;
+        case 'nhana': T(0.28 * L, 'square', 105 * p, 82 * p, 0.3 * v, 0.02, [32, 30]); T(0.34 * L, 'square', 128 * p, 88 * p, 0.3 * v, 0.02, [32, 34], 0.3 * L); N(0.5 * L, 'lowpass', 420, 240, 1, 0.3 * v, 0.03); break;
         case 'rock': N(0.3 * L, 'lowpass', 240 * p, 90, 1, 0.8 * v, 0.02); T(0.2 * L, 'sine', 80 * p, 50, 0.4 * v); break;
         case 'wisp': T(0.3 * L, 'sine', 1400 * p, 1900 * p, 0.14 * v, 0.03, [12, 60]); break;
         case 'homurabi': N(0.35 * L, 'bandpass', 900 * p, 2400, 1.2, 0.3 * v, 0.02); T(0.3 * L, 'sawtooth', 240 * p, 420 * p, 0.12 * v, 0.03, [22, 30]); break;
@@ -113,12 +119,23 @@ const audio = {
       case 'xp': T(0.1, 'sine', (1100 + Math.random() * 500) * r, 1700 * r, 0.22, 0.003); break;
       case 'levelup': [784, 988, 1175, 1568].forEach((f, i) => T(0.22, 'sine', f, f, 0.22, 0.004, null, i * 0.085)); T(0.5, 'triangle', 392, 392, 0.12, 0.01, null, 0.26); break;
       case 'pop': T(0.07, 'sine', 620 * r, 1250 * r, 0.3); break;
+      case 'saezuri': { const k = 2 + (Math.random() * 4 | 0); for (let i = 0; i < k; i++) { const f = (2400 + Math.random() * 1500) * r; T(0.07 + Math.random() * 0.06, 'sine', f, f * (Math.random() < 0.5 ? 1.35 : 0.78), 0.075, 0.012, null, i * (0.1 + Math.random() * 0.05)); } break; }
+      case 'fukuro': [0, 0.34, 0.5].forEach((q, i) => T(i ? 0.26 : 0.18, 'sine', 392 * r, 350 * r, 0.16, 0.04, [5, 6], q)); break;
+      case 'habataki': for (let i = 0; i < 5; i++) N(0.045, 'bandpass', 1500 * r, 700, 0.8, 0.22 - i * 0.03, 0.006, i * 0.062); break;
+      case 'shutter': T(0.03, 'square', 2200, 900, 0.16, 0.001); T(0.05, 'square', 1500, 500, 0.16, 0.001, null, 0.07); T(0.3, 'sine', 1760, 1760, 0.1, 0.004, null, 0.16); break;
       case 'click': T(0.025, 'square', 760, 700, 0.12); break;
       case 'deny': T(0.09, 'square', 170, 150, 0.16); break;
       case 'craft': T(0.05, 'triangle', 240, 150, 0.4); N(0.04, 'lowpass', 1500, 700, 1, 0.25); T(0.09, 'triangle', 523, 0, 0.22, 0.004, null, 0.07); T(0.09, 'triangle', 659, 0, 0.22, 0.004, null, 0.13); T(0.16, 'triangle', 784, 0, 0.25, 0.004, null, 0.19); break;
       case 'achieve': [523, 659, 784, 1047, 1319].forEach((f, i) => { T(0.5, 'triangle', f, 0, 0.26, 0.005, null, i * 0.09); T(0.6, 'sine', f * 2, 0, 0.1, 0.005, null, i * 0.09); }); T(0.9, 'sine', 1568, 0, 0.14, 0.01, null, 0.5); break;
       case 'trade': [988, 1319, 1760].forEach((f, i) => T(0.16, 'sine', f, f, 0.2, 0.003, null, i * 0.06)); T(0.07, 'square', 2637, 2637, 0.04, 0.002, null, 0.2); break;
       case 'thunder': N(2.2, 'lowpass', 220, 50, 0.7, 0.95, 0.03); N(0.5, 'bandpass', 900, 200, 0.8, 0.5, 0.005); T(1.6, 'sine', 62, 34, 0.5, 0.02); break;
+      case 'page': N(0.09, 'highpass', 2600, 4200, 0.8, 0.3, 0.01); N(0.13, 'bandpass', 1500, 3200, 1, 0.3, 0.02, 0.09); break;
+      case 'tanomi': [659, 880, 1109, 1319].forEach((f, i) => T(0.22, 'triangle', f, 0, 0.24, 0.004, null, i * 0.07)); T(0.4, 'sine', 2637, 0, 0.08, 0.004, null, 0.3); break;
+      case 'hanabi': T(0.35, 'sine', 90, 40, 0.6, 0.004); N(0.9, 'bandpass', 3000, 900, 0.8, 0.35, 0.004); break;
+      case 'potin': T(0.12, 'sine', 420 * r, 170, 0.3); N(0.18, 'lowpass', 1600, 500, 1, 0.25); break;
+      case 'gutsu': for (let i = 0; i < 4; i++) T(0.07, 'sine', 150 + Math.random() * 120, 320, 0.13, 0.01, null, i * 0.09); break;
+      case 'dekita': [523, 659, 784, 1047].forEach((f, i) => T(0.28, 'triangle', f, 0, 0.22, 0.004, null, i * 0.08)); T(0.5, 'sine', 2093, 0, 0.1, 0.004, null, 0.34); break;
+      case 'bong': T(2.4, 'sine', 196, 0, 0.3, 0.004); T(1.6, 'sine', 392.6, 0, 0.12, 0.004); T(1, 'sine', 588, 0, 0.07, 0.003); N(0.04, 'bandpass', 1200, 900, 2, 0.15); break;
       case 'treasure': [1319, 1568, 1976, 2637].forEach((f, i) => T(0.35, 'sine', f, 0, 0.18, 0.004, null, i * 0.07)); break;
       case 'dawn': T(1.4, 'sine', 784, 0, 0.16, 0.02); T(1.6, 'sine', 1175, 0, 0.13, 0.02, null, 0.28); T(1.9, 'sine', 1568, 0, 0.1, 0.02, null, 0.56); break;
       case 'sleep': [659, 587, 523, 392].forEach((f, i) => T(0.9, 'sine', f, 0, 0.16, 0.03, null, i * 0.32)); break;
@@ -127,14 +144,34 @@ const audio = {
       case 'eat': N(0.07, 'bandpass', 1100 * r, 700, 1.5, 0.5); T(0.04, 'square', 140 * r, 100, 0.1); break;
       case 'burp': T(0.28, 'sawtooth', 120, 68, 0.3, 0.02, [18, 14]); break;
       case 'hit': N(0.09, 'bandpass', 900 * r, 380, 1, 0.65, 0.001); T(0.09, 'sine', 190, 70, 0.65, 0.001); N(0.025, 'highpass', 3500, 5000, 1, 0.25, 0.001); break;
+      case 'mikiri': T(0.5, 'sine', 1760, 1760, 0.3, 0.001, [9, 8]); T(0.35, 'sine', 2637, 2640, 0.2, 0.001, null, 0.02); T(0.12, 'square', 880, 1320, 0.1, 0.001); N(0.06, 'highpass', 5000, 8000, 1, 0.4, 0.001); break;
+      case 'kuzushi': T(0.22, 'sine', 160, 42, 0.95, 0.001); N(0.16, 'lowpass', 1800, 300, 1, 0.7, 0.001); T(0.16, 'triangle', 660, 990, 0.25, 0.002, null, 0.03); break;
+      case 'nagi': N(0.24, 'bandpass', 700, 4200, 1.1, 0.55, 0.02); T(0.2, 'sawtooth', 220, 520, 0.09, 0.02); break;
+      case 'kisetsu': [523, 659, 784, 1047, 1319].forEach((f, i) => T(1.1, 'sine', f, f, 0.15, 0.02, [4, 3], i * 0.16)); T(1.8, 'triangle', 262, 262, 0.1, 0.05, null, 0.1); break;
       case 'swing': N(0.13, 'bandpass', 1900, 500, 0.7, 0.2, 0.03); break;
       case 'splash': N(0.4, 'bandpass', 1300, 300, 0.8, 0.5, 0.01); N(0.2, 'highpass', 3000, 5000, 0.7, 0.2, 0.01, 0.05); break;
       case 'swim': N(0.3, 'bandpass', 700 * r, 300, 0.8, 0.35, 0.05); break;
       case 'fizz': N(0.5, 'highpass', 3800, 6000, 0.7, 0.3, 0.01); break;
+      case 'kclick': T(0.035, 'square', 620 * this.pit, 260 * this.pit, 0.22, 0.001); N(0.03, 'bandpass', 2400 * this.pit, 900, 2, 0.6, 0.001); break;
+      case 'kabe': N(0.34, 'lowpass', 900 * this.pit, 260, 1.4, 0.8, 0.02); T(0.3, 'sawtooth', 70 * this.pit, 52, 0.18, 0.02); N(0.05, 'lowpass', 700, 200, 1, 0.9, 0.001, 0.3); T(0.08, 'sine', 120, 55, 0.6, 0.001, null, 0.3); break;
+      case 'note': T(0.7, 'triangle', 523.25 * this.pit, 0, 0.42, 0.003); T(0.35, 'sine', 1046.5 * this.pit, 0, 0.16, 0.002); break;
+      case 'note_w': T(0.8, 'triangle', 130.81 * this.pit, 0, 0.6, 0.004); T(0.12, 'square', 261.6 * this.pit, 0, 0.1, 0.001); break;
+      case 'note_g': T(1.3, 'sine', 1046.5 * this.pit, 0, 0.32, 0.001); T(0.5, 'sine', 2793 * this.pit, 0, 0.1, 0.001); break;
+      case 'note_d': T(0.16, 'sine', 150 * this.pit, 52, 0.9, 0.001); N(0.12, 'bandpass', 900 * this.pit, 400, 1, 0.5, 0.001); break;
+      case 'sort': for (let i = 0; i < 5; i++) N(0.035, 'bandpass', 1500 + i * 260, 1200, 2, 0.4, 0.001, i * 0.035); T(0.08, 'triangle', 880, 1175, 0.12, 0.002, null, 0.17); break;
+      case 'cast': N(0.22, 'bandpass', 700 * r, 2400, 1.5, 0.35, 0.03); T(0.12, 'triangle', 320, 620, 0.08, 0.01); break;
+      case 'plop': T(0.13, 'sine', 420 * r, 150, 0.5, 0.002); N(0.1, 'lowpass', 1500, 500, 1, 0.3, 0.002); break;
+      case 'bite': T(0.1, 'square', 988, 0, 0.13, 0.001); T(0.16, 'square', 1319, 0, 0.13, 0.001, null, 0.09); T(0.2, 'sine', 300, 110, 0.6, 0.002); N(0.18, 'lowpass', 2200, 600, 1, 0.4, 0.002); break;
+      case 'hooked': N(0.16, 'bandpass', 1800, 500, 1, 0.5, 0.001); T(0.16, 'triangle', 520, 1040, 0.35, 0.001); break;
+      case 'reel': N(0.022, 'bandpass', 2600 * this.pit, 2200, 4, 0.5, 0.001); T(0.02, 'square', 900 * this.pit, 0, 0.08, 0.001); break;
+      case 'thrash': N(0.3, 'lowpass', 1700, 500, 1, 0.55, 0.004); T(0.2, 'sine', 170, 70, 0.4, 0.003); break;
+      case 'snap': T(0.09, 'sawtooth', 1500, 180, 0.4, 0.001); N(0.12, 'highpass', 3000, 5000, 1, 0.5, 0.001); break;
+      case 'catch': [784, 988, 1175, 1568].forEach((f, i) => { T(0.32, 'triangle', f, 0, 0.26, 0.002, null, i * 0.075); T(0.32, 'sine', f * 2, 0, 0.08, 0.002, null, i * 0.075); }); N(0.3, 'lowpass', 2000, 500, 1, 0.4, 0.002); break;
       case 'kyusho': T(0.09, 'triangle', 1760 * this.pit, 0, 0.3, 0.001); T(0.22, 'sine', 2637 * this.pit, 0, 0.2, 0.002, null, 0.02); N(0.05, 'highpass', 4200, 6500, 1, 0.3, 0.001); T(0.06, 'sine', 210, 90, 0.5, 0.001); break;
       case 'kirari': T(0.5, 'sine', 2349, 0, 0.13, 0.004); T(0.6, 'sine', 3136, 0, 0.1, 0.004, null, 0.09); break;
       case 'orepop': [1175, 1568].forEach((f, i) => { T(0.3, 'triangle', f, 0, 0.2, 0.002, null, i * 0.06); T(0.3, 'sine', f * 2, 0, 0.08, 0.002, null, i * 0.06); }); break;
       case 'crit': N(0.1, 'bandpass', 1100 * r, 380, 1, 0.75, 0.001); T(0.1, 'sine', 200, 60, 0.75, 0.001); T(0.12, 'square', 1250, 700, 0.12, 0.001); N(0.06, 'highpass', 4500, 6500, 1, 0.3, 0.001); break;
+      case 'clink': T(0.22, 'sine', 2350 * r, 2280 * r, 0.3, 0.001); T(0.14, 'triangle', 3520 * r, 3400 * r, 0.16, 0.001); N(0.05, 'highpass', 5200, 6000, 1, 0.25, 0.001); break;
       case 'knock': T(0.13, 'sine', 118 * r, 62, 0.85, 0.002); N(0.08, 'lowpass', 700, 260, 1, 0.6); T(0.1, 'triangle', 240 * r, 140, 0.3, 0.002, null, 0.01); break;
       case 'starfall': T(1.5, 'sine', 2600, 500, 0.14, 0.2); N(1.6, 'bandpass', 5200, 900, 2, 0.3, 0.5); T(0.7, 'sine', 90, 36, 0.8, 0.004, null, 1.45); N(0.8, 'lowpass', 900, 90, 1, 0.7, 0.004, 1.45); [1568, 2093, 2637, 3136].forEach((f, i) => T(0.7, 'sine', f, 0, 0.12, 0.004, null, 1.6 + i * 0.09)); break;
       case 'redmoon': T(3.2, 'sawtooth', 55, 49, 0.2, 0.9, [3, 2]); T(3, 'sine', 82, 73, 0.3, 0.8); T(2.6, 'triangle', 233, 220, 0.1, 1.1, [5, 4]); N(2.8, 'bandpass', 260, 160, 2, 0.2, 1); break;
@@ -146,6 +183,7 @@ const audio = {
       case 'equip': N(0.06, 'bandpass', 2600, 1800, 1, 0.25); T(0.06, 'sine', 700, 760, 0.12); break;
       case 'hop': T(0.1, 'sine', 210 * r, 400 * r, 0.25); break;
       case 'slam': T(0.6, 'sine', 95, 38, 0.9, 0.005); N(0.5, 'lowpass', 320, 80, 1, 0.9, 0.005); break;
+      case 'nushike': T(1.5, 'sine', 52, 40, 0.8, 0.25, [4, 4]); N(1.4, 'lowpass', 180, 70, 1, 0.7, 0.3); T(1.6, 'triangle', 311, 294, 0.06, 0.4, [3, 5]); break;
       case 'summon': T(0.9, 'sawtooth', 70, 300, 0.25, 0.2, [9, 20]); N(0.9, 'bandpass', 300, 1800, 2, 0.3, 0.3); T(1.4, 'sine', 55, 40, 0.5, 0.05, null, 0.7); break;
       case 'shoot': T(0.22, 'sine', 950 * r, 300, 0.22); N(0.15, 'highpass', 3000, 2000, 1, 0.1); break;
       case 'ignite': N(0.12, 'highpass', 2500, 5000, 1, 0.4); T(0.5, 'sawtooth', 90, 240, 0.2, 0.1, [11, 30], 0.08); N(0.6, 'bandpass', 500, 1500, 1.5, 0.25, 0.15, 0.08); break;

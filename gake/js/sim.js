@@ -4,7 +4,10 @@ export const DT=1/60;
 // ステージ：half＝はしまで、edge0＝ここから外が 崖ぎわ、pil＝足場の下の 柱の太さ、bell＝大鐘（たたくと 鳴らした人以外を 外へ おし出す）
 export const STAGES=[{key:'bridge',name:'潮鳴りの石橋',desc:'広い・動くリフト',short:'石橋',half:11,pil:5.9,plats:[{x:-6.4,y:2.9,w:4.6},{x:1.9,y:5.4,w:4.4},{x:8.3,y:2.8,w:2.9,lift:1}],blast:{x:21,top:16.5,bot:-12},edge0:7.2},
  {key:'bell',name:'雪夜の鐘楼',desc:'せまい・大鐘が おし出す',short:'鐘楼',half:9.5,pil:5.9,plats:[{x:-6,y:2.9,w:3.8},{x:6,y:2.9,w:3.8}],blast:{x:19.5,top:16.5,bot:-12},edge0:5.9,bell:{x:0,y:6.05,r:.95,hh:.75,cd:540,v:27,push:13}},
- {key:'mesa',name:'朝焼けの一枚岩',desc:'平ら・台も仕掛けも なし',short:'一枚岩',half:9,pil:4.6,plats:[],blast:{x:19.5,top:16,bot:-12},edge0:5.4}];
+ {key:'mesa',name:'朝焼けの一枚岩',desc:'平ら・台も仕掛けも なし',short:'一枚岩',half:9,pil:4.6,plats:[],blast:{x:19.5,top:16,bot:-12},edge0:5.4},
+ {key:'gorge',name:'翠谷の風見台',desc:'崖の外を 風が 吹き上がる',short:'風見台',half:10,pil:5.2,plats:[{x:0,y:3.3,w:5}],blast:{x:20.5,top:16.5,bot:-12},edge0:6.2,wind:{x:10.3,w:3.7,top:5.2,per:840}}];
+// 谷風：右の崖の外 → 左 → 右 と かわるがわる 吹き上がる。時刻だけで 決まる（side 向き、k 強さ 0〜1、warn 吹く前の 合図 0〜1）
+export const windAt=(S,t)=>{const h=S.wind.per/2,q=t%S.wind.per,side=q<h?1:-1,p=q%h;return{side,p,k:Math.max(0,Math.min(1,(p-90)/20,(330-p)/30)),warn:p<90?p/90:0};};
 export const liftY=t=>3.45+1.35*Math.sin(t*DT*.62);
 // 攻撃の表：st 出るまで／ac 当たる間／rec すき、d ひび、a 角度（度）、b ふっとび土台、g ふっとび伸び
 // hb=[前, 高さ, 半径]（複数可）、mv=[コマ,前,上] の勢い、anim=動きの名前
@@ -60,7 +63,7 @@ for(const k in TUNE){const [d,g,st,rc]=TUNE[k];for(const n in FIGHTERS[k].m){con
 // つなぎ：連打は ひび0でも つながる長さの 硬直をもたせ、浮かせ技（上・下）には 追いかける余裕を 足す
 for(const k in FIGHTERS){const m=FIGHTERS[k].m,w=200/(FIGHTERS.shigure.weight+100);for(const n of['n1','n2'])if(m[n]&&m[n].next){const q=m[m[n].next];m[n].hs=Math.max(0,Math.ceil(m[n].ac+q.st+5-(5+m[n].b*w*1.28)));}const h={kurogane:7,shigure:1,hibana:5,nagi:3,misaki:4,amane:4}[k]||0;m.u.hs=h;m.dn.hs=h;m.na.hs=(h/2|0)+1;m.fa.hs=h/2|0;}
 // 投げ：前 tf・後ろ tb・上 tu・下 td。闘士ごとに 得意な向きが ちがう
-const THROW={
+export const THROW={
  kurogane:{tf:[['tf',13,1,20,9,38,10,9],{}],tb:[['tb',20,1,22,13,42,11,14],{strong:1,name:'炉返し'}],tu:[['tu',14,1,20,9,85,9,8],{}],td:[['td',18,1,22,12,66,8,7],{quake:1}]},
  shigure:{tf:[['tf',10,1,17,7,36,9.5,8],{}],tb:[['tb',13,1,18,8,40,9.5,9],{}],tu:[['tu',11,1,17,7,87,9,7],{}],td:[['td',12,1,18,8,24,9,12],{name:'水切り'}]},
  hibana:{tf:[['tf',12,1,18,9,44,10,10],{fx:'fire'}],tb:[['tb',13,1,18,8,40,9.5,9],{}],tu:[['tu',14,1,20,11,88,11,13],{fx:'fire',strong:1,name:'打ち上げ投げ'}],td:[['td',12,1,18,8,68,7,6],{fx:'fire'}]},
@@ -90,24 +93,28 @@ export class Match{
   const xs=[[0],[-5,5],[-6.5,0,6.5],[-7.5,-2.5,2.5,7.5]][players.length-1];
   this.f=players.map((p,i)=>({i,key:p.key,team:p.team??i,col:p.col||0,stone:0,hold:-1,heldBy:-1,ht:0,c:p.boss?boss(FIGHTERS[p.key]):FIGHTERS[p.key],boss:p.boss?1:0,pl:p.boss?100:0,plT:0,rage:0,cpu:p.cpu||0,handi:p.handi||0,x:xs[i],y:0,vx:0,vy:0,kx:0,ky:0,dir:xs[i]<=0?1:-1,st:'idle',t:0,ground:'main',jumps:0,hibi:p.start||0,stocks:p.stocks||this.opt.stocks,kos:0,falls:0,dealt:0,cn:0,cl:[],cdm:0,cb:-1,gauge:0,guard:100,inv:0,move:null,hitSet:new Set(),chg:0,in:{...NOIN},pv:{...NOIN},buf:{},stun:0,combo:0,comboT:0,edge:0,lastBy:-1,lastT:0,ledgeCd:0,free:false,airdodge:false,drop:0,rank:0,ai:{},frz:0,flash:0,heat:0}));}
  // まるごと 控える・もどす（練習の 位置セーブと、コンボさがしに 使う）。人の入れ物そのものは 変えない
- snap(){const c=f=>({...f,hitSet:new Set(f.hitSet),in:{...f.in},pv:{...f.pv},buf:{...f.buf},ai:{...f.ai},cl:[...(f.cl||[])],stale:[...(f.stale||[])]});return{t:this.t,rs:this.rng.s,cs:this.crng.s,stop:this.stop,lift:this.lift,liftV:this.liftV,itT:this.itT,f:this.f.map(c),shots:this.shots.map(s=>({...s})),items:this.items.map(q=>({...q})),bell:this.bell&&{cd:this.bell.cd,w:this.bell.w&&{...this.bell.w,hit:new Set(this.bell.w.hit)}}};}
- load(s){const K=this.f;this.f=s.f;const q=this.snap();this.f=K;K.forEach((f,i)=>Object.assign(f,q.f[i]));this.t=s.t;this.rng.s=s.rs;this.crng.s=s.cs;this.stop=s.stop;this.lift=s.lift;this.liftV=s.liftV;this.itT=s.itT;this.shots=s.shots.map(v=>({...v}));this.items=s.items.map(v=>({...v}));this.bell=s.bell&&{cd:s.bell.cd,w:s.bell.w&&{...s.bell.w,hit:new Set(s.bell.w.hit)}};this.ev.length=0;}
+ snap(){const c=f=>({...f,hitSet:new Set(f.hitSet),in:{...f.in},pv:{...f.pv},buf:{...f.buf},ai:{...f.ai},cl:[...(f.cl||[])],stale:[...(f.stale||[])]}),I=new Map(this.items.map(q=>[q,{...q}])),F=this.f.map(c);
+  // COMが ねらっている道具は、控えの中の 同じ道具を さすように つなぎ直す
+  for(const f of F)if(f.ai.it)f.ai.it=I.get(f.ai.it)||{...f.ai.it};return{t:this.t,sd:this.sd,time:this.opt.time,over:this.over,rs:this.rng.s,cs:this.crng.s,stop:this.stop,lift:this.lift,liftV:this.liftV,itT:this.itT,f:F,shots:this.shots.map(s=>({...s})),items:[...I.values()],bell:this.bell&&{cd:this.bell.cd,w:this.bell.w&&{...this.bell.w,hit:new Set(this.bell.w.hit)}}};}
+ load(s){const K=this.f;this.f=s.f;this.items=s.items;const q=this.snap();this.f=K;this.items=q.items;this.sd=s.sd;this.opt.time=s.time;this.over=s.over;K.forEach((f,i)=>{for(const k in f)if(!(k in q.f[i]))delete f[k];Object.assign(f,q.f[i]);});this.t=s.t;this.rng.s=s.rs;this.crng.s=s.cs;this.stop=s.stop;this.lift=s.lift;this.liftV=s.liftV;this.itT=s.itT;this.shots=s.shots.map(v=>({...v}));this.bell=s.bell&&{cd:s.bell.cd,w:s.bell.w&&{...s.bell.w,hit:new Set(s.bell.w.hit)}};this.ev.length=0;}
  emit(k,o){if("k" in o)throw Error("emit: k は 種類の名前に使う");this.ev.push({k,...o});}
  alive(){return this.f.filter(f=>f.st!=='out');}
  foe(a,b){return a!==b&&(a.team!==b.team||!!this.opt.ff);}
  sides(){return new Set(this.alive().map(f=>f.team)).size;}
  step(inputs){this.ev.length=0;if(this.over)return;if(this.stop>0){this.stop--;for(const f of this.f)this.bufIn(f,inputs[f.i]||NOIN);return;}
-  this.t++;const ly=this.opt.gim?liftY(this.t):liftY(0);this.liftV=(ly-this.lift)/DT;this.lift=ly;
+  this.t++;for(const f of this.f)f.bt=(f.bt||0)+1;const ly=this.opt.gim?liftY(this.t):liftY(0);this.liftV=(ly-this.lift)/DT;this.lift=ly;if(this.S.wind&&this.opt.gim){const w=windAt(this.S,this.t);if(w.p===0)this.emit('windw',{x:w.side*(this.S.wind.x+1.8),y:0,dir:w.side});else if(w.p===90)this.emit('wind',{x:w.side*(this.S.wind.x+1.8),y:0,dir:w.side});}
   for(const f of this.f)this.stepF(f,inputs[f.i]||NOIN);this.holds();this.hits();if(this.bell)this.stepBell();this.stepShots();if(this.opt.items)this.stepItems();this.push();if(!this.opt.sup)for(const f of this.f)f.gauge=0;
   for(const f of this.f)this.blast(f);
   if(this.opt.time&&this.t>=this.opt.time*60&&!this.over)this.finish();}
- bufIn(f,n){const p=f.in;for(const k of'abjgs')if(n[k]&&!p[k])f.buf[k]=7;else if(f.buf[k]>0&&this.stop<=0)f.buf[k]--;if(Math.abs(n.x)>.6&&Math.abs(p.x)<=.6)f.flick=6;else if(f.flick>0)f.flick--;f.dn1=n.y<-.6&&p.y>=-.6;f.pv=p;f.in={...n};}
+ bufIn(f,n){const p=f.in;for(const k of'abjgs')if(n[k]&&!p[k]){f.buf[k]=7;if(k!=='j'&&k!=='g'){f.bx=n.x;f.by=n.y;f.bt=0;}}else if(f.buf[k]>0&&this.stop<=0)f.buf[k]--;if(Math.abs(n.x)>.6&&Math.abs(p.x)<=.6)f.flick=6;else if(f.flick>0)f.flick--;f.dn1=n.y<-.6&&p.y>=-.6;f.dnb=f.dn1?9:Math.max(0,(f.dnb||0)-1);f.pv=p;f.in={...n};}
  take(f,k){if(f.buf[k]>0){f.buf[k]=0;return true;}return false;}
- set(f,st){if(st==='roll'||st==='spot'||st==='adodge')f.evn=(f.evn||0)+1;if(st==='guard'&&f.st!=='guard')this.emit('wup',{x:f.x,y:f.y+.95,f:f.i});if(st==='guard'&&f.st!=='guard')f.pOk=this.t-(f.lastG??-99)>24&&(!f.cpu||this.rng.n()<[0,.05,.12,.25,.4][f.cpu-1]);f.st=st;f.t=0;}
+ set(f,st){if(st==='roll'||st==='spot'||st==='adodge')f.evn=(f.evn||0)+1;if(st==='guard'&&f.st!=='guard')this.emit('wup',{x:f.x,y:f.y+.95,f:f.i});if(st==='guard'&&f.st!=='guard')f.pOk=this.t-(f.lastG??-99)>24&&(!f.cpu||this.rng.n()<[0,.05,.12,.25,.4][f.cpu-1]);f.st=st;f.t=0;if(st!=='idle'&&st!=='run')f.dw=0;if(st!=='air')f.coy=0;}
  plats(){return this.S.plats.map((p,i)=>({...p,y:p.lift?this.lift:p.y,id:i}));}
  atkMul(f){return(f.bare?.55:1)*(f.boss?.86:1)*(1+.35*(f.stone>0?1:f.edge))*(1+f.handi*.15);}
- start(f,id){const m=f.c.m[id];f.move=m;f.hitSet=new Set();f.chg=0;f.charging=!!(m.strong&&!m.super&&'SUD'.includes(id));this.set(f,'attack');f.landed=false;f.conn=false;if(id==='N'&&f.c.rainy&&f.rain>0){const r=f.rain;f.rain=0;f.move={...m,d:m.d*(1+.85*r),b:m.b+r*1.1,g:m.g*(1+.42*r),rec:m.rec+r*3,rain:r,strong:r>2,hb:m.hb.map(h=>[h[0]+r*.22,h[1],h[2]+r*.16])};}if(Math.abs(f.in.x)>.4&&(!m.air||m.mv)&&id!=='ba')f.dir=sgn(f.in.x);if(m.super){f.gauge=0;this.emit('super',{f:f.i,x:f.x,y:f.y+1});this.stop=26;}if(m.hop&&f.ground!==null){f.ground=null;f.y+=.1;f.vy=m.hop;f.jumps=1;this.emit('jump',{f:f.i,x:f.x,y:f.y});}if(m.name)this.emit('name',{f:f.i,name:m.name});this.emit('swing',{f:f.i,m:id});}
- tryAct(f,air){const n=f.in,up=n.y>.5,dn=n.y<-.5,sd=Math.abs(n.x)>.4;
+ start(f,id){const m=f.c.m[id];f.move=m;f.hitSet=new Set();f.chg=0;f.charging=!!(m.strong&&!m.super&&'SUD'.includes(id));this.set(f,'attack');f.landed=false;f.conn=false;if(id==='N'&&f.c.rainy&&f.rain>0){const r=f.rain;f.rain=0;f.move={...m,d:m.d*(1+.85*r),b:m.b+r*1.1,g:m.g*(1+.42*r),rec:m.rec+r*3,rain:r,strong:r>2,hb:m.hb.map(h=>[h[0]+r*.22,h[1],h[2]+r*.16])};}{const n=this.aim(f);if(Math.abs(n.x)>.4&&(!m.air||m.mv)&&id!=='ba')f.dir=sgn(n.x);}f.bt=0;if(m.super){f.gauge=0;this.emit('super',{f:f.i,x:f.x,y:f.y+1});this.stop=26;}if(m.hop&&f.ground!==null){f.ground=null;f.y+=.1;f.vy=m.hop;f.jumps=1;this.emit('jump',{f:f.i,x:f.x,y:f.y});}if(m.super)this.emit('name',{f:f.i,name:m.name});this.emit('swing',{f:f.i,m:id});}
+ // 先行入力：待っていた攻撃は、押した瞬間の向きで出す（その時 まんなかなら 今の向き）
+ aim(f){const n=f.in;if(!((f.bt||0)>0&&Math.max(Math.abs(f.bx),Math.abs(f.by))>.4))return n;return{...n,x:f.bx,y:f.by};}
+ tryAct(f,air){const n=this.aim(f),up=n.y>.5,dn=n.y<-.5,sd=Math.abs(n.x)>.4;
   if(n.g&&f.buf.b>0&&f.gauge>=100){this.take(f,'b');this.start(f,'X');return true;}
   if(!air&&n.g&&f.buf.a>0){this.take(f,'a');this.start(f,'kz');return true;}
   if(this.take(f,'b')){if(f.free&&air)return false;if(f.bare&&!up&&!dn&&!sd){this.emit('nomori',{f:f.i,x:f.x,y:f.y+1.4});return false;}this.start(f,up?'Up':dn?'B':sd?'F':'N');return true;}
@@ -125,11 +132,13 @@ export class Match{
    if(this.tryAct(f,false))break;
    if(this.take(f,'j')){this.set(f,'jsq');break;}
    if(n.g&&f.guard>8){this.set(f,'guard');break;}
-   if(n.y<-.6&&f.ground!=='main'&&f.dn1){f.drop=14;f.ground=null;f.vy=-3;this.set(f,'air');f.jumps=1;break;}
+   if(f.dn1&&f.ground!=='main'&&!(f.dw>0))f.dw=5;
+   if(f.dw>0&&--f.dw===0&&f.ground!=='main'){f.dnb=0;f.drop=14;f.ground=null;f.vy=-3;this.set(f,'air');f.jumps=1;break;}
    if(Math.abs(n.x)>.2){f.dir=sgn(n.x);if(f.st!=='run'){this.set(f,'run');this.emit('dash',{f:f.i,x:f.x,y:f.y,dir:f.dir});}walk(c.run*(Math.abs(n.x)>.75?1:.5),sgn(f.vx)!==sgn(n.x)?c.acc*2:c.acc);}else{fric(55);if(f.st==='run')this.set(f,'idle');}break;
   case'jsq':fric(20);if(f.t>=4){f.ground=null;f.vy=n.j?c.jump:c.jump*.72;f.jumps=1;f.vx=clamp(f.vx,-c.air*1.15,c.air*1.15);this.set(f,'air');this.emit('jump',{f:f.i,x:f.x,y:f.y});}break;
   case'air':
    if(this.tryAct(f,true))break;if(f.free&&false)break;
+   if(f.coy>0&&--f.coy>=0&&f.vy<=0&&f.buf.j>0){f.buf.j=0;f.coy=0;f.vy=c.jump;f.jumps=1;f.t=0;this.emit('jump',{f:f.i,x:f.x,y:f.y});}
    if(f.jumps<c.jumps&&!f.free&&this.take(f,'j')){f.jumps++;f.vy=c.djump;f.vx=n.x*c.air;if(Math.abs(n.x)>.3)f.dir=sgn(n.x);f.t=0;f.flip=(f.flip||0)+1;this.emit('djump',{f:f.i,x:f.x,y:f.y});}
    if(!f.airdodge&&!f.free&&this.take(f,'g')){f.airdodge=true;this.set(f,'adodge');f.inv=22;const l=Math.hypot(n.x,n.y);f.vx=l>.3?n.x/l*11:0;f.vy=l>.3?n.y/l*11:1;this.emit('dodge',{f:f.i,x:f.x,y:f.y+1,dir:sgn(f.vx)*(Math.abs(f.vx)>2)});break;}
    this.airMove(f,n);break;
@@ -167,20 +176,26 @@ export class Match{
   case'attack':g=this.attack(f,n,g);break;}
   // 動かす
   if(f.st!=='hit'||true){if(f.ground===null&&g)f.vy=Math.max(f.vy-g*DT,f.fastf?-c.fast:-(f.st==='hit'?c.fall*1.1:c.fall)-(f.move&&f.st==='attack'&&f.move.drop?20:0));}
+  // 谷風に のる：ふっとび中・つかまれ中は のらない。下を 入れていれば のらずに 落ちる
+  if(this.S.wind&&this.opt.gim&&f.ground===null&&!['hit','held','hold','ledge','climb','out','respawn'].includes(f.st)&&n.y>-.6){const W=this.S.wind,w=windAt(this.S,this.t);if(w.k>0&&f.x*w.side>W.x-.2&&f.x*w.side<W.x+W.w&&f.y<W.top){if(!f.wd)this.emit('ride',{f:f.i,x:f.x,y:f.y});f.wd=12;f.fastf=false;f.vy=Math.min(8.5,f.vy+(g+34)*w.k*DT);}}
+  if(f.wd>0)f.wd--;
   // 傘で ゆっくり おりる：とぶを おし続けている間（1回の空中で gl コマまで）
   if(c.glide){const on=f.st==='air'&&f.ground===null&&n.j&&f.vy<0&&!f.fastf&&(f.gl||0)<c.glide&&n.y>-.5;if(on){f.gl=(f.gl||0)+1;f.vy=Math.max(f.vy,-2.1);if(!f.gli)this.emit('umb',{f:f.i,x:f.x,y:f.y+2});}f.gli=on?1:0;}
   const oy=f.y;f.x+=(f.vx+f.kx)*DT;f.y+=(f.vy+f.ky)*DT;this.collide(f,oy);}
  // つかんでいる間：相手は つかんだ人の手の先に いる
  letGo(f,o){f.hold=-1;f.move=null;this.set(f,'idle');f.kx=-f.dir*3;o.heldBy=-1;this.set(o,o.ground!==null?'idle':'air');o.vx=f.dir*6;o.inv=8;this.emit('rel',{x:(f.x+o.x)/2,y:f.y+1.2,f:o.i});}
- holds(){for(const o of this.f){if(o.st!=='held')continue;const f=this.f[o.heldBy];if(!f||f.hold!==o.i||(f.st!=='hold'&&f.st!=='throw')){o.heldBy=-1;const on=Math.abs(o.x)<=this.S.half&&f&&f.ground!==null;o.ground=null;this.set(o,'air');if(on)o.y+=.02;o.jumps=1;continue;}
+ holds(){for(const f of this.f)if(f.hold>=0&&f.st!=='hold'&&f.st!=='throw')f.hold=-1;for(const o of this.f){if(o.st!=='held')continue;const f=this.f[o.heldBy];if(!f||f.hold!==o.i||(f.st!=='hold'&&f.st!=='throw')){o.heldBy=-1;const on=Math.abs(o.x)<=this.S.half&&f&&f.ground!==null;o.ground=null;this.set(o,'air');if(on)o.y+=.02;o.jumps=1;continue;}
    let dx=.92,dy=0;o.tilt=0;if(f.st==='throw'){const m=f.move,q=clamp(f.t/m.st,0,1),e=q*q;if(m.id==='tf')dx=.92-.45*Math.sin(q*Math.PI)+.25*e;else if(m.id==='tb'){const a=e*Math.PI*.93;o.tilt=f.dir*a*.86;dx=Math.cos(a)*1.0;dy=Math.sin(a)*1.55;}else if(m.id==='tu'){dx=.92-.6*q;dy=-.25*Math.sin(q*Math.PI)+1.35*e;}else{dx=.9-.1*q;dy=1.25*Math.sin(Math.min(1,q*1.25)*Math.PI)*(q<.8?1:0);}}
    o.x=f.x+f.dir*dx*(f.c.h/1.8)**.5;o.y=f.y+dy;o.dir=-f.dir;o.ground=f.ground;}}
  hold(f,o){f.move=null;f.charging=false;f.hold=o.i;f.hcd=0;f.vx=0;f.ht=Math.min(120,46+o.hibi*.45);if(Math.abs(o.x-f.x)>.1)f.dir=sgn(o.x-f.x);this.set(f,'hold');o.move=null;o.charging=false;o.free=false;o.chg=0;o.buf={};o.vx=o.vy=0;o.heldBy=f.i;this.set(o,'held');this.stop=5;this.emit('grab',{x:(f.x+o.x)/2,y:f.y+1.2,f:f.i,o:o.i});}
  // 体力制：ひびが 体力に とどいたら 力つきる
  hpOut(o,f){if(!this.opt.hp||o.hibi<this.opt.hp||o.dead)return false;o.dead=1;o.deadT=0;o.lastBy=f?f.i:o.lastBy;o.lastT=this.t;if(o.st==='held'){o.heldBy=-1;o.stun=20;o.ground=null;o.y+=.02;o.ky=4;this.set(o,'hit');}return true;}
- airMove(f,n){const c=f.c,k=f.free?.55:1;const t=n.x*c.air*k;if(Math.abs(n.x)>.15)f.vx+=clamp(t-f.vx,-c.airAcc*DT,c.airAcc*DT);else f.vx-=clamp(f.vx,-6*DT,6*DT);if(f.vy<1&&f.dn1&&!f.fastf){f.fastf=true;f.vy=-c.fast;}
+ airMove(f,n){const c=f.c,k=f.free?.55:1;const t=n.x*c.air*k;if(Math.abs(n.x)>.15)f.vx+=clamp(t-f.vx,-c.airAcc*DT,c.airAcc*DT);else f.vx-=clamp(f.vx,-6*DT,6*DT);if(f.vy<1&&f.dnb>0&&!f.fastf){f.dnb=0;f.fastf=true;f.vy=-c.fast;}
   if(f.vy<2&&f.ledgeCd<=0&&n.y>-.4){const s=sgn(f.x),d=Math.abs(f.x)-this.S.half;if(d>-.1&&d<.95&&f.y<-.35&&f.y>-2.5&&!this.f.some(o=>o!==f&&o.st==='ledge'&&o.ldir===s)){f.ldir=s;f.dir=-s;f.fastf=false;f.inv=Math.max(f.inv,34);f.free=false;f.jumps=1;f.airdodge=false;f.ground=null;f.kx=f.ky=0;this.set(f,'ledge');this.emit('ledge',{f:f.i,x:s*this.S.half,y:0});}}}
  attack(f,n,g){const m=f.move,c=f.c;const gr=f.ground!==null;
+  // 押しずれ：ボタンが 向きより 1〜2コマ 早かった時は、向きつきの技に 直す
+  if(f.t<=2&&(m.id==='N'&&n.b||m.id==='n1'&&n.a&&gr)&&!f.conn){const u=n.y>.5,d=n.y<-.5,q=Math.abs(n.x)>.4,id=m.id==='N'?u?'Up':d?'B':q?'F':'':u?'u':d?'dn':q?'s':'';if(id&&!(f.bx===n.x&&f.by===n.y)){if(m.rain)f.rain=m.rain;this.start(f,id);return g;}}
+  if(f.t===3&&m.name&&!m.super)this.emit('name',{f:f.i,name:m.name});
   if(f.charging){if(f.t>=Math.floor(m.st*.6)){if(n.s&&f.chg<60){f.t=Math.floor(m.st*.6);f.chg++;f.vx*=.8;if(f.chg%12===1)this.emit('charge',{f:f.i,x:f.x,y:f.y+1,v:f.chg/60});return g;}f.charging=false;}}
   if(gr)f.vx-=clamp(f.vx,-(m.keep&&f.t>=m.st&&f.t<m.st+m.ac?3:36)*DT,(m.keep&&f.t>=m.st&&f.t<m.st+m.ac?3:36)*DT);else if(!m.mv||f.t>m.mv[0]+14)this.airMove(f,n);
   if(m.mv&&f.t===m.mv[0]){f.vx=f.dir*m.mv[1]+(m.free?n.x*2.2:0);if(m.mv[2]){f.vy=m.mv[2];f.ground=null;f.jumps=Math.max(1,f.jumps);f.fastf=false;}if(m.free)f.free=true;this.emit('launch',{f:f.i,x:f.x,y:f.y,fx:m.fx});}
@@ -194,12 +209,14 @@ export class Match{
   const end=m.st+m.ac+m.rec;
   // 当てた時だけ：弱い攻撃の終わりを ジャンプか 必殺で 打ち消せる（空ぶり・守られた時は できない）
   if(f.conn&&CAN.has(m.id)&&f.t>m.st){if(gr&&f.buf.j>0){f.buf.j=0;f.move=null;f.conn=false;if(Math.abs(n.x)>.4)f.vx=sgn(n.x)*c.run*.75;this.set(f,'jsq');this.emit('cancel',{f:f.i,x:f.x,y:f.y+.2});return g;}
-   if(f.buf.b>0&&!n.g&&!(f.free&&!gr)){f.buf.b=0;f.conn=false;this.emit('cancel',{f:f.i,x:f.x,y:f.y+1});this.start(f,n.y>.5?'Up':n.y<-.5?'B':Math.abs(n.x)>.4?'F':'N');return g;}
+   if(f.buf.b>0&&!n.g&&!(f.free&&!gr)){n=this.aim(f);f.buf.b=0;f.conn=false;this.emit('cancel',{f:f.i,x:f.x,y:f.y+1});this.start(f,n.y>.5?'Up':n.y<-.5?'B':Math.abs(n.x)>.4?'F':'N');return g;}
    if(!gr&&f.buf.j>0&&f.jumps<c.jumps&&!f.free){f.buf.j=0;f.move=null;f.conn=false;f.jumps++;f.vy=c.djump*.92;f.vx=n.x*c.air;f.flip=(f.flip||0)+1;this.set(f,'air');this.emit('cancel',{f:f.i,x:f.x,y:f.y+.6});this.emit('djump',{f:f.i,x:f.x,y:f.y});return g;}}
   if(m.next&&f.t>m.st+m.ac&&f.t<end-1&&(f.buf.a>0)&&Math.abs(n.y)<.5){const hit=f.conn;f.buf.a=0;this.start(f,m.next);if(hit&&gr)f.vx=f.dir*6.5;return g;}
   if(f.t>=end){f.move=null;this.set(f,gr?'idle':'air');}
   return g;}
  collide(f,oy){const c=f.c,H=this.S.half;const was=f.ground;
+  // 何かの はずみで 床の内がわへ 入ったら、下へ とばさずに 床の上へ もどす
+  if(f.y<-.02&&f.y>-1.2&&oy<-.02&&oy>-1.2&&Math.abs(f.x)<H-1.05&&f.st!=='ledge'&&f.st!=='climb'){f.y=0;oy=0;}
   // 本体の横かべ・天井
   if(f.y<-.02&&f.y>-1.3-c.h&&Math.abs(f.x)<H+c.w*.6&&oy<-.02&&f.st!=='ledge'){if(Math.abs(f.x)>H-1){f.x=sgn(f.x)*(H+c.w*.6);if(sgn(f.kx)!==sgn(f.x)&&Math.abs(f.kx)>9){f.kx*=-.7;this.emit('wall',{x:f.x,y:f.y+1});}else if(sgn(f.vx)!==sgn(f.x))f.vx=0;}else if(f.vy+f.ky>0){f.y=-1.3-c.h;f.vy=Math.min(0,f.vy);f.ky=0;}}
   else if(f.y<=-1.3-c.h&&Math.abs(f.x)<this.S.pil){f.x=sgn(f.x||1)*this.S.pil;f.vx=0;}
@@ -214,7 +231,7 @@ export class Match{
     else if(f.st==='attack'){if(f.move.air&&!f.move.mv||f.move.free||f.move.id==='B'&&f.move.air){const m=f.move,lag=f.t>m.st+m.ac+m.rec*.7?4:Math.round(6+m.d*.55);f.lag=m.free?20:f.conn?Math.min(4,lag):lag;f.move=null;this.set(f,'land');}}
     else if(f.st==='air'||f.st==='adodge'){f.lag=f.st==='adodge'?10:3;this.set(f,'land');}}
    else{f.ground=land;f.vy=0;}}
-  else if(was!==null){f.ground=null;if(f.st==='idle'||f.st==='run'||f.st==='guard'||f.st==='land'||f.st==='roll'||f.st==='spot'){this.set(f,'air');f.jumps=1;}else if(f.st==='down'||f.st==='getup'||f.st==='climb')this.set(f,'air');}}
+  else if(was!==null){f.ground=null;if(f.st==='idle'||f.st==='run'||f.st==='guard'||f.st==='land'||f.st==='roll'||f.st==='spot'){this.set(f,'air');f.jumps=1;f.coy=7;}else if(f.st==='down'||f.st==='getup'||f.st==='climb')this.set(f,'air');}}
  hurt(f){const lo=f.st==='down'?.5:f.st==='guard'||f.in.y<-.5&&f.ground!==null?.86:1;return{x:f.x,y0:f.y+.18,y1:f.y+f.c.h*lo-.2,r:f.c.w};}
  hits(){for(const f of this.f){if(f.st!=='attack')continue;const m=f.move;if(!m||m.counter||m.shot||!m.d)continue;if(f.t<m.st||f.t>=m.st+m.ac)continue;
    for(const o of this.f){if(!this.foe(f,o)||o.st==='out'||f.hitSet.has(o.i))continue;const h=this.hurt(o);
@@ -328,7 +345,7 @@ export function cpuInput(M,f){const L=f.cpu===1?LV1[f.key]||LV[1]:f.cpu===2?LV2[
  let T=null,bd=1e9;for(const e of M.f){if(!M.foe(f,e)||e.dead||e.st==='out'||e.st==='respawn')continue;const d=Math.abs(e.x-f.x)+Math.abs(e.y-f.y)*1.3+(e.i===A.tg?-1.5:0);if(d<bd){bd=d;T=e;}}if(!T){if(f.ground==='main'&&f.gauge<100&&f.cpu>1&&M.opt.sup&&(A.tn||0)<M.t){o.g=1;if(f.st==='guard'&&f.t>3){o.y=1;A.tn=M.t+400;}}return A.o=o;}A.tg=T.i;
  if(f.charging&&A.chg>0){A.chg--;o.s=1;o.x=prev.x;o.y=prev.y;return A.o=o;}
  if(f.st==='attack'){if(f.conn&&A.cm!==f.move){A.cm=f.move;A.cw=r()<L.atk*.75?(T.hibi<90&&(f.move.id==='u'||f.move.id==='dn'||r()<.45)?'j':'b'):'';}if(f.conn&&A.cw&&T.st==='hit'){if(A.cw==='j'&&f.jumps<f.c.jumps&&f.ground!==null&&!prev.j){o.j=1;o.x=dir0(T,f);return A.o=o;}if(A.cw==='b'&&f.ground!==null&&!prev.b){o.b=1;if(T.y>f.y+1.5)o.y=1;else if(r()<.5)o.x=dir0(T,f);A.cw='';return A.o=o;}}if(f.move.next&&f.t>f.move.st+f.move.ac&&f.hitSet.size&&r()<L.atk*.6)o.a=1;if(f.ground===null)o.x=sgn(T.x-f.x)*.6;return A.o=o;}
- const dx=T.x-f.x,dy=T.y-f.y,ad=Math.abs(dx),dir=sgn(dx)||1;const rc=f.key==='misaki'&&!f.bare?[1.3,1.35,1.8,2.2,2.4][clamp(f.cpu,1,5)-1]:f.key==='nagi'||f.key==='hibana'||f.bare?1.35:f.key==='shigure'&&f.cpu<3?1.5+.15*f.cpu:1.9,sm=L.sm+(f.key==='kurogane'?[.22,.14,.05,0,0][f.cpu-1]||0:0);
+ const dx=T.x-f.x,dy=T.y-f.y,ad=Math.abs(dx),dir=sgn(dx)||1;const rc=f.key==='misaki'&&!f.bare?[1.3,1.6,1.8,2.2,2.4][clamp(f.cpu,1,5)-1]:f.key==='nagi'||f.key==='hibana'||f.bare?1.35:f.key==='shigure'&&f.cpu<3?1.5+.15*f.cpu:1.9,sm=L.sm+(f.key==='kurogane'?[.22,.14,.05,0,0][f.cpu-1]||0:0);
  // 守り
  if(T.st==='attack'&&T.t<T.move.st+T.move.ac&&ad<2.8&&Math.abs(dy)<2.2&&f.ground!==null){if(A.gt!==M.t-1&&T.t===Math.min(T.move.st-1,Math.max(2,Math.round(L.re*.55))))A.gd=r()<L.gd?22:0;}
  if(A.gd>0){A.gd--;o.g=1;if(A.gd===8&&r()<.4)o.x=r()<.6?-dir:dir;if(A.gd===2&&ad<1.6&&r()<L.gd)o.a=1;return A.o=o;}

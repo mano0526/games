@@ -1,5 +1,5 @@
 // raw.bin → world.bin（meshopt で圧縮）。 node pack.mjs 作業場所 出力 node_modules
-import fs from 'fs';import path from 'path';import {pathToFileURL} from 'url';
+import zlib from 'zlib';import fs from 'fs';import path from 'path';import {pathToFileURL} from 'url';
 const [S,D,NM]=process.argv.slice(2);const {MeshoptEncoder:E}=await import(pathToFileURL(path.join(NM,'meshoptimizer/index.js')));await E.ready;
 const raw=fs.readFileSync(S+'/raw.bin'),J=JSON.parse(fs.readFileSync(S+'/raw.json'));const pk=()=>{const out=[];let off=0;const f=b=>{const o=off;b=Buffer.from(b);const p=Buffer.alloc((4-b.length%4)%4);out.push(b,p);off+=b.length+p.length;return [o,b.length]};f.out=out;return f};const put=pk(),putN=pk();
 const V={f3:[Float32Array,3],f2:[Float32Array,2],oct:[Float32Array,4],u8:[Uint8Array,4],u16:[Uint16Array,2]};
@@ -9,5 +9,5 @@ for(const m of J.mesh){const idx=new Uint32Array(raw.buffer.slice(raw.byteOffset
   m.a[k]=[...(k==='bkn'?putN:put)(E.encodeVertexBuffer(e,uq,st)),st,f,ty]}
  m.n=uq;m.i=[...put(E.encodeIndexBuffer(new Uint8Array(idx.buffer),idx.length,4)),idx.length];delete m.n0}
 if(J.probe.o!==undefined){const [a,b,c]=J.probe.dim;J.probe.o=put(raw.subarray(J.probe.o,J.probe.o+a*b*c*8))}
-if(J.night){const p=J.night.probe,[a,b,c]=p.dim;p.o=putN(raw.subarray(p.o,p.o+a*b*c*8));fs.writeFileSync(D+'/night.bin',Buffer.concat(putN.out))}
-const NMW=J.cfg&&J.cfg.map==='dock'?'dock':'world';fs.writeFileSync(D+`/${NMW}.bin`,Buffer.concat(put.out));fs.writeFileSync(D+`/${NMW}.json`,JSON.stringify(J));console.log(NMW,(fs.statSync(D+`/${NMW}.bin`).size/1e6).toFixed(1),'MB',(fs.statSync(D+`/${NMW}.json`).size/1e3).toFixed(0),'KB');
+if(J.night){const p=J.night.probe,[a,b,c]=p.dim;p.o=putN(raw.subarray(p.o,p.o+a*b*c*8));fs.writeFileSync(D+'/night.bin',Buffer.concat(putN.out));fs.writeFileSync(D+'/night.bin.gz',zlib.gzipSync(Buffer.concat(putN.out),{level:9}))}
+const NMW=J.cfg&&J.cfg.map==='dock'?'dock':'world';fs.writeFileSync(D+`/${NMW}.bin`,Buffer.concat(put.out));fs.writeFileSync(D+`/${NMW}.bin.gz`,zlib.gzipSync(Buffer.concat(put.out),{level:9}));fs.writeFileSync(D+`/${NMW}.json`,JSON.stringify(J));console.log(NMW,(fs.statSync(D+`/${NMW}.bin`).size/1e6).toFixed(1),'MB',(fs.statSync(D+`/${NMW}.json`).size/1e3).toFixed(0),'KB');

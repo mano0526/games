@@ -29,7 +29,7 @@ const WX = {
     this.amt += ((k ? 1 : 0) - this.amt) * 0.012; if (this.amt < 0.004 && !k) this.amt = 0;
     this.storm += ((k === 2 ? 1 : 0) - this.storm) * 0.012; if (this.storm < 0.004 && k !== 2) this.storm = 0;
     if (world.dim) return;
-    const pb = WX_COLD[world.biomeAt(Math.floor(player.x), Math.floor(player.z))];
+    const pb = SEASON.cold(world, world.biomeAt(Math.floor(player.x), Math.floor(player.z)));
     this.snowy = pb === 1 || (player.y > 104 && pb !== 2); this.dry = pb === 2;
     if (this.amt > 0.5 && !this.snowy && !this.dry && player.burnT > 0 && this.open(world, player.x, player.y, player.z)) { player.burnT = 0; sfx('fizz', 0.5); }   // 雨で 火が消える
     if (k === 2 && this.amt > 0.7 && --this.nextBolt <= 0) { this.nextBolt = 110 + ((Math.random() * 260) | 0); this.strike(world); }
@@ -60,7 +60,7 @@ const WX = {
     const Rr = this.R, W = 2 * Rr + 1, cx = Math.floor(cam.x), cz = Math.floor(cam.z), t = R.time;
     if (cx !== this.hx || cz !== this.hz || t - this.hT > 1.5 || t < this.hT) {   // 地面（屋根）の高さと 寒さを おぼえなおす
       this.hx = cx; this.hz = cz; this.hT = t;
-      for (let dz = -Rr; dz <= Rr; dz++) for (let dx = -Rr; dx <= Rr; dx++) { const i = (dz + Rr) * W + dx + Rr, s = world.surfaceY(cx + dx, cz + dz); this.H[i] = s; const wb = WX_COLD[world.biomeAt(cx + dx, cz + dz)]; this.C[i] = wb === 2 ? 2 : s >= 0 && (wb === 1 || s > 102) ? 1 : 0; }
+      for (let dz = -Rr; dz <= Rr; dz++) for (let dx = -Rr; dx <= Rr; dx++) { const i = (dz + Rr) * W + dx + Rr, s = world.surfaceY(cx + dx, cz + dz); this.H[i] = s; const wb = SEASON.cold(world, world.biomeAt(cx + dx, cz + dz)); this.C[i] = wb === 2 ? 2 : s >= 0 && (wb === 1 || s > 102) ? 1 : 0; }
     }
     const rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw), day = 0.45 + 0.55 * R.sky.day, span = 18;
     for (let dz = -Rr; dz <= Rr; dz++) for (let dx = -Rr; dx <= Rr; dx++) {
