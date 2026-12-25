@@ -31,6 +31,29 @@ export class Tags{
  step(dt){const G=this.G;for(const g of this.L){g.t+=dt;if(g.t<.45)continue;let b=null,bd=1.2;for(const m of G.men)if(m.alive&&Math.abs(m.y-g.y)<1.5){const d=Math.hypot(m.x-g.x,m.z-g.z);if(d<bd){bd=d;b=m}}if(!b)continue;g.got=1;const ok=b.team!==g.team;if(ok){G.sc[b.team]++;b.tg=(b.tg||0)+1}else{this.ds[b.team]++;b.td=(b.td||0)+1}G.sup.add(b,'as');G.ev('tag',{m:b,g,ok});if(ok&&G.o.lim&&G.sc[b.team]>=G.o.lim){G.end();break}}this.L=this.L.filter(g=>!g.got&&g.t<28)}
  best(m){const G=this.G;let b=null,bs=-26;for(const g of this.L){const d=Math.hypot(g.x-m.x,g.z-m.z)+Math.abs(g.y-m.y)*3;if(g.team===m.team&&d>8)continue;let s=-d*(g.by===m?.6:1)+(g.team===m.team?-7:3)-(28-g.t<d/4?30:0);for(const o of G.men)if(o!==m&&o.alive&&o.team===m.team&&Math.hypot(o.x-g.x,o.z-g.z)<d&&(!o.cpu||o.ai.tgo===g.id))s-=14;if(s>bs){bs=s;b=g}}return b}
 }
+// 旗取り：相手の 旗を 自分の 陣へ 持ち帰ると 1点。旗を 持つと 足が おそくなり、場所が 全員に 見える（欲ばるほど あぶない）
+export const FLT=20;
+export class Flags{
+ constructor(G){this.G=G;this.F=[];this.kT=0}
+ // 陣：出る場所の まん中に いちばん 近い、広い 所
+ init(){const G=this.G;this.F=[0,1].map(t=>{const L=G.S0[t];let x=0,z=0;for(const n of L){x+=n.x;z+=n.z}x/=L.length;z/=L.length;let b=L[0],bs=1e9;for(const n of L){let s=Math.hypot(n.x-x,n.z-z);for(let k=0;k<8;k++){const a=k*Math.PI/4;s+=(1-G.ph.ray(n.x,n.y+.7,n.z,n.x+Math.cos(a)*1.6,n.y+.7,n.z+Math.sin(a)*1.6))*3}if(s<bs){bs=s;b=n}}return {i:t,team:t,hx:b.x,hy:b.y,hz:b.z,x:b.x,y:b.y,z:b.z,by:null,st:0,t:0}})}
+ home(f){f.st=0;f.by=null;f.t=0;f.x=f.hx;f.y=f.hy;f.z=f.hz}
+ has(m){return this.F.find(f=>f.by===m)}
+ // 参加者の 端末でも 毎コマ：持っている人に ついて いく
+ follow(){for(const f of this.F)if(f.by){f.x=f.by.x;f.y=f.by.y;f.z=f.by.z}for(const m of this.G.men)m.flg=0;for(const f of this.F)if(f.by)f.by.flg=1}
+ step(dt){const G=this.G;for(const f of this.F){if(f.by&&(!f.by.alive||f.by.gone)){const g=G.ph.ground(f.x,f.z,f.y+.5);const n=G.nav.node(f.x,isFinite(g)?g:f.y,f.z);if(n){f.x=n.x;f.y=n.y;f.z=n.z}const m=f.by;f.by=null;f.st=2;f.t=0;G.ev('flag',{q:'drop',m,t:f.team})}
+   if(f.by){const m=f.by,h=this.F[m.team];if(Math.hypot(m.x-h.hx,m.z-h.hz)<1.9&&Math.abs(m.y-h.hy)<1.5){G.sc[m.team]++;m.cap++;G.sup.add(m,'cap');G.sup.add(m,'kill');this.home(f);G.ev('flag',{q:'cap',m,t:f.team});if(G.o.lim&&G.sc[m.team]>=G.o.lim){G.end();return}}continue}
+   if(f.st===2&&(f.t+=dt)>FLT){this.home(f);G.ev('flag',{q:'home',m:null,t:f.team});continue}
+   let b=null,bd=1.35;for(const m of G.men){if(!m.alive||Math.abs(m.y-f.y)>1.5||m.team===f.team&&f.st===0)continue;const d=Math.hypot(m.x-f.x,m.z-f.z);if(d<bd){bd=d;b=m}}
+   if(b){if(b.team===f.team){this.home(f);b.cap++;G.sup.add(b,'as');G.ev('flag',{q:'ret',m:b,t:f.team})}else{f.by=b;f.st=1;G.ev('flag',{q:'take',m:b,t:f.team});b.ai&&(b.ai.path=null);for(const m of G.men)if(m.cpu&&m.alive&&m.ai.mode==='flag')m.ai.path=null}}}
+  this.follow();if((this.kT-=dt)<=0){this.kT=.6;for(const f of this.F)if(f.by)G.know(f.team,f.by,.9)}}
+ // COM：持っていたら 帰る。取られたら 追う。あとは 攻めと 守りに 分かれる
+ aim(m){const G=this.G,me=this.F[m.team],en=this.F[1-m.team];if(this.has(m))return {x:me.hx,y:me.hy,z:me.hz,run:2};const mt=G.men.filter(o=>o.alive&&o.team===m.team&&!this.has(o)),i=mt.indexOf(m);
+  if(me.st){const o=[...mt].filter(q=>q.cpu).sort((a,b)=>Math.hypot(a.x-me.x,a.z-me.z)-Math.hypot(b.x-me.x,b.z-me.z));const k=en.by?o.length:Math.ceil(o.length/2);if(o.indexOf(m)<k)return {x:me.x,y:me.y,z:me.z,run:1}}
+  if(en.by)return {x:en.by.x,y:en.by.y,z:en.by.z,run:0,r:5};if(mt.length>2&&i===mt.length-1)return {x:me.hx,y:me.hy,z:me.hz,run:0,r:8};return {x:en.x,y:en.y,z:en.z,run:1}}
+ plan(m,A,q,hurt,now){const G=this.G,own=this.has(m);if(!own&&(A.vis||hurt&&q&&now-q.t<3))return 0;const g=this.aim(m),d=Math.hypot(g.x-m.x,g.z-m.z);if(g.r&&d<g.r){if(A.mode==='flag'&&A.path)A.path=null;return 0}
+  if(A.mode==='flag'&&A.path&&now-(A.fgT||-9)<(own?6:2.2))return 1;if(now-(A.fgT||-9)<.35)return A.mode==='flag'&&A.path?1:0;A.fgT=now;const n=G.nav.node(g.x+(g.r?rnd(-2,2):0),g.y,g.z+(g.r?rnd(-2,2):0));if(n&&G.goto(m,A,n,{run:g.run?1:0})){A.mode='flag';A.cr=0;return 1}return 0}
+}
 export class Range{
  constructor(G){this.G=G;this.done={};this.mv=0}
  did(k){if(this.done[k])return;this.done[k]=1;this.G.ev('drill',{k,all:DRILL.every(([q])=>this.done[q])})}
