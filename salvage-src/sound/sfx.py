@@ -100,7 +100,30 @@ def sea():
         w = lambda k, ph, s: np.clip(np.sin(2 * np.pi * k * t / 14 + ph + c * .5), 0, 1) ** s; a = nrm(per(lambda f: (f > 40) / (1 + (f / 160) ** 1.3))); b = nrm(per(lambda f: np.exp(-((np.log2(np.maximum(f, 1) / 900)) / 1.1) ** 2))); h = nrm(per(lambda f: np.exp(-((np.log2(np.maximum(f, 1) / 4200)) / .9) ** 2)))
         y = a * (.55 + .5 * w(2, 0, 1.4)) + b * (.08 + .42 * w(2, -.5, 2) + .25 * w(3, 1.3, 2)) + h * (.02 + .18 * w(2, -1.1, 2.4)); z = np.zeros(n + 2 * SR); B = nrm(bub(13.8, 420, 260, 1500, .5, .35)); z[:len(B)] += B; z[:2 * SR] += z[n:]; o.append(y + .30 * z[:n] * (.4 + .6 * w(3, .6 + c, 1)))
     return np.stack(o, 1)
-S_ = sea(); O = sys.argv[1]; os.makedirs(O, exist_ok=True); p = int(.3 * SR); y = S_ / np.sqrt((S_ ** 2).mean()) * .10; open(O + '/sea.mp3', 'wb').write(mp3(np.concatenate([y[-p:], y, y[:p]]).ravel(), '96k', 2))
+S_ = sea()
+# ── 大物の 声（種類ごとに ちがう。見えなくても 何が どちらに いるか 分かるように）。敵の番号＝sim.js の KIND
+gr = lambda *q, **k: growl(*q, **k)
+add('v1', -19, *many(lambda i: gr(.95, 60 + 6 * i, 78, [(300, 560, .3, 1), (800, 1300, .25, .7), (2000, 2500, .2, .2)], 25, .5, .14, .35), 2))
+add('v2', -20, *many(lambda i: mix(*[(gr(.17, 128 - 8 * j + 6 * i, 104 - 8 * j, [(360, 300, .25, 1), (900, 760, .2, .5)], 40, .3, .02, .06), .8, .02 + .19 * j) for j in range(3)], (cut(rt(rec(P + 'LogDrumLo_MedM_v3_rr1*'), .7), .3, .2), .7, .56)), 2))
+def fl(i): l = .8; t = T(l); return mix((bp(nz(len(t)), 500, 2600) * (np.sin(2 * np.pi * (21 + 2 * i) * t) > .1) * env(t, .1, .4), .6, 0), (gr(l, 300 + 30 * i, 430, [(900, 1500, .25, 1), (2400, 3000, .2, .5)], 58, .25, .1, .25), .9, 0))
+add('v3', -21, *many(fl, 2))
+add('v4', -19, *many(lambda i: mix((cut(rt(rec(P + 'BrakeDrum1_Hammer_v2*'), .5), .5, .35), .9, 0), (cut(rt(rec(P + 'BrakeDrum1_Hammer_v3*'), .47), .6, .4), 1, .24), (gr(.5, 96, 74 + 5 * i, F1, 34, .4, .05, .2), .7, .3)), 2))
+def ka(i): t = T(1.1); return mix((lp(nz(len(t)), 260) * (1 + .7 * np.sin(2 * np.pi * (9 + i) * t)) * env(t, .15, .5) * 3, 1, 0), (bp(nz(len(t)), 2600, 8000) * env(t, .5, .25), .35, 0), (gr(.8, 72, 60, [(240, 200, .3, 1)], 21, .3, .1, .3), .7, .05))
+add('v7', -19, *many(ka, 2))
+add('v8', -21, *many(lambda i: mix((gr(.32, 240, 330 + 20 * i, [(700, 1100, .25, 1), (1900, 2400, .2, .4)], 48, .2, .04, .08), .8, 0), (gr(.4, 330, 270, [(1000, 640, .25, 1), (2300, 1700, .2, .4)], 48, .2, .02, .2), .8, .3), (cut(rt(rec(P + 'Cowbell1_Hit_v2_rr%d*' % (i + 1)), 1.3), .4, .3), .5, .1), (cut(rt(rec(P + 'Cowbell1_Hit_v2_rr1*'), 1.3), .4, .3), .5, .42)), 2))
+add('v9', -23, mix(*[(GL(k, .7), .7, j * .07) for j, k in enumerate((2, 2.52, 3, 4, 3, 4))], (wet(.4, 18, 700, 2600), .4, .1)))
+def mo_(i): t = T(1.1); return mix((lp(nz(len(t)), 170) * (1 + .8 * np.sin(2 * np.pi * (6 + i) * t)) * env(t, .3, .5) * 4, 1, 0), (nrm(bub(1.0, 26, 90, 380, .9, .6, 1.4)), .9, .05), (thump(62, 40, .9, 4, .4), .7, 0))
+add('v11', -19, *many(mo_, 2))
+# かわした・重い一撃・胸の音
+add('near', -19, mix((spit(.28, 500, 5200, .07, .07), .8, 0), (GL(1.5, .5), .7, .07), (GL(2, .8), .8, .13), (wet(.2, 14, 700, 2600), .5, .06)))
+add('hurtb', -14, *many(lambda i: mix((thump(130, 34, .5, 20, .13), 1, 0), (cut(rec(P + 'BDrumNewhit_v7_rr%d*' % (i + 1)), .6, .4), .8, 0), (spit(.22, 150, 1500, .05), .9, 0), (wet(.35, 40, 180, 1000), .8, .02)), 2))
+add('heart', -26, mix((thump(78, 46, .16, 24, .05), 1, 0), (thump(70, 42, .18, 24, .055), .75, .19)))
+# 足音：板・鉄・雪
+add('stepp', -31, *many(lambda i: mix((cut(rt(rec(P + 'LogDrumLo_MedM_v1_rr%d*' % (i % 2 + 1)), .62 + .05 * i), .12, .09), .9, 0), (thump(115 + 9 * i, 66, .07), .7, 0), (spit(.05, 300, 1800, .010), .4, 0)), 4))
+add('stepk', -32, *many(lambda i: mix((cut(rt(rec(P + 'BrakeDrum1_Hammer_v1*'), .40 + .04 * i), .16, .13), .55, 0), (thump(150 + 12 * i, 80, .06), .7, 0), (spit(.04, 900, 4200, .007), .35, 0)), 4))
+def yu(i): t = T(.15); return bp(nz(len(t)), 700, 4600) * (np.abs(lp(nz(len(t)), 90)) * 9) * env(t, .03, .045)
+add('steps', -32, *many(yu, 4))
+O = sys.argv[1]; os.makedirs(O, exist_ok=True); p = int(.3 * SR); y = S_ / np.sqrt((S_ ** 2).mean()) * .10; open(O + '/sea.mp3', 'wb').write(mp3(np.concatenate([y[-p:], y, y[:p]]).ravel(), '96k', 2))
 buf = b''; J = {}
 for k, (db, v) in D.items():
     L = []
