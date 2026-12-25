@@ -180,7 +180,7 @@ void main(){vec4 a=vec4(0.),b=vec4(0.),c=vec4(0.);for(int i=0;i<4;i++){int k=int
 v.xy*=uVf.x;
 #endif
 gl_Position=projectionMatrix*v;}`;
-export const FS_SKIN=COMMON+/*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vR;flat in int vI;in float vAo;uniform sampler2D tCl,tKn,tLe;uniform vec3 uCam[4];uniform vec4 uPc[13];uniform float uGm,uHit;
+export const FS_SKIN=COMMON+/*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vR;flat in int vI;in float vAo;uniform sampler2D tCl,tKn,tLe;uniform vec3 uCam[4];uniform vec4 uPc[13];uniform float uGm,uHit;uniform vec3 uRm;
 vec3 tri(sampler2D t,vec3 p,vec3 n,float s,out vec3 dn){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec3 a=texture(t,p.zy*s).rgb,b=texture(t,p.xz*s).rgb,c=texture(t,p.xy*s).rgb;vec3 r=a*w.x+b*w.y+c*w.z;dn=vec3(0.,a.g-.5,a.r-.5)*w.x+vec3(b.r-.5,0.,b.g-.5)*w.y+vec3(c.r-.5,c.g-.5,0.)*w.z;return r;}
 void main(){vec3 V=normalize(cameraPosition-vP),Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec4 pc=uPc[vI];vec3 alb=pc.rgb;float ro=pc.a,me=0.,tr=0.;vec3 N=Ng,dn=vec3(0.);mat3 T=cot(Ng,vP,vR.xy);
  bool cm=vI==0||vI==10||vI==4;bool ny=vI==1||vI==2;
@@ -197,6 +197,7 @@ void main(){vec3 V=normalize(cameraPosition-vP),Ng=normalize(vN);if(!gl_FrontFac
  Sf s;s.P=vP;s.N=N;s.Ng=Ng;s.V=V;s.F0=vec3(vI==5||vI==3?.045:.035);s.alb=alb;s.rough=clamp(ro,.05,1.);s.ao=mix(.35,1.,vAo*vAo);s.trans=vI==7?.5:0.;s.ind=probe(vP,N);vec3 es;vec3 c=light(s,es);
  // 布の けばの光
  if(cm||ny||vI==8)c+=alb*s.ind*pow(1.-max(dot(N,V),0.),3.)*.9*s.ao;
+ {float dc=length(cameraPosition-vP);c+=uRm*pow(1.-max(dot(N,V),0.),2.4)*mix(.45,1.,smoothstep(4.,22.,dc));} // 敵の ふち（設定で 消せる）
  o0=sane(vec4(c+uHit*vec3(.25,.02,.01),1.-uGm));o1=vec4(oct(N)*.5+.5,s.rough,0.);}`;
 export const VS_GUN=/*glsl*/`precision highp float;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;uniform vec2 uVf;in vec3 pos;in vec3 nor;
 #ifdef TEX
