@@ -66,6 +66,8 @@ class Face:
     def b(s,u,z,w,h,d,mat,b=0,seed=0,ex=0,o=0.): c=s.P(u,z,o+d/2); g.box(c,(w,d,h),mat,b,seed,ex,math.atan2(s.r[1],s.r[0]),skip=(2,))
     def sign(s,name,u,z,w,h=None,o=.1): sign(name,s.P(u,z,o),s.r,w,h)
 HN=list(range(24)); R.shuffle(HN); hn=0
+# 看板 h0〜h23 に合う店の中（web_shop.py の行）
+INN=[1,1,3,5,1,4,3,5,1,4,0,5,1,1,1,3, 2,4,0,0,4,1,1,0]
 def shop(f,h,wall,tint,kind=None,sg=None):
     global hn
     w=f.w; k=kind if kind is not None else R.choice([0,0,1,1,1,2,3,3,4]); sd=R.randrange(256)
@@ -74,9 +76,10 @@ def shop(f,h,wall,tint,kind=None,sg=None):
         f.q(.55,.0,w-.55,3.2,SHUT,0,sd,uv=((0,0),(w-1.1,0),(w-1.1,3.2),(0,3.2)),nx=4,ny=2); f.b(w/2,3.8,w-1.1,1.2,.06,WALL,wall,tint)
         if w>6: f.q(1.,.25,min(w-1.,7.6),2.7,GRAF,0,0,0,.03,((0,0),(1,0),(1,1),(0,1)))
         return
-    f.q(.55,.56,w-.55,3.25,SHOP,k%3,sd,0,.02,((0,.56),(w-1.1,.56),(w-1.1,3.25),(0,3.25)),max(1,int(w/2.5)),2); f.b(w/2,3.85,w-1.1,1.2,.18,PAINT,R.choice([1,12,6,7,10,0,11]),0)
+    i=HN[hn%24] if sg is None else sg; k=INN[i]
+    f.q(.55,.56,w-.55,3.25,SHOP,k,sd,0,.02,((0,.56),(w-1.1,.56),(w-1.1,3.25),(0,3.25)),max(1,int(w/2.5)),2); f.b(w/2,3.85,w-1.1,1.2,.18,PAINT,R.choice([1,12,6,7,10,0,11]),0)
     n=max(2,round((w-1.1)/2.3)); [f.b(.55+(w-1.1)*i/n,1.9,.07,2.7,.10,METAL,1) for i in range(n+1)]; f.b(w/2,3.25,w-1.1,.08,.12,METAL,1); f.b(w/2,2.55,w-1.1,.05,.10,METAL,1)
-    du=.55+(w-1.1)*(R.randrange(n)+.5)/n; f.b(du,1.3,1.02,2.45,.05,METAL,1); f.q(du-.42,.25,du+.42,2.42,SHOP,k%3,sd,0,.07,((du-.97,.25),(du-.13,.25),(du-.13,2.42),(du-.97,2.42))); f.b(du+.32,1.1,.03,.5,.10,METAL,4)
+    du=.55+(w-1.1)*(R.randrange(n)+.5)/n; f.b(du,1.3,1.02,2.45,.05,METAL,1); f.q(du-.42,.25,du+.42,2.42,SHOP,k,sd,0,.07,((du-.97,.25),(du-.13,.25),(du-.13,2.42),(du-.97,2.42))); f.b(du+.32,1.1,.03,.5,.10,METAL,4)
     i=HN[hn%24] if sg is None else sg; hn+=1; a=min(w-1.6,5.2); f.sign(f'h{i}',w/2,3.86,a,a/4 if a/4<1.05 else 1.05,.22); LIGHT.append((f.P(w/2,3.6,1.),i,a))
     if R.random()<.42: # 日よけ
         c=R.choice([5,6,7,12,11,13]); A,B=.5,w-.5; D_=1.25; z=3.18; g.quad([f.P(A,z-.55,D_),f.P(B,z-.55,D_),f.P(B,z,.12),f.P(A,z,.12)],PAINT,c,1,2,((0,0),(B-A,0),(B-A,1),(0,1)),4); g.quad([f.P(A,z-.8,D_),f.P(B,z-.8,D_),f.P(B,z-.55,D_),f.P(A,z-.55,D_)],PAINT,c,1,2,((0,0),(B-A,0),(B-A,1),(0,1)),4); g.quad([f.P(A,z,.12),f.P(B,z,.12),f.P(B,z-.55,D_),f.P(A,z-.55,D_)],PAINT,c,1,2,((0,0),(B-A,0),(B-A,1),(0,1)),4)
@@ -120,7 +123,7 @@ def tower(x0,y0,x1,y1,h,k,st='SENW'):
     p=9.; ins=2.; COL.append([x0,y0,x1,y1,h])
     for f,nm in((Face(x0,y0,(1,0),x1-x0),'S'),(Face(x1,y0,(0,1),y1-y0),'E'),(Face(x1,y1,(-1,0),x1-x0),'N'),(Face(x0,y1,(0,-1),y1-y0),'W')):
         if nm in st:
-            n=max(2,round(f.w/5)); f.q(0,0,f.w,p,WALL,STONE,1,0,-.6,None,n,2); f.q(0,.4,f.w,4.4,SHOP,1,40+k,1,-.4,((0,.4),(f.w,.4),(f.w,4.4),(0,4.4)),n,2); f.q(0,5.4,f.w,p-.6,SHOP,1,90+k,1,-.4,((0,.4),(f.w,.4),(f.w,3.2),(0,3.2)),n,1)
+            n=max(2,round(f.w/5)); f.q(0,0,f.w,p,WALL,STONE,1,0,-.6,None,n,2); f.q(0,.4,f.w,4.4,SHOP,6,40+k,1,-.4,((0,.4),(f.w,.4),(f.w,4.4),(0,4.4)),n,2); f.q(0,5.4,f.w,p-.6,SHOP,6,90+k,1,-.4,((0,.4),(f.w,.4),(f.w,3.2),(0,3.2)),n,1)
             for i in range(n+1): f.b(min(max(f.w*i/n,.4),f.w-.4),p/2,.8,p,.55,WALL,STONE,1,o=-.55)
             f.b(f.w/2,4.9,f.w,.8,.6,WALL,STONE,1,o=-.55); f.b(f.w/2,p,f.w+.2,.8,.7,WALL,STONE,1,o=-.55)
         else: f.q(0,0,f.w,p,WALL,STONE,1,1)

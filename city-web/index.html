@@ -18,6 +18,6 @@
 <section id="result" class="panel wide" hidden><p class="s">今夜の稼ぎ</p><strong id="rsum">$0</strong><p id="rbest"></p><h2 id="rank"></h2><div id="rlog"></div><p class="s2">スレスレ <b id="rnear"></b>　最高の連続 <b id="rcombo"></b></p><button data-m="again">もう一晩</button><button data-m="free">このまま街を走る</button></section>
 <div id="fail" hidden><h2>時間ぎれ</h2><p></p><button data-m="retry">もう一度</button><button data-m="giveup">別の荷物にする</button></div>
 <div id="fade"></div>
-<div id="load"><h1>雨夜便</h1><div id="bar"><i></i></div><p>街を読みこみ中（約13MB）</p></div>
+<div id="load"><h1>雨夜便</h1><div id="bar"><i></i></div><p>街を読みこみ中（約14MB）</p></div>
 <script>addEventListener('error',e=>{ const l=document.querySelector('#load'); if(!l.classList.contains('gone')&&!l.classList.contains('err')){ l.classList.add('err'); l.querySelector('p').textContent='読みこみに失敗しました。ページを開き直してください（'+(e.message||'ファイルが読めません')+'）'; } },true);</script>
 <script type="module" src="js/game.js"></script></body></html>
