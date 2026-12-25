@@ -342,7 +342,7 @@ function drawSelf(world, cam) {
   s.x = p.x; s.y = p.y; s.z = p.z; s.yaw = p.yaw + (R.dbgYaw || 0); s.pitch = p.pitch; s.walk = p.bob * 1.9; s.walkAmp = p.bobAmp; s.swingT = p.swingT; s.sneaking = p.sneaking; s.sleeping = game.inBed;   // dbgYaw＝試験で 横から見るため
   s.armorC = armorCode(p.armor); s.rideC = rideCode(p); s.gliding = p.gliding;
   s.sprinting = p.sprinting; s.swim += ((p.inWater && !p.onGround && !p.flying && Math.hypot(p.vx, p.vz) > 0.6 ? 1 : 0) - s.swim) * 0.14;   // 走っている／泳いでいる（0〜1 で なめらかに）
-  s.held = h ? (p.drawT > 0.55 ? I.bow_p2 : p.drawT > 0.02 ? I.bow_p1 : h.id) : 0; s.hurtT = p.hurtT > 0 ? 1 : 0; s.eating = p.eating > 0; s.blocking = p.blocking; s.shield = !!p.armor[4];
+  s.bob = fishing.on; s.held = h ? (p.drawT > 0.55 ? I.bow_p2 : p.drawT > 0.02 ? I.bow_p1 : h.id) : 0; s.hurtT = p.hurtT > 0 ? 1 : 0; s.eating = p.eating > 0; s.blocking = p.blocking; s.shield = !!p.armor[4];
   drawHuman(world, MODELS.pl0, s, p.x - cam.x, p.y - cam.y, p.z - cam.z);
 }
 const RIDE_SIT = [0, -0.36, -0.3, 0.7];   // すわる高さ（ボート・トロッコ・ウマ）
@@ -367,7 +367,7 @@ function drawHuman(world, model, p, x, y, z) {
     if (id === 'head') { rx = p.sleeping ? 0 : clamp(p.pitch, -1.2, 1.2) + sk * 1.0; if (sn) { oy -= 1; oz = -4.5; } }
     else if (id === 'body') { if (sn) rx = -0.45; else rx = -0.13 * run * p.walkAmp; }   // 走ると 少し前かがみ
     else if (id === 'arm0') { rx = -sw * (0.8 + run * 0.55) + sk * (2.7 + Math.sin(st) * 0.75); rz = -0.04 - sk * 0.12; if (aim) { rx = 1.3 + p.pitch * 0.8; rz = -0.35; } else if (p.blocking) { rx = 1.0; rz = -0.5; } if (sn) { oy -= 1; oz = -4; rx += 0.25; } }
-    else if (id === 'arm1') { rx = sw * (0.8 + run * 0.55) + sk * (2.7 - Math.sin(st) * 0.75) + (p.held ? 0.32 * (1 - sk) : 0) + sp * 1.5 + (p.eating ? 1.2 + Math.sin(R.time * 22) * 0.12 : 0); rz = 0.04; if (aim) { rx = 1.45 + p.pitch * 0.8; rz = 0.1; } if (sn) { oy -= 1; oz = -4; rx += 0.25; } }
+    else if (id === 'arm1') { rx = sw * (0.8 + run * 0.55) + sk * (2.7 - Math.sin(st) * 0.75) + (p.held ? 0.32 * (1 - sk) : 0) + sp * 1.5 + (p.eating ? 1.2 + Math.sin(R.time * 22) * 0.12 : 0); rz = 0.04; if (aim) { rx = 1.45 + p.pitch * 0.8; rz = 0.1; } if (p.bob && !sk) rx = 0.95; if (sn) { oy -= 1; oz = -4; rx += 0.25; } }
     else if (id === 'leg0') rx = sw * (0.9 + run * 0.3) + (gl ? 0 : sk * Math.sin(st * 1.7) * 0.5);
     else if (id === 'leg1') rx = -sw * (0.9 + run * 0.3) - (gl ? 0 : sk * Math.sin(st * 1.7) * 0.5);
     if (rt && (id === 'leg0' || id === 'leg1')) { rx = rt === 3 ? -0.4 : -1.45; rz = (id === 'leg0' ? -1 : 1) * (rt === 3 ? 0.55 : 0.1); }   // すわる（ウマは またがる）
@@ -427,7 +427,8 @@ function drawHuman(world, model, p, x, y, z) {
       m4RotY(_ht, Math.PI / 2); m4Mul(handM, handM, _ht); m4RotZ(_ht, kind === 2 ? -0.25 : -0.75); m4Mul(handM, handM, _ht);
       m4Scale(_ht, s, s, s); m4Mul(handM, handM, _ht); m4Translate(_ht, kind === 2 ? 0.3 : 0, kind === 2 ? 0.3 : 0.4, 0); m4Mul(handM, handM, _ht);
     }
-    addItemModel(dynTex, dynCol, handM, p.held, r, g, b);
+    addItemModel(dynTex, dynCol, handM, p.held === I.rod ? I.rod_h : p.held, r, g, b);
+    if (p.held === I.rod) { m4Point(_v3, handM, 0.42, 0.45, 0); p.tip = [_v3[0] - x + p.x, _v3[1] - y + p.y, _v3[2] - z + p.z]; }   // 竿先の場所（糸をつなぐ）
   }
 }
 // 名前の札（かべごしでも見える。遠いと距離を出す。画面の外にいるときは、いる方向のはしに出す）

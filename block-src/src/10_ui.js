@@ -81,6 +81,13 @@ const touchSt = { stick: null, sx: 0, sy: 0, mag: 0, jump: false, sneak: false, 
 let pointerLocked = false, lastJumpTap = 0, lastWTap = 0, sprintLatch = false, sneakLatch = false, mouseNdc = [0, 0], mouseL = false, mouseR = false;
 
 function compass8(dx, dz) { return ['北', '北東', '東', '南東', '南', '南西', '西', '北西'][((Math.round(Math.atan2(dx, -dz) / (Math.PI / 4)) % 8) + 8) % 8]; }
+// 持ち物の ならび順：道具 → 防具 → 食べ物 → 素材 → ブロック（同じ物は 1つに まとめる）
+function sortStacks(A, from, to) {
+  const rank = (id) => { const d = ITEMS[id]; return d.tool ? 0 : d.armor ? 1 : d.food ? 2 : isBlk(id) ? 4 : 3; }, L = [], M = {};
+  for (let i = from; i < to; i++) { const s = A[i]; if (!s) continue; const max = maxStack(s.id); if (max > 1 && !s.d) M[s.id] = (M[s.id] || 0) + s.n; else L.push(s); }
+  for (const k in M) { const id = +k, max = maxStack(id); for (let n = M[k]; n > 0; n -= max) L.push({ id, n: Math.min(n, max), d: 0 }); }
+  L.sort((a, b) => rank(a.id) - rank(b.id) || a.id - b.id || b.n - a.n || a.d - b.d); for (let i = from; i < to; i++) A[i] = L[i - from] || null;
+}
 const ui = {
   screen: null, slots: [], ent: null, entPos: null, craft: [], craftW: 2, recipe: null, recTab: 'ok', menu: null, menuStack: [],
   hp: -99, food: -99, air: -99, armor: -99, sel: -99, infoT: 0, pick: [], heldT: 0, achQ: [], achT: 0, longT: null, lastInfo: '',
@@ -232,7 +239,9 @@ const ui = {
     this.buildRules('segRules', () => this._newRules, (k, v) => { this._newRules[k] = v; });
     this.buildRules('segRules2', () => game.rules, (k, v) => game.setRule(k, v));
     on('bResume', () => game.resume());
-    on('bNotes', () => this.openNotes()); on('scrNotes', () => { this.close(); game.pause(true); this.openNotes(); });
+    on('bNotes', () => this.openNotes()); on('bSort', () => this.sortNow()); on('bStash', () => this.stashNow());
+    $('noteTabs').addEventListener('click', (e) => { const b = e.target.closest('.btn'); if (!b) return; sfx('click'); this.noteTab = b.dataset.t; const back = this.menuStack.slice(); this.openNotes(); this.menuStack = back; });
+    on('scrNotes', () => { this.close(); game.pause(true); this.openNotes(); });
     on('bQuit', () => game.quitToTitle()); on('bDeathQuit', () => game.quitToTitle());
     on('bRespawn', () => game.respawn());
     on('bEndGo', () => game.resume());
@@ -405,6 +414,8 @@ const ui = {
   },
   openNotes() {
     const box = $('notes'); box.innerHTML = ''; let next = true, done = 0;
+    for (const b of $('noteTabs').children) b.classList.toggle('on', b.dataset.t === (this.noteTab || 'goal'));
+    if (this.noteTab === 'fish') { this.paintFishDex(box); this.showMenu('mNotes', true, true); return; }
     for (const a of ACHS) {
       const ok = !!game.ach[a.id]; if (ok) done++;
       const el = document.createElement('div'); el.className = 'note' + (ok ? ' done' : '') + (!ok && next ? ' next' : '');
@@ -474,7 +485,7 @@ const ui = {
     const top = $('scrTop'); top.innerHTML = ''; $('scrInv').innerHTML = ''; $('scrHot').innerHTML = '';
     const creative = player.mode === 1 && kind === 'inv';
     $('scrTitle').textContent = kind === 'table' ? '作業台' : kind === 'furnace' ? 'かまど' : kind === 'chest' ? 'チェスト' : kind === 'ench' ? 'ちからの台' : kind === 'trade' ? 'こうかん：' + VJOBS[ent.vs & 3] : '持ち物';
-    this.enchS = null;
+    this.enchS = null; $('bSort').hidden = creative || kind === 'trade' || kind === 'ench' || kind === 'furnace'; $('bStash').hidden = kind !== 'chest'; $('scrNotes').hidden = kind !== 'inv';
     const hasRec = (kind === 'inv' && !creative) || kind === 'table';
     $('recipes').style.display = hasRec ? '' : 'none';
     $('screen').classList.toggle('wide2', creative); $('screen').classList.toggle('norec', !hasRec && !creative);   // 画面の形（マスの大きさの決め方）
@@ -625,6 +636,38 @@ const ui = {
     player.invDirty = true;
     if (this.entPos) game.world.touch(this.entPos.x, this.entPos.y, this.entPos.z);
     if (r.t === 'armor') { sfx('equip', 0.5); game.onStat('armor', 0); }
+  },
+  // 荷物の整理：同じ物を まとめて、種類ごとに ならべる（手もとの9つは さわらない）
+  sortNow() {
+    if (!this.screen || player.cursor) return; const c = this.screen === 'chest';
+    if (c) { sortStacks(this.ent.items, 0, 27); game.world.touch(this.entPos.x, this.entPos.y, this.entPos.z); } else sortStacks(player.inv, 9, 36);
+    player.invDirty = true; sfx('sort', 0.6); this.refresh(); for (const r of this.slots) if ((c ? r.t === 'chest' : r.t === 'inv' && r.i > 8) && this.getS(r)) { r.el.classList.remove('popin'); void r.el.offsetWidth; r.el.classList.add('popin'); }
+  },
+  // チェストに もう入っている種類の物だけ、持ち物から まとめて しまう
+  stashNow() {
+    if (this.screen !== 'chest' || player.cursor) return; const A = this.ent.items, has = new Set(A.filter(q => q).map(q => q.id)); let k = 0;
+    for (let i = 9; i < 36; i++) { const s = player.inv[i]; if (!s || !has.has(s.id)) continue; const n0 = s.n, max = maxStack(s.id);
+      if (max > 1 && !s.d) for (const o of A) if (o && o.id === s.id && !o.d && o.n < max && s.n > 0) { const m = Math.min(s.n, max - o.n); o.n += m; s.n -= m; }
+      for (let j = 0; j < 27 && s.n > 0; j++) if (!A[j]) { A[j] = { id: s.id, n: s.n, d: s.d }; s.n = 0; }
+      k += n0 - s.n; if (s.n <= 0) player.inv[i] = null; }
+    if (k) { player.invDirty = true; game.world.touch(this.entPos.x, this.entPos.y, this.entPos.z); sfx('chest', 0.6); ui.toast(k + 'こ しまった', 2); } else { sfx('deny', 0.4); ui.toast('同じ種類の物が チェストに ない', 2); }
+    this.refresh();
+  },
+  // ---------- 釣りの表示 ----------
+  fishHud(s) {
+    const h = $('fishHud'); if (!s) { h.hidden = true; return; } h.hidden = false; h.classList.toggle('bite', !!s.bite); if (s.bite) return;
+    h.classList.toggle('run', s.run); h.classList.toggle('hot', s.T > 0.7); h.classList.toggle('reel', !!s.reel);
+    $('fishPos').style.left = (100 - clamp(s.p, 0, 1) * 100) + '%'; $('fishTen').style.width = clamp(s.T, 0, 1) * 100 + '%';
+  },
+  fishCard(g, nw, best) {
+    const c = $('fishCard'), st = g.kind === 'fish' ? 1 + (g.k > 0.35 ? 1 : 0) + (g.k > 0.72 ? 1 : 0) : 0;
+    c.innerHTML = '<i style="background-image:url(' + ICON_URL[g.id] + ')"></i><strong>' + esc(itemName(g.id)) + (g.n > 1 ? ' ×' + g.n : '') + '</strong>' + (g.kind === 'fish' ? '<b>' + g.cm + '<small> cm</small></b><em>' + '★'.repeat(st) + '☆'.repeat(3 - st) + '</em>' : '<b class="s">' + (g.kind === 'tr' ? 'おたから！' : 'これは…') + '</b>') + (nw ? '<u>はじめて！</u>' : best ? '<u>新記録！</u>' : '');
+    c.hidden = false; c.classList.remove('go'); void c.offsetWidth; c.classList.add('go'); clearTimeout(this._fc); this._fc = setTimeout(() => { c.hidden = true; }, 2600);
+  },
+  paintFishDex(box) {
+    let n = 0; box.innerHTML = ''; const g = document.createElement('div'); g.className = 'dex';
+    for (const f of FISH) { const o = player.fish[f[0]], d = document.createElement('div'); d.className = 'dexc' + (o ? '' : ' no'); if (o) n++; d.innerHTML = '<i style="background-image:url(' + ICON_URL[f[0]] + ')"></i><strong>' + (o ? esc(itemName(f[0])) : '？？？') + '</strong><span class="dim">' + esc(f[8]) + '</span>' + (o ? '<span>' + o[0] + 'ひき・最大 ' + o[1] + 'cm</span>' : ''); g.appendChild(d); }
+    box.appendChild(g); $('notesHead').textContent = FISH.length + '種類中 ' + n + '種類';
   },
   quickMove(r, s) {
     const putArr = (arr, from, to) => {
@@ -787,6 +830,7 @@ const ui = {
       if (c === 'Escape') { if (this.screen) this.close(); else if (this.menu && this.menuStack.length) this.back(); else if (game.state === 'playing') game.pause(); else if (game.state === 'paused' && performance.now() - game.pausedAt > 350) game.resume(); return; }
       if (game.state !== 'playing') return;
       if (c === K.inv) { this.toggleInv(); return; }
+      if (c === 'KeyR' && this.screen && !$('bSort').hidden && this.screen !== 'sign' && this.screen !== 'map') { this.sortNow(); return; }
       if (c === K.map && this.screen === 'map') { this.close(); return; }
       if (this.screen) return;
       let hot = -1; for (let i = 1; i <= 9; i++) if (K['hot' + i] === c) hot = i - 1;

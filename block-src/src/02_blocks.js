@@ -371,7 +371,15 @@ defItem(378, 'star_feather', 'ほしの羽根', {});                        // �
 defItem(379, 'kessho_kakera', '水晶のかけら', {});
 defItem(380, 'hikari_mi', 'ひかりの実', { food: [2, 1.2], place: 727, eatFx: ['night', 500] });   // 食べると 25秒 暗い所が見える。天井に植えると 明かりになる
 defItem(381, 'hone', '骨', {});   // ガイコツが落とす。くだくと こやしになる
-defItem(382, 'koyashi', 'こやし', { fert: true });   // 作物・苗木・草に使うと 育つ
+defItem(382, 'koyashi', 'こやし', { fert: true });
+// ---- 釣り（383〜401）。どこで いつ つれるかは 09b_fish.js の FISH ----
+defItem(383, 'rod', '釣りざお', { stack: 1, tool: { type: 'rod', tier: 0, speed: 1, dur: 96, dmg: 1, mat: 'wood' } });
+defItem(384, 'aji', 'アジ', { food: [2, 0.6] }); defItem(385, 'saba', 'サバ', { food: [2, 0.8] }); defItem(386, 'tai', 'タイ', { food: [3, 1.5] }); defItem(387, 'katsuo', 'カツオ', { food: [4, 2] });
+defItem(388, 'maguro', 'マグロ', { food: [6, 6] }); defItem(389, 'funa', 'フナ', { food: [2, 0.4] }); defItem(390, 'ayu', 'アユ', { food: [2, 0.8] }); defItem(391, 'koi', 'コイ', { food: [3, 1] });
+defItem(392, 'namazu', 'ナマズ', { food: [3, 1] }); defItem(393, 'iwana', 'イワナ', { food: [3, 1.2] }); defItem(394, 'fugu', 'フグ', { food: [2, 0.5], poison: 6 });
+defItem(395, 'medaka', 'ヒカリメダカ', { food: [1, 0.5], eatFx: ['night', 1200] }); defItem(396, 'tsukiuo', 'ツキウオ', { food: [5, 6], eatFx: ['regen', 400] }); defItem(397, 'nijiuo', 'ニジウオ', { food: [5, 6], eatFx: ['speed', 1200] });
+defItem(398, 'yakizakana', '焼き魚', { food: [5, 6] }); defItem(399, 'ooyaki', '大きな焼き魚', { food: [9, 13] });
+defItem(400, 'ushio', '魚の しる', { food: [9, 11], stack: 1, leftover: 280 }); defItem(401, 'nagagutsu', '古い長ぐつ', {}); defItem(402, 'rod_h', '釣りざお', { stack: 1, hide: true });   // 402＝人の姿が 手に持つ時の絵（糸なし）   // 作物・苗木・草に使うと 育つ
 
 const TOOL_MATS = [
   { k: 'wood', n: '木', tier: 1, speed: 2, dur: 60, mat: '#planks' },
@@ -539,6 +547,9 @@ shaped(I.arrow, 4, ['F', 'S', 'E'], { F: B.tsurara, S: I.stick, E: I.feather }, 
 shaped(B.crystal_lamp, 2, [' K ', 'KTK', ' K '], { K: I.kessho_kakera, T: B.torch }, 'block');
 shaped(B.kessho_block, 1, ['KK', 'KK'], { K: I.kessho_kakera }, 'block');
 shaped(I.arrow, 4, ['F', 'S', 'E'], { F: I.flint, S: I.stick, E: I.feather }, 'tool');
+shaped(I.rod, 1, ['  S', ' SI', 'S I'], { S: I.stick, I: I.string }, 'tool');
+for (const f of [I.aji, I.saba, I.tai, I.funa, I.ayu, I.koi, I.iwana, I.fugu, I.namazu]) shapeless(I.ushio, 1, [I.bowl, f, I.carrot, B.mushroom_brown], 'food');
+shapeless(I.koyashi, 2, [I.nagagutsu], 'misc');
 shaped(I.shield, 1, ['PIP', 'PPP', ' P '], { P: '#planks', I: I.iron_ingot }, 'tool');
 shaped(I.boat, 1, ['P P', 'PPP'], { P: '#planks' }, 'tool');
 shaped(I.cart, 1, ['I I', 'III'], { I: I.iron_ingot }, 'tool');
@@ -572,7 +583,7 @@ shaped(B.wall_sora_bricks, 6, ['MMM', 'MMM'], { M: B.sora_bricks }, 'build');
 
 // ---------------- かまど ----------------
 const SMELT = {};
-SMELT[B.ore_iron] = [I.iron_ingot, 1]; SMELT[B.ore_gold] = [I.gold_ingot, 1];
+SMELT[B.ore_iron] = [I.iron_ingot, 1]; for (const f of [I.aji, I.saba, I.funa, I.ayu, I.iwana, I.fugu, I.koi, I.medaka]) SMELT[f] = [I.yakizakana, 1]; for (const f of [I.tai, I.katsuo, I.namazu]) SMELT[f] = [I.ooyaki, 1]; SMELT[I.maguro] = [I.ooyaki, 3]; SMELT[B.ore_gold] = [I.gold_ingot, 1];
 SMELT[B.sand] = [B.glass, 1]; SMELT[B.red_sand] = [B.glass, 1]; SMELT[B.cobble] = [B.stone, 1]; SMELT[B.clay] = [B.terracotta, 1];
 for (const id of TAGS['#log']) SMELT[id] = [I.charcoal, 1];
 SMELT[I.clay_ball] = [I.brick, 1]; SMELT[B.cactus] = [I.dye_green, 1];

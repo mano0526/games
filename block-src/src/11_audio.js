@@ -131,6 +131,15 @@ const audio = {
       case 'splash': N(0.4, 'bandpass', 1300, 300, 0.8, 0.5, 0.01); N(0.2, 'highpass', 3000, 5000, 0.7, 0.2, 0.01, 0.05); break;
       case 'swim': N(0.3, 'bandpass', 700 * r, 300, 0.8, 0.35, 0.05); break;
       case 'fizz': N(0.5, 'highpass', 3800, 6000, 0.7, 0.3, 0.01); break;
+      case 'sort': for (let i = 0; i < 5; i++) N(0.035, 'bandpass', 1500 + i * 260, 1200, 2, 0.4, 0.001, i * 0.035); T(0.08, 'triangle', 880, 1175, 0.12, 0.002, null, 0.17); break;
+      case 'cast': N(0.22, 'bandpass', 700 * r, 2400, 1.5, 0.35, 0.03); T(0.12, 'triangle', 320, 620, 0.08, 0.01); break;
+      case 'plop': T(0.13, 'sine', 420 * r, 150, 0.5, 0.002); N(0.1, 'lowpass', 1500, 500, 1, 0.3, 0.002); break;
+      case 'bite': T(0.1, 'square', 988, 0, 0.13, 0.001); T(0.16, 'square', 1319, 0, 0.13, 0.001, null, 0.09); T(0.2, 'sine', 300, 110, 0.6, 0.002); N(0.18, 'lowpass', 2200, 600, 1, 0.4, 0.002); break;
+      case 'hooked': N(0.16, 'bandpass', 1800, 500, 1, 0.5, 0.001); T(0.16, 'triangle', 520, 1040, 0.35, 0.001); break;
+      case 'reel': N(0.022, 'bandpass', 2600 * this.pit, 2200, 4, 0.5, 0.001); T(0.02, 'square', 900 * this.pit, 0, 0.08, 0.001); break;
+      case 'thrash': N(0.3, 'lowpass', 1700, 500, 1, 0.55, 0.004); T(0.2, 'sine', 170, 70, 0.4, 0.003); break;
+      case 'snap': T(0.09, 'sawtooth', 1500, 180, 0.4, 0.001); N(0.12, 'highpass', 3000, 5000, 1, 0.5, 0.001); break;
+      case 'catch': [784, 988, 1175, 1568].forEach((f, i) => { T(0.32, 'triangle', f, 0, 0.26, 0.002, null, i * 0.075); T(0.32, 'sine', f * 2, 0, 0.08, 0.002, null, i * 0.075); }); N(0.3, 'lowpass', 2000, 500, 1, 0.4, 0.002); break;
       case 'kyusho': T(0.09, 'triangle', 1760 * this.pit, 0, 0.3, 0.001); T(0.22, 'sine', 2637 * this.pit, 0, 0.2, 0.002, null, 0.02); N(0.05, 'highpass', 4200, 6500, 1, 0.3, 0.001); T(0.06, 'sine', 210, 90, 0.5, 0.001); break;
       case 'kirari': T(0.5, 'sine', 2349, 0, 0.13, 0.004); T(0.6, 'sine', 3136, 0, 0.1, 0.004, null, 0.09); break;
       case 'orepop': [1175, 1568].forEach((f, i) => { T(0.3, 'triangle', f, 0, 0.2, 0.002, null, i * 0.06); T(0.3, 'sine', f * 2, 0, 0.08, 0.002, null, i * 0.06); }); break;

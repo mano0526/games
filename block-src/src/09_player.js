@@ -9,7 +9,7 @@ class Player {
     this.onGround = false; this.hitH = false; this.mode = 0; this.flying = false;
     this.hp = 20; this.food = 20; this.sat = 5; this.exh = 0; this.air = 300; this.dead = false;
     this.inv = new Array(36).fill(null); this.armor = [null, null, null, null, null]; this.sel = 0; this.cursor = null;   // 防具4つ＋盾
-    this.spawn = null; this.brk = null; this.brkDelay = 0; this.digN = 0; this.digT = 0; this.swingT = 0; this.cool = 0; this.useCool = 0; this.eating = 0; this.eatSnd = 0; this.equipT = 0;
+    this.spawn = null; this.brk = null; this.brkDelay = 0; this.digN = 0; this.digT = 0; this.fish = {}; this.swingT = 0; this.cool = 0; this.useCool = 0; this.eating = 0; this.eatSnd = 0; this.equipT = 0;
     this.sneaking = false; this.sprinting = false; this.inWater = false; this.inLava = false; this.headIn = 0;
     this.fallDist = 0; this.hurtT = 0; this.regenT = 0; this.starveT = 0; this.stepAcc = 0; this.bob = 0; this.bobAmp = 0; this.jumpCd = 0;
     this.target = null; this.targetMob = null; this.ray = [0, 0, -1]; this.eyeOff = 1.62; this.invDirty = true; this.deathPos = null; this.lastSel = -1;
@@ -327,7 +327,7 @@ class Player {
       const dl = Math.hypot(dx, dy, dz) || 1; dx /= dl; dy /= dl; dz /= dl;
     } else { const cp = Math.cos(this.pitch); dx = -Math.sin(this.yaw) * cp; dy = Math.sin(this.pitch); dz = -Math.cos(this.yaw) * cp; }
     this.ray[0] = dx; this.ray[1] = dy; this.ray[2] = dz;
-    if (ui.screen) { this.target = null; this.targetMob = null; this.brk = null; this.eating = 0; this.drawT = 0; this.autoBow = 0; this.blocking = false; return; }
+    if (ui.screen) { if (fishing.on) fishing.end(); this.target = null; this.targetMob = null; this.brk = null; this.eating = 0; this.drawT = 0; this.autoBow = 0; this.blocking = false; return; }
     const reach = this.mode === 1 ? 6 : 5;
     this.target = world.raycast(ex, ey, ez, dx, dy, dz, reach);
     const mh = pickMob(ex, ey, ez, dx, dy, dz, Math.min(3.7, this.target ? this.target.t : 99));
@@ -342,6 +342,8 @@ class Player {
     const it = this.held(), def = it ? ITEMS[it.id] : null;
     const tInteract = this.target && BLOCKS[this.target.id].interact && !this.sneaking;
     const mobAct = this.targetMob ? mobUse(this.targetMob, it) : null;   // 動物に使える物を持っているか
+    const rodOk = !!def && !!def.tool && def.tool.type === 'rod' && (fishing.on || !tInteract) && !mobAct;   // 釣りざお
+    fishing.step(world, dt, input.useHeld || (fishing.ph === 'fight' && input.breakHeld)); if (fishing.on) this.brk = null;
     const plant = !!def && !!def.place && !!this.target && this.target.id === B.farmland;   // 食べられる作物（ニンジンなど）を 畑に植えようとしている
     const canEat = !!def && !!def.food && !tInteract && !mobAct && !plant && (this.food < 20 || !!def.heal || !!def.drink || this.mode === 1);
     this.autoEat = Math.max(0, (this.autoEat || 0) - dt);
@@ -353,6 +355,7 @@ class Player {
       if (this.targetMob && mobAct) { this.use(world); this.useCool = 0.24; }   // えさ・ハサミなどを持っていれば、たたかずに使う
       else if (this.targetMob) { if (this.cool <= 0) this.attack(this.targetMob); }
       else if (this.targetPeer) { if (this.cool <= 0) this.attackPeer(this.targetPeer); }
+      else if (rodOk) fishing.press(world);
       else if (canEat) this.autoEat = 1.7;
       else if (bowOk) { if (hasArrow) this.autoBow = 1.05; else if (this.noArrowT <= 0) { this.noArrowT = 2; ui.toast('矢がない（火打ち石＋棒＋羽根で作れる）'); } }   // 軽くタップ：自動で いっぱいまで引いて はなつ
       else { this.use(world); this.useCool = 0.24; }
@@ -373,6 +376,7 @@ class Player {
         if (def.heal) this.hp = Math.min(20, this.hp + def.heal);
         if (def.drink) this.burnT = 0;
         if (def.potion) this.applyPotion(def.potion);
+        if (def.poison && this.mode === 0) { this.damage(def.poison, this.x, this.z, 0, 'フグの毒', true); ui.toast('毒に あたった！ フグは 焼いてから 食べよう', 4); }
         if (def.eatFx) this.fx[def.eatFx[0]] = Math.max(this.fx[def.eatFx[0]] || 0, def.eatFx[1]);
         const id = it.id; this.useHeldOne();
         if (def.leftover && this.mode === 0) { if (!this.inv[this.sel]) this.inv[this.sel] = { id: def.leftover, n: 1, d: 0 }; else if (this.give(def.leftover, 1, 0)) spawnDrop(this.x, this.y + 1, this.z, def.leftover, 1, 0); }
@@ -380,7 +384,8 @@ class Player {
       }
     } else {
       this.eating = 0;
-      if (input.usePressed || (input.useHeld && this.useCool <= 0)) { if (this.use(world)) this.noBlockT = 0.35; this.useCool = 0.24; }
+      if (rodOk) { if (input.usePressed) fishing.press(world); this.noBlockT = 0.35; }
+      else if (input.usePressed || (input.useHeld && this.useCool <= 0)) { if (this.use(world)) this.noBlockT = 0.35; this.useCool = 0.24; }
     }
     // 盾：左手のマスに入れておき、使うボタンを おしている間 かまえる（置く・食べるなど ほかのことをした時は かまえない）
     this.blocking = !!this.armor[4] && input.useHeld && !canEat && !bowOk && this.noBlockT <= 0;
@@ -858,7 +863,7 @@ class Player {
   }
   serialize() {
     const day = game.world ? game.world.day : 0, tr = {}; for (const k in this.trades) if (this.trades[k][0] === day) tr[k] = this.trades[k];   // きょうの分だけ のこす
-    return { trades: tr, ride: this.ride, x: this.x, y: this.y, z: this.z, yaw: this.yaw, pitch: this.pitch, hp: this.hp, food: this.food, sat: this.sat, air: this.air, inv: this.inv, armor: this.armor, sel: this.sel, spawn: this.spawn, flying: this.flying, stats: this.stats, dead: this.dead, deathPos: this.deathPos, xpLv: this.xpLv, xpPt: this.xpPt, enchSeed: this.enchSeed, fx: this.fx };
+    return { trades: tr, ride: this.ride, x: this.x, y: this.y, z: this.z, yaw: this.yaw, pitch: this.pitch, hp: this.hp, food: this.food, sat: this.sat, air: this.air, inv: this.inv, armor: this.armor, sel: this.sel, spawn: this.spawn, flying: this.flying, stats: this.stats, dead: this.dead, deathPos: this.deathPos, xpLv: this.xpLv, xpPt: this.xpPt, enchSeed: this.enchSeed, fx: this.fx, fish: this.fish };
   }
   load(o) {
     for (const k of ['x', 'y', 'z', 'yaw', 'pitch', 'hp', 'food', 'sat', 'air', 'sel', 'spawn', 'flying', 'deathPos', 'xpLv', 'xpPt', 'enchSeed']) if (o[k] !== undefined) this[k] = o[k];
@@ -867,6 +872,7 @@ class Player {
     if (o.inv) this.inv = o.inv.map(s => s ? { id: s.id, n: s.n, d: s.d || 0 } : null); while (this.inv.length < 36) this.inv.push(null);
     if (o.armor) this.armor = o.armor.map(s => s ? { id: s.id, n: s.n, d: s.d || 0 } : null); while (this.armor.length < 5) this.armor.push(null);   // 昔のセーブには 盾のマスがない
     if (o.stats) Object.assign(this.stats, o.stats);
+    this.fish = {}; if (o.fish && typeof o.fish === 'object') for (const f of FISH) { const q = o.fish[f[0]]; if (Array.isArray(q)) this.fish[f[0]] = [q[0] | 0, +q[1] || 0]; }
     this.ride = null; this.h = 1.8; if (o.ride && RIDE_EYE[o.ride.t]) { const q = o.ride; this.ride = { t: q.t, hp: +q.hp || 1, c: q.c | 0, s: q.s ? 1 : 0, tm: q.tm ? String(q.tm) : null, n: q.n | 0, yaw: +q.yaw || 0, wild: 0, rv: 0, walk: 0, walkAmp: 0 }; if (q.t === 'horse') this.h = 2.5; }
     this.trades = {}; if (o.trades && typeof o.trades === 'object') for (const k in o.trades) { const r = o.trades[k]; if (Array.isArray(r) && r.length === 7) this.trades[k] = r.map(n => n | 0); }
     if (o.dead) { this.hp = 20; this.food = 20; }
@@ -891,6 +897,20 @@ class Player {
       if (back < 0) { cam.yaw = cyaw + Math.PI; cam.pitch = -this.pitch; } else cam.yaw = cyaw;
     }
     return cam;
+  }
+  // 釣りざお：にぎった所から 前の上へ のびる さお。引き合いでは 先が しなる。竿先の場所を おぼえて 糸をつなぐ
+  drawRod(hx, bx, by, s1, s2, sc, r, g, b) {
+    const f = fishing.on && fishing.ph === 'fight', T = f ? 0.35 + fishing.T * 0.95 + (fishing.run ? Math.sin(R.time * 38) * 0.05 : 0) : fishing.ph === 'bite' ? 0.3 : 0.06, up = f ? 0.14 : 0;
+    let x = hx * 0.56 + bx, y = -0.56 + by + s2 * 0.1, z = -0.78, a = 0.62 + up + s2 * 0.75, L = 0.2 * sc; const yw = 0.24 * Math.min(1, hx);
+    for (let i = 0; i < 8; i++) {   // a＝上への かたむき。先へ行くほど しなって 下がる
+      const w = (0.017 - i * 0.0016) * sc, c = i < 1 ? [0.52, 0.36, 0.22] : i % 2 ? [0.76, 0.58, 0.32] : [0.7, 0.52, 0.27];
+      m4Translate(_mm, x, y, z); m4RotY(_mr, yw); m4Mul(_mm, _mm, _mr); m4RotX(_mr, a); m4Mul(_mm, _mm, _mr); const q = i < 1 ? 1.7 : 1; addColorBox(handCol, _mm, -w * q, -w * q, -L, w * q, w * q, 0.004, c[0] * r, c[1] * g, c[2] * b, 1);
+      if (i === 1) { addColorBox(handCol, _mm, -0.034 * sc, -0.085 * sc, -0.07 * sc, 0.034 * sc, -0.018 * sc, 0, 0.55 * r, 0.58 * g, 0.62 * b, 1); const h = f && fishing.pull + (input.useHeld ? 1 : 0) > 0 ? R.time * 17 : 0; addColorBox(handCol, _mm, 0.034 * sc, (-0.06 + Math.sin(h) * 0.03) * sc, (-0.05 + Math.cos(h) * 0.03) * sc, 0.075 * sc, (-0.036 + Math.sin(h) * 0.03) * sc, (-0.026 + Math.cos(h) * 0.03) * sc, 0.2 * r, 0.2 * g, 0.22 * b, 1); }
+      x -= Math.sin(yw) * Math.cos(a) * L; y += Math.sin(a) * L; z -= Math.cos(yw) * Math.cos(a) * L; a -= T * (0.05 + i * 0.055);
+    }
+    m4Translate(_mm, hx * 0.56 + bx, -0.6 + by + s2 * 0.1, -0.76); m4RotY(_mr, yw); m4Mul(_mm, _mm, _mr); m4RotX(_mr, -0.5 + s2 * 0.4); m4Mul(_mm, _mm, _mr);   // にぎる手
+    addColorBox(handCol, _mm, -0.055 * sc, -0.05 * sc, -0.06 * sc, 0.055 * sc, 0.055 * sc, 0.07 * sc, 0.93 * r, 0.74 * g, 0.58 * b, 1); addColorBox(handCol, _mm, -0.065 * sc, -0.06 * sc, 0.07 * sc, 0.065 * sc, 0.065 * sc, 0.5, 0.82 * r, 0.38 * g, 0.2 * b, 1);
+    this.rodTip = [x, y, z];
   }
   drawHand(world) {
     if (this.dead) return;
@@ -927,6 +947,7 @@ class Player {
       addColorBox(handCol, _mm, -0.085, -0.2, -0.085, 0.085, 0.3, 0.085, 0.82 * r, 0.38 * g, 0.2 * b, 1);
       return;
     }
+    if (it.id === I.rod) { this.drawRod(hx, bx, by, s1, s2, sc, r, g, b); return; }
     const isCube = isBlk(it.id) && !ICON[it.id];
     if (enchAny(it.d)) { const gl = 0.5 + 0.5 * Math.sin(R.time * 3.5); r *= 1 + 0.2 * gl; g *= 0.94; b *= 1.12 + 0.45 * gl; }   // 力のこもった物は むらさきに ゆらめく
     if (isCube) {

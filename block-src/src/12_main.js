@@ -14,6 +14,9 @@ const ACHS = [
   { id: 'ipick', title: '鉄のツルハシ', hint: '鉄インゴット3こと棒2本。金やダイヤがほれる', icon: I.iron_pick },
   { id: 'farm', title: '畑をたがやす', hint: 'クワで土をたがやし、草から出る種をまこう', icon: I.wood_hoe },
   { id: 'bread', title: 'パンを焼く', hint: '育った小麦3つでパンになる', icon: I.bread },
+  { id: 'fish', title: '魚をつる', hint: '棒3本と糸2本で「釣りざお」。水に むけて 使い、ウキが しずんだら 押す。おして 引き、あばれたら はなす', icon: I.rod },
+  { id: 'fish7', title: '7種類の魚をつる', hint: '海・川・洞窟、昼と夜で つれる魚が ちがう。開拓ノートの「さかな」で 手がかりが 見られる', icon: I.tai },
+  { id: 'nushi', title: '海の ぬしをつる', hint: '海で めったに かからない 大きな影。引きが いちばん 強い', icon: I.maguro },
   { id: 'breed', title: '動物をふやす', hint: '同じ動物2ひきに好物をあげると子どもが生まれる。ウシ・ヒツジ＝小麦、ブタ＝ニンジンかジャガイモ、ニワトリ＝種', icon: I.wheat },
   { id: 'dog', title: 'イヌとなかよくなる', hint: '森や雪の森にいるイヌに、肉をあげてみよう（何回か必要）。なつくと ついてきて、敵にかみつく', icon: I.cooked_pork },
   { id: 'boat', title: 'ボートで 水の上を進む', hint: '板5まいで ボート。水に「使う」で うかべ、もう一度「使う」で 乗る。しゃがむ で おりる', icon: I.boat },
@@ -381,7 +384,8 @@ const game = {
   onInventory() { for (const s of player.inv) if (s && ACH_ITEM[s.id]) this.unlock(ACH_ITEM[s.id]); },
   onCraft(r) { player.stats.crafted++; if (ACH_CRAFT[r.out]) this.unlock(ACH_CRAFT[r.out]); },
   onStat(kind, id) {
-    if (kind === 'eat') { if (id === I.cooked_pork || id === I.steak || id === I.cooked_mutton || id === I.cooked_chicken) this.unlock('food'); }
+    if (kind === 'fish') { if (FISH_BY[id]) this.unlock('fish'); if (Object.keys(player.fish).length >= 7) this.unlock('fish7'); if (id === I.maguro) this.unlock('nushi'); }
+    else if (kind === 'eat') { if (id === I.cooked_pork || id === I.steak || id === I.cooked_mutton || id === I.cooked_chicken) this.unlock('food'); }
     else if (kind === 'sleep') this.unlock('bed');
     else if (kind === 'till') this.unlock('farm');
     else if (kind === 'armor') { if (player.armor.some(a => a)) this.unlock('armor'); }
@@ -704,8 +708,9 @@ const game = {
     if (player.ride && !player.dead && this.state !== 'loading') drawRide(w, rideCode(player), player.ride.yaw, player.x, player.y, player.z, cam, player.ride.walk, player.ride.walkAmp);   // 自分の乗り物（自分の目線でも 見える）
     if (settings.view && !player.dead && this.state !== 'loading') drawSelf(w, cam);
     WX.draw(w, cam); NIGHT.draw(w, cam, dt);
+    fishing.draw(cam);
     drawParticles(w, cam);
-    const t = player.target;
+    const t = fishing.on ? null : player.target;
     if (t && this.state === 'playing' && !ui.screen && !player.dead) {
       const b = t.box || selectionBoxes(t.id, t.meta)[0] || BOX_FULL[0], e = 0.004;
       const x0 = t.x + b[0] - e - cam.x, y0 = t.y + b[1] - e - cam.y, z0 = t.z + b[2] - e - cam.z, x1 = t.x + b[3] + e - cam.x, y1 = t.y + b[4] + e - cam.y, z1 = t.z + b[5] + e - cam.z;
@@ -757,5 +762,5 @@ function startApp(data) {
   game.boot();
 }
 try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => { if (game.world && !game.isDemo) { game.save(); return { resume: game.online ? '@' + net.code : game.worldId }; } return {}; }); } catch (e) { }
-window.__kk = { pickW, SPAWN_NIGHT, SPAWN_RED, SPAWN_CAVE, NIGHT, nightKind, SONGS, SHAPE, GFX, FAR, farUpdate, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
+window.__kk = { fishing, FISH, sortStacks, pickW, SPAWN_NIGHT, SPAWN_RED, SPAWN_CAVE, NIGHT, nightKind, SONGS, SHAPE, GFX, FAR, farUpdate, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(startApp); else startApp((window.claude && window.claude.hot && window.claude.hot.data) || {});

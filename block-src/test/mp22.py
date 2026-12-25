@@ -37,4 +37,4 @@ async def main():
     await m.ev(0, f"() => {{ const k = {K}, w = k.world, o = window.__o; for (let x = -10; x <= 10; x++) for (let y = 0; y < 5; y++) w.setBlock(o[0] + x, o[1] + y, o[2] - 2, k.B.stone, 0); }}"); await m.wait(600)
     await m.ev(0, SP('oogumo', 0, -5, 'e.mad = 9999')); r = await poll(m, 1, P('oogumo', '(window.__mc = Math.max(window.__mc || 0, e.climb))'), lambda r: r and r > .4, 200, 60); check('オオグモが かべを のぼる姿が 相手にも見える', r and r > .4, r)
     e = [l for l in m.errs() if '404' not in l]; check('エラーなし', not e, e[:4]); await m.close(); print('ALL OK' if ok_all else 'SOME NG'); raise SystemExit(0 if ok_all else 1)
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())

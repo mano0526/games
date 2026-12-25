@@ -75,6 +75,25 @@ p { margin: 0 0 8px; }
   #mapPinEdit { flex-direction: row; align-items: center; }
   #mapPinEdit input { flex: 1 1 120px; min-width: 0; }
 }
+#fishHud { position: absolute; left: 50%; bottom: 23%; transform: translateX(-50%); width: min(62vw, 340px); pointer-events: none; }
+#fishHud[hidden], #fishCard[hidden] { display: none; }
+#fishBang { display: none; text-align: center; font: 700 64px/1 var(--font-display); color: #ffe14a; text-shadow: 0 0 0 #000, 4px 4px 0 #000, -3px -3px 0 #000, 3px -3px 0 #000, -3px 3px 0 #000; animation: fbang .18s steps(2) infinite alternate; }
+#fishHud.bite #fishBang { display: block; } #fishHud.bite .ftr, #fishHud.bite .ften { display: none; }
+#fishHud .ftr { position: relative; height: 30px; margin: 0 14px 6px; border-bottom: 4px dotted #ffffffb0; }
+#fishPos { position: absolute; bottom: -10px; width: 26px; height: 16px; margin-left: -13px; background: #dff1ff; clip-path: polygon(0 50%, 25% 12%, 55% 6%, 76% 38%, 100% 4%, 100% 96%, 76% 62%, 55% 94%, 25% 88%); filter: drop-shadow(2px 2px 0 #000); }
+#fishHud.run #fishPos { background: #ff9a4a; animation: fshake .09s steps(2) infinite alternate; transform: scale(1.5); }
+#fishHud .ften { height: 18px; border: 3px solid #000; background: #1a1613d0; outline: 2px solid #ffffff60; }
+#fishTen { display: block; height: 100%; width: 0; background: #7fc04a; } #fishHud.hot #fishTen { background: repeating-linear-gradient(135deg, #ff3a2a 0 8px, #ffd23a 8px 16px); } #fishHud.hot .ften { animation: fshake .07s steps(2) infinite alternate; }
+#fishHud.reel .ften { outline-color: #fff; }
+@keyframes fbang { to { transform: translateY(-10px) scale(1.12); } } @keyframes fshake { to { translate: 3px -2px; } }
+#fishCard { position: absolute; left: 50%; top: 20%; width: 230px; margin-left: -115px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--panel); border: 4px solid var(--accent); box-shadow: 0 6px 0 #0008; pointer-events: none; text-align: center; font-family: var(--font-display); }
+#fishCard i { width: 112px; height: 112px; background: center/contain no-repeat; image-rendering: pixelated; } #fishCard strong { font-size: 22px; } #fishCard b { font-size: 34px; line-height: 1.1; color: var(--accent); } #fishCard b.s { font-size: 24px; } #fishCard small { font-size: 18px; } #fishCard em { font-style: normal; color: #ffe14a; letter-spacing: 3px; }
+#fishCard u { position: absolute; right: -18px; top: -16px; text-decoration: none; background: #d8362c; color: #fff; padding: 3px 10px; transform: rotate(8deg); font-size: 18px; border: 2px solid #fff; }
+#fishCard.go { animation: fcard 2.6s both; } #fishCard.go i { animation: fspin .5s both; } #fishCard.go u { animation: fstamp .35s .45s both; }
+@keyframes fcard { 0% { transform: translateY(160px) scale(.3); opacity: 0; } 9% { transform: translateY(-14px) scale(1.12); opacity: 1; } 14% { transform: none; } 90% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-20px); } }
+@keyframes fspin { 0% { transform: rotate(-50deg); } 60% { transform: rotate(14deg); } } @keyframes fstamp { from { opacity: 0; transform: rotate(8deg) scale(3); } }
+.slot.popin { animation: popin .22s; } @keyframes popin { 0% { transform: scale(.8); } 60% { transform: scale(1.08); } }
+#noteTabs { display: flex; gap: 6px; } .dex { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; } .dexc { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 6px; background: var(--slot); border: 2px solid var(--panel-lo); font-size: 13px; gap: 2px; } .dexc i { width: 56px; height: 56px; background: center/contain no-repeat; image-rendering: pixelated; } .dexc.no i { filter: brightness(0) opacity(.55); }
 #toasts { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(92%, 520px); }
 .toast { font-family: var(--font-display); background: rgba(18,15,13,.82); padding: 6px 14px; border: 2px solid var(--panel-hi); animation: toastIn .18s ease-out; text-align: center; }
 .toast.out { opacity: 0; transition: opacity .5s; }
@@ -229,7 +248,7 @@ kbd { font-family: var(--font-display); background: var(--slot); border: 2px sol
 #screen > .panel { margin: auto; display: flex; flex-wrap: nowrap; gap: calc(var(--s) * .34); align-items: flex-start; justify-content: center; max-width: 100%; font-size: var(--f); }
 #scrMain { display: flex; flex-direction: column; gap: calc(var(--s) * .15); min-width: 0; width: calc(var(--s) * 9); flex: none; }
 #scrHead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-#scrHead h2 { margin: 0; font-size: calc(var(--f) * 1.35); }
+#scrHead h2 { margin: 0; white-space: nowrap; font-size: calc(var(--f) * 1.35); }
 #screen .btn { font-size: var(--f); min-height: calc(var(--s) * .8); padding: 2px calc(var(--f) * .8); }
 #screen .rowf { gap: calc(var(--s) * .12); }
 .grid9 { display: grid; grid-template-columns: repeat(9, var(--s)); }
@@ -354,6 +373,8 @@ kbd { font-family: var(--font-display); background: var(--slot); border: 2px sol
     <div id="netBadge" hidden></div>
     <div id="sleepNote" hidden></div>
     <div id="toasts"></div>
+    <div id="fishHud" hidden><div id="fishBang">！</div><div class="ftr"><i id="fishPos"></i></div><div class="ften"><i id="fishTen"></i></div></div>
+    <div id="fishCard" hidden></div>
     <div id="ach"><i id="achIcon"></i><small>やったね！</small><span id="achText"></span></div>
     <div id="hint"></div>
     <div id="heldname"></div>
@@ -410,7 +431,7 @@ kbd { font-family: var(--font-display); background: var(--slot); border: 2px sol
   <div id="screen">
     <div class="panel">
       <div id="scrMain">
-        <div id="scrHead"><h2 id="scrTitle">持ち物</h2><div class="rowf"><button class="btn sm" id="scrNotes" type="button">開拓ノート</button><button class="btn sm" id="scrClose" type="button">とじる</button></div></div>
+        <div id="scrHead"><h2 id="scrTitle">持ち物</h2><div class="rowf"><button class="btn sm" id="bStash" type="button" title="チェストに ある種類の物だけ しまう" hidden>まとめてしまう</button><button class="btn sm" id="bSort" type="button" title="整理（R キー）">整理</button><button class="btn sm" id="scrNotes" type="button">開拓ノート</button><button class="btn sm" id="scrClose" type="button">とじる</button></div></div>
         <div id="scrTop"></div>
         <div id="scrInfo"></div>
         <div class="grid9" id="scrInv"></div>
@@ -538,6 +559,7 @@ kbd { font-family: var(--font-display); background: var(--slot); border: 2px sol
 
     <section id="mNotes" class="panel">
       <h2>開拓ノート</h2>
+      <div id="noteTabs"><button class="btn sm on" type="button" data-t="goal">めあて</button><button class="btn sm" type="button" data-t="fish">さかな</button></div>
       <p class="dim" id="notesHead"></p>
       <div id="notes"></div>
       <div class="rowf" style="margin-top:10px"><button class="btn pri" data-back type="button">とじる</button></div>
