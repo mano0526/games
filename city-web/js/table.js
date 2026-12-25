@@ -15,7 +15,7 @@ export const WX=[
  {n:'雨',fog:.0044,rain:1,grip:1,see:1,sky:[1,1,1],moon:0,vol:.050},
  {n:'雷雨',fog:.0068,rain:2,grip:.86,see:1,sky:[1,1,1],moon:0,vol:.095},
  {n:'雨上がり',fog:.0024,rain:0,grip:1.12,see:1,sky:[.80,.92,1.35],moon:1,vol:.004},
- {n:'霧',fog:.0340,rain:.35,grip:.97,see:.55,sky:[.82,.86,.96],moon:0,vol:.022}];
+ {n:'霧',fog:.0340,rain:.35,grip:.97,see:.74,sky:[.82,.86,.96],moon:0,vol:.022}];
 export const NIGHT=[
  {n:'はじめての雨',N:3,k:['norm'],goal:[700,1100],say:'今夜から よろしく。まずは3つ、落ちついて届けてくれ'},
  {n:'われもの注意',N:4,k:['norm','frag'],goal:[1150,1900],say:'光の色で 荷物がちがう。好きなほうへ走ってくれ'},
