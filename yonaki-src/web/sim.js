@@ -4,6 +4,9 @@ export const STR=['うすめ','ふつう','濃いめ'],SC=[.28,.55,.82];        
 export const TOP={chashu:{n:'チャーシュー',c:70,u:'枚'},menma:{n:'メンマ',c:25,u:'食'},negi:{n:'ねぎ',c:12,u:'食',per:1},nori:{n:'のり',c:14,u:'枚'},naruto:{n:'なると',c:12,u:'枚'},egg:{n:'味玉',c:45,u:'個',ex:120},moyashi:{n:'もやし',c:16,u:'食',per:1},corn:{n:'コーン',c:20,u:'食',ex:80},kiku:{n:'きくらげ',c:22,u:'食'},beni:{n:'紅しょうが',c:10,u:'食'}};
 export const PAN=['chashu','menma','negi','nori','naruto','egg','moyashi','corn','kiku','beni'];
 export const MENU={shoyu:{n:'醤油',full:'醤油ラーメン',pot:0,base:['chashu','menma','naruto','negi','nori'],p:780},miso:{n:'味噌',full:'味噌ラーメン',pot:0,base:['moyashi','chashu','menma','negi'],p:850},shio:{n:'塩',full:'塩ラーメン',pot:0,base:['chashu','menma','negi','nori'],p:820},tonkotsu:{n:'豚骨',full:'豚骨ラーメン',pot:1,base:['chashu','kiku','negi','beni'],p:920}};
+// ついでの品：丼と 同じように 板・手・配膳台を 通る。どんぶりの cid は 客の番号の マイナス
+export const SIDE={don:{n:'チャーシュー丼',s:'ご飯',u:'杯',c:45,p:420,need:{chashu:2,negi:1}},beer:{n:'生ビール',s:'生ビール',u:'杯',c:170,p:480,night:1},gyoza:{n:'餃子',s:'餃子',u:'人前',c:95,p:380}};
+export const GYN=['生','白い','パリッ','焼きすぎ','こげた'],GYT=[9,15,21,27],gyOf=t=>GYT.filter(v=>t>=v).length;   // 焼き時間（秒）
 export const TYPES=['shoyu','miso','shio','tonkotsu'];
 // 人：who＝姿、pat＝待てる秒、eat＝食べる秒、w＝何を大事にするか（麺・たれ・具・だし）
 export const FOLK={
@@ -17,6 +20,7 @@ export const FOLK={
  rin:{n:'凛さん',k:'写真を撮る人',pat:85,eat:26,w:[.8,.9,2,.9],rep:1.5,v:'娘',tip:0,pf:[1,2,4,1]},
  saeki:{n:'佐伯さん',k:'迷う人',pat:100,eat:28,w:[1,1,1,1],slow:1,v:'静',tip:0,pf:[1,3,4,1]}};
 export const UP={
+ don:{n:'チャーシュー丼',d:'ご飯に 具を のせる。ラーメンの ついでに 注文が入る',p:5000,c:'品'},beer:{n:'生ビール',d:'夜に 注文が入る。液7・泡3で ふちまで 注ぐ',p:8000,c:'品'},gyoza:{n:'餃子',d:'小さい鍋で 焼く。パリッとした時に 引きあげる',p:12000,c:'品'},
  egg:{n:'味玉',d:'追加で注文が入る。1杯 +120円',p:4500,c:'具',top:1},moni:{n:'ゆで時計',d:'注文どおりの硬さになると 鈴が鳴る',p:6000,c:'設備'},shio:{n:'塩ラーメン',d:'新しい品書き。だしの味が そのまま出る',p:9000,c:'品'},corn:{n:'コーン',d:'味噌に よく合う。1杯 +80円',p:3500,c:'具',top:1},
  win:{n:'窓ぎわの 席',d:'窓ぞいに 4席。厨房からは とどかないので、配膳台から 運ぶ',p:10000,c:'店'},seat6:{n:'席を 1つ増やす',d:'6席になる',p:9000,c:'店'},pay:{n:'券売機を直す',d:'お金も券売機で受け取る。会計が いらなくなる',p:15000,c:'設備'},boil:{n:'ゆで釜の 残り3つ',d:'6玉まで いっしょに ゆでられる',p:12000,c:'設備'},wash:{n:'食器洗い機',d:'どんぶりを 流しに置くだけで 洗い終わる',p:16000,c:'設備'},
  tonkotsu:{n:'豚骨ラーメン',d:'もう1つの寸胴で炊く。強火で 長く',p:26000,c:'品',also:['kiku','beni']},seat7:{n:'席を もう1つ',d:'7席になる',p:18000,c:'店'},seat8:{n:'席を さらに1つ',d:'8席で 満席',p:30000,c:'店'},fridge:{n:'大きい冷蔵庫',d:'ねぎ・もやしが 次の日も使える',p:14000,c:'設備'},dashi:{n:'濃いだしの 作りおき',d:'水の代わりに だしを 足せる。味が 薄まりにくい',p:13000,c:'設備'},knife:{n:'よく切れる包丁',d:'具が きれいに切れる。具の点が 上がる',p:11000,c:'設備'},lamp:{n:'大きな赤ちょうちん',d:'表通りからも見える。客が 増える',p:20000,c:'店'}};
@@ -67,7 +71,7 @@ export const strOf=a=>a<.12?-1:a<.41?0:a<.69?1:a<=.94?2:3;
 const yen=x=>Math.round(x/10)*10;
 export function fresh(){return {v:1,day:1,money:12000,rep:1.4,menu:['shoyu','miso'],up:{},tops:['chashu','menma','negi','nori','naruto','moyashi'],stock:{noodle:16,chashu:20,menma:16,negi:18,nori:16,naruto:16,egg:0,moyashi:12,corn:0,kiku:0,beni:0,bone:1},pots:[{w:24,q:62,heat:1,sc:0,bone:.75},{w:0,q:0,heat:0,sc:0,bone:0}],met:{},hist:[],best:0,clean:88,bowls:10,seed:Date.now()%1e6|0,tut:0,prices:{}}}
 export class Sim{
- constructor(s,o={}){this.s=s;this.o=o;this.R=R0(s.seed+s.day*7919);this.ev=[];this.cs=[];this.bowls=[null,null,null,null,null];this.holes=[null,null,null,null,null,null];this.t=0;this.phase='prep';this.id=1;this.dirty=0;this.door=0;this.seats=SEATS.map(i=>({i,c:null,dish:null,mess:0,money:0}));this.day=this.newDay();this.combo=0;this.spots=[];this.easy=s.day<=1?1.9:s.day===2?1.35:s.day===3?1.15:1;this.pass=[null,null,null];this.hand={};this.crew={me:{n:'',npc:0}};this.bid=1;this.by='';s.arb??=[];for(const a of ARB)if(s.arb.includes(a.id))this.crew[a.id]={n:a.n,npc:1,who:a.who,col:a.col};this.hour=17.5;this.svc=null;s.us??={};s.fan??={};s.goal??=0;s.pfs??=0;this.ek=evOf(s);this.E=EV[this.ek]}
+ constructor(s,o={}){this.s=s;this.o=o;this.R=R0(s.seed+s.day*7919);this.ev=[];this.cs=[];this.bowls=[null,null,null,null,null];this.holes=[null,null,null,null,null,null];this.t=0;this.phase='prep';this.id=1;this.dirty=0;this.door=0;this.seats=SEATS.map(i=>({i,c:null,dish:null,mess:0,money:0}));this.day=this.newDay();this.combo=0;this.spots=[];this.easy=s.day<=1?1.9:s.day===2?1.35:s.day===3?1.15:1;this.pass=[null,null,null];this.pan=null;this.hand={};this.crew={me:{n:'',npc:0}};this.bid=1;this.by='';s.arb??=[];for(const a of ARB)if(s.arb.includes(a.id))this.crew[a.id]={n:a.n,npc:1,who:a.who,col:a.col};this.hour=17.5;this.svc=null;s.us??={};s.fan??={};s.goal??=0;s.pfs??=0;this.ek=evOf(s);this.E=EV[this.ek]}
  newDay(){return {sales:0,tips:0,cost:0,buy:0,n:0,lost:0,best:0,sat:[],per:{},perfect:0,maxc:0,rep0:this.s.rep}}
  e(k,d={}){if('k' in d)throw Error('できごとの中身に k は使わない '+k);this.ev.push(this.by?{k,by:this.by,...d}:{k,...d})}
  // 人手の 数。アルバイトは 0.5人ぶん
@@ -82,12 +86,13 @@ export class Sim{
  findB(id){return this.allB().find(b=>b.id===id)||null}
  cust(id){return this.cs.find(c=>c.id===id)||null}
  takeOut(b){let i=this.bowls.indexOf(b);if(i>=0){this.bowls[i]=null;return 1}i=this.pass.indexOf(b);if(i>=0){this.pass[i]=null;return 1}for(const k in this.hand)if(this.hand[k].b===b){delete this.hand[k];return 1}return 0}
- clean(){return Math.max(0,this.s.bowls-this.dirty-this.allB().length-Object.values(this.hand).reduce((a,h)=>a+(h.d||0),0)-this.cs.filter(c=>c.bowl).length-this.seats.filter(x=>x.dish).length)}
+ clean(){return Math.max(0,this.s.bowls-this.dirty-this.allB().filter(b=>!SIDE[b.type]).length-Object.values(this.hand).reduce((a,h)=>a+(h.d||0),0)-this.cs.filter(c=>c.bowl).length-this.seats.filter(x=>x.dish).length)}
  // ---- 営業
  open(k){if(this.svc)return;const s=this.s,first=s.day===1;const len=first?205:k==='lunch'?170:235;const f=(k==='lunch'?.75:1)*(s.up.lamp?1.22:1)*this.E.f*CROWD(this.hc());let n=first?(this.hc()>1?6+Math.round(this.hc()):5):Math.round((4+s.rep*2.3)*f*(.92+this.R()*.16)*Math.min(1,.55+this.nseat()*.08));n=Math.min(n,64);const L=[];
   const pool=Object.keys(FOLK);let last=[];for(let i=0;i<n;i++){let who;if(first&&i<5)who=['tadokoro','haruka','mori','gouda','mitsuko'][i];else{const ok=pool.filter(p=>!last.includes(p)&&(p!=='kuga'||s.rep>1.8||s.day>3));who=ok[this.R()*ok.length|0]}last.push(who);if(last.length>6)last.shift();const pp=(i+.15+this.R()*.7)/n,u=first?(this.hc()>1?2+i*(len-50)/n:[2,34,72,112,150][i]):(pp-(s.day>2?.072*Math.sin(pp*12.566):0))*(len-26)+(i?0:-2);L.push({who,at:Math.max(1,u)})}
   if(!first)L.sort((a,b)=>a.at-b.at);this.svc={k,len,t:0,list:L,n,closed:0,h0:k==='lunch'?11.5:18,h1:k==='lunch'?14:23};this.phase=k;this.e('open',{svc:k})}
- makeOrder(who){const s=this.s,f=FOLK[who],R=this.R,met=s.met[who]||0;const pick=(w)=>{let q=R()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){q-=w[i];if(q<0)return i}return w.length-1};
+ makeOrder(who){const o=this.order0(who),s=this.s,L=Object.keys(SIDE).filter(k=>s.up[k]&&!(SIDE[k].night&&this.phase!=='night')&&!(k==='beer'&&who==='kenta'));if(L.length&&this.R()<.26+.09*L.length)o.sd=L[this.R()*L.length|0];return o}
+ order0(who){const s=this.s,f=FOLK[who],R=this.R,met=s.met[who]||0;const pick=(w)=>{let q=R()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){q-=w[i];if(q<0)return i}return w.length-1};
   if(f.fix&&s.menu.includes(f.fix.t))return {t:f.fix.t,f:f.fix.f,s:f.fix.s,m:{...f.fix.m},ex:{},usual:met>=2};
   const us=s.us[who];if(us&&met>=3&&s.menu.includes(us.t)&&R()<.7)return {t:us.t,f:us.f,s:us.s,m:{...us.m},ex:{...us.ex},usual:1};
   const t=s.day===1?(who==='haruka'?'miso':who==='gouda'?'miso':'shoyu'):s.menu[pick(s.menu.map(k=>this.E.t?.[k]||1))];const o={t,f:pick(f.pf||[1,3,4,1]),s:pick((f.ps||[1,4,2]).map((v,i)=>i===2?v*(this.E.s||1):v)),m:{},ex:{}};if(s.day===1){o.f=who==='mori'?1:who==='gouda'?1:2;o.s=who==='gouda'?2:who==='mitsuko'?0:1}
@@ -101,6 +106,7 @@ export class Sim{
   // 寸胴
   for(let i=0;i<2;i++)this.potStep(s.pots[i],i,dt);
   for(let i=0;i<6;i++){const h=this.holes[i];if(h){const a=firmOf(h.t);h.t+=dt;const b=firmOf(h.t);if(a!==b)this.e('firm',{i,f:b,want:h.want})}}
+  if(this.pan){const a=gyOf(this.pan.t);this.pan.t+=dt;const b=gyOf(this.pan.t);if(a!==b)this.e('gy',{f:b})}
   for(const b of this.allB()){if(b.soup>0)b.temp=Math.max(.2,b.temp-dt*.0085*(this.E.cool||1));if(b.nd)b.nd.t+=dt*.30}
   if(V){V.t+=dt;this.hour=V.h0+(V.h1-V.h0)*cl(V.t/V.len);while(V.list.length&&V.list[0].at<=V.t){const q=V.list.shift();let w=q.who;if(this.cs.some(c=>c.who===w)){const f=Object.keys(FOLK).filter(k=>!this.cs.some(c=>c.who===k));if(!f.length){q.at=V.t+4;V.list.unshift(q);break}w=f[this.R()*f.length|0]}this.spawn(w)}
    if(V.t>=V.len&&!V.closed){V.closed=1;this.e('last')}if(V.closed&&!V.list.length&&!this.cs.length&&!this.seats.some(x=>x.money)){this.svc=null;this.phase=V.k==='lunch'?'break':'close';if(this.phase==='close')this.mkSpots();this.e('closed',{svc:V.k})}}
@@ -119,27 +125,39 @@ export class Sim{
    case'ticket':c.h=turn(c.h,Math.PI/2,dt*7);if(c.t>(c.f.slow?4.2:c.f.rush?1.3:2.2)){const q=SEAT(c.seat.i);this.day.sales+=s.up.pay?this.price(c.o):0;if(s.up.pay){s.money+=this.price(c.o);this.e('coin',{v:this.price(c.o),auto:1})}this.go(c,'tosit',q.p)}break;
    case'tosit':if(this.walk(c,dt)){c.st='ask';c.t=0;c.sit=1;c.x=SEAT(c.seat.i).x;c.z=SEAT(c.seat.i).z;this.e('sit',{c})}break;
    case'ask':case'wait':case'eat':case'pay':{const q=SEAT(c.seat.i);c.h=turn(c.h,q.h,dt*6);c.z=q.z}
-    if(c.st==='eat'){c.ate=Math.min(1,c.t/c.eatT);if(c.t>=c.eatT){if(c.bowl&&c.f.kae&&!c.kae&&c.res.s>=62&&this.R()<c.f.kae&&s.stock.noodle>0&&(!V||V.t<V.len-15)){c.kae=1;c.st='wait';c.wait=c.pat*.25;c.pat*=.9;c.kaeo=1;c.t=0;this.e('say',{c,kk:'kae'});this.e('kae',{c});break}this.finish(c)}}
-    if(c.st==='pay'&&c.t>(c.payT||2.2)){c.sit=0;this.go(c,'leave',[...SEAT(c.seat.i).q,[1.62,3.0],[1.62,4.2],[(this.R()<.5?-1:1)*7.5,5.2]]);c.seat.c=null;c.seat.dish=c.bowl?{left:1-(c.ate??0),b:c.bowl}:null;c.seat.mess=Math.min(1,c.seat.mess+.5);c.bowl=null;c.seat=null;this.e('leave',{c})}break;
+    if(c.st==='eat'){c.ate=Math.max(c.ate||0,Math.min(1,c.t/c.eatT));if(c.t>=c.eatT&&!(c.o.sd&&!c.sdg&&c.t<c.eatT+14)){if(c.bowl&&c.f.kae&&!c.kae&&c.res.s>=62&&this.R()<c.f.kae&&s.stock.noodle>0&&(!V||V.t<V.len-15)){c.kae=1;c.st='wait';c.wait=c.pat*.25;c.pat*=.9;c.kaeo=1;c.t=0;this.e('say',{c,kk:'kae'});this.e('kae',{c});break}this.finish(c)}}
+    if(c.st==='pay'&&c.t>(c.payT||2.2)){c.sit=0;this.go(c,'leave',[...SEAT(c.seat.i).q,[1.62,3.0],[1.62,4.2],[(this.R()<.5?-1:1)*7.5,5.2]]);c.seat.c=null;c.seat.dish=c.bowl?{left:1-(c.ate??0),b:c.bowl,sb:c.side||null}:null;c.side=null;c.seat.mess=Math.min(1,c.seat.mess+.5);c.bowl=null;c.seat=null;this.e('leave',{c})}break;
    case'leave':case'gone':if(this.walk(c,dt)){this.cs.splice(this.cs.indexOf(c),1);this.e('despawn',{c})}break}}
- lost(c){const q=SEAT(c.seat.i).q;this.day.lost++;this.rep(-.10*(c.f.rep||1));this.combo=0;c.seat.c=null;if(c.bowl){c.seat.dish={left:.5,b:c.bowl};c.bowl=null}c.seat=null;c.sit=0;c.mood=0;for(const b of this.allB())if(b.cid===c.id)b.cid=0;this.go(c,'leave',[...q,[1.62,3.0],[1.62,4.2],[7.5,5.2]]);this.e('lost',{c})}
+ lost(c){const q=SEAT(c.seat.i).q;this.day.lost++;this.rep(-.10*(c.f.rep||1));this.combo=0;c.seat.c=null;if(c.bowl){c.seat.dish={left:.5,b:c.bowl,sb:c.side||null};c.bowl=null}c.side=null;c.seat=null;c.sit=0;c.mood=0;for(const b of this.allB())if(b.cid===c.id||b.cid===-c.id)b.cid=0;this.go(c,'leave',[...q,[1.62,3.0],[1.62,4.2],[7.5,5.2]]);this.e('lost',{c})}
  rep(d){d*=this.E.rep||1;this.s.rep=cl(this.s.rep+d,.2,5)}
  // ---- 店主の 手
  take(c){if(c.st!=='ask')return false;c.st='wait';c.seen=1;this.e('order',{c});return true}
  drop(i){if(i>=this.nhole()||this.holes[i])return 'full';if(this.s.stock.noodle<=0)return 'none';this.s.stock.noodle--;this.holes[i]={t:0,want:null};this.e('drop',{i});return 0}
  orderFor(type){return this.cs.filter(c=>c.st==='wait'&&!c.kaeo&&c.o.t===type&&!this.allB().some(b=>b.cid===c.id)).sort((a,b)=>a.wait/a.pat>b.wait/b.pat?-1:1)[0]}
  newBowl(type,id){if(this.clean()<=0)return 'nobowl';const i=this.bowls.indexOf(null);if(i<0)return 'full';const c=this.orderFor(type);id=id||'b'+this.bid++;const b=this.reg?.get(id)||{};this.reg?.set(id,b);this.bowls[i]=Object.assign(b,{id,i,type,amt:0,soup:0,q:0,temp:1,nd:null,tops:{},cid:c?c.id:0,n:0});this.e('bowl',{i});return this.bowls[i]}
- nextSoup(pot){return this.bowls.find(b=>b&&b.amt>0&&b.soup<=0&&MENU[b.type].pot===pot)||null}
+ // ついでの品
+ sideFor(t){return this.cs.filter(c=>c.o.sd===t&&!c.sdg&&(c.st==='wait'||c.st==='eat')&&!this.allB().some(b=>b.cid===-c.id)).sort((a,b)=>a.id-b.id)[0]}
+ mkSide(type,id,o){const c=this.sideFor(type);id=id||'b'+this.bid++;const b=this.reg?.get(id)||{};this.reg?.set(id,b);return Object.assign(b,{id,i:-1,type,amt:0,soup:0,q:70,temp:1,nd:null,tops:{},cid:c?-c.id:0,n:0},o)}
+ rice(id){if(!this.s.up.don)return 'lock';if(!(this.s.stock.don>0))return 'none';const i=this.bowls.indexOf(null);if(i<0)return 'full';this.s.stock.don--;const b=this.bowls[i]=this.mkSide('don',id,{i,amt:.5,soup:1,nd:{t:0,wet:0,f:2}});this.e('rice',{b});return b}
+ beer(pid,id){if(!this.s.up.beer)return 'lock';if(this.hand[pid])return 'hand';if(!(this.s.stock.beer>0))return 'none';this.s.stock.beer--;const b=this.mkSide('beer',id);this.hand[pid]={b};this.e('beer',{b});return b}
+ gyOn(){if(!this.s.up.gyoza)return 'lock';if(this.pan)return 'full';if(!(this.s.stock.gyoza>0))return 'none';this.s.stock.gyoza--;this.pan={t:0};this.e('gyon');return 0}
+ gyUp(pid,id){if(!this.pan)return 'gone';if(this.hand[pid])return 'hand';const b=this.mkSide('gyoza',id,{amt:this.pan.t,temp:1});this.pan=null;this.hand[pid]={b};this.e('gyup',{b,f:gyOf(b.amt)});return b}
+ needB(b){if(SIDE[b.type])return SIDE[b.type].need||{};const c=this.cs.find(c=>c.id===b.cid);return c?this.need(c.o):Object.fromEntries(MENU[b.type].base.map(x=>[x,1]))}
+ sideV(b){if(b.type==='beer'){const t=b.amt+b.soup,f=b.soup/(t||1);return [cl(1.08-Math.abs(f-.3)*3.2-Math.max(0,.92-t)*2.4),t<.8?'ちょっと 少なくない？':f<.2?'泡が さびしいな':f>.42?'泡ばっかりだ':'この泡、わかってるねえ']}
+  if(b.type==='gyoza'){const f=gyOf(b.amt);return [[.05,.55,1,.55,.08][f],['中が まだ 生だよ','もう少し 焼き色が ほしいな','パリッと いい音！','すこし 焼きすぎかな','こげてるよ…'][f]]}
+  const n=SIDE.don.need;let v=1;for(const k in n)v-=Math.max(0,n[k]-(b.tops[k]||0))*.33;return [cl(v-(1-b.temp)*.3),v>=.9?'これこれ。汁と 合うんだ':'具が 足りないよ']}
+ serveSide(b,c){c=c||this.target(b);if(!c||c.sdg||(c.st!=='wait'&&c.st!=='eat'))return 'nocust';if(c.o.sd!==b.type)return 'wrong';const [v,w]=this.sideV(b);const fr=this.bowls.includes(b)?0:this.pass.includes(b)?1:2;this.takeOut(b);if(this.sel===b)this.sel=null;c.side=b;c.sdg={v:Math.round(v*100)/100};if(c.st==='wait')c.wait=Math.max(0,c.wait-c.pat*.12);else c.eatT=Math.max(c.eatT,c.t+7);this.e('side',{c,b,v,line:w,fr});return 0}
+ nextSoup(pot){return this.bowls.find(b=>b&&MENU[b.type]&&b.amt>0&&b.soup<=0&&MENU[b.type].pot===pot)||null}
  nextNd(){return this.bowls.filter(b=>b&&b.soup>0&&!b.nd).sort((a,b)=>a.temp-b.temp)[0]||null}
  pourSoup(b,pot,a){const p=this.s.pots[pot];a=Math.min(a,p.w);if(a<=0)return;const t=b.soup+a;b.q=(b.q*b.soup+p.q*(1-p.sc*.25)*a)/t;b.soup=t;b.temp=1;p.w-=a/(1+.24*(this.hc()-1));this.e('soup',{b})}
  lift(i,shake,to){const h=this.holes[i];if(!h)return null;const kc=this.cs.find(c=>c.kaeo&&c.st==='wait');const b=to&&this.bowls.includes(to)&&!to.nd&&to.soup>0?to:this.nextNd();if(!b&&!kc)return null;this.holes[i]=null;const nd={t:h.t,wet:cl(1-shake),f:firmOf(h.t)};
   if(kc&&(!b||kc.wait/kc.pat>.7)){this.kaeServe(kc,nd);return {kae:kc}}b.nd=nd;this.e('noodle',{b});return {b}}
  kaeServe(c,nd){const d=Math.abs(nd.f-c.o.f);c.res.s=cl(c.res.s+(nd.f===4||nd.f<0?-14:d===0?8:d===1?0:-8),0,100);c.kaeo=0;c.st='eat';c.t=0;c.eatT=c.f.eat*.6;c.ate=0;const v=150;this.s.money+=v;this.day.sales+=v;this.e('kaeok',{c,nd,v})}
- topBowl(k){const L=this.bowls.filter(b=>b&&b.nd);const wants=b=>{const c=this.cs.find(c=>c.id===b.cid);const n=c?this.need(c.o):Object.fromEntries(MENU[b.type].base.map(x=>[x,1]));return (n[k]||0)-(b.tops[k]||0)};return this.sel&&L.includes(this.sel)?this.sel:L.sort((a,b)=>(wants(b)>0)-(wants(a)>0)||a.temp-b.temp)[0]||null}
+ topBowl(k){const L=this.bowls.filter(b=>b&&b.nd);const wants=b=>(this.needB(b)[k]||0)-(b.tops[k]||0);const S=this.sel&&L.includes(this.sel)?this.sel:null;return S&&(wants(S)>0||!L.some(b=>wants(b)>0))?S:L.sort((a,b)=>(wants(b)>0)-(wants(a)>0)||a.temp-b.temp)[0]||null}
  top(k,b){if(!this.s.tops.includes(k))return 'lock';if(this.s.stock[k]<=0)return 'none';b=b||this.topBowl(k);if(!b)return 'nobowl';if((b.tops[k]||0)>=3)return 'max';b.tops[k]=(b.tops[k]||0)+1;this.s.stock[k]--;this.e('top',{b,top:k,n:b.tops[k]});return b}
- ready(b){return b&&b.nd&&b.soup>.2}
- target(b){let c=this.cs.find(c=>c.id===b.cid&&c.st==='wait'&&!c.kaeo);return c||this.orderFor(b.type)||null}
- trash(b){if(!this.takeOut(b))return;this.dirty++;this.combo=0;if(this.sel===b)this.sel=null;this.e('trash',{b})}
+ ready(b){return b&&(b.type==='gyoza'||(b.type==='beer'?b.amt+b.soup>.5:b.nd&&b.soup>.2))}
+ target(b){if(SIDE[b.type])return this.cs.find(c=>-c.id===b.cid&&!c.sdg&&(c.st==='wait'||c.st==='eat'))||this.sideFor(b.type)||null;let c=this.cs.find(c=>c.id===b.cid&&c.st==='wait'&&!c.kaeo);return c||this.orderFor(b.type)||null}
+ trash(b){if(!this.takeOut(b))return;if(!SIDE[b.type])this.dirty++;this.combo=0;if(this.sel===b)this.sel=null;this.e('trash',{b})}
  // 味の 判定：どこが良くて どこが惜しいか を 言葉で返す
  judge(c,b){const w=c.f.w,o=c.o;const P=[];let s=0,W=0;const add=(k,v,wt,good,bad)=>{s+=v*wt;W+=wt;P.push({k,v,wt,t:v>=.9?good:bad})};const nf=firmOf(b.nd.t),d=nf-o.f;
   add('麺',nf===4?.0:nf<0?.05:d===0?1:Math.abs(d)===1?.55:.2,25*w[0],['この硬さ、ぴったりだ','麺が いい歯ごたえ'][this.R()*2|0],nf===4?'麺が のびてるよ…':nf<0?'麺に 芯が残ってる':d>0?'もう少し かためが よかったな':'もう少し やわらかいほうが 好みだ');
@@ -147,8 +165,8 @@ export class Sim{
   const n=this.need(o);let miss=[],ext=[];for(const k in n)if((b.tops[k]||0)<n[k])miss.push(k);for(const k in b.tops)if(b.tops[k]>(n[k]||0))ext.push(k);let tv=1-miss.length*.34-ext.reduce((a,k)=>a+((o.m[k]===-1)?.5:.08),0)+(this.s.up.knife?.08:0);add('具',cl(tv),22*w[2],'具も きれいに のってる',miss.length?`${TOP[miss[0]].n}が 足りないよ`:ext.length&&o.m[ext[0]]===-1?`${TOP[ext[0]].n}は 抜いてって…`:'具の のせ方が ちょっとね');
   const q=b.q/100;add('だし',cl(q*1.18-.06),25*w[3],['だしが 深いねえ','このスープ、よく煮こんである'][this.R()*2|0],q<.45?'だしが まだ若いな':'だしは もう一歩かな');add('熱さ',cl(b.temp*1.12),this.E.cool?16:8,'熱々で うまい','ちょっと ぬるくなってる');const wt=cl(1.25-c.wait/c.pat);add('早さ',wt,10*(c.f.rush?2.2:1),'早くて 助かるよ','けっこう 待ったな');
   s=s/W*100;s-=(1-cl(this.s.clean/70))*8+(c.seat.mess>.4?6:0);if(c.f.hard)s=s-(100-s)*.35;return {s:cl(s,0,100),P,nf,sf,miss,ext}}
- serve(b,c){if(!this.ready(b))return 'notyet';c=c||this.target(b);if(!c||c.st!=='wait'||c.kaeo)return 'nocust';if(c.o.t!==b.type)return 'wrong';const r=this.judge(c,b);c.res=r;const fr=this.bowls.includes(b)?0:this.pass.includes(b)?1:2;this.takeOut(b);if(this.sel===b)this.sel=null;c.bowl=b;c.st='eat';c.t=0;c.ate=0;c.eatT=c.f.eat;const core=r.P.slice(0,3).every(p=>p.v>=.9);r.perfect=core&&r.s>=(c.f.hard?74:80);if(r.perfect){this.combo++;this.day.perfect++;this.day.maxc=Math.max(this.day.maxc,this.combo)}else if(r.s<60)this.combo=0;this.e('serve',{c,b,r,combo:this.combo,fr});return 0}
- finish(c){const r=c.res,s=this.s;const p=s.up.pay?0:this.price(c.o);const tip=yen((r.perfect?60+this.combo*20:r.s>85?30:0)+(r.s>80?c.f.tip:0)+(c.o.usual&&r.s>85?50:0));c.st='pay';c.t=0;c.payT=2.6;c.seat.money+=p+tip;c.pay={p,tip};if(!c.seat.money){}this.day.n++;this.day.sat.push(r.s);this.day.per[c.o.t]=(this.day.per[c.o.t]||0)+1;this.rep((r.s-58)/100*(r.s>58?.15*(1.06-s.rep/5):.20)*(c.f.rep||1));s.met[c.who]=(s.met[c.who]||0)+1;let tale=null;if(r.s>=72){const n=s.fan[c.who]=(s.fan[c.who]||0)+1,i=STA.indexOf(n);if(i>=0){tale=i;this.rep(.10)}if(r.s>=82&&!s.us[c.who]&&!c.f.fix&&s.day>1){s.us[c.who]={t:c.o.t,f:c.o.f,s:c.o.s,m:{...c.o.m},ex:{...c.o.ex}};if(tale===null)tale=-1}}const L=[...r.P].filter(p=>p.wt>0);const best=L.filter(p=>p.v>=.9).sort((a,b)=>b.wt-a.wt)[0],worst=L.sort((a,b)=>(a.v-1)*a.wt-(b.v-1)*b.wt)[0];this.e('done',{c,r,tale,line:tale>=0&&tale!==null?STORY[c.who][tale]:r.perfect?'会心':r.s>=72&&best?best.t:worst.v<.9?worst.t:best?best.t:'ごちそうさま',good:r.s>=72})}
+ serve(b,c){if(!this.ready(b))return 'notyet';if(SIDE[b.type])return this.serveSide(b,c);c=c||this.target(b);if(!c||c.st!=='wait'||c.kaeo)return 'nocust';if(c.o.t!==b.type)return 'wrong';const r=this.judge(c,b);c.res=r;const fr=this.bowls.includes(b)?0:this.pass.includes(b)?1:2;this.takeOut(b);if(this.sel===b)this.sel=null;c.bowl=b;c.st='eat';c.t=0;c.ate=0;c.eatT=c.f.eat;const core=r.P.slice(0,3).every(p=>p.v>=.9);r.perfect=core&&r.s>=(c.f.hard?74:80);if(r.perfect){this.combo++;this.day.perfect++;this.day.maxc=Math.max(this.day.maxc,this.combo)}else if(r.s<60)this.combo=0;this.e('serve',{c,b,r,combo:this.combo,fr});return 0}
+ finish(c){const r=c.res,s=this.s,sd=c.o.sd;if(sd)r.s=cl(r.s+(c.sdg?(c.sdg.v-.55)*12:-5),0,100);let p=s.up.pay?0:this.price(c.o);if(sd&&c.sdg){const q=SIDE[sd].p+(c.sdg.v>.85?60:0);if(s.up.pay){s.money+=q;this.day.sales+=q;this.e('coin',{v:q,auto:1})}else p+=q;this.day.per[sd]=(this.day.per[sd]||0)+1}const tip=yen((r.perfect?60+this.combo*20:r.s>85?30:0)+(r.s>80?c.f.tip:0)+(c.o.usual&&r.s>85?50:0));c.st='pay';c.t=0;c.payT=2.6;c.seat.money+=p+tip;c.pay={p,tip};if(!c.seat.money){}this.day.n++;this.day.sat.push(r.s);this.day.per[c.o.t]=(this.day.per[c.o.t]||0)+1;this.rep((r.s-58)/100*(r.s>58?.15*(1.06-s.rep/5):.20)*(c.f.rep||1));s.met[c.who]=(s.met[c.who]||0)+1;let tale=null;if(r.s>=72){const n=s.fan[c.who]=(s.fan[c.who]||0)+1,i=STA.indexOf(n);if(i>=0){tale=i;this.rep(.10)}if(r.s>=82&&!s.us[c.who]&&!c.f.fix&&s.day>1){s.us[c.who]={t:c.o.t,f:c.o.f,s:c.o.s,m:{...c.o.m},ex:{...c.o.ex}};if(tale===null)tale=-1}}const L=[...r.P].filter(p=>p.wt>0);const best=L.filter(p=>p.v>=.9).sort((a,b)=>b.wt-a.wt)[0],worst=L.sort((a,b)=>(a.v-1)*a.wt-(b.v-1)*b.wt)[0];this.e('done',{c,r,tale,line:sd&&!c.sdg&&!(tale>=0&&tale!==null)?`${SIDE[sd].n}、まだだったんだけどな`:tale>=0&&tale!==null?STORY[c.who][tale]:r.perfect?'会心':r.s>=72&&best?best.t:worst.v<.9?worst.t:best?best.t:'ごちそうさま',good:r.s>=72})}
  collect(st){if(!st.money)return 0;const v=st.money;st.money=0;this.s.money+=v;this.day.sales+=v;this.e('coin',{v,st});return v}
  clear(st){if(!st.dish)return false;st.dish=null;this.dirty++;st.mess=0;if(this.s.up.wash)this.dirty=Math.max(0,this.dirty-1);this.e('clear',{st});return true}
  wash1(){if(this.dirty<=0)return false;this.dirty--;this.e('washed');return true}
@@ -158,7 +176,7 @@ export class Sim{
  put(pid){const h=this.hand[pid];if(!h||!h.b)return 'none';const i=this.pass.indexOf(null);if(i<0)return 'full';delete this.hand[pid];this.pass[i]=h.b;this.e('pass',{b:h.b,i});return 0}
  pick(pid,st){const h=this.hand[pid];if(!st.dish||h&&h.b)return 'hand';if(h&&h.d>=5)return 'max';const t=st.dish.b.type;st.dish=null;st.mess=0;(this.hand[pid]??={d:0,ty:[]}).d++;this.hand[pid].ty.push(t);this.e('pick',{st});return 0}
  ret(pid){const h=this.hand[pid];if(!h||!h.d)return 'none';this.dirty+=h.d;if(this.s.up.wash)this.dirty=Math.max(0,this.dirty-h.d);delete this.hand[pid];this.e('ret',{n:h.d});return 0}
- leaveCrew(pid){const h=this.hand[pid];if(h){delete this.hand[pid];if(h.d)this.dirty+=h.d;else if(h.b){const i=this.pass.indexOf(null);if(i>=0)this.pass[i]=h.b;else this.dirty++}}delete this.crew[pid]}
+ leaveCrew(pid){const h=this.hand[pid];if(h){delete this.hand[pid];if(h.d)this.dirty+=h.d;else if(h.b){const i=this.pass.indexOf(null);if(i>=0)this.pass[i]=h.b;else if(!SIDE[h.b.type])this.dirty++}}delete this.crew[pid]}
  // だれかの 手を 1つ：画面・通信・アルバイト・試験は ぜんぶ ここを 通る
  op(pid,n,a=[]){const f=OPS[n];if(!f)return 'bad';this.by=pid;let r;try{r=f(this,pid,...a)}finally{this.by=''}return r}
  // ---- 仕込み・仕入れ
@@ -166,16 +184,16 @@ export class Sim{
  skim(i){const p=this.s.pots[i];const v=p.sc;p.sc=Math.max(0,p.sc-.5);this.e('skim',{i,v});return v}
  water(i,n=4){const p=this.s.pots[i];n=Math.min(n,30-p.w);if(n<=0)return 0;p.q=p.w>0?(this.s.up.dashi?(p.q*p.w+Math.max(58,p.q*.92)*n)/(p.w+n):p.q*p.w/(p.w+n*.8)):0;p.w+=n;this.e('water',{i});return n}
  bone(i){const p=this.s.pots[i];if(this.s.stock.bone<=0)return 'none';this.s.stock.bone--;p.bone=Math.min(1.25,p.bone+.9);this.e('bone',{i});return 0}
- cost(k){return Math.round((k==='noodle'?55:k==='bone'?1800:TOP[k].c)*(this.E.cost||1))}
+ cost(k){return Math.round((k==='noodle'?55:k==='bone'?1800:(SIDE[k]||TOP[k]).c)*(this.E.cost||1))}
  buy(k,n){const m=this.phase==='break'?1.25:1;const c=Math.round(this.cost(k)*n*m);if(c>this.s.money)return 'poor';this.s.money-=c;this.day.buy+=c;this.s.stock[k]+=n;this.e('buy',{item:k,n,c});return 0}
  hire(id){const a=ARB.find(a=>a.id===id),s=this.s;if(!a||s.arb.includes(id)||s.money<a.p)return 'poor';s.money-=a.p;this.day.cost+=a.p;s.arb.push(id);this.crew[id]={n:a.n,npc:1,who:a.who,col:a.col};this.e('hire',{id});return 0}
- upgrade(k){const u=UP[k],s=this.s;if(s.up[k]||s.money<u.p)return false;s.money-=u.p;this.day.cost+=u.p;s.up[k]=1;if(MENU[k]&&!s.menu.includes(k))s.menu.push(k);if(u.top)s.tops.push(k);for(const x of u.also||[])s.tops.push(x);if(u.top)s.stock[k]+=8;if(k==='tonkotsu'){s.pots[1]={w:20,q:38,heat:0,sc:.3,bone:1};s.stock.kiku+=8;s.stock.beni+=8}if(k==='seat6'||k==='seat7'||k==='seat8')s.bowls+=2;this.e('up',{up:k});return true}
+ upgrade(k){const u=UP[k],s=this.s;if(s.up[k]||s.money<u.p)return false;s.money-=u.p;this.day.cost+=u.p;s.up[k]=1;if(MENU[k]&&!s.menu.includes(k))s.menu.push(k);if(SIDE[k])s.stock[k]=(s.stock[k]||0)+8;if(u.top)s.tops.push(k);for(const x of u.also||[])s.tops.push(x);if(u.top)s.stock[k]+=8;if(k==='tonkotsu'){s.pots[1]={w:20,q:38,heat:0,sc:.3,bone:1};s.stock.kiku+=8;s.stock.beni+=8}if(k==='seat6'||k==='seat7'||k==='seat8')s.bowls+=2;this.e('up',{up:k});return true}
  // 仕込みの 時間を まとめて 進める（朝・中休み・夜ふけ）
  simmer(sec){for(let i=0;i<2;i++)for(let t=0;t<sec;t+=1)this.potStep(this.s.pots[i],i,1)}
  mkSpots(){const n=Math.min(14,3+Math.round(this.day.n*.5));this.spots=[];for(let i=0;i<n;i++)this.spots.push({id:'s'+i,x:-2.2+this.R()*4.2,z:1.5+this.R()*(this.nwin()?.6:1.2),r:.10+this.R()*.10,a:1,k:i%3});for(let i=0;i<Math.min(3,1+n/4|0);i++)this.spots.push({id:'k'+i,x:-1.8+this.R()*3.4,z:-.75-this.R()*.45,r:.12,a:1,k:1,kit:1})}
  wipe(sp){sp.a=Math.max(0,sp.a-.5);if(sp.a<=0){this.spots.splice(this.spots.indexOf(sp),1);this.s.clean=Math.min(100,this.s.clean+5);this.e('wiped',{left:this.spots.length})}}
  endDay(){const s=this.s,D=this.day;const rent=2200+(this.nbar()-5)*250+(s.up.win?300:0),wage=ARB.filter(a=>s.arb.includes(a.id)).reduce((q,a)=>q+a.wage,0),gas=600+s.pots.reduce((a,p)=>a+(p.heat?250:0),0);D.rent=rent;D.gas=gas;D.wage=wage;s.money-=rent+gas+wage;s.clean=cl(s.clean-this.spots.length*4-this.dirty*1.5-D.n*.6+4,20,100);D.avg=D.sat.length?D.sat.reduce((a,b)=>a+b,0)/D.sat.length:0;D.profit=D.sales-D.buy-rent-gas-wage;D.bad={};if(!s.up.fridge)for(const k of['negi','moyashi']){const v=Math.floor(s.stock[k]*.5);if(v){s.stock[k]-=v;D.bad[k]=v}}
-  s.pots.forEach((p,i)=>{if(p.w>0){const h=p.heat?1:0;p.w=Math.max(0,p.w-h*2.5);if(h)p.q=Math.min(100,p.q+(100-p.q)*.24*Math.min(1,p.bone));else p.q=Math.max(0,p.q-7);p.bone=Math.max(.15,p.bone-.38);p.sc=Math.min(1,p.sc+.35)}});this.dirty=0;for(const x of this.seats){x.dish=null;x.mess=0;x.money=0}this.bowls.fill(null);this.pass.fill(null);this.hand={};this.holes.fill(null);s.hist.push({d:s.day,sales:D.sales,profit:D.profit,n:D.n,avg:Math.round(D.avg),rep:+s.rep.toFixed(2)});if(s.hist.length>60)s.hist.shift();s.best=Math.max(s.best,D.sales);
+  s.pots.forEach((p,i)=>{if(p.w>0){const h=p.heat?1:0;p.w=Math.max(0,p.w-h*2.5);if(h)p.q=Math.min(100,p.q+(100-p.q)*.24*Math.min(1,p.bone));else p.q=Math.max(0,p.q-7);p.bone=Math.max(.15,p.bone-.38);p.sc=Math.min(1,p.sc+.35)}});this.dirty=0;for(const x of this.seats){x.dish=null;x.mess=0;x.money=0}this.bowls.fill(null);this.pass.fill(null);this.pan=null;this.hand={};this.holes.fill(null);s.hist.push({d:s.day,sales:D.sales,profit:D.profit,n:D.n,avg:Math.round(D.avg),rep:+s.rep.toFixed(2)});if(s.hist.length>60)s.hist.shift();s.best=Math.max(s.best,D.sales);
   s.pfs+=D.perfect;D.goals=[];while(GOAL[s.goal]&&GOAL[s.goal].f(s,D)){s.money+=GOAL[s.goal].r;D.goals.push(s.goal++)}
   let help=0;if(s.money<3000){help=6000-Math.min(3000,s.money);s.money+=help}D.help=help;s.day++;s.seed=(s.seed*31+7)%1e6|0;return D}
 }
@@ -189,6 +207,8 @@ export const OPS={
  amt:(S,p,b,v)=>{const q=B(S,b);if(!q)return 'gone';if(q.soup>0)return 'late';q.amt=cl(+v||0,0,1.15);return 0},
  // スープは「ここまで 入れた」で 送る（同じ物が 2回 とどいても ふえない）
  pour:(S,p,b,pot,to)=>{const q=B(S,b);if(!q)return 'gone';const a=Math.min(1.3,+to||0)-q.soup;q.w=p;if(a>0)S.pourSoup(q,pot,a);return 0},
+ rice:(S,p,id)=>{const e=S.findB(id)||S.rice(id);if(e&&e.id)e.w=p;return e},beer:(S,p,id)=>{const e=S.findB(id)||S.beer(p,id);if(e&&e.id)e.w=p;return e},gyup:(S,p,id)=>{const e=S.findB(id)||S.gyUp(p,id);if(e&&e.id)e.w=p;return e},gyon:S=>S.gyOn(),
+ foam:(S,p,b,v)=>{const q=B(S,b);if(!q||q.type!=='beer')return 'gone';q.soup=cl(+v||0,0,1.25-q.amt);return 0},
  lift:(S,p,i,sh,b)=>S.lift(i,cl(+sh||0),b?B(S,b):null),
  top:(S,p,k,b,n)=>{const q=B(S,b);if(!q)return 'gone';q.w=p;if(n&&(q.tops[k]||0)>=n)return q;return S.top(k,q)},
  serve:(S,p,b,c)=>{const q=B(S,b),w=C(S,c);if(!q||!w)return 'gone';return S.serve(q,w)},

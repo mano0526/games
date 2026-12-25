@@ -21,4 +21,6 @@ def make(n, base, line, deco, inside):
     sp = (rng.random((h, w)) > .99985).astype(float); sp = np.asarray(Image.fromarray((sp * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.6)), float) / 40; a = a * (1 - np.clip(sp, 0, .7)[..., None]) + np.array([.20, .13, .08]) * np.clip(sp, 0, .7)[..., None]
     foot = 1 - sm(.10, .16, y)[:, None]; a = a * (1 - foot[..., None] * .75) + np.array([.42, .34, .25]) * foot[..., None] * .75   # 高台は 土の色
     r = .13 + .05 * sm(-.5, 1.5, noise(w, h, 1.4, seed=303)) + .4 * foot; scr = sm(.60, .75, y)[:, None] * sm(.8, 1.6, noise(w, h, .5, .3, 3, seed=304)) * .12; save(n + '_c', a); save(n + '_r', np.repeat((r + scr)[..., None], 3, 2))
-make('bowl0', (.80, .755, .66), (.50, .055, .035), 'raimon', True); make('bowl1', (.36, .045, .030), (.70, .58, .36), 'line', False); make('bowl2', (.74, .745, .73), (.05, .10, .30), 'wave', False); make('bowl3', (.075, .068, .062), (.42, .30, .16), 'line', False)
+ONLY = sys.argv[1:]
+if not ONLY or 'donb' in ONLY: make('donb', (.055, .040, .030), (.36, .17, .06), 'line', False)
+if not ONLY: make('bowl0', (.80, .755, .66), (.50, .055, .035), 'raimon', True); make('bowl1', (.36, .045, .030), (.70, .58, .36), 'line', False); make('bowl2', (.74, .745, .73), (.05, .10, .30), 'wave', False); make('bowl3', (.075, .068, .062), (.42, .30, .16), 'line', False)

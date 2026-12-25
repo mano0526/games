@@ -769,6 +769,7 @@ function buildIcons() {
   S(I.raw_chicken, R_DRUM, { m: '#f2b8a6', l: '#f9d5c8', d: '#b0705f', b: '#f2efe6' });
   S(I.cooked_chicken, R_DRUM, { m: '#c98a45', l: '#e0aa66', d: '#7a4d20', b: '#f2efe6' });
   S(I.feather, ['', '...........dd...', '.........ddlld..', '........dllllmd.', '.......dlllmmd..', '......dlllmmd...', '.....dllmmmd....', '....dllmmmd.....', '....dlmmdd......', '...dqmdd........', '..dq.d..........', '.dq.............', '.q..............', '', '', ''], { l: '#ffffff', m: '#d9dde3', d: '#9aa1ab', q: '#c9c0a8' });
+  S(I.hachimitsu, ['', '', '.....tttttt.....', '....tTTTTTTt....', '.....dddddd.....', '....dllmmmmd....', '...dlwlmmmmsd...', '...dlwmmmmmsd...', '...dlwppppmsd...', '...dlmppppmsd...', '...dlmppppmsd...', '...dmmmmmmssd...', '....dmmmsssd....', '.....dddddd.....'], { t: '#7a5230', T: '#b07c46', d: '#8a5208', l: '#ffd66a', m: '#f2a722', s: '#d1850f', w: '#fff4cc', p: '#f7ecd0' });
   S(I.bowl, R_BOWL, { m: '#8a6238', l: '#5e4124', s: '#6e4c29', d: '#3d2a16' });
   const stew = R_BOWL.slice(); stew[7] = '.dllxllllxllllld'; stew[5] = '......w...w.....'; stew[4] = '.......w...w....';
   S(I.mushroom_stew, stew, { m: '#8a6238', l: '#b5651d', s: '#6e4c29', d: '#3d2a16', x: '#d63a2f', w: '#e8e8e8' });
