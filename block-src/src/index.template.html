@@ -213,6 +213,10 @@ p { margin: 0 0 8px; }
 .btn.pri { background: var(--accent); color: #2b1c08; border-color: #ffe08a var(--accent-lo) var(--accent-lo) #ffe08a; }
 .btn.pri:hover { background: #ffc552; }
 .btn.bad { color: #ffb4a4; }
+.pf { outline: 4px solid #ffd84a !important; outline-offset: 1px; box-shadow: 0 0 0 7px rgba(0,0,0,.75) !important; z-index: 5; } .pad .btn:focus-visible:not(.pf) { outline: none; } #app.pad { cursor: none; }
+#app.pad #menu { padding-bottom: 48px; }
+#padBar { position: fixed; left: 50%; bottom: 6px; transform: translateX(-50%); display: flex; gap: 14px; padding: 5px 12px; background: rgba(12,10,8,.9); border: 2px solid #000; color: #fff; font-size: 14px; white-space: nowrap; pointer-events: none; z-index: 60; } #padBar[hidden], #padDot[hidden] { display: none; } #padBar kbd { margin-right: 5px; }
+#padDot { position: fixed; border: 3px solid #ffd84a; outline: 2px solid #000; box-sizing: border-box; pointer-events: none; z-index: 60; }
 .btn:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .btn[disabled] { opacity: .45; cursor: default; }
 .btn.sm { min-height: 34px; padding: 2px 10px; font-size: 14px; }
@@ -649,4 +653,5 @@ kbd { font-family: var(--font-display); background: var(--slot); border: 2px sol
   </div>
   <div id="cursorItem"><i></i><b></b></div>
   <div id="tip"></div>
+  <div id="padBar" hidden></div><div id="padDot" hidden></div>
 </div>

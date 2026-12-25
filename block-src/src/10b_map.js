@@ -278,6 +278,7 @@ const map = {
       ctx.lineWidth = 4 * u; ctx.strokeStyle = '#000'; ctx.strokeRect(sx - k, sy - k, k * 2, k * 2); ctx.lineWidth = 2 * u; ctx.strokeStyle = '#ffe08a'; ctx.strokeRect(sx - k, sy - k, k * 2, k * 2);
     }
     this.marks(ctx, x0, z0, z, W, H, false, u);
+    if (PAD.on && !this.sel) { ctx.fillStyle = '#000'; ctx.fillRect(W / 2 - 11 * u, H / 2 - 2 * u, 22 * u, 4 * u); ctx.fillRect(W / 2 - 2 * u, H / 2 - 11 * u, 4 * u, 22 * u); ctx.fillStyle = '#ffe08a'; ctx.fillRect(W / 2 - 10 * u, H / 2 - u, 20 * u, 2 * u); ctx.fillRect(W / 2 - u, H / 2 - 10 * u, 2 * u, 20 * u); }
     // ものさし（100マス）と 方角
     const bar = 100 * z, bx = 14 * u, by = H - 16 * u;
     ctx.fillStyle = '#000'; ctx.fillRect(bx - 2 * u, by - 2 * u, bar + 4 * u, 8 * u); ctx.fillStyle = '#fff'; ctx.fillRect(bx, by, bar, 4 * u);

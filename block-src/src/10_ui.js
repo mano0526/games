@@ -5,12 +5,14 @@ const KEY_DEF = { fwd: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 
   hot1: 'Digit1', hot2: 'Digit2', hot3: 'Digit3', hot4: 'Digit4', hot5: 'Digit5', hot6: 'Digit6', hot7: 'Digit7', hot8: 'Digit8', hot9: 'Digit9' };
 const KEY_ACTS = [['fwd', '前へ進む'], ['back', '後ろへ下がる'], ['left', '左へ'], ['right', '右へ'], ['jump', 'ジャンプ（2回で飛ぶ／おりる）'], ['sneak', 'しゃがむ（飛んでいるときは下がる）'], ['sprint', '走る'], ['inv', '持ち物をひらく'], ['drop', '持っている物を1つ捨てる'],
   ['view', '視点を切りかえる'], ['map', '地図'], ['info', '座標の表示を切りかえる'], ['hot1', '持ち物らん 1'], ['hot2', '持ち物らん 2'], ['hot3', '持ち物らん 3'], ['hot4', '持ち物らん 4'], ['hot5', '持ち物らん 5'], ['hot6', '持ち物らん 6'], ['hot7', '持ち物らん 7'], ['hot8', '持ち物らん 8'], ['hot9', '持ち物らん 9']];
+const PAD_DEF = { jump: 0, sneak: 1, swap: 2, inv: 3, prev: 4, next: 5, use: 6, dig: 7, map: 8, sprint: 10, view: 11, pick: 12, drop: 13 };   // コントローラー（10p_pad.js）
+const PAD_ACTS = [['dig', 'こわす・攻撃'], ['use', '置く・使う'], ['jump', 'ジャンプ（2回で飛ぶ／おりる）'], ['sneak', 'しゃがむ'], ['sprint', '走る'], ['inv', '持ち物をひらく'], ['prev', '持ち物らん 左へ'], ['next', '持ち物らん 右へ'], ['swap', 'さっきの物に もちかえる'], ['pick', '見ているブロックを 手に'], ['map', '地図'], ['view', '視点を切りかえる'], ['drop', '1つ捨てる']];
 const SET_DEF = { viewDist: 8, gfx: -1, quality: 1, fov: 75, bright: 3, autoQ: false, fpsCap: 0, clouds: true, farView: true, rainFx: true, fancyLeaves: true, particles: 2, bobbing: true, handShow: true, hudScale: 1, showInfo: true, showFps: false, nameTags: true, view: 0, goal: true, minimap: true,
-  sens: 12, touchSens: 12, invertY: false, autoJump: false, sprintTap: true, sneakToggle: false, swapMouse: false, touchSize: 1, holdMs: 330,
+  sens: 12, touchSens: 12, invertY: false, autoJump: false, sprintTap: true, sneakToggle: false, swapMouse: false, padSens: 10, padAssist: true, rumble: true, touchSize: 1, holdMs: 330,
   master: 10, sfx: 7, music: 5, touchInit: false, look: [0, 0, 0, 1, 0] };
-const settings = Object.assign({}, SET_DEF, { look: SET_DEF.look.slice(), keys: Object.assign({}, KEY_DEF) });
+const settings = Object.assign({}, SET_DEF, { look: SET_DEF.look.slice(), keys: Object.assign({}, KEY_DEF), pad: Object.assign({}, PAD_DEF) });
 function loadSettings() {
-  try { const s = JSON.parse(localStorage.getItem('kk_settings') || 'null'); if (s) { const k = s.keys; delete s.keys; Object.assign(settings, s); if (k && typeof k === 'object') for (const a in KEY_DEF) if (typeof k[a] === 'string') settings.keys[a] = k[a]; } } catch (e) { }
+  try { const s = JSON.parse(localStorage.getItem('kk_settings') || 'null'); if (s) { const k = s.keys, pd = s.pad; delete s.keys; delete s.pad; if (pd && typeof pd === 'object') for (const a in PAD_DEF) if (pd[a] >= 0 && pd[a] < 32) settings.pad[a] = pd[a] | 0; Object.assign(settings, s); if (k && typeof k === 'object') for (const a in KEY_DEF) if (typeof k[a] === 'string') settings.keys[a] = k[a]; } } catch (e) { }
   settings.look = parseLook(settings.look);
 }
 function saveSettings() { try { localStorage.setItem('kk_settings', JSON.stringify(settings)); } catch (e) { } }
@@ -70,6 +72,10 @@ const SET_TABS = [
     { k: 'touchSize', t: 'range', name: 'タッチボタンの大きさ', min: 0.8, max: 1.4, step: 0.1, fmt: v => Math.round(v * 100) + '%' },
     { k: 'holdMs', t: 'range', name: '長押しでこわし始めるまで', min: 200, max: 600, step: 10, fmt: v => (v / 1000).toFixed(2) + '秒' }] },
   { id: 'keys', name: 'キー', items: [] },
+  { id: 'pad', name: 'コントローラー', items: [
+    { k: 'padSens', t: 'range', name: '視点の速さ（コントローラー）', min: 2, max: 30, step: 1, fmt: v => v + '' },
+    { k: 'padAssist', t: 'tog', name: 'ねらいの手助け', desc: '生き物を ねらっている間だけ、視点が ゆっくり動きます' },
+    { k: 'rumble', t: 'tog', name: 'ふるえ' }] },
   { id: 'audio', name: '音', items: [
     { k: 'master', t: 'range', name: '全体の音量', min: 0, max: 10, step: 1, fmt: v => v + '' },
     { k: 'sfx', t: 'range', name: '効果音', min: 0, max: 10, step: 1, fmt: v => v + '' },
@@ -374,6 +380,7 @@ const ui = {
     body.addEventListener('input', (e) => { const el = e.target; if (el.type !== 'range') return; const it = this.setItem(el.dataset.k); settings[it.k] = +el.value; el.nextElementSibling.textContent = it.fmt(settings[it.k]); applySettings(); });
     body.addEventListener('click', (e) => {
       const b = e.target.closest('.btn'); if (!b) return; sfx('click');
+      if (b.dataset.pad) { if (!PAD.on) { this.toast('コントローラーの ボタンを 1回 おしてから えらんでください', 3); return; } PAD.key = PAD.key === b.dataset.pad ? null : b.dataset.pad; this.paintSettings(); return; }
       if (b.dataset.key) { this.keyWait = this.keyWait === b.dataset.key ? null : b.dataset.key; this.paintSettings(); return; }
       const it = this.setItem(b.dataset.k); if (!it) return;
       if (it.t === 'tog') settings[it.k] = !settings[it.k];
@@ -383,7 +390,7 @@ const ui = {
     });
     $('bSetReset').addEventListener('click', () => {
       sfx('click'); const tab = SET_TABS.find(t => t.id === this.setTab);
-      if (tab.id === 'keys') settings.keys = Object.assign({}, KEY_DEF); else for (const it of tab.items) if (it.k) settings[it.k] = SET_DEF[it.k];
+      if (tab.id === 'pad') settings.pad = Object.assign({}, PAD_DEF); if (tab.id === 'keys') settings.keys = Object.assign({}, KEY_DEF); else for (const it of tab.items) if (it.k) settings[it.k] = SET_DEF[it.k];
       this.keyWait = null; applySettings(); saveSettings(); this.paintSettings(); this.toast('「' + tab.name + '」を最初の設定にもどしました');
     });
   },
@@ -405,6 +412,7 @@ const ui = {
       else h += '<div class="srow"><span></span><button class="btn sm" type="button" data-k="' + key + '">' + esc(it.name) + '</button></div>';
       if (it.desc) h += '<p class="dim sdesc">' + esc(it.desc) + '</p>';
     }
+    if (tab.id === 'pad') h += PAD.rows();
     body.innerHTML = h;
   },
   // キー設定：待っているときに押されたキーを割り当てる。同じキーを使っていた動作とは入れかえる
@@ -871,7 +879,7 @@ const ui = {
       const c = e.code, K = settings.keys;
       if (game.state === 'playing' || game.state === 'paused') { if (c === 'Space' || c === 'Tab' || c === 'F3' || c === 'F5' || c.startsWith('Arrow') || c === 'Quote' || c === 'Slash' || Object.values(K).includes(c)) e.preventDefault(); }
       if (e.repeat) return;
-      keys[c] = true;
+      keys[c] = true; PAD.off();
       if (c === 'Escape') { if (this.screen) this.close(); else if (this.menu && this.menuStack.length) this.back(); else if (game.state === 'playing') game.pause(); else if (game.state === 'paused' && performance.now() - game.pausedAt > 350) game.resume(); return; }
       if (game.state !== 'playing') return;
       if (c === K.inv) { this.toggleInv(); return; }
@@ -890,6 +898,7 @@ const ui = {
     });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; if (e.code === settings.keys.fwd) sprintLatch = false; });
     window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouseL = mouseR = false; sprintLatch = false; });
+    window.addEventListener('mousedown', () => PAD.off(), true);
     cv.addEventListener('mousedown', (e) => {
       if (game.state !== 'playing' || this.screen || touchSt.touchUsed && e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return;
       audio.unlock();
@@ -968,7 +977,7 @@ const ui = {
     input.sprint = !!keys[K.sprint] || sprintLatch || (touchSt.mag > 0.94 && touchSt.sy < -0.75);
     const ar = 2.0 * dt;
     if (keys.ArrowLeft) input.lookDX -= ar; if (keys.ArrowRight) input.lookDX += ar; const iy = settings.invertY ? -1 : 1; if (keys.ArrowUp) input.lookDY -= ar * 0.8 * iy; if (keys.ArrowDown) input.lookDY += ar * 0.8 * iy;
-    if (!pointerLocked && !touchSt.touchUsed && game.state === 'playing' && !this.screen && document.hasFocus()) {
+    if (!pointerLocked && !PAD.on && !touchSt.touchUsed && game.state === 'playing' && !this.screen && document.hasFocus()) {
       // マウスを固定できないとき：画面の端に寄せると回り続ける
       const ex = Math.abs(mouseNdc[0]) > 0.84 ? Math.sign(mouseNdc[0]) * (Math.abs(mouseNdc[0]) - 0.84) / 0.16 : 0, ey = Math.abs(mouseNdc[1]) > 0.8 ? Math.sign(mouseNdc[1]) * (Math.abs(mouseNdc[1]) - 0.8) / 0.2 : 0;
       if (this._edgeOn) { input.lookDX += clamp(ex, -1, 1) * 2.4 * dt; input.lookDY -= clamp(ey, -1, 1) * 1.6 * dt; }
@@ -981,12 +990,12 @@ const ui = {
       if (!anyBreak) { if (touchSt.rayHold > 0) { if (--touchSt.rayHold === 0) input.rayNdc = null; } else if (!input.tapPending) input.rayNdc = null; }
     }
     input.breakHeld = mouseL || touchSt.brk || anyBreak;
-    input.useHeld = mouseR || touchSt.use;
+    input.useHeld = mouseR || touchSt.use; PAD.poll(dt);
   }
 };
 // マウスを画面に固定する。gesture: クリックなどの操作から呼ばれたか
 function requestLock(gesture) {
-  if (touchSt.touchUsed) return;
+  if (touchSt.touchUsed || PAD.on) return;
   const cv = $('gl');
   try { cv.focus({ preventScroll: true }); const p = cv.requestPointerLock(); if (p && p.catch) p.catch(() => { if (gesture) ui._edgeOn = true; }); } catch (e) { if (gesture) ui._edgeOn = true; }
   if (gesture) setTimeout(() => { if (!pointerLocked && game.state === 'playing' && !ui.screen) { ui._edgeOn = true; ui.hint('マウスを動かすと見回せます（画面の端に寄せると回り続けます。矢印キーでも回せます）'); setTimeout(() => ui.hint(''), 7000); } }, 900);
@@ -1001,6 +1010,7 @@ function howtoHtml() {
 <dd>${k('hot1')}〜${k('hot9')} かホイールで持ち物を選ぶ ／ ${k('inv')} 持ち物 ／ ${k('drop')} 捨てる ／ ${k('view')} 視点の切りかえ ／ <kbd>Esc</kbd> メニュー</dd>
 <dd>${k('map')} 地図（歩いた所が描かれていきます。クリックで しるしを置けます）</dd>
 <dd>キーの割り当ては「設定」の「キー」で変えられます</dd>
+${PAD.help()}
 <dt>スマホ・タブレット</dt>
 <dd>左下のスティックで歩き、画面をなぞって見回します</dd>
 <dd>ブロックを長押しでこわす、軽くタップで置く・使う。右下のボタンでも同じことができます</dd>
