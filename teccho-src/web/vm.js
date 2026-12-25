@@ -1,9 +1,10 @@
 // 自分の目線の 腕と銃：慣性・反動・リロード・持ちかえ
-import * as T from 'three';import {Rig,Gun,HOLD,MUZ,EJ,skinMats,D_,damp} from './rig.js';import {WP} from './game.js';import {cl,mix} from './phys.js';import {nadeGroup} from './gear.js';
+import * as T from 'three';import {attGun,skinGun,SUL,Rig,Gun,HOLD,MUZ,EJ,skinMats,D_,damp} from './rig.js';import {WP} from './game.js';import {cl,mix} from './phys.js';import {nadeGroup} from './gear.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);const sm=(a,b,t)=>{t=cl((t-a)/(b-a));return t*t*(3-2*t)},pu=(a,b,c,d,t)=>sm(a,b,t)*(1-sm(c,d,t));
 class Sp{constructor(k,c){this.k=k;this.c=c;this.x=0;this.v=0}step(dt,t=0){const n=Math.max(1,Math.ceil(dt/.008));for(let i=0;i<n;i++){const h=dt/n;this.v+=((t-this.x)*this.k-this.v*this.c)*h;this.x+=this.v*h}return this.x}}
 export class View{
  constructor(g){this.g=g;this.r=new Rig();const [M]=skinMats(g,0,1);M.uniforms.uB.value=this.r.u;this.m=new T.Mesh(g.geo.arms,M);this.m.frustumCulled=false;g.st.add(this.m);this.guns={};for(const w in WP){this.guns[w]=new Gun(g,w,true);this.guns[w].show(false)}this.s={z:new Sp(260,20),p:new Sp(190,15),y:new Sp(190,15),r:new Sp(170,14),lx:new Sp(120,13),ly:new Sp(120,13),j:new Sp(110,11),sx:new Sp(90,12)};this.ph=0;this.run=0;this.wall=0;this.cy=9;this.w='ar';this.L=new T.Matrix4();this.mz=V();this.ej=V();this.nk={};for(const k of['f','s','b']){const o=this.nk[k]=nadeGroup(g,k,true);o.matrixAutoUpdate=false;o.visible=false;g.st.add(o)}this.hk=0;this.show(0)}
+ fit(at,col){for(const w in this.guns){attGun(this.guns[w],at[w]);skinGun(this.guns[w],col[w])}}
  show(v){this.vis=v;this.m.visible=!!v;if(!v)for(const k in this.nk)this.nk[k].visible=false;for(const k in this.guns)this.guns[k].show(!!v&&k===this.w)}
  kick(w){const K={ar:[1.0,.55,.4],sg:[2.5,2.1,1.1],sn:[2.8,1.7,.9],sm:[.75,.35,.35],mg:[1.35,.62,.55],pi:[1.3,1.7,.6]}[w];this.s.z.v+=K[0]*1.05;this.s.p.v+=K[1]*1.5;this.s.y.v+=(Math.random()-.5)*K[2]*1.3;this.s.r.v+=(Math.random()-.5)*K[2]*2.6;if(w==='sg'||w==='sn')this.cy=0;else this.bt=1}
  step(dt,m,cam,o){const g=this.g,W=WP[m.w],S=this.s;if(this.w!==m.w){this.w=m.w;this.show(this.vis)}const G=this.guns[m.w],H=HOLD[m.w],P=G.parts;const v=Math.hypot(m.vx,m.vz);const a=sm(0,1,m.adsK);this.run=damp(this.run,m.sprint?1:0,m.sprint?9:13,dt);this.ph+=dt*(m.sprint?9.2:v>.3&&!m.air?3.4+v*1.35:0);this.bt=Math.max(0,(this.bt||0)-dt*17);this.cy+=dt;
@@ -33,5 +34,5 @@ export class View{
   // 腕
   const r=this.r,D=D_(),cq=cam.quaternion.clone();const bq=cq.clone().multiply(new T.Quaternion().setFromAxisAngle(V(0,1,0),Math.PI));const ch=D.id.chest;const eye=V(0,1.70,.10);const sh=V(0,0,0);r.R[ch].copy(bq);r.P[ch].copy(D.r[ch]).sub(eye).add(sh).applyQuaternion(bq).add(cam.position);r.set('s0');r.set('s1');const wq=v=>v.applyQuaternion(cq);O.lo=lo;r.trig=m.in.fire?1:0;r.hands(M,H,wq(V(.55,-1,.25)),wq(V(-.35,-1,.15)),O);r.out();
   // 銃口は 見た目の位置（視野のちがいを 直す）
-  const fx=p=>{const q=p.applyMatrix4(this.L);const k=g.V.uVf.value.x;q.x*=k;q.y*=k;return q.applyMatrix4(cam.matrixWorld)};this.mz=fx(V(...MUZ[m.w]));this.ej=fx(V(...EJ[m.w]));const f=V(0,0,-1).transformDirection(cam.matrixWorld),lm=g.M['lens'+m.w];if(lm){lm.uniforms.uFw.value.set(1,0,0).transformDirection(M);lm.uniforms.uUp.value.set(0,0,1).transformDirection(M)}}
+  const fx=p=>{const q=p.applyMatrix4(this.L);const k=g.V.uVf.value.x;q.x*=k;q.y*=k;return q.applyMatrix4(cam.matrixWorld)};{const z=V(...MUZ[m.w]);if(G.at==='su')z.x+=m.w==='pi'?.13:SUL;this.mz=fx(z)}this.ej=fx(V(...EJ[m.w]));const f=V(0,0,-1).transformDirection(cam.matrixWorld),lm=g.M['lens'+m.w];if(lm){lm.uniforms.uFw.value.set(1,0,0).transformDirection(M);lm.uniforms.uUp.value.set(0,0,1).transformDirection(M)}}
 }

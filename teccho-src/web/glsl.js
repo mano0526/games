@@ -218,7 +218,7 @@ in float vE;
 #endif
 void main(){vec3 V=normalize(cameraPosition-vP),Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec3 alb=uCo,N=Ng;float ro=uRo,me=uMe,ao=1.;
 #ifdef TEX
- alb=pow(texture(tC,vUv).rgb,vec3(2.2));vec3 t=texture(tN,vUv).rgb;N=normalize(cot(Ng,vP,vUv)*nm(t));ro=t.b;me=texture(tM,vUv).r;
+ alb=pow(texture(tC,vUv).rgb,vec3(2.2))*uCo;vec3 t=texture(tN,vUv).rgb;N=normalize(cot(Ng,vP,vUv)*nm(t));ro=t.b;me=texture(tM,vUv).r;
 #else
  float a=vn3(vR*vec3(90.,240.,240.)),b=vn3(vR*vec3(28.)),c=vn3(vR*vec3(700.));float w=smoothstep(.45,1.,vE)*uWr*smoothstep(.50,.85,b*.8+.35*a);alb=mix(alb*mix(.82,1.2,a),vec3(.26,.255,.25),w*.55);me=mix(me,1.,w*.7);ro=mix(clamp(ro+(b-.5)*.22+(c-.5)*.10,.1,1.),.34,w*.7);
  float sc=smoothstep(.93,.97,vn(vec2(vR.x*42.+vR.z*160.,vR.x*900.-vR.z*300.)))*uWr;alb=mix(alb,vec3(.12),sc*.18);ro=mix(ro,.45,sc*.3);float du=smoothstep(.5,.85,vn3(vR*vec3(60.,80.,60.)))*(1.-vE);alb=mix(alb,vec3(.10,.085,.065),du*.05);
