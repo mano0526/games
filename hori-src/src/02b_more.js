@@ -45,3 +45,28 @@ for (const [k, v] of [['yaki', 14], ['nabe', 40], ['kaba', 60], ['sashi', 60], [
 // ===== 鍛える：品の 種類ごとに きたえ方を おぼえる（なくしても 作りなおせば 同じ強さ） =====
 const FMAX = 6, fl = k => (P && P.forge && P.forge[k]) || 0, dm = d => d.dmg * (1 + .1 * fl(d.k)), pw = d => d.pow * (1 + .07 * fl(d.k));
 const canForge = k => ['pick', 'axe', 'sword', 'bow', 'armor', 'spear', 'boom', 'staff'].includes(I[k].kind);
+// ===== 火だねで 目ざめる 鉱石（かならず この順。番号が 保存に 入る） =====
+tile('moonrock', { n: '月の石', hp: 120, nat: true, col: ['#2f3350', '#4d5376', '#717a9f', '#9aa4c4', '#c5cde2', '#eef2fb'] });
+tile('midori', { n: 'みどりがね', hp: 150, tier: 2, nat: true, glow: [.05, .26, .1], ore: ['#0c4a34', '#1f9a5c', '#5fe08a', '#d8ffd0'], base: 'stone' });
+tile('tsuki', { n: '月長石', hp: 190, tier: 3, nat: true, glow: [.2, .26, .42], ore: ['#3b4a8a', '#7f9be6', '#c3d8ff', '#ffffff'], base: 'moonrock' });
+tile('hoshi', { n: '星がね', hp: 260, tier: 3, nat: true, glow: [.55, .4, .1], ore: ['#8a4a08', '#f0a818', '#ffe45a', '#fffbd8'], base: 'obsidian' });
+for (const k of ['moonrock', 'midori', 'tsuki', 'hoshi']) it(k, TD[T[k]].n, 'block', { tile: T[k] });
+const ORE3 = ['midori', 'tsuki', 'hoshi']; it('midori_bar', 'みどりがねの のべ棒', 'mat', { d: '森の火で 目ざめた 金属。生きている。' }); it('tsuki_bar', '月長石の のべ棒', 'mat', { d: '羽のように 軽い。' }); it('hoshi_bar', '星がねの のべ棒', 'mat', { d: '落ちてきた 星の しん。いちばん 硬い。', glow: 1 });
+rc('furnace', 'midori_bar', 1, { midori: 3 }); rc('furnace', 'tsuki_bar', 1, { tsuki: 3 }); rc('furnace', 'hoshi_bar', 1, { hoshi: 3, star: 1 });
+Object.assign(PRICE, { moonrock: 2, midori: 10, tsuki: 22, hoshi: 34, midori_bar: 32, tsuki_bar: 70, hoshi_bar: 120 });
+// --- 槍：ねらった方向へ つく。穂先だけで 当てると 1.5倍 ---
+it('spear_copper', '銅の槍', 'spear', { dmg: 13, use: 26, kb: 5, len: 58, pal: 'copper', d: 'ねらった方向へ つく。穂先だけで 当てると 1.5倍。' }); it('spear_midori', '根の槍', 'spear', { dmg: 24, use: 24, kb: 6, len: 72, pal: 'midori', leech: 2, glow: 1, d: 'いちばん 長い。当てるたび 体力 +2。穂先で 1.5倍。' });
+// --- ブーメラン：行きと 帰りで 2回 当たる。もどるまで 投げられない ---
+it('boom_wood', '木の ブーメラン', 'boom', { dmg: 9, use: 14, spd: 8, out: 20, pal: 'wood', d: '行きと 帰りで 2回 当たる。弾は いらない。' }); it('boom_tsuki', '三日月', 'boom', { dmg: 30, use: 12, spd: 12, out: 26, num: 2, pal: 'tsuki', glow: 1, d: '2まいまで いちどに とぶ。' });
+// --- 灯の杖：まわりが 明るいほど 速く うてる（このゲームの しん） ---
+it('staff_crystal', '水晶の 灯杖', 'staff', { dmg: 15, use: 36, spd: 7, pal: 'purple', glow: 1, d: '光の玉が 敵を おう。まわりが 明るいほど 速く うてる。' }); it('staff_hoshi', '星の 灯杖', 'staff', { dmg: 30, use: 34, spd: 8, num: 2, pal: 'hoshi', glow: 1, d: '玉が 2つ。まわりが 明るいほど 速く うてる。' });
+it('sword_midori', '根の剣', 'sword', { dmg: 23, use: 20, kb: 4, len: 38, pal: 'midori', leech: 1, glow: 1, d: '当てるたび 体力 +1。' }); it('sword_hoshi', '星くだき', 'sword', { dmg: 58, use: 27, kb: 8, len: 50, pal: 'hoshi', shape: 'great', starfall: 1, glow: 1, d: 'ふるたびに ねらった所へ 星が ふる。' });
+it('bow_tsuki', '月の弓', 'bow', { dmg: 24, use: 22, spd: 13, pal: 'tsuki', ghost: 1, glow: 1, d: '矢が 壁を すりぬける。' });
+it('pick_hoshi', '星がねの ツルハシ', 'pick', { pow: 170, use: 9, tier: 5, dmg: 24, pal: 'hoshi', wide: 1, spark: .16, glow: 1, d: 'いちばん 速く、3マスを まとめて くだく。きらめきも 出やすい。' });
+Object.assign(SETS, { midori: { n: 'みどりがねの よろい', d: '敵を たおすと 体力 +6' }, tsuki: { n: '月長石の よろい', d: '空中で もう1回 ジャンプ・ゆっくり おちる' }, hoshi: { n: '星がねの よろい', d: '攻撃 +25%・当てると 星が ふってくる' } });
+{ const D = { midori: [4, 6, 5], tsuki: [6, 7, 6], hoshi: [9, 11, 9] }, N = { midori: 'みどりがね', tsuki: '月長石', hoshi: '星がね' }; Object.assign(AR, D); for (const s in D) { ['かぶと', 'むねあて', 'すねあて'].forEach((n, i) => { const k = ['head', 'body', 'legs'][i] + '_' + s; it(k, N[s] + 'の' + n, 'armor', { slot: i, def: D[s][i], set: s, pal: s }); rc('anvil', k, 1, { [s + '_bar']: [8, 14, 10][i] }); }); } }
+rc('anvil', 'spear_copper', 1, { copper_bar: 6, wood: 8 }); rc('bench', 'boom_wood', 1, { wood: 14, fiber: 4 }); rc('anvil', 'staff_crystal', 1, { crystal: 8, wood: 10, star: 2 });
+rc('anvil', 'spear_midori', 1, { midori_bar: 10, wood: 10 }); rc('anvil', 'sword_midori', 1, { midori_bar: 9, herb: 3 }); rc('anvil', 'boom_tsuki', 1, { tsuki_bar: 9, star: 3 }); rc('anvil', 'bow_tsuki', 1, { tsuki_bar: 10, silk: 10 });
+rc('anvil', 'sword_hoshi', 1, { hoshi_bar: 14, star: 6 }); rc('anvil', 'staff_hoshi', 1, { hoshi_bar: 10, crystal: 10, tsuki_bar: 4 }); rc('anvil', 'pick_hoshi', 1, { hoshi_bar: 14, tsuki_bar: 4 });
+it('call_yomi', '夜の 心臓', 'use', { call: 'yomi', max: 20, d: '夜、大灯籠の 近くで 使うと、夜の主が めざめる。', glow: 1 }); rc('anvil', 'call_yomi', 1, { midori_bar: 3, tsuki_bar: 3, hoshi_bar: 3, ecto: 5 });
+it('acc_dawn', '夜明けの 首かざり', 'acc', { d: '自分が 灯に なる。まわりが 明るく、攻撃 +12%、体力の もどりも はやい。', glow: 1 });
