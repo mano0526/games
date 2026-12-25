@@ -1,0 +1,12 @@
+// コンボ練習の 課題と お手本を作る：node gake/tools/combos.mjs（技の数字を変えたら 必ず 作り直す。つながらなくなった課題は NG と出る）
+import {find} from './combo_find.mjs';import {zip} from '../js/train.js';import {Match,NOIN} from '../js/sim.js';import fs from 'fs';
+const W={
+ kurogane:[['よわ2連',0,'n1 n2'],['打ち上げ 突進',0,'u F'],['打ち上げ 火柱',0,'u Up'],['空中で はさむ',50,'u na F'],['空へ 運ぶ',50,'u ua Up']],
+ shigure:[['よわ3連',0,'n1 n2 n3'],['突きから 走りぬけ',0,'s F'],['3連から 燕',0,'n1 n2 n3 Up'],['空中から 居合',50,'u na N'],['3連 空中 走りぬけ',50,'n1 n2 n3 fa F']],
+ hibana:[['よわ3連',0,'n1 n2 n3'],['3連から 尺玉',0,'n1 n2 n3 F'],['打ち上げ 煙玉',50,'u na B'],['上へ 撃って 尺玉',50,'u ua F'],['火花の 5連',0,'n1 n2 n3 na B']],
+ nagi:[['3連から 飛び蹴り',0,'n1 n2 n3 F'],['横蹴りから 落とし鷹',0,'s na B'],['落として もう1回',50,'u na B na'],['足ばらいから 5連',50,'dn na B na F'],['風の 6連',50,'n1 n2 n3 na B na']],
+ misaki:[]};
+const only=process.argv[2];const f=new URL('../js/combos.js',import.meta.url).pathname;let old={};try{old=(await import(f)).COMBOS;}catch(e){}
+const out={};for(const k in W){if(only&&k!==only){if(old[k])out[k]=old[k];continue;}if(!W[k].length)continue;out[k]=[];const C={};for(const [n,h,q] of W[k]){const s=q.split(' ');const L=C[h]||(C[h]=find(k,h,6,60));const v=L.filter(v=>v.n.join()===s.join()).sort((a,b)=>a.inp.length-b.inp.length)[0];if(!v){console.log('NG',k,n,q);continue;}
+  const M=new Match([{key:k},{key:'shigure'}],{train:true,seed:1,stage:2});const a=M.f[0],e=M.f[1];a.x=-1;e.x=.2;a.dir=1;e.dir=-1;e.hibi=h;let ok=0;for(let t=0;t<v.inp.length+20;t++){M.step([v.inp[t]||NOIN,NOIN]);if(e.cl.join()===s.join())ok=1;}console.log(ok?'OK':'NG',k,n,q,v.d.toFixed(0)+'%');if(ok)out[k].push({n,h,q:s,d:Math.round(v.d),i:zip(v.inp)});}}
+fs.writeFileSync(f,'// 自動で作った物（gake/tools/combos.mjs）。n 名前・h はじめの ひび・q 技の順・d ひびの合計・i お手本の入力\nexport const COMBOS='+JSON.stringify(out).replace(/\},\{/g,'},\n {')+';\n');
