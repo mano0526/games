@@ -1,5 +1,9 @@
 import{build}from'esbuild';import{readFileSync,writeFileSync}from'fs';
-const r=await build({entryPoints:['src/main.js'],bundle:true,minify:true,format:'iife',target:'es2020',write:false,legalComments:'none',loader:{'.bin':'binary','.hdr':'binary','.jpg':'binary','.webp':'binary','.woff2':'binary'}});
+// 素材は 文字にして うめこむ。体のデータ（キャラ.bin）は 使う時に はじめて ほどく＝早く始まる
+const DEC=`export const dec=s=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);const b=atob(s),n=b.length,o=new Uint8Array(n);for(let i=0;i<n;i++)o[i]=b.charCodeAt(i);return o}`;
+const asset={name:'asset',setup(b){b.onResolve({filter:/^dec64$/},()=>({path:'dec64',namespace:'dec'}));b.onLoad({filter:/.*/,namespace:'dec'},()=>({contents:DEC,loader:'js'}));
+  b.onLoad({filter:/\.(bin|hdr|jpg|webp|woff2)$/},a=>{const s=readFileSync(a.path).toString('base64'),lazy=/\.bin$/.test(a.path)&&!/clips\.bin$/.test(a.path);return{contents:`import{dec}from'dec64';export default ${lazy?'()=>':''}dec('${s}')`,loader:'js'}})}};
+const r=await build({plugins:[asset],entryPoints:['src/main.js'],bundle:true,minify:true,format:'iife',target:'es2020',write:false,legalComments:'none'});
 const js=r.outputFiles[0].text.replace(/<\/script/g,'<\\/script'),h=readFileSync('index.template.html','utf8').replace('/*JS*/',()=>js);
 writeFileSync('../fight.html',h);console.log('fight.html',(h.length/1024|0)+'KB');
 

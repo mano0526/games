@@ -36,7 +36,7 @@ export class Rig{
     const U=snap(up),F=fw.clone().addScaledVector(U,-fw.dot(U)).normalize(),X=new V().crossVectors(U,F);
     this.fix.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(X,U,F)).invert();
     this.group.updateMatrixWorld(true);
-    const box=new T.Box3();obj.traverse(o=>{if(o.isMesh){if(o.isSkinnedMesh){o.skeleton.update();o.computeBoundingBox();const b=o.boundingBox.clone().applyMatrix4(o.matrixWorld);box.union(b)}else box.expandByObject(o)}});
+    const box=new T.Box3();obj.traverse(o=>{if(o.isMesh){if(o.isSkinnedMesh){if(!o.boundingBox){o.skeleton.update();o.computeBoundingBox()}const b=o.boundingBox.clone().applyMatrix4(o.matrixWorld);box.union(b)}else box.expandByObject(o)}});
     const s=height/(box.max.y-box.min.y);this.fix.scale.setScalar(s);const c=wp(by.hips);this.fix.position.set(-c.x*s,-box.min.y*s,-c.z*s);this.group.updateMatrixWorld(true);
     // もとの位置と向きを おぼえる
     this.R=new Map();const keep=b=>{if(b&&!this.R.has(b))this.R.set(b,{p:wp(b),q:b.getWorldQuaternion(new Q())})};

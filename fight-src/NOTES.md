@@ -61,6 +61,7 @@
 - インパクト：背中に 墨と朱の うず（`fxmesh.js` の `Ink`。光ではなく「塗り」なので 明るい夕日でも消えない。キャラの後ろに置く）、頭上に筆の「衝」、出した瞬間 7コマ止める、当たると 墨の しぶき。
 - 3人目 ツバキ（けり技・空中の急降下げり `a`。`dive`・`lr`）、4人目 ゴウザン（クマ。ガードできない つかみ技 `gr:[間合い,高さ]`、がまん `ar`、つっぱりで 弾をはじく）。体は `model/chars.py`、まとめは `model/pack.py`。キャラを足す時は：sim の `CH`、pose の `CM`、training の `TRIAL`、audio の `VO`、hud の顔、main の `HEIGHT`・`SKIN`・`ARC`、書体。
 - 5人目 ワダツ（ワニ。遠くで戦う型。sim の番号 4）。水弾は 上（`n`、`proj.y:1500`＝しゃがむと当たらない）と 下（`f`、`proj.y:330`・`lv:'l'`＝立ちガード不可・とべば よけられる）。のけぞり中だけは 上の弾も 低い姿勢の相手に当たる（`hurt` の `pj`。これがないと しゃがみ攻撃から つながらない）。高さが600以上ちがう弾どうしは すれちがう。しっぽ技は pose.js の `{tail:[腰の沈み, しっぽの上げ下げ, ふみこみ, 当たる瞬間の ずらし角]}`＝体を半回転させて しっぽを相手へ向ける（`tailPose`、`Look.draw` で しっぽの骨へ）。口は `Jaw` の骨（`jawOf`）。`{bite}`＝かみつき、`{spit:1|2}`＝水はき（弾の光・大水流は 口から出る）。体は `model/croc.py`、うろこは realbody.js の `scl`（種類7）。奥義 `s3` は つかみ＋`rl:44`（`thT` で 14コマ目を 44コマ のばし、`rollOf` の角度で 2人とも 前後の軸まわりに 3回転。`Look.draw`）。しくみの試験 `test/x_wani.mjs`。
+- 始まりを速くするため（2026-12-25）：キャラの体のデータは 使う時に はじめて ほどく（build.mjs の asset）。体の大きさ（boundingBox／boundingSphere）は realbody.js が 先に入れる。式の点検 `checkShaderErrors` は 試験の時だけ（手で見る時は `?dbg`）。
 - 体の向き（`g.rotation`）は 必ず `set(0,y,0)` で入れる。`rotation.y=` だけだと、前のコマの 向きから x・z に 180度が 残って 裏返ることがある（2026-12-25 に直した。回る技の とちゅうで 体が反対を向いていた）。
 - キャラを足す時：sim `CH`／pose `CM`・登場・勝ち／training `TRIAL`・`jumpGap`／audio `VO`／hud の顔（`assets/face_N.webp`、`node test/face.cjs`）／main `HEIGHT`・`SKIN`・`BIN`／solo `COL`・`SAY`（全員分に1つずつ足す）／書体／`test/all.sh` の combo と lv。強さは `node test/bal.mjs 番号 番号`。
 - 舞台：`stage.js` の `LK`（夕ぐれ／夜の雨／雪の朝）。同じ絵を 色・天気・明かりで 作り分ける。アーケードは 進むほど 夕→夜→朝。
