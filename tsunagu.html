@@ -2511,7 +2511,7 @@ const Furi = {
   end(o) { const g = o.g.position; W.scene.remove(o.g); Fx.burst(g.x, g.y, g.z, ['#b9b2a6', '#7d766d', '#e8e0d0'], 30, 7); Game.drops(PROP[o.n.k].drop, g.x, Math.max(g.y, W.h(g.x, g.z, g.y + 1) + .4), g.z); Quest.on('gather', o.n.k); },
   drop() { const o = this.on; if (!o) return; this.on = null; this.end(o); Au.play('land'); Au.play('mine'); Fx.quake(.25); },
   dizzy() { this.drop(); this.dz = 1.6; P.hurtT = 1.1; P.vel.x = P.vel.z = 0; Fx.num(P.pos, '目が まわった…', '#ff8a6a', 1.3, 2.3); Au.play('hurt'); },
-  hint() { const o = this.on, l = `<kbd>${In.label('atk') || 'たたく'}</kbd>`; return `<div>${l}${this.just() ? '<b style="color:var(--go)">いまだ！ はなす</b>' : o.u > FU.full ? '目が まわる！ 早く はなす' : '輪が かさなったら はなす'}</div>`; }
+  hint() { const o = this.on, t = In.dev === 'touch' ? '「たたく」で ' : '', l = `<kbd>${In.label('atk') || 'たたく'}</kbd>`; return `<div>${l}${this.just() ? '<b style="color:var(--go)">いまだ！ ${t}はなす</b>' : o.u > FU.full ? '目が まわる！ 早く はなす' : `輪が かさなったら ${t}はなす`}</div>`; }
 };
 const _fua = new T.Vector3();
 QUESTS.push({ t: '岩を 綱で ふり回して 投げる', h: 'use', on: 'furi', n: 2, rw: { rope2: 4, stone: 20 }, tip: '岩の そばで「調べる」。輪が かさなったら こうげきボタンで はなす' });
