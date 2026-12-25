@@ -118,6 +118,8 @@ float cloudSh(vec3 p){
 }`;
 // 光のあて方。al＝もとの色、n＝でこぼこ入りの向き、ng＝面の向き、sky/blk＝明るさ 0〜1、sh＝影、thin＝すける物
 const G_LIGHT = `
+// 空の下の 海や湖の中に カメラがある時：深さだけで ゆっくり暗くなる 明るさ（それ以外は -1）
+float seaK(){ return fog.z > 1.1 && fog.z < 1.5 ? exp(min(v_p.y + cam.y - 49.0, 0.0) * 0.055) : -1.0; }
 float flick(){ return 1.0 + 0.05 * sin(cam.w * 9.0) * sin(cam.w * 5.3 + 1.0) + 0.03 * sin(cam.w * 23.0); }
 vec3 blockLight(float b, vec3 p, vec3 n){
   float h = held.w > 0.0 ? max(0.0, held.w - length(p - vec3(0.0, -0.3, 0.0)) * 1.05) / 15.0 * (0.62 + 0.38 * max(0.0, dot(n, normalize(-p)))) : 0.0;
@@ -127,6 +129,7 @@ vec3 blockLight(float b, vec3 p, vec3 n){
 }
 vec3 skyLight(float s, vec3 n){
   float f = pow(0.8, 15.0 - s * 15.0); f = pow(f, 1.6);
+  f = max(f, seaK() * 1.05);
   return mix(ambD.rgb, ambU.rgb, 0.5 + 0.5 * n.y) * f;
 }
 vec3 fogMix(vec3 c, vec3 p, float s){   // s＝その場所に 空の光がとどいているか。洞くつの奥は 空の色ではなく やみに とける
@@ -141,7 +144,7 @@ precision highp float; precision highp int;
 layout(location=0) in vec3 a_pos; layout(location=1) in float a_layer; layout(location=2) in vec2 a_uv; layout(location=3) in vec2 a_light; layout(location=4) in vec4 a_misc;
 ${G_FRAME}
 uniform vec3 u_off; uniform vec3 u_tint[32]; uniform sampler2D u_mat; uniform mat4 u_svp;
-out vec3 v_uvl; ${shadow ? '' : 'out vec3 v_p; out vec3 v_l; flat out vec3 v_tint; flat out vec4 v_mat;'}
+out vec3 v_uvl; ${shadow ? '' : 'out vec3 v_p; out vec3 v_l; flat out vec3 v_tint; flat out float v_gr; flat out vec4 v_mat;'}
 void main(){
   vec3 p = a_pos / 16.0 + u_off, w = p + cam.xyz;
   float fl = a_misc.y, t = cam.w;
@@ -158,7 +161,7 @@ void main(){
   float layer = a_layer;
   if (a_misc.z > 0.5) { float sp = mod(floor(fl / 2.0), 2.0) > 0.5 ? 1.6 : 5.0; layer += mod(floor(t * sp), a_misc.z); }
   v_uvl = vec3(a_uv / 16.0, layer);
-  ${shadow ? 'gl_Position = u_svp * vec4(p, 1.0);' : `v_p = p; v_l = vec3(a_light / 240.0, a_misc.x / 255.0); v_tint = u_tint[int(a_misc.w + 0.5)]; v_mat = vec4(mt.rgb, ty);
+  ${shadow ? 'gl_Position = u_svp * vec4(p, 1.0);' : `v_p = p; v_l = vec3(a_light / 240.0, a_misc.x / 255.0); v_tint = u_tint[int(a_misc.w + 0.5)]; v_gr = a_misc.w > 23.5 && a_misc.w < 24.5 ? 1.0 : 0.0; v_mat = vec4(mt.rgb, ty);
   gl_Position = vp * vec4(p, 1.0);`}
 }`;
 const FS_G_SHADOW = (cut) => `#version 300 es
@@ -171,7 +174,7 @@ const FS_G_TERRAIN = (mode, LV) => `#version 300 es
 precision highp float; precision highp int; precision mediump sampler2DArray;
 ${G_FRAME}
 uniform sampler2DArray u_tex; ${mode === 2 ? 'uniform sampler2D u_scene; uniform highp sampler2D u_depth;' : ''}
-in vec3 v_uvl; in vec3 v_p; in vec3 v_l; flat in vec3 v_tint; flat in vec4 v_mat; layout(location=0) out vec4 o;
+in vec3 v_uvl; in vec3 v_p; in vec3 v_l; flat in vec3 v_tint; flat in float v_gr; flat in vec4 v_mat; layout(location=0) out vec4 o;
 ${G_SKY}${G_SHADOW}${G_LIGHT}
 float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 float lum(vec3 c){ return dot(c, vec3(0.3, 0.59, 0.11)); }
@@ -267,7 +270,8 @@ void main(){
   float lit = smoothstep(0.8, 0.97, v_l.x);   // 影の地図の外では「空がよく見えるか」で代わりにする
   ${mode === 2 ? `
   if (ty == 3.0) { float sw = shadowAt(v_p, vec3(0, 1, 0), lit, dither) * cloudSh(v_p); o = vec4(waterCol(ng, sw), 1.0); return; }` : ''}
-  vec3 al = pow(c.rgb, vec3(2.2)) * v_tint * v_tint; al = mix(vec3(lum(al)), al, 0.95 - 0.15 * smoothstep(0.0, 0.25, al.g - max(al.r, al.b)));   // 絵の色を 少し おちつかせる（とくに あざやかな緑）
+  vec3 tn = v_gr > 0.5 && (c.g <= c.r * 1.03 || c.g <= c.b * 1.12) ? vec3(1.0) : v_tint;
+  vec3 al = pow(c.rgb, vec3(2.2)) * tn * tn; al = mix(vec3(lum(al)), al, 0.95 - 0.15 * smoothstep(0.0, 0.25, al.g - max(al.r, al.b)));   // 絵の色を 少し おちつかせる（とくに あざやかな緑）
   bool plant = ty == 2.0;
   float fs = plant ? 0.92 : (ng.y > 0.5 ? 1.0 : ng.y < -0.5 ? 0.5 : abs(ng.z) > 0.5 ? 0.83 : 0.66), ao = clamp(v_l.z / fs, 0.0, 1.0); ao = mix(ao, ao * ao, 0.55);
   vec3 n = ng;
@@ -283,7 +287,7 @@ void main(){
   }
   #endif
   if (plant) n = vec3(0.0, 1.0, 0.0);
-  float sh = shadowAt(v_p, plant ? vec3(0.0) : ng, lit, dither) * smoothstep(0.0, 0.2, v_l.x), cs = cloudSh(v_p);
+  float sh = shadowAt(v_p, plant ? vec3(0.0) : ng, lit, dither) * max(smoothstep(0.0, 0.2, v_l.x), seaK() * 0.85), cs = cloudSh(v_p);
   float nl = max(dot(n, sunD.xyz), 0.0);
   vec3 v = v_p / d;
   if (ty == 1.0) nl = max(nl, 0.0) * 0.72 + 0.28 + pow(max(dot(v, sunD.xyz), 0.0), 3.0) * 0.8;      // 葉は 光をすかす
@@ -302,7 +306,7 @@ void main(){
   vec3 bl = blockLight(v_l.y, v_p, n); L += bl * ao * bk;
   if (fog.z > 0.5 && fog.z < 1.5) {   // 水の中：ゆらめく光の あみ目と、深さで青くなる色
     vec2 q = (v_p.xz + cam.xz) * 0.9 + sunD.xz * 3.0; float t2 = cam.w * 0.6, c1 = abs(vn2(q + vec2(t2, 0.0)) - 0.5), c2 = abs(vn2(q * 1.3 + vec2(-t2 * 0.8, t2 * 0.5)) - 0.5);
-    L += sun * max(ng.y, 0.15) * pow(1.0 - min(c1 + c2, 1.0), 8.0) * 1.6; L *= mix(vec3(1.0), vec3(0.42, 0.85, 0.95), 0.8);
+    L += sun * max(ng.y, 0.15) * pow(1.0 - min(c1 + c2, 1.0), 8.0) * 1.6; L *= mix(vec3(1.0), vec3(0.42, 0.85, 0.95), fog.z > 1.1 ? 0.5 : 0.8);
   }
   vec3 col = al * L;
   // つや
@@ -598,7 +602,7 @@ function gfxSkyVals(world) {
   const sk = R.sky, o = GFX.sky || (GFX.sky = {}), wa = R.wx || 0, st = R.wxStorm || 0, fl = R.flash || 0;
   o.aur = 0; o.haze = 0;
   if (world.dim === 1) { Object.assign(o, { zen: lin3([0.3, 0.08, 0.05]), hor: lin3([0.3, 0.08, 0.05]), glow: [0, 0, 0], sunC: [0, 0, 0], sunK: 0, ambU: [0.13, 0.055, 0.045], ambD: [0.34, 0.12, 0.05], dir: [0, 1, 0], disc: [0, -1, 0], day: 0, night: 0, phase: 0, minL: 0.055 }); return o; }
-  if (world.dim === 2) { const l = Math.hypot(0.42, 0.75, 0.5); Object.assign(o, { zen: [0.004, 0.002, 0.014], hor: [0.022, 0.01, 0.055], glow: [0.05, 0.02, 0.1], sunC: [0.62, 0.5, 1], sunK: 0.6, ambU: [0.2, 0.16, 0.36], ambD: [0.12, 0.08, 0.2], dir: [0.42 / l, 0.75 / l, 0.5 / l], disc: [-0.42 / l, -0.75 / l, -0.5 / l], day: 0, night: 1, phase: 0, minL: 0.012, haze: 0.0009, aur: 0.8 }); return o; }
+  if (world.dim >= 2) { const l = Math.hypot(0.42, 0.75, 0.5); Object.assign(o, { zen: [0.004, 0.002, 0.014], hor: [0.022, 0.01, 0.055], glow: [0.05, 0.02, 0.1], sunC: [0.62, 0.5, 1], sunK: 0.6, ambU: [0.2, 0.16, 0.36], ambD: [0.12, 0.08, 0.2], dir: [0.42 / l, 0.75 / l, 0.5 / l], disc: [-0.42 / l, -0.75 / l, -0.5 / l], day: 0, night: 1, phase: 0, minL: 0.012, haze: 0.0009, aur: 0.8 }); return o; }
   const ang = world.time / 24000 * Math.PI * 2, s = Math.sin(ang), z = 0.4, l = Math.hypot(Math.cos(ang), s, z), D = [Math.cos(ang) / l, s / l, z / l], day = smoothstep(-0.12, 0.28, s), dusk = Math.max(0, 1 - Math.abs(s - 0.03) / 0.34), nite = 1 - smoothstep(-0.3, 0.0, s);
   o.day = day; o.night = nite; o.disc = D;
   let zen = lerp3([0.0028, 0.0045, 0.0155], [0.075, 0.24, 0.78], day), hor = lerp3([0.0085, 0.0145, 0.04], [0.42, 0.68, 1.0], day);
@@ -644,14 +648,16 @@ function gfxFrame(world, cam, viewR, under, drawHand) {
   const lv = GFX.lv, P = GFX.prog, V = gfxSkyVals(world), wa = R.wx || 0, U = GFX.ub;
   gfxTargets(R.w, R.h); GFX.frame++; farUpdate(world, cam);
   // 目のなれ：暗い所では 少し明るく見える
-  { const L = world.getLightRaw(Math.floor(cam.x), clamp(Math.floor(cam.y), 0, CH - 1), Math.floor(cam.z)), s = Math.pow(0.8, 15 - (L >> 4)), out = s * (0.12 + 0.88 * V.day), b = Math.pow(0.8, 15 - (L & 15)) * 0.5, want = world.dim ? 1.25 : lerp(1.7, 0.86, Math.min(1, Math.max(out, b) * 1.15)); GFX.expo += (want - GFX.expo) * Math.min(1, (GFX.dt || 0.016) * (want < GFX.expo ? 2.2 : 0.7)); if (GFX.frame < 3 || GFX.snap) { GFX.expo = want; GFX.snap = false; } }
+  { const L = world.getLightRaw(Math.floor(cam.x), clamp(Math.floor(cam.y), 0, CH - 1), Math.floor(cam.z)), s = Math.max(Math.pow(0.8, 15 - (L >> 4)), R.openW ? 0.75 : 0), out = s * (0.12 + 0.88 * V.day), b = Math.pow(0.8, 15 - (L & 15)) * 0.5, want = world.dim ? 1.25 : lerp(1.7, 0.86, Math.min(1, Math.max(out, b) * 1.15)); GFX.expo += (want - GFX.expo) * Math.min(1, (GFX.dt || 0.016) * (want < GFX.expo ? 2.2 : 0.7)); if (GFX.frame < 3 || GFX.snap) { GFX.expo = want; GFX.snap = false; } }
   { let m = 0; for (const [a, b] of [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]]) { const y = clamp(Math.floor(cam.y), 0, CH - 1); m = Math.max(m, world.getLightRaw(Math.floor(cam.x) + a, y, Math.floor(cam.z) + b) >> 4); } const w = world.dim ? 1 : smoothstep(0, 9, m); GFX.eyeS = GFX.eyeS === undefined || GFX.frame < 3 ? w : GFX.eyeS + (w - GFX.eyeS) * Math.min(1, (GFX.dt || 0.016) * 2.5); }
   const far = viewR * 16; let f0 = far * 0.6, f1 = far - 5;
   if (R.farOn && !under && !world.dim) { f0 = R.farR * 0.35; f1 = R.farR * 0.97; }
   if (wa > 0 && !under) { f0 *= 1 - 0.55 * wa; f1 *= 1 - 0.25 * wa; }
   if (world.dim === 1) { f0 = Math.min(f0, 10); f1 = Math.min(f1, 86); }
   let fogC = under === 1 ? [0.004 + 0.012 * V.day, 0.014 + 0.115 * V.day, 0.03 + 0.17 * V.day] : under === 2 ? [1.6, 0.32, 0.02] : V.hor;
-  if (under === 1) { f0 = 0; f1 = 34; const sl = world.getLightRaw(Math.floor(cam.x), clamp(Math.floor(cam.y), 0, CH - 1), Math.floor(cam.z)) >> 4, k = 0.25 + 0.75 * Math.pow(0.86, 15 - sl); fogC = fogC.map(v => v * k); } else if (under === 2) { f0 = 0; f1 = 2; }
+  const openW = R.openW > 0;
+  if (openW) { f0 = 0; f1 = 62; const k = Math.max(0.3, Math.exp((cam.y - 49) * 0.045)); fogC = [0.008 + 0.014 * V.day, 0.022 + 0.15 * V.day, 0.04 + 0.23 * V.day].map(v => v * k); }
+  else if (under === 1) { f0 = 0; f1 = 34; const sl = world.getLightRaw(Math.floor(cam.x), clamp(Math.floor(cam.y), 0, CH - 1), Math.floor(cam.z)) >> 4, k = 0.25 + 0.75 * Math.pow(0.86, 15 - sl); fogC = fogC.map(v => v * k); } else if (under === 2) { f0 = 0; f1 = 2; }
   const sunOn = V.sunK > 0.004 && under !== 2;
   if (sunOn) {
     // 影の動きが 細かく ふるえないよう、光の向きは 少しずつ まとめて動かす
@@ -661,12 +667,12 @@ function gfxFrame(world, cam, viewR, under, drawHand) {
     GFX.due = [true, farDue];
   } else GFX.due = [false, false];
   const m0 = GFX.sh[0] ? shadowMat(GFX.sh[0], cam) : R.vp, m1 = GFX.sh[1] ? shadowMat(GFX.sh[1], cam) : R.vp, md = (v, m) => ((v % m) + m) % m;
-  const dir = sunOn ? GFX.dir : [0, 1, 0], minL = Math.pow(Math.max(0, R.minLight - (world.dim === 1 ? 0.27 : world.dim === 2 ? 0.07 : 0)), 1.9) * 0.55 + V.minL;
+  const dir = sunOn ? GFX.dir : [0, 1, 0], minL = Math.pow(Math.max(0, R.minLight - (world.dim === 1 ? 0.27 : world.dim === 2 ? 0.07 : world.dim === 3 ? -0.03 : 0)), 1.9) * 0.55 + V.minL;
   U.set(R.vp, 0); U.set(R.invVP, 16); U.set(m0, 32); U.set(m1, 48);
   const S4 = (o, a, b, c, d) => { U[o] = a; U[o + 1] = b; U[o + 2] = c; U[o + 3] = d; };
   S4(64, md(cam.x, 1536), cam.y, md(cam.z, 1536), R.time % 7200); S4(68, dir[0], dir[1], dir[2], sunOn ? V.sunK : 0); S4(72, V.sunC[0], V.sunC[1], V.sunC[2], GFX.shN);
-  S4(76, V.ambU[0], V.ambU[1], V.ambU[2], lv > 1 ? V.haze * (under === 1 ? 6 : world.dim ? 1 : GFX.eyeS * GFX.eyeS) : 0); S4(80, V.ambD[0], V.ambD[1], V.ambD[2], WX.snowy ? 0 : wa); S4(84, V.zen[0], V.zen[1], V.zen[2], V.day); S4(88, V.hor[0], V.hor[1], V.hor[2], V.night);
-  S4(92, V.glow[0], V.glow[1], V.glow[2], V.aur); S4(96, V.disc[0], V.disc[1], V.disc[2], V.phase); S4(100, f0, f1, under, world.dim); S4(104, fogC[0], fogC[1], fogC[2], minL); S4(108, ...GFX.held); S4(112, R.w, R.h, 0.06, 900); S4(116, GFX.eyeS, R.moonRed || 0, 0, 0);
+  S4(76, V.ambU[0], V.ambU[1], V.ambU[2], lv > 1 ? V.haze * (R.openW ? 2.5 : under === 1 ? 6 : world.dim ? 1 : GFX.eyeS * GFX.eyeS) : 0); S4(80, V.ambD[0], V.ambD[1], V.ambD[2], WX.snowy ? 0 : wa); S4(84, V.zen[0], V.zen[1], V.zen[2], V.day); S4(88, V.hor[0], V.hor[1], V.hor[2], V.night);
+  S4(92, V.glow[0], V.glow[1], V.glow[2], V.aur); S4(96, V.disc[0], V.disc[1], V.disc[2], V.phase); S4(100, f0, f1, openW ? 1.3 : under, world.dim); S4(104, fogC[0], fogC[1], fogC[2], minL); S4(108, ...GFX.held); S4(112, R.w, R.h, 0.06, 900); S4(116, GFX.eyeS, R.moonRed || 0, 0, 0);
   gl.bindBuffer(gl.UNIFORM_BUFFER, GFX.ubo); gl.bufferSubData(gl.UNIFORM_BUFFER, 0, U); gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, GFX.ubo);
   if (!R.tintArr) { R.tintArr = new Float32Array(96).fill(1); TINT_RGB.forEach((c, i) => { R.tintArr[i * 3] = c[0]; R.tintArr[i * 3 + 1] = c[1]; R.tintArr[i * 3 + 2] = c[2]; }); }
   bindT(3, GFX.mat); bindT(2, R.texCloud); bindT(1, R.texMob); bindT(4, null); bindT(5, null); bindT(6, null); bindT(7, null); bindT(8, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, R.texArr);

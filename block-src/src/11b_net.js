@@ -3,7 +3,7 @@
 //   meta  世界の設定      time 時刻      gv/区画 地形の版
 //   c/区画/マス 変えたブロック   e/区画/マス 入れ物の中身   a/区画/… しまってある動物
 //   pl/人 参加者   st/人 位置と、その人が動かしている生き物   dm/人 個別の連絡
-const NET_VER = 9, NET_MAX = 4;   // 9: ゾンビ・ガイコツ・オオグモ、夜の できごと ／ 8: 地形の版4と 洞窟のブロック（723〜728） ／ 7: 乗り物（ボート・トロッコ・ウマ）と 滑空 ／ 6: 村人（サトビト）と 地形の版3 ／ 5: 火のついた はじけ箱の記録（種類4）と はじけの連絡 ／ 4: 動物の記録に「その動物だけの状態」が入った   // 2: ブロックの番号が256以上になった ／ 3: べつの世界（ホムラの底・ソラのはて）と門（2026-11-18）
+const NET_VER = 10, NET_MAX = 4;   // 10: 釣り・魚　9: ゾンビ・ガイコツ・オオグモ、夜の できごと ／ 8: 地形の版4と 洞窟のブロック（723〜728） ／ 7: 乗り物（ボート・トロッコ・ウマ）と 滑空 ／ 6: 村人（サトビト）と 地形の版3 ／ 5: 火のついた はじけ箱の記録（種類4）と はじけの連絡 ／ 4: 動物の記録に「その動物だけの状態」が入った   // 2: ブロックの番号が256以上になった ／ 3: べつの世界（ホムラの底・ソラのはて）と門（2026-11-18）
 const NET_CFG = { apiKey: 'AIzaSyBTuzvBh9qtf5F8JnHVa5bv1-igP3E_ebA', authDomain: 'claude-4d377.firebaseapp.com', databaseURL: 'https://claude-4d377-default-rtdb.asia-southeast1.firebasedatabase.app', projectId: 'claude-4d377', storageBucket: 'claude-4d377.firebasestorage.app', messagingSenderId: '652412386711', appId: '1:652412386711:web:a6033541ef4fa62da998d2' };
 const NET_URL = 'https://mano0526.github.io/games/block.html';
 function withTimeout(p, ms) {
@@ -18,6 +18,7 @@ function parseStack(v) { if (typeof v !== 'string') return null; const a = v.spl
 // 入れ物の中身 ⇔ 中継サーバーに置く形（欄ごとに分けて、同時に触っても ほかの欄を消さないようにする）
 function entToNet(e) {
   if (e.t === 'chest') { const i = {}; for (let k = 0; k < 27; k++) if (e.items[k]) i[k] = stackStr(e.items[k]); const o = { t: 'c', i }; if (e.g) o.g = 1; return o; }
+  if (e.t === 'pic') return { t: 'p', d: PIC.ok(e.d) ? e.d : '', s: e.s | 0 };
   if (e.t === 'sign') return { t: 's', s: String(e.s || '').slice(0, 40) };
   const o = { t: 'f', b: e.burn | 0, bm: e.burnMax | 0, k: e.cook | 0 };
   if (e.in) o.in = stackStr(e.in); if (e.fuel) o.fuel = stackStr(e.fuel); if (e.out) o.out = stackStr(e.out);
@@ -30,6 +31,7 @@ function entFromNet(v) {
     if (src && typeof src === 'object') for (const k in src) { const s = parseStack(src[k]); if (s && +k >= 0 && +k < 27) items[+k] = s; }
     const e = { t: 'chest', items }; if (v.g) e.g = 1; return e;
   }
+  if (v.t === 'p') return { t: 'pic', d: PIC.ok(v.d) ? v.d : '', s: clamp(v.s | 0, 1, 3) };
   if (v.t === 's') return { t: 'sign', s: String(v.s == null ? '' : v.s).slice(0, 40) };
   if (v.t === 'f') return { t: 'furnace', in: parseStack(v.in), fuel: parseStack(v.fuel), out: parseStack(v.out), burn: v.b | 0, burnMax: v.bm | 0, cook: v.k | 0 };
   return null;
@@ -43,6 +45,7 @@ function entDiff(sh, nv, own) {
     for (let k = 0; k < 27; k++) { const v = nv.i[k] || null, o = a[k] || null; if (v !== o) out.push(['i/' + k, v]); }
     if ((nv.g || 0) !== (sh.g || 0)) out.push(['g', nv.g || null]);
   } else if (nv.t === 's') { if (nv.s !== sh.s) out.push(['s', nv.s]); }
+  else if (nv.t === 'p') { for (const f of ['d', 's']) if (nv[f] !== sh[f]) out.push([f, nv[f]]); }
   else for (const f of (own ? ['in', 'fuel', 'out', 'b', 'bm', 'k'] : ['in', 'fuel', 'out'])) { const v = nv[f] === undefined ? null : nv[f], o = sh[f] === undefined ? null : sh[f]; if (v !== o) out.push([f, v]); }
   return out;
 }
@@ -148,6 +151,7 @@ const net = {
     game.gates = new Map();   // 門の一覧（全員共通）
     sub(R.child('gates'), 'child_added', (s) => game.gateIn(s.key, s.val()));
     sub(R.child('gates'), 'child_removed', (s) => game.gates.delete(s.key));
+    TOCHI.done = {}; for (const ev of ['child_added', 'child_changed']) sub(R.child('tochi'), ev, (s) => TOCHI.doneIn(s.key, s.val()));   // 土地のヌシを たおした日（全員共通）
     sub(R.child('pins'), 'child_added', (s) => map.pinIn(s.key, s.val()));
     sub(R.child('pins'), 'child_changed', (s) => map.pinIn(s.key, s.val()));
     sub(R.child('pins'), 'child_removed', (s) => map.pinOut(s.key));
@@ -200,6 +204,7 @@ const net = {
   async countAt(code) { try { return (await withTimeout(this.db.ref('np/block/w/' + code + '/pl').once('value'), 8000)).numChildren(); } catch (e) { return -1; } },
   async exists(code) { try { return (await withTimeout(this.db.ref('np/block/w/' + code + '/meta').once('value'), 8000)).val() !== null; } catch (e) { return null; } },
 
+  tochiSet(k, d) { if (this.on) this.root.child('tochi/' + k).set(d).catch((e) => this.fail(e)); },
   pinSet(id, v) { if (this.on) this.root.child('pins/' + id).set({ x: v.x, z: v.z, n: v.n, c: v.c, by: v.by }).catch((e) => this.fail(e)); },
   pinDel(id) { if (this.on) this.root.child('pins/' + id).remove().catch((e) => this.fail(e)); },
   gateSet(g) { if (this.on) this.root.child('gates/' + g.id).set({ d: g.d, x: g.x, y: g.y, z: g.z }).catch((e) => this.fail(e)); },
@@ -242,7 +247,7 @@ const net = {
     if (adopt) for (const [nid, e] of p.ents) {
       if (e === true || (e.kind !== 'mob' && e.kind !== 'item') || (e.kind === 'mob' && e.hp <= 0)) continue;
       e.remote = false; e.owner = null; e.nid = _nid++; e._ns = ''; e.vx = e.vy = e.vz = 0; got.push(nid); p.ents.set(nid, true);
-      if (e.kind === 'mob' && MOBS[e.type].boss) game.boss = e;
+      if (e.kind === 'mob' && MOBS[e.type].boss && !MOBS[e.type].tochi) game.boss = e;
     }
     this.dropPeer(p); this.peers.delete(pid);
     if (adopt) { this.recoverAl(pid, new Set(got)); if (got.length) this.dm(pid, { t: 'adopted', ids: got }); }   // もどってきたときに二重にならないよう、引き取った分を伝えておく
@@ -263,7 +268,7 @@ const net = {
       if (p.y < -900) { p.x = P[0]; p.y = P[1]; p.z = P[2]; p.yaw = P[3]; }
       p.held = P[5] | 0; p.flags = P[6] | 0; p.sneaking = !!(p.flags & 1); p.sleeping = !!(p.flags & 2); p.dead = !!(p.flags & 4); p.mode = (p.flags & 16) ? 1 : 0; p.eating = !!(p.flags & 32); p.blocking = !!(p.flags & 64); p.shield = !!(p.flags & 128); p.sprinting = !!(p.flags & 512);
       if (p.swingN !== P[7]) { if (p.swingN >= 0) p.swingT = 1; p.swingN = P[7]; }
-      p.open = P[8] || 0; p.dim = P[9] | 0; p.armorC = P[10] | 0; p.rideC = P[11] | 0; p.rideYaw = +P[12] || 0; p.gliding = !!(p.flags & 1024);   // 身につけている防具（姿に出す）
+      p.open = P[8] || 0; p.dim = P[9] | 0; p.armorC = P[10] | 0; p.rideC = P[11] | 0; p.rideYaw = +P[12] || 0; p.gliding = !!(p.flags & 1024); p.bob = P.length > 15 ? [+P[13] || 0, +P[14] || 0, +P[15] || 0] : null;   // 身につけている防具（姿に出す）
     }
     p.seen = now;
     if (p.dim !== this.world.dim) { if (p.ents.size) { for (const e of p.ents.values()) if (e !== true) e.dead = true; p.ents.clear(); } return; }   // べつの世界にいる人の生き物・落とし物は見えない
@@ -304,7 +309,8 @@ const net = {
   openBy(x, y, z) { const k = posKey(x, y, z); for (const p of this.peers.values()) if (p.open === k && this.fresh(p)) return p; return null; },
 
   // ---------- 送る ----------
-  dm(pid, o) { if (!this.on) return; o.f = this.pid; this.root.child('dm/' + pid).push(JSON.stringify(o)); },
+  // f（送り主）と t（種類）は ここで使う名前。中身に f を入れると 上書きされて 消える
+  dm(pid, o) { if (!this.on) return; if (o.f !== undefined && o.f !== this.pid) console.error('dm の中身に f は 使えない', o.t); o.f = this.pid; this.root.child('dm/' + pid).push(JSON.stringify(o)); },
   cell(x, y, z, id, meta) {
     this.out['c/' + this.world.dim + '_' + (x >> 6) + '_' + (z >> 6) + '/c' + ((y << 12) | ((z & 63) << 6) | (x & 63)).toString(36)] = cellPack(id, meta);
     this.outN++;
@@ -342,7 +348,8 @@ const net = {
     if (this.accSt < 0.1) return;
     const p = player, h = p.held();
     const fl = (p.sneaking ? 1 : 0) | (game.inBed ? 2 : 0) | (p.dead ? 4 : 0) | (p.flying ? 8 : 0) | (p.mode === 1 ? 16 : 0) | (p.eating > 0 ? 32 : 0) | (p.blocking ? 64 : 0) | (p.armor[4] ? 128 : 0) | (p.inWater && !p.onGround && !p.flying ? 256 : 0) | (p.sprinting ? 512 : 0) | (p.gliding ? 1024 : 0);
-    const P = [r2(p.x), r2(p.y), r2(p.z), r2(p.yaw), r2(p.pitch), h ? (p.drawT > 0.55 ? I.bow_p2 : p.drawT > 0.02 ? I.bow_p1 : h.id) : 0, fl, this.swingN, ui.entPos ? posKey(ui.entPos.x, ui.entPos.y, ui.entPos.z) : 0, this.world.dim, armorCode(p.armor), rideCode(p), p.ride ? r2(p.ride.yaw) : 0];   // 12番目＝乗り物と羽、13番目＝乗り物の向き
+    const P = [r2(p.x), r2(p.y), r2(p.z), r2(p.yaw), r2(p.pitch), h ? (p.drawT > 0.55 ? I.bow_p2 : p.drawT > 0.02 ? I.bow_p1 : h.id) : 0, fl, this.swingN, ui.entPos ? posKey(ui.entPos.x, ui.entPos.y, ui.entPos.z) : 0, this.world.dim, armorCode(p.armor), rideCode(p), p.ride ? r2(p.ride.yaw) : 0]; if (fishing.on) P.push(r2(fishing.x), r2(fishing.y), r2(fishing.z));   // 14〜16番目＝ウキ
+      // 12番目＝乗り物と羽、13番目＝乗り物の向き
     const ps = P.join(',');
     let E = null, full = 0;
     if (this.peers.size && this.accEnt >= 0.2) {
@@ -446,7 +453,7 @@ const net = {
     let el = (this.now() - (v.at || 0)) / 50; if (!(el >= 0)) el = 0;
     if (el > 1200) el = 0;   // 基準が1分以上古い＝世界に人がいなかった。入った人が基準を書き直すまで止めておく
     let t = (v.t || 0) + el, d = v.d || 1; while (t >= 24000) { t -= 24000; d++; }
-    if (d > w.day && this.timeInit && game.state !== 'loading') { if (this.skipped) game.onMorning(d); else { ui.dayBanner(d + '日目'); sfx('dawn'); } }
+    if (d > w.day && this.timeInit && game.state !== 'loading') { if (this.skipped) game.onMorning(d); else { ui.dayBanner(SEASON.text(d)); sfx('dawn'); } }
     this.skipped = false; this.timeInit = true;
     w.time = Math.floor(t); w.day = d;
     return true;

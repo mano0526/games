@@ -197,7 +197,7 @@ void main(){vec3 V=normalize(cameraPosition-vP),Ng=normalize(vN);if(!gl_FrontFac
  Sf s;s.P=vP;s.N=N;s.Ng=Ng;s.V=V;s.F0=vec3(vI==5||vI==3?.045:.035);s.alb=alb;s.rough=clamp(ro,.05,1.);s.ao=mix(.35,1.,vAo*vAo);s.trans=vI==7?.5:0.;s.ind=probe(vP,N);vec3 es;vec3 c=light(s,es);
  // 布の けばの光
  if(cm||ny||vI==8)c+=alb*s.ind*pow(1.-max(dot(N,V),0.),3.)*.9*s.ao;
- {float dc=length(cameraPosition-vP);c+=uRm*pow(1.-max(dot(N,V),0.),2.4)*mix(.45,1.,smoothstep(4.,22.,dc));} // 敵の ふち（設定で 消せる）
+ {float dc=length(cameraPosition-vP);float rk=smoothstep(4.,20.,dc);c+=uRm*pow(1.-max(dot(Ng,V),0.),mix(4.,2.4,rk))*mix(.16,1.,rk);} // 敵の ふち（設定で 消せる）
  o0=sane(vec4(c+uHit*vec3(.25,.02,.01),1.-uGm));o1=vec4(oct(N)*.5+.5,s.rough,0.);}`;
 export const VS_GUN=/*glsl*/`precision highp float;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;uniform vec2 uVf;in vec3 pos;in vec3 nor;
 #ifdef TEX
