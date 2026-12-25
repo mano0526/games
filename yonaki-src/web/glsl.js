@@ -41,6 +41,9 @@ in vec2 uv1;out vec2 vLm;
 #endif
 #ifdef VCOL
 in vec4 color;out vec3 vCol;
+#ifdef PV
+in vec2 uv1,uv2;uniform float uDay;
+#endif
 #endif
 #ifdef SWAY
 uniform float uT;uniform vec4 uSw;
@@ -61,6 +64,9 @@ vLm=uv1;
 #endif
 #ifdef VCOL
 vCol=color.rgb;
+#ifdef PV
+if(uDay>.5)vCol=vec3(uv1.x,1.-uv1.y,uv2.x);
+#endif
 #endif
 gl_Position=projectionMatrix*(viewMatrix*w);}`;
 export const FS = /*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vL;in vec2 vUv;`+COMMON+/*glsl*/`
@@ -92,7 +98,11 @@ void main(){vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec3 V=normalize(cam
  emt*=texture(tEm,uv).rgb;
 #endif
 #endif
- alb*=uTint;float me=uM.z,ao=1.;
+ alb*=uTint;
+#ifdef SKN
+ alb=mix(vec3(lum(alb)),alb,.70);
+#endif
+ float me=uM.z,ao=1.;
 #ifdef LMAP
  vec3 mk=texture(tMk,vLm).rgb;alb=mix(alb,uWc,mk.g*uK.y);alb=mix(alb,uDc,min(mk.r*uK.x*1.3,1.));alb=mix(alb,uDc,mk.b*uK.x*.34);ro=clamp(ro+mk.r*uK.x*.18-mk.g*uK.y*.10,.03,1.);
 #endif
@@ -107,7 +117,7 @@ void main(){vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec3 V=normalize(cam
 #ifdef LMAP
  ind=texture(tLm,vLm).rgb;ind=ind*ind*ind*uLx;if(uDay>0.){vec3 d=texture(tLd,vLm).rgb;ind=mix(ind,d*d*d*uLy,uDay);}
 #else
- ind=vCol*vCol*vCol*uLx;
+ ind=vCol*vCol*vCol*mix(uLx,uLy,uDay);
 #endif
 #ifdef TEXN
  {vec3 a=probe(vP,N),b=probe(vP,Ng);ind*=clamp((lum(a)+.02)/(lum(b)+.02),.6,1.5);}
@@ -157,7 +167,7 @@ void main(){vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec3 V=normalize(cam
 #ifdef HAIR
  es*=.35;
 #endif
- vec3 er=env(R,ro,vP);c+=er*es+lq;float sw=lum(es);
+ vec3 er=env(R,ro,vP);if(me>.5)er=mix(vec3(lum(er)),er,.45);c+=er*es+lq;float sw=lum(es);
 #ifdef COAT
  {vec3 R2=reflect(-V,Ng);float f=(.04+.96*pow(1.-max(dot(Ng,V),0.),5.))*uK.z*so;c=c*(1.-f)+env(R2,.10,vP)*f;sw=max(sw,f);N=normalize(mix(N,Ng,.5));ro=min(ro,.2);}
 #endif
