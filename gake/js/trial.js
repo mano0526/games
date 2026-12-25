@@ -1,11 +1,11 @@
 // 試練：1つに つき 1つの技術が 身につく 短い課題。画面は 知らない（node でも 動く）
-// foes 相手／need 達成の数／lim 制限（秒）／star [★3,★2]（秒。これより早ければ）／dev(出来事, T) で 数える
-import {NOIN,KEYS} from './sim.js';
+// foes 相手／need 達成の数／lim 制限（秒）／star [★3,★2]（秒。これより早ければ）／ev(出来事, T) で 数える／own この闘士だけの 試練
+import {NOIN,KEYS,DZ,FL} from './sim.js';
 const me=T=>T.M.f[0],edgeSpot=(M,f,x)=>Object.assign(f,{x,y:0,vx:0,vy:0,kx:0,ky:0,ground:'main',st:'idle',t:0,inv:0,stun:0,move:null,jumps:0});
 // 立つだけの相手：場外から すぐ もどる
 const quick=f=>{if(f.st==='respawn'&&f.t>24)f.t=171;};
 export const TRIALS=[
- {k:'edge',n:'崖ぎわの一撃',d:'崖ぎわ（石のすきまが 赤く光る所）から つよ攻撃で 3回 場外へ',tip:'崖ぎわで！',unit:'回',need:3,lim:60,star:[14,26],st:0,foes:[{cpu:0}],
+ {k:'edge',n:'崖ぎわの一撃',d:'床が 赤く光る 崖ぎわから つよ攻撃で 3回 場外へ',tip:'崖ぎわで！',unit:'回',need:3,lim:60,star:[14,26],st:0,foes:[{cpu:0}],
   tick(T){const M=T.M,f=M.f[1];quick(f);if(f.st==='respawn')T.w=1;if(!T.w0||T.w&&f.st==='air'){T.w0=1;T.w=0;const s=T.s=-(T.s||-1);edgeSpot(M,f,s*(M.S.half-1.1));f.dir=-s;}f.hibi=Math.max(f.hibi,95);},
   ev(e,T){if(e.k==='hit'&&e.f===0)T.e=e.edge;if(e.k==='ko'&&e.f===1){if(T.e>.25)T.add();else T.say();}}},
  {k:'grab',n:'つかんで投げる',d:'守りつづける相手を「守り＋攻撃」で つかんで 5回 投げる',unit:'回',need:5,lim:60,star:[13,22],st:0,foes:[{cpu:0}],
@@ -27,7 +27,17 @@ export const TRIALS=[
  {k:'wind',n:'谷風のり',d:'赤い布が はためく側の 崖の外で 風に のり、台へ もどる。左右 かわるがわる 5回',tip:'赤い布が はためく側へ！',unit:'回',need:5,lim:60,star:[20,32],st:3,foes:[],
   tick(T){const M=T.M,f=me(T),h=M.S.wind.per/2;if(f.st==='respawn'||f.st==='out')T.r=0;if(T.r&&f.ground!==null){T.r=0;T.add();M.t+=Math.max(0,h-1-M.t%h);}},ev(e,T){if(e.k==='ride'&&!e.f)T.r=1;}},
  {k:'crowd',n:'3人がかり',d:'手を組んだ3人を 合わせて 5回 場外へ',unit:'人',need:5,lim:120,star:[45,75],st:0,foes:[{cpu:1},{cpu:1},{cpu:1}],team:1,items:1,
-  tick(T){for(const f of T.M.f)if(f.i){quick(f);if(f.st!=='respawn')f.hibi=Math.max(f.hibi,55);}},ev(e,T){if(e.k==='ko'&&e.f&&e.by===0)T.add();}}];
+  tick(T){for(const f of T.M.f)if(f.i){quick(f);if(f.st!=='respawn')f.hibi=Math.max(f.hibi,55);}},ev(e,T){if(e.k==='ko'&&e.f&&e.by===0)T.add();}},
+ {k:'nori',n:'三つのり',own:'tsuzumi',d:'輪が とじる瞬間に 攻撃して のりを 3つ ため、必殺で 放って 当てる。3回',tip:'輪が とじる瞬間に！',unit:'回',need:3,lim:60,star:[14,26],st:2,foes:[{cpu:0}],
+  tick(T){const f=T.M.f[1];quick(f);f.hibi=Math.min(f.hibi,20);},ev(e,T){if(e.k==='hit'&&e.f===0&&e.id==='N'){if(me(T).move?.bt===3)T.add();else T.say('のりを 3つ ためてから！');}if(e.k==='beatx'&&!e.f)T.say();}},
+ {k:'dohyo',n:'土俵で 押し出し',own:'iwao',d:'下＋必殺で 土俵を つくり、その中から 4回 場外へ',tip:'土俵の中から！',unit:'回',need:4,lim:60,star:[20,34],st:0,foes:[{cpu:0}],
+  tick(T){const M=T.M,f=M.f[1];quick(f);if(f.st==='respawn')T.w=1;if(T.w&&f.st==='air'){T.w=0;const a=me(T);edgeSpot(M,f,(a.dzt>0?a.dzx:a.x)>0?-3:3);}if(f.st!=='respawn')f.hibi=Math.max(f.hibi,120);},
+  foe(T,f){const a=me(T),x=(a.dzx||0)-f.x;return{...NOIN,x:a.dzt>0&&f.st!=='hit'&&f.ground==='main'&&Math.abs(x)>1.5?Math.sign(x)*.7:0};},
+  ev(e,T){const f=me(T);if(e.k==='hit'&&e.f===0)T.e=f.dzt>0&&Math.abs(f.x-f.dzx)<DZ.r;if(e.k==='ko'&&e.f===1){if(T.e)T.add();else T.say();T.e=0;}}},
+ {k:'yuka',n:'床ぬけ',d:'はしの床に 立つ相手へ 技を当てて 床を外し、3回 落とす',tip:'とばさずに、床を 外して！',unit:'回',need:3,lim:90,star:[30,48],st:4,foes:[{cpu:0,key:'kurogane'}],
+  tick(T){const M=T.M,f=M.f[1];if(f.st==='respawn')T.w=1;quick(f);if(!T.w0||T.w&&f.st==='air'){T.w0=1;T.w=T.dr=0;T.s=-(T.s||-1);edgeSpot(M,f,T.s*(M.S.flap+1.4));f.dir=-T.s;}f.hibi=Math.min(f.hibi,4);/* 合図の間は ふんばる（押し出してしまわない） */if(M.fl[T.s>0?1:0].t>0&&f.ground==='main'&&f.x*T.s>M.S.flap-.4&&f.x*T.s<M.S.flap+.5)f.x=T.s*(M.S.flap+.5);for(const q of M.fl)if(q.t>FL.warn+50&&q.t<FL.warn+FL.dn&&f.ground!==null)q.t=FL.warn+FL.dn-1;/* 落とせなかったら すぐ もどす */},
+  foe(T,f){const x=(T.s||1)*(T.M.S.flap+1.4)-f.x;return{...NOIN,x:f.ground!==null&&f.st!=='hit'&&Math.abs(x)>.5?Math.sign(x)*.6:0};},
+  ev(e,T){const f=T.M.f[1];if(e.k==='flset'&&f.ground!==null&&f.x*T.s<T.M.S.flap+.3)edgeSpot(T.M,f,T.s*(T.M.S.flap+1.4));if(e.k==='fldrop'&&f.x*(e.s?1:-1)>T.M.S.flap&&f.y>-1)T.dr=1;if(e.k==='ko'&&e.f===1){if(T.dr)T.add();else T.say();}}}];
 export class Trial{
  constructor(i,M,say){this.d=TRIALS[i];this.i=i;this.M=M;this.n=0;this.t=0;this.end=0;this.say_=say||(()=>{});}
  add(){if(!this.end){this.n++;this.pop=1;}}
