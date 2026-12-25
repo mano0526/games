@@ -64,7 +64,7 @@ export const FIGHTERS={
    s:M('harite',11,4,22,13,38,8,12,[[1.4,1.2,.55],[.8,1.2,.5]]),u:M('heave',10,6,21,11,86,9,9,[[.5,2.1,.85],[.7,1.3,.6]]),dn:M('sweep',9,4,18,9,72,7,6,[1.15,.25,.55]),
    na:M('spin',8,14,15,10,48,6.5,9,[[.8,1.05,.7],[-.8,1.05,.7]],{air:1}),fa:M('slam',15,4,21,15,-58,8,12,[[1.15,1.0,.8]],{air:1,ang2:46}),ba:M('hipbump',10,5,18,13,140,8.5,13,[-1.05,.95,.75],{air:1}),ua:M('heave',10,6,18,11,87,8,10,[.2,2.35,.9],{air:1}),da:M('seat',16,16,24,16,-88,8,11,[0,.0,.85],{air:1,ang2:74,drop:-17}),
    S:M('Moro',24,4,33,20,38,11,20,[[1.45,1.15,.85],[.8,1.1,.7]],{strong:1}),U:M('Heave',21,6,32,18,88,11,18,[[.4,2.3,1.1],[.6,1.2,.7]],{strong:1}),D:M('Shiko',22,4,34,17,34,10.5,16,[[1.2,.3,.85],[-1.2,.3,.85]],{strong:1,quake:1}),
-   N:M('clap',9,3,30,5,78,3,1,[[1.05,1.35,.7]],{hs:25,hr:13,name:'猫だまし',fx:'clap'}),F:M('buchi',17,18,30,1,45,1,0,[[.75,1.15,.55],[.3,1.1,.45]],{mv:[13,13.5,0],grab:1,armor:1,keep:1,name:'ぶちかまし'}),Up:M('tenno',9,20,22,12,80,9.5,9,[[.35,1.8,1.0]],{mv:[8,4.2,18.4],free:1,air:1,name:'天つき'}),B:M('shiko',24,4,20,9,72,8.5,5,[[.9,.35,.85],[-.9,.35,.85]],{quake:1,dz:1,name:'四股・土俵きざみ'})}}
+   N:M('clap',9,3,30,5,78,3,1,[[1.05,1.35,.7]],{hs:25,hr:13,once:1/* すくむのは 1つの つながりで 1回だけ */,name:'猫だまし',fx:'clap'}),F:M('buchi',17,18,30,1,45,1,0,[[.75,1.15,.55],[.3,1.1,.45]],{mv:[13,13.5,0],grab:1,armor:1,keep:1,name:'ぶちかまし'}),Up:M('tenno',9,20,22,12,80,9.5,9,[[.35,1.8,1.0]],{mv:[8,4.2,18.4],free:1,air:1,name:'天つき'}),B:M('shiko',24,4,20,9,72,8.5,5,[[.9,.35,.85],[-.9,.35,.85]],{quake:1,dz:1,name:'四股・土俵きざみ'})}}
 };
 // 土俵：半径と 続く長さ（コマ）。中にいる人の 崖ぎわの力は この値まで 上がる
 export const DZ={r:2.4,t:600,e:.85};
@@ -277,7 +277,7 @@ export class Match{
   let ang=m.a;if(ang<0&&(o.ground!==null))ang=m.ang2||60;let a=rad(ang);let vx=cos(a)*k*(m.id==='ba'?-dir*sgn(cos(rad(m.a)))*sgn(cos(a))*-1:dir),vy=sin(a)*k;if(m.id==='ba')vx=Math.abs(cos(a))*k*dir;
   // ずらし：とばされる向きを スティックで 少し変えられる
   const di=o.in;if(di.x||di.y){const A=atan2(vy,vx),want=atan2(di.y,di.x);let q=sin(want-A)*rad(15);const v=hypot(vx,vy);vx=cos(A+q)*v;vy=sin(A+q)*v;}
-  o.kx=vx;o.ky=vy;o.vx=0;o.vy=0;o.stun=Math.round((5+k*1.28+(m.hs||0))*ipow(.84,rep)*ipow(.93,Math.max(0,o.cn-5)));o.kpow=k;o.move=null;o.charging=false;o.free=false;o.fastf=false;o.flash=10;if(vy>1||k>9){o.ground=null;if(vy>0)o.y+=.03;}o.dir=-dir;this.set(o,'hit');o.lastBy=f.i;o.lastT=this.t;o.jumps=Math.min(o.jumps||1,1);const fin=this.hpOut(o,f);
+  o.kx=vx;o.ky=vy;o.vx=0;o.vy=0;o.stun=Math.round((5+k*1.28+(m.once&&rep?0:m.hs||0))*ipow(.84,rep)*ipow(.93,Math.max(0,o.cn-5)));o.kpow=k;o.move=null;o.charging=false;o.free=false;o.fastf=false;o.flash=10;if(vy>1||k>9){o.ground=null;if(vy>0)o.y+=.03;}o.dir=-dir;this.set(o,'hit');o.lastBy=f.i;o.lastT=this.t;o.jumps=Math.min(o.jumps||1,1);const fin=this.hpOut(o,f);
   const big=fin||k>21&&!this.opt.train&&this.willKO(o);this.stop=Math.max(this.stop,Math.round(clamp(3+d*.5,4,15)*(m.strong?1.25:1)+(big?16:0)));
   this.emit('hit',{x,y,d,pow:k,ang:atan2(vy,vx),f:f.i,o:o.i,strong:!!m.strong||!!m.super,fx:m.fx,big,edge:f.edge,anim:m.anim,combo:f.combo,cn:o.cn,cdm:o.cdm,id:m.id,tip:f.c.tip&&d>m.d*this.atkMul(f)*1.3&&!m.shot});}
  kbk(f,o,m,d,h=o.hibi){return this.opt.kb*(o.stone>0?1.15:1)*(m.b+m.g*((this.opt.hp?Math.min(70,h*.5):h)*.010+Math.min(.12,d*.004)))*200/(o.c.weight+100)*(1+f.chg/60*.22)*(1-o.handi*.07);}
@@ -347,7 +347,8 @@ const dir0=(T,f)=>sgn(T.x-f.x)||f.dir;
 // いちばん弱いCOMは 技の出の早さだけで 差が つきやすいので、攻める回数を 闘士ごとに 直す
 const LV1=Object.fromEntries(Object.entries({nagi:.86,kurogane:.95,hibana:1.08,misaki:1.2,amane:.8,iwao:.8}).map(([k,v])=>[k,{...LV[1],atk:LV[1].atk*v}]));
 const LV2=Object.fromEntries(Object.entries({amane:.84,hibana:1.22,misaki:1.12,shigure:.86,iwao:.84}).map(([k,v])=>[k,{...LV[2],atk:LV[2].atk*v}]));
-export function cpuInput(M,f){const L=f.cpu===1?LV1[f.key]||LV[1]:f.cpu===2?LV2[f.key]||LV[2]:LV[clamp(f.cpu,1,5)],A=f.ai,r=()=>M.crng.n(),o={...NOIN};if(f.st==='out')return o;
+const LV3=Object.fromEntries(Object.entries({hibana:1.12,kurogane:1.1,amane:.9}).map(([k,v])=>[k,{...LV[3],atk:LV[3].atk*v}]));
+export function cpuInput(M,f){const L=f.cpu===1?LV1[f.key]||LV[1]:f.cpu===2?LV2[f.key]||LV[2]:f.cpu===3?LV3[f.key]||LV[3]:LV[clamp(f.cpu,1,5)],A=f.ai,r=()=>M.crng.n(),o={...NOIN};if(f.st==='out')return o;
  A.t=(A.t||0)-1;A.hold=(A.hold||0)-1;const prev=A.o||NOIN;
  const off=Math.abs(f.x)>M.S.half-.05&&f.ground===null;
  if(f.st==='ledge'){if(f.t>14+L.re&&!prev.j&&!prev.a){const q=r();if(q<.35)o.y=1;else if(q<.6)o.j=1;else if(q<.8)o.g=1;else o.a=1;}return A.o=o;}
