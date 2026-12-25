@@ -24,7 +24,7 @@ for(const c of[2,3]){const N=CH[c].name;let S,e;
  // 壁ぎわ・両向き
  for(const x of[-9000,9000]){S=near(3,0,900,x);e=go(S,200,at(0,SP|R),0);ok(has(e,'hit',z=>z.thr)&&Number.isInteger(S.f[1].x)&&S.f[1].y===0,'壁ぎわの つかみ '+x)}
  // 奥義のつかみで とどめ
- S=near(3,0,900);S.sg[0]=SMAX;S.f[1].hp=100;e=go(S,260,at(0,SP|P3|D),0);ok(has(e,'ko')&&S.f[0].st!=='throw','つかみの奥義で KO',S.f[0].st+'/'+S.f[1].st);
+ S=near(3,0,900);S.sg[0]=SMAX;S.f[1].hp=100;e=go(S,420,at(0,SP|P3|D),0);ok(has(e,'ko')&&S.f[0].st!=='throw','つかみの奥義で KO',S.f[0].st+'/'+S.f[1].st);
  // がまん：1発は たえる、2発目は くらう
  S=near(3,0,800);e=go(S,60,at(0,P3),at(2,P1));ok(has(e,'armor')&&has(e,'hit',z=>z.i===1),'大なぎは 1発がまんして なぐり返す');
  S=near(3,0,800);S.f[1].x-=0;e=go(S,60,at(0,P3),i=>i%7===1?P1:0);console.log('   連打あいて',e.filter(z=>z.k==='armor').length,'回がまん');

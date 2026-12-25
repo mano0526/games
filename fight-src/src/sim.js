@@ -42,7 +42,8 @@ export const CH=[
    b:{n:'旋風脚',cmd:'かんたん操作だけ',su:13,ac:24,re:17,oh:0,ob:-9,dmg:350,kb:50,sp:1,box:[0,1050,700,1600],mv:[8,37,78],lift:125,pinv:[8,34],multi:[3,8],kd:[60,190],big:1},
    s1:{n:'大気合い砲',su:8,ac:30,re:40,oh:0,ob:-22,dmg:400,sp:1,sa:1,kb:30,box:[300,7000,750,1650],inv:[0,9],multi:[5,6],kd:[90,170],beam:1},
    s2:{n:'疾風連撃',su:9,ac:44,re:36,oh:0,ob:-24,dmg:400,sp:1,sa:2,kb:60,box:[100,1200,600,1800],inv:[0,12],mv:[4,50,62],multi:[7,6],kd:[60,260],jp:1},
-   s3:{n:'奥義・天昇拳',su:9,ac:10,re:60,oh:0,ob:-46,dmg:4000,sp:1,sa:3,kb:80,box:[0,870,300,2500],inv:[0,20],mv:[2,13,70],kd:[60,340],lift:300,big:1}}},
+   s3:{n:'奥義・天昇拳',su:9,ac:10,re:60,oh:0,ob:-46,dmg:4000,sp:1,sa:3,kb:80,box:[0,900,300,2300],inv:[0,20],mv:[2,13,70],kd:[60,130],big:1,
+    cs:{len:140,vic:[[0,900,0],[12,900,0],[24,860,0],[36,900,0],[62,840,0],[66,760,250],[86,620,2050]],me:[[0,0,0],[62,0,0],[66,60,120],[86,120,1550]],hit:[[0,12,1250,12],[13,10,1500,8],[26,14,1050,12],[63,20,1500,18],[86,0,2650,28]]}}}},
  {key:'tora',beast:1,name:'ガオウ',kind:'動物（トラ）',hp:9400,walk:50,back:34,dash:1450,bdash:1050,jx:60,desc:'足が速く、近づくと強い。飛び道具はない',
   mv:{im:{...im,box:[100,1380,700,1750]},rv:{...rv,box:[0,1380,500,1700]},
    l:{n:'ひっかき',su:4,ac:3,re:8,oh:4,ob:-1,dmg:300,kb:32,box:[100,1160,950,1600],c:1,ch:1},
@@ -71,7 +72,8 @@ export const CH=[
    b:{n:'くぐり爪',cmd:'かんたん操作だけ',su:23,ac:6,re:18,oh:0,ob:-8,dmg:900,kb:70,sp:1,box:[100,1150,0,900],mv:[3,24,92],pinv:[2,24],low:1,lv:'l',kd:[40,150],big:1},
    s1:{n:'爪あらし',su:8,ac:32,re:34,oh:0,ob:-20,dmg:400,sp:1,sa:1,kb:30,box:[100,1230,400,1900],inv:[0,9],mv:[3,38,70],multi:[5,6],kd:[80,190]},
    s2:{n:'連続とびかかり',su:12,ac:40,re:32,oh:0,ob:-22,dmg:520,sp:1,sa:2,kb:50,box:[0,1230,0,2000],inv:[0,14],mv:[4,50,95],multi:[5,8],kd:[70,250],jp:1},
-   s3:{n:'奥義・百獣咬み',su:9,ac:12,re:60,oh:0,ob:-46,dmg:4000,sp:1,sa:3,kb:80,box:[0,1250,0,2000],inv:[0,20],mv:[2,14,105],kd:[90,270],big:1}}},
+   s3:{n:'奥義・百獣咬み',su:9,ac:12,re:60,oh:0,ob:-46,dmg:4000,sp:1,sa:3,kb:80,box:[0,1250,0,2000],inv:[0,21],mv:[2,14,105],kd:[90,200],big:1,
+    cs:{len:164,vic:[[0,850,0],[12,900,0],[96,900,0],[106,900,500],[112,1050,900]],me:[[0,0,0],[4,60,300],[9,250,500],[14,420,0],[94,420,0],[106,250,0]],hit:[[0,10,900,12],[14,8,350,9],[25,6,350,5],[33,6,350,5],[41,6,350,5],[48,6,350,5],[54,6,350,6],[78,18,400,18],[86,5,400,5],[93,5,400,5],[112,0,1700,24]]}}}},
  /* ツバキ：足が長くて速い、体力は いちばん低い。ひとりだけ 空中で必殺技（急降下げり a）が出せる */
  {key:'tsubaki',air:'a',name:'ツバキ',kind:'人間',hp:9600,walk:56,back:40,dash:1400,bdash:1120,jx:60,desc:'長い足技と 空中からの急降下。速いが 打たれ弱い',
   mv:{im,rv,
@@ -102,7 +104,8 @@ export const CH=[
    k:{n:'風車げり',cmd:'236K',su:18,ac:8,re:20,oh:0,ob:-6,dmg:1000,kb:90,sp:1,box:[0,1380,300,1700],mv:[4,26,56],kd:[90,200],big:1,v:{l:{su:15,mv:[4,22,40],dmg:900,ob:-8},h:{su:22,mv:[5,30,74],dmg:1150,ob:-4},o:{su:16,mv:[4,26,76],dmg:1000,ob:-3,kd:[50,260],jp:1}}},
    s1:{n:'千れつ脚',su:8,ac:36,re:36,oh:0,ob:-20,dmg:300,sp:1,sa:1,kb:30,box:[100,1440,500,1800],inv:[0,9],mv:[3,42,46],multi:[7,5],kd:[90,190]},
    s2:{n:'つむじ風',su:9,ac:40,re:34,oh:0,ob:-24,dmg:460,sp:1,sa:2,kb:50,box:[0,1380,200,1900],inv:[0,13],mv:[4,46,72],multi:[6,7],kd:[60,260],jp:1},
-   s3:{n:'奥義・落花流水',su:9,ac:10,re:60,oh:0,ob:-46,dmg:3900,sp:1,sa:3,kb:80,box:[0,1450,300,2200],inv:[0,20],mv:[2,14,90],kd:[110,260],big:1}}},
+   s3:{n:'奥義・落花流水',su:9,ac:10,re:60,oh:0,ob:-46,dmg:3900,sp:1,sa:3,kb:80,box:[0,1450,300,2200],inv:[0,20],mv:[2,14,90],kd:[60,170],big:1,
+    cs:{len:152,vic:[[0,1100,0],[20,1000,0],[34,1000,900],[46,1080,1300],[84,1080,1650],[100,950,1750],[107,1000,0]],me:[[0,0,0],[24,60,0],[44,120,1150],[84,220,1550],[96,240,1950],[102,260,1750],[110,300,900]],hit:[[0,10,1200,12],[20,12,900,12],[46,8,2150,6],[54,8,2230,6],[62,8,2320,6],[70,8,2400,6],[78,8,2480,8],[100,14,2650,18],[107,0,250,24]]}}}},
  /* ゴウザン：遅くて大きい。近づけば「つかみ技」（gr：[とどく間合い,持ち上げる高さ]）が ガードできない。強攻撃は 1発だけ がまんしながら出せる（ar） */
  {key:'kuma',beast:1,name:'ゴウザン',kind:'動物（クマ）',hp:10700,walk:37,back:26,dash:1020,bdash:820,jx:44,thr:1230,desc:'つかめば 大ダメージ。遅いが いちばん頑丈',
   mv:{im:{...im,box:[100,1500,700,1750],dmg:900},rv:{...rv,box:[0,1400,500,1700]},
@@ -132,7 +135,8 @@ export const CH=[
    k:{n:'大車輪ラリアット',cmd:'236K',su:15,ac:24,re:22,oh:0,ob:-9,dmg:500,kb:60,sp:1,box:[-900,1080,900,1900],mv:[6,38,46],pinv:[4,38],multi:[3,8],kd:[110,190],big:1,v:{l:{su:12,ac:16,multi:[2,8],mv:[5,27,40],dmg:600,ob:-8},h:{su:18,ac:32,multi:[4,8],mv:[7,49,52],dmg:430,ob:-12},o:{su:12,ac:32,multi:[4,8],mv:[5,43,62],dmg:440,ob:-6,kd:[60,260],jp:1}}},
    s1:{n:'竜巻ラリアット',su:9,ac:40,re:36,oh:0,ob:-22,dmg:480,sp:1,sa:1,kb:40,box:[-900,1100,300,1900],inv:[0,10],mv:[4,46,62],multi:[5,8],kd:[90,190]},
    s2:{n:'大地割り',su:12,ac:18,re:44,oh:0,ob:-24,dmg:1000,sp:1,sa:2,kb:60,box:[0,3200,0,900],inv:[0,14],multi:[3,6],kd:[60,300],jp:1},
-   s3:{n:'奥義・山くずし',su:7,ac:4,re:62,oh:0,ob:0,dmg:4200,sp:1,sa:3,kb:0,gr:[1420,1300],inv:[0,11],kd:[60,190],big:1}}},
+   s3:{n:'奥義・山くずし',su:7,ac:4,re:62,oh:0,ob:0,dmg:4200,sp:1,sa:3,kb:0,gr:[1420,1300],inv:[0,11],kd:[50,170],big:1,
+    cs:{len:150,vic:[[0,800,0],[10,470,220],[46,470,220],[58,430,2080],[66,430,1930],[70,430,2620],[84,430,4030],[89,820,2900],[95,520,1450],[102,430,0]],me:[[0,0,0],[66,0,0],[84,80,1650],[92,200,1800],[102,300,250],[103,300,0]],hit:[[20,14,1100,12],[38,16,1100,16],[102,0,250,32]]}}}},
  /* ワダツ：遠くで戦う。水弾は 上（しゃがむと よけられる）と 下（しゃがみガードだけ・とべば よけられる）の2つ。しっぽが長い。近くの小技は 遅い */
  {key:'wani',beast:1,name:'ワダツ',kind:'動物（ワニ）',hp:10800,walk:43,back:41,dash:1080,bdash:1300,jx:46,desc:'上下の水弾と 長いしっぽで 近づかせない。近くは にがて',
   mv:{im:{...im,box:[100,1450,700,1750]},rv:{...rv,box:[0,1400,500,1700]},
@@ -166,6 +170,21 @@ export const CH=[
 ];
 // 弱・強・強化の必殺を べつの技として ならべる（n_l・n_h・n_o など。「d＋l」と「dl」が ぶつからないように _ をはさむ）。base は 絵をえらぶ用
 for(const c of CH)for(const k of Object.keys(c.mv)){const m=c.mv[k]={...c.mv[k],base:k};if(/^(d[lmh]|c[lmh]p)$/.test(k))m.cr=1;if(m.sp&&!m.sa)for(const s of['l','h','o']){if(c.mv[k+'_'+s])throw Error('技の名前が重なっています '+k+s);c.mv[k+'_'+s]={...m,...(m.v?.[s]||(s==='o'?{dmg:Math.floor(m.dmg*1.25)}:{}))};if(s==='o')c.mv[k+'_'+s].od=1}}
+/* 奥義の連続演出（cs）：当たったら 2人とも この台本で動く。len＝終わり、vic/me＝[コマ, 前へ, 高さ]（相手は 自分からの きょり）、
+   hit＝[コマ, ダメージの割合%, 火花の高さ, 止める長さ]。さいごの1発で のこり全部のダメージ＝とどめ */
+export const csOf=p=>p.st==='throw'&&p.gk&&CH[p.c].mv[p.gk].cs||null;
+const kf=(K,t,j)=>{let i=0;while(i<K.length-1&&t>=K[i+1][0])i++;const a=K[i],b=K[i+1];return b?a[j]+Math.trunc((b[j]-a[j])*(t-a[0])/(b[0]-a[0])):a[j]};
+function lock(S,i,dmg){const p=S.f[i],o=S.f[1-i];p.gk=p.mv;p.cd=dmg;p.cu=0;p.conn=1;p.buf='';p.vx=p.vy=0;p.rb=0;p.cv=0;p.rt='';set(p,'throw');o.vx=o.vy=0;o.gk='';o.rb=0;o.cv=0;o.buf='';o.mv='cs'+p.c;o.f=-p.f;set(o,'thrown')}
+function csHit(S,i,k){const p=S.f[i],o=S.f[1-i],g=CH[p.c].mv[p.gk],[t,pc,hy,stop]=g.cs.hit[k],end=k===g.cs.hit.length-1,d=end?p.cd-p.cu:Math.floor(p.cd*pc/100);p.cu+=d;
+  o.hp=Math.max(end?0:1,o.hp-d);o.dealt+=d;o.cmb++;o.lh=S.fr;S.stop=stop;
+  if(end){o.jug=9;launch(o,p.f*g.kd[0],g.kd[1])}
+  ev(S,'hit',{i:1-i,x:o.x,y:hy,dmg:d,big:true,sp:true,cmb:o.cmb,ko:o.hp<=0,sa:end?3:0,cs:end?2:1,dir:p.f,base:g.base,aid:p.aid})}
+function csStep(S,i){const p=S.f[i],o=S.f[1-i],g=CH[p.c].mv[p.gk],c=g.cs,H=c.hit,E=H[H.length-1][0],t=p.t;
+  if(t<=E){if(o.st!=='thrown'){p.gk='';set(p,'idle');return}
+    p.x+=p.f*(kf(c.me,t,1)-kf(c.me,t-1,1));p.y=kf(c.me,t,2);p.vy=0;p.vx=0;
+    const x=p.x+p.f*kf(c.vic,t,1),v=Math.max(-WALL,Math.min(WALL,x));p.x-=x-v;o.x=v;o.y=kf(c.vic,t,2);o.vx=o.vy=0;o.t=t;
+    for(let k=0;k<H.length;k++)if(H[k][0]===t&&t)csHit(S,i,k)}
+  if(t>=c.len&&p.y<=0){p.gk='';set(p,'idle')}}
 export const THROW={su:5,ac:3,re:23,range:1130,dmg:1200};
 /* つかみの進みぐあい。rl のある技（死の大回転）は 14コマ目で とまって rl コマ まわしてから 続きへ */
 export const thT=p=>{const r=p.gk&&CH[p.c].mv[p.gk].rl||0,t=p.t;return t<15?t:t<15+r?14:t-r};
@@ -175,7 +194,7 @@ const SCALE=[100,100,80,70,60,50,40,30,20,10];
 const ROUTE={l:['l','l','f_l'],m:['m','dm','f'],h:['h','f','s1']};      // アシスト（おしながら連打）の れんぞく技
 
 const nf=(c,x,f)=>({c,x,y:0,vx:0,vy:0,f,hp:CH[c].hp,dg:DMAX,bo:0,st:'idle',t:0,mv:'',n:0,hitn:0,conn:0,stun:0,jd:0,cmb:0,jug:0,
-  buf:'',bk:0,bd:0,bt:0,bas:0,prev:0,used:0,dealt:0,lh:-999,pw:100,arm:0,rb:0,cv:0,rt:'',ri:0,rq:0,h:[],dt:0,dd:0,ps:0,pt:0,lo:0,aid:0,la:0,an:0,ex:100,ti:0,sl:1,lr:0,gk:''});
+  buf:'',bk:0,bd:0,bt:0,bas:0,prev:0,used:0,dealt:0,lh:-999,pw:100,arm:0,rb:0,cv:0,rt:'',ri:0,rq:0,h:[],dt:0,dd:0,ps:0,pt:0,lo:0,aid:0,la:0,an:0,ex:100,ti:0,sl:1,lr:0,gk:'',cd:0,cu:0});
 export const TC={hp:1,dg:1,sg:1,ct:0}; // 練習の設定：体力を もどす／気力へらない／超必殺ゲージ満タン／ct 0ふつう 1カウンター 2スキに命中
 export function newMatch(c0,c1,need=2,training=0,md=[1,1],o=null){const S={fr:0,need,tr:training?1:0,tc:{...TC},md:[...md],win:[0,0],rd:0,ev:[],f:[],sg:[0,0],id:1};S.cs=[c0,c1];S.atk=[100,100];S.df=[100,100];if(o?.fes)S.fes=o.fes;if(o?.atk){S.atk=[...o.atk];S.df=[...o.df];S.sg=[...o.sg]}round(S);if(o?.hp)S.f.forEach((p,i)=>p.hp=Math.max(1,Math.floor(CH[p.c].hp*o.hp[i]/100)));return S}
 /* ───── お祭りルール：ラウンドごとに お題が変わる（種 S.fes と 何ラウンド目かで 決まる。同じ お題は つづかない） ───── */
@@ -192,7 +211,7 @@ function fes(S,I){const r=S.rule,F=S.f;
   if(r==='super')for(let i=0;i<2;i++)sgain(S,i,45);
   else if(r==='drive')for(const p of F){if(!p.bo)p.dg=DMAX}
   else if(r==='wind'){const k=S.pt%420;if(k===60){S.wd=rnd(S,2)?1:-1;ev(S,'wind',{d:S.wd})}if(k===330)S.wd=0;if(S.wd)for(const p of F)if(p.st!=='thrown'&&p.st!=='throw'&&p.st!=='down')p.x=Math.max(-WALL,Math.min(WALL,p.x+S.wd*(p.y>0?34:p.st==='block'||p.st==='crouch'?8:17)))}
-  else if(r==='bomb'){const b=S.bm;if(!b){if(--S.bt<=0)S.bm={x:(rnd(S,7)-3)*700,y:4400,vx:0,vy:0,t:0,o:-1,aid:0};return}
+  else if(r==='bomb'){if(F.some(csOf))return;const b=S.bm;if(!b){if(--S.bt<=0)S.bm={x:(rnd(S,7)-3)*700,y:4400,vx:0,vy:0,t:0,o:-1,aid:0};return}
     b.t++;b.x+=b.vx;b.y+=b.vy;if(b.y>0||b.vy>0)b.vy-=6;if(b.y<=0){b.y=0;b.vy=b.vy<-40?Math.trunc(-b.vy*3/10):0;b.vx=Math.trunc(b.vx*8/10)}if(Math.abs(b.x)>WALL){b.x=Math.sign(b.x)*WALL;b.vx=-Math.trunc(b.vx/2)}
     for(let i=0;i<2;i++){const p=F[i];if(p.st==='atk'&&b.aid!==p.aid){const m=CH[p.c].mv[p.mv],q=m.box;if(q&&p.t>=m.su&&p.t<m.su+m.ac&&hitBox([p.f>0?p.x+q[0]:p.x-q[1],p.f>0?p.x+q[1]:p.x-q[0],p.y+q[2]-200,p.y+q[3]],[b.x-320,b.x+320,b.y,b.y+1500])){b.aid=p.aid;b.o=i;b.vx=p.f*(m.dmg>=700?120:m.dmg>=450?95:70);b.vy=m.dmg>=700?62:48;b.t=Math.min(b.t,BOMB.fuse-70);S.stop=Math.max(S.stop,7);ev(S,'punt',{i,x:b.x,y:b.y+250})}}}
     for(const q of S.pr)if(Math.abs(q.x-b.x)<450&&b.y<1500){b.o=q.o;b.vx=Math.sign(q.vx)*100;b.vy=50;q.dead=1;ev(S,'punt',{i:q.o,x:b.x,y:b.y+250})}
@@ -252,7 +271,7 @@ function control(S,i,inp){const p=S.f[i],c=CH[p.c],fwd=p.f>0?R:L,bk=p.f>0?L:R;
 
 const NOHURT={down:1,up:1,thrown:1,ko:1,tech:1,win:1,flip:1};
 function hurt(p,pj){ // やられ判定 [x0,x1,y0,y1]
-  if(NOHURT[p.st])return null;
+  if(NOHURT[p.st]||p.st==='throw'&&p.gk)return null;
   if(p.st==='fly')return[p.x-420,p.x+420,p.y+50,p.y+1200];
   let top=1650;
   if(p.st==='atk'){const m=CH[p.c].mv[p.mv];if(m.inv&&p.t>=m.inv[0]&&p.t<m.inv[1])return null;if(pj&&m.pinv&&p.t>=m.pinv[0]&&p.t<m.pinv[1])return null;
@@ -264,7 +283,7 @@ export function boxes(S){const o=[];for(let i=0;i<2;i++){const p=S.f[i],h=hurt(p
 const wallNear=(p,dir)=>dir>0?p.x>WALL-1100:p.x<-WALL+1100;
 /* とぶ高さ 約1.4m（画面から はみ出さない高さ）。空中にいる時間は 約37コマ */
 const JV=150,JG=8;
-const launch=(p,vx,vy)=>{p.vx=vx;p.vy=Math.trunc(vy*7/10);p.y=Math.max(p.y,1);set(p,'fly')};
+const launch=(p,vx,vy)=>{if(p.st!=='thrown'&&p.mv[0]==='c'&&p.mv[1]==='s')p.mv='';p.vx=vx;p.vy=Math.trunc(vy*7/10);p.y=Math.max(p.y,1);set(p,'fly')};
 
 // お祭り：ダメージ2.5倍・吸血
 const fest=(S,i,d)=>{if(S.rule==='power')return Math.floor(d*5/2);if(S.rule==='heal'){const p=S.f[i];if(p.hp>0)p.hp=Math.min(CH[p.c].hp,p.hp+(d>>1))}return d};
@@ -298,6 +317,7 @@ function applyHit(S,ai,di,m,opt){const a=S.f[ai],d=S.f[di],pj=!!opt.pj,hx=opt.x,
   const fc=S.tr&&di===1&&!was?S.tc.ct:0,pc=fc===2||at&&!was&&(dm?d.t>=dm.su+dm.ac:d.st!=='throw'||d.t>8),cc=fc>0||at&&!was;
   let sc=Math.floor(SCALE[Math.min(9,d.an-1)]*d.ex/100);if(m.sa)sc=Math.max(sc,20+m.sa*10);
   dmg=Math.max(1,Math.floor(Math.floor(dmg*sc*(cc?120:100)/10000)*S.atk[ai]*S.df[di]/10000));dmg=fest(S,ai,dmg);
+  if(m.cs&&!pj&&a.st==='atk'&&a.hp>0){d.lh=S.fr;sgain(S,di,Math.floor(dmg*.7));if(!S.tr)d.dg=Math.max(d.bo?0:1,d.dg-1500-(pc?500:0));d.cmb--;lock(S,ai,dmg);csHit(S,ai,0);return}   // 奥義：連続の演出へ
   d.hp=Math.max(0,d.hp-dmg);d.dealt+=dmg;d.lh=S.fr;sgain(S,ai,gn*dmg);sgain(S,di,Math.floor(dmg*.7));
   if(!S.tr){if(pc)d.dg=Math.max(d.bo?0:1,d.dg-500);if(m.sa)d.dg=Math.max(d.bo?0:1,d.dg-Math.floor(500*m.sa/(m.multi?m.multi[0]:1)))}if(!a.bo)a.dg=Math.min(DMAX,a.dg+Math.floor(dmg*.25));
   d.f=-dir;S.stop=(m.multi&&!last?6:m.sa?20:m.sp||m.big?13:m.dmg>=500?11:9)+(pc?3:0);
@@ -343,10 +363,11 @@ function advance(S,i,inp){const p=S.f[i],o=S.f[1-i],c=CH[p.c],fwd=p.f>0?R:L;p.t+
        if(m.c&&(p.buf==='sp'||p.buf==='od'||p.bk&&p.buf)&&act(S,i,true))break;
        if(m.ch&&!p.bk&&p.t>=m.su+3&&(p.buf==='l'&&!p.bas||p.buf==='lp'||p.buf==='lk')){start(S,i,p.buf==='l'?(p.bd&D?'dl':'l'):(p.bd&D?CRO:STD)[p.buf]);break}}
      if(p.t>=T&&p.y<=0){p.vx=0;p.rb=0;p.cv=0;set(p,'idle')}break}
-   case'throw':if(thT(p)>=THROW.su+THROW.ac+THROW.re+(p.conn?14:0)){p.gk='';set(p,'idle')}
+   case'throw':if(csOf(p)){csStep(S,i);break}
+     if(thT(p)>=THROW.su+THROW.ac+THROW.re+(p.conn?14:0)){p.gk='';set(p,'idle')}
      if(p.conn&&thT(p)===28){const back=inp&(p.f>0?L:R);if(back)p.f=-p.f;const g=p.gk?c.mv[p.gk]:null,dm=Math.floor((g?g.dmg*p.pw:THROW.dmg*(o.pt?170:100))/100*S.atk[i]*S.df[1-i]/10000*(S.rule==='power'?2.5:1));fest(S,i,S.rule==='heal'?dm:0);o.x=p.x+p.f*600;o.hp=Math.max(0,o.hp-dm);o.dealt=dm;o.cmb=1;o.jug=9;o.lh=S.fr;o.y=g?160:500;launch(o,p.f*(g?g.kd[0]:80),g?g.kd[1]:190);S.stop=g?20:12;if(!g?.sa)sgain(S,i,2000);ev(S,'hit',{i:1-i,x:o.x,y:g?300:900,dmg:dm,big:true,thr:1,sp:g?1:0,sa:g?.sa||0,base:g?.base||'th',cmb:1,pc:!!o.pt,ko:o.hp<=0,dir:p.f})}
      break;
-   case'thrown':if(p.t<10&&p.buf==='th'&&!p.pt&&!o.gk){p.buf='';for(const q of[p,o]){set(q,'tech');q.vx=-q.f*95;q.conn=0}ev(S,'tech',{x:Math.trunc((p.x+o.x)/2),y:1200})}
+   case'thrown':if(csOf(o))break;if(p.t<10&&p.buf==='th'&&!p.pt&&!o.gk){p.buf='';for(const q of[p,o]){set(q,'tech');q.vx=-q.f*95;q.conn=0}ev(S,'tech',{x:Math.trunc((p.x+o.x)/2),y:1200})}
      else if(o.st!=='throw')set(p,'idle');else{p.x=o.x+o.f*640;p.vx=0;const g=o.gk?CH[o.c].mv[o.gk].gr:null;if(g){const z=CH[o.c].mv[o.gk].rl,k=thT(o)-6,h=k<=0?0:k<13?Math.trunc(g[1]*k/13):k<18?g[1]:Math.trunc(g[1]*Math.max(0,22-k)/4);p.y=h;p.vy=0;p.x=o.x+o.f*(z?k<18?640+Math.min(8,Math.max(0,k))*18:784:k<13?640-20*Math.max(0,k):k<18?380:380+Math.min(4,k-17)*150)}}break;
    case'tech':p.vx=Math.trunc(p.vx*.88);if(p.t>=20){p.vx=0;set(p,'idle')}break;
    case'block':if(p.buf==='im'&&p.bd&fwd&&can(p,2*BAR)){pay(S,i,2*BAR);start(S,i,'rv');break}
@@ -380,8 +401,9 @@ function collide(S,x0){const hits=[];
     const G=p.st==='atk'&&CH[p.c].mv[p.mv].gr?CH[p.c].mv[p.mv]:null;
     if(G&&!p.conn?p.t>=G.su&&p.t<G.su+G.ac:p.st==='throw'&&!p.conn&&p.t>=THROW.su&&p.t<THROW.su+THROW.ac){
       if(Math.abs(p.x-o.x)<=(G?G.gr[0]:CH[p.c].thr||THROW.range)&&o.y<=0&&!o.ti&&(FREE[o.st]||o.st==='atk'||o.st==='parry'||o.st==='recov'||o.st==='rush'||o.st==='dashF'||o.st==='throw'&&!o.conn)&&hurt(o)){
-        p.gk=G?p.mv:'';if(G){set(p,'throw');p.t=THROW.su}p.conn=1;p.vx=0;o.vx=0;const tk=o.st==='throw';o.pt=o.st==='parry'||o.st==='recov'?1:0;o.f=-p.f;set(o,'thrown');if(tk&&!G){o.buf='th';o.bk='';o.bt=9}ev(S,'grab',{i,x:o.x,y:1200})}}}
-  for(const h of hits){if(h[2].multi)S.f[h[0]].hitn=1;applyHit(S,...h)}
+        if(G?.cs){o.cmb=0;o.dealt=0;o.an=1;const dm=Math.floor(Math.floor(G.dmg*p.pw/100)*S.atk[i]*S.df[1-i]/10000);lock(S,i,fest(S,i,dm));ev(S,'grab',{i,x:o.x,y:1200});continue}
+        p.gk=G?p.mv:'';if(G){set(p,'throw');p.t=THROW.su}p.conn=1;p.vx=0;o.vx=0;o.mv='';const tk=o.st==='throw';o.pt=o.st==='parry'||o.st==='recov'?1:0;o.f=-p.f;set(o,'thrown');if(tk&&!G){o.buf='th';o.bk='';o.bt=9}ev(S,'grab',{i,x:o.x,y:1200})}}}
+  for(const h of hits){if(S.f[h[0]].st==='thrown')continue;if(h[2].multi)S.f[h[0]].hitn=1;applyHit(S,...h)}
   for(const q of S.pr){q.t++;q.x+=q.vx;if(q.cd>0)q.cd--;const o=S.f[1-q.o],h=hurt(o,1),m=CH[S.f[q.o].c].mv[q.mv];
     if(h&&!q.cd&&(o.st!=='fly'||o.jug<1)&&hitBox([q.x-230,q.x+230,q.y-230,q.y+230],h)){q.hp--;q.cd=9;if(q.hp<=0)q.dead=1;
       applyHit(S,q.o,1-q.o,q.hp>0?{...m,proj:{...m.proj,kd:null}}:m,{x:q.x,y:q.y,dir:Math.sign(q.vx),pw:q.pw,pj:1,aid:q.aid})}
@@ -425,7 +447,7 @@ export function step(S,in0,in1){S.fr++;S.ev=[];const I=[in0|0,in1|0];for(let i=0
   if(S.stop>0){S.stop--;return S}
   S.pt++;
   if(S.ph==='intro'){if(S.pt===1)ev(S,'ready',{rd:S.rd});if(S.pt>=66){S.ph='fight';S.pt=0;for(const p of S.f)if(p.st==='enter')set(p,'idle');ev(S,'go',{})}}
-  else if(S.ph==='fight'){if(!S.tr)S.time--}
+  else if(S.ph==='fight'){if(!S.tr&&!S.f.some(p=>p.st==='throw'&&p.gk))S.time--}
   else if(S.ph==='ko'){
     if(S.pt===110&&S.last>=0){const p=S.f[S.last];if(p.y<=0&&p.hp>0)set(p,'win')}
     if(S.pt>=200){if(S.win[0]>=S.need||S.win[1]>=S.need){S.ph='over';S.pt=0;S.champ=S.win[0]===S.win[1]?-1:S.win[0]>S.win[1]?0:1;ev(S,'over',{w:S.champ})}else round(S);return S}
