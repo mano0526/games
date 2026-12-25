@@ -1,11 +1,16 @@
 // 入力・カメラ・進行
-import {Gfx,T} from './gfx.js';import {People} from './people.js';import {Kitchen,Hands,V,cl,mix,ss,SLOT,HOLE,POT,TARE,SINK,CB,LEDGE,PASSV,SOUP,SIDEP} from './kitchen.js';import {DECO,DRN,DRC,drSlot,GEAR,kitted,fix,fresh0,SIDE,gyOf,Sim,fresh,ARB,SEAT,FIRM,STR,TOP,PAN,MENU,TYPES,SX,FC,firmOf,strOf} from './sim.js';import {Audio_} from './audio.js';import {Jiken} from './jikenv.js';import {OwnV} from './ownv.js';import {Art} from './art.js';import {Deco} from './deco.js';import {Toba} from './tobav.js';import {Hud} from './hud.js';import {HD,KB,BEER,GYP,RICE,AT,PASS,clampPos,route as rt,atSeat} from './geo.js';import {Bot} from './staff.js';import {CrewV} from './crewv.js';import {Coop,clean} from './net.js';
+import {Gfx,T} from './gfx.js';import {People} from './people.js';import {Kitchen,Hands,V,cl,mix,ss,SLOT,HOLE,POT,TARE,SINK,CB,LEDGE,PASSV,SOUP,SIDEP} from './kitchen.js';import {Save,midOf,putMid} from './save.js';import {DECO,DRN,DRC,drSlot,GEAR,kitted,fix,fresh0,SIDE,gyOf,Sim,fresh,ARB,SEAT,FIRM,STR,TOP,PAN,MENU,TYPES,SX,FC,firmOf,strOf} from './sim.js';import {Audio_} from './audio.js';import {Jiken} from './jikenv.js';import {OwnV} from './ownv.js';import {Art} from './art.js';import {Deco} from './deco.js';import {Toba} from './tobav.js';import {Hud} from './hud.js';import {HD,KB,BEER,GYP,RICE,AT,PASS,clampPos,route as rt,atSeat} from './geo.js';import {Bot} from './staff.js';import {CrewV} from './crewv.js';import {Coop,clean} from './net.js';
 const Q_=new URLSearchParams(location.search),TEST=Q_.has('test');const $=q=>document.querySelector(q);const KEY='yonaki1',SK='yonaki_set';
 const set=Object.assign({q:matchMedia('(pointer:coarse)').matches?0:1,sens:1,inv:0,mb:1,bob:1,big:0,guide:1,vm:.8,vb:.55,vs:.9,cap:1},JSON.parse(localStorage.getItem(SK)||'{}'));if(Q_.has('q'))set.q=+Q_.get('q');
 const au=new Audio_();const cv=$('#c');
-export const G={set,au,V,KEY};window.__y=G;
+export const G={set,au,V,KEY,DECO};window.__y=G;
 G.saveSet=()=>{localStorage.setItem(SK,JSON.stringify(set));au.vol={m:set.vm,b:set.vb,s:set.vs};au.apply();document.body.classList.toggle('big',!!set.big)};
-G.save=()=>{if(!TEST||G.realSave)localStorage.setItem(KEY,JSON.stringify(G.s))};G.hasSave=()=>!!localStorage.getItem(KEY);
+const sv=G.sv=new Save();
+// 自動の 記録：客が いない 時だけ（営業の 途中で 閉じたら、その部の 始めから）
+G.save=(show)=>{if(TEST&&!G.realSave||!sim||co.cli||mode!=='play'||sim.svc||sim.fire||sim.tb?.cur)return;const r=sv.put(G.s,midOf(sim));if(!r&&!G.svng){G.svng=1;hud.toast('記録できなかった。ブラウザの 空きが 足りないかもしれない')}if(r===1){G.svng=0;if(show!==0)hud.saved()}return r};G.hasSave=()=>sv.list().some(q=>q.d);
+let asT=0,picT=0;const autosave=dt=>{G.s.pt=(G.s.pt||0)+dt;if((asT+=dt)>6){asT=0;G.save(0)}};addEventListener('pagehide',()=>G.save(0));document.addEventListener('visibilitychange',()=>{if(document.hidden)G.save(0)});
+// 店の 写真を 1枚（記録の 札に はる）
+const snap=()=>{const c=document.createElement('canvas');c.width=288;c.height=162;const x=c.getContext('2d'),W=cv.width,H=cv.height,k=Math.min(W/16,H/9);x.drawImage(cv,(W-k*16)/2,(H-k*9)/2,k*16,k*9,0,0,288,162);sv.pic=c.toDataURL('image/jpeg',.74);sv.last=''};
 const P=G.P={x:.1,z:-1.14,yaw:0,pitch:-.18,tx:null,vx:0,vz:0,ty:null,tp:0,fov:66,sy:0,sp:0,ry:0,rp:-.18,ph:0,view:0};
 const K={},pad={b:[],pb:[]};let mdx=0,mdy=0,fire=false,fireP=false,alt=false,lock=false,touch=false,hold=0;
 let g,ppl,kit,hands,sim,hud,act=null,carry=null,tgt=null,mode='title',tt=0,shakeA=0,night=0;
@@ -110,8 +115,8 @@ function A_wash(){let q=.3;return {k:'wash',t:0,d:99,f(dt){q-=dt;const a=this.t*
 function noren(on){for(const q of g.part.dyn||[])if(q.userData.m==='noren')q.visible=on}
 const homeP=()=>{const n=co.on?Object.keys(sim.crew).indexOf(G.pid):0;return {x:.1-.5*Math.max(0,n),z:-1.14}};
 function goHome(){const q=homeP();P.path=rt(P,q);P.tx=null;P.then=null;P.fp=null}
-function openShop(){if(!bad(G.do('open'))){if(inHall(P.z))goHome();else P.path=null}}
-G.newGame=(cont)=>{G.s=cont?fix(JSON.parse(localStorage.getItem(KEY))):(TEST||Q_.has('std'))&&!G.kai?fresh():fresh0();startDay();if(!kitted(G.s)){P.yaw=Math.PI-.12;P.pitch=-.30;P.z=-.90;setTimeout(()=>hud.toast('空き店を 借りた。道具を 置いて、今夜 開ける'),700)}};
+function openShop(){G.save(0);if(!bad(G.do('open'))){if(inHall(P.z))goHome();else P.path=null}}
+G.newGame=(cont,n)=>{const nn=n||(cont?sv.n:sv.free()||sv.n||1),d=cont?sv.get(nn):null;if(!TEST||G.realSave)sv.use(nn);if(!d){sv.pic='';cont=0}G.s=d?fix(d.s):(TEST||Q_.has('std'))&&!G.kai?fresh():fresh0();startDay(d?.mid);if(!kitted(G.s)){P.yaw=Math.PI-.12;P.pitch=-.30;P.z=-.90;setTimeout(()=>hud.toast('空き店を 借りた。道具を 置いて、今夜 開ける'),700)}};
 G.joinGame=(S)=>{sim=G.sim=S;G.s=S.s;P.x=-1.9;P.z=1.9;P.yaw=2.6;enterDay()};
 // 買った物を 店に 出す
 const has=(k,s)=>{const m=/^bw(\d)$/.exec(k);return m?!!s.up.bw&&+m[1]<Math.ceil((s.bowls-4)/2):!!s.up[k]};
@@ -122,7 +127,7 @@ G.place=async k=>{P.pitch=Math.min(P.pitch,-.15);await G.de.start(k,sim.s,P.yaw)
 function placing(pr){const d=G.de,p=d.pl;if(!p)return false;if(sim.svc||pr(1)||pl_.x){pl_.x=0;d.stop(sim.s);hud.plbar(null);return true}if(pr(4)||pl_.l){pl_.l=0;d.turn(-1);au.play('click')}if(pr(5)||pl_.r){pl_.r=0;d.turn(1);au.play('click')}if((fire&&!f0_)||pl_.ok){pl_.ok=0;if(p.ok&&p.q){const k=p.k,q=p.q;d.stop();G.do('deco',k,q);d.sync(sim.s);au.play('thud',V(q[0],q[1],q[2]));hud.plbar(null);hud.flash(DECO[k].n+'を 置いた',1);G.lk=1}else{au.play('no');hud.toast(p.why)}}f0_=fire;fire=false;if(d.pl)hud.plbar(d.pl);return true}
 let f0_=true;const pl_=G.pl_={};
 G.hang=k=>{au.play('put');if(k==='noren')noren(1);const q={noren:[V(1.75,1.50,5.75+HD),V(1.2,1.72,3.4+HD)],poster0:null,poster1:null}[k]||(()=>{const b=new T.Box3();for(const n in g.part)for(const o of g.part[n])if(o.userData.m===k||o.material?.name===k)b.expandByObject(o);const c=b.getCenter(V()),s=c.x>0?-1:1;return [c.clone().add(V(s*1.35,.05,-.45)),c]})();G.cut={p:q[0],l:q[1],t:0,d:3.2,k};hud.flash(k==='noren'?'のれんを 掛けた':'ポスターを 貼った',1)};
-function startDay(){sim=G.sim=new Sim(G.s);P.x=.1;P.z=-1.14;P.yaw=.15;co.newDay(sim);enterDay();G.save()}
+function startDay(mid){sim=G.sim=new Sim(G.s);putMid(sim,mid);picT=2.6;P.x=.1;P.z=-1.14;P.yaw=.15;co.newDay(sim);enterDay();G.save(0)}
 function enterDay(){jv&&jv.clear();tv&&tv.clear();for(const c of[...ppl.live.keys()])ppl.remove(c);kit.setSim(sim);kit.carry=carryAt;bots.clear();claim.clear();G.vis();G.skipClean=false;P.pitch=-.12;P.then=null;P.ty=null;P.tx=null;P.path=null;act=null;noren(false);mode='play';G.dayW=null;light(1);{const r=sim.ek==='rain';g.U.uRain.value=r?1:0;kit.rain.visible=r;au.loop('rain',r?.30:0,V(.6,1.4,3.4+HD))}hud.play();hud.day();g.re=1;for(const c of sim.cs)if(c.st==='wait')hud.order(c)}
 G.startDay=startDay;const isDay=()=>((sim.phase==='prep'&&sim.s.day>1)||sim.phase==='lunch');function light(cut){const w=isDay();if(w===G.dayW)return;G.dayW=w;const f=()=>{g.setDay(w);au.music(w?'kaeri':'yonaki')};cut?f():hud.fade(f)}
 G.nextDay=()=>{hud.fade(()=>startDay())};G.openShop=openShop;
@@ -194,7 +199,7 @@ function titleCam(dt){tt+=dt;const k=ss(0,1,cl(tt/9));const c=g.cam;const pt=inn
 let fT=16,slow=0;
 export function step(dt){if(!g.ready)return;if(mode==='title'){input(dt);if(mode!=='title')return;titleCam(dt);hands.o.visible=false;kit.tick(dt,g.cam.position);g.frame(dt,{mb:.3,ex:1.0});return}
  const frozen=hud.freeze();input(dt);if(!frozen){if(co.cli)co.cli.step(dt);else{sim.step(dt);staff(dt)}if(act){act.t+=dt;const a=act;a.f&&a.f(dt);if(act===a&&a.t>=a.d){act=null;a.end&&a.end()}}if(G.ab){G.ab.step(sim,dt);P.x=G.ab.p.x;P.z=G.ab.p.z;P.yaw=G.ab.p.yaw;P.path=null}co.pre();events();{const w=!!sim.svc&&sim.phase!=='close';if(w!==G.nr){G.nr=w;noren(w)}}}co.tick(dt);if(act||hud.busy())P.busy=1;camera(dt);const L=things();tgt=act||G.cut||G.de?.pl||hud.busy()?null:pick(L);hud.tick(dt,tgt,set.guide&&!G.cut&&sim.s.day<=2&&!act&&!hud.busy()?guide(L):null,g.cam);const d2=frozen?0:dt;people(d2);holdHands();hands.tick(dt,g.cam.position.x-Math.sin(P.yaw)*.06,g.cam.position.z-Math.cos(P.yaw)*.06,P.yaw);hands.o.visible=hands.o.visible&&P.vk<.5;ppl.tick(d2,g.cam.position,sim);crew.tick(d2,g.cam.position,sim);kit.tick(d2,g.cam.position);jv.tick(d2,sim,g.cam);tv.tick(d2,sim,co);g.door(-.92*ss(0,1,sim.door)*1);au.loop('boil',.42,V(-.72,.8,-1.95-KB));{const p=sim.pan;au.loop('gyo',p?p.t<9?.14:p.t<21?.24:.34:0,V(...GYP))}
- const foc=tgt?g.cam.position.distanceTo(tgt.p):act?.75:2.2;P.fo=mix(P.fo||1.5,foc,1-Math.exp(-dt*6));g.frame(dt,{mb:set.mb?.40:0,dof:[P.fo,.004],ex:1,fade:hud.fadeV??1})}
+ const foc=tgt?g.cam.position.distanceTo(tgt.p):act?.75:2.2;P.fo=mix(P.fo||1.5,foc,1-Math.exp(-dt*6));g.frame(dt,{mb:set.mb?.40:0,dof:[P.fo,.004],ex:1,fade:hud.fadeV??1});if(!co.cli){autosave(dt);if(picT>0&&!hud.open&&(picT-=dt)<=0)snap()}}
 // ------------------------------------------------ 入力の うけとり
 addEventListener('keydown',e=>{if(e.repeat)return;K[e.code]=1;if(!g||mode==='load')return;if(['Space','ArrowUp','ArrowDown','Tab'].includes(e.code))e.preventDefault();if(hud.key(e))return;if(e.code==='Space'||e.code==='KeyE'&&!G.de?.pl)K.tap=1;if(G.de?.pl){if(e.code==='KeyQ')pl_.l=1;if(e.code==='KeyE')pl_.r=1;if(e.code==='Escape'||e.code==='KeyX')pl_.x=1;return}if(e.code==='KeyQ')turnBack();if(e.code==='KeyV')G.view();if(e.code==='KeyT'||e.code==='KeyM')co.mute?.();if(e.code==='KeyX')G.discard();if(e.code==='Escape'||e.code==='KeyP')hud.menu()});
 addEventListener('keyup',e=>{K[e.code]=0});addEventListener('blur',()=>{for(const k in K)K[k]=0});

@@ -35,7 +35,7 @@ export const UP={
 // 模様がえの 飾り。k：f 床／t 台や棚／w 壁。飾ると 居心地が よくなり、客が 少し 長く 待てる
 export const DECO={cat:{f:'concrete_cat_statue',n:'石の猫',p:2200,k:'t'},duck:{f:'rubber_duck_toy',n:'ゴムの あひる',p:600,k:'t',s:.55},eleph:{f:'carved_wooden_elephant',n:'木彫りの 象',p:1500,k:'t',s:1.5},horse:{f:'horse_statue_01',n:'馬の 置物',p:2600,k:'t'},vase:{f:'ceramic_vase_01',n:'古い 壺',p:3200,k:'t',s:.8},katana:{f:'katana_stand_01',n:'刀かけ',p:6800,k:'t',s:1.5},lamp:{f:'vintage_oil_lamp',n:'石油ランプ',p:3800,k:'t',s:.5},boom:{f:'boombox',n:'ラジカセ',p:4800,k:'t',s:.8},
  dart:{f:'dartboard',n:'ダーツの 的',p:2400,k:'w'},buoy:{f:'lifebuoy',n:'浮き輪',p:1800,k:'w',s:.75},phone:{f:'vintage_telephone_wall_clock',n:'電話の 掛け時計',p:5200,k:'w'},
- plant:{f:'potted_plant_01',n:'大きい 葉の 鉢',p:3600,k:'f',s:.85,r:.6},pachira:{f:'pachira_aquatica_01',n:'パキラの 鉢',p:4200,k:'f',s:.75,r:.45},barrel:{f:'wine_barrel_01',n:'酒の 樽',p:3000,k:'f',s:.8},shelf:{f:'wooden_bookshelf_worn',n:'古い 木の 棚',p:7500,k:'f',s:.62},clock:{f:'vintage_grandfather_clock_01',n:'柱時計',p:12000,k:'f',s:.85}};
+ plant:{f:'potted_plant_01',n:'大きい 葉の 鉢',p:3600,k:'f',s:.85,r:.6},pachira:{f:'pachira_aquatica_01',n:'パキラの 鉢',p:4200,k:'f',s:1.25,r:.45},barrel:{f:'wine_barrel_01',n:'酒の 樽',p:3000,k:'f',s:.8},shelf:{f:'wooden_bookshelf_worn',n:'古い 木の 棚',p:7500,k:'f',s:.62},clock:{f:'vintage_grandfather_clock_01',n:'柱時計',p:12000,k:'f',s:.85}};
 Object.assign(DECO,{drf:{it:'drf',n:'ドリンクの 冷蔵庫',p:16000,k:'f',d:'客が 自分で 1本 220円 取っていく。足すのは 店の人',c:3},moni:{it:'moni',n:'注文の 大画面',p:9800,k:'w',d:'伝票と ゆで時間が 映る。順番が 見えて 客も 待てる',c:8}});
 export const cozy=s=>Math.min(20,Object.entries(s.deco||{}).reduce((a,[k,v])=>a+(Array.isArray(v)?DECO[k]?.c??1.5:0),0));
 export const DRN=24,DRC=90,DRP=220,drSlot=i=>i*7%DRN,drType=i=>drSlot(i)%6>>1;   // 冷蔵庫の 本数・仕入れ・売り値・i本目の 置き場と 種類
