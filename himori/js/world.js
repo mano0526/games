@@ -1,6 +1,6 @@
 // 村：配置・地面・草木・雨・落ち葉・灯り
 import * as T from 'three';
-import {TRK,mat,U,tex,Q,HEAD,path} from './gfx.js';
+import {TRK,mat,U,tex,Q,HEAD,POOL,path} from './gfx.js';
 export function rngF(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const hs=(x,y)=>{let n=Math.imul(x,374761393)^Math.imul(y,668265263);n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
 const vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);return(hs(i,j)*(1-u)+hs(i+1,j)*u)*(1-v)+(hs(i,j+1)*(1-u)+hs(i+1,j+1)*u)*v};
@@ -146,7 +146,7 @@ export async function groundMat(size){const L=['mud','gravel','litter','moss'];c
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,m.userData.u,U);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 sp;varying vec4 vS;varying vec3 vW,vWN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvS=sp;vW=position;vWN=normal;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-      precision highp sampler2DArray;uniform sampler2DArray gD,gN,gR;uniform sampler2D uNoise,uTrk;uniform float uT,uWet,uRain,uSSR,uPom,uSnow;uniform sampler2D uPrev;uniform highp sampler2D uPrevD;uniform mat4 uPrevVP,uPrevInvP;varying vec4 vS;varying vec3 vW,vWN;
+      precision highp sampler2DArray;uniform sampler2DArray gD,gN,gR;uniform sampler2D uNoise,uTrk;uniform float uT,uWet,uRain,uSSR,uPom,uSnow;uniform sampler2D uPrev;uniform highp sampler2D uPrevD;uniform mat4 uPrevVP,uPrevInvP;varying vec4 vS;varying vec3 vW,vWN;uniform vec3 uSun;${POOL}
       vec3 gHR,gNm;float water;
       const vec4 SC=vec4(.36,.55,.50,.62);
       // くり返しを消す：場所ごとにずらした2枚をまぜる
@@ -182,7 +182,7 @@ export async function groundMat(size){const L=['mud','gravel','litter','moss'];c
       gHR.r=mix(R.r,1.,water)*vS.a*0.+mix(R.r,1.,water);}`)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=gHR.g;')
     .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(gNm,0.)).xyz);')
-    .replace('#include <aomap_fragment>',`reflectedLight.indirectDiffuse*=gHR.r;reflectedLight.indirectSpecular*=mix(gHR.r,1.,water);
+    .replace('#include <aomap_fragment>',`if(uPool.w>0.)reflectedLight.directDiffuse+=diffuseColor.rgb*pool(vW,gNm)*(1.-.6*water);reflectedLight.indirectDiffuse*=gHR.r;reflectedLight.indirectSpecular*=mix(gHR.r,1.,water);
       if(uSSR>0.&&gHR.g<.42){vec3 V=normalize(vW-cameraPosition);vec3 rn=normalize(mix(vec3(0.,1.,0.),gNm,mix(.35,1.,water)));vec3 r=reflect(V,rn);if(r.y>.0){float j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));vec4 h=ssr(vW+rn*.02,r,.75+j*.3);float F=.02+.98*pow(1.-max(dot(-V,rn),0.),mix(5.,3.2,smoothstep(1.5,2.8,vS.y)));float k=h.a*smoothstep(.42,.08,gHR.g);reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,h.rgb*F,k);}}`)};
   return m}
 // ---------- 組み立て ----------
@@ -322,7 +322,7 @@ export class World{
     this.lm=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{uT:U.uT,uC:this.rm.uniforms.uC,m:{value:tex('leaf_d.webp',1,false)},uSunC:U.uSunC,uSun:U.uSun,lp:this.lpu,amt:{value:.5},uWind:U.uWind},vertexShader:`attribute vec4 a;uniform float uT,amt;uniform vec3 uC;uniform vec4 uWind;varying vec2 v;varying vec3 N,W;void main(){vec3 B=vec3(26.,11.,26.);float sp=.75+a.w*.6;vec3 p=a.xyz*B+vec3(uWind.x*uT*1.5+sin(uT*.9+a.w*20.)*.8,-uT*sp,uWind.z*uT*1.5+cos(uT*.8+a.x*20.)*.8);p=mod(p-uC+B*.5,B)-B*.5+uC;p.y+=1.5;vec3 q=vec3(position.x,position.y,abs(position.x)*.35)*(.075+.05*a.w)*step(a.z,amt);float t=uT*(2.+a.w*3.)+a.x*9.;float c=cos(t),s=sin(t);q.xz=mat2(c,-s,s,c)*q.xz;float u=t*.73+a.y*6.;c=cos(u);s=sin(u);q.yz=mat2(c,-s,s,c)*q.yz;N=normalize(vec3(s*.6,c,sin(t)*.7));W=p+q;v=vec2(uv.x*.25+(a.w>.72?.25:0.),.25+uv.y*.25);gl_Position=projectionMatrix*viewMatrix*vec4(W,1.);}`,
       fragmentShader:`uniform sampler2D m;uniform vec3 uSunC,uSun;uniform vec4 lp[8];varying vec2 v;varying vec3 N,W;void main(){vec4 c=texture2D(m,v);if(c.a<.4)discard;vec3 n=normalize(N);vec3 V=normalize(W-cameraPosition);float d=dot(n,uSun);vec3 l=vec3(.42,.50,.62)*.8+uSunC*(max(abs(d),.0)*.30+pow(max(dot(V,uSun),0.),4.)*.5);for(int i=0;i<8;i++){vec3 q=lp[i].xyz-W;l+=vec3(1.,.5,.2)*lp[i].w*.8/(1.+dot(q,q));}gl_FragColor=vec4(c.rgb*l*.62,1.);}`});
     this.fall=new T.Mesh(g,this.lm);this.fall.frustumCulled=false;this.sc.add(this.fall)}
-  update(dt,hero,vol){const cam=this.cam,cp=cam.position;U.uHero.value.copy(hero);const f=new T.Vector3();cam.getWorldDirection(f);this.rm.uniforms.uC.value.set(cp.x+f.x*6,cp.y,cp.z+f.z*6);const sw=U.uSnow.value;this.snow.visible=(sw>.05||U.uFire.value>.02||this.sm.uniforms.uFly.value>0)&&this.sm.uniforms.amt.value>.01;this.rain.visible=U.uRain.value>.01;this.splash&&(this.splash.visible=this.rain.visible);this.sm.uniforms.uC.value.copy(this.rm.uniforms.uC.value);
+  update(dt,hero,vol){const cam=this.cam,cp=cam.position;U.uHero.value.copy(hero);{let b=ARENA[0];for(const a of ARENA)if(Math.abs(a.z-hero.z)<Math.abs(b.z-hero.z))b=a;const nt=this.nit||0,d=Math.abs(b.z-hero.z);U.uPool.value.set(pathX(b.z),b.z,b.r,nt*(this.pk??1.5)*(1-ss(b.r+6,b.r+13,d)))}const f=new T.Vector3();cam.getWorldDirection(f);this.rm.uniforms.uC.value.set(cp.x+f.x*6,cp.y,cp.z+f.z*6);const sw=U.uSnow.value;this.snow.visible=(sw>.05||U.uFire.value>.02||this.sm.uniforms.uFly.value>0)&&this.sm.uniforms.amt.value>.01;this.rain.visible=U.uRain.value>.01;this.splash&&(this.splash.visible=this.rain.visible);this.sm.uniforms.uC.value.copy(this.rm.uniforms.uC.value);
     for(const c of this.cells){const d=Math.max(0,Math.hypot(c.c.x-cp.x,c.c.z-cp.z)-c.rad);const far=Math.min(c.far,this.q.far);const v=d<far;c.k??=c.a.castShadow;const sh=c.k&&d<(c.sm?Math.min(12,this.q.sd):this.q.sd);
       // 近い木は 細かい形で見せて、影だけ 粗い形で描く（粗い方は 影の時だけ 数をもどす）
       if(c.b){const n=d<c.near;if(!c.w){c.w=1;const b=c.b,m=b.count;b.onBeforeShadow=()=>{b.count=m};b.onAfterShadow=()=>{if(c.so)b.count=0};c.m=m}c.so=v&&n&&sh;c.a.visible=v&&n;c.b.visible=v&&!n||c.so;c.b.count=c.so?0:c.m;c.b.castShadow=sh;c.a.castShadow=false}else{c.a.visible=v;c.a.castShadow=sh}}

@@ -7,7 +7,7 @@ export const Q={ // 画質
   ultra:{sd:40,px:1.34,shadow:4096,ao:2,vol:28,ssr:36,grass:1.25,far:120,msaa:4,lights:8,rain:1.3,bloom:1,mb:1,pom:14}};
 export const U={ // 全素材で共有する値
   uT:{value:0},uWet:{value:1},uRain:{value:1},uWind:{value:new T.Vector4(.8,0,.6,1)},uNoise:{value:null},uMossD:{value:null},uMossN:{value:null},
-  uPrev:{value:null},uPrevD:{value:null},uPrevVP:{value:new T.Matrix4()},uPrevInvP:{value:new T.Matrix4()},uSSR:{value:0},uSun:{value:new T.Vector3(0,1,0)},uSunC:{value:new T.Color()},uHero:{value:new T.Vector3()},uSnow:{value:0},uFire:{value:0},uTrk:{value:null}};
+  uPrev:{value:null},uPrevD:{value:null},uPrevVP:{value:new T.Matrix4()},uPrevInvP:{value:new T.Matrix4()},uSSR:{value:0},uSun:{value:new T.Vector3(0,1,0)},uSunC:{value:new T.Color()},uHero:{value:new T.Vector3()},uSnow:{value:0},uFire:{value:0},uTrk:{value:null},uPool:{value:new T.Vector4(0,0,8,0)}};
 export const TRK=40; // 足あとの絵が受けもつ広さ（m）。くり返して使う
 const loader=new T.TextureLoader();let aniso=8;
 // 実写スキャンの素材（Poly Haven）は画質で大きさを変える。無ければ一段下を使う
@@ -16,9 +16,19 @@ export const path=(n,mx=4)=>{const b=n.replace('.webp','');const r=!PHS.test(n)?
 export const texs={};export const prog={n:0,d:0};
 export function tex(n,srgb,rep=true){if(texs[n])return texs[n];prog.n++;const t=loader.load(path(n),()=>{prog.d++},undefined,()=>{const im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true;prog.d++};im.onerror=()=>{prog.d++;console.warn('絵なし',n)};im.src=path(n,res<1?1:2)});if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=aniso;return texs[n]=t}
 const pbr=n=>({d:tex(n+'_d.webp',1),n:tex(n+'_n.webp'),r:tex(n+'_r.webp')});
+// 月だまり：戦いの場にだけ 梢の切れ間から 月が落ちる（uPool＝中心x,z・半径・強さ。0 なら計算しない）
+export const POOL=`uniform vec4 uPool;
+vec3 pool(vec3 p,vec3 n){if(uPool.w<=0.)return vec3(0.);float d=length(p.xz-uPool.xy)/uPool.z;if(d>1.7)return vec3(0.);
+#ifdef RIM
+ float g=.5;/* 人には まだらを のせない（服の しみに見える） */
+#else
+ float g=texture2D(uNoise,p.xz*.045+vec2(.37,uT*.0015)).r*.6+texture2D(uNoise,p.xz*.14+uT*.003).g*.4;
+#endif
+ return vec3(.50,.68,1.)*uPool.w*smoothstep(1.45,.35,d+(g-.5)*1.3)*(.30+.70*max(dot(n,uSun),0.));}
+`;
 export const HEAD=`
 uniform float uT,uWet,uRain,uSnow;uniform sampler2D uNoise,uMossD;uniform vec3 uSun,uSunC;
-varying vec4 vC;varying vec3 vW,vWN,vP;varying float vR;varying vec2 vB;
+${POOL}varying vec4 vC;varying vec3 vW,vWN,vP;varying float vR;varying vec2 vB;
 float wetK;`;
 const VH=`attribute vec4 col;varying vec4 vC;varying vec3 vW,vWN,vP;varying float vR;varying vec2 vB;uniform float uT;uniform vec4 uWind;uniform vec3 uHero;`;
 /** 共通の素材。o: tex 名, s UV倍率, tint, rough 倍率, metal, moss 苔の量, wear 角の色, wet 濡れやすさ, leaf 葉, sway 旗 */
@@ -151,8 +161,13 @@ uniform sampler2D uTR,uMask;float snK=0.,metalK=0.,ced=0.,leafL=0.;vec2 cedN=vec
       #ifdef RIM
         { // 人の輪郭：空からの光で ふちどる（背景に溶けこませない）
           float rm=pow(1.-saturate(dot(nonPerturbedNormal,geometryViewDir)),2.4);float up=smoothstep(-.35,.8,dot(nonPerturbedNormal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz));
-          reflectedLight.directDiffuse+=(diffuseColor.rgb*.75+.045)*vec3(.80,.94,1.12)*rm*up*(.35+.65*vC.r)*(1.-.75*uSnow)*3.4; }
-      #endif`);
+          reflectedLight.directDiffuse+=(diffuseColor.rgb*.75+.045)*vec3(.80,.94,1.12)*rm*up*(.35+.65*vC.r)*(1.-.75*uSnow)*(3.4+3.2*uPool.w); }
+      #endif
+      if(uPool.w>0.)reflectedLight.directDiffuse+=diffuseColor.rgb*pool(vW,vWN)*(.3+.7*vC.r)
+      #ifdef LEAF
+        *.35
+      #endif
+        ;`);
     s.fragmentShader=f;m.userData.s=s};
   // 影の形にも葉の抜きと風を効かせる
   if(o.leaf||o.cut||o.sway){const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:m.map,alphaTest:o.sway?0:.4,side:T.DoubleSide});m.userData.depth=d;}
