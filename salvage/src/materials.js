@@ -134,7 +134,7 @@ const SQUID = /* glsl */`
  alb=mix(alb,uInkB*1.4,uHurt*smoothstep(.62-uHurt*.35,.72-uHurt*.35,vn(vOP*9.+3.))); `;
 const SALMON = /* glsl */`
  alb=texture2D(uC,vUA).rgb; nr=texture2D(uN,vUA).rgb; vec3 mm=texture2D(uM,vUA).rgb; gNm=vec3((nr.xy*2.-1.)*1.25,1.); gR=mix(nr.b*.62,nr.b,uSc)*.9; gMt=mm.r; gSkin=mm.g; gAO=mm.b*mix(.5,1.,smoothstep(-.7,.5,normalize(vWN).y));
- alb*=mix(vec3(1.),mix(vec3(.75,.95,1.1),vec3(1.2,.8,.72),vIB.x),.6)*mix(.8,1.12,fract(vIB.y)); if(vIB.y<1.) alb*=vec3(.78,.84,.80); /* 大物の 模様は Blender の絵に かいてある（1より 上は 大物、9台は 金のシャケ） */ { float s=smoothstep(.55,.75,vn(vOP*6.+vIB.x*30.)); alb=mix(alb,vec3(.14,.05,.02),s*.4); gR=mix(gR,.7,s*.5); }
+ alb*=mix(vec3(1.),mix(vec3(.75,.95,1.1),vec3(1.2,.8,.72),vIB.x),.6)*mix(.8,1.12,fract(vIB.y)); { /* 大物は 種類ごとに 体の色を 変える（歯・口の中は そのまま） */ float L=dot(alb,vec3(.3,.6,.1)), k=uKC.w*smoothstep(.0,.05,L)*(1.-smoothstep(.45,.7,L)*.5); alb=mix(alb,uKC.rgb*(L*1.5+.012),k); } if(vIB.y<1.) alb*=vec3(.78,.84,.80); /* 大物の 模様は Blender の絵に かいてある（1より 上は 大物、9台は 金のシャケ） */ { float s=smoothstep(.55,.75,vn(vOP*6.+vIB.x*30.)); alb=mix(alb,vec3(.14,.05,.02),s*.4); gR=mix(gR,.7,s*.5); }
  { float k=smoothstep(.66-vIA.y*.62,.74-vIA.y*.62,vn(vOP*8.+vIB.x*9.)*.7+vn(vOP*19.)*.3); k*=step(.01,vIA.y); alb=mix(alb,uInkA*.75,k*.92); gR=mix(gR,.06,k); gMt*=1.-k; gEm+=uGlowA*k*.07; }
  { vec3 e=vec3(abs(vOP.x)-uEye.x,vOP.yz-uEye.yz); float d=length(e); float rl=smoothstep(uEye.w*1.7,uEye.w*.8,d); gEm+=mix(vec3(1.3,.62,.10),vec3(3.2,.25,.05),vIA.w)*rl*(.10+uNight*(vIB.y<.99?1.5:.35)); }
  { float hs=uEye.w/.024; vec3 op=vec3(vOP.x/hs,(vOP.y+.055)/hs-.055,(vOP.z-.45)/hs+.45); float th=smoothstep(.70,.50,op.z)*smoothstep(.42,.5,op.z)*smoothstep(.09,.03,abs(op.x))*smoothstep(.0,-.05,op.y)*smoothstep(-.13,-.08,op.y); gEm+=vec3(1.6,.55,.09)*th*vIB.w*2.; float bl=smoothstep(.0,-.12,vOP.y)*smoothstep(.30,.05,abs(vOP.z-.05)); gEm+=vec3(1.5,.5,.08)*bl*vIB.w*(.55+.45*sin(uT*2.4))*.8; }
@@ -143,7 +143,7 @@ const SALMON = /* glsl */`
 export function mk(o) {
   const m = new T.MeshStandardMaterial({ side: o.double ? T.DoubleSide : T.FrontSide, transparent: !!o.transparent, alphaTest: o.alphaTest || 0 }); m.name = o.name || ''; if (o.offset) { m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = o.offset; }
   const D = { ...(o.def || {}) }; if (o.c) D.TEX = 1; const code = o.kind === 'squid' ? SQUID : o.kind === 'salmon' ? SALMON : null; m.defines = { STANDARD: '', ...D };
-  const u = { uC: { value: o.c || null }, uN: { value: o.n || null }, uM: { value: o.m || null }, uMul: { value: new T.Color(...(o.mul || [1, 1, 1])) }, uP: { value: new T.Vector4(...(o.p || [0, 1, 0, 1])) }, uPud: { value: o.pud ?? 1 }, uGl: { value: 1 }, uCoat: { value: new T.Color(1, 1, 1) }, uPow: { value: 0 }, uSoak: { value: -1 }, uHurt: { value: 0 }, uEye: { value: new T.Vector4(.09, .034, .555, .024) }, uSc: { value: o.sc ?? .8 }, uAl: { value: o.al || null }, ...(o.u || {}) };
+  const u = { uC: { value: o.c || null }, uN: { value: o.n || null }, uM: { value: o.m || null }, uMul: { value: new T.Color(...(o.mul || [1, 1, 1])) }, uP: { value: new T.Vector4(...(o.p || [0, 1, 0, 1])) }, uPud: { value: o.pud ?? 1 }, uGl: { value: 1 }, uCoat: { value: new T.Color(1, 1, 1) }, uPow: { value: 0 }, uSoak: { value: -1 }, ...(o.kind === 'salmon' ? { uKC: { value: new T.Vector4(...(o.kc || [1, 1, 1, 0])) } } : {}), uHurt: { value: 0 }, uEye: { value: new T.Vector4(.09, .034, .555, .024) }, uSc: { value: o.sc ?? .8 }, uAl: { value: o.al || null }, ...(o.u || {}) };
   m.userData.u = u; const ex = Object.keys(u).filter(k => !['uC', 'uN', 'uM', 'uMul', 'uP'].includes(k)).map(k => { const v = u[k].value; return `uniform ${v && v.isColor ? 'vec3' : v && v.isVector4 ? 'vec4' : v && v.isVector3 ? 'vec3' : typeof v === 'number' ? 'float' : 'sampler2D'} ${k};`; }).join('\n');
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VP + (o.vp || '')).replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -189,3 +189,4 @@ export function mk(o) {
   };
   m.customProgramCacheKey = () => (o.kind || 'surf') + JSON.stringify(D) + (o.key || '') + (o.al ? 'a' : '') + (o.skin ? 'k' : ''); return m;
 }
+

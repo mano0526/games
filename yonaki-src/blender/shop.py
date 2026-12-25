@@ -36,16 +36,17 @@ mat('winw', tint=(1, .8, .55), em=1.1, emc=(1, .62, .30), dirt=0); mat('winb', t
 for i in range(8): mat(f'sign{i}', ct=f'sign{i}', ro=(1, .45), dirt=.4)
 for n in ('kanban', 'poster0', 'poster1', 'poster2', 'shikishi0', 'shikishi1', 'shikishi2', 'kyoka', 'koshou', 'banner'): mat(n, ct=n, ro=(1, .7 if n[0] in 'pks' else .5), dirt=.35, dc=GR)
 mat('kenbaiki', ct='kenbaiki', ro=(1, .32), dirt=.3, em=2.2); mat('vend', ct='vend', ro=(1, .25), dirt=.2, em=1.1)
-X0, X1, Y0, Y1, H = -2.9, 2.9, -3.30, 2.30, 2.72
+HD, KB = 1.20, .45   # 客席と 厨房の 奥行きを のばした分（ゲーム側は web/geo.js の HD・KB と 同じ）
+X0, X1, Y0, Y1, H = -2.9, 2.9, -3.30 - HD, 2.30 + KB, 2.72
 # ---------------- 床・壁・天井 ----------------
 def plane(m, a, b, c, d, nu=2, nv=2, **k):   # 4すみ（m単位の座標が そのまま絵の座標）
     a, b, c, d = map(lambda p: np.array(p, float), (a, b, c, d)); u = np.linspace(0, 1, nu)[None, :, None]; v = np.linspace(0, 1, nv)[:, None, None]; P = (a * (1 - u) + b * u) * (1 - v) + (d * (1 - u) + c * u) * v; o = rng.random(2) * 4; W = np.linalg.norm(b - a); Hh = np.linalg.norm(d - a); return grid(P, np.stack(np.broadcast_arrays(u[..., 0] * W + o[0], v[..., 0] * Hh + o[1]), -1), m, **k)
-plane('floor', (X0, Y0, 0), (X1, Y0, 0), (X1, .12, 0), (X0, .12, 0), 24, 14, dens=1.5); plane('kfloor', (X0, .12, 0), (X1, .12, 0), (X1, Y1, 0), (X0, Y1, 0), 24, 9, dens=1.1)
+plane('floor', (X0, Y0, 0), (X1, Y0, 0), (X1, .12, 0), (X0, .12, 0), 24, 18, dens=1.5); plane('kfloor', (X0, .12, 0), (X1, .12, 0), (X1, Y1, 0), (X0, Y1, 0), 24, 11, dens=1.1)
 plane('plaster', (X0, .0, 0), (X0, Y0, 0), (X0, Y0, H), (X0, .0, H), flip=True); plane('plaster', (X1, Y0, 0), (X1, 0, 0), (X1, 0, H), (X1, Y0, H), flip=True); plane('tile', (X0, Y1, 0), (X0, 0, 0), (X0, 0, H), (X0, Y1, H), flip=True); plane('tile', (X1, 0, 0), (X1, Y1, 0), (X1, Y1, H), (X1, 0, H), flip=True); plane('tile', (X1, Y1, 0), (X0, Y1, 0), (X0, Y1, H), (X1, Y1, H), flip=True)
 for i in range(6):   # 天井：合板と はり
     a = X0 + (X1 - X0) * i / 6; b = a + (X1 - X0) / 6; box('ceil', a + .004, Y0, H + rnd.uniform(0, .006), b - .004, Y1, H + .03, bev=.003, grain=1, dens=.6)
 box('black', X0 - .3, Y0 - .13, H + .035, X1 + .3, Y1 + .3, H + .06, bev=0, dens=.1); [box('beam', x - .03, Y0, H - .03, x + .03, Y1, H + .03, bev=.004, dens=.5) for x in (X0 + .02, X1 - .02)]; [box('beam', X0, y - .03, H - .03, X1, y + .03, H + .03, bev=.004, dens=.5) for y in (Y0 + .02, Y1 - .02)]
-for y in (-2.45, -1.2, .06, 1.25): box('beam', X0, y - .055, H - .14, X1, y + .055, H + .01, bev=.008, wob=.0025, dens=.8)
+for y in (-3.55, -2.40, -1.2, .06, 1.45): box('beam', X0, y - .055, H - .14, X1, y + .055, H + .01, bev=.008, wob=.0025, dens=.8)
 for x in (X0 + .05, X1 - .05): box('beam', x - .05, -.05, 0, x + .05, .06, H, bev=.007, wob=.002)
 # 腰板
 def wains(axis, c, a, b, h=.98, s=1):
@@ -102,10 +103,10 @@ def pan(x, y, w, d, z=.905, dp=.075):   # 角の丸い 深い入れもの
     R = [ring(w, d, .022, z - .004), ring(w, d, .022, z), ring(w - .004, d - .004, .022, z + .002), ring(w - .022, d - .022, .018, z + .001), ring(w - .026, d - .026, .018, z - .008), ring(w - .036, d - .036, .022, z - dp + .012), ring(w - .056, d - .056, .015, z - dp), ring(w * .02, d * .02, .0001, z - dp)]; P = np.array(R); U = np.stack([P[..., 0] + P[..., 2], P[..., 1] + P[..., 2] * .5], -1); PAN.append((x, y, w, d, z - dp)); return fin(grid(P, U, 'steel'), .8)
 for r in range(2):
     for c in range(5): pan(.745 + c * .272 + rnd.uniform(-.003, .003), .255 + r * .215, .258, .205)
-for i in range(4): x = -1.62 + i * .19; lathe('steel', [(0, .0), (.066, .0), (.072, .006), (.073, .150), (.077, .154), (.076, .157), (.070, .156), (.069, .150), (.067, .010), (0, .008)], (x, .235, .862), 36)   # たれの つぼ
+for i in range(4): x = -1.62 + i * .19; lathe('steel', [(0, .0), (.066, .0), (.072, .006), (.073, .150), (.077, .154), (.076, .157), (.070, .156), (.069, .150), (.067, .010), (0, .008)], (x, .235, .862), 36, g=('up_jar', 'up_miso', 'up_shio', 'up_tonkotsu')[i])   # たれの つぼ
 box('board', -.86, .205, .862, .52, .595, .872, bev=.004, dens=1.6)   # どんぶりを ならべる 板（ふきんの下敷き）
 # ---------------- 奥の台：流し・ゆで麺機・寸胴 ----------------
-BY = 1.62
+BY = 1.62; at.st.append(Matrix.Translation((0, KB, 0))); Y1 -= KB   # 奥の台は まるごと KB だけ 後ろへ
 # 冷蔵庫
 with at((-2.47, 1.92, 0)):
     box('steel', -.40, -.33, .10, .40, .37, 1.90, bev=.008, dens=.9); box('steeld', -.38, -.30, 0, .38, .35, .10, bev=.003)
@@ -139,18 +140,17 @@ with at((BX, 1.97, 0)):
 PX = (.22, .86, 1.48); PR = .225
 box('steeld', -.16, BY + .02, .10, 1.74, 2.27, .16, bev=.004)
 for i, px in enumerate(PX):
-    with at((px, 1.93, 0)):
+    with at((px, 1.93, 0), g=('up_pot0', 'up_tonkotsu', 'in')[i] if i < 2 else 'in'):
+        CUR['g'] = 'in'
         for sx in (-1, 1):
             for sy in (-1, 1): box('iron', sx * .27 - .016, sy * .27 - .016, 0, sx * .27 + .016, sy * .27 + .016, .335, bev=.003)
         for s in (-1, 1): box('iron', -.285, s * .27 - .018, .30, .285, s * .27 + .018, .345, bev=.004); box('iron', s * .27 - .018, -.285, .30, s * .27 + .018, .285, .345, bev=.004)
         for a in range(8): t = a / 8 * TAU; tube('iron', [(math.cos(t) * .10, math.sin(t) * .10, .335), (math.cos(t) * .26, math.sin(t) * .26, .345)], .009, 6)
         lathe('iron', [(.05, .20), (.105, .20), (.115, .215), (.105, .235), (.08, .24), (.05, .225)], (0, 0, 0), 28); lathe('chrome', [(0, 0), (.02, 0), (.018, .02), (0, .022)], (0, 0, 0), 16).matrix_world = at.st[-1] @ Matrix.Translation((0, -.29, .322)) @ Euler((math.pi / 2, 0, 0)).to_matrix().to_4x4()
         if i < 2:
-            h = .46; r = PR; lathe('steel', [(0, 0), (r - .02, 0), (r - .004, .006), (r, .02), (r + .001, .15), (r - .001, .30), (r, h - .012), (r + .006, h - .004), (r + .006, h + .002), (r - .001, h + .004), (r - .004, h - .004), (r - .0045, h - .02), (r - .0045, .16)], (0, 0, .352), 64, wob=.0022, dens=1.5)
+            CUR['g'] = ('up_pot0', 'up_tonkotsu')[i]; h = .46; r = PR; lathe('steel', [(0, 0), (r - .02, 0), (r - .004, .006), (r, .02), (r + .001, .15), (r - .001, .30), (r, h - .012), (r + .006, h - .004), (r + .006, h + .002), (r - .001, h + .004), (r - .004, h - .004), (r - .0045, h - .02), (r - .0045, .16)], (0, 0, .352), 64, wob=.0022, dens=1.5)
             lathe('steeld', [(r - .0045, .16), (r - .006, .03), (r - .03, .012), (0, .01)], (0, 0, .352), 48)
             for s in (-1, 1): tube('steel', curve([(s * (r), -.075, .352 + h - .09), (s * (r + .034), -.072, .352 + h - .085), (s * (r + .040), 0, .352 + h - .082), (s * (r + .034), .072, .352 + h - .085), (s * r, .075, .352 + h - .09)], 18), .0075, 8)
-        else:   # 小さい手鍋
-            lathe('steeld', [(0, 0), (.10, 0), (.115, .01), (.12, .095), (.124, .098), (.121, .100), (.116, .096), (.111, .014), (0, .008)], (0, 0, .352), 40, wob=.004); tube('lwood', [(-.12, -.02, .43), (-.30, -.06, .462)], .011, 10)
 tube('chrome', [(-.18, 2.24, .52), (1.72, 2.24, .52)], .014, 10); tube('chrome', curve([(.54, 2.24, .52), (.54, 2.20, .85), (.54, 2.18, 1.1), (.54, 2.10, 1.18), (.54, 1.98, 1.16), (.54, 1.94, 1.10)], 24), .013, 12)
 box('steel', -1.24, 2.275, .80, 1.76, 2.29, 1.62, bev=.002, dens=1.2)   # 奥の ステンレス板
 for x in (-.25, .52, 1.25): box('steel', x - .012, 2.268, .80, x + .012, 2.276, 1.62, bev=.002)
@@ -169,7 +169,8 @@ BOWL = [(0, .012), (.030, .012), (.032, .000), (.036, .000), (.038, .014), (.060
 for i in range(4): mat(f'bowl{i}', ct=f'bowl{i}', ro=(1, 0), dirt=.25, dc=(.20, .14, .08), coat=.35)
 def bowls(x, y, z, n, m='porc', st=.021):
     for i in range(n): lathe(m, BOWL, (x + rnd.uniform(-.004, .004), y + rnd.uniform(-.004, .004), z + i * st), 40, dens=.5, uv01=True)
-for x, n, m in ((-1.0, 7, 'bowl1'), (-.74, 6, 'bowl1'), (-.48, 8, 'bowl0'), (.25, 6, 'bowl0'), (.52, 7, 'bowl2'), (.80, 5, 'bowl3')): bowls(x, 2.15, 1.668, n, m)
+for q, (x, n, m) in enumerate(((-1.0, 7, 'bowl1'), (-.74, 6, 'bowl1'), (-.48, 8, 'bowl0'), (.25, 6, 'bowl0'), (.52, 7, 'bowl2'), (.80, 5, 'bowl3'))):
+    with at(g=f'up_bw{q}'): bowls(x, 2.15, 1.668, n, m)
 def bottle(x, y, z, h=.27, r=.036, m='black', cap='porcr'): lathe(m, [(0, 0), (r * .95, 0), (r, .006), (r, h * .60), (r * .88, h * .70), (r * .42, h * .84), (r * .40, h * .94)], (x, y, z), 24); lathe(cap, [(r * .44, h * .93), (r * .46, h * .94), (r * .46, h), (r * .40, h * 1.01), (0, h * 1.01)], (x, y, z), 20)
 mat('soyb', tint=(.045, .012, .005), ro=(1, .08), dirt=.1, coat=.5); mat('oilb', tint=(.55, .32, .05), ro=(1, .10), dirt=.1, coat=.5); mat('greenb', tint=(.02, .08, .03), ro=(1, .07), dirt=.1, coat=.5); mat('brownb', tint=(.09, .032, .010), ro=(1, .07), dirt=.1, coat=.5)
 for i, (m, h, r) in enumerate((('soyb', .29, .04), ('soyb', .29, .04), ('oilb', .26, .038), ('greenb', .30, .037), ('soyb', .22, .033))): bottle(1.06 + i * .105 + rnd.uniform(-.01, .01), 2.16 + rnd.uniform(-.03, .03), 1.668, h, r, m, ('porcr', 'porcb', 'white')[i % 3])
@@ -187,14 +188,16 @@ for x in (1.89, 2.86): [box('steel', x - .017, y - .017, 0, x + .017, y + .017, 
 for j, (x, y, n) in enumerate(((2.16, 1.98, 2),)):
     for i in range(n):   # 麺箱
         with at((x + rnd.uniform(-.008, .008), y, .86 + i * .105), rnd.uniform(-.02, .02)): box('lwood', -.27, -.20, 0, .27, .20, .010, bev=.002); box('lwood', -.27, -.20, .01, .27, -.186, .10, bev=.003); box('lwood', -.27, .186, .01, .27, .20, .10, bev=.003); box('lwood', -.27, -.186, .01, -.256, .186, .10, bev=.003); box('lwood', .256, -.186, .01, .27, .186, .10, bev=.003)
-lathe('steel', [(0, 0), (.15, 0), (.165, .01), (.17, .20), (.175, .215), (.16, .235), (.10, .262), (0, .268)], (2.68, 1.98, .86), 44); lathe('black', [(0, 0), (.02, 0), (.026, .02), (.014, .03), (0, .03)], (2.68, 1.98, 1.127), 20); box('white', 2.60, 1.795, .90, 2.76, 1.815, 1.0, bev=.004)
+RC0 = len(OBJ); lathe('steel', [(0, 0), (.15, 0), (.165, .01), (.17, .20), (.175, .215), (.16, .235), (.10, .262), (0, .268)], (2.68, 1.98, .86), 44); lathe('black', [(0, 0), (.02, 0), (.026, .02), (.014, .03), (0, .03)], (2.68, 1.98, 1.127), 20); box('white', 2.60, 1.795, .90, 2.76, 1.815, 1.0, bev=.004)
+for o in OBJ[RC0:]: o['g'] = 'up_don'
 for z in (1.42, 1.80):
     box('steel', 1.88, 2.0, z, X1 - .01, 2.28, z + .022, bev=.004)
     for x in (1.95, 2.8): box('steel', x - .01, 2.03, z - .10, x + .01, 2.285, z, bev=.002)
 ph('cardboard_box_01', (2.12, 2.13, 1.822), .1, .42); ph('plastic_container', (2.62, 2.12, 1.822), 0, .55); ph('metal_jug', (2.02, 2.14, 1.442), .5, .62)
 mat('tin', tint=(.60, .52, .30), ro=(1, .30), me=.8, dirt=.6)
 for i in range(3): lathe(('tin', 'white', 'tin')[i], [(0, 0), (.055, 0), (.058, .004), (.056, .008), (.056, .142), (.058, .146), (.055, .15), (0, .149)], (2.30 + i * .135, 2.13, 1.442), 32)
-ph('plastic_crate_02', (2.18, 1.97, .33), 0, .72); ph('cardboard_box_01', (2.62, 1.98, .33), 1.6, .62); mat('riceb', tex='rough_linen', sc=.5, tint=(1.35, 1.0, .62), dirt=.5)
+ph('plastic_crate_01', (2.18, 1.97, .33), 0, .72); ph('cardboard_box_01', (2.62, 1.98, .33), 1.6, .62); mat('riceb', tex='rough_linen', sc=.5, tint=(1.35, 1.0, .62), dirt=.5)
+at.st.pop(); Y1 += KB
 # ---------------- 客席の 小物 ----------------
 def shaker(x, y, z, m='porcr', h=.075): lathe('glass' if m == 'glass' else m, [(0, 0), (.020, 0), (.022, .004), (.019, h * .75), (.016, h)], (x, y, z), 20); lathe('chrome', [(.017, h - .002), (.0185, h), (.0175, h + .014), (.008, h + .019), (0, h + .019)], (x, y, z), 20)
 mat('spice', tint=(.42, .06, .02), ro=(1, .25), dirt=.1, coat=.5); mat('pepper', tint=(.62, .58, .48), ro=(1, .25), dirt=.1, coat=.4); mat('hashi', tex='oak_veneer_01', sc=.3, tint=(1.0, .82, .58), ro=(1, .1), dirt=.2, gr='v')
@@ -204,19 +207,19 @@ for x in (-1.60, -.35, .88, 2.13):   # 卓上：箸立て・こしょう・七�
     for i in range(16): a, b = rnd.uniform(-.026, .026), rnd.uniform(-.026, .026); t, u = rnd.uniform(-.10, .10), rnd.uniform(-.10, .10); tube('hashi', [(x + a, y + b, 1.012), (x + a + t * .20, y + b + u * .20, 1.012 + .205)], .0033, 6, rad=[.0026, .0036])
     shaker(x + .085, y + .012, 1.0, 'spice'); shaker(x + .135, y - .006, 1.0, 'pepper', .085); bottle(x - .085, y + .008, 1.0, .125, .023, 'soyb', 'porcr'); bottle(x - .138, y - .004, 1.0, .125, .023, 'oilb', 'white')
 ph('CashRegister_01', (2.55, .0, .862), math.pi, .78); [o.matrix_world.translation.__setattr__('y', o.matrix_world.translation.y + .36) for o in OBJ[-1:]]
-ph('television_02', (-2.62, -2.92, 2.08), math.pi * .78 + math.pi, .92); box('beam', X0, Y0, 2.05, -2.38, -2.68, 2.08, bev=.004); ph('wall_clock', (0, 0, 0), 0, 1.05)
+ph('television_02', (-2.62, -2.92 - HD, 2.08), math.pi * .78 + math.pi, .92); box('beam', X0, Y0, 2.05, -2.38, Y0 + .62, 2.08, bev=.004); ph('wall_clock', (0, 0, 0), 0, 1.05)
 for o in [q for q in OBJ if q.get('ph') == 'wall_clock']: o.matrix_world = Matrix.Translation((.03, FY + .03, 2.28)) @ Euler((0, 0, math.pi)).to_matrix().to_4x4() @ Matrix.Translation((0, 0, -.16)); o['g'] = 'in'
 # 貼り紙
-sheet('poster0', .44, .62, (X0 + .013, -2.0, 1.52), math.pi / 2, curl=.012); sheet('poster1', .40, .565, (X1 - .013, -1.45, 1.50), -math.pi / 2, curl=.010); sheet('poster2', .30, .41, (X0 + .012, -1.35, 1.55), math.pi / 2, curl=.016)
+sheet('poster0', .44, .62, (X0 + .013, -2.75, 1.52), math.pi / 2, curl=.012); sheet('poster1', .40, .565, (X1 - .013, -1.75, 1.50), -math.pi / 2, curl=.010); sheet('poster2', .30, .41, (X0 + .012, -1.75, 1.55), math.pi / 2, curl=.016)
 for i, y in enumerate((-.72, -.42)): sheet(f'shikishi{i}', .24, .27, (X1 - .012, y, 1.98 + .02 * i), -math.pi / 2, curl=.002, ry=.03 * (i - .5))
 sheet('shikishi2', .24, .27, (X1 - .012, -1.02, 1.99), -math.pi / 2, curl=.002, ry=-.02); box('dwood', X0, -.99, 1.40, X0 + .018, -.51, 1.75, bev=.004); sheet('kyoka', .43, .31, (X0 + .020, -.75, 1.575), math.pi / 2, curl=0)
 # 券売機（入って 右のかべ）
-with at((X1 - .22, -2.62, 0), -math.pi / 2):
+with at((X1 - .22, -2.62 - HD, 0), -math.pi / 2):
     box('cream', -.27, -.20, .10, .27, .20, 1.62, bev=.012, seg=3); box('black', -.25, -.18, 0, .25, .18, .10, bev=.003); sheet('kenbaiki', .50, .75, (0, -.2025, 1.20), curl=0); box('cream', -.262, -.215, 1.585, .262, -.198, 1.605, bev=.003); box('black', -.16, -.212, .62, .16, -.20, .76, bev=.004); box('chrome', -.17, -.226, .60, .17, -.198, .622, bev=.004); sheet('koshou', .20, .142, (.115, -.2065, .905), curl=.004, ry=.05, g='up0_pay'); lathe('chrome', [(0, 0), (.014, 0), (.014, .006), (.006, .008), (0, .006)], (0, 0, 0), 18).matrix_world = at.st[-1] @ Matrix.Translation((.20, -.201, .50)) @ Euler((math.pi / 2, 0, 0)).to_matrix().to_4x4()
-ph('potted_plant_02', (-2.55, -2.85, 0), .6, 1.0); ph('trashbag', (-2.60, 1.40, 0), .4, .55)
+ph('potted_plant_02', (-2.55, -2.85 - HD, 0), .6, 1.0); ph('trashbag', (-2.60, 1.42, 0), .4, .55); ph('korean_fire_extinguisher_01', (X0 + .17, -1.40, 0), 1.2, 1.0, g='up_ext')
 box('steel', X0 + .01, .35, 1.30, X0 + .24, 1.25, 1.322, bev=.004); [ph(n, (X0 + .13, y, 1.322), r, s) for n, y, r, s in (('all_purpose_cleaner', .50, 1.4, .8), ('bleach_bottle', .68, 1.2, .85), ('tea_set_01', .98, 1.5, .55))]
 # 傘立て
-with at((.02, -3.10, 0)):
+with at((.02, -3.10 - HD, 0)):
     for z in (.06, .30, .48): tube('iron', [(-.11, -.09, z), (.11, -.09, z), (.11, .09, z), (-.11, .09, z), (-.11, -.09, z)], .005, 6)
     for a in (-1, 1): [tube('iron', [(a * .11, b * .09, 0), (a * .11, b * .09, .48)], .006, 6) for b in (-1, 1)]
     mat('umb', tint=(.03, .045, .08), ro=(1, .55), dirt=.3); tube('umb', [(.03, 0, .05), (.055, .02, .66)], .02, 12, rad=[.006, .026]); tube('lwood', curve([(.055, .02, .66), (.063, .026, .84), (.05, .03, .87), (.025, .03, .86)], 12), .008, 8)
@@ -228,7 +231,7 @@ def stool(x, y, g, k):
         lathe('vinyl', [(.160, .606), (.176, .612), (.184, .628), (.182, .648), (.168, .664), (.120, .672), (.06, .668), (0, .664)], (0, 0, 0), 44, wob=.006, dens=1.2); tube('vinyl', [(math.cos(a) * .179, math.sin(a) * .179, .655) for a in np.linspace(0, TAU, 40)], .0035, 6)
         lathe('chrome', [(.122, .215), (.128, .209), (.134, .215), (.128, .221), (.122, .215)], (0, 0, 0), 32); [tube('chrome', [(0, 0, .215), (math.cos(a) * .128, math.sin(a) * .128, .215)], .006, 6) for a in (0, TAU / 3, TAU * 2 / 3)]
 for i, x in enumerate(SEATX): stool(x + rnd.uniform(-.012, .012), SEATY + rnd.uniform(-.02, .02), 'in' if 1 <= i <= 5 else f'stool{i}', i)
-light('SPOT', (1.0, -2.15, 2.60), 46, (1, .70, .42), .05, ang=2.5, blend=.8); lathe('enamw', [(.11, 0), (.112, .004), (.10, .05), (.03, .075), (0, .076)], (1.0, -2.15, 2.60), 36); lathe('bulb', [(0, 0), (.03, .008), (.035, .03), (.02, .05)], (1.0, -2.15, 2.60), 20, g='em')
+for LX_ in (-1.15, 1.25): light('SPOT', (LX_, -2.95, 2.60), 78, (1, .70, .42), .05, ang=2.5, blend=.8); lathe('enamw', [(.11, 0), (.112, .004), (.10, .05), (.03, .075), (0, .076)], (LX_, -2.95, 2.60), 36); lathe('bulb', [(0, 0), (.03, .008), (.035, .03), (.02, .05)], (LX_, -2.95, 2.60), 20, g='em')
 # つりさげ灯（3つ）：ほうろうの かさ
 LP = (-1.28, .32, 1.92); LY, LZ = -.40, 1.93
 for i, x in enumerate(LP):
@@ -239,7 +242,7 @@ for i, x in enumerate(LP):
 light('SPOT', (-.15, .95, 2.52), 75, (1, .78, .53), .05, d=(0, -.35, -1), ang=2.3, blend=.8, rt=1); lathe('enamw', [(.11, 0), (.112, .004), (.10, .05), (.03, .075), (0, .076)], (-.15, .95, 2.53), 36); lathe('bulb', [(0, -.0), (.03, .008), (.035, .03), (.02, .05)], (-.15, .95, 2.53), 20, g='em')
 light('AREA', (.0, 1.54, 2.03), 62, (1, .84, .62), d=(0, .1, -1), size=(2.2, .05))
 # ---------------- 店の外 ----------------
-CUR['g'] = 'st'; SY = FY - .12; GZ = -.06
+CUR['g'] = 'st'; at.st.append(Matrix.Translation((0, -HD, 0))); FY += HD; SY = FY - .12; GZ = -.06   # 通りは まるごと HD だけ 前へ
 box('pave', -13, SY - .62, GZ - .1, 13, SY, GZ + .05, bev=.01, grain=0, dens=1.); plane('asphalt', (-13, -8.6, GZ), (13, -8.6, GZ), (13, SY - .62, GZ), (-13, SY - .62, GZ), 60, 14, dens=1.6); box('pave', -13, -8.9, GZ - .1, 13, -8.0, GZ + .06, bev=.01, dens=.8)
 ph('water_manhole_cover', (-1.6, -5.6, GZ - .058), .3, 1.0)
 kx0, kx1 = -2.55, 2.55; box('beam', kx0 - .05, SY - .10, 2.60, kx1 + .05, SY, 3.30, bev=.01); sheet('kanban', kx1 - kx0, .60, (0, SY - .105, 2.95), curl=0, nu=2, nv=2, dens=1.6); box('zinc', kx0 - .3, SY - .85, 2.50, kx1 + .3, SY + .02, 2.53, bev=.004); [box('beam', x - .03, SY - .80, 2.44, x + .03, SY, 2.50, bev=.004) for x in np.linspace(kx0, kx1, 5)]
@@ -289,6 +292,7 @@ def lantern(x, y, z, s=1, m='lantern', g='dyn', n=22):
 lantern(-.02, SY - .30, 2.02, .92); lantern(2.42, SY - .30, 2.02, .92); [light('POINT', (x, SY - .30, 2.0), 26, (1, .30, .13), .14) for x in (-.02, 2.42)]
 for i, x in enumerate((-2.3, -1.65, -1.0, -.35)): lantern(x, -3.02, 2.42, .42, 'lantern2')
 [light('POINT', (x, -3.02, 2.38), 14, (1, .64, .32), .07) for x in (-2.0, -.7)]
+at.st.pop(); FY -= HD; SY -= HD
 for i in range(8):   # 品書きの札
     mat(f'menu{i}', ct=f'menu{i}', ro=(1, .85), dirt=.2)
     if i in (0, 1, 4, 5, 6, 7): k = (0, 1, 9, 9, 4, 5, 6, 7)[i]; sheet(f'menu{i}', .135, .54, (X0 + .012, -.16 - (k if k < 2 else k - 2) * .17, 2.22), math.pi / 2, curl=.012, ry=rnd.uniform(-.02, .02))
@@ -311,7 +315,7 @@ with at((X0 + .02, .36, 0), g='up_fridge'):   # もう1台の 冷蔵庫
 with at((2.13, .26, .862), .10, g='up_knife'):   # まな板と 包丁
     box('lwood', -.115, -.075, 0, .115, .155, .022, bev=.004); K_ = [(-.012, -.045), (.026, -.05), (.030, -.02), (.028, .08), (.012, .125), (-.012, .135)]; add('ha', [(x, y, .0235) for x, y in K_] + [(x, y, .0250 if x < 0 else .0240) for x, y in K_], [tuple(range(6, 12)), (5, 4, 3, 2, 1, 0)] + [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)], 'chrome', [[(x * 4, y * 4) for x, y in K_], [(x * 4, y * 4) for x, y in K_[::-1]]] + [[(0, 0)] * 4] * 6, smooth=False); box('dwood', -.013, -.165, .023, .010, -.045, .041, bev=.006, seg=3)
 lantern(-2.62, SY - .42, 1.86, 1.55, g='up_lamp')   # 大きな 赤ちょうちん
-with at((X1 - .22, -2.62, 0), -math.pi / 2, g='up_pay'): box('black', .02, -.222, .82, .21, -.200, .985, bev=.006, seg=3); box('chrome', .045, -.226, .865, .185, -.220, .885, bev=.002); box('ledg', .045, -.2245, .945, .185, -.2215, .957, bev=0)
+with at((X1 - .22, -2.62 - HD, 0), -math.pi / 2, g='up_pay'): box('black', .02, -.222, .82, .21, -.200, .985, bev=.006, seg=3); box('chrome', .045, -.226, .865, .185, -.220, .885, bev=.002); box('ledg', .045, -.2245, .945, .185, -.2215, .957, bev=0)
 if __name__ == '__main__':
     w = bpy.data.worlds.new('w'); sc.world = w; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.10, .17, .36, 1); bg.inputs[1].default_value = .035
     json.dump(dict(light=LIGHT, pan=PAN, mat=MAT, lp=LP), open(f'{S}/lights.json', 'w')); bpy.ops.wm.save_as_mainfile(filepath=f'{S}/shop.blend'); print('物', len(OBJ), '三角', sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in OBJ))
