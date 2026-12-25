@@ -39,7 +39,7 @@ def plankDeck(b):
             for ex in (-1, 1):
                 if rng.random() < .8: rivet(D, (cx + x + ex * (dx / 2 - .09), y, cz + z + w / 2), s=.009)
             z += w
-def concDeck(b):
+def concDeck(b, dep=2.4):
     (cx, cz), (sx, sz), y = b['c'], b['s'], b['y'][1]; nx, nz = int(sx / .5), int(sz / .5)
     def top(u, v):
         x = cx + (u - .5) * sx; z = cz + (v - .5) * sz; p = np.array([[x, 0, z]]); n = noise3(p, .7, 3)[0]; m = noise3(p, 2.7, 9)[0]; ed = min(u * sx, (1 - u) * sx, v * sz, (1 - v) * sz)
@@ -49,9 +49,9 @@ def concDeck(b):
         L = sz if ax == 0 else sx; n = int(L / .5)
         def side(u, v, ax=ax, sg=sg):
             t = 1 - u if (ax == 0) == (sg > 0) else u
-            e = top(1 if sg > 0 else 0, t) if ax == 0 else top(t, 1 if sg > 0 else 0); yy = e[1] - (1 - v) * 2.4; o = noise3(np.array([[e[0], yy, e[2]]]), 1.6, 5)[0] * .05 * min(1, (1 - v) * 6)
+            e = top(1 if sg > 0 else 0, t) if ax == 0 else top(t, 1 if sg > 0 else 0); yy = e[1] - (1 - v) * dep; o = noise3(np.array([[e[0], yy, e[2]]]), 1.6, 5)[0] * .05 * min(1, (1 - v) * 6)
             return (e[0] + (o if ax == 0 else 0), yy, e[2] + (o if ax == 2 else 0))
-        P.cur = (b['n'], 'side', (ax, sg)); P.grid(n, 7, side, 'conc', (.8, .8, .8), uvs=(L / 2.6, 3.2 / 2.6))
+        P.cur = (b['n'], 'side', (ax, sg)); P.grid(n, int(dep / .34), side, 'conc', (.8, .8, .8), uvs=(L / 2.6, (dep + .8) / 2.6))
 # ---------- 側面（リブつきの さびた鋼板）
 def hull(b, depth):
     (cx, cz), (sx, sz), y = b['c'], b['s'], b['y'][1]
@@ -75,7 +75,7 @@ def hull(b, depth):
             P.box((0, 0, 0), (du - .01, .24, .14), 'beam', tint(.15), R=Rm, T=T + Rm @ np.array([u, y - .125, -.02]), b=.022, scale=1.4)
 def rampG(b):
     (cx, cz), (sx, sz), (y0, y1), d = b['c'], b['s'], b['y'], b['dir']; L = sz if 'z' in d else sx; W = sx if 'z' in d else sz; a = {'+z': 0, '-z': math.pi, '+x': math.pi / 2, '-x': -math.pi / 2}[d]; Rm = rotY(a) @ rotX(-math.atan2(y1 - y0, L)); T = np.array([cx, (y0 + y1) / 2, cz]); Ln = math.hypot(L, y1 - y0)
-    P.cur = (b['n'], 'plane', (Rm, T)); wood = b['n'] in ('R1', 'R2', 'R7')
+    P.cur = (b['n'], 'plane', (Rm, T)); wood = b['n'] in (('R1', 'R2', 'R7') if LA.ID == 1 else ('R8', 'R9', 'R11'))
     for z, dz in split(Ln, .27 if wood else 1.3): P.box((0, 0, 0), (W - .22 if not wood else W - .12 + r(-.05, .05), .06, dz - .012), 'plank' if wood else 'checker', tint(.25 if wood else .1), R=Rm @ rotZ(r(-.006, .006)), T=T + Rm @ np.array([0, -.035, z]), b=.008, scale=1.7 if wood else 1.4)
     for s in (-1, 1): D.beam(T + Rm @ np.array([s * (W / 2 - .05), -.12, -Ln / 2]), T + Rm @ np.array([s * (W / 2 - .05), -.12, Ln / 2]), .1, .26, 'beam', tint(.1), kind='I')
     for z in np.arange(-Ln / 2 + .5, Ln / 2, .55): P.box((0, 0, 0), (W - .5, .035, .06), 'beam', tint(.2), R=Rm, T=T + Rm @ np.array([0, .012, z]), b=.01, scale=1)
@@ -84,10 +84,18 @@ def rampG(b):
             yb = y0 + (y1 - y0) * ((z) / L + .5); h = max(.1, yb - y0 + .02); 
             P.cur = (b['n'] + 's%d' % s, 'side', (0 if 'z' in d else 2, s))
             if h > .35: P.box((0, 0, 0), (.04, h - .2, dz - .02), 'hull', tint(.2), R=rotY(a), T=np.array([cx, 0, cz]) + rotY(a) @ np.array([s * (W / 2 - .16), y0 + (h - .2) / 2, z]), b=.006, scale=2)
-for n in ('U1', 'U2'): steelDeck(BY[n], 'deck'); hull(BY[n], 5.2)
-for n in ('M2', 'M3'): steelDeck(BY[n], 'checker', 1.8, 2.4); hull(BY[n], 3.8)
-plankDeck(BY['M1']); hull(BY['M1'], 3.8)
-for n in ('L1', 'L2', 'L3'): concDeck(BY[n])
+if LA.ID == 1:
+    for n in ('U1', 'U2'): steelDeck(BY[n], 'deck'); hull(BY[n], 5.2)
+    for n in ('M2', 'M3'): steelDeck(BY[n], 'checker', 1.8, 2.4); hull(BY[n], 3.8)
+    plankDeck(BY['M1']); hull(BY['M1'], 3.8)
+    for n in ('L1', 'L2', 'L3'): concDeck(BY[n])
+else:
+    for b in LA.B:
+        if b['kind'] not in ('upper', 'mid', 'low'): continue
+        m = b['mat']; dep = 5.2 if b['kind'] == 'upper' else 3.8
+        if m == 'conc': concDeck(b, dep if b['kind'] != 'low' else 2.4)
+        else:
+            plankDeck(b) if m == 'plank' else steelDeck(b, m, *((1.8, 2.4) if m == 'checker' else (2.4, 3.1))); hull(b, dep)
 for b in LA.B:
     if b['t'] == 'ramp': rampG(b)
 # ---------- コンテナ
@@ -116,7 +124,7 @@ def container(b):
             for y in (.25, .9, 1.7, H - .25): D.box((L / 2 + .02, y, z), (.06, .06, .1), 'galv', tint(.15), b=.01, scale=.6, **pk)
             D.box((L / 2 + .05, 1.1, z + .12 * s), (.018, .035, .3), 'galv', tint(.1), b=.006, scale=.6, **pk)
 for b in LA.B:
-    if b['kind'] == 'container': container(b)
+    if b['kind'] == 'container' and not b.get('house'): container(b)
 # ---------- インクのタンク
 def tank(b):
     R0 = b['r']; y0, y1 = b['y']; H = y1 - y0; T = (b['c'][0], y0, b['c'][1]); hh = H - .25
@@ -144,8 +152,10 @@ def pipe(pts, rad, mat='tank', t=(1, 1, 1), bend=.35):
         d = pts[i + 1] - pts[i]; L = np.linalg.norm(d); d /= L
         for q in ([.5] if L < 2.5 else [.45, L / 2, L - .45] if L < 5 else np.linspace(.45, L - .45, 4)):
             if L > .8: D.tube([pts[i] + d * (q - .035 if L >= 2.5 else L / 2 - .035), pts[i] + d * (q + .035 if L >= 2.5 else L / 2 + .035)], rad * 1.45, 'beam', tint(.1), n=14, smooth=False)
-pipe([(3.6, 5.2, -6.45), (3.6, 5.2, -7.75), (3.6, 2.2, -8.18), (3.6, 2.2, -8.2)], .11); pipe([(-11.8, 2.6, -8.16), (2.6, 2.6, -8.16)], .12, t=(.8, .5, .4)); pipe([(-11.8, 2.25, -8.13), (2.6, 2.25, -8.13)], .07)
-pipe([(-20.9, 2.0, -5.6), (-21.14, 2.0, -5.6), (-21.14, .5, -5.6), (-21.14, .5, 8.8)], .09, bend=.15); pipe([(-3.8, 2.9, 6.12), (4.9, 2.9, 6.12)], .09, t=(.7, .5, .35)); pipe([(1.9, 3.75, -5.3), (2.2, 3.75, -5.2)], .1)
+if LA.ID == 1:
+    pipe([(3.6, 5.2, -6.45), (3.6, 5.2, -7.75), (3.6, 2.2, -8.18), (3.6, 2.2, -8.2)], .11); pipe([(-11.8, 2.6, -8.16), (2.6, 2.6, -8.16)], .12, t=(.8, .5, .4)); pipe([(-11.8, 2.25, -8.13), (2.6, 2.25, -8.13)], .07)
+if LA.ID == 1:
+    pipe([(-20.9, 2.0, -5.6), (-21.14, 2.0, -5.6), (-21.14, .5, -5.6), (-21.14, .5, 8.8)], .09, bend=.15); pipe([(-3.8, 2.9, 6.12), (4.9, 2.9, 6.12)], .09, t=(.7, .5, .35)); pipe([(1.9, 3.75, -5.3), (2.2, 3.75, -5.2)], .1)
 # ---------- 塔クレーン
 def lattice(a, b, w0, w1, seg, up=(0, 1, 0), m='mast', t=.09):
     a = np.array(a, float); b = np.array(b, float); d = b - a; L = np.linalg.norm(d); d /= L; u = np.cross(up, d); u = np.array([1., 0, 0]) if np.linalg.norm(u) < 1e-3 else u; u /= np.linalg.norm(u); v = np.cross(d, u)
@@ -156,17 +166,18 @@ def lattice(a, b, w0, w1, seg, up=(0, 1, 0), m='mast', t=.09):
         for k in range(4):
             p, q = S4[k], S4[(k + 1) % 4]; D.beam(c(i, *p), c(i + 1, *q) if (i + k) % 2 else c(i + 1, *p) * 0 + c(i + 1, *q), t * .55, t * .55, m, tint(.12), kind='L'); D.beam(c(i, *p), c(i, *q), t * .5, t * .5, m, tint(.12), kind='L')
 MX, MZ = BY['CR']['c']; lattice((MX, 3.4, MZ), (MX, 19, MZ), 1.6, 1.5, 13); D.box((MX, 3.5, MZ), (2.5, .22, 2.5), 'beam', b=.03)
-JD = np.array([-.91, 0, .41]); JA = np.array([MX, 19.6, MZ]); lattice(JA - JD * 6, JA + JD * 20, 1.1, .7, 20); lattice((MX, 19, MZ), (MX, 23, MZ), 1.1, .3, 4)
+JD = np.array([-.91, 0, .41]) if LA.ID == 1 else np.array([.55, 0, -.835]); JA = np.array([MX, 19.6, MZ]); lattice(JA - JD * 6, JA + JD * 20, 1.1, .7, 20); lattice((MX, 19, MZ), (MX, 23, MZ), 1.1, .3, 4)
 for q in (19, 11, 4): D.tube([(MX, 23, MZ), JA + JD * q + [0, .4, 0]], .022, 'galv', n=5)
 D.tube([(MX, 23, MZ), JA - JD * 5.6 + [0, .4, 0]], .03, 'galv', n=5)
 for k in range(3): D.box((0, 0, 0), (1.5, 1.5, .5), 'conc', tint(.1), R=rotY(math.atan2(JD[0], JD[2])), T=JA - JD * (5.4 - k * .56) - [0, .8, 0], b=.04)
 CB = JA + JD * 1.6 - [0, 1.5, 0]; Rj = rotY(math.atan2(JD[0], JD[2])); D.box((0, 0, 0), (1.3, 1.7, 1.6), 'mast', R=Rj, T=CB, b=.05); D.box((0, .15, .3), (1.34, .9, 1.1), 'glass', R=Rj, T=CB, b=.03); D.box((0, .9, 0), (1.5, .08, 1.8), 'mast', R=Rj, T=CB, b=.02)
-for x in (-8.25, 4.25):  # 天井クレーンの レールと柱
-    D.beam((x, 6.05, 8.6), (x, 6.05, 15.4), .26, .4, 'beam', tint(.1), kind='I')
-    for z in (9.6, 14.6):
-        D.beam((x, 1.4, z), (x, 5.85, z), .26, .26, 'beam', tint(.1), kind='I'); D.box((x, 1.42, z), (.5, .04, .5), 'beam', b=.008); s0 = 1 if z < 12 else -1; D.beam((x, 4.7, z), (x, 5.8, z + s0 * 1.1), .12, .12, 'beam', tint(.1), kind='L')
-        for q in (-1, 1):
-            for w in (-1, 1): rivet(D, (x + q * .2, 1.44, z + w * .2), s=.028)
+if LA.ID == 1:
+    for x in (-8.25, 4.25):  # 天井クレーンの レールと柱
+        D.beam((x, 6.05, 8.6), (x, 6.05, 15.4), .26, .4, 'beam', tint(.1), kind='I')
+        for z in (9.6, 14.6):
+            D.beam((x, 1.4, z), (x, 5.85, z), .26, .26, 'beam', tint(.1), kind='I'); D.box((x, 1.42, z), (.5, .04, .5), 'beam', b=.008); s0 = 1 if z < 12 else -1; D.beam((x, 4.7, z), (x, 5.8, z + s0 * 1.1), .12, .12, 'beam', tint(.1), kind='L')
+            for q in (-1, 1):
+                for w in (-1, 1): rivet(D, (x + q * .2, 1.44, z + w * .2), s=.028)
 # ---------- 手すり
 for x0, z0, x1, z1, y in LA.RAILS:
     a = np.array([x0, y, z0], float); c = np.array([x1, y, z1], float); L = np.linalg.norm(c - a); n = max(1, round(L / 1.55)); miss = set(rng.integers(0, n, max(0, n // 4)).tolist())
@@ -178,21 +189,28 @@ for x0, z0, x1, z1, y in LA.RAILS:
 def cat(a, b, sag, n=22): a = np.array(a, float); b = np.array(b, float); return [a + (b - a) * t - np.array([0, sag * 4 * t * (1 - t), 0]) for t in np.linspace(0, 1, n)]
 def rope(pts, rad=.022, m='rope'): D.tube(pts, rad, m, tint(.1), n=7, scale=.35)
 def bollard(x, y, z): D.lathe([(.24, 0), (.24, .05), (.13, .08), (.12, .34), (.2, .38), (.21, .45), (.15, .5), (.01, .52)], 'beam', tint(.1), n=16, scale=.9, T=(x, y, z)); [D.tube([np.array([x, y + .12 + .045 * k, z]) + [math.cos(t) * .155, 0, math.sin(t) * .155] for t in np.linspace(0, 2 * math.pi, 15)], .022, 'rope', n=6, scale=.35, cap=False) for k in range(4)]
-for p in ((-20.4, 1.4, 8.3), (-11.3, 1.4, 14.4), (13.2, 1.4, 14.4), (20.3, 1.4, -5.3), (12.3, 3.4, -13.8), (-11.3, 3.4, -7.3), (20.4, 1.4, 8.3), (-20.4, 1.4, -8.3)): bollard(*p)
-rope(cat((-20.4, 1.65, 8.3), (-22, .8, 9.4), .3)); rope(cat((13.2, 1.65, 14.4), (12.4, .8, 16.2), .3)); rope(cat((20.3, 1.65, -5.3), (18.4, .8, -7), .3))
+if LA.ID == 1:
+    for p in ((-20.4, 1.4, 8.3), (-11.3, 1.4, 14.4), (13.2, 1.4, 14.4), (20.3, 1.4, -5.3), (12.3, 3.4, -13.8), (-11.3, 3.4, -7.3), (20.4, 1.4, 8.3), (-20.4, 1.4, -8.3)): bollard(*p)
+if LA.ID == 1:
+    rope(cat((-20.4, 1.65, 8.3), (-22, .8, 9.4), .3)); rope(cat((13.2, 1.65, 14.4), (12.4, .8, 16.2), .3)); rope(cat((20.3, 1.65, -5.3), (18.4, .8, -7), .3))
 top = JA + JD * 3
-rope(cat((-12, 8.2, -8.4), (MX - .7, 9.6, MZ - .7), 1.5, 40), .02, 'cable'); rope(cat((-12, 8.2, -8.4), (-20.6, 6.4, 8.6), 1.1, 30), .02, 'cable'); rope(cat((MX + .7, 10.5, MZ), (20.8, 6.4, 8.8), 1.4, 34), .02, 'cable')
-for x, z, y, h in ((-12, -8.4, 3.4, 5), (-20.6, 8.6, 1.4, 5.2), (20.8, 8.8, 1.4, 5.2), (0, 15.3, 1.4, 4.2)):  # 柱
-    D.tube([(x, y - 1.2, z), (x, y + h, z)], .075, 'beam', n=12, scale=1); D.box((x, y + h, z), (1.1, .07, .07), 'beam', b=.01)
+if LA.ID == 1:
+    rope(cat((-12, 8.2, -8.4), (MX - .7, 9.6, MZ - .7), 1.5, 40), .02, 'cable'); rope(cat((-12, 8.2, -8.4), (-20.6, 6.4, 8.6), 1.1, 30), .02, 'cable'); rope(cat((MX + .7, 10.5, MZ), (20.8, 6.4, 8.8), 1.4, 34), .02, 'cable')
+if LA.ID == 1:
+    for x, z, y, h in ((-12, -8.4, 3.4, 5), (-20.6, 8.6, 1.4, 5.2), (20.8, 8.8, 1.4, 5.2), (0, 15.3, 1.4, 4.2)):  # 柱
+        D.tube([(x, y - 1.2, z), (x, y + h, z)], .075, 'beam', n=12, scale=1); D.box((x, y + h, z), (1.1, .07, .07), 'beam', b=.01)
 def net(cs, sag, nx=26, ny=18, seed=0):  # 四すみをつった網
     cs = np.array(cs, float)
     def f(u, v): p = (cs[0] * (1 - u) + cs[1] * u) * (1 - v) + (cs[3] * (1 - u) + cs[2] * u) * v; n = noise3(np.array([p]), 1.1, seed)[0]; s = sag * (4 * u * (1 - u)) * (.4 + .6 * v); return p + [n * .12, -s + n * .1, n * .12]
     w = np.linalg.norm(cs[1] - cs[0]); h = np.linalg.norm(cs[3] - cs[0]); D.grid(nx, ny, f, 'net', tint(.1), uvs=(w / .55, h / .55)); E = [f(t, 0) for t in np.linspace(0, 1, 26)]; rope(E, .017); 
     for t in np.linspace(.05, .95, max(3, int(w / .6))): p = f(t, 0); D.lathe([(.01, -.075), (.055, -.05), (.07, 0), (.055, .05), (.01, .075)], 'float', [(1, .42, .1), (.95, .8, .2), (.2, .5, .55)][rng.integers(3)], n=10, T=p + np.array([0, .03, 0]))
-net([(-4, 4.45, 6.1), (4, 4.45, 6.1), (4.2, 2.1, 6.45), (-4.2, 2.2, 6.4)], .12); net([(-21.1, 2.45, -8.6), (-21.1, 2.45, .8), (-21.6, -.6, 1.2), (-21.5, -.8, -8.4)], .1, 40, 18, 3)
-net([(3.2, 4.4, -14.45), (12.8, 4.4, -14.45), (12.6, .2, -15.1), (3.4, .4, -15)], .15, 40, 22, 5); net([(21.1, 2.45, 3.5), (21.1, 2.45, 8.7), (21.7, .1, 8.9), (21.6, .1, 3.6)], .1, 24, 16, 8)
+if LA.ID == 1:
+    net([(-4, 4.45, 6.1), (4, 4.45, 6.1), (4.2, 2.1, 6.45), (-4.2, 2.2, 6.4)], .12); net([(-21.1, 2.45, -8.6), (-21.1, 2.45, .8), (-21.6, -.6, 1.2), (-21.5, -.8, -8.4)], .1, 40, 18, 3)
+if LA.ID == 1:
+    net([(3.2, 4.4, -14.45), (12.8, 4.4, -14.45), (12.6, .2, -15.1), (3.4, .4, -15)], .15, 40, 22, 5); net([(21.1, 2.45, 3.5), (21.1, 2.45, 8.7), (21.7, .1, 8.9), (21.6, .1, 3.6)], .1, 24, 16, 8)
 def coil(x, y, z, n=5, R=.32): rope([np.array([x + math.cos(t) * (R + .02 * math.sin(t * 3.1)), y + .025 + .042 * t / (2 * math.pi), z + math.sin(t) * (R + .03 * math.sin(t * 1.7))]) for t in np.linspace(0, n * 2 * math.pi, n * 18)], .024)
-for p in ((-10.4, 3.4, 4.8), (2.4, 1.4, 13.6), (-13.2, 1.4, -7.7), (13.6, 1.4, 7.7), (6.6, 3.4, -13.4), (-12.6, 0, 20.8), (19.9, 1.4, .9)): coil(*p)
+if LA.ID == 1:
+    for p in ((-10.4, 3.4, 4.8), (2.4, 1.4, 13.6), (-13.2, 1.4, -7.7), (13.6, 1.4, 7.7), (6.6, 3.4, -13.4), (-12.6, 0, 20.8), (19.9, 1.4, .9)): coil(*p)
 for k in range(9): y0 = [1.4, 1.4, 1.4, 0, 0, 3.4][k % 6]; pass
 # ---------- 水ぎわのフジツボ・海そう
 def barn(p, n, s):
@@ -220,7 +238,8 @@ F = Geo()
 def lighthouse(x, z):
     F.lathe([(9, -3), (8, 1.5), (5, 2.6), (3.4, 3), (3.0, 3.2), (2.9, 6), (2.5, 14), (2.15, 22), (2.6, 22.4), (2.7, 23), (1.9, 23.1)], 'fconc', (1, .96, .9), n=32, scale=5, T=(x, 0, z)); F.lathe([(1.7, 23.1), (1.7, 25.6)], 'glass', n=16, T=(x, 0, z)); F.lathe([(2.1, 25.6), (1.9, 26), (.9, 27.2), (.1, 27.9), (.08, 29.5)], 'hull', n=16, T=(x, 0, z))
     for k in range(16): a = k / 16 * 2 * math.pi; F.tube([(x + 2.6 * math.cos(a), 23, z + 2.6 * math.sin(a)), (x + 2.6 * math.cos(a), 24.1, z + 2.6 * math.sin(a))], .04, 'beam', n=5)
-lighthouse(46, -74)
+if LA.ID == 1:
+    lighthouse(46, -74)
 def wreck(x, z, yaw, L, tilt, sink, col):
     R0 = rotY(yaw) @ rotZ(tilt[0]) @ rotX(tilt[1]); T = np.array([x, sink, z]); W = L * .16; H = L * .13
     def sec(u, v):  # u 前後 v 0..1 船底→へり（片がわ）
@@ -241,9 +260,11 @@ def wreck(x, z, yaw, L, tilt, sink, col):
     F.tube([(L * .12, H, 0), (L * .12, H * 2.5, 0)], .16, 'beam', R=R0, T=T)
     for q in (-.18, .4): F.tube([(L * .12, H * 2.45, 0), (L * q, H * 1.1, 0)], .04, 'cable', R=R0, T=T, n=4)
     F.beam((L * .12, H * 1.2, 0), (L * .3, H * 2.1, .5), .2, .2, 'beam', R=None) if 0 else None
-wreck(-34, -34, .6, 34, (.13, -.24), -1.7, (.8, .5, .4)); wreck(44, 26, 2.5, 26, (-.09, .33), -1.5, (.5, .62, .7)); wreck(-62, 12, 1.9, 44, (.05, .12), -3.0, (.6, .55, .5)); wreck(12, -92, .15, 60, (.02, .05), -3.5, (.55, .4, .35))
-for i in range(11):  # 防波堤（消波ブロックがわりの 岩とケーソン）
-    x = -96 + i * 7.2; F.box((0, 0, 0), (7, 6, 5.5), 'fconc', tint(.1, .85), R=rotY(r(-.03, .03)) @ rotX(r(-.03, .03)), T=(x, -1.2 + r(-.25, .15), -58 - i * 1.3), b=.25, scale=6)
+if LA.ID == 1:
+    wreck(-34, -34, .6, 34, (.13, -.24), -1.7, (.8, .5, .4)); wreck(44, 26, 2.5, 26, (-.09, .33), -1.5, (.5, .62, .7)); wreck(-62, 12, 1.9, 44, (.05, .12), -3.0, (.6, .55, .5)); wreck(12, -92, .15, 60, (.02, .05), -3.5, (.55, .4, .35))
+if LA.ID == 1:
+    for i in range(11):  # 防波堤（消波ブロックがわりの 岩とケーソン）
+        x = -96 + i * 7.2; F.box((0, 0, 0), (7, 6, 5.5), 'fconc', tint(.1, .85), R=rotY(r(-.03, .03)) @ rotX(r(-.03, .03)), T=(x, -1.2 + r(-.25, .15), -58 - i * 1.3), b=.25, scale=6)
 def farcrane(x, z, yaw, k):  # 橋形クレーン
     global D
     keep = D; D = F; q = lambda a, b, c: tuple(np.array([x, 0, z]) + rotY(yaw) @ (np.array([a, b, c], float) * k))
@@ -251,7 +272,9 @@ def farcrane(x, z, yaw, k):  # 橋形クレーン
         for t in (-1, 1): F.beam(q(s * 6, -1, t * 5), q(s * 4.5, 22, t * 5), .9 * k, .9 * k, 'fhull', (1, .55, .4), scale=4)
         F.beam(q(s * 5.2, 11, -5), q(s * 5.2, 11, 5), .6 * k, .6 * k, 'fhull', (1, .55, .4), scale=4)
     lattice(q(0, 23, -14), q(0, 24.5, 30), 3 * k, 2 * k, 16, m='fhull', t=.4 * k); lattice(q(0, 23, 0), q(0, 33, 0), 2.4 * k, .8 * k, 4, m='fhull', t=.35 * k); F.tube([q(0, 33, 0), q(0, 25, 26)], .1 * k, 'cable', n=4); F.tube([q(0, 33, 0), q(0, 24, -13)], .1 * k, 'cable', n=4); F.box(q(0, 21, 3), (3 * k, 2 * k, 3 * k), 'fconc', b=.1, scale=5); D = keep
-farcrane(-88, -30, 1.2, 1.15); farcrane(-104, -8, 1.0, 1.15); farcrane(80, -62, -.7, 1.1)
+if LA.ID == 1:
+    farcrane(-88, -30, 1.2, 1.15); farcrane(-104, -8, 1.0, 1.15); farcrane(80, -62, -.7, 1.1)
+if LA.ID == 2: exec(compile(open('decor2.py').read(), 'decor2.py', 'exec'))
 # ---------- 浮き足場（1つ作って3か所で使う）
 Q = Geo(); kd = D; D = Q
 for x, dx in split(5, .26): Q.box((0, 0, 0), (dx - .014, .06, 6 - r(0, .06)), 'plank', tint(.28), R=rotZ(r(-.012, .012)), T=(x, -.03 + r(-.006, .004), r(-.02, .02)), b=.01, scale=1.7)

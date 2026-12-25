@@ -2,7 +2,7 @@
 import sys, time; from shot import *
 w, d, wp = sys.argv[1:4]; T0 = time.time()
 with sync_playwright() as p:
-    b, g, errs = open_page(p, 'salvage.html?manual=1&q=low', 480, 270); g.wait_for_function('window.__sv&&(__sv.ready||__sv.err)', timeout=90000)
+    b, g, errs = open_page(p, 'salvage.html?manual=1&q=low' + ('&st=1' if '--s2' in sys.argv else ''), 480, 270); g.wait_for_function('window.__sv&&(__sv.ready||__sv.err)', timeout=90000)
     g.evaluate('''([w,d,wp])=>{ __sv.PICK.d=+d; __sv.PICK.w=+wp; __sv.start(+w); const S=()=>__sv.sim; __sv.V.render=()=>{}; S().P[S().me].com=true; S().P[S().me].pro=1; window.log=[]; window.n=0; const F=THREEINK=>0; }''', [w, d, wp])
     last = None
     while time.time() - T0 < 100:

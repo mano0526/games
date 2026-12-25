@@ -36,15 +36,17 @@ def barrels(k, n, w, h, sp):
     b = BY[k]
     for i in range(w):
         for j in range(h): x, z = at(k, (i - (w - 1) / 2) * sp, (j - (h - 1) / 2) * sp); put(n[rng.integers(len(n))], x, b['y'][0], z, rng.uniform(0, 360))
-crates('K1'); crates('K3'); barrels('K2', ['Barrel_01', 'Barrel_02'], 2, 3, .6); barrels('K4', ['barrel_03', 'Barrel_01'], 2, 2, .67)
-put('industrial_storage_cart', -4.2, 0, 19.6, -24); put('old_military_compressor', -4, 0, -13.4, 31 + 90); put('overhead_crane', -2, 3.55, 12.3, 0); put('ocean_buoy', -13.6, 1.4, 10.4, 40); put('flood_lights', -10.6, 3.4, 1.2, 30, .62); put('portable_generator', 11.1, 3.4, 1.6, 15); put('utility_box_01', 12.4, 1.4, -.4, 90)
-for x, z, y, yaw in ((-3.2, -6.35, 3.4, 0), (-3.65, -6.2, 3.4, 40), (12.2, -8.6, 3.4, 0)): put('small_lpg_tank', x, y, z, yaw)
-for x, y, z, yaw in ((-20.2, 1.4, 1.9, 20), (-20.25, 1.68, 1.95, 32), (13.9, 1.4, 10.1, 60), (13.95, 1.68, 10.1, 66), (14.4, 1.4, 10.35, 20), (.4, 0, 20.9, 15), (6.2, 3.4, -9.3, 45), (-13.1, 0, -15.8, 12)): put('plastic_crate_01', x, y, z, yaw)
-put('power_box_01', 10.2, 4.7, -4.25, 180); put('hand_truck', -11.2, 3.4, -5.6, 70); put('propane_tank', 11.4, 3.4, .7, 0); put('propane_tank', 11.6, 3.4, .25, 70)
-for x, y, z, yaw in ((-1.4, 3.95, 6.13, 0), (12.1, 3.95, -4.6, 90), (-13.6, 1.95, 15.02, 0), (21.1, 1.95, 6.2, 90)): put('lifebuoy', x, y, z, yaw)
-for x, z, yaw, y in ((-9, 6.09, 0, 2.55), (3.2, 6.1, 0, 2.5), (-12.1, 2.6, 90, 2.5), (12.1, -1.9, 90, 2.4), (-21.1, 4.2, 90, .75), (-21.1, 6.9, 90, .7), (21.1, -2, 90, .75), (21.1, -4.2, 90, .7), (9.6, 15.1, 0, .7), (12.2, 15.1, 0, .75), (13.1, -10.4, 90, 2.4), (13.1, -12.9, 90, 2.3), (-6, 22.08, 0, -.3), (3, 22.08, 0, -.35), (26.08, 6, 90, -.3)): put('old_tyre', x, y - .3, z, yaw + rng.uniform(-6, 6), 1.15, roll=rng.uniform(0, 360) * 0 + .01)
-put('old_tyre', -12.4, 1.41, 12.2, 0, 1, pitch=0); put('old_tyre', -1.4, .1, -15.9, 30, 1.1, pitch=90); put('old_tyre', -1.36, .28, -15.85, 80, 1.1, pitch=88)
-for x, y, z, yaw in ((-12, 7.9, -8.2, 180), (-20.5, 6.2, 8.4, 160), (20.7, 6.2, 8.6, 200), (0, 5.2, 15.1, 180)): put('security_light', x, y, z, yaw)
+if LA.ID == 1:
+    crates('K1'); crates('K3'); barrels('K2', ['Barrel_01', 'Barrel_02'], 2, 3, .6); barrels('K4', ['barrel_03', 'Barrel_01'], 2, 2, .67)
+    put('industrial_storage_cart', -4.2, 0, 19.6, -24); put('old_military_compressor', -4, 0, -13.4, 31 + 90); put('overhead_crane', -2, 3.55, 12.3, 0); put('ocean_buoy', -13.6, 1.4, 10.4, 40); put('flood_lights', -10.6, 3.4, 1.2, 30, .62); put('portable_generator', 11.1, 3.4, 1.6, 15); put('utility_box_01', 12.4, 1.4, -.4, 90)
+    for x, z, y, yaw in ((-3.2, -6.35, 3.4, 0), (-3.65, -6.2, 3.4, 40), (12.2, -8.6, 3.4, 0)): put('small_lpg_tank', x, y, z, yaw)
+    for x, y, z, yaw in ((-20.2, 1.4, 1.9, 20), (-20.25, 1.68, 1.95, 32), (13.9, 1.4, 10.1, 60), (13.95, 1.68, 10.1, 66), (14.4, 1.4, 10.35, 20), (.4, 0, 20.9, 15), (6.2, 3.4, -9.3, 45), (-13.1, 0, -15.8, 12)): put('plastic_crate_01', x, y, z, yaw)
+    put('power_box_01', 10.2, 4.7, -4.25, 180); put('hand_truck', -11.2, 3.4, -5.6, 70); put('propane_tank', 11.4, 3.4, .7, 0); put('propane_tank', 11.6, 3.4, .25, 70)
+    for x, y, z, yaw in ((-1.4, 3.95, 6.13, 0), (12.1, 3.95, -4.6, 90), (-13.6, 1.95, 15.02, 0), (21.1, 1.95, 6.2, 90)): put('lifebuoy', x, y, z, yaw)
+    for x, z, yaw, y in ((-9, 6.09, 0, 2.55), (3.2, 6.1, 0, 2.5), (-12.1, 2.6, 90, 2.5), (12.1, -1.9, 90, 2.4), (-21.1, 4.2, 90, .75), (-21.1, 6.9, 90, .7), (21.1, -2, 90, .75), (21.1, -4.2, 90, .7), (9.6, 15.1, 0, .7), (12.2, 15.1, 0, .75), (13.1, -10.4, 90, 2.4), (13.1, -12.9, 90, 2.3), (-6, 22.08, 0, -.3), (3, 22.08, 0, -.35), (26.08, 6, 90, -.3)): put('old_tyre', x, y - .3, z, yaw + rng.uniform(-6, 6), 1.15, roll=rng.uniform(0, 360) * 0 + .01)
+    put('old_tyre', -12.4, 1.41, 12.2, 0, 1, pitch=0); put('old_tyre', -1.4, .1, -15.9, 30, 1.1, pitch=90); put('old_tyre', -1.36, .28, -15.85, 80, 1.1, pitch=88)
+    for x, y, z, yaw in ((-12, 7.9, -8.2, 180), (-20.5, 6.2, 8.4, 160), (20.7, 6.2, 8.6, 200), (0, 5.2, 15.1, 180)): put('security_light', x, y, z, yaw)
+else: exec(compile(open('props2.py').read(), 'props2.py', 'exec'))
 for n in list(src): bpy.data.objects.remove(src[n])
 for n, L in inst.items():
     bpy.ops.object.select_all(action='DESELECT')

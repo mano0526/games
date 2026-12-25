@@ -2,7 +2,7 @@
 import sys; from shot import *
 m = sys.argv[1]; R = []
 with sync_playwright() as p:
-    b, g, errs = open_page(p, 'salvage.html?manual=1&q=low' + ('&phone=1' if m == 'touch' else ''), 844, 390, m == 'touch'); g.wait_for_function('window.__sv&&(__sv.ready||__sv.err)', timeout=90000)
+    b, g, errs = open_page(p, 'salvage.html?manual=1&q=low' + ('&st=1' if '--s2' in sys.argv else '') + ('&phone=1' if m == 'touch' else ''), 844, 390, m == 'touch'); g.wait_for_function('window.__sv&&(__sv.ready||__sv.err)', timeout=90000)
     if m == 'pad': g.evaluate("()=>{window.PB=Array.from({length:17},()=>({pressed:false,value:0}));const P={axes:[0,0,0,0],buttons:PB,connected:true,index:0,id:'t',mapping:'standard'};navigator.getGamepads=()=>[P];window.pb=(i,v)=>{PB[i].pressed=v;PB[i].value=v?1:0}}")
     g.evaluate("()=>{__sv.V.render=()=>{};__sv.PICK.c=0;__sv.PICK.w=0;__sv.start(0);const s=__sv.sim;s.flow=()=>{};s.phase='play';s.pt=60;s.stepE=()=>{};window.N={};const e=s.e.bind(s);s.e=(...a)=>{if(a[1]===0||a[0]==='blast')N[a[0]]=(N[a[0]]||0)+1;e(...a)};window.adv=n=>{for(let i=0;i<n;i++)__sv.step(1/60)}}"); adv = lambda n: g.evaluate(f'adv({n})')
     def hold(what, on):

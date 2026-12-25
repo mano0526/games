@@ -76,3 +76,8 @@ if __name__ == '__main__':
         net = cv2.imread(WK + '/net.png', 0); cv2.imwrite(OUT + 'tex/net.png', net)
         # 空：RGBE を PNG 2枚にせず、対数で 8bit 化した jpg（明るさの幅 0.02〜64）
         a = cv2.imread(WK + '/sky4k.hdr', -1); e = np.clip((np.log2(np.maximum(a, 1e-6)) + 6) / 12, 0, 1); sv((e * 255 + .5).astype('u1'), 'tex/sky.webp', 96)
+# 1つ目の場所と 同じ絵は 置かない（ゲームは tex/ の物を 共用する）
+if STG == 2:
+    import filecmp
+    for f in os.listdir(OUT + 'tex'):
+        if os.path.exists('../salvage/tex/' + f) and filecmp.cmp(OUT + 'tex/' + f, '../salvage/tex/' + f, False): os.remove(OUT + 'tex/' + f)

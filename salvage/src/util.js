@@ -5,17 +5,17 @@ export const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt)), rnd = (a
 export const wrap = a => { a = (a + Math.PI) % (2 * Math.PI); return a < 0 ? a + Math.PI : a - Math.PI; }, dampA = (a, b, k, dt) => a + wrap(b - a) * (1 - Math.exp(-k * dt));
 export const B = 'salvage/';
 export const prog = { n: 0, d: 0, cb: null }; const tick = p => { prog.n++; return p.then(r => { prog.d++; prog.cb && prog.cb(prog.d / prog.n); return r; }); };
-export async function loadBin(f) { // 形：先頭に JSON、うしろに 数の列
+export async function loadBin(f, d = '') { // 形：先頭に JSON、うしろに 数の列
   return tick((async () => {
-    const r = await fetch(B + 'mdl/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); const b = await r.arrayBuffer(), n = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n, C = { f: Float32Array, b: Int8Array, H: Uint16Array, B: Uint8Array, I: Uint32Array };
+    const r = await fetch(B + d + 'mdl/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); const b = await r.arrayBuffer(), n = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n, C = { f: Float32Array, b: Int8Array, H: Uint16Array, B: Uint8Array, I: Uint32Array };
     return h.map(m => { const g = new T.BufferGeometry(); for (const k in m.a) { const [of, ty, w, nm] = m.a[k], cnt = k === 'index' ? m.ni : m.n * w, arr = new C[ty](b, o + of, cnt); k === 'index' ? g.setIndex(new T.BufferAttribute(arr, 1)) : g.setAttribute(k, new T.BufferAttribute(arr, w, !!nm)); } g.userData = { mat: m.mat, name: m.name }; return g; });
   })());
 }
 export const json = f => tick(fetch(B + f).then(r => r.json()));
 const TL = new T.ImageBitmapLoader(); TL.setOptions({ colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); const TLf = new T.ImageBitmapLoader(); TLf.setOptions({ colorSpaceConversion: 'none', premultiplyAlpha: 'none', imageOrientation: 'flipY' });
 export const cfg = { aniso: 8, maxTex: 4096 };
-export function tex(f, { srgb = false, flip = true, rep = true, mip = true } = {}) {
-  return tick(new Promise((ok, ng) => (flip ? TLf : TL).load(B + 'tex/' + f, async im => {
+export function tex(f, { srgb = false, flip = true, rep = true, mip = true, d = '' } = {}) {
+  return tick(new Promise((ok, ng) => (flip ? TLf : TL).load(B + d + 'tex/' + f, async im => {
     if (im.width > cfg.maxTex) im = await createImageBitmap(im, { resizeWidth: cfg.maxTex, resizeHeight: Math.round(im.height * cfg.maxTex / im.width), resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
     const t = new T.Texture(im); t.flipY = false; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.wrapS = t.wrapT = rep ? T.RepeatWrapping : T.ClampToEdgeWrapping; t.generateMipmaps = mip; t.minFilter = mip ? T.LinearMipmapLinearFilter : T.LinearFilter; t.anisotropy = cfg.aniso; t.needsUpdate = true; ok(t);
   }, undefined, () => ng(new Error('tex ' + f)))));
