@@ -4,6 +4,8 @@ import * as T from 'three';
 import {mat as mat0,tex} from './gfx.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),QT=()=>new T.Quaternion();
 const D=Math.SQRT1_2,A=.178;
+// 姿勢の癖 [腰を落とす m, 前かがみ]：遠くの影だけでも だれか分かるように
+const HAB={_:[0,0],bandit:[.05,.17],twin:[.09,.12],shinobi:[.17,.44],ronin:[.02,-.05],brute:[.05,.24],spear:[.08,.16],sohei:[.03,.02],tate:[.10,.18],archer:[.03,.04],hiya:[.03,.04],boss:[0,-.05]};
 const JD=[['hips',null,0,.95,0],['spine','hips',0,1.06,-.012],['chest','spine',0,1.22,-.02],['neck','chest',0,1.475,-.03],['head','neck',0,1.565,-.012]];
 for(const [s,x] of[['L',1],['R',-1]])JD.push(['clav'+s,'chest',x*.035,1.425,-.005],['arm'+s,'clav'+s,x*A,1.42,-.02],['fore'+s,'arm'+s,x*(A+.285*D),1.42-.285*D,-.02],['hand'+s,'fore'+s,x*(A+.54*D),1.42-.54*D,-.02],['thigh'+s,'hips',x*.095,.905,0],['shin'+s,'thigh'+s,x*.104,.495,.008],['foot'+s,'shin'+s,x*.108,.085,-.022],['toe'+s,'foot'+s,x*.112,.028,.105]);
 JD.push(['kusF','hips',0,1,.13],['kusB','hips',0,1,-.14],['kusL','hips',.17,1,0],['kusR','hips',-.17,1,0],['sodeL','clavL',.20,1.46,-.02],['sodeR','clavR',-.20,1.46,-.02],['saya','hips',.17,.98,.08]);
@@ -138,13 +140,14 @@ export class Char{
     const ax=v1.copy(v).sub(this.pv).divideScalar(Math.max(dt,.004));this.pv.copy(v);const af=Math.sin(this.yaw)*ax.x+Math.cos(this.yaw)*ax.z,as=Math.cos(this.yaw)*ax.x-Math.sin(this.yaw)*ax.z;this.lean[0]=damp(this.lean[0],Math.max(-.22,Math.min(.24,af*.012+(sp>2.6?.10:0))),7,dt);this.lean[1]=damp(this.lean[1],Math.max(-.16,Math.min(.16,-as*.010)),7,dt);
     this.impV.addScaledVector(this.imp,-190*dt).multiplyScalar(Math.exp(-15*dt));this.imp.addScaledVector(this.impV,dt);this.impRV=(this.impRV-150*this.impR*dt)*Math.exp(-13*dt);this.impR+=this.impRV*dt;
     // ---- 腰・背骨 ----
+    const hb=HAB[this.kind]||HAB._;this.hbk=damp(this.hbk??1,this.at?.45:1,10,dt);const hbL=hb[1]*this.hbk;
     const E1=(x,y,z,o)=>o.setFromEuler(new T.Euler(x,y,z,'YXZ'));const cw=1-this.carry;const chY=s.c[0]*cw,chX=s.c[1]*cw,chZ=s.c[2]*cw;
     const hipW=E1(.05+chX*.25+this.crouch*.25,chY*.34-.10*wt,0,QT());const hipL=E1(0,this.ly,0,QT()).multiply(L[0]);const hq=QT().slerpQuaternions(hipW,hipL,W);const Y=QT().setFromAxisAngle(V(0,1,0),this.yaw);
     const ln=E1(this.lean[0]*.5+this.imp.z*.35,0,this.lean[1]*.5-this.imp.x*.35,QT());const G=this.gq,P=this.gp;G[0].copy(Y).multiply(ln).multiply(hq);
-    const gy=wd.height(this.pos.x,this.pos.z);this.rst=damp(this.rst||0,this.drawn<.1&&!this.at&&this.kind==='hero'&&this.crouch<.12?1:0,5,dt);const u_=1-this.rst*.8;/* 納めて立つ時は 腰も まっすぐ */const hyN=.95-.012+s.h[1]*u_+.006*br-this.crouch*.16,hz=s.h[2]*wt*u_;const hip=V(hx*W+s.h[0]*wt*u_,hy*W+hyN*wt-(W*.02),hz);hip.y+=Math.min(0,s.h[1])*W*.35-Math.min(1,this.crouch)*.13*W/* 構えて歩く時も 腰を落とす */;P[0].copy(hip).multiplyScalar(S).applyQuaternion(Y).add(this.pos);P[0].y=hip.y*S+this.gyS(gy,dt);
+    const gy=wd.height(this.pos.x,this.pos.z);this.rst=damp(this.rst||0,this.drawn<.1&&!this.at&&this.kind==='hero'&&this.crouch<.12?1:0,5,dt);const u_=1-this.rst*.8;/* 納めて立つ時は 腰も まっすぐ */const hyN=.95-.012+s.h[1]*u_+.006*br-this.crouch*.16,hz=s.h[2]*wt*u_;const hip=V(hx*W+s.h[0]*wt*u_,hy*W+hyN*wt-(W*.02),hz);hip.y+=Math.min(0,s.h[1])*W*.35-Math.min(1,this.crouch)*.13*W/* 構えて歩く時も 腰を落とす */-hb[0]*(1-Math.min(1,this.crouch))*this.hbk;P[0].copy(hip).multiplyScalar(S).applyQuaternion(Y).add(this.pos);P[0].y=hip.y*S+this.gyS(gy,dt);
     // 背骨：刀のための向き + 歩きのゆれ(薄め) 
-    const spG=QT(),chG=QT();const cr=Math.min(1,this.crouch)*W*.34;const up=E1(.03+cr+chX*.55+this.lean[0]*.8+.012*br+this.imp.z,chY*.72+this.impR,chZ*.5+this.lean[1]*.6-this.imp.x,QT());
-    const bodyG=Y.clone().multiply(E1(this.lean[0]*.4+cr*.5+chX*.35+.04,chY*.85,this.lean[1]*.4,QT()));const locS=G[0].clone().multiply(L[1]),locC=locS.clone().multiply(L[2]);
+    const spG=QT(),chG=QT();const cr=Math.min(1,this.crouch)*W*.34;const up=E1(.03+cr+hbL+chX*.55+this.lean[0]*.8+.012*br+this.imp.z,chY*.72+this.impR,chZ*.5+this.lean[1]*.6-this.imp.x,QT());
+    const bodyG=Y.clone().multiply(E1(this.lean[0]*.4+cr*.5+hbL*.5+chX*.35+.04,chY*.85,this.lean[1]*.4,QT()));const locS=G[0].clone().multiply(L[1]),locC=locS.clone().multiply(L[2]);
     const upW=W*(.35+.65*this.carry);spG.copy(bodyG).slerp(locS,upW);chG.copy(Y).multiply(up).slerp(locC,upW);G[1].copy(spG);G[2].copy(chG);
     for(const i of[1,2])this.fk(i);
     // 頭：相手を見る
