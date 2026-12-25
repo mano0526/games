@@ -1,7 +1,7 @@
 # 長く遊んで 全部 そろった記録で 画面が こわれないか： python allsave.py 出力の頭 [はば 高さ]
 import sys, json; from shot import *
 o = sys.argv[1]; W, H = (int(sys.argv[2]), int(sys.argv[3])) if len(sys.argv) > 3 else (1280, 720)
-R = dict(best={}, clear={}, light=48250, e=48250, f={k: 1234 for k in range(16) if k != 10}, m={i: 345 for i in range(12)}, t={k: 97 for k in ('大物しとめ', '炉の番人', '命の恩人', '群れつぶし', 'たおれ知らず')}, k=99999, op=[], l={k: 1 for k in range(1, 16)}, nb=0, dy=dict(n=120, c='', b=0), al=1)
+R = dict(best={}, clear={}, light=48250, e=48250, f={k: 1234 for k in range(16) if k != 10}, m={i: 345 for i in range(12)}, t={k: 97 for k in ('大物しとめ', '炉の番人', '命の恩人', '群れつぶし', 'たおれ知らず')}, k=99999, op=[], l={k: 1 for k in range(1, 16)}, nb=0, dy=dict(n=120, c='', b=0), al=1, u={i: 1 for i in range(13)})
 for s in range(3):
     R['best'][f'N{s}'] = 28
     for l in range(1, 12): R['best'][f'L{l}_{s}'] = 188; R['clear'][f'L{l}_{s}'] = 124
@@ -15,8 +15,11 @@ with sync_playwright() as p:
     esc = lambda: (g.evaluate("()=>{dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape',bubbles:true}));__sv.step(1/60);dispatchEvent(new KeyboardEvent('keyup',{code:'Escape',key:'Escape',bubbles:true}))}"), g.wait_for_timeout(200))
     g.evaluate("()=>{for(let i=0;i<4;i++)__sv.step(1/60)}"); look('0title'); g.click('#pr')
     for i in range(4): g.evaluate("i=>{const q=document.querySelectorAll('.tb button')[i];q&&q.click()}", i); look(f'1prep{i}')
-    esc(); g.click('#ot'); look('2other'); esc(); g.click('#bk')
-    for i in range(3): g.evaluate("i=>document.querySelectorAll('.tb button')[i].click()", i); look(f'3book{i}')
+    esc(); g.click('#ot'); look('2other'); esc()
+    for q, n in (('dy', '2day'), ('les1', '2les')):
+        g.click('#ot'); g.click('#' + q); look(n); esc(); esc()
+    g.click('#pr'); g.click('#wr'); look('1wear'); esc(); esc(); g.click('#bk')
+    for i in range(4): g.evaluate("i=>document.querySelectorAll('.tb button')[i].click()", i); look(f'3book{i}')
     g.evaluate("()=>{const V=__sv.V;window.R0=V.render.bind(V);V.render=()=>{};window.st=n=>{for(let i=0;i<n;i++)__sv.step(1/60)};__sv.start(0,0);st(120);const s=__sv.sim;s.total=188;s.res=[{got:62,need:42,ok:true},{got:68,need:46,ok:true},{got:75,need:50,ok:true}];s.score.forEach((q,i)=>{q.d=39+i;q.b=25+i;q.k=140;q.r=i});s.fin(true,'')}")
     for i in range(80):
         g.evaluate('st(6)'); g.wait_for_timeout(60)

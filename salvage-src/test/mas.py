@@ -16,5 +16,5 @@ with sync_playwright() as p:
         g.evaluate('st(6)'); g.wait_for_timeout(90)
         if g.evaluate('__sv.state')=='end': break
     g.wait_for_timeout(1300); snap('2res'); print(g.evaluate("[...document.querySelectorAll('.bx')].map(e=>[e.scrollHeight,e.clientHeight,e.getBoundingClientRect().bottom,innerHeight])"))
-    for i in range(3): g.evaluate("i=>{__sv.book();document.querySelectorAll('.tb button')[i].click()}",i); snap(f'3book{i}'); print(g.evaluate("[...document.querySelectorAll('.bx,.bkm')].map(e=>[e.scrollHeight,e.clientHeight])"))
+    for i in range(4): g.evaluate("i=>{__sv.book();document.querySelectorAll('.tb button')[i].click()}",i); snap(f'3book{i}'); print(g.evaluate("[...document.querySelectorAll('.bx,.bkm')].map(e=>[e.scrollHeight,e.clientHeight])"))
     print(errs[:4]); b.close()
