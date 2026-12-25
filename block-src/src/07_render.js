@@ -15,7 +15,7 @@ const VS_TERRAIN = `#version 300 es
 layout(location=0) in vec3 a_pos; layout(location=1) in float a_layer; layout(location=2) in vec2 a_uv;
 layout(location=3) in vec2 a_light; layout(location=4) in vec4 a_misc;
 uniform mat4 u_vp; uniform vec3 u_off; uniform float u_time; uniform vec3 u_skyL; uniform vec3 u_camMod; uniform float u_minL; uniform vec3 u_tint[32];
-out vec3 v_uvl; out vec3 v_light; out float v_dist;
+out vec3 v_uvl; out vec3 v_light; out float v_dist; flat out vec4 v_tn;
 void main(){
   vec3 p = a_pos / 16.0 + u_off;
   float fl = a_misc.y;
@@ -30,7 +30,7 @@ void main(){
   if (u_camMod.y > 0.0) s = max(s, 15.0 - max(49.0 - p.y - u_camMod.y, 0.0) * 0.24);   // 海の中では 深さだけで ゆっくり暗くなる
   vec3 skyC = u_skyL * pow(0.8, 15.0 - s);
   vec3 blkC = vec3(1.0, 0.87, 0.7) * pow(0.8, 15.0 - b);
-  v_light = max(max(skyC, blkC), vec3(u_minL)) * (a_misc.x / 255.0) * u_tint[int(a_misc.w + 0.5)];
+  v_light = max(max(skyC, blkC), vec3(u_minL)) * (a_misc.x / 255.0); v_tn = vec4(u_tint[int(a_misc.w + 0.5)], a_misc.w > 23.5 && a_misc.w < 24.5 ? 1.0 : 0.0);
   v_uvl = vec3(a_uv / 16.0, layer);
   v_dist = length(p);
   gl_Position = u_vp * vec4(p, 1.0);
@@ -38,10 +38,11 @@ void main(){
 const FS_TERRAIN = (mode) => `#version 300 es
 precision mediump float; precision mediump sampler2DArray;
 uniform sampler2DArray u_tex; uniform vec3 u_fogColor; uniform vec2 u_fog;
-in vec3 v_uvl; in vec3 v_light; in float v_dist; out vec4 o;
+in vec3 v_uvl; in vec3 v_light; in float v_dist; flat in vec4 v_tn; out vec4 o;
 void main(){
   ${mode === 1 ? 'vec4 c = textureLod(u_tex, v_uvl, 0.0); if (c.a < 0.5) discard;' : 'vec4 c = texture(u_tex, v_uvl);'}
   float f = clamp((v_dist - u_fog.x) / (u_fog.y - u_fog.x), 0.0, 1.0);
+  if (v_tn.w < 0.5 || (c.g > c.r * 1.03 && c.g > c.b * 1.12)) c.rgb *= v_tn.rgb;   // 草のブロックの 横は 緑の所だけ 季節の色に
   o = vec4(mix(c.rgb * v_light, u_fogColor, f * f), ${mode === 2 ? 'c.a' : '1.0'});
 }`;
 const VS_DYN = `#version 300 es

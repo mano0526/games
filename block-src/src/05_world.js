@@ -1,7 +1,7 @@
 // ===== 05_world.js : 世界のデータ・明るさ・水の流れ・成長・セーブ用の圧縮 =====
 const DX6 = [1, -1, 0, 0, 0, 0], DY6 = [0, 0, 1, -1, 0, 0], DZ6 = [0, 0, 0, 0, 1, -1];
 const RTICK = new Uint8Array(NB);
-for (const k of ['grass', 'wheat_crop', 'farmland', 'cactus']) RTICK[B[k]] = 1;
+for (const k of ['grass', 'wheat_crop', 'farmland', 'cactus', 'snow_layer']) RTICK[B[k]] = 1;
 for (let i = 0; i < NB; i++) if (BLOCKS[i] && BLOCKS[i].shape === S_CROP) RTICK[i] = 1;
 for (const w of _woods) { RTICK[w[3]] = 1; RTICK[w[5]] = 1; }
 
@@ -282,8 +282,9 @@ class World {
   }
   isLoaded(x, z) { const c = this.getChunk(x >> 4, z >> 4); return !!c && c.stage >= 2; }
   // まわり r マスまでのブロックが全部読める状態か（読みこみ範囲のはしで、となりが無いのに「無い」と決めつけないため）
-  areaLoaded(x, z, r) {
-    for (let cz = (z - r) >> 4; cz <= (z + r) >> 4; cz++) for (let cx = (x - r) >> 4; cx <= (x + r) >> 4; cx++) { const c = this.getChunk(cx, cz); if (!c || c.stage < 1) return false; }
+  // st：1＝読める（明かりの計算は まだかも）、2＝書きかえも できる（setBlock は 2 でないと 断る）
+  areaLoaded(x, z, r, st) {
+    for (let cz = (z - r) >> 4; cz <= (z + r) >> 4; cz++) for (let cx = (x - r) >> 4; cx <= (x + r) >> 4; cx++) { const c = this.getChunk(cx, cz); if (!c || c.stage < (st || 1)) return false; }
     return true;
   }
   getLightRaw(x, y, z) {
@@ -692,9 +693,12 @@ class World {
       if (!c || c.stage < 2) continue;
       if (this.net && !this.net.owns(c.cx, c.cz)) continue;   // いちばん近い人の端末だけが育てる
       const top = Math.min(CH - 1, c.maxY + 1) + 1;
+      if (!this.dim && !SEASON.winter(this)) {   // 冬だけの雪が とける
+        for (let q = 0; q < 2; q++) { const mx = c.cx * 16 + ((Math.random() * 16) | 0), mz = c.cz * 16 + ((Math.random() * 16) | 0), my = this.surfaceY(mx, mz) + 1; if (my > 1 && my < CH && this.getBlock(mx, my, mz) === B.snow_layer && this.getMeta(mx, my, mz) === 1) this.setBlock(mx, my, mz, 0, 0); }
+      }
       if (this.wx > 0 && !this.dim && Math.random() < 0.25) {   // 雪：寒い所では 少しずつ つもる
         const lx = (Math.random() * 16) | 0, lz = (Math.random() * 16) | 0, wx0 = c.cx * 16 + lx, wz0 = c.cz * 16 + lz, sy = this.surfaceY(wx0, wz0);
-        if (sy > SEA && sy < CH - 2 && (WX_COLD[c.biome[(lz << 4) | lx]] === 1 || (sy > 102 && !WX_COLD[c.biome[(lz << 4) | lx]])) && OPAQUE[this.getBlock(wx0, sy, wz0)] && this.getBlock(wx0, sy + 1, wz0) === 0) this.setBlock(wx0, sy + 1, wz0, B.snow_layer, 0);
+        if (sy > SEA && sy < CH - 2 && (SEASON.cold(this, c.biome[(lz << 4) | lx]) === 1 || (sy > 102 && !WX_COLD[c.biome[(lz << 4) | lx]])) && OPAQUE[this.getBlock(wx0, sy, wz0)] && this.getBlock(wx0, sy + 1, wz0) === 0) this.setBlock(wx0, sy + 1, wz0, B.snow_layer, WX_COLD[c.biome[(lz << 4) | lx]] || sy > 102 ? 0 : 1);   // 中身1＝冬だけの雪（春に とける）
       }
       for (let n = 0; n < 10; n++) {
         const lx = (Math.random() * 16) | 0, lz = (Math.random() * 16) | 0, y = (Math.random() * top) | 0;
@@ -712,11 +716,13 @@ class World {
       const nx = x + ((Math.random() * 3) | 0) - 1, nz = z + ((Math.random() * 3) | 0) - 1, ny = y + ((Math.random() * 3) | 0) - 1;
       if (this.getBlock(nx, ny, nz) === B.dirt) { const a2 = this.getBlock(nx, ny + 1, nz); if (!OPAQUE[a2] && !FLUID[a2] && this.lightLevel(nx, ny + 1, nz) >= 4) this.setBlock(nx, ny, nz, B.grass, 0); }
     } else if (SAP_TYPE[id] !== undefined) {
-      if (this.lightLevel(x, y, z) >= 9 && Math.random() < 0.3 && this.areaLoaded(x, z, 7)) { const nat = this.natural; this.natural = false; this.growTree(x, y, z, SAP_TYPE[id]); this.natural = nat; }
+      if (this.lightLevel(x, y, z) >= 9 && Math.random() < 0.3 && this.areaLoaded(x, z, 7, 2)) { const nat = this.natural; this.natural = false; this.growTree(x, y, z, SAP_TYPE[id]); this.natural = nat; }
+    } else if (id === B.snow_layer) {
+      if (meta === 1 && !SEASON.winter(this)) this.setBlock(x, y, z, 0, 0);
     } else if (SHAPE[id] === S_CROP) {
       if (meta < 3 && this.lightLevel(x, y, z) >= 9) {
         const wet = this.getMeta(x, y - 1, z) === 1;
-        if (Math.random() < (wet ? 0.75 : 0.35)) this.setBlock(x, y, z, id, meta + 1);
+        if (Math.random() < (wet ? 0.75 : 0.35) * SEASON.grow(this, x, y, z)) this.setBlock(x, y, z, id, meta + 1);
       } else if (meta >= 3 && BLOCKS[id].fruit && Math.random() < 0.3 && this.areaLoaded(x, z, 1)) {   // つる：となりに実がなければ、あいている土の上に 実をつける
         const fr = BLOCKS[id].fruit; let has = false;
         for (let d = 0; d < 4; d++) if (this.getBlock(x + F4[d][0], y, z + F4[d][1]) === fr) has = true;
@@ -724,7 +730,7 @@ class World {
       }
     } else if (id === B.farmland) {
       if (!this.areaLoaded(x, z, 4)) return;
-      let wet = this.wx > 0 && (this.getLightRaw(x, y + 1, z) >> 4) === 15 && !WX_COLD[this.biomeAt(x, z)];   // 雨に ぬれる（雪の所・かわいた所は べつ）
+      let wet = this.wx > 0 && (this.getLightRaw(x, y + 1, z) >> 4) === 15 && !SEASON.cold(this, this.biomeAt(x, z));   // 雨に ぬれる（雪の所・かわいた所は べつ）
       for (let dz = -4; dz <= 4 && !wet; dz++) for (let dx = -4; dx <= 4; dx++) if (this.getBlock(x + dx, y, z + dz) === B.water || this.getBlock(x + dx, y + 1, z + dz) === B.water) { wet = true; break; }
       if (wet !== (meta === 1)) this.setBlock(x, y, z, id, wet ? 1 : 0);
       else if (!wet && SHAPE[this.getBlock(x, y + 1, z)] !== S_CROP && Math.random() < 0.25) this.setBlock(x, y, z, B.dirt, 0);

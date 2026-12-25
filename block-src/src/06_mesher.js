@@ -203,7 +203,7 @@ function meshSection(world, c, sy) {
         const meta = mM[pi], lf = leaf && fancy;
         let front = -1, tint = -1, bur = -1;
         if (BLOCKS[id].facing) front = F4_TO_FACE[meta & 3];
-        if (id === 2) tint = BIOME_TINT[biome[(z << 4) | x]];
+        if (id === 2) { const bq = biome[(z << 4) | x]; tint = BIOME_TINT[bq]; _mtint = SEASONAL[bq] ? 24 : 0; }
         for (let f = 0; f < 6; f++) {
           const ni = pi + NOFF[f], nb = mB[ni];
           if (OPAQUE[nb]) continue;
@@ -257,6 +257,7 @@ function meshSection(world, c, sy) {
       switch (sh) {
         case S_CROSS: {
           let layer = tl[0];
+          if (_mtint === 24 && !SEASONAL[biome[(z << 4) | x]]) _mtint = 0;
           if (id === 40) layer = TL_TALL[BIOME_TINT[biome[(z << 4) | x]]];
           const hsh = hash3(wx0 + x, wy0 + y, wz0 + z, 77);
           const jx = id === 72 ? 0 : ((hsh & 7) - 3), jz = id === 72 ? 0 : (((hsh >> 3) & 7) - 3);

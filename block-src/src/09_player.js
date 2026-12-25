@@ -493,7 +493,7 @@ class Player {
     world.spillEnt(t.x, t.y, t.z);
     if (this.mode === 0) {
       const tool = this.heldTool();
-      const drops = (tool && tool.type === 'shears' && (ISLEAF[id] || id === B.vine || id === B.tallgrass || id === B.fern)) ? [[id, 1]] : blockDrops(id, meta, tool, world.rng);   // ハサミなら 葉・つた・草が そのまま手に入る
+      const drops = (tool && tool.type === 'shears' && (ISLEAF[id] || id === B.vine || id === B.tallgrass || id === B.fern)) ? [[id, 1]] : SEASON.bonus(world, id, meta, t.x, t.z, blockDrops(id, meta, tool, world.rng));   // ハサミなら 葉・つた・草が そのまま手に入る
       const toWater = id === B.ice && (SOLID[world.getBlock(t.x, t.y - 1, t.z)] || FLUID[world.getBlock(t.x, t.y - 1, t.z)]);
       world.setBlock(t.x, t.y, t.z, toWater ? B.water : 0, 0);
       for (const [did, n] of drops) spawnDrop(t.x + 0.5, t.y + 0.35, t.z + 0.5, did, n, 0);
@@ -599,7 +599,7 @@ class Player {
     let { x, y, z } = t, id = world.getBlock(x, y, z), done = false;
     if (id === B.farmland || (id === B.grass && SHAPE[world.getBlock(x, y + 1, z)] === S_CROP)) { y++; id = world.getBlock(x, y, z); }
     if (SHAPE[id] === S_CROP) { const m = world.getMeta(x, y, z); if (m < 3) { world.setBlock(x, y, z, id, Math.min(3, m + 1 + rnd(2))); done = true; } }
-    else if (SAP_TYPE[id] !== undefined) { done = true; if (Math.random() < 0.5 && world.areaLoaded(x, z, 7)) world.growTree(x, y, z, SAP_TYPE[id]); }
+    else if (SAP_TYPE[id] !== undefined) { done = true; if (Math.random() < 0.5 && world.areaLoaded(x, z, 7, 2)) world.growTree(x, y, z, SAP_TYPE[id]); }
     else if (id === B.grass) {
       const L = [B.tallgrass, B.tallgrass, B.tallgrass, B.flower_red, B.flower_yellow, B.flower_blue, B.flower_white].filter(v => v);
       for (let i = 0; i < 26; i++) { const a = x + rnd(7) - 3, c = z + rnd(7) - 3; for (let b = y + 2; b >= y - 2; b--) if (world.getBlock(a, b, c) === B.grass) { if (world.getBlock(a, b + 1, c) === 0) { world.setBlock(a, b + 1, c, L[rnd(L.length)], 0); done = true; } break; } }

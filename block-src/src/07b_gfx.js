@@ -144,7 +144,7 @@ precision highp float; precision highp int;
 layout(location=0) in vec3 a_pos; layout(location=1) in float a_layer; layout(location=2) in vec2 a_uv; layout(location=3) in vec2 a_light; layout(location=4) in vec4 a_misc;
 ${G_FRAME}
 uniform vec3 u_off; uniform vec3 u_tint[32]; uniform sampler2D u_mat; uniform mat4 u_svp;
-out vec3 v_uvl; ${shadow ? '' : 'out vec3 v_p; out vec3 v_l; flat out vec3 v_tint; flat out vec4 v_mat;'}
+out vec3 v_uvl; ${shadow ? '' : 'out vec3 v_p; out vec3 v_l; flat out vec3 v_tint; flat out float v_gr; flat out vec4 v_mat;'}
 void main(){
   vec3 p = a_pos / 16.0 + u_off, w = p + cam.xyz;
   float fl = a_misc.y, t = cam.w;
@@ -161,7 +161,7 @@ void main(){
   float layer = a_layer;
   if (a_misc.z > 0.5) { float sp = mod(floor(fl / 2.0), 2.0) > 0.5 ? 1.6 : 5.0; layer += mod(floor(t * sp), a_misc.z); }
   v_uvl = vec3(a_uv / 16.0, layer);
-  ${shadow ? 'gl_Position = u_svp * vec4(p, 1.0);' : `v_p = p; v_l = vec3(a_light / 240.0, a_misc.x / 255.0); v_tint = u_tint[int(a_misc.w + 0.5)]; v_mat = vec4(mt.rgb, ty);
+  ${shadow ? 'gl_Position = u_svp * vec4(p, 1.0);' : `v_p = p; v_l = vec3(a_light / 240.0, a_misc.x / 255.0); v_tint = u_tint[int(a_misc.w + 0.5)]; v_gr = a_misc.w > 23.5 && a_misc.w < 24.5 ? 1.0 : 0.0; v_mat = vec4(mt.rgb, ty);
   gl_Position = vp * vec4(p, 1.0);`}
 }`;
 const FS_G_SHADOW = (cut) => `#version 300 es
@@ -174,7 +174,7 @@ const FS_G_TERRAIN = (mode, LV) => `#version 300 es
 precision highp float; precision highp int; precision mediump sampler2DArray;
 ${G_FRAME}
 uniform sampler2DArray u_tex; ${mode === 2 ? 'uniform sampler2D u_scene; uniform highp sampler2D u_depth;' : ''}
-in vec3 v_uvl; in vec3 v_p; in vec3 v_l; flat in vec3 v_tint; flat in vec4 v_mat; layout(location=0) out vec4 o;
+in vec3 v_uvl; in vec3 v_p; in vec3 v_l; flat in vec3 v_tint; flat in float v_gr; flat in vec4 v_mat; layout(location=0) out vec4 o;
 ${G_SKY}${G_SHADOW}${G_LIGHT}
 float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 float lum(vec3 c){ return dot(c, vec3(0.3, 0.59, 0.11)); }
@@ -270,7 +270,8 @@ void main(){
   float lit = smoothstep(0.8, 0.97, v_l.x);   // 影の地図の外では「空がよく見えるか」で代わりにする
   ${mode === 2 ? `
   if (ty == 3.0) { float sw = shadowAt(v_p, vec3(0, 1, 0), lit, dither) * cloudSh(v_p); o = vec4(waterCol(ng, sw), 1.0); return; }` : ''}
-  vec3 al = pow(c.rgb, vec3(2.2)) * v_tint * v_tint; al = mix(vec3(lum(al)), al, 0.95 - 0.15 * smoothstep(0.0, 0.25, al.g - max(al.r, al.b)));   // 絵の色を 少し おちつかせる（とくに あざやかな緑）
+  vec3 tn = v_gr > 0.5 && (c.g <= c.r * 1.03 || c.g <= c.b * 1.12) ? vec3(1.0) : v_tint;
+  vec3 al = pow(c.rgb, vec3(2.2)) * tn * tn; al = mix(vec3(lum(al)), al, 0.95 - 0.15 * smoothstep(0.0, 0.25, al.g - max(al.r, al.b)));   // 絵の色を 少し おちつかせる（とくに あざやかな緑）
   bool plant = ty == 2.0;
   float fs = plant ? 0.92 : (ng.y > 0.5 ? 1.0 : ng.y < -0.5 ? 0.5 : abs(ng.z) > 0.5 ? 0.83 : 0.66), ao = clamp(v_l.z / fs, 0.0, 1.0); ao = mix(ao, ao * ao, 0.55);
   vec3 n = ng;

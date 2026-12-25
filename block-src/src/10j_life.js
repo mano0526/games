@@ -21,7 +21,7 @@ const LIFEZ = {
   L: [], t: 0, w: null, look: 0, on: null, chirpT: 6,
   night(w) { return w.time > 13200 && w.time < 22800; },
   // その場所に いま いる種類
-  kinds(w, x, z) { const L = LIFE_BY[w.biomeAt(x, z)] || [], q = this.night(w) ? 2 : 1; return w.wx ? [] : L.filter(i => LIFE[i][5] & q); },
+  kinds(w, x, z) { const L = LIFE_BY[w.biomeAt(x, z)] || [], q = this.night(w) ? 2 : 1; const wi = SEASON.winter(w); return w.wx ? [] : L.filter(i => (LIFE[i][5] & q) && !(wi && LIFE[i][2] !== 'bird')); },
   spawn(w) {
     const a = Math.random() * 6.283, r = 10 + Math.random() * 22, x = Math.floor(player.x + Math.cos(a) * r), z = Math.floor(player.z + Math.sin(a) * r); if (!w.isLoaded(x, z)) return;
     const K = this.kinds(w, x, z); if (!K.length) return; const i = K[rnd(K.length)], T = LIFE[i][2]; const y = w.surfaceY(x, z) + 1; if (Math.abs(y - player.y) > 30 || y > 120) return;

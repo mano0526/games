@@ -69,11 +69,13 @@ const takara = {
     ui.toast('宝は ' + dir + 'へ ' + Math.round(Math.hypot(dx, dz)) + 'マス。光る所を ほろう', 5); game.unlock('chizu');
   },
   mine() { const L = []; for (const it of player.inv) if (it && it.id === I.takara_map && itemDmg(it.d)) { const S = this.of(it); if (S) L.push([it, S]); } return L; },
+  // 宝の場所の 地面の高さ（上の木の 葉や幹は のぞく）
+  ground(w, x, z) { let y = w.surfaceY(x, z); while (y > 1) { const id = w.getBlock(x, y, z); if (id && !ISLEAF[id] && !ISLOG[id] && SOLID[id]) break; y--; } return y; },
   // 近くへ 来ると 地面が 光る（みんなの世界でも 地図を持つ人だけに 見える）
-  glow(w, cam, dt) { if (w.dim) return; for (const [, S] of this.mine()) { const d = Math.hypot(S.x + 0.5 - player.x, S.z + 0.5 - player.z); if (d > 60 || !w.isLoaded(S.x, S.z)) continue; const y = w.surfaceY(S.x, S.z) + 1.05, p = 0.5 + 0.3 * Math.sin(R.time * 3); for (const s of [1, -1]) WX.seg(cam, S.x - 0.4, y, S.z + 0.5 - 0.9 * s, S.x + 1.4, y, S.z + 0.5 + 0.9 * s, 0.09, p, p * 0.75, p * 0.2); if (Math.random() < dt * 9) fxPuff(S.x + 0.5, y, S.z + 0.5, 1, 1, 0.85, 0.3, { glow: true, speed: 0.4, life: 1.2, size: 0.06, up: 1.6, grav: 0, spread: 0.7 }); } },
+  glow(w, cam, dt) { if (w.dim) return; for (const [, S] of this.mine()) { const d = Math.hypot(S.x + 0.5 - player.x, S.z + 0.5 - player.z); if (d > 60 || !w.isLoaded(S.x, S.z)) continue; const y = this.ground(w, S.x, S.z) + 1.05, p = 0.5 + 0.3 * Math.sin(R.time * 3); for (const s of [1, -1]) WX.seg(cam, S.x - 0.4, y, S.z + 0.5 - 0.9 * s, S.x + 1.4, y, S.z + 0.5 + 0.9 * s, 0.09, p, p * 0.75, p * 0.2); if (Math.random() < dt * 9) fxPuff(S.x + 0.5, y, S.z + 0.5, 1, 1, 0.85, 0.3, { glow: true, speed: 0.4, life: 1.2, size: 0.06, up: 1.6, grav: 0, spread: 0.7 }); } },
   // ほったマスが 宝の上なら、箱が 出てくる
   dug(w, x, y, z) {
-    if (w.dim) return; for (const [it, S] of this.mine()) {
+    if (w.dim || !w.isLoaded(x, z)) return; for (const [it, S] of this.mine()) {
       if (Math.abs(x - S.x) > 1 || Math.abs(z - S.z) > 1 || y > w.surfaceY(S.x, S.z) + 1 || y < S.h - 8) continue;
       const k = player.inv.indexOf(it); if (k < 0) return; player.inv[k] = null; player.invDirty = true;
       const r = Math.random, T = [[I.gold_ingot, 3, 8, 10], [I.jade, 3, 9, 10], [I.diamond, 1, 3, 6], [I.golden_apple, 1, 2, 4], [I.glow_dust, 4, 9, 6], [I.kessho_kakera, 2, 6, 6], [I.saddle, 1, 1, 2], [I.takara_map, 1, 1, 2]], L = lootWith(rollLoot(r, T, 5, 8), [[I.diamond, 1]]);

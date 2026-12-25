@@ -135,7 +135,7 @@ const storage = {
 };
 
 // 世界のルール（世界を作るときと、メニューの「世界のルール」で変えられる）
-const RULES = [{ k: 'keep', name: '力尽きても持ち物を落とさない' }, { k: 'mobs', name: '敵が出る' }, { k: 'day', name: 'ずっと昼' }, { k: 'grief', name: 'ボスがブロックをこわす' }, { k: 'pvp', name: '友だちへの攻撃' }];
+const RULES = [{ k: 'keep', name: '力尽きても持ち物を落とさない' }, { k: 'mobs', name: '敵が出る' }, { k: 'day', name: 'ずっと昼' }, { k: 'grief', name: 'ボスがブロックをこわす' }, { k: 'season', name: '季節が めぐる' }, { k: 'pvp', name: '友だちへの攻撃' }];
 // 手に持った たいまつなどの明かり（まわりを てらす。絵だけの明かりで、敵が出る・出ないには関係しない）
 function handLight() {
   const h = player.held(); let l = h && h.id && isBlk(h.id) ? LEMIT[h.id] : 0;
@@ -146,8 +146,8 @@ function handLight() {
 const game = {
   state: 'boot', world: null, isDemo: false, worldId: null, name: '', diff: 2, ach: {}, ended: false, boss: null,
   gates: new Map(), limbo: [[], [], [], []], arrive: null, soraDone: false, soraT: 0,   // 門の一覧／べつの世界に置いてきた落とし物とボス／移動のとちゅう／ソラのはてのボスをたおしたか
-  rules: { keep: false, mobs: true, day: false, grief: true, pvp: false }, online: false, inBed: false, sessionT: 0, bossLost: 0, dynScale: 1, dynDist: 99,
-  defaultRules(diff) { return { keep: diff < 2, mobs: true, day: false, grief: true, pvp: false }; },
+  rules: { keep: false, mobs: true, day: false, grief: true, pvp: false, season: true }, online: false, inBed: false, sessionT: 0, bossLost: 0, dynScale: 1, dynDist: 99,
+  defaultRules(diff) { return { keep: diff < 2, mobs: true, day: false, grief: true, pvp: false, season: true }; },
   // ルールやむずかしさを変える。みんなの世界では全員に伝える
   setRule(k, v) {
     if (this.online && !net.own) return;
@@ -288,7 +288,7 @@ const game = {
     const tr = this.arrive; this.arrive = null;   // べつの世界へ移ってきたところか
     this.state = 'playing'; ui.hideMenu(); $('hud').classList.remove('off'); $('app').classList.add('playing');
     player.invDirty = true; ui.hp = ui.food = ui.air = ui.armor = ui.sel = -99; this.last = performance.now();
-    ui.dayBanner(tr || this.world.dim ? DIM_NAMES[this.world.dim] : this.world.day + '日目');
+    ui.dayBanner(tr || this.world.dim ? DIM_NAMES[this.world.dim] : SEASON.text(this.world.day));
     if (tr) this.onArrive(tr);
     if (this.isNew) {
       const tips = player.mode === 0 ? ['ようこそ！ まずは木をなぐって原木を集めよう', '左上の「めあて」に つぎに やることが 出ます'] : ['クリエイティブへようこそ。持ち物を開くと全部のブロックを選べます'];
@@ -441,7 +441,7 @@ const game = {
       const w = this.world; if (!w || this.isDemo) { this.sleeping = false; ui.fade(false); return; }
       w.time = 0; w.day++; player.hp = Math.min(player.maxHp(), player.hp + 4);
       for (const e of ents) if (e.kind === 'mob' && MOBS[e.type].hostile && !MOBS[e.type].boss) e.dead = true;
-      ui.fade(false); this.sleeping = false; ui.dayBanner(w.day + '日目'); sfx('dawn'); this.onStat('sleep', 0); this.save();
+      ui.fade(false); this.sleeping = false; ui.dayBanner(SEASON.text(w.day)); sfx('dawn'); this.onStat('sleep', 0); this.save();
     }, 1500);
   },
   wake() { if (!this.inBed) return; this.inBed = false; ui.fade(false); ui.sleepHud(false); },
@@ -451,7 +451,7 @@ const game = {
     for (const e of ents) if (!e.remote && e.kind === 'mob' && MOBS[e.type].hostile && !MOBS[e.type].boss) { e.dead = true; e.noCredit = true; }
     if (was) { const h = HEARTH.guard(this.world, player.x, player.y, player.z); if (h) { player.hp = player.maxHp(); player.fx.speed = Math.max(player.fx.speed || 0, 1200 * h.lv); ui.toast('ぐっすり ねむれた！（体力ぜんかい・足がはやい）', 4); }
       player.hp = Math.min(player.maxHp(), player.hp + 4); this.onStat('sleep', 0); }
-    ui.dayBanner((day || this.world.day) + '日目'); sfx('dawn');
+    ui.dayBanner(SEASON.text(day || this.world.day)); sfx('dawn');
   },
   summonBoss(x, y, z) {
     if (this.boss && !this.boss.dead) { ui.toast('カゲの王はもう目を覚ましている'); return; }
@@ -640,7 +640,7 @@ const game = {
     w.tick++; this.sessionT++;
     if (!(this.online && net.applyTime())) {   // みんなの世界の時刻は、共通の時計から計算する
       if (this.rules.day) w.time = 6000; else w.time++;
-      if (w.time >= 24000) { w.time = 0; w.day++; ui.dayBanner(w.day + '日目'); sfx('dawn'); }
+      if (w.time >= 24000) { w.time = 0; w.day++; ui.dayBanner(SEASON.text(w.day)); sfx('dawn'); }
     }
     if (w.time === 11600 && w.day <= 3 && this.diff > 0 && player.mode === 0) ui.toast('日が暮れてきた。夜は敵が出るので、明るい場所へ', 5);
     w.runScheduled();
@@ -723,7 +723,7 @@ const game = {
       updateParticles(w, dt);
       this.camKick = Math.max(0, this.camKick - dt * 3); this.shake = Math.max(0, this.shake - dt * 0.8);
       if (this.endT > 0) { this.endT -= dt; if (this.endT <= 0) { if (player.dead || this.state !== 'playing' || ui.screen) this.endT = 1; else this.showEnding(); } }   // 力つきている間・画面を開いている間は待つ
-      LIFEZ.frame(w, dt); soundScene(w, dt);
+      SEASON.tick(w); LIFEZ.frame(w, dt); soundScene(w, dt);
     }
     net.frame(dt);
     w.stream(player.x, player.z, vd, 4);
@@ -731,7 +731,7 @@ const game = {
     player.camera(cam);
     { const gk = clamp(player.gateT / 70, 0, 1); if (gk > 0) { cam.fov += gk * 12 + Math.sin(R.time * 11) * 6 * gk; cam.roll = Math.sin(R.time * 7) * 0.07 * gk; } ui.gateFx(gk); }   // 門の中：けしきが ゆらぐ
     const alpha = sim ? this.acc / 0.05 : 1;
-    drawEntities(w, cam, alpha);
+    SEASON.frame(w, dt); drawEntities(w, cam, alpha);
     HOME.draw(w, cam); VIL.draw(w, cam); LIFEZ.draw(w, cam); WAZA.draw(w, cam);
     if (net.on) drawPeers(w, cam);
     if (player.ride && !player.dead && this.state !== 'loading') drawRide(w, rideCode(player), player.ride.yaw, player.x, player.y, player.z, cam, player.ride.walk, player.ride.walkAmp);   // 自分の乗り物（自分の目線でも 見える）
@@ -793,5 +793,5 @@ function startApp(data) {
   game.boot();
 }
 try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => { if (game.world && !game.isDemo) { game.save(); return { resume: game.online ? '@' + net.code : game.worldId }; } return {}; }); } catch (e) { }
-window.__kk = { ACHS, WAZA, WAND, LIFEZ, LIFE, GOAL, GOAL_MAKE, GOAL_SEQ, ANA, ANA_BO, VIL, VLV, COOK, CK, DISHES, CUISINE, HOME, kaguParts, sites, FLUID0: (x, y, z) => fluidAt(game.world, x, y, z), takara, SEA_FISH, seaSpawn, HEARTH, RAID, DECO, KARA, KM, fishing, FISH, sortStacks, pickW, SPAWN_NIGHT, SPAWN_RED, SPAWN_CAVE, NIGHT, nightKind, SONGS, SHAPE, GFX, FAR, farUpdate, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
+window.__kk = { ACHS, SEASON, SEASONAL, WAZA, WAND, LIFEZ, LIFE, GOAL, GOAL_MAKE, GOAL_SEQ, ANA, ANA_BO, VIL, VLV, COOK, CK, DISHES, CUISINE, HOME, kaguParts, sites, FLUID0: (x, y, z) => fluidAt(game.world, x, y, z), takara, SEA_FISH, seaSpawn, HEARTH, RAID, DECO, KARA, KM, fishing, FISH, sortStacks, pickW, SPAWN_NIGHT, SPAWN_RED, SPAWN_CAVE, NIGHT, nightKind, SONGS, SHAPE, GFX, FAR, farUpdate, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(startApp); else startApp((window.claude && window.claude.hot && window.claude.hot.data) || {});

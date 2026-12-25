@@ -158,6 +158,8 @@ COLORS.forEach((c) => TINT_RGB.push(_hex(c[3])));                 // 1〜16：16
 const WOOD_TINT = { oak: '#b08a55', birch: '#d9c896', spruce: '#7a5a38', cherry: '#e0a3a8', mahog: '#a8623f', acacia: '#c26d3f', walnut: '#4f3320' };
 _woods.forEach((w) => TINT_RGB.push(_hex(WOOD_TINT[w[0]])));      // 17〜23：木の色（ドア・トラップドア）
 const TINT_WOOD0 = 17;
+for (let i = 0; i < 6; i++) TINT_RGB.push([1, 1, 1]);   // 24〜29：季節で かわる色（草・オーク・シラカバ・クルミ・サクラ・マツ。10k_season.js が 書きかえる）
+[[12, 25], [14, 26], [84, 27], [18, 28], [16, 29], [40, 24], [102, 24]].forEach(([id, t]) => { TINT[id] = t; if (BLOCKS[id]) BLOCKS[id].tint2 = t; });
 // 色つきの羊毛（7色は前からある。足りない9色を足す）
 const WOOL = [], CARPET = [], CONCRETE = [], CGLASS = [], TERRA = [];
 {

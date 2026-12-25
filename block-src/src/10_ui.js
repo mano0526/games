@@ -153,7 +153,7 @@ const ui = {
       if ((settings.showInfo || settings.showFps) && game.world && !settings.showInfo) t = game.fps + ' コマ/秒';
       if (settings.showInfo && game.world) {
         const w = game.world, h = (w.time / 1000 + 6) % 24, hh = Math.floor(h), mm = Math.floor((h - hh) * 6) * 10;
-        t = 'X ' + Math.floor(p.x) + '  Y ' + Math.floor(p.y) + '  Z ' + Math.floor(p.z) + '\n' + (w.dim === 3 ? DIM_NAMES[3] : BIOME_NAMES[w.biomeAt(Math.floor(p.x), Math.floor(p.z))]) + '  ' + w.day + '日目 ' + hh + ':' + (mm < 10 ? '0' : '') + mm;
+        t = 'X ' + Math.floor(p.x) + '  Y ' + Math.floor(p.y) + '  Z ' + Math.floor(p.z) + '\n' + (w.dim === 3 ? DIM_NAMES[3] : BIOME_NAMES[w.biomeAt(Math.floor(p.x), Math.floor(p.z))]) + '  ' + SEASON.label(w) + w.day + '日目 ' + hh + ':' + (mm < 10 ? '0' : '') + mm;
         if (settings.showFps && !game.debug) t += '\n' + game.fps + ' コマ/秒';
         if (game.debug) t += '\n' + game.fps + 'fps  区画' + R.stats.sections + '  生き物' + ents.length + '  チャンク' + w.chunks.size;
       }

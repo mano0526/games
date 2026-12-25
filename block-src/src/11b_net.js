@@ -448,7 +448,7 @@ const net = {
     let el = (this.now() - (v.at || 0)) / 50; if (!(el >= 0)) el = 0;
     if (el > 1200) el = 0;   // 基準が1分以上古い＝世界に人がいなかった。入った人が基準を書き直すまで止めておく
     let t = (v.t || 0) + el, d = v.d || 1; while (t >= 24000) { t -= 24000; d++; }
-    if (d > w.day && this.timeInit && game.state !== 'loading') { if (this.skipped) game.onMorning(d); else { ui.dayBanner(d + '日目'); sfx('dawn'); } }
+    if (d > w.day && this.timeInit && game.state !== 'loading') { if (this.skipped) game.onMorning(d); else { ui.dayBanner(SEASON.text(d)); sfx('dawn'); } }
     this.skipped = false; this.timeInit = true;
     w.time = Math.floor(t); w.day = d;
     return true;
