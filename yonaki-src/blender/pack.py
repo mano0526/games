@@ -69,6 +69,7 @@ if 'lm' in W:
             if not os.path.exists(f): continue
             a = np.load(f); ok = a.sum(-1) > 0; a = fillhole(a, ok).astype(np.float32); a = oidn(a); m = float(np.percentile(a[ok].max(-1), 99.8)); im = (np.clip(a / m, 0, 1) ** (1 / 3) * 255 + .5).astype('u1'); Image.fromarray(im[::-1]).save(f'{D}/t/lm_{g}{t}.webp', quality=93, method=5); Q[g + t] = m
         a = np.load(f'{S}/mask_{g}.npy'); ok = np.load(f'{S}/lm_{g}.npy').sum(-1) > 0; a = fillhole(a.astype(np.float32), cv2.resize(ok.astype('u1'), a.shape[1::-1], interpolation=0) > 0); Image.fromarray(np.clip(a, 0, 255).astype('u1')[::-1]).save(f'{D}/t/mask_{g}.webp', quality=86, method=5)
+    if os.path.exists(f'{S}/lm.json'): Q = {**json.load(open(f'{S}/lm.json')), **Q}   # sto（店の灯り）を けさない
     json.dump(Q, open(f'{S}/lm.json', 'w')); print('lm', Q)
 def nr(n, r, R, out):   # 向き（赤緑）＋粗さ（青）
     g = lambda p: np.asarray(Image.open(p).convert('RGB').resize((R, R) if np.isscalar(R) else R, Image.LANCZOS)); a = g(n).copy() if n else None
