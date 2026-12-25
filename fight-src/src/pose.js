@@ -42,12 +42,30 @@ export const CM=[{l:['jabB',8,40],m:['gyaku',5,31],hp:['crossA',2,42],h:['mawash
   dl:['lk1',10,34],dm:['swing',9,47,,{low:['low1',10,41,49],dn:.55,cr:1}],dh:['lk2',4,44],fm:['chop',2,40,,{low:['lun',12,52,68],rch:[.35,-.1]}],
   jp:['jabB',10,36,,{low:AIR,dn:.6}],jl:['jabB',10,36,,{low:AIR,dn:.75}],jmp:['crossC',6,38,,{low:AIR,dn:.7}],jhp:['chop',8,34,,{low:AIR,dn:.35,rch:[.4,0]}],jh:['chop',8,34,,{press:1}],jmk:['jkick',6,30],
   n:['push',8,46,[0,0,0,0,0,0],{low:['oi',4,29,50]}],f:['push',8,46],d:['upper',5,34,,{top:1}],b:['chop',2,40,,{low:['axe',4,30,44],rch:[.1,-.35],cr:1}],k:['swing',4,47,,{lar:1,hold:1}],im:['crossB',2,42],rv:['crossB',4,42],
-  s1:['swing',4,47,,{lar:1,hold:1}],s2:['chop',2,40,,{low:['axe',4,30,44],rch:[.1,-.35],cr:1,hold:1}],s3:['push',8,46]}];
+  s1:['swing',4,47,,{lar:1,hold:1}],s2:['chop',2,40,,{low:['axe',4,30,44],rch:[.1,-.35],cr:1,hold:1}],s3:['push',8,46]},
+ /* ワダツ：tail＝体を1回まわして しっぽで打つ [腰の沈み, しっぽの上げ下げ, ふみこみ]／bite＝口で かむ・水をはく */
+ {l:['jabB',8,40],m:['crossC',5,42],h:['swing',4,47,,{tail:[.35,.10,.55,.40]}],hp:['push',8,46,,{bite:1}],lk:['lowk',6,46],mk:['maeL',5,50],clp:['crj',7,31],cmp:['crp',5,31],chp:['upper',5,34],
+  dl:['lk1',10,34],dm:['swing',9,47,,{low:['low1',10,41,49],dn:.55,cr:1}],dh:['swing',4,47,,{tail:[1,-.34,.52,-.42],cr:1}],fm:['chop',2,40,,{low:['lun',12,52,68],rch:[.35,-.1]}],
+  jp:['jabB',10,36,,{low:AIR,dn:.6}],jl:['jabB',10,36,,{low:AIR,dn:.75}],jmp:['crossC',6,38,,{low:AIR,dn:.7}],jh:['chop',8,34,,{low:AIR,dn:.2,rch:[.4,0]}],jhp:['chop',8,34,,{low:AIR,dn:.35,rch:[.4,0]}],jmk:['jkick',6,30],
+  n:['push',8,46,,{spit:1}],f:['push',8,46,,{spit:2,cr:1}],s1:['push',8,46,,{spit:1,hold:1}],d:['swing',4,47,,{tail:[.55,.85,.36,.31]}],b:['swing',4,47,,{tail:[1,-.34,.66,-.42],cr:1}],k:['swing',4,47,,{tail:[.45,.05,.28,.34]}],
+  im:['crossB',2,42],rv:['crossB',4,42],s2:['swing',4,47,,{tail:[.55,.0,.42,.20]}],s3:['push',8,46]}];
+/* しっぽ技：[回る角度, しっぽを ぴんと のばす強さ0〜1, 上げ下げ, ふみこみ]。当たる瞬間に 半回転＝しっぽが 相手を向く */
+export function tailPose(p){if(p.st!=='atk')return null;const m=CH[p.c].mv[p.mv],op=CM[p.c][m.base]?.[4];if(!op?.tail)return null;const t=p.t,su=m.su,N=m.multi?m.multi[0]:1,g=m.multi?m.multi[1]:0,hit=su+Math.min(1,m.ac-1),PI=Math.PI,w=Math.max(3,Math.round(su*.45)),lh=hit+(N-1)*g,L=16,H=PI+op.tail[3];
+  const a=t<w?-.45*io(cl(t/w)):t<hit?-.45+(H+.45)*((t-w)/(hit-w))**1.7:t<lh?H+(t-hit)/g*2*PI:H+(N-1)*2*PI+(2*PI-H)*io(cl((t-lh)/L));
+  return[a,t<w?.35*t/w:t<lh+3?Math.min(1,.35+(t-w)/4):1-io(cl((t-lh-3)/14)),op.tail[1],op.tail[2]*(t<hit?((t+1)/(hit+1))**2:t<lh+3?1:1-io(cl((t-lh-3)/16)))]}
+/* 口の開き 0〜1 */
+export function jawOf(p,clock){const br=.05+.04*Math.sin(clock*3.2);if(p.st==='atk'){const m=CH[p.c].mv[p.mv],op=CM[p.c][m.base]?.[4],t=p.t,su=m.su,e=su+m.ac;if(op?.bite)return t<su-2?cl(t/(su-3)):t<su+1?Math.max(0,1-(t-su+3)/3):.02;if(op?.spit)return t<su-3?.12:t<(m.beam?e:su+7)?.85:Math.max(.05,.85-(t-(m.beam?e:su+7))/8);if(m.gr)return t<su?1:.5;return m.big||m.sa?.55:.2}
+  if(p.st==='throw')return p.gk?(p.t<8?1:.04):.3;if(/^(hit|fly|crumple|splat|break|thrown)$/.test(p.st))return .5;if(p.st==='win')return p.t>14&&p.t<74?.95*Math.min(1,(p.t-14)/8,(74-p.t)/10):br;if(p.st==='enter')return p.t>18&&p.t<48?.9*Math.min(1,(p.t-18)/6,(48-p.t)/8):br;return p.bo?.35+.15*Math.sin(clock*5.2):br}
 const BEAST=CH.map(c=>!!c.beast);
 /* 近くで当てた時は、手足の先が 相手の体を つきぬけないように そのぶん ふみこみを へらす。p.rg＝相手との きょり(m) */
 const near=(p,m,t,su,end,T)=>{if(!p.rg||!m.box||m.air||m.beam)return 0;const k=t<su?((t+1)/su)**2:t<end?1:Math.max(0,1-(t-end)/Math.max(1,T-end));return Math.max(0,Math.min(.34,(m.box[1]/1000-p.rg+.10)/.87))*k};
 /* 記録の動きで 技を出す。sim の「当たり始め」と 記録の「当たった瞬間」を ぴったり合わせて、間を のびちぢみさせる */
 function clipAtk(p,m,cm,id,tiger,fit,CR){const[n,a,b,,op={}]=cm,seq=cm[3]||[0],H=CL[n].hit.length?CL[n].hit:[34],t=p.t,su=m.su,end=su+m.ac,T=end+(m.re||12),g=m.multi?m.multi[1]:m.ac,cl0=tiger?.35:/^(lowk|mae|yoko|jkick|mawashi|lk|axe)/.test(n)?.8:n==='push'?0:1,N=m.multi&&!op.hold?m.multi[0]:1,ht=k=>H[seq[k%seq.length]],F=k=>fit?.[m.base+(k%seq.length)]||0;let f,s=0,q;
+  // しっぽ：腰を落とし、前かがみで くるりと まわる（腕は 体に引きつける）
+  if(op.tail){const[a,k,,s]=tailPose(p),y=join(tilt(mix(id,CR,op.tail[0]),.30),mix(id,CR,op.tail[0])),mv=v=>[v[0]+s*Math.cos(a),v[1],v[2]+s*Math.sin(a)],z={...y,h:mv(y.h),a:mv(y.a),b:mv(y.b),l:[.28,-.42,.34],r:[.10,-.50,-.36],cl:.5},e=Math.min(1,k*1.6);return{...mix(op.cr&&t>su?CR:id,z,Math.max(e,t<su?io(cl(t/5)):0)),sp:a}}
+  // かみつき・水はき：両うでを 後ろに引いて、頭から つっこむ
+  if(op.bite||op.spit){const L=f=>clip('lun',f,cl0),b=op.spit===2,w0=b?tilt(CR,-.10):(z=>({...z,l:[z.l[0]-.3,z.l[1]-.1,z.l[2]+.3],r:[z.r[0]-.4,z.r[1],z.r[2]-.3],hd:qm(e2q([-.35,0,0]),id.hd)}))(up(tilt(id,-.34),-.06,-.14)),o=op.spit?(b?tilt(CR,.42):join(tilt(id,.26),L(34))):join(tilt(id,.62),L(46)),x={...o,l:[-.34,-.44,.46],r:[-.44,-.40,-.46],el:[-.5,.2,.6],er:[-.5,.2,-.6],cl:.3,hd:qm(e2q([b?.42:op.bite?.16:.10,0,0]),id.hd)},s=op.bite?F(0):0,y=op.hold&&t<end?up(x,-.012*(t%4<2?1:0),-.015*Math.sin(t)):x;
+    const u=cl((t+1)/(su*.55)),v=cl((t-su*.55)/(su*.45)),r=io(cl((t-end-5)/Math.max(6,m.re-8)));return t<su?mix(mix(id,w0,out(u)),shift(y,s),v*v):t<end+5?shift(y,s):mix(shift(y,s),id,r)}
   // G：記録の f コマ目（下半身を 別の記録に かえる・手を下げる などを すませた形）
   const G=(f)=>{let o=clip(n,f,cl0);if(op.low){const[ln,x,y,z]=op.low,h0=ht(0),L=clip(ln,f<=h0?x+(y-x)*cl((f-a)/(h0-a)):y+(z-y)*cl((f-h0)/(b-h0)),cl0);o=op.full?arms(L,o):join(o,L)}if(op.dn)o=reach(op.full?o:tilt(o,op.dn*.7),0,-op.dn*.55);if(op.rch){const h0=ht(0),k=f<h0?io(cl(1-(h0-f)/9)):1-io(cl((f-h0-2)/(b-h0)*1.2)),[x,y,z]=op.rch;o={...o,l:[o.l[0]+x*k,o.l[1]+y*k,o.l[2]],r:[o.r[0]+(z??x)*k,o.r[1]+y*k,o.r[2]]}}if(op.top){const k=io(cl(1-Math.abs(f-ht(0))/12)),n=o.l[1]>o.r[1]?'l':'r';o={...o,[n]:[o[n][0]-.35*k,o[n][1]+.45*k,o[n][2]]}}if(op.yaw)o=head(tilt(o,0,op.yaw),0,0);return o};
   const pr=op.pre?Math.max(1,Math.round(su*op.pre[3])):0;
@@ -116,8 +134,10 @@ export function poseOf(p,clock,w=0,hk='h',fit){const tiger=BEAST[p.c],G1=tiger?.
      if(p.c===0){const f=t<26?9+29*cl((t-4)/20):t<44?5+37*cl((t-26)/16):42;return mix(id,C(t<26?'jabA':'crossC',f),k)}
      if(p.c===1)return br(mix(id,join((r=>({...r,l:[r.l[0]+.7,r.l[1]-.4,r.l[2]],r:[r.r[0]-.7,r.r[1]-.4,r.r[2]]}))(tilt(C('roar',14+50*io(cl(t/34))+s*2),0,-.95)),clip('shuf',0)),k),1.3);
      if(p.c===2){const h=CL.yoko.hit[0]||36,f=t<14?10+(h-10)*io(cl(t/14)):t<36?h+(t-14)*.06:h+1.4+(68-h-1.4)*io(cl((t-36)/22));return mix(id,C('yoko',f),k)}
+     if(p.c===4){const d=io(cl((t-8)/12)),z=up(tilt(id,.10-.42*d),.02*d);return br(mix(id,{...z,l:[.10,-.50,.62],r:[.05,-.50,-.62],cl:.2,hd:qm(e2q([-.30*d,0,0]),z.hd)},k),1.2)}
      const d=t<26?io(cl(t/22)):1-out(cl((t-26)/5)),o=join(tilt(id,t<26?-.15*d:.14),C('lun',30)),a=.55+.75*d;return mix(id,up({...o,l:[.35,a-.35,.70-.15*d],r:[.35,a-.35,-.70+.15*d],cl:.1},t>=26?-.07*cl((44-t)/14):0),k)}
-   case'win':if(p.c===3){const d=io(cl((t-4)/20)),q=tilt(id,-.12*d),y=.10*Math.abs(Math.sin(t*.16));return br(mix(id,{...q,l:[.10,1.0+y,.46],r:[.10,1.0+y,-.46]},d),1.3)}
+   case'win':if(p.c===4){const d=io(cl((t-4)/16)),z=tilt(id,-.34*d);return br(mix(id,{...z,l:[-.05,-.30,.86],r:[-.05,-.30,-.86],cl:.15,hd:qm(e2q([-.34*d,0,0]),z.hd)},d),1.4)}
+     if(p.c===3){const d=io(cl((t-4)/20)),q=tilt(id,-.12*d),y=.10*Math.abs(Math.sin(t*.16));return br(mix(id,{...q,l:[.10,1.0+y,.46],r:[.10,1.0+y,-.46]},d),1.3)}
      if(p.c===2){const h=CL.yoko.hit[0]||36,f=t<16?10+(h-10)*io(cl(t/16)):t<46?h+(t-16)*.04:h+1.2+(68-h-1.2)*io(cl((t-46)/24)),q=C('yoko',f),e=io(cl((t-62)/16)),z=tilt(id,-.10);return br(mix(mix(id,q,io(cl(t/8))),{...z,l:[.10,-.32,.34],r:[.10,-.32,-.34]},e),.6)}
      if(tiger)return br(mix(id,join((r=>({...r,l:[r.l[0]+.7,r.l[1]-.4,r.l[2]],r:[r.r[0]-.7,r.r[1]-.4,r.r[2]]}))(tilt(C('roar',10+62*io(cl(t/40))+s*2),0,-.95)),clip('shuf',0)),io(cl(t/18))),1.4);{const u=t<26?0:t<62?io((t-26)/36):t<92?1:t<128?1-io((t-92)/36):0;return br(mix(id,C('fold',2+36*u),io(cl(t/24))),.6)}
    case'atk':{const m=CH[p.c].mv[p.mv];

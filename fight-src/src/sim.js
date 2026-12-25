@@ -132,7 +132,37 @@ export const CH=[
    k:{n:'大車輪ラリアット',cmd:'236K',su:15,ac:24,re:22,oh:0,ob:-9,dmg:500,kb:60,sp:1,box:[-900,1080,900,1900],mv:[6,38,46],pinv:[4,38],multi:[3,8],kd:[110,190],big:1,v:{l:{su:12,ac:16,multi:[2,8],mv:[5,27,40],dmg:600,ob:-8},h:{su:18,ac:32,multi:[4,8],mv:[7,49,52],dmg:430,ob:-12},o:{su:12,ac:32,multi:[4,8],mv:[5,43,62],dmg:440,ob:-6,kd:[60,260],jp:1}}},
    s1:{n:'竜巻ラリアット',su:9,ac:40,re:36,oh:0,ob:-22,dmg:480,sp:1,sa:1,kb:40,box:[-900,1100,300,1900],inv:[0,10],mv:[4,46,62],multi:[5,8],kd:[90,190]},
    s2:{n:'大地割り',su:12,ac:18,re:44,oh:0,ob:-24,dmg:1000,sp:1,sa:2,kb:60,box:[0,3200,0,900],inv:[0,14],multi:[3,6],kd:[60,300],jp:1},
-   s3:{n:'奥義・山くずし',su:7,ac:4,re:62,oh:0,ob:0,dmg:4200,sp:1,sa:3,kb:0,gr:[1420,1300],inv:[0,11],kd:[60,190],big:1}}}
+   s3:{n:'奥義・山くずし',su:7,ac:4,re:62,oh:0,ob:0,dmg:4200,sp:1,sa:3,kb:0,gr:[1420,1300],inv:[0,11],kd:[60,190],big:1}}},
+ /* ワダツ：遠くで戦う。水弾は 上（しゃがむと よけられる）と 下（しゃがみガードだけ・とべば よけられる）の2つ。しっぽが長い。近くの小技は 遅い */
+ {key:'wani',beast:1,name:'ワダツ',kind:'動物（ワニ）',hp:10800,walk:43,back:41,dash:1080,bdash:1100,jx:46,desc:'上下の水弾と 長いしっぽで 近づかせない。近くは にがて',
+  mv:{im:{...im,box:[100,1450,700,1750]},rv:{...rv,box:[0,1400,500,1700]},
+   l:{n:'かきつめ',su:5,ac:3,re:9,oh:3,ob:-2,dmg:300,kb:36,box:[100,1150,950,1600],c:1,ch:1},
+   m:{n:'つき爪',su:7,ac:4,re:15,oh:5,ob:-2,dmg:650,kb:55,box:[100,1400,850,1650],c:1},
+   h:{n:'尾うち',su:13,ac:5,re:19,oh:4,ob:-3,dmg:900,kb:95,box:[100,1950,500,1500],c:1,big:1},
+   hp:{n:'かみつき',su:11,ac:4,re:21,oh:4,ob:-5,dmg:950,kb:60,box:[100,1450,800,1750],c:1,big:1},
+   lk:{n:'けたぐり',su:6,ac:3,re:12,oh:2,ob:-3,dmg:300,kb:36,box:[100,1230,250,1000],c:1},
+   mk:{n:'つきとばし蹴り',su:10,ac:4,re:18,oh:3,ob:-4,dmg:700,kb:85,box:[100,1500,700,1600]},
+   dl:{n:'足づめ',su:6,ac:3,re:9,oh:2,ob:-3,dmg:250,kb:32,box:[100,1110,0,650],lv:'l',c:1,ch:1},
+   dm:{n:'地はい爪',su:9,ac:3,re:19,oh:1,ob:-5,dmg:550,kb:48,box:[100,1420,0,600],lv:'l',c:1},
+   dh:{n:'尾ばらい',su:12,ac:5,re:24,oh:0,ob:-11,dmg:900,kb:55,box:[100,1900,0,450],lv:'l',kd:[30,120],big:1},
+   fm:{n:'おおいかぶさり',su:23,ac:3,re:18,oh:3,ob:-4,dmg:650,kb:40,box:[100,1380,400,1900],lv:'o',mv:[4,22,24],big:1},
+   clp:{n:'しゃがみ小爪',su:5,ac:3,re:9,oh:3,ob:-2,dmg:300,kb:32,box:[100,1110,400,1050],c:1,ch:1},
+   cmp:{n:'しゃがみ中爪',su:8,ac:4,re:14,oh:4,ob:-1,dmg:600,kb:46,box:[100,1290,400,1100],c:1},
+   chp:{n:'あご上げ',su:9,ac:6,re:25,oh:1,ob:-11,dmg:900,kb:50,box:[0,1000,700,2250],c:1,big:1},
+   jp:{n:'空小爪',su:5,ac:10,re:0,oh:0,ob:0,dmg:300,kb:28,box:[-50,800,200,1200],lv:'o',air:1},
+   jmp:{n:'空中爪',su:7,ac:7,re:0,oh:0,ob:0,dmg:650,kb:36,box:[-50,860,100,1300],lv:'o',air:1},
+   jhp:{n:'空たたき爪',su:10,ac:7,re:0,oh:0,ob:0,dmg:850,kb:45,box:[0,940,-50,1100],lv:'o',air:1,big:1},
+   jmk:{n:'空中げり',su:8,ac:7,re:0,oh:0,ob:0,dmg:500,kb:32,box:[-420,820,-50,900],lv:'o',air:1},
+   jl:{n:'空ひっかき',su:6,ac:18,re:0,oh:0,ob:0,dmg:300,kb:26,box:[-50,860,100,1100],lv:'o',air:1},
+   jh:{n:'空両づめ',su:9,ac:8,re:0,oh:0,ob:0,dmg:850,kb:42,box:[0,980,-50,1100],lv:'o',air:1,big:1},
+   n:{n:'水弾・上',cmd:'236',su:13,ac:1,re:27,oh:0,ob:0,dmg:750,sp:1,kb:70,proj:{v:78,y:1500,hs:31,bs:27},v:{l:{su:16,proj:{v:58,y:1500,hs:31,bs:28}},h:{su:12,re:33,proj:{v:98,y:1500,hs:32,bs:28}},o:{su:12,re:27,dmg:800,proj:{v:104,y:1500,hs:40,bs:32,hp:2,kd:[80,170]}}}},
+   f:{n:'水弾・下',cmd:'214',su:14,ac:1,re:27,oh:0,ob:0,dmg:700,sp:1,kb:60,lv:'l',proj:{v:66,y:330,hs:31,bs:26},v:{l:{su:18,proj:{v:48,y:330,hs:31,bs:28}},h:{su:14,re:33,proj:{v:84,y:330,hs:32,bs:27}},o:{su:14,re:27,dmg:750,proj:{v:92,y:330,hs:40,bs:32,hp:2,kd:[50,190]}}}},
+   d:{n:'しっぽ返し',cmd:'623',su:7,ac:8,re:36,oh:0,ob:-28,dmg:1150,kb:110,sp:1,box:[-300,1250,300,2500],kd:[110,240],big:1,v:{l:{su:6,dmg:1100,ob:-24},h:{su:10,re:42,dmg:1400,ob:-34},o:{inv:[0,14],dmg:1550}}},
+   b:{n:'引き尾',cmd:'かんたん操作だけ',su:18,ac:5,re:20,oh:0,ob:-4,dmg:800,kb:90,sp:1,box:[100,2050,0,600],mv:[3,15,-62],lv:'l',kd:[60,130],big:1},
+   k:{n:'大尾車',cmd:'236K',su:17,ac:22,re:22,oh:0,ob:-8,dmg:480,kb:60,sp:1,box:[-800,1650,500,1500],mv:[6,36,40],multi:[2,11],kd:[120,180],big:1,v:{l:{su:14,ac:11,multi:[1,11],mv:[5,22,34],dmg:850,ob:-7},h:{su:19,ac:33,multi:[3,11],mv:[7,49,48],dmg:430,ob:-11},o:{su:14,ac:33,multi:[3,11],mv:[5,45,56],dmg:450,ob:-5,kd:[70,260],jp:1}}},
+   s1:{n:'大水流',su:9,ac:30,re:40,oh:0,ob:-22,dmg:400,sp:1,sa:1,kb:34,box:[300,7000,900,1800],inv:[0,9],multi:[5,6],kd:[110,170],beam:1},
+   s2:{n:'尾の大嵐',su:10,ac:44,re:34,oh:0,ob:-24,dmg:660,sp:1,sa:2,kb:55,box:[-900,1800,0,1700],inv:[0,13],mv:[4,50,56],multi:[4,11],kd:[80,250],jp:1},
+   s3:{n:'奥義・死の大回転',su:8,ac:4,re:62,oh:0,ob:0,dmg:4000,sp:1,sa:3,kb:0,gr:[1480,900],inv:[0,12],kd:[70,190],big:1}}}
 ];
 // 弱・強・強化の必殺を べつの技として ならべる（n_l・n_h・n_o など。「d＋l」と「dl」が ぶつからないように _ をはさむ）。base は 絵をえらぶ用
 for(const c of CH)for(const k of Object.keys(c.mv)){const m=c.mv[k]={...c.mv[k],base:k};if(/^(d[lmh]|c[lmh]p)$/.test(k))m.cr=1;if(m.sp&&!m.sa)for(const s of['l','h','o']){if(c.mv[k+'_'+s])throw Error('技の名前が重なっています '+k+s);c.mv[k+'_'+s]={...m,...(m.v?.[s]||(s==='o'?{dmg:Math.floor(m.dmg*1.25)}:{}))};if(s==='o')c.mv[k+'_'+s].od=1}}
@@ -302,7 +332,7 @@ function advance(S,i,inp){const p=S.f[i],o=S.f[1-i],c=CH[p.c],fwd=p.f>0?R:L;p.t+
      if(p.cv>0&&!p.conn){if((o.x-p.x)*p.f>1000||(o.x-p.x)*p.f<0)p.vx+=p.cv*p.f;p.cv=Math.trunc(p.cv*.9)}
      if(m.lift&&p.t===(m.multi?m.mv[0]:m.su)){p.vy=Math.trunc(m.lift*7/10);p.y=Math.max(p.y,1)}
      if(m.multi&&m.lift&&p.y>0&&p.t<m.su+m.ac&&p.vy<0)p.vy=GRAV;           // 回りつづける間は うかんだまま
-     if(m.proj&&p.t===m.su)S.pr.push({o:i,x:p.x+p.f*700,y:1150,vx:m.proj.v*p.f,pw:p.pw,hp:m.proj.hp||1,cd:0,mv:p.mv,od:m.od?1:0,t:0,aid:p.aid});
+     if(m.proj&&p.t===m.su)S.pr.push({o:i,x:p.x+p.f*700,y:m.proj.y||1150,vx:m.proj.v*p.f,pw:p.pw,hp:m.proj.hp||1,cd:0,mv:p.mv,od:m.od?1:0,t:0,aid:p.aid});
      if(m.multi&&p.t>=m.su&&(p.t-m.su)%m.multi[1]===0&&p.n<m.multi[0]){p.n++;p.hitn=0}
      if(p.conn&&!m.sa&&p.t>=m.su&&p.mv!=='im'&&p.mv!=='rv'){
        if(p.rt&&p.buf===p.rt&&p.bas){const nx=ROUTE[p.rt][p.ri+1];if(nx&&!(c.mv[nx].sa&&S.sg[i]<SLV&&!S.tr)){p.ri++;const r=p.rt;start(S,i,nx,{pw:c.mv[nx].sp&&!c.mv[nx].sa?80:100,keep:1});p.rt=r;break}}
@@ -354,7 +384,7 @@ function collide(S,x0){const hits=[];
     if(h&&!q.cd&&(o.st!=='fly'||o.jug<1)&&hitBox([q.x-230,q.x+230,q.y-230,q.y+230],h)){q.hp--;q.cd=9;if(q.hp<=0)q.dead=1;
       applyHit(S,q.o,1-q.o,q.hp>0?{...m,proj:{...m.proj,kd:null}}:m,{x:q.x,y:q.y,dir:Math.sign(q.vx),pw:q.pw,pj:1,aid:q.aid})}
     if(Math.abs(q.x)>WALL+1500)q.dead=1}
-  if(S.pr.length===2&&Math.abs(S.pr[0].x-S.pr[1].x)<400){const k=Math.min(S.pr[0].hp,S.pr[1].hp);S.pr.forEach(q=>{q.hp-=k;if(q.hp<=0)q.dead=1});ev(S,'block',{x:Math.trunc((S.pr[0].x+S.pr[1].x)/2),y:1150,big:true})}
+  if(S.pr.length===2&&Math.abs(S.pr[0].x-S.pr[1].x)<400&&Math.abs(S.pr[0].y-S.pr[1].y)<600){const k=Math.min(S.pr[0].hp,S.pr[1].hp);S.pr.forEach(q=>{q.hp-=k;if(q.hp<=0)q.dead=1});ev(S,'block',{x:Math.trunc((S.pr[0].x+S.pr[1].x)/2),y:Math.trunc((S.pr[0].y+S.pr[1].y)/2),big:true})}
   S.pr=S.pr.filter(q=>!q.dead);
   const[a,b]=S.f,solid=p=>p.st!=='down'&&p.st!=='fly'&&p.st!=='thrown'&&p.y<700;
   const push=w=>{if(!solid(a)||!solid(b))return;const dx=b.x-a.x,ov=BODY*2-Math.abs(dx);if(ov<=0)return;const s=dx>0||dx===0&&a.f>0?1:-1;

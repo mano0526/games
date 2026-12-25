@@ -54,7 +54,7 @@ export function cpu(S,i,m,rnd=Math.random){const p=S.f[i],o=S.f[1-i];if(S.ph!=='
   if(lv===3&&down){if(d>820)return go(F,3);const k=o.aid*1e4+p.aid;if(o.st==='up'&&h.sd!==k){h.sd=k;const b=rate(h,'wb',W3),a=rate(h,'wa',W3);return r<b*.85?run([0,9],TH):r<b*.85+a*.8?run([B|D,24]):run([0,6],D|P2)}return 0}
   if(lv===3&&d<1250&&r<.22){const lo=rate(h,'lo',['lo','hi']);if(Math.abs(lo-.5)>.15&&hit(.75))return run(lo>.5?F|P2:D|P1)}   // しゃがんで守る人には 中段、立って守る人には 下段
   if(down&&d>1000)return go(F,8);
-  if(d>2400){if(z&&r<(m.mood?.25:.5)){m.keep=0;wait(26);return SP}if(lv&&bars>4&&r>.93)return run([PA,3],PA|F,0);if(!z&&r>.88&&d<3400)return run(SP|F);if(r>.8)return run([U|F,4]);if(r>.72)return run([F,2],0,0,[F,2]);return m.mood||r<.45?go(F,16):go(r<.6?B:0,14)}
-  if(d>1500){if(r<.36)return go(F,10);if(r<.52)return go(B,9);if(r<.62)return z?run(SP):run(SP|F);if(r<.72)return run([U|F,4]);if(lv&&bars>3&&r<.8)return run([PA,3],PA|F,0);if(r>.97&&bars>2)return run(IM);return go(0,8)}
+  if(d>2400){if(z&&r<(m.mood?.25:.5)){m.keep=0;wait(26);return mv.f.proj&&hit(.5)?run(SP|F):SP}if(lv&&bars>4&&r>.93)return run([PA,3],PA|F,0);if(!z&&r>.88&&d<3400)return run(SP|F);if(r>.8)return run([U|F,4]);if(r>.72)return run([F,2],0,0,[F,2]);return m.mood||r<.45?go(F,16):go(r<.6?B:0,14)}
+  if(d>1500){if(r<.36)return go(F,10);if(r<.52)return go(B,9);if(r<.62)return mv.f.proj?(r<.55?run(SP|F):r<.59?run(P3):run(SP|B)):z?run(SP):run(SP|F);if(r<.72)return run([U|F,4]);if(lv&&bars>3&&r<.8)return run([PA,3],PA|F,0);if(r>.97&&bars>2)return run(IM);return go(0,8)}
   if(d>1150){if(r<.28)return go(F,6);if(r<.42)return go(B|(hit(.5)?D:0),12);if(r<.62)return run(D|P2);if(r<.76)return run(P3);if(r<.82)return run(F|P2);if(r<.88)return run(SP|F);return go(0,6)}
   m.keep=0;wait(12);if(o.st==='parry'||r<.14)return run([F,3],TH);if(r<.4)return run(P1);if(r<.55)return run(D|P1);if(r<.72)return run(P2);if(r<.78)return run(F|P2);if(r<.83)return run(D|P3);return go(B|D,14)}

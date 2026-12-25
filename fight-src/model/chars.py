@@ -3,7 +3,7 @@
 from human import *
 from skimage.measure import marching_cubes
 rng=np.random.default_rng(3)
-SKIN,CLOTH,FUR,GLOSS,HAIR,WRAP,CARD=range(7)
+SKIN,CLOTH,FUR,GLOSS,HAIR,WRAP,CARD,SCALE=range(8)
 lin=lambda c:np.where(np.asarray(c)<=.04045,np.asarray(c)/12.92,((np.asarray(c)+.055)/1.055)**2.4)
 mixc=lambda a,b,k:np.asarray(a)*(1-k[:,None])+np.asarray(b)*k[:,None]
 class Mesh:
@@ -363,10 +363,11 @@ def write(name,o,J,extra,h,uv=None):
     if extra=='belt':
         for i in range(2):names.append('Sway'+'AB'[i]);par.append(0);pos.append(BELT[i][5])
         parts=[(V,T,C,ro,fu,ki,np.c_[Wt,np.zeros((len(V),2))],N)]+[(b[0],b[1],b[2],np.full(len(b[0]),.8),np.zeros(len(b[0])),np.full(len(b[0]),CLOTH),b[4],b[3]) for b in BELT]
+    if K==len(BN)+1:import chars;names.append('Jaw');par.append(IDX['Head']);pos.append(chars.JAW)   # 下あご
     if extra=='tail':
-        t=TAIL[0]
+        t=TAIL[-1];sc=len(t)>6   # sc＝うろこの しっぽ（毛なし）
         for i in range(6):names.append(f'Tail{i}');par.append(0 if i==0 else K+i-1);pos.append(np.array(t[5][i]))
-        n=len(t[0]);parts=[(V,T,C,ro,fu,ki,np.c_[Wt,np.zeros((len(V),6))],N),(t[0],t[1],t[2],np.full(n,.78),np.full(n,.016),np.full(n,FUR),np.c_[np.zeros((n,K)),t[4]],t[3])]
+        n=len(t[0]);parts=[(V,T,C,ro,fu,ki,np.c_[Wt,np.zeros((len(V),6))],N),(t[0],t[1],t[2],np.full(n,.5 if sc else .78),np.full(n,0 if sc else .016),np.full(n,SCALE if sc else FUR),np.c_[np.zeros((n,K)),t[4]],t[3])]
     if extra=='pony':
         M=MM[-1];k=len(M.p);n0=[len(p[0]) for p in M.p];a=sum(n0[:next(i for i,p in enumerate(M.p) if len(p[0])==len(M.huv))]);W2=np.c_[Wt,np.zeros((len(V),PONY))];W2[a:a+len(M.huv),:]=0;h=M.hw;W2[a:a+len(M.huv),IDX['Head']]=h[:,IDX['Head']];W2[a:a+len(M.huv),K:]=h[:,len(BN):]
         for i in range(PONY):names.append(f'Tail{i}');par.append(IDX['Head'] if i==0 else K+i-1);pos.append(M.pony[i])
@@ -387,8 +388,10 @@ def write(name,o,J,extra,h,uv=None):
     buf+=T.astype('<u4' if n>65535 else '<u2').tobytes();hj=json.dumps(dict(n=n,t=len(T),fur=nf,uv=int(uv is not None),lo=lo.tolist(),hi=hi.tolist(),bones=[[a,b,np.round(p,5).tolist()] for a,b,p in zip(names,par,pos)])).encode();hj+=b' '*((-len(hj))%4)
     os.makedirs('../assets',exist_ok=True);open(f'../assets/{name}.bin','wb').write(struct.pack('<I',len(hj))+hj+buf);print(name,'頂点',n,'面',len(T),'毛の面',nf,(len(buf)>>10),'KB')
 if __name__=='__main__':
-    A=sys.argv[2:] or ['hayato','tora','tsubaki','kuma']   # python3 chars.py data [キャラ…]
+    A=sys.argv[2:] or ['hayato','tora','tsubaki','kuma','wani']   # python3 chars.py data [キャラ…]
     if 'hayato' in A:o,J,_=hayato();write('hayato',o,J,'belt',1.78,_)
     if 'tora' in A:o,J,_=tiger();write('tora',o,J,'tail',1.92)
     if 'tsubaki' in A:o,J,_=tsubaki();write('tsubaki',o,J,'pony',1.68,_)
     if 'kuma' in A:o,J,_=bear();write('kuma',o,J,'',2.05)
+    if 'wani' in A:
+        import chars,croc;o,J,_=croc.croc();TAIL[:]=chars.TAIL;write('wani',o,J,'tail',1.98)

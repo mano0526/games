@@ -7,6 +7,8 @@ export function parseBin(ab){const dv=new DataView(ab),hl=dv.getUint32(0,true),H
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(nr,3,true));g.setAttribute('color',new T.BufferAttribute(lin,3));g.setAttribute('mt',new T.BufferAttribute(m,3));g.setAttribute('skinIndex',new T.BufferAttribute(si,4));g.setAttribute('skinWeight',new T.BufferAttribute(sw,4,true));if(uv)g.setAttribute('uv',new T.BufferAttribute(uv,2,true));g.setIndex(new T.BufferAttribute(I,1));return{g,H}}
 const NOISE=`
 float h31(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+// うろこ：粒の集まり。返すのは x＝ふちまでの近さ（0 みぞ〜1 まん中）、y＝粒ごとの乱数
+vec2 scl(vec3 p){vec3 i=floor(p),f=fract(p)-.5;vec3 s=step(vec3(0.),f)*2.-1.;float a=9.,b=9.,id=0.;for(int k=0;k<8;k++){vec3 o=vec3(k&1,(k>>1)&1,(k>>2)&1)*s;vec3 c=i+o;float r=h31(c+3.);vec3 q=o+(vec3(r,h31(c+11.),h31(c+23.))-.5)*.55-f;float d=dot(q,q);if(d<a){b=a;a=d;id=r;}else b=min(b,d);}return vec2(clamp((sqrt(b)-sqrt(a))*2.2,0.,1.),id);}
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 /* 共通の素材。shell>0 は 毛の層（0〜1） */
 function mat(shell,tint,skin){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,envMapIntensity:1});m.userData.sweat={value:0};m.userData.flex={value:0};m.userData.bo={value:0};m.userData.kg={value:0};if(shell)m.alphaToCoverage=true;if(tint)m.color.set(tint);if(!shell){m.side=T.DoubleSide;m.shadowSide=T.DoubleSide}
@@ -27,7 +29,12 @@ function mat(shell,tint,skin){const m=new T.MeshStandardMaterial({vertexColors:t
       #ifdef SKIN
       if(kd>5.5){vec4 q=texture2D(tHr,vS);if(q.a<.42)discard;float gl=dot(q.rgb,vec3(.33));diffuseColor.rgb=vec3(.020,.016,.015)+vec3(.62,.48,.40)*gl*gl*2.2;float st=vn(vec3(vS*vec2(900.,900.),3.));diffuseColor.rgb*=.55+.9*st;rg=.86-.15*gl;bump=gl*.005+st*.0005;}else
       #endif
-      if(kd<.5){
+      if(kd>6.5){ // うろこ：腹（明るい所）は 横ならびの板、ほかは 粒
+        float lm=dot(diffuseColor.rgb,vec3(.3,.59,.11)),be=smoothstep(.16,.26,lm);vec2 a=scl(vR*vec3(46.,40.,46.)),b=scl(vR*118.+7.);float big=smoothstep(.0,.35,a.x),sm=smoothstep(.0,.45,b.x);
+        vec2 g=vec2(vR.x*24.,vR.y*30.);g.x+=.5*mod(floor(g.y),2.);vec2 gf=abs(fract(g)-.5);float pl=smoothstep(.5,.42,gf.x)*smoothstep(.5,.40,gf.y);
+        float ht=mix(big*.88+sm*.12,pl,be);bump=ht*mix(.0024,.0016,be)+vn(vR*300.)*.00010;
+        diffuseColor.rgb*=mix(.40,1.10,smoothstep(0.,.5,mix(big*(.7+.3*sm),pl*.6+.4,be)))*(.80+.40*mix(a.y,.5,be*.6));rg=mix(.78,.44,ht)-.10*a.y;rg=mix(rg,rg*.6,uSweat*.5);
+      }else if(kd<.5){
         #ifdef SKIN
         vec3 sh=texture2D(tSh,vS).rgb;diffuseColor.rgb*=2.*texture2D(tSk,vS).rgb;float hd=smoothstep(1.52,1.56,vR.y);
         // 力を入れると 血管が うき、筋肉の みぞが 深くなる
@@ -54,4 +61,4 @@ export function realBody(bin,{shells=12,tint=null,skin=null,col=null,kage=0}={})
   H.bones.forEach((b,i)=>{const p=new T.Vector3(...b[2]);if(b[1]<0)root.add(bones[i]);else{p.sub(new T.Vector3(...H.bones[b[1]][2]));bones[b[1]].add(bones[i])}bones[i].position.copy(p)});root.updateMatrixWorld(true);
   const sk=new T.Skeleton(bones),mats=[],add=(geo,m,sh)=>{const s=new T.SkinnedMesh(geo,m);s.castShadow=!sh;s.receiveShadow=true;s.frustumCulled=false;if(sh){s.userData.shell=1;s.layers.set(1)}root.add(s);s.bind(sk,new T.Matrix4());mats.push(m)};
   add(g,mat(0,tint,skin),0);if(H.fur){const f=g.clone();f.index=g.index;f.setDrawRange(0,H.fur*3);for(let i=1;i<=shells;i++)add(f,mat(i/shells,tint),1)}
-  mats.forEach(m=>m.userData.kg.value=kage?1:0);root.userData={tail:bones.filter(b=>/^Tail/.test(b.name)),sway:bones.filter(b=>/^Sway/.test(b.name)),mats};return root}
+  mats.forEach(m=>m.userData.kg.value=kage?1:0);root.userData={jaw:bones.find(b=>b.name==='mixamorigJaw'),tail:bones.filter(b=>/^Tail/.test(b.name)),sway:bones.filter(b=>/^Sway/.test(b.name)),mats};return root}
