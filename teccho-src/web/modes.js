@@ -38,3 +38,41 @@ export class Range{
  step(dt){const G=this.G,m=G.me;G.left=0;if(!m||!m.alive)return;const v=Math.hypot(m.vx,m.vz);if(v>1&&(this.mv+=dt)>.8)this.did('move');if(m.sprint&&v>4)this.did('sprint');if(m.sl>0)this.did('slide');if(m.vault)this.did('vault');for(const w of m.kit)m.am[w].r=Math.max(m.am[w].r,WPR(G,w));if(m.gn.f<2&&m.gT<=0)m.gn.f=2;if(m.gn[m.spk]<2&&m.gT<=0)m.gn[m.spk]=2}
 }
 const WPR=(G,w)=>G.WP[w].res;
+// 爆破（bomb）：1人1命。攻めは 2か所の どちらかに 爆薬を しかけ、守りは ふせぐか 止める。
+// そばで 立ち止まっている間だけ 進む（動く・撃つ と 止まる）＝ しかけている間は 無防備
+export const SG={time:60,plant:2.6,fuse:26,defuse:4.2,r:1.9};
+export class Siege{
+ constructor(G,win){this.G=G;this.win=win||4;this.r=0;this.S=G.C.site.map(([n,x,y,z])=>({n,x,y,z,r:SG.r,p:0,d:0,w:null}));this.hist=[]}
+ get atk(){const h=this.win-1;return this.r<h?0:this.r<h*2?1:this.r%2}
+ begin(){const G=this.G;for(const s of this.S){s.p=s.d=0;s.w=null;s.boom=0}this.on=null;this.fuse=0;this.ph='go';this.t=0;G.left=SG.time;G.nd.clear();G.sup.A.length=0;for(const t of[0,1]){const T=G.team[t];T.mem.clear();T.alarm=null}
+  this.pick=this.S[Math.random()*this.S.length|0];this.sw=rnd(22,40);G.st='count';G.cnt=2.2;G.lc=0;for(const m of G.men)m.alive=false;for(const m of G.men){G.spawn(m,1);m.inv=0;m.ai&&(m.ai.gd=null)}G.ev('round',{r:this.r+1,atk:this.atk})}
+ fin(t,why){if(this.ph!=='go')return;const G=this.G;this.ph='end';this.t=0;G.sc[t]++;this.hist.push(t);this.r++;G.ev('rend',{t,why})}
+ // その人が いま できること（しかける・止める）
+ can(m,s){if(!m.alive||m.air||m.vault||Math.abs(m.y-s.y)>1.1||Math.hypot(m.x-s.x,m.z-s.z)>s.r)return 0;return m.team===this.atk?(this.on?0:1):this.on===s?2:0}
+ busy(m){return Math.hypot(m.vx,m.vz)>.45||m.in.fire||m.gh||m.gT>0||m.mlT>0||m.in.ads}
+ step(dt){const G=this.G;this.t+=dt;if(this.ph==='end'){if(this.t>2.6){if(Math.max(...G.sc)>=this.win){G.end();return}this.begin()}return}
+  G.left-=dt;for(const m of G.men)m.wk=0;
+  for(const s of this.S){let w=null,k=0;for(const m of G.men){const c=this.can(m,s);if(!c)continue;m.at=G.t;if(this.busy(m))continue;if(!w||m===s.w){w=m;k=c}}
+   if(w!==s.w){if(w){s.nz=0}s.w=w}const f=k===2?'d':'p';if(w){const o=s[f];s[f]+=dt/(k===2?SG.defuse:SG.plant);w.wk=s[f];if(o===0||(s.nz-=dt)<=0){s.nz=.55;G.ev('work',{s,m:w,k});if(k===1){const T=G.team[1-this.atk];T.alarm={s,t:G.t};G.know(1-this.atk,w,.45,2)}else G.know(this.atk,w,.45,2)}
+    if(s[f]>=1){if(k===1){s.p=1;this.on=s;this.fuse=SG.fuse;this.by=w;G.sup.add(w,'cap');w.cap++;G.ev('plant',{s,m:w});for(const m of G.men)if(m.cpu&&m.alive){m.ai.gd=null;m.ai.path=null;m.ai.mode=null}}else{G.sup.add(w,'cap');w.cap++;G.ev('defuse',{s,m:w});this.on=null;this.fin(1-this.atk,'defuse');return}}}
+   else if(this.on!==s)s.p=Math.max(0,s.p-dt*1.2);if(!w||k!==2)s.d=Math.max(0,s.d-dt*.5)}
+  const n=[0,0];for(const m of G.men)if(m.alive)n[m.team]++;const A=this.atk,D=1-A;
+  if(this.on){G.left=this.fuse-=dt;if(this.fuse<=0){const s=this.on;this.on=null;s.boom=1;G.ev('blow',{s});G.blast({x:s.x,y:s.y+.6,z:s.z},null,9.5,420,1);this.fin(A,'blow');return}if(!n[D]){this.fin(A,'kill');return}}
+  else if(!n[D]){this.fin(A,'kill');return}else if(!n[A]){this.fin(D,'kill');return}else if(G.left<=0){this.fin(D,'time');return}}
+ // ---- 考え
+ near(m,s){return Math.hypot(m.x-s.x,m.z-s.z)<s.r-.35&&Math.abs(m.y-s.y)<1}
+ at(s){const N=this.G.nav;for(let i=0;i<14;i++){const a=rnd(6.283),r=Math.sqrt(Math.random())*(s.r-.7),n=N.node(s.x+Math.cos(a)*r,s.y,s.z+Math.sin(a)*r);if(n&&Math.hypot(n.x-s.x,n.z-s.z)<s.r-.45&&Math.abs(n.y-s.y)<.6)return n}return N.node(s.x,s.y,s.z)}
+ // s を 見はれる場所：近すぎず、s が見えて、味方と はなれている
+ post(m,s,lo=3.5,hi=10){const G=this.G;let b=null,bs=-1e9;for(let i=0;i<70;i++){const L=i%3?G.nav.cov:G.all,n=L[Math.random()*L.length|0],d=Math.hypot(n.x-s.x,n.z-s.z);if(d<lo||d>hi)continue;if(!G.ph.los([s.x,s.y+1,s.z],[n.x,n.y+1.3,n.z]))continue;let q=rnd(2.5)+(i%3?2.5:0)-Math.hypot(n.x-m.x,n.z-m.z)*.16;for(const o of G.men)if(o!==m&&o.alive&&o.team===m.team){const p=o.ai&&o.ai.gd||o;if(Math.hypot(p.x-n.x,p.z-n.z)<3.5)q-=6}if(q>bs){bs=q;b=n}}return b}
+ plan(m,A,q,hurt,now){const G=this.G,vis=A.vis,atk=m.team===this.atk,on=this.on;if(vis)return 0;const fr=q&&now-q.t<1.6;
+  let s;if(on)s=on;else if(atk){s=this.pick;if(this.t>this.sw&&G.left>12){this.sw=1e9;if(Math.random()<.45)this.pick=this.S[(this.S.indexOf(s)+1)%this.S.length]}}
+  else{const mt=G.men.filter(o=>o.team===m.team&&o.alive),al=G.team[m.team].alarm;if(al&&now-al.t<4)s=al.s;else{if(A.gs===undefined||now>(A.gst||0)){A.gst=now+rnd(14,26);A.gs=mt.length>1?mt.indexOf(m)%this.S.length:Math.random()*this.S.length|0;A.gd=null}s=this.S[A.gs]}}
+  const job=atk?!on:on===s;const near=this.near(m,s);
+  if(job){const o=G.men.find(o=>o!==m&&o.alive&&o.team===m.team&&(s.w===o||o.ai&&o.ai.mode==='site'&&o.id<m.id&&Math.hypot(o.x-s.x,o.z-s.z)<6)||o!==m&&!o.cpu&&o.alive&&o.team===m.team&&this.near(o,s));
+   if(!o){if(near){A.path=null;A.mode='site';A.cr=1;A.scan=A.scan??rnd(6.283);if(now-(A.sc||-9)>1.3){A.sc=now;A.scan=rnd(6.283)}return 1}
+    if(fr&&Math.hypot(q.x-m.x,q.z-m.z)<16&&(atk?G.left>30&&m.id%2===0:this.fuse>15))return 0;if(A.mode==='site'&&A.path&&A.dest&&Math.hypot(A.dest.x-s.x,A.dest.z-s.z)<s.r)return 1;if(hurt&&(atk?G.left>25:this.fuse>16))return 0;
+    if(G.goto(m,A,this.at(s),{run:1})){A.mode='site';A.cr=0;return 1}return 0}}
+  // 見はる
+  if(q&&now-q.t<4&&Math.hypot(q.x-s.x,q.z-s.z)<(atk?13:8)&&!on)return 0;if(A.gd&&A.gp===s){if(A.mode==='post'&&A.path)return 1;if(Math.hypot(m.x-A.gd.x,m.z-A.gd.z)<1){A.cr=(now*.13+m.id*.3)%1<.6?1:0;if(now-(A.sc||-9)>1.5){A.sc=now;A.scan=on||Math.random()<.4?Math.atan2(-(s.x-m.x),-(s.z-m.z)):rnd(6.283)}if(now>(A.gx||0)){A.gd=null}return 1}}
+  const n=this.post(m,s);if(n&&G.goto(m,A,n,{run:Math.hypot(n.x-m.x,n.z-m.z)>5})){A.gd=n;A.gp=s;A.gx=now+rnd(9,17);A.mode='post';return 1}return 0}
+}
