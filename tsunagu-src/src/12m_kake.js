@@ -4,7 +4,7 @@ const KK_H = { tree0: 4.1, tree1: 6.2, tree2: 2.9, tree3: 6.2, tree4: 3.4, tree5
 const KK = { min: 4, max: 21, v0: 13, vc: 1.5, vm: 21, win: .2, late: .22, ph: 14.5, pv: 10.5, nh: 10, nv: 7.5 }; // とどく m・速さ・ぴったりの 前と 後ろ（秒）・とび出す 横と 上
 const Kake = {
   on: null, aim: null, ch: 0, ck: 0, flip: 0, gt: 0,
-  ok() { return Object.keys(Game.s.dex).length > 0 && !Cave.on && !P.mount && !P.swim && !Fish.on && !Photo.on && !Base.ghost && !P.dead && !Game.cine && !UI.open && !Catch.on && !Catch.fly; },
+  ok() { return Object.keys(Game.s.dex).length > 0 && !Cave.on && !Furi.on && !P.mount && !P.swim && !Fish.on && !Photo.on && !Base.ghost && !P.dead && !Game.cine && !UI.open && !Catch.on && !Catch.fly; },
   // カメラの 向いた 先の 木。なければ 目の前の 段の 上
   find() {
     const c = Game.cam, p = P.pos, d = _kkd.set(0, 0, -1).applyQuaternion(c.quaternion); let b = null, bs = .36;
