@@ -67,10 +67,28 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .os .mn button{display:grid;grid-template-columns:7.5em 1fr 4em;min-height:0;padding-top:.35em;padding-bottom:.35em}.os .mn .ls,.os .mn .gn{color:#d8cdbb}.os .mn em::before{content:none}.os .mn .v{justify-content:end}.os .mn .lit>span:first-child,.os .mn .lit .v{color:#ffc27a}
 #ph{position:fixed;left:max(24px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));z-index:6;width:min(290px,62vw)}#ph .mn{min-width:0;width:100%}#ph .mn button{min-width:0;width:100%;min-height:36px;padding-top:.2em;padding-bottom:.2em;text-shadow:0 1px 6px #000}#touch.on~#ph{left:auto;right:max(14px,env(safe-area-inset-right));bottom:10px;width:210px}#touch.on~#ph .mn button{min-height:40px}#phh{margin:0 0 .6em;font-size:.85em;color:#e6dccb;text-shadow:0 1px 5px #000;white-space:nowrap}#touch.ph .tb{display:none}#touch.ph{z-index:auto}
 #pr{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(8,8,10,.8)}#pr[hidden]{display:none}#pr img{max-width:84vw;max-height:78vh;box-shadow:0 12px 50px #000}#pr.on img{animation:pr .45s cubic-bezier(.2,1.5,.4,1)}#pr.on::before{content:'';position:absolute;inset:0;background:#fff;pointer-events:none;animation:fl .4s forwards}@keyframes pr{from{transform:rotate(-5deg) scale(1.15)}to{transform:none}}@keyframes fl{to{opacity:0}}
+/* 筆の字（js/fude.js、絵は himori-src/fude.py） */
+.fd{display:inline-block;font-style:normal;font-weight:400;letter-spacing:0;line-height:1;width:1.32em;height:1.32em;margin:-.14em -.17em;overflow:hidden;background:currentColor;-webkit-text-fill-color:transparent;text-shadow:none;-webkit-mask:url(himori/img/fude.webp) calc(var(--c)*100%/11) calc(var(--r)*100%/(var(--fR) - 1))/1200% calc(var(--fR)*100%) no-repeat;mask:url(himori/img/fude.webp) calc(var(--c)*100%/11) calc(var(--r)*100%/(var(--fR) - 1))/1200% calc(var(--fR)*100%) no-repeat}
+.fd.ka{margin-left:-.22em;margin-right:-.22em}.fn{font-style:normal}.fs{display:inline-block;width:.35em;height:.2em}
+@keyframes fw{from{clip-path:polygon(0 0,0 0,0 0)}to{clip-path:polygon(0 0,230% 0,0 230%)}}
+.seal{display:block;width:.42em;height:.42em;background:#c2301f;-webkit-mask:url(himori/img/seal.webp) 0/100%;mask:url(himori/img/seal.webp) 0/100%;text-decoration:none}@keyframes se{from{opacity:0;transform:scale(2.1) rotate(9deg)}to{opacity:1;transform:rotate(-3deg)}}
+#title h1 .fd{display:block;width:1.2em;height:1.2em;margin:-.08em -.1em;-webkit-mask-size:100%;mask-size:100%;-webkit-mask-position:0 0;mask-position:0 0}#title h1 .t1{-webkit-mask-image:url(himori/img/t1.webp);mask-image:url(himori/img/t1.webp)}#title h1 .t2{-webkit-mask-image:url(himori/img/t2.webp);mask-image:url(himori/img/t2.webp)}#title h1{filter:drop-shadow(0 4px 14px rgba(0,0,0,.7))}#title h1 .seal{width:.2em;height:.2em;margin:.06em auto 0 .72em;transform:rotate(-3deg)}
+.pop{filter:drop-shadow(0 2px 5px rgba(0,0,0,.9))}.pop .fd,#ttl.on b .fd,#big.on .fd,#dead.on b .fd{animation:fw .2s calc(var(--i)*55ms) cubic-bezier(.3,.1,.5,1) both}#ttl.on b .fd{animation-duration:.3s;animation-delay:calc(var(--i)*130ms)}#big.on .fd,#dead.on b .fd{animation-duration:.38s;animation-delay:calc(.12s + var(--i)*150ms)}
+.pop.k2 i{position:absolute;z-index:-1;left:-.55em;right:-1.1em;top:-.35em;bottom:-.35em;height:auto;background:#0a0809;opacity:.86;clip-path:none;-webkit-mask:url(himori/img/sumi.webp) 0/100% 100%;mask:url(himori/img/sumi.webp) 0/100% 100%;transform-origin:0;animation:sl .16s cubic-bezier(.1,.9,.2,1) both}
+#ttl{filter:drop-shadow(0 2px 6px rgba(0,0,0,.9))}#ttl b{display:flex;flex-direction:column;align-items:center;line-height:1}#ttl b .fd{margin:-.15em -.16em}#ttl b .fs{height:.3em}
+#big{filter:drop-shadow(0 4px 12px rgba(0,0,0,.8))}#big .seal{align-self:flex-end;margin:0 0 .1em .25em;width:.5em;height:.5em}#big.on .seal,#rank.on .seal{animation:se .22s 1.1s cubic-bezier(.3,1.5,.5,1) both}#big.fin .seal{align-self:center;margin:.25em 0 0 .5em}
+#dead b .fd{margin:-.14em -.02em}#dead b{filter:drop-shadow(0 4px 12px #000);color:#e9dfcc}#rank{background:none;display:flex;flex-direction:column;align-items:center;line-height:1}#rank .seal{width:.38em;height:.38em;margin:.12em 0 0 .8em}
+#mh{filter:drop-shadow(0 2px 5px #000)}#menu h2 .fd{margin:-.1em -.12em}#now .fd{margin:-.14em -.1em}
+.pop.k2{font-size:clamp(46px,14.5vmin,170px);left:47%;top:17%;animation-duration:1.35s}.pop.k2 i{left:-.4em;right:-.9em;top:-.16em;bottom:-.16em}
+#ttl b{font-size:clamp(44px,11vmin,124px)}#mh{font-size:2.5em}#big .sw{position:absolute;z-index:-1;left:50%;top:50%;width:calc(var(--n)*1.12em + 1.6em);height:1.9em;transform:translate(-50%,-50%);background:#0a0809;opacity:.84;-webkit-mask:url(himori/img/sumi.webp) 0/100% 100%;mask:url(himori/img/sumi.webp) 0/100% 100%}#big.on .sw{animation:sb .28s cubic-bezier(.2,.8,.3,1) both}@keyframes sb{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+#title h1 .seal{width:.27em;height:.27em;margin:.05em auto 0 .66em}#rank .seal{width:.5em;height:.5em}
+:root:not(.fdok) .fd,:root:not(.fdok) #title h1 .fd{-webkit-mask:none;mask:none;background:none;-webkit-text-fill-color:currentColor;width:auto;height:auto;margin:0}:root:not(.fdok) .seal{display:none}#fpl{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:.01;pointer-events:none}
+@media (max-aspect-ratio:1/1){.pop.k2{left:9%;top:24%;font-size:15vw}#big:not(.fin){font-size:11.5vw;align-items:flex-start;padding-top:32vh}#big:not(.fin) .sw{top:calc(32vh + .66em)}}
+.pop.k2,#big:not(.fin){filter:none}.pop.k1 .fd{animation:none}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<canvas id="c"></canvas><div id="fpl"><em class="fd" style="--c:0;--r:0">灯</em><u class="seal"></u><div class="pop k2"><i></i></div></div>
 <div id="hud" class="lay off">
   <div class="st"><div class="ofu" id="ofu"></div><div class="kr"><div class="ki" id="ki"></div><div class="wz" id="wz"></div></div><div class="hp" id="hp"><i class="d"></i><i class="v"></i></div></div>
   <div id="ebs"></div><div class="lk" id="lk"></div><div id="fin"><svg viewBox="0 0 60 60"><path d="M30 3 57 30 30 57 3 30z"/></svg><b></b></div>
@@ -91,7 +109,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="pr" hidden><img alt="写した絵"><span>右クリックか 長押しでも 保存できます</span></div>
 <div id="kp"></div>
 <div id="ku" hidden><div id="kl"></div><div class="kq"><b id="kn"></b><div class="mn" id="km"></div></div></div>
-<div id="title" class="scr" hidden><div id="tk"></div><h1><span class="vt"><i>灯</i><i>守</i></span><small class="vt"><i>ひ</i><i>も</i><i>り</i></small></h1><div class="mn" id="tm"></div></div>
+<div id="title" class="scr" hidden><div id="tk"></div><h1><span class="vt"><em class="fd t1">灯</em><em class="fd t2">守</em><u class="seal"></u></span><small class="vt"><i>ひ</i><i>も</i><i>り</i></small></h1><div class="mn" id="tm"></div></div>
 <div id="dead" class="scr" hidden><b>倒れた</b><div id="dy"></div><div class="mn" id="dm"></div></div>
 <div id="res" class="scr" hidden><div class="in"><p id="rl"></p><dl id="rd"></dl><div id="rank" class="vt"></div><div id="rh"></div><div class="mn" id="rm"></div></div></div>
 <div id="menu" class="scr" hidden><div class="in"><h2 id="mh"></h2><div id="mb"></div><div class="mn" id="mm"></div></div></div>
