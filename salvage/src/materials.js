@@ -1,6 +1,6 @@
 // 材質：実物スキャンの絵＋焼いた光＋ぬれ・さび・インク を まとめて計算する
 import * as T from 'three'; import { NOISE } from './util.js';
-export const U = { uT: { value: 0 }, uWater: { value: .4 }, uWet: { value: .6 }, uInk: { value: null }, uLM: { value: null }, uSun: { value: new T.Vector3() }, uSunC: { value: new T.Color() }, uGust: { value: 0 }, uAmb: { value: 1 }, uFA: { value: new T.Color() }, uF0: { value: new T.Color() }, uF1: { value: new T.Color() }, uGlr: { value: new T.Color() }, uTone: { value: new T.Vector3(1, .42, 1) }, uLH: { value: 0 }, uFlash: { value: new T.Vector4() }, uFlashC: { value: new T.Color(0, 0, 0) }, uStorm: { value: 0 }, uNear: { value: 0 }, uNr: { value: 1 }, uRu: { value: null },
+export const U = { uT: { value: 0 }, uWater: { value: .4 }, uWet: { value: .6 }, uInk: { value: null }, uLM: { value: null }, uSun: { value: new T.Vector3() }, uSunC: { value: new T.Color() }, uGust: { value: 0 }, uAmb: { value: 1 }, uFA: { value: new T.Color() }, uF0: { value: new T.Color() }, uF1: { value: new T.Color() }, uGlr: { value: new T.Color() }, uTone: { value: new T.Vector3(1, .42, 1) }, uLH: { value: 0 }, uFlash: { value: new T.Vector4() }, uFlashC: { value: new T.Color(0, 0, 0) }, uStorm: { value: 0 }, uNight: { value: 0 }, uLp: { value: Array.from({ length: 4 }, () => new T.Vector4()) }, uNear: { value: 0 }, uNr: { value: 1 }, uRu: { value: null },
   uInkA: { value: new T.Color(.012, .30, .50) }, uInkB: { value: new T.Color(.085, .020, .012) }, uGlowA: { value: new T.Color(.02, .55, .85) } };
 const VP = /* glsl */`
 varying vec3 vW; varying vec3 vWN; varying vec3 vOP; varying vec2 vUA;
@@ -21,7 +21,7 @@ attribute vec4 iA; attribute vec4 iB; varying vec4 vIA; varying vec4 vIB;
 #endif
 uniform float uT;`;
 const FP = /* glsl */`
-varying vec3 vW; varying vec3 vWN; varying vec3 vOP; varying vec2 vUA; uniform float uT,uWater,uWet,uAmb,uLH; uniform vec3 uInkA,uInkB,uGlowA,uMul,uSun,uSunC; uniform sampler2D uC,uN,uM,uInk,uLM; uniform vec4 uFlash; uniform vec3 uFlashC; uniform vec4 uP; uniform float uNear,uNr; uniform sampler2D uRu;
+varying vec3 vW; varying vec3 vWN; varying vec3 vOP; varying vec2 vUA; uniform float uT,uWater,uWet,uAmb,uLH,uNight; uniform vec4 uLp[4]; uniform vec3 uInkA,uInkB,uGlowA,uMul,uSun,uSunC; uniform sampler2D uC,uN,uM,uInk,uLM; uniform vec4 uFlash; uniform vec3 uFlashC; uniform vec4 uP; uniform float uNear,uNr; uniform sampler2D uRu;
 #ifdef TINT
 varying vec3 vTint;
 #endif
@@ -44,10 +44,11 @@ float gR,gMt,gAO=1.,gCav=1.; vec3 gEm=vec3(0.),gLM=vec3(0.),gNm=vec3(0,0,1); flo
 const LIGHT = /* glsl */`
 #if defined( RE_IndirectDiffuse )
 #if defined(STAGE)||(defined(LIT)&&!defined(DYN))
- irradiance += gLM*3.14159*uAmb;
+ irradiance += gLM*3.14159*uAmb*mix(vec3(1.),vec3(.62,.85,1.35),uNight);
 #else
- irradiance += getIBLIrradiance( geometryNormal )*gAO*uAmb;
+ irradiance += getIBLIrradiance( geometryNormal )*gAO*uAmb*mix(vec3(1.),vec3(.62,.85,1.35),uNight);
 #endif
+ if(uNight>.02) for(int i=0;i<4;i++){ vec3 fd=uLp[i].xyz-vW; float fr=dot(fd,fd); irradiance += vec3(1.,.60,.27)*uLp[i].w*uNight/(1.+fr*.075+fr*fr*.0007)*max(0.,dot(normalize(fd),normalize(vWN))*.72+.28); }
  { vec3 fd=uFlash.xyz-vW; float fr=dot(fd,fd); irradiance += uFlashC*uFlash.w/(1.+fr*.6)*max(0.,dot(normalize(fd),normalize(vWN))*.5+.5); }
 #endif
 #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
