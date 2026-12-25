@@ -324,6 +324,8 @@
   - 六十秒組手：trial.js の `Rush`、`run.mode='rush'`、記録 `gk_rush`。
   - ミサキ（misaki）：銛＝shots の k `mori`（`stepMori`。手をはなれている間 `f.bare`＝素手で 力0.55倍）。近いと柄（0.72倍）。絵は gfx.js の `moris`（銛と縄）。
   - 3つ目の場所 `mesa`（朝焼けの一枚岩）：`desert.py`（空・砂岩）・`stage3.py`・`far3.py`。
+  - 何をしているか 見える光（2026-12-25 ユーザー要望「シールドや回避を わかりやすく」）：`signs.js` の `Ward`（守りの結界）・`Ghosts`（残像）、gfx.js の `signs()`（体のふち光）・`mark()`（闘士ごとの 当たり方の形）。**色の約束：守り＝人の色／回避＝青白／つかみ＝緑／つよ＝橙／必殺＝闘士の色（`FC2`）／奥義・受け返し＝金**。新しい技も これに合わせ、輪は闘士の後ろ（z −.5）に出す。
+  - 称号と記録：feats.js（`gk_feat`）。ふるえ：main.js の `rumEv`。
   - 強さの確かめは 闘士5人×COMの強さ1〜5で（各 おおむね4〜6割）。
 - Poly Haven は 以前は通信できなかったが、2026-12-25 の環境の案内では `api.polyhaven.com`・`dl.polyhaven.org` が 許可されている（ガケップチでは まだ使っていない）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
 
