@@ -816,6 +816,7 @@ function buildIcons() {
     S(I.namazu, F4x, { d: '#26241e', h: '#4e4a3c', m: '#76705a', l: '#c9c0a0', a: '#5e5846', k: '#e8d86a', s: '#3a362c', w: '#4e4a3c' }); S(I.tsukiuo, F3, { d: '#5a5a8a', h: '#c8d0f8', m: '#eef0ff', l: '#fffbe0', a: '#a8b0f0', k: '#2a2a50', s: '#fff0a0' });
     S(I.yakizakana, F1, { d: '#4a2a14', h: '#a8662e', m: '#c98a48', l: '#e8bc7a', a: '#7a451e', k: '#1c0e06', s: '#5e3416' }); S(I.ooyaki, F3, { d: '#4a2a14', h: '#b06a30', m: '#d09450', l: '#f0c888', a: '#7a451e', k: '#1c0e06', s: '#5e3416' }); }
   { const us = R_BOWL.slice(); us[7] = '.dllxllwllllglld'; us[5] = '......w...w.....'; us[4] = '.......w...w....'; S(I.ushio, us, { m: '#8a6238', l: '#e8d8a0', s: '#6e4c29', d: '#3d2a16', x: '#f08a2e', w: '#ffffff', g: '#6fae3a' }); }
+  { const G = { d: '#3a2413', w: '#8a5a30', c: '#d0ab72', C: '#a88350', r: '#efe0b4', R: '#a83a30', q: '#7c2620', i: '#c8ccd2', j: '#3fae6c', J: '#8ff0b0' }; S(I.shoiko, ['.....dddddd.....', '...ddRRRRRRdd...', '...dqRRRRRRqd...', '..wddddddddddw..', '..wdccccccccdw..', '..wrrrrrrrrrrw..', '..wdccccccccdw..', '..wdccccccCCdw..', '..wdccccccCCdw..', '..wdccccccCCdw..', '..wrrrrrrrrrrw..', '..wdcccccCCCdw..', '..wdcccCCCCCdw..', '..wddddddddddw..', '..w..........w..', '................'], G); S(I.shoiko2, ['.....dddddd.....', '...ddRRRRRRdd...', '...dqRRRRRRqd...', '..wddddddddddw..', '..wdccccccccdw..', '..wrrrrrrrrrrw..', '..wdccccccccdw..', '..wdcciiicCCdw..', '..wdcciiicCCdw..', '..wdccccccCCdw..', '..wrrrrrrrrrrw..', '..wdcccccCCCdw..', '..wdcccCCCCCdw..', '..wddddddddddw..', '..w..........w..', '................'], G); S(I.shoiko3, ['.....dddddd.....', '...ddRRRRRRdd...', '...dqRRRRRRqd...', '..wddddddddddw..', '..wdccccccccdw..', '..wrrrrrrrrrrw..', '..wdccccccccdw..', '..wdccjJjcCCdw..', '..wdccjJjcCCdw..', '..wdccccccCCdw..', '..wrrrrrrrrrrw..', '..wdcccccCCCdw..', '..wdcccCCCCCdw..', '..wddddddddddw..', '..w..........w..', '................'], G); }
   S(I.takara_map, ['', '..dddd....dddd..', '.dlllmddddmlld..', '.dllllmmmmllld..', '.dlgglllllllld..', '.dlgggllllblld..', '.dllgglllbbbld..', '.dlllllkllblld..', '.dllkklklllmld..', '.dlklllllrlrld..', '.dlkmlllllrlld..', '.dllklllkrlrld..', '.dlllkkkllllld..', '.dmlldddddmlld..', '..ddd.....ddd...'], { d: '#6a4a24', l: '#e6cf9a', m: '#c4a468', g: '#7aa05a', b: '#5a96b8', k: '#7a5a34', r: '#c8302a' });
   S(I.shio_mamori, ['......kk........', '.....k..k.......', '.....k..k.......', '......kk........', '....dddddd......', '...dlaaaamd.....', '..dlaawwaamd....', '..daawbbwaad....', '..dawbbbbwad....', '..dawbwbbwad....', '..daawbbwaad....', '..dmaawwaamd....', '...dmaaaamd.....', '....dddddd......', '......rr........', '......rr........'], { d: '#123e5c', l: '#8fe0f5', a: '#2f8fc4', m: '#1f6a9c', w: '#f4fbff', b: '#5ad0e0', k: '#c8a24a', r: '#c8302a' });
   S(I.nagagutsu, ['', '', '....dddddd......', '....dllmmd......', '....dlmmmd......', '....dlmmmd......', '....dlmmmd......', '....dlmmsd......', '....dlmmsd......', '....dlmmmddd....', '....dlmmmmmmdd..', '....dmmmmmmmmsd.', '....dssssssssd..', '....dddddddddd..'], { d: '#2a2018', l: '#8a6a48', m: '#6a4e34', s: '#4a3624' });
@@ -856,7 +857,7 @@ function itemParts(id) {
     case S_FENCE: case S_WALL: case S_PANE: return shapeParts(b.shape, 0, 10, false);
     case S_GATE: case S_TRAP: case S_LANTERN: case S_FIRE: return shapeParts(b.shape, 0, 0, b.big);
     case S_LAYER: return [[0, 0, 0, 16, b.lh || 2, 16]];
-    case S_KARA: return karaParts(id, 4).filter(q => q[1] !== 'none').map(q => q[0]);
+    case S_KARA: if (b.kagu) return kaguParts(id, b.wall ? 2 : 0).slice(1).map(q => q[0].concat([q[1]])); return karaParts(id, 4).filter(q => q[1] !== 'none').map(q => q[0]);
   }
   return null;
 }
@@ -869,9 +870,10 @@ function buildIconUrls() {
     else if (it.block) {
       // ななめ上から見た絵。箱ごとに 上の面・手前左の面（南）・手前右の面（東）を描く。奥の箱から順に
       const b = BLOCKS[id], tl = b.tl, tint = TINT[id] ? TINT_RGB[TINT[id]] : null;
-      const top = shadedCanvas(TEX_DATA[tl[2]], 1, tint), left = shadedCanvas(TEX_DATA[tl[4]], 0.8, tint), right = shadedCanvas(TEX_DATA[tl[0]], 0.6, tint);
+      const top0 = shadedCanvas(TEX_DATA[tl[2]], 1, tint), left0 = shadedCanvas(TEX_DATA[tl[4]], 0.8, tint), right0 = shadedCanvas(TEX_DATA[tl[0]], 0.6, tint);
       const parts = (itemParts(id) || [[0, 0, 0, 16, 16, 16]]).slice().sort((p, q) => (p[1] - q[1]) || ((p[0] + p[2]) - (q[0] + q[2])));
-      for (const [x0, y0, z0, x1, y1, z1] of parts) {
+      for (const [x0, y0, z0, x1, y1, z1, tx] of parts) {
+        const T0 = tx && TEX_DATA[TEX[tx]]; let top = top0, left = left0, right = right0; if (T0) { top = shadedCanvas(T0, 1, null); left = shadedCanvas(T0, 0.8, null); right = shadedCanvas(T0, 0.6, null); }
         const w = x1 - x0, h = y1 - y0, d = z1 - z0;
         ctx.setTransform(14 / 16, 7 / 16, -14 / 16, 7 / 16, 16, 1 + (16 - y1));
         ctx.drawImage(top, x0, z0, w, d, x0, z0, w, d);

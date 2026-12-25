@@ -294,6 +294,12 @@ defBlock(746, 'otobako', '音箱', { tex: { top: 'otobako_top', bottom: 'otobako
 // まもりの灯（10e_hearth.js）。meta の 0〜2の位＝段（1〜4）
 defBlock(747, 'tomoshibi', 'まもりの灯', { shape: S_KARA, tex: { top: 'tomo_top', bottom: 'tomo_side', side: 'tomo_side' }, solid: true, hard: 3, tool: 'pick', light: 15, sound: 'stone', interact: 'hearth', sprite: 'tomo_i' });
 defBlock(748, 'tomoshibi_off', 'きえた まもりの灯', { shape: S_KARA, tex: { top: 'tomo_top', bottom: 'tomo_side', side: 'tomo_side' }, solid: true, hard: 3, tool: 'pick', sound: 'stone', interact: 'hearth', drop: 'tomoshibi' });
+// くらしの物（10f_home.js）。形は 05_world.js の kaguParts。sit＝すわれる、wall＝かべに つける
+const _kg = (i, k, n, o) => defBlock(i, k, n, Object.assign({ shape: S_KARA, kagu: true, hard: 1, tool: 'axe', sound: 'wood', tex: 'planks_oak' }, o));
+_kg(753, 'isu', 'いす', { solid: true, interact: 'sit', sit: true }); _kg(754, 'sofa', 'ソファ', { solid: true, interact: 'sit', sit: true, tex: 'wool_red', sound: 'cloth' }); _kg(755, 'tsukue', 'つくえ', { solid: true });
+_kg(756, 'tana', 'かざりだな', { wall: true, support: 'wall', interact: 'kazaru', ent: 'chest', tex: 'planks_spruce' }); _kg(757, 'gaku', 'がく', { wall: true, support: 'wall', interact: 'kazaru', ent: 'chest', tex: 'planks_spruce', hard: 0.5 });
+_kg(758, 'tokei', '柱時計', { wall: true, support: 'wall', tex: 'planks_spruce' }); _kg(759, 'ueki', '植木ばち', { solid: true, interact: 'kazaru', ent: 'chest', tex: 'terracotta', sound: 'stone', hard: 0.4 });
+_kg(760, 'dai', 'かざり台', { solid: true, interact: 'kazaru', ent: 'chest', tex: 'stone_bricks', sound: 'stone', tool: 'pick', hard: 1.5 });
 for (let i = 0; i < NB; i++) if (BLOCKS[i] && typeof BLOCKS[i].drop === 'string') BLOCKS[i].drop = B[BLOCKS[i].drop];
 
 // ブロックをそのままアイテムとしても登録（持てないものは除く）
@@ -403,7 +409,7 @@ defItem(395, 'medaka', 'ヒカリメダカ', { food: [1, 0.5], eatFx: ['night', 
 defItem(398, 'yakizakana', '焼き魚', { food: [5, 6] }); defItem(399, 'ooyaki', '大きな焼き魚', { food: [9, 13] });
 defItem(400, 'ushio', '魚の しる', { food: [9, 11], stack: 1, leftover: 280 }); defItem(401, 'nagagutsu', '古い長ぐつ', {}); defItem(402, 'rod_h', '釣りざお', { stack: 1, hide: true });   // 402＝人の姿が 手に持つ時の絵（糸なし）   // 作物・苗木・草に使うと 育つ
 
-defItem(403, 'takara_map', '宝の地図', { stack: 1 }); defItem(404, 'shio_mamori', '潮のお守り', { stack: 1 });   // 09c_sea.js。お守り＝持っていると 息が4倍 つづき、泳ぎが はやい
+defItem(403, 'takara_map', '宝の地図', { stack: 1 }); defItem(404, 'shio_mamori', '潮のお守り', { stack: 1 }); defItem(405, 'shoiko', 'しょいこ', { stack: 1, pack: 9 }); defItem(406, 'shoiko2', '大きな しょいこ', { stack: 1, pack: 18 }); defItem(407, 'shoiko3', '旅の しょいこ', { stack: 1, pack: 27 });   // 09c_sea.js。お守り＝持っていると 息が4倍 つづき、泳ぎが はやい
 
 const TOOL_MATS = [
   { k: 'wood', n: '木', tier: 1, speed: 2, dur: 60, mat: '#planks' },
@@ -535,6 +541,10 @@ _woods.forEach(([k, , , , plank]) => {
 for (const k of ['cobble', 'mossy_cobble', 'stone_bricks', 'bricks', 'sandstone']) shaped(B['wall_' + k], 6, ['MMM', 'MMM'], { M: B[k] }, 'build');
 shaped(B.glass_pane, 16, ['GGG', 'GGG'], { G: B.glass }, 'build');
 shaped(B.iron_bars, 16, ['III', 'III'], { I: I.iron_ingot }, 'build');
+shaped(B.isu, 2, ['P  ', 'PPP', 'S S'], { P: '#planks', S: I.stick }, 'build'); shaped(B.sofa, 1, ['W W', 'WWW', 'PPP'], { W: '#wool', P: '#planks' }, 'build'); shaped(B.tsukue, 2, ['PPP', 'S S', 'S S'], { P: '#planks', S: I.stick }, 'build');
+shaped(B.tana, 2, ['PPP', 'S S'], { P: '#planks', S: I.stick }, 'build'); shaped(B.gaku, 2, ['SSS', 'SWS', 'SSS'], { S: I.stick, W: '#wool' }, 'build'); shaped(B.tokei, 1, ['PPP', 'PGP', 'PIP'], { P: '#planks', G: I.gold_ingot, I: I.iron_ingot }, 'build');
+shaped(B.ueki, 2, ['C C', ' C '], { C: I.brick }, 'build'); shaped(B.dai, 2, ['BBB', ' B ', 'BBB'], { B: B.stone_bricks }, 'build');
+shaped(I.shoiko, 1, ['TWT', 'SCS', 'SSS'], { T: I.string, W: '#wool', S: I.stick, C: B.chest }, 'tool'); shaped(I.shoiko2, 1, ['TWT', 'ICI', 'IWI'], { T: I.string, W: '#wool', I: I.iron_ingot, C: B.chest }, 'tool'); shaped(I.shoiko3, 1, ['TWT', 'JCJ', 'JDJ'], { T: I.string, W: '#wool', J: I.jade, D: I.diamond, C: B.chest }, 'tool');
 shaped(B.sign, 3, ['PPP', 'PPP', ' S '], { P: '#planks', S: I.stick }, 'build');
 // ---- 明かり・かざり ----
 shapeless(B.lantern, 2, [I.iron_ingot, B.torch, B.glass], 'block');

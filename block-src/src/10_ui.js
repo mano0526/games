@@ -240,7 +240,7 @@ const ui = {
     this.buildRules('segRules', () => this._newRules, (k, v) => { this._newRules[k] = v; });
     this.buildRules('segRules2', () => game.rules, (k, v) => game.setRule(k, v));
     on('bResume', () => game.resume());
-    on('bNotes', () => this.openNotes()); on('bSort', () => this.sortNow()); on('bStash', () => this.stashNow());
+    on('bNotes', () => this.openNotes()); on('bSort', () => this.sortNow()); on('bStash', () => this.stashNow()); on('bPack', () => { if (this.ent && this.ent.pk) ui.open('inv'); else HOME.openPack(); });
     $('noteTabs').addEventListener('click', (e) => { const b = e.target.closest('.btn'); if (!b) return; sfx('click'); this.noteTab = b.dataset.t; const back = this.menuStack.slice(); this.openNotes(); this.menuStack = back; });
     on('scrNotes', () => { this.close(); game.pause(true); this.openNotes(); });
     on('bQuit', () => game.quitToTitle()); on('bDeathQuit', () => game.quitToTitle());
@@ -486,8 +486,8 @@ const ui = {
     this.screen = kind; this.ent = ent || null; this.entPos = pos || null; this.slots = [];
     const top = $('scrTop'); top.innerHTML = ''; $('scrInv').innerHTML = ''; $('scrHot').innerHTML = '';
     const creative = player.mode === 1 && kind === 'inv';
-    $('scrTitle').textContent = kind === 'table' ? '作業台' : kind === 'furnace' ? 'かまど' : kind === 'chest' ? (pos && game.world.getBlock(pos.x, pos.y, pos.z) === B.uchidashi ? 'うちだし箱' : 'チェスト') : kind === 'hearth' ? 'まもりの灯' : kind === 'ench' ? 'ちからの台' : kind === 'trade' ? 'こうかん：' + VJOBS[ent.vs & 3] : '持ち物';
-    this.enchS = null; $('bSort').hidden = creative || kind === 'trade' || kind === 'ench' || kind === 'furnace' || kind === 'hearth'; $('bStash').hidden = kind !== 'chest'; $('scrNotes').hidden = kind !== 'inv';
+    $('scrTitle').textContent = kind === 'table' ? '作業台' : kind === 'furnace' ? 'かまど' : kind === 'chest' ? (ent && ent.pk ? 'しょいこ' : pos && game.world.getBlock(pos.x, pos.y, pos.z) === B.uchidashi ? 'うちだし箱' : 'チェスト') : kind === 'hearth' ? 'まもりの灯' : kind === 'ench' ? 'ちからの台' : kind === 'trade' ? 'こうかん：' + VJOBS[ent.vs & 3] : '持ち物';
+    this.enchS = null; $('bSort').hidden = creative || kind === 'trade' || kind === 'ench' || kind === 'furnace' || kind === 'hearth'; $('bStash').hidden = kind !== 'chest'; $('scrNotes').hidden = kind !== 'inv'; { const pk = kind === 'chest' && ent && ent.pk; $('bPack').hidden = creative || !(pk || (kind === 'inv' && player.pack.length)); $('bPack').textContent = pk ? 'もどる' : 'しょいこ'; if (pk) $('bStash').hidden = false; }
     const hasRec = (kind === 'inv' && !creative) || kind === 'table';
     $('recipes').style.display = hasRec ? '' : 'none';
     $('screen').classList.toggle('wide2', creative); $('screen').classList.toggle('norec', !hasRec && !creative);   // 画面の形（マスの大きさの決め方）
@@ -530,7 +530,7 @@ const ui = {
       const o = mk(''); o.id = 'enchOpts';
     } else if (kind === 'hearth') { const o = mk(''); o.id = 'hearthBox'; o.addEventListener('click', (e) => { const b = e.target.closest('.btn'); if (b) this.hearthGo(b.dataset.a); }); this.paintHearth();
     } else if (kind === 'trade') { const o = mk(''); o.id = 'tradeOpts'; this.tradeT = 0;
-    } else if (kind === 'chest') { const g = mk('grid9'); for (let i = 0; i < 27; i++) this.addSlot(g, { t: 'chest', a: ent.items, i }); }
+    } else if (kind === 'chest') { const g = mk('grid9'); for (let i = 0; i < ent.items.length; i++) this.addSlot(g, { t: 'chest', a: ent.items, i }); }
     for (let i = 9; i < 36; i++) this.addSlot($('scrInv'), { t: 'inv', a: player.inv, i });
     for (let i = 0; i < 9; i++) this.addSlot($('scrHot'), { t: 'inv', a: player.inv, i });
     $('scrHelp').textContent = touchSt.touchUsed ? 'タップで持つ・置く ／ 長押しで半分だけ持つ・1こだけ置く' : 'クリックで持つ・置く ／ 右クリックで半分・1こ ／ Shift+クリックでまとめて移す';
@@ -643,7 +643,7 @@ const ui = {
   // 荷物の整理：同じ物を まとめて、種類ごとに ならべる（手もとの9つは さわらない）
   sortNow() {
     if (!this.screen || player.cursor) return; const c = this.screen === 'chest';
-    if (c) { sortStacks(this.ent.items, 0, 27); game.world.touch(this.entPos.x, this.entPos.y, this.entPos.z); } else sortStacks(player.inv, 9, 36);
+    if (c) { sortStacks(this.ent.items, 0, this.ent.items.length); if (this.entPos) game.world.touch(this.entPos.x, this.entPos.y, this.entPos.z); } else sortStacks(player.inv, 9, 36);
     player.invDirty = true; sfx('sort', 0.6); this.refresh(); for (const r of this.slots) if ((c ? r.t === 'chest' : r.t === 'inv' && r.i > 8) && this.getS(r)) { r.el.classList.remove('popin'); void r.el.offsetWidth; r.el.classList.add('popin'); }
   },
   // チェストに もう入っている種類の物だけ、持ち物から まとめて しまう
@@ -651,9 +651,9 @@ const ui = {
     if (this.screen !== 'chest' || player.cursor) return; const A = this.ent.items, has = new Set(A.filter(q => q).map(q => q.id)); let k = 0;
     for (let i = 9; i < 36; i++) { const s = player.inv[i]; if (!s || !has.has(s.id)) continue; const n0 = s.n, max = maxStack(s.id);
       if (max > 1 && !s.d) for (const o of A) if (o && o.id === s.id && !o.d && o.n < max && s.n > 0) { const m = Math.min(s.n, max - o.n); o.n += m; s.n -= m; }
-      for (let j = 0; j < 27 && s.n > 0; j++) if (!A[j]) { A[j] = { id: s.id, n: s.n, d: s.d }; s.n = 0; }
+      for (let j = 0; j < A.length && s.n > 0; j++) if (!A[j]) { A[j] = { id: s.id, n: s.n, d: s.d }; s.n = 0; }
       k += n0 - s.n; if (s.n <= 0) player.inv[i] = null; }
-    if (k) { player.invDirty = true; game.world.touch(this.entPos.x, this.entPos.y, this.entPos.z); sfx('chest', 0.6); ui.toast(k + 'こ しまった', 2); } else { sfx('deny', 0.4); ui.toast('同じ種類の物が チェストに ない', 2); }
+    if (k) { player.invDirty = true; if (this.entPos) game.world.touch(this.entPos.x, this.entPos.y, this.entPos.z); sfx('chest', 0.6); ui.toast(k + 'こ しまった', 2); } else { sfx('deny', 0.4); ui.toast('同じ種類の物が チェストに ない', 2); }
     this.refresh();
   },
   // ---------- まもりの灯 ----------
@@ -698,7 +698,7 @@ const ui = {
     };
     const def = ITEMS[s.id];
     if (r.t === 'inv') {
-      if (this.screen === 'chest') putArr(this.ent.items, 0, 27);
+      if (this.screen === 'chest') putArr(this.ent.items, 0, this.ent.items.length);
       else if (this.screen === 'furnace') {
         const k = SMELT[s.id] ? 'in' : FUEL[s.id] ? 'fuel' : null;
         if (k) { const o = this.ent[k]; if (!o) { this.ent[k] = { id: s.id, n: s.n, d: s.d }; s.n = 0; } else if (o.id === s.id && !o.d) { const m = Math.min(s.n, maxStack(s.id) - o.n); o.n += m; s.n -= m; } }

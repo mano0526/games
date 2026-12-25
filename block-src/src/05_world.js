@@ -92,8 +92,23 @@ function shapeParts(sh, meta, mask, big) {
 }
 // からくりの物の形：[箱, 絵の名前（なければ そのブロックの絵）, 光るか]。1つ目の箱が えらぶ枠・当たり判定
 const _karaCache = new Map();
+// くらしの物の形。もとの形は 南（+Z）を向いた絵で、f＝向いているほう へ 90度ずつ まわす。[0] は「えらぶ枠」だけの箱、[4] が真の箱は 当たり判定にも使う
+function kaguParts(id, meta) {
+  const W = BLOCKS[id].wall, f = W ? ((meta & 3) + 2) & 3 : meta & 3, D = 'planks_spruce', O = 'planks_oak', K = 'k_dark', Wh = 'wool_white'; let L;
+  const rot = (b) => { for (let i = 0; i < f; i++) { const [x0, y0, z0, x1, y1, z1] = b; b = [16 - z1, y0, x0, 16 - z0, y1, x1]; } return b; };
+  // 面データの座標は 1/16マスの整数だけ（小数は 切りすてられて 面が重なり、ちらつく）
+  if (id === B.isu) L = [[[2, 0, 2, 14, 17, 14], 'none'], [[2, 7, 2, 14, 9, 14], O, 0, 0, 1], [[2, 9, 2, 4, 17, 4], D], [[12, 9, 2, 14, 17, 4], D], [[4, 14, 2, 12, 16, 3], O], [[4, 10, 2, 12, 12, 3], O], [[3, 0, 3, 5, 7, 5], D], [[11, 0, 3, 13, 7, 5], D], [[3, 0, 11, 5, 7, 13], D], [[11, 0, 11, 13, 7, 13], D]];
+  else if (id === B.sofa) L = [[[0, 0, 1, 16, 15, 15], 'none'], [[0, 1, 1, 16, 4, 14], D, 0, 0, 1], [[2, 4, 5, 14, 8, 15], null, 0, 0, 1], [[1, 4, 1, 15, 15, 5], null, 0, 0, 1], [[0, 4, 2, 2, 11, 15], null], [[14, 4, 2, 16, 11, 15], null], [[3, 8, 5, 8, 12, 7], Wh], [[1, 0, 2, 3, 1, 4], K], [[13, 0, 2, 15, 1, 4], K], [[1, 0, 11, 3, 1, 13], K], [[13, 0, 11, 15, 1, 13], K]];
+  else if (id === B.tsukue) L = [[[0, 0, 0, 16, 15, 16], 'none'], [[0, 13, 0, 16, 15, 16], O, 0, 0, 1], [[2, 11, 2, 14, 13, 14], D], [[1, 0, 1, 3, 13, 3], D], [[13, 0, 1, 15, 13, 3], D], [[1, 0, 13, 3, 13, 15], D], [[13, 0, 13, 15, 13, 15], D]];
+  else if (id === B.tana) L = [[[0, 3, 0, 16, 14, 6], 'none'], [[0, 5, 0, 16, 7, 6], O], [[1, 2, 0, 3, 5, 4], D], [[13, 2, 0, 15, 5, 4], D], [[0, 13, 0, 16, 14, 1], D], [[0, 7, 0, 1, 13, 1], D], [[15, 7, 0, 16, 13, 1], D]];
+  else if (id === B.gaku) L = [[[1, 1, 0, 15, 15, 2], 'none'], [[2, 2, 0, 14, 14, 1], Wh], [[1, 1, 0, 15, 2, 2], null], [[1, 14, 0, 15, 15, 2], null], [[1, 2, 0, 2, 14, 2], null], [[14, 2, 0, 15, 14, 2], null]];
+  else if (id === B.tokei) L = [[[3, 0, 0, 13, 16, 5], 'none'], [[3, 1, 0, 13, 15, 3], null], [[3, 1, 3, 4, 15, 4], null], [[12, 1, 3, 13, 15, 4], null], [[4, 7, 3, 12, 14, 4], Wh], [[4, 6, 3, 12, 7, 4], O], [[4, 14, 3, 12, 15, 4], null], [[5, 1, 3, 11, 2, 4], K], [[2, 15, 0, 14, 16, 5], O], [[2, 0, 0, 14, 1, 5], O]];
+  else if (id === B.ueki) L = [[[4, 0, 4, 12, 7, 12], 'none'], [[5, 0, 5, 11, 5, 11], null, 0, 0, 1], [[4, 5, 4, 12, 7, 5], null], [[4, 5, 11, 12, 7, 12], null], [[4, 5, 5, 5, 7, 11], null], [[11, 5, 5, 12, 7, 11], null], [[5, 5, 5, 11, 6, 11], 'dirt']];
+  else L = [[[2, 0, 2, 14, 13, 14], 'none'], [[2, 0, 2, 14, 2, 14], null, 0, 0, 1], [[4, 2, 4, 12, 11, 12], null, 0, 0, 1], [[2, 11, 2, 14, 13, 14], null, 0, 0, 1], [[4, 13, 4, 12, 14, 12], 'wool_red']];
+  return L.map(q => [rot(q[0]), q[1], q[2], q[3], q[4]]);
+}
 function karaParts(id, meta) {
-  const k = id * 256 + meta; let r = _karaCache.get(k); if (r) return r; const on = meta & 8, f = meta & 7;
+  const k = id * 256 + meta; let r = _karaCache.get(k); if (r) return r; if (BLOCKS[id].kagu) { r = kaguParts(id, meta); _karaCache.set(k, r); return r; } const on = meta & 8, f = meta & 7;
   const at = (a) => f === 4 ? a : [0, 1, 2, 3].indexOf(f) < 0 ? a : ((x0, y0, z0, x1, y1, z1) => {   // 床での形を かべに たおす（y＝かべから はなれる向き、z＝上下）
     const lo = 16 - z1, hi = 16 - z0; return f === 0 ? [x0, lo, 16 - y1, x1, hi, 16 - y0] : f === 2 ? [x0, lo, y0, x1, hi, y1] : f === 1 ? [y0, lo, x0, y1, hi, x1] : [16 - y1, lo, x0, 16 - y0, hi, x1]; })(...a);
   if (id === B.lever) r = [[at([5, 0, 4, 11, 3, 12])], ...(on ? [[4, 3], [3, 5], [2, 7], [1, 9]] : [[10, 3], [11, 5], [12, 7], [13, 9]]).map(([z, y], i) => [at([7, y, z - 0, 9, y + 2, z + 2]), i === 3 ? (on ? 'k_on' : 'k_red') : 'planks_spruce', i === 3 && on])];
@@ -149,7 +164,7 @@ function collisionBoxes(id, meta, mask) {
     case S_BED: return [[0, 0, 0, 1, 0.5625, 1]];
     case S_DOOR: return [doorBox(meta)];
     case S_FLAT: return [[0, 0, 0, 1, 0.02, 1]];
-    case S_KARA: return SOLID[id] ? [karaParts(id, meta)[0][0].map(v => v / 16)] : BOX_NONE;
+    case S_KARA: return BLOCKS[id].kagu ? (SOLID[id] ? karaParts(id, meta).filter(q => q[4]).map(q => q[0].map(v => v / 16)) : BOX_NONE) : SOLID[id] ? [karaParts(id, meta)[0][0].map(v => v / 16)] : BOX_NONE;
     default: return BOX_NONE;
   }
 }
@@ -509,6 +524,7 @@ class World {
     if (SHAPE[id] === S_LANTERN) return (meta & 1) ? SOLID[this.getBlock(x, y + 1, z)] === 1 : SOLID[below] === 1;   // つるすか、置くか
     switch (b.support) {
       case 'kara': { const h = KARA.mount(meta); return OPAQUE[this.getBlock(x + h[0], y + h[1], z + h[2])] === 1; }   // レバー・ボタン：ついている面
+      case 'wall': { const d = F4[meta & 3]; return OPAQUE[this.getBlock(x + d[0], y, z + d[1])] === 1; }
       case 'hang': { const up = this.getBlock(x, y + 1, z); return up === id || OPAQUE[up] === 1; }        // 天井から さがる
       case 'stack': return below === id || OPAQUE[below] === 1;                                              // 重ねられる
       case 'cling': for (let d = 0; d < 6; d++) if (OPAQUE[this.getBlock(x + DX6[d], y + DY6[d], z + DZ6[d])]) return true; return false;   // どこかの面に くっつく

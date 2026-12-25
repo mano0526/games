@@ -357,6 +357,8 @@ function drawHuman(world, model, p, x, y, z) {
   m4Translate(_hm, x, y, z); m4RotY(_mr, p.yaw); m4Mul(_hm, _hm, _mr);
   if (p.sleeping) { m4Translate(_mr, 0, 0.22, -0.9); m4Mul(_hm, _hm, _mr); m4RotX(_mr, Math.PI / 2); m4Mul(_hm, _hm, _mr); }
   const rt = p.sleeping ? 0 : (p.rideC | 0) & 3, gl = !!p.gliding && !p.sleeping && !rt;   // 乗っている／滑空している
+  const seat = !rt && !p.sleeping && ((p.rideC | 0) & 256);   // いすに すわっている
+  if (seat) { m4Translate(_mr, 0, -0.62, 0); m4Mul(_hm, _hm, _mr); }
   if (rt) { m4Translate(_mr, 0, RIDE_SIT[rt], 0); m4Mul(_hm, _hm, _mr); }
   m4Scale(_mr, sc, sc, sc); m4Mul(_hm, _hm, _mr);
   const sk = p.sleeping ? 0 : gl ? 1 : (p.swim || 0), run = p.sprinting && !p.sleeping ? 1 : 0, st = R.time * 5.5;   // sk＝泳ぎの度合い、run＝走っている
@@ -373,6 +375,7 @@ function drawHuman(world, model, p, x, y, z) {
     else if (id === 'leg0') rx = sw * (0.9 + run * 0.3) + (gl ? 0 : sk * Math.sin(st * 1.7) * 0.5);
     else if (id === 'leg1') rx = -sw * (0.9 + run * 0.3) - (gl ? 0 : sk * Math.sin(st * 1.7) * 0.5);
     if (rt && (id === 'leg0' || id === 'leg1')) { rx = rt === 3 ? -0.4 : -1.45; rz = (id === 'leg0' ? -1 : 1) * (rt === 3 ? 0.55 : 0.1); }   // すわる（ウマは またがる）
+    if (seat && (id === 'leg0' || id === 'leg1')) { rx = -1.5; rz = (id === 'leg0' ? -1 : 1) * 0.06; } else if (seat && id === 'arm0') rx = -0.45;
     if (gl && (id === 'arm0' || id === 'arm1')) { rx = 0.05; rz = (id === 'arm0' ? -1 : 1) * 0.3; }                                      // うでを 広げる
     let M = _hm;
     if (rx || rz || oy || oz) {
@@ -388,6 +391,10 @@ function drawHuman(world, model, p, x, y, z) {
       const wr = 0.74 * r, wg = 0.8 * g, wb = 0.98 * b;
       if (gl) { addColorBox(dynCol, M, -18, 13, 2.1, -1, 23.5, 2.9, wr, wg, wb, 1); addColorBox(dynCol, M, 1, 13, 2.1, 18, 23.5, 2.9, wr, wg, wb, 1); addColorBox(dynCol, M, -18, 12, 2.0, -12, 13, 3.0, wr * 0.8, wg * 0.8, wb * 0.85, 1); addColorBox(dynCol, M, 12, 12, 2.0, 18, 13, 3.0, wr * 0.8, wg * 0.8, wb * 0.85, 1); }
       else { addColorBox(dynCol, M, -3.6, 12.6, 2.1, -0.3, 23, 3.1, wr, wg, wb, 1); addColorBox(dynCol, M, 0.3, 12.6, 2.1, 3.6, 23, 3.1, wr, wg, wb, 1); }
+    }
+    if (id === 'body' && ((p.rideC | 0) & 192) === 128) {   // しょいこ：せなかの 木のわくと 荷物
+      const B2 = (p.rideC & 512) ? 1 : 0, q = (x0, y0, z0, x1, y1, z1, c) => addColorBox(dynCol, M, x0, y0, z0, x1, y1, z1, c[0] * r, c[1] * g, c[2] * b, 1), WD = [0.42, 0.28, 0.16], CL = [0.74, 0.6, 0.38], RP = [0.86, 0.78, 0.58];
+      q(-3.4, 12, 2.1, -2.6, 24.4 + B2, 3, WD); q(2.6, 12, 2.1, 3.4, 24.4 + B2, 3, WD); q(-3.8, 13, 3, 3.8, 21.4 + B2 * 2, 6 + B2, CL); q(-4, 15, 2.9, 4, 15.8, 6.2 + B2, RP); q(-4, 19, 2.9, 4, 19.8, 6.2 + B2, RP); q(-3.6, 21.4 + B2 * 2, 3, 3.6, 23.4 + B2 * 2, 5.6, [0.62, 0.24, 0.2]);
     }
     if (p.armorC) {   // 身につけている防具：体のまわりに 少し大きい箱を かぶせる（かぶとは 顔の前を あける）
       const ac = p.armorC, bb = pt.b, box = (mi, x0, y0, z0, x1, y1, z1, k) => { const c = ARMOR_RGB[mi - 1], q = k || 1; if (c) addColorBox(dynCol, M, x0, y0, z0, x1, y1, z1, c[0] * r * q, c[1] * g * q, c[2] * b * q, 1); };   // k＝ふちどり用に 少し暗く

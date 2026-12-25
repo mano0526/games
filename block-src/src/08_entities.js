@@ -1429,7 +1429,7 @@ function drawHoshi(world, e, x, y, z, alpha) {
 const RIDE_EYE = { boat: 1.15, cart: 1.2, horse: 2.28 }, RIDE_T = ['', 'boat', 'cart', 'horse'];
 function rideRec(e) { return { t: e.type, hp: e.hp, c: e.color | 0, s: e.saddle ? 1 : 0, tm: e.tamer || null, n: e.tameN | 0, yaw: e.yaw }; }
 // ほかの人・自分の姿に そえる 番号：下2ビット＝乗り物、その上3ビット＝ウマの毛色、32＝くら、64＝ソラの羽を つけている
-function rideCode(p) { const r = p.ride, a = p.armor[1]; return (r ? RIDE_T.indexOf(r.t) | ((r.c & 7) << 2) | (r.s ? 32 : 0) : 0) | (a && ITEMS[a.id].glide ? 64 : 0); }
+function rideCode(p) { const r = p.ride, a = p.armor[1]; return (r ? RIDE_T.indexOf(r.t) | ((r.c & 7) << 2) | (r.s ? 32 : 0) : 0) | (a && ITEMS[a.id].glide ? 64 : 0) | (p.pack.length ? 128 : 0) | (p.sit ? 256 : 0) | (p.pack.length > 9 ? 512 : 0); }
 const _rideE = {};
 function drawRide(world, code, ryaw, wx, wy, wz, cam, walk, walkAmp) {
   const type = RIDE_T[code & 3]; if (!type) return;

@@ -573,12 +573,13 @@ function addBoxPart(buf, m, q, tl, r, g, b, a) {
     for (let k = 0; k < 4; k++) { m4Point(_v3, m, p[k * 3] / 16 - 0.5, p[k * 3 + 1] / 16 - 0.5, p[k * 3 + 2] / 16 - 0.5); buf.v(_v3[0], _v3[1], _v3[2], uv[k * 2] / 16, uv[k * 2 + 1] / 16, tl[f], r * sh, g * sh, b * sh, a); }
   }
 }
+const _tlc = {}; function _tlOf(k) { return _tlc[k] || (_tlc[k] = [0, 0, 0, 0, 0, 0].fill(TEX[k])); }   // 部品ごとに ちがう絵（家具）
 function addBlockCube(buf, m, id, r, g, b, a, meta) {
   const bl = BLOCKS[id]; if (!bl || !bl.tl) return;
   const tl = bl.tl;
   if (TINT[id]) { const c = TINT_RGB[TINT[id]]; r *= c[0]; g *= c[1]; b *= c[2]; }
   const parts = itemParts(id);
-  if (parts) { for (const q of parts) addBoxPart(buf, m, q, tl, r, g, b, a); return; }
+  if (parts) { for (const q of parts) addBoxPart(buf, m, q, q[6] ? _tlOf(q[6]) : tl, r, g, b, a); return; }
   for (let f = 0; f < 6; f++) {
     const sh = FACE_SHADE[f];
     for (let k = 0; k < 4; k++) {

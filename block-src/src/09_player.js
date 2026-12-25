@@ -8,7 +8,7 @@ class Player {
     this.x = 0; this.y = 80; this.z = 0; this.vx = 0; this.vy = 0; this.vz = 0; this.yaw = 0; this.pitch = 0;
     this.onGround = false; this.hitH = false; this.mode = 0; this.flying = false;
     this.hp = 20; this.food = 20; this.sat = 5; this.exh = 0; this.air = 300; this.dead = false;
-    this.inv = new Array(36).fill(null); this.armor = [null, null, null, null, null]; this.sel = 0; this.cursor = null;   // 防具4つ＋盾
+    this.inv = new Array(36).fill(null); this.armor = [null, null, null, null, null]; this.sel = 0; this.cursor = null; this.pack = []; this.sit = null;   // 防具4つ＋盾
     this.spawn = null; this.brk = null; this.brkDelay = 0; this.digN = 0; this.digT = 0; this.fish = {}; this.swingT = 0; this.cool = 0; this.useCool = 0; this.eating = 0; this.eatSnd = 0; this.equipT = 0;
     this.sneaking = false; this.sprinting = false; this.inWater = false; this.inLava = false; this.headIn = 0;
     this.fallDist = 0; this.hurtT = 0; this.regenT = 0; this.starveT = 0; this.stepAcc = 0; this.bob = 0; this.bobAmp = 0; this.jumpCd = 0;
@@ -33,6 +33,10 @@ class Player {
     const max = maxStack(id);
     if (max > 1 && !d) for (let i = 0; i < 36 && n > 0; i++) { const s = this.inv[i]; if (s && s.id === id && s.n < max && !s.d) { const k = Math.min(n, max - s.n); s.n += k; n -= k; } }
     for (let i = 0; i < 36 && n > 0; i++) if (!this.inv[i]) { const k = Math.min(n, max); this.inv[i] = { id, n: k, d: d || 0 }; n -= k; }
+    if (n > 0 && this.pack.length) {   // 手もとが いっぱいなら しょいこへ
+      const P = this.pack; if (max > 1 && !d) for (const s of P) if (s && s.id === id && s.n < max && !s.d && n > 0) { const k = Math.min(n, max - s.n); s.n += k; n -= k; }
+      for (let i = 0; i < P.length && n > 0; i++) if (!P[i]) { const k = Math.min(n, max); P[i] = { id, n: k, d: d || 0 }; n -= k; }
+    }
     this.invDirty = true;
     return n;
   }
@@ -40,6 +44,7 @@ class Player {
     if (id === I.xp_orb) return true;
     const max = maxStack(id);
     for (let i = 0; i < 36; i++) { const s = this.inv[i]; if (!s) return true; if (max > 1 && !d && s.id === id && s.n < max && !s.d) return true; }
+    for (const s of this.pack) if (!s || (max > 1 && !d && s.id === id && s.n < max && !s.d)) return true;
     return false;
   }
   tradeLeft(vs, i, max) { const r = this.trades[vs]; return r && r[0] === game.world.day ? Math.max(0, max - (r[i + 1] | 0)) : max; }
@@ -83,7 +88,7 @@ class Player {
     this.interact(world, dt);
     input.usePressed = input.breakPressed = false;
     this.sprintK = (this.sprintK || 0) + ((this.sprinting ? 1 : 0) - (this.sprintK || 0)) * Math.min(1, dt * 8);   // 走り出すと 画面が なめらかに広がる
-    const want = this.ride ? RIDE_EYE[this.ride.t] : this.gliding ? 0.6 : this.sneaking ? 1.47 : 1.62; this.eyeOff += (want - this.eyeOff) * Math.min(1, dt * 14);
+    const want = this.sit ? 0.98 : this.ride ? RIDE_EYE[this.ride.t] : this.gliding ? 0.6 : this.sneaking ? 1.47 : 1.62; this.eyeOff += (want - this.eyeOff) * Math.min(1, dt * 14);
     if (this.stepLift) { this.stepLift -= Math.max(this.stepLift * dt * 16, dt * 1.2); if (this.stepLift < 0.004) this.stepLift = 0; }
   }
   // ---- 乗り物 ----
@@ -240,6 +245,9 @@ class Player {
     if (inW && !this.inWater && this.vy < -4) { sfx('splash'); fxPuff(this.x, this.y + 0.5, this.z, 14, 0.7, 0.85, 1, { speed: 3, life: 0.6, grav: 12, up: 2 }); }
     this.inWater = inW; this.inLava = inL; this.headIn = FLUID[world.getBlock(fx, Math.floor(this.eyeY()), fz)];
     const ladder = SHAPE[feet] === S_LADDER || SHAPE[body] === S_LADDER;
+    if (this.sit) {   // いす・ソファ：動くと 立つ
+      if (this.sit.t > 6 && (l > 0.2 || jump || sneak)) HOME.stand(); else { this.vx = this.vy = this.vz = 0; this.fallDist = 0; this.sneaking = this.sprinting = false; this.onGround = true; return; }
+    }
     if (this.ride) {   // 乗り物：しゃがむ で おりる
       if (sneak && !this.sneakHold) this.dismount();
       else { if (!sneak) this.sneakHold = false; this.ridePhysics(world, dt, f, s, jump); return; }
@@ -538,6 +546,7 @@ class Player {
     if (t && !this.sneaking) { const b = BLOCKS[t.id]; if (b.interact) { this.swing(); this.interactBlock(world, t, b.interact); return true; } }
     if (!it) return false;
     if (def.tool && def.tool.type === 'lighter') return t ? this.useLighter(world, t) : false;
+    if (ITEMS[it.id].pack) { HOME.wear(it); return true; }
     if (it.id === I.takara_map) { takara.read(); return true; }
     if (def.vehicle) return this.useVehicle(world, it, def);
     if (def.bucket) return this.useBucket(world, it, def);
@@ -631,6 +640,8 @@ class Player {
       if (t.ny === 1 || (px === t.x && pz === t.z && py === t.y)) meta = 4; else if (t.ny === 0) meta = F4.findIndex(d => d[0] === -t.nx && d[1] === -t.nz); else return false;
       if (!world.hasSupport(id, meta, px, py, pz)) return false;
     } else if (id === B.hanten || id === B.okure) { if (!world.hasSupport(id, 0, px, py, pz)) return false; meta = lf; }
+    else if (BLOCKS[id].wall) { if (t.ny !== 0 || (px === t.x && pz === t.z)) { ui.toast('かべに つける物です', 2); return false; } meta = F4.findIndex(d => d[0] === -t.nx && d[1] === -t.nz); if (!world.hasSupport(id, meta, px, py, pz)) return false; }
+    else if (BLOCKS[id].kagu) meta = toward;
     else if (BLOCKS[id].support) { if (!world.hasSupport(id, 0, px, py, pz)) return false; }
     else if (BLOCKS[id].facing) meta = toward;
     else if (ISLEAF[id] || id === B.tomoshibi) meta = 1;
@@ -759,6 +770,7 @@ class Player {
     } else if (kind === 'trap') { world.setBlock(t.x, t.y, t.z, t.id, t.meta ^ 4, 1); sfxAt('door', t.x, t.y, t.z); }
     else if (kind === 'hearth') { ui.open('hearth', null, t); sfx('click'); }
     else if (kind === 'lever' || kind === 'button' || kind === 'okure' || kind === 'otobako') KARA.touch(world, t, kind, this);
+    else if (kind === 'kazaru') HOME.put(world, t); else if (kind === 'sit') HOME.sit(world, t);
     else if (kind === 'sign') ui.editSign(t.x, t.y, t.z);
     else if (kind === 'bed') {
       if (world.dim) { ui.toast('この世界では ねむれない（復活地点にも できない）'); sfx('deny', 0.4); return; }
@@ -844,14 +856,14 @@ class Player {
     if (this.hp <= 0) { this.hp = 0; this.die(source); }
   }
   die(source) {
-    if (this.ride) this.dismount(); this.gliding = false;
+    if (this.ride) this.dismount(); this.gliding = false; this.sit = null;
     this.dead = true; this.stats.deaths++; this.burnT = 0; this.gateT = 0; this.drawT = 0; this.autoBow = 0; this.blocking = false; this.webT = 0; for (const k in this.fx) this.fx[k] = 0;
     this.deathPos = { x: Math.floor(this.x), y: Math.floor(this.y), z: Math.floor(this.z) };
     let dropped = false;
     if (!game.rules.keep) {
-      const all = this.inv.concat(this.armor);
+      const all = this.inv.concat(this.armor, this.pack);
       for (const s of all) if (s) { const e = spawnDrop(this.x, this.y + 0.6, this.z, s.id, s.n, s.d || 0, (Math.random() - 0.5) * 4, 3 + Math.random() * 2, (Math.random() - 0.5) * 4, 40); if (e) e.life = 12000; dropped = true; }
-      this.inv.fill(null); this.armor = [null, null, null, null, null];
+      this.inv.fill(null); this.pack.fill(null); this.armor = [null, null, null, null, null];
       spawnXp(this.x, this.y + 0.6, this.z, Math.min(100, this.xpLv * 7)); this.xpLv = 0; this.xpPt = 0;   // 経験値も その場に落ちる（レベル×7、100まで）
     }
     this.invDirty = true; this.brk = null;
@@ -870,13 +882,14 @@ class Player {
   }
   serialize() {
     const day = game.world ? game.world.day : 0, tr = {}; for (const k in this.trades) if (this.trades[k][0] === day) tr[k] = this.trades[k];   // きょうの分だけ のこす
-    return { trades: tr, ride: this.ride, x: this.x, y: this.y, z: this.z, yaw: this.yaw, pitch: this.pitch, hp: this.hp, food: this.food, sat: this.sat, air: this.air, inv: this.inv, armor: this.armor, sel: this.sel, spawn: this.spawn, flying: this.flying, stats: this.stats, dead: this.dead, deathPos: this.deathPos, xpLv: this.xpLv, xpPt: this.xpPt, enchSeed: this.enchSeed, fx: this.fx, fish: this.fish };
+    return { trades: tr, ride: this.ride, x: this.x, y: this.y, z: this.z, yaw: this.yaw, pitch: this.pitch, hp: this.hp, food: this.food, sat: this.sat, air: this.air, inv: this.inv, pack: this.pack, armor: this.armor, sel: this.sel, spawn: this.spawn, flying: this.flying, stats: this.stats, dead: this.dead, deathPos: this.deathPos, xpLv: this.xpLv, xpPt: this.xpPt, enchSeed: this.enchSeed, fx: this.fx, fish: this.fish };
   }
   load(o) {
     for (const k of ['x', 'y', 'z', 'yaw', 'pitch', 'hp', 'food', 'sat', 'air', 'sel', 'spawn', 'flying', 'deathPos', 'xpLv', 'xpPt', 'enchSeed']) if (o[k] !== undefined) this[k] = o[k];
     if (o.fx) for (const k in this.fx) this.fx[k] = Math.max(0, Math.min(12000, o.fx[k] | 0));
     this.xpLv = Math.max(0, this.xpLv | 0); this.xpPt = Math.max(0, +this.xpPt || 0);
     if (o.inv) this.inv = o.inv.map(s => s ? { id: s.id, n: s.n, d: s.d || 0 } : null); while (this.inv.length < 36) this.inv.push(null);
+    if (Array.isArray(o.pack)) this.pack = o.pack.slice(0, 27).map(s => s && ITEMS[s.id] ? { id: s.id, n: s.n, d: s.d || 0 } : null);
     if (o.armor) this.armor = o.armor.map(s => s ? { id: s.id, n: s.n, d: s.d || 0 } : null); while (this.armor.length < 5) this.armor.push(null);   // 昔のセーブには 盾のマスがない
     if (o.stats) Object.assign(this.stats, o.stats);
     this.fish = {}; if (o.fish && typeof o.fish === 'object') for (const f of FISH) { const q = o.fish[f[0]]; if (Array.isArray(q)) this.fish[f[0]] = [q[0] | 0, +q[1] || 0]; }

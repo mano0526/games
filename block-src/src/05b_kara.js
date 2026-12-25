@@ -124,7 +124,7 @@ const KARA = {
     if (e && e.items && !blk) { i = e.items.findIndex(q => q && q.id === I.arrow); if (i < 0) i = e.items.findIndex(q => q); }
     if (i < 0) { this.snd('kclick', 0.6, x, y, z); return; }
     const s = e.items[i];
-    if (s.id === I.arrow) { const a = spawnShot(fx, y + 0.5, fz, d[0] * 32 + (Math.random() - 0.5), 1.6, d[1] * 32 + (Math.random() - 0.5), 5, 6); a.trap = true; a.ox = x + 0.5; a.oz = z + 0.5; netShot(a); }
+    if (s.id === I.arrow) { const a = spawnShot(fx, y + 0.5, fz, d[0] * 32 + (Math.random() - 0.5), 1.6, d[1] * 32 + (Math.random() - 0.5), 6, 6); a.trap = true; a.ox = x + 0.5; a.oz = z + 0.5; netShot(a); }
     else if (s.id === B.hajike_box) spawnPrimed(x + 0.5 + d[0], y, z + 0.5 + d[1], 50);
     else spawnDrop(fx, y + 0.4, fz, s.id, 1, s.d || 0, d[0] * 5, 2, d[1] * 5, 10);
     if (--s.n <= 0) e.items[i] = null; w.touch(x, y, z); if (ui.screen === 'chest' && ui.ent === e) ui.refresh();
