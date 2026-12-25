@@ -90,7 +90,7 @@ export class Match{
   if(this.opt.time&&this.t>=this.opt.time*60&&!this.over)this.finish();}
  bufIn(f,n){const p=f.in;for(const k of'abjgs')if(n[k]&&!p[k])f.buf[k]=7;else if(f.buf[k]>0&&this.stop<=0)f.buf[k]--;if(Math.abs(n.x)>.6&&Math.abs(p.x)<=.6)f.flick=6;else if(f.flick>0)f.flick--;f.dn1=n.y<-.6&&p.y>=-.6;f.pv=p;f.in={...n};}
  take(f,k){if(f.buf[k]>0){f.buf[k]=0;return true;}return false;}
- set(f,st){if(st==='guard'&&f.st!=='guard')f.pOk=this.t-(f.lastG??-99)>24&&(!f.cpu||this.rng.n()<[0,.05,.12,.25,.4][f.cpu-1]);f.st=st;f.t=0;}
+ set(f,st){if(st==='roll'||st==='spot'||st==='adodge')f.evn=(f.evn||0)+1;if(st==='guard'&&f.st!=='guard')this.emit('wup',{x:f.x,y:f.y+.95,f:f.i});if(st==='guard'&&f.st!=='guard')f.pOk=this.t-(f.lastG??-99)>24&&(!f.cpu||this.rng.n()<[0,.05,.12,.25,.4][f.cpu-1]);f.st=st;f.t=0;}
  plats(){return this.S.plats.map((p,i)=>({...p,y:p.lift?this.lift:p.y,id:i}));}
  atkMul(f){return(f.bare?.55:1)*(1+.35*(f.stone>0?1:f.edge))*(1+f.handi*.15);}
  start(f,id){const m=f.c.m[id];f.move=m;f.hitSet=new Set();f.chg=0;f.charging=!!(m.strong&&!m.super&&'SUD'.includes(id));this.set(f,'attack');f.landed=false;f.conn=false;if(Math.abs(f.in.x)>.4&&(!m.air||m.mv)&&id!=='ba')f.dir=sgn(f.in.x);if(m.super){f.gauge=0;this.emit('super',{f:f.i,x:f.x,y:f.y+1});this.stop=26;}if(m.name)this.emit('name',{f:f.i,name:m.name});this.emit('swing',{f:f.i,m:id});}
@@ -117,14 +117,14 @@ export class Match{
   case'air':
    if(this.tryAct(f,true))break;if(f.free&&false)break;
    if(f.jumps<c.jumps&&!f.free&&this.take(f,'j')){f.jumps++;f.vy=c.djump;f.vx=n.x*c.air;if(Math.abs(n.x)>.3)f.dir=sgn(n.x);f.t=0;f.flip=(f.flip||0)+1;this.emit('djump',{f:f.i,x:f.x,y:f.y});}
-   if(!f.airdodge&&!f.free&&this.take(f,'g')){f.airdodge=true;this.set(f,'adodge');f.inv=22;const l=Math.hypot(n.x,n.y);f.vx=l>.3?n.x/l*11:0;f.vy=l>.3?n.y/l*11:1;this.emit('dodge',{f:f.i,x:f.x,y:f.y+1});break;}
+   if(!f.airdodge&&!f.free&&this.take(f,'g')){f.airdodge=true;this.set(f,'adodge');f.inv=22;const l=Math.hypot(n.x,n.y);f.vx=l>.3?n.x/l*11:0;f.vy=l>.3?n.y/l*11:1;this.emit('dodge',{f:f.i,x:f.x,y:f.y+1,dir:sgn(f.vx)*(Math.abs(f.vx)>2)});break;}
    this.airMove(f,n);break;
   case'adodge':g=f.t<16?0:g*.8;if(f.t<16){f.vx*=.92;f.vy*=.92;}if(f.t>34)this.set(f,'air');break;
   case'land':fric(48);if(f.t>=(f.lag||3))this.set(f,'idle');break;
   case'guard':f.lastG=this.t;fric(50);f.guard-=.32;if(f.guard<=0){this.guardBreak(f);break;}
    if(f.buf.a>0||f.buf.b>0){if(this.tryAct(f,false))break;}
    if(this.take(f,'j')){this.set(f,'jsq');break;}
-   if(f.flick>0&&Math.abs(n.x)>.6){f.flick=0;f.rdir=sgn(n.x);this.set(f,'roll');f.inv=20;this.emit('dodge',{f:f.i,x:f.x,y:f.y+.6});break;}
+   if(f.flick>0&&Math.abs(n.x)>.6){f.flick=0;f.rdir=sgn(n.x);this.set(f,'roll');f.inv=20;this.emit('dodge',{f:f.i,x:f.x,y:f.y+.6,dir:f.rdir});break;}
    if(n.y>.6&&f.pv.y<=.6&&!(f.gstun>0)){this.set(f,'taunt');f.vx=0;this.emit('taunt',{f:f.i,x:f.x,y:f.y+1.2,ok:0});break;}
    if(f.dn1){this.set(f,'spot');f.inv=20;this.emit('dodge',{f:f.i,x:f.x,y:f.y+.6});break;}
    if(!n.g&&f.t>5&&(f.gstun||0)<=0)this.set(f,'idle');if(f.gstun>0)f.gstun--;break;
@@ -203,7 +203,7 @@ export class Match{
    for(const o of this.f){if(!this.foe(f,o)||o.st==='out'||f.hitSet.has(o.i))continue;const h=this.hurt(o);
     for(let q=0;q<m.hb.length;q++){const b=m.hb[q],rx=f.bare&&!m.grab?clamp(b[0],-1,1):b[0],bx=f.x+f.dir*rx*(f.c.h/1.8)**.5,by=f.y+b[1]*(f.c.h/1.8);const yy=clamp(by,h.y0,h.y1);if(Math.hypot(bx-h.x,by-yy)<b[2]+h.r){const tip=f.c.tip&&b[0]>0&&Math.abs(o.x-f.x)>b[0]*.92&&q===0;const shaft=f.c.mori&&!f.bare&&!m.grab&&!m.super&&b[0]>=1.2&&Math.abs(o.x-f.x)<1.3;this.land(f,o,m,(bx+h.x)/2,(by+yy)/2,tip?1.4:shaft?.72:1);break;}}}}}
  land(f,o,m,x,y,mul=1,src=null){if(this.show)return;f.hitSet.add(o.i);const am=src?src.mul:this.atkMul(f);let d=m.d*mul*am*(1+f.chg/60*.45);if(f.c.combo){if(m.strong||m.id==='n3')d*=1+Math.min(8,f.combo)*.07;}
-  if(o.inv>0){if(!m.grab)this.emit('miss',{x,y});return;}
+  if(o.inv>0){if(['roll','spot','adodge'].includes(o.st)&&o.ev!==o.evn){o.ev=o.evn;o.gauge=Math.min(100,o.gauge+4);this.emit('evade',{x:o.x,y:o.y+1,f:o.i});}else if(!m.grab)this.emit('miss',{x,y});return;}
   if(m.grab){if(o.ground===null||o.dead||['held','hold','throw','hit','ledge','down'].includes(o.st))return;this.hold(f,o);return;}
   if(o.st==='attack'&&o.move.counter&&o.t>=o.move.st&&o.t<o.move.st+o.move.ac){const cm={...o.move,d:Math.max(9,d*1.25),a:40,b:9,g:12,id:'cn'};this.emit('counter',{f:o.i,x:o.x,y:o.y+1});o.dir=sgn(f.x-o.x)||1;o.inv=20;o.t=o.move.st+o.move.ac;if(!src){this.land(o,f,cm,(f.x+o.x)/2,f.y+1,1);}return;}
   const dir=src?sgn(src.vx)||src.dir:m.id==='ba'?-f.dir:(Math.abs(o.x-f.x)>.5&&m.hb.length>1&&!m.shot?sgn(o.x-f.x):f.dir);
