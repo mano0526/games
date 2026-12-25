@@ -1,0 +1,7 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const pg=await b.newPage({viewport:{width:640,height:360}});const er=[];pg.on('pageerror',e=>er.push(e.stack.slice(0,400)));pg.on('console',m=>/error|warn/.test(m.type())&&er.push(m.text().slice(0,200)));
+await pg.goto('http://127.0.0.1:8899/himori.html?test=1&q=low');await pg.waitForFunction('window.ready',null,{timeout:50000});
+console.log(JSON.stringify(await pg.evaluate((CH)=>{const {G,S,I,step,start}=__hm,o={};G.skip=1;const A=[15,47,79,104,136];
+let t=performance.now();G.ch=+CH;start(0,1);o.first=Math.round(performance.now()-t);t=performance.now();G.ch=0;start(0,1);o.back=Math.round(performance.now()-t);G.ch=+CH;start(0,1);
+const w=G.w;o.C=w.C.length;o.bam=(w.lay.I.bambooA||[]).length;o.J=w.lay.J.length;o.kids=S.sc.children.length;
+// 道の通りぬけ：始めから社まで まっすぐ歩けるか
+G.fight=0;G.en.forEach(e=>e.c.pos.z=400);const h=G.h;let st=0,n=0,min=9,bad=[];const B=I.tk;while(h.pos.z<147&&n++<6000){G.en.forEach(e=>{e.c.pos.z=400;e.s='idle'});G.fight=0;const dx=__pathX(h.pos.z+1.5)-h.pos.x;G.cy=Math.atan2(dx,1.5);B.my=1;const z=h.pos.z;step(1/60);if(Math.abs(h.pos.z-z)<.005&&n>30){st++;if(bad.length<5)bad.push([+h.pos.x.toFixed(1),+z.toFixed(1)])}min=Math.min(min,h.pos.y)}o.walk={end:+h.pos.z.toFixed(1),sec:Math.round(n/60),st,bad,min:+min.toFixed(2)};return o},process.argv[2]||1)));console.log(er.length?er:'エラーなし');await b.close()})()
