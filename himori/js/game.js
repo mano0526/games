@@ -301,7 +301,7 @@ export class Game{
       const near=nr&&nd<9&&this.fight;if(near){if(h.dr!==1)this.draw();h.nd=0}else if((h.nd=(h.nd||0)+dt)>2.2&&h.dr===1){h.dr=0;Snd.sheath()}
       c.stance=c.drawn>.4?'chudan':'saya';c.carry=damp(c.carry,(run||(c.drawn<.5&&!near)||(!tg&&ml>.3))?1:0,9,dt);c.crouch=damp(c.crouch,0,8,dt)}
     else if(h.s==='saya'){// 納刀：危ないけれど、いちばん強い
-      h.sh+=dt;c.stance='saya';c.carry=damp(c.carry,0,16,dt);c.crouch=damp(c.crouch,.55,9,dt);if(h.sh>.16)h.ch=Math.min(1,h.ch+dt/.95*this.M.ch);this.addKi(dt*.42);if(h.ch>=1&&!h.rd){h.rd=1;Snd.ready();const b=V(),t=V();this.fx.glint(p=>p.copy(c.sayaPose().p),0,.4)}
+      h.sh+=dt;c.stance='saya';c.carry=damp(c.carry,0,16,dt);c.crouch=damp(c.crouch,.55,9,dt);if(h.sh>.16)h.ch=Math.min(1,h.ch+dt/.95*this.M.ch);this.addKi(dt*.42);if(h.ch>=1&&!h.rd){h.rd=1;Snd.ready();this.inp.rumble(35,0,.35);const b=V(),t=V();this.fx.glint(p=>p.copy(c.sayaPose().p),0,.4)}
       v.copy(wd).multiplyScalar(this.fight?1.45:2.3);if(tg){ya=Math.atan2(tg.c.pos.x-h.pos.x,tg.c.pos.z-h.pos.z);turn=12}else if(ml>.1){ya=Math.atan2(wd.x,wd.z);turn=6}
       if(!H.saya){if((ft=this.finT(wd))&&ft.s==='idle')this.finish1(ft);else if(h.sh>.10)this.release();else h.s='move'}}
     else if(h.s==='guard'){c.stance='guard';c.carry=damp(c.carry,0,16,dt);c.crouch=damp(c.crouch,.25,9,dt);v.copy(wd).multiplyScalar(1.7);if(tg){ya=Math.atan2(tg.c.pos.x-h.pos.x,tg.c.pos.z-h.pos.z);turn=14}if(!H.grd){h.s='move'}}
@@ -359,7 +359,7 @@ export class Game{
     this.tt+=rdt;this.tr=Math.max(0,this.tr-rdt*1.7);const s=this.tr*this.tr*this.opt.shake,tt=this.tt;const nz=(a,b)=>Math.sin(tt*a+b)*.6+Math.sin(tt*a*1.73+b*2.1)*.4;c.position.addScaledVector(r,nz(71,1)*s*.13);c.position.y+=nz(83,3)*s*.13+Math.sin(tt*.8)*.006;
     c.lookAt(g.copy(c.position).add(f));c.rotateZ(nz(64,5)*s*.035);const fv=37.8-(h.s==='saya'?4.5*h.ch:0)+(h.s==='iai'?5:0)+(h.c.vel.length()>4.6?2.5:0);c.fov=this.snapCam?37.8:damp(c.fov,fv*(c.aspect<1.35?1.25:1),7,rdt);c.updateProjectionMatrix();c.updateMatrixWorld();this.snapCam=0}
   solid(p){const w=this.w;for(const c of w.C){if(c.hx===undefined||c.hx<1.7||c.hz<.6)continue;const a=p.x-c.x,b=p.z-c.z;if(Math.abs(a)>9||Math.abs(b)>9)continue;const u=a*c.c-b*c.s,v=a*c.s+b*c.c;if(Math.abs(u)<c.hx+.7&&Math.abs(v)<c.hz+.7&&p.y<w.height(c.x,c.z)+4.2)return 1}return 0}
-  onCue(e){// 1戦目だけ：光った時に時間をゆるめて、まねできるようにする
+  onCue(e){{const d=e.c.pos.distanceTo(this.h.pos);if(e.d.bow||d<6.5)e.red?this.inp.rumble(130,.4,.25,1):this.inp.rumble(55,0,.8,1)}// 1戦目だけ：光った時に時間をゆるめて、まねできるようにする
     if(this.arena===0&&this.stat.mikiri<1&&this.lvI<2&&this.h.s==='saya'&&e.dist<5.2){this.slow(.16,.55);this.ui.now(1)}}
   update(rdt){rdt=Math.min(rdt,.05);const I=this.inp;if(this.ku){I.p={};I.h={};I.r={};I.mv=[0,0]}let ts=1;if(this.slowT>0){this.slowT-=rdt;const u=this.slowT/this.slowD;ts=this.slowS+(1-this.slowS)*(u<.3?1-u/.3:0);if(this.slowT<=0)ts=1}if(this.stop>0){this.stop-=rdt;ts=0}
     // はじめの2回だけ：納めて待っていて 相手の刀が光ったら、時がゆるみ「離せ」と出る。覚えた人には出ない

@@ -49,7 +49,8 @@ export class Input{
     for(const [a] of ACT){const n=now[a]?1:0;this.p[a]=n&&!this.h[a];this.r[a]=!n&&this.h[a]?1:0;this.h[a]=n}}
   takeLook(){const l=[this.look[0],this.look[1]];this.look[0]=this.look[1]=0;return l}
   takeMenu(){return this.menu.splice(0)}
-  rumble(ms,s=.6,w=.4){try{const v=this.gp&&this.gp.vibrationActuator;if(this.dev==='pad'&&v)v.playEffect('dual-rumble',{duration:ms,strongMagnitude:s,weakMagnitude:w});else if(this.dev==='touch'&&navigator.vibrate)navigator.vibrate(Math.min(ms,60))}catch(e){}}
+  // k=1 は合図。強い振動の途中に 弱い振動が来ても 打ち消さない。vib 0なし/1弱め/2あり
+  rumble(ms,s=.6,w=.4,k=0){try{const g=[0,.5,1][this.vib??2];if(!g)return;const n=performance.now(),q=Math.max(s,w*.6)+(k?.3:0);if(n<(this.ru||0)&&q<this.rq)return;this.ru=n+ms;this.rq=q;s*=g;w*=g;const v=this.gp&&this.gp.vibrationActuator;if(this.dev==='pad'&&v)v.playEffect('dual-rumble',{duration:ms,strongMagnitude:s,weakMagnitude:w});else if(this.dev==='touch'&&navigator.vibrate)navigator.vibrate(Math.min(ms,60)*g)}catch(e){}}
   bind(kind,a,f){this.cap={k:kind,f:c=>{if(c!==null&&c!==undefined){const m=kind==='kb'?this.keys:this.pads;for(const k in m)m[k]=m[k].filter(x=>x!==c);m[a]=[c,...(m[a]||[])].slice(0,2);put(kind==='kb'?'hm_keys':'hm_pads',m)}f()}}}
   reset(){this.keys={...DK};this.pads={...DP};put('hm_keys',DK);put('hm_pads',DP)}
   label(a){if(this.dev==='pad'){const n=this.pads[a]&&this.pads[a][0];return n===undefined?'—':PN[n]||('B'+n)}const c=this.keys[a]&&this.keys[a][0];return c?kn(c):'—'}
