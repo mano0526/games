@@ -137,7 +137,7 @@ case'trial':back.length=0;if(M&&!M.demo||run){M=null;bg();AU.music('menu');}back
  case'back':if(scr==='sel'){show('title');bg();break;}{const p=back.pop()||'title';if(p==='sel'&&SEL)selShow();else show(p);}break;
  case'moves':{const h=scr==='sel'?SEL.s.find(s=>s&&s.key!==RK)?.key:M?.f.find(f=>!f.cpu)?.key;MK=FIGHTERS[h]?h:trK();open(a);break;}case'reload':location.reload();break;
  case'home':location.href=window.NetDB?NetDB.hub.home():'index.html';break;
- case'resume':back.length=0;if(lost){const p=run?.pl.find(p=>p.dev===lost);if(p&&lastDev&&!run.pl.some(q=>q.dev===lastDev))p.dev=lastDev;lost='';}if(LB&&(run.nf||run.nst!=null)){if(run.nf)run.pl[1].key=run.nf;if(run.nst!=null)run.want=run.nst;run.nf=null;run.nst=null;start();break;}show('play');break;case'retry':if(run.mode==='arcade'&&over)arc.lose++;start(true);break;case'easier':arc.ease++;start(true);break;case'next':arcNext();break;
+ case'resume':back.length=0;if(lost){const p=run?.pl.find(p=>p.dev===lost);if(p&&lastDev&&!run.pl.some(q=>q.dev===lastDev))p.dev=lastDev;lost='';}if(LB&&(run.nf||run.nst!=null)){if(run.nf)run.pl[1].key=run.nf;if(run.nst!=null)run.want=run.nst;run.nf=null;run.nst=null;start();break;}show('play');break;case'retry':if(run.mode==='arcade'&&over)arc.lose++;start(true);break;case'easier':arc.lose++;arc.ease++;arcStart();break;case'next':arcNext();break;
  case'title':back.length=0;arc=null;T=null;LB=null;M=null;bg();AU.music('menu');show('title');break;
  case'full':document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();break;
  case'keyreset':KM=structuredClone(DEFK);ls('keys',KM);show();break;case'thibi':for(const f of M.f)f.hibi=0;show('play');break;}}
