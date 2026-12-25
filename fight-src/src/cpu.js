@@ -37,7 +37,7 @@ export function cpu(S,i,m,rnd=Math.random){const p=S.f[i],o=S.f[1-i];if(S.ph!=='
   if(p.st==='block'){if(!m.q.length&&lv>=2&&bars>3.5&&hit(.01))return IM|fx(F);return m.q.length?fx(m.q.shift()):fx(m.keep&(B|D)||(hit([.5,.8,.95,0.96][lv])?B|D:0))}
   // 対空・スキへの反撃
   if(free&&o.y>330&&(o.st==='jump'||om?.air)&&d<1300&&o.vy<40&&hit([.02,.09,.3,.26][lv]+(lv===3?Math.min(.35,h.jp*.12):0)))return run(SP|D);
-  if(free&&om&&!om.air&&o.t>om.su+om.ac+2&&om.re-(o.t-om.su-om.ac)>6&&hit([.05,.18,.45,0.6][lv])){if(d<1450)return run(P2);if(d<2100)return run(gr?SP:SP|F)}
+  if(free&&om&&!om.air&&o.t>om.su+om.ac+2&&om.re-(o.t-om.su-om.ac)>6&&hit([.05,.18,.45,0.6][lv])){if(d<1450)return run(P2);if(d<2100&&!mv.f.proj)return run(gr?SP:SP|F);if(d<1850&&mv.f.proj&&om.re-(o.t-om.su-om.ac)>10)return run(D|P3)}
   // お祭りの 花火玉：相手がわへ なぐりとばす。もうすぐ はれつするなら はなれる
   if(free&&S.bm&&S.bm.y<900){const b=S.bm,e=(b.x-p.x)*p.f,q=240-b.t;if(b.o===1-i&&b.vx&&Math.abs(b.x-p.x)<1500&&hit([.03,.1,.25,.3][lv]))return run([B,14]);if(q<60&&Math.abs(b.x-p.x)<1300&&hit(.2))return run([b.x>p.x===p.f>0?B:F,10]);if(e>150&&e<1000&&hit([.02,.05,.1,.14][lv]))return run(P2);if(e>=1000&&e<2600&&q>90&&hit([.01,.02,.04,.05][lv]))return run([F,12])}
   if(m.q.length)return fx(m.q.shift());
@@ -52,9 +52,12 @@ export function cpu(S,i,m,rnd=Math.random){const p=S.f[i],o=S.f[1-i];if(S.ph!=='
   const r=rnd(),wait=n=>{m.t=([20,8,3,2][lv])+rnd()*n|0},go=(k,n)=>{m.keep=k;wait(n);return fx(k)},down=o.st==='down'||o.st==='up';
   // 達人：起きあがりに くせを ねらう（守る人は 投げ、なぐる人は 守って反撃、とぶ人は 落とす）
   if(lv===3&&down){if(d>820)return go(F,3);const k=o.aid*1e4+p.aid;if(o.st==='up'&&h.sd!==k){h.sd=k;const b=rate(h,'wb',W3),a=rate(h,'wa',W3);return r<b*.85?run([0,9],TH):r<b*.85+a*.8?run([B|D,24]):run([0,6],D|P2)}return 0}
-  if(lv===3&&d<1250&&r<.22){const lo=rate(h,'lo',['lo','hi']);if(Math.abs(lo-.5)>.15&&hit(.75))return run(lo>.5?F|P2:D|P1)}   // しゃがんで守る人には 中段、立って守る人には 下段
+  if(lv===3&&!mv.f.proj&&d<1250&&r<.22){const lo=rate(h,'lo',['lo','hi']);if(Math.abs(lo-.5)>.15&&hit(.75))return run(lo>.5?F|P2:D|P1)}   // しゃがんで守る人には 中段、立って守る人には 下段
+  // 遠くで戦う型（ワダツ）の達人：立って守る人・歩いてくる人には 下の弾、中くらいの間合いは しっぽ。（近くの くせ読みは 小技が遅くて 逆に負けるので しない。2026-12-25 に 700試合で確かめた）
+  if(lv===3&&mv.f.proj&&!down){const lo=rate(h,'lo',['lo','hi']),jp=h.jp>1.5;if(d>2400&&r<.45){m.keep=0;wait(20);return run(hit(jp?.25:.35+.4*(1-lo))?SP|F:SP)}
+    if(d>1450&&d<1950&&r<.30)return run(hit(.5)?D|P3:P3)}
   if(down&&d>1000)return go(F,8);
   if(d>2400){if(z&&r<(m.mood?.25:.5)){m.keep=0;wait(26);return mv.f.proj&&hit(.5)?run(SP|F):SP}if(lv&&bars>4&&r>.93)return run([PA,3],PA|F,0);if(!z&&r>.88&&d<3400)return run(SP|F);if(r>.8)return run([U|F,4]);if(r>.72)return run([F,2],0,0,[F,2]);return m.mood||r<.45?go(F,16):go(r<.6?B:0,14)}
   if(d>1500){if(r<.36)return go(F,10);if(r<.52)return go(B,9);if(r<.62)return mv.f.proj?(r<.55?run(SP|F):r<.59?run(P3):run(SP|B)):z?run(SP):run(SP|F);if(r<.72)return run([U|F,4]);if(lv&&bars>3&&r<.8)return run([PA,3],PA|F,0);if(r>.97&&bars>2)return run(IM);return go(0,8)}
-  if(d>1150){if(r<.28)return go(F,6);if(r<.42)return go(B|(hit(.5)?D:0),12);if(r<.62)return run(D|P2);if(r<.76)return run(P3);if(r<.82)return run(F|P2);if(r<.88)return run(SP|F);return go(0,6)}
+  if(d>1150){if(r<.28)return go(F,6);if(r<.42)return go(B|(hit(.5)?D:0),12);if(r<.62)return run(D|P2);if(r<.76)return run(P3);if(r<.82)return run(F|P2);if(r<.88)return run(mv.f.proj?SP|B:SP|F);return go(0,6)}
   m.keep=0;wait(12);if(o.st==='parry'||r<.14)return run([F,3],TH);if(r<.4)return run(P1);if(r<.55)return run(D|P1);if(r<.72)return run(P2);if(r<.78)return run(F|P2);if(r<.83)return run(D|P3);return go(B|D,14)}
