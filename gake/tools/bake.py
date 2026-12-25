@@ -1,6 +1,6 @@
 # chars.py の続き：軽いモデルに 色・凹凸・粗さ・金属・発光を 焼きつけて glb と webp を出す
 SZ=int(os.environ.get('SZ','2048')); t0=time.time()
-HEADP={'mask','helm','goggle','lens','resp','hood','skull','headwrap','eyes','face','mane','nose','fang'}
+HEADP={'mask','helm','goggle','lens','resp','hood','skull','headwrap','eyes','face','mane','nose','fang','kasa','kasacord'}
 lows=[]
 for p in PARTS:
     o=p['raw']; l=o.copy(); l.data=o.data.copy(); l.modifiers.clear(); s.collection.objects.link(l); n=sum(len(f.vertices)-2 for f in l.data.polygons)
