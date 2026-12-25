@@ -27,7 +27,7 @@ P=pack(lo); print('光の絵 1mあたり',round(lo,1),'画素',len(C))
 for d,(x,y,w,h,r) in zip(C,P): q=d['Q'][:,::-1] if r else d['Q']; d['lm']=(np.array([x,y])+.5+q*(np.array([w,h])-1))/LMR
 # --- 写し取り模型
 BUD=dict(concrete_road_barrier=7000,concrete_road_barrier_02=6000,fire_hydrant=7000,flood_lights=9000,cardboard_box_01=1800,exterior_aircon_unit=7000,covered_car=12600,industrial_storage_cart=9000,portable_generator=16000,old_tyre=1500,hand_truck=7000)
-if CFG.get('map')=='yard': BUD.update(concrete_road_barrier=2600,concrete_road_barrier_02=2600,industrial_storage_cart=5000,painted_wooden_bench=2500)   # 広いので 数が 多い
+if CFG.get('map') in(None,'yard'): BUD.update(concrete_road_barrier=2600,concrete_road_barrier_02=2600,industrial_storage_cart=5000,painted_wooden_bench=2500)   # 広いので 数が 多い
 KEEP=dict(fire_hydrant=lambda n:'aged' in n,metal_trash_can=lambda n:1,exterior_aircon_unit=lambda n:1,flood_lights=lambda n:'standing_double_a' in n)
 CENT={'fire_hydrant','flood_lights'}
 LIB={}; PM={}
