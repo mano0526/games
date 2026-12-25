@@ -10,7 +10,10 @@ export function initRig(bones){const id={};bones.forEach((b,i)=>id[b[0]]=i);cons
 // 銃の手の位置（銃の座標：x前 y左 z上）
 export const HOLD={ar:{R:{p:[-.128,-.030,-.040],f:[.96,.10,-.20],i:[.18,0,.98]},L:{p:[.205,.062,-.045],f:[.52,-.84,.10],i:[.83,.52,.12]},sight:.1045,eye:.17,hip:[.088,-.128,-.235],fc:[1.02,1.15,.62]},
  sg:{R:{p:[-.128,-.030,-.036],f:[.96,.10,-.20],i:[.18,0,.98]},L:{p:[.225,.062,-.052],f:[.50,-.85,.10],i:[.84,.50,.10]},sight:.0752,eye:.20,hip:[.092,-.118,-.25],fc:[1.02,1.15,.62]},
- sn:{R:{p:[-.122,-.032,-.030],f:[.95,.10,-.24],i:[.26,0,.96]},L:{p:[.245,.060,-.055],f:[.50,-.85,.12],i:[.84,.50,.08]},sight:.081,eye:.155,hip:[.095,-.118,-.26],fc:[1.0,1.1,.6]}};
+ sn:{R:{p:[-.122,-.032,-.030],f:[.95,.10,-.24],i:[.26,0,.96]},L:{p:[.245,.060,-.055],f:[.50,-.85,.12],i:[.84,.50,.08]},sight:.081,eye:.155,hip:[.095,-.118,-.26],fc:[1.0,1.1,.6]},
+ sm:{R:{p:[-.128,-.030,-.040],f:[.96,.10,-.20],i:[.18,0,.98]},L:{p:[.120,.058,-.062],f:[.52,-.82,.14],i:[.83,.52,.10]},sight:.091,eye:.19,hip:[.088,-.120,-.25],fc:[1.02,1.15,.62]},
+ mg:{R:{p:[-.128,-.030,-.040],f:[.96,.10,-.20],i:[.18,0,.98]},L:{p:[.195,.070,-.062],f:[.50,-.84,.14],i:[.84,.50,.10]},sight:.114,eye:.25,hip:[.098,-.150,-.27],fc:[1.02,1.15,.62]},
+ pi:{R:{p:[-.150,-.022,-.040],f:[.97,.12,-.16],i:[.15,0,.98]},L:{p:[-.128,.052,-.062],f:[.86,-.46,-.10],i:[.14,.05,.98]},sight:.0572,eye:.40,hip:[.075,-.120,-.37],fc:[1.02,1.15,.62]}};
 export class Rig{
  constructor(){const n=D.n;this.R=[];this.P=[];for(let i=0;i<n;i++){this.R.push(Q());this.P.push(V())}this.u=Array.from({length:n*3},()=>new T.Vector4());this.cv=[0,0];this.trig=0}
  pos(i){const p=D.par[i];return p<0?this.P[i]:this.P[i].copy(D.r[i]).sub(D.r[p]).applyQuaternion(this.R[p]).add(this.P[p])}
@@ -39,7 +42,7 @@ export class Gun{constructor(g,w,vm,sc=g.st){this.w=w;this.g=g;this.o=new T.Grou
  dispose(){this.o.removeFromParent();for(const t of this.tw||[])t.removeFromParent();for(const l of this.lens)l.removeFromParent()}}
 // 照準器のガラス：奥の点は 銃の向きに 浮かぶ
 const LFS=`precision highp float;in vec3 vP,vN,vR;out vec4 o;uniform vec3 cameraPosition,uFw,uUp;uniform float uDot,uBr;uniform samplerCube tEnv0;void main(){vec3 d=normalize(vP-cameraPosition);vec3 N=normalize(vN);float f=abs(dot(N,d));vec3 R=reflect(d,N);vec3 c=textureLod(tEnv0,R,2.).rgb*(.03+.4*pow(1.-f,4.))*vec3(.7,.8,1.1);float a=.05;if(uDot>.5&&vR.x<.1){vec3 s=cross(uFw,uUp);vec2 q=vec2(dot(d,s),dot(d,uUp))/max(dot(d,uFw),.01);float r=length(q);float w=fwidth(r)*1.1+1e-5;float p=smoothstep(.0016+w,.0016-w*.2,r)*3.+smoothstep(.0011+w,.0011-w,abs(r-.017))*.8*step(.0045,min(abs(q.x),abs(q.y))+step(.017,r)*1.);p+=exp(-r*r/.00001)*.6;c+=vec3(1.,.09,.02)*p*uBr;}o=vec4(c,a);}`;
-export function lensMat(g,w){const k='lens'+w;if(g.M[k])return g.M[k];return g.M[k]=g.mat(G.VS_GUN,LFS,{uVf:g.V.uVf,uFw:{value:V(0,0,-1)},uUp:{value:V(0,1,0)},uDot:{value:w==='ar'?1:0},uBr:{value:1}},{VM:1},{transparent:true,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,side:T.DoubleSide})}
+export function lensMat(g,w){const k='lens'+w;if(g.M[k])return g.M[k];return g.M[k]=g.mat(G.VS_GUN,LFS,{uVf:g.V.uVf,uFw:{value:V(0,0,-1)},uUp:{value:V(0,1,0)},uDot:{value:w==='ar'||w==='sm'||w==='mg'?1:0},uBr:{value:1}},{VM:1},{transparent:true,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,side:T.DoubleSide})}
 export const gunMatrix=(p,f,u,o=new T.Matrix4())=>{const x=f.clone().normalize(),y=V().crossVectors(u,x).normalize(),z=V().crossVectors(x,y);return o.makeBasis(x,y,z).setPosition(p)};
 const wrap=a=>{while(a>Math.PI)a-=6.2831853;while(a<-Math.PI)a+=6.2831853;return a};
 export class Body{ // 兵士ひとり
@@ -84,5 +87,5 @@ export class Body{ // 兵士ひとり
   r.out()}
 }
 const rnd_=a=>(Math.random()-.5)*2*a;
-export const MUZ={ar:[.56,0,.034],sg:[.53,0,.052],sn:[.885,0,.045]};
-export const EJ={ar:[.05,-.03,.034],sg:[.045,-.03,.03],sn:[.06,-.03,.045]};
+export const MUZ={sm:[.44,0,.034],mg:[.636,0,.036],pi:[.114,0,.036],ar:[.56,0,.034],sg:[.53,0,.052],sn:[.885,0,.045]};
+export const EJ={sm:[.05,-.022,.036],mg:[.06,-.028,.03],pi:[.018,-.014,.046],ar:[.05,-.03,.034],sg:[.045,-.03,.03],sn:[.06,-.03,.045]};

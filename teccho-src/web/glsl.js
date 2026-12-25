@@ -32,9 +32,9 @@ float D_(float nh,float a){float a2=a*a,d=nh*nh*(a2-1.)+1.;return a2/(PI*d*d+1e-
 float V_(float nv,float nl,float a){float a2=a*a;return .5/(nl*sqrt(nv*nv*(1.-a2)+a2)+nv*sqrt(nl*nl*(1.-a2)+a2)+1e-5);}
 vec3 spec(vec3 N,vec3 V,vec3 L,float rough,vec3 F0){vec3 H=normalize(V+L);float nl=max(dot(N,L),0.),nv=max(dot(N,V),1e-3),nh=max(dot(N,H),0.),vh=max(dot(V,H),0.);float a=max(rough*rough,.0016);return (F0+(1.-F0)*pow(1.-vh,5.))*D_(nh,a)*V_(nv,nl,a)*nl;}
 vec3 envB(vec3 F0,float r,float nv){vec4 c0=vec4(-1.,-.0275,-.572,.022),c1=vec4(1.,.0425,1.04,-.04);vec4 q=r*c0+c1;float a=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y;vec2 AB=vec2(-1.04,1.04)*a+q.zw;return F0*AB.x+AB.y;}
-uniform vec4 uCap[6];
-float capAO(vec3 P,vec3 N){float o=1.;for(int i=0;i<6;i++){if(uCap[i].w<=0.)continue;vec3 a=uCap[i].xyz;float y=clamp(P.y,a.y+.12,a.y+uCap[i].w);vec3 d=vec3(a.x,y,a.z)-P;float r2=dot(d,d);if(r2>4.)continue;float r=sqrt(r2);o*=1.-clamp(dot(N,d/r)*.6+.35,0.,1.)*clamp(.07/r2,0.,.75);}return o;}
-float capSh(vec3 P,vec3 L,float len){float o=1.;for(int i=0;i<6;i++){if(uCap[i].w<=0.)continue;vec3 a=uCap[i].xyz;vec2 q=a.xz-P.xz;float h=dot(L.xz,L.xz);float t=clamp(dot(q,L.xz)/max(h,1e-4),0.,len);float y=P.y+L.y*t;float d=length(P.xz+L.xz*t-a.xz);float v=smoothstep(a.y-.1,a.y+.1,y)*smoothstep(a.y+uCap[i].w+.1,a.y+uCap[i].w-.1,y);o*=1.-v*smoothstep(.34,.12,d)*smoothstep(.02,.3,t)*.9;}return o;}
+uniform vec4 uCap[8];
+float capAO(vec3 P,vec3 N){float o=1.;for(int i=0;i<8;i++){if(uCap[i].w<=0.)continue;vec3 a=uCap[i].xyz;float y=clamp(P.y,a.y+.12,a.y+uCap[i].w);vec3 d=vec3(a.x,y,a.z)-P;float r2=dot(d,d);if(r2>4.)continue;float r=sqrt(r2);o*=1.-clamp(dot(N,d/r)*.6+.35,0.,1.)*clamp(.07/r2,0.,.75);}return o;}
+float capSh(vec3 P,vec3 L,float len){float o=1.;for(int i=0;i<8;i++){if(uCap[i].w<=0.)continue;vec3 a=uCap[i].xyz;vec2 q=a.xz-P.xz;float h=dot(L.xz,L.xz);float t=clamp(dot(q,L.xz)/max(h,1e-4),0.,len);float y=P.y+L.y*t;float d=length(P.xz+L.xz*t-a.xz);float v=smoothstep(a.y-.1,a.y+.1,y)*smoothstep(a.y+uCap[i].w+.1,a.y+uCap[i].w-.1,y);o*=1.-v*smoothstep(.34,.12,d)*smoothstep(.02,.3,t)*.9;}return o;}
 float inShed(vec3 P){return smoothstep(-22.3,-21.8,P.x)*smoothstep(-5.6,-6.2,P.x)*smoothstep(-4.0,-4.6,P.z)*smoothstep(8.8,7.5,P.y);}
 vec4 sane(vec4 c){return c.r+c.g+c.b<1e4?vec4(max(c.rgb,0.),c.a):vec4(.02,.02,.02,c.a);}
 vec3 env(vec3 R,float r,vec3 P){float l=sqrt(r)*6.5;vec3 a=textureLod(tEnv0,vec3(R.x,R.y,R.z),l).rgb;float k=inShed(P);if(k>.0)a=mix(a,textureLod(tEnv1,R,l).rgb,k);a=mix(vec3(lum(a)),a,.62);return a/(1.+lum(a)*.32);}
