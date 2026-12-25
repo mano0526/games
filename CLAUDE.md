@@ -253,6 +253,9 @@
 - 2段ジャンプの宙返りは gfx.js の `pose`（体全体を腰の高さで回す。`f.flip` は回数）、着地の沈みは anim.js の `sink`（見た目だけ）。
 - ナギの髪は chars.py の `mane`（先細りの束を 約200本）、面は `wface`。bake.py の `HEADP` に 頭の部品名を足すと 絵の割り当てが細かくなる。
 - 初めての操作案内は `TUT`（localStorage `gk_tut`）。結果画面の立ち位置は `podium()`。
+- **ステージは2つ**（sim.js の `STAGES`。0＝潮鳴りの石橋、1＝雪夜の鐘楼）。試合ごとに `opt.stage` → `M.S`（ルール側は必ず `this.S`／`M.S` を見る。決め打ちしない）。見た目は gfx.js の `LOOK`（光・きり・絵の名前）と `loadStage(i)`（2つ目は タイトルを出したあとに 裏で読む）・`setStage(i)`。main.js の `start()` は 読み終わるまで待つ（`run.want` -1＝おまかせ・交互）。足す時は STAGES・LOOK・描画の道具・pack.py。
+- 鐘楼の絵：`night.py`（空・月・雪）、`stage2.py`（石や木の道具は stage.py の前半を読みこんで使う。Q=geo→stage2.glb、Q=hi→絵）、`far2.py`（Q=pano→env2.hdr）、鐘は chars.py の WHO=bell。大鐘のルールは `stepBell()`（出来事 bell／bellno／bellhit／bellok）。
+- 強さの確かめは COMの強さ 1〜5 の全部で見る（弱いCOMだけ ヒバナが71%勝っていたのを 見落としていた）。
 - Poly Haven は この環境から通信できない（許可が必要）。stage.py は GAKE_TEX に スキャン素材のフォルダー（floor／wall／rock。中に diff・rough・disp の画像）を渡すと それを使う。
 
 ## 残っている課題・案（ユーザーの要望順）

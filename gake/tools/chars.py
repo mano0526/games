@@ -29,7 +29,7 @@ def nz(P,f,seed=0):
     q=P*f+seed; x,y,z=q[...,0],q[...,1],q[...,2]
     return (np.sin(x+1.7*np.sin(y*.9+z*.4))+np.sin(y*1.13+1.4*np.sin(z*1.1+x*.5))+np.sin(z*.93+1.6*np.sin(x*.8+y*.7)))/3
 # ---- 骨 ----
-SCALE={'kurogane':1.13,'shigure':1.0,'hibana':.97,'nagi':.98,'lift':1}[WHO]; BK={'kurogane':1.28,'shigure':1.0,'hibana':1.0,'nagi':.97,'lift':1}[WHO]
+SCALE={'kurogane':1.13,'shigure':1.0,'hibana':.97,'nagi':.98,'lift':1,'bell':1}[WHO]; BK={'kurogane':1.28,'shigure':1.0,'hibana':1.0,'nagi':.97,'lift':1,'bell':1}[WHO]
 SH=.185*(1.18 if WHO=='kurogane' else 1); dr=A(.7071,0,-.7071); sL=A(SH,.012,1.445); eL=sL+dr*.285; wL=eL+dr*.255; fL=wL+dr*.17
 hL=A(.095,0,.945); kL=A(.112,-.012,.515); aL=A(.122,.018,.095); tL=A(.132,-.125,.03)
 BON={'hips':((0,0,.985),(0,0,1.10),None),'spine':((0,0,1.10),(0,.005,1.28),'hips'),'chest':((0,.005,1.28),(0,.02,1.50),'spine'),'neck':((0,.02,1.50),(0,.01,1.60),'chest'),'head':((0,.01,1.60),(0,.01,1.82),'neck')}
@@ -76,9 +76,9 @@ def along(P,a,b): a,b=A(*a),A(*b); d=b-a; return ((P-a)@d)/(d@d)
 def rng_(t,a,b,L): return np.maximum(a-t,t-b)*L
 def belt(P,z,o=.012,h=.022): return smax(shell(torso(P),o,.004),np.abs(P[...,2]-z-.02*P[...,1])-h,.004)
 def buckle(P,z,y): return np.maximum(box(P,(0,y,z),(.028,.006,.026),.005),-box(P,(0,y,z),(.017,.02,.015),.003))
-if WHO!='lift':
+if WHO not in('lift','bell'):
   part('boot',boot,(.0,-.24,-.02),(.24,.13,.42),'leather',['shin','foot'],1500,both=True)
-if WHO!='lift':
+if WHO not in('lift','bell'):
   part('glove',fist,wL-A(.09,.1,.15),wL+A(.20,.1,.08),'glove',['hand'],1500,.0028,both=True)
 if WHO=='shigure':
     part('shirt',lambda P:smax(U(.05,torso(P,.012),arm(P,.014),arm(mir(P),.014)),np.maximum(Zc(P,.93,1.535),np.maximum(along(P,eL,wL)-.75,along(mir(P),eL,wL)-.75)*.25),.01),(-.55,-.2,.88),(.55,.22,1.6),'indigo',['hips','spine','chest','armL','armR','foreL','foreR'],4200,.006,sim=.09)
@@ -234,6 +234,21 @@ if WHO=='lift':
     part('planks',planks,(-1.52,-1.25,-.13),(1.52,1.25,.03),'woodh',['hips'],3200,.012)
     part('beams',lambda P:np.minimum(box(P,(0,-.82,-.19),(1.52,.09,.095),.012),box(P,(0,.86,-.19),(1.52,.09,.095),.012))+.004*nz(P*A(1,9,9),5),(-1.6,-1.0,-.32),(1.6,1.0,-.06),'woodh',['hips'],1000,.011)
     part('bands',lambda P:np.minimum(np.minimum(box(P,(1.36,0,-.10),(.055,1.18,.20),.012),box(P,(-1.36,0,-.10),(.055,1.18,.20),.012)),1e9),(-1.5,-1.28,-.34),(1.5,1.28,.14),'iron',['hips'],700,.011)
+if WHO=='bell':
+    # 大鐘：底が z=1、高さ 2.35。たて・横の帯、上の だんの 突起、つく所の 花の座、龍の つり手
+    BZ=np.array([0,.06,.16,.45,1.0,1.5,1.72,1.86,1.95,2.0]); BR=np.array([.965,.985,.955,.885,.835,.800,.745,.62,.42,.0])
+    def bell(P):
+        x,y,z=P[...,0],P[...,1],P[...,2]-1; rr=np.hypot(x,y); a=np.arctan2(y,x); R=np.interp(z,BZ,BR); d=(rr-R)*.88; d=np.maximum(d,-z); d=np.maximum(d,z-2.0)
+        for zz,w,h in((.20,.022,.020),(.27,.010,.012),(.80,.014,.016),(.86,.026,.022),(.92,.014,.016),(1.40,.010,.013),(1.66,.018,.018)): d=smin(d,np.hypot((rr-R),(z-zz)*.7)-w-.004,.008)
+        q=np.abs(((a+math.pi/4)%(math.pi/2))-math.pi/4)*rr; v=np.maximum(np.maximum(rr-R-.017,np.abs(np.minimum(q,np.abs(q-.05)))-.012),np.maximum(.24-z,z-1.62)); d=smin(d,v,.007)
+        # 上の だんの 突起（1面 4×3）
+        aa=(a%(math.pi/2))/(math.pi/2)*6; ia=np.clip(np.floor(aa),1,4); da=(aa-ia-.5)*(math.pi/2/6)*rr; iz=np.clip(np.floor((z-1.44)/.075),0,2); dz=z-1.44-.075*(iz+.5); d=smin(d,np.sqrt(da**2+dz**2+((rr-R-.018)*.8)**2)-.030,.006)
+        # つく所
+        for s_ in(-1,1):
+            u=x; w=z-.86; k=np.hypot(u,w); th=np.arctan2(w,u); f=.135+.018*np.cos(th*8); d=smin(d,np.where(y*s_>0,np.maximum(k-f,np.abs(rr-R-.004)-.026),9),.008)
+        inn=np.maximum(rr-(R-.10),z-1.82); d=np.maximum(d,-inn); return d+.0035*nz(P,7)
+    part('bell',bell,(-1.06,-1.06,.96),(1.06,1.06,3.04),'bronze',['hips'],9000,.0125)
+    part('ryuzu',lambda P:np.minimum(np.minimum(np.maximum(np.abs(np.hypot(P[...,0]*.8,P[...,2]-3.06)-.21)-.055,np.abs(P[...,1])-.075+.02*np.sin(P[...,0]*22)),ell(P,(.27,0,3.04),(.10,.09,.085))),ell(P,(-.27,0,3.04),(.10,.09,.085)))+.006*np.sin(P[...,0]*48)*np.sin(P[...,2]*48),(-.46,-.2,2.92),(.46,.2,3.42),'bronze',['hips'],1400,.0095)
 # 武器（右手の にぎりに そわせる：骨 weapon は +Z 方向へのびる）
 GR=H(.062,0,-.026)*A(-1,1,1)
 WPN={'shigure':'blade','kurogane':'hammer'}.get(WHO)
@@ -287,6 +302,13 @@ def lacq(col,chip=(.10,.055,.03)):
         c=t.mix(.5,col,t.ramp(n,[(.3,.5),(.7,1.6)]),'MULTIPLY'); c=t.mix(t.m('MULTIPLY',sc,.18),c,(.35,.32,.30)); c=t.mix(ch,c,t.ramp(fine,[(.35,tuple(x*.4 for x in chip)),(.65,tuple(x*1.6 for x in chip))])); ro=t.m('ADD',t.m('ADD',.16,t.m('MULTIPLY',n,.30)),t.m('ADD',t.m('MULTIPLY',ch,.42),t.m('MULTIPLY',sc,.14)),clamp=True)
         return c,ro,0.0,t.m('ADD',t.m('MULTIPLY',n,1.6),t.m('MULTIPLY',ch,-1.1)),.0014
     return f
+def bronze(t,g,pt,ao,z,lc):
+    # 青銅：上から たれる 緑青、つかれた所と かどは 地金が光る
+    n=t.noise(g,3.2,12,.7,.5); fine=t.noise(g,42,9,.72); st=t.noise(t.vm('MULTIPLY',g,(9,9,.55)),1.0,9,.66,.4); cav=t.m('SUBTRACT',1,t.rng(ao,.45,.98)); ed=t.m('MULTIPLY',t.rng(pt,.512,.56),t.rng(t.noise(g,9,7,.7),.36,.52))
+    pa=t.rng(t.m('ADD',t.m('ADD',t.m('MULTIPLY',st,.62),t.m('MULTIPLY',n,.42)),t.m('ADD',t.m('MULTIPLY',cav,.16),t.m('MULTIPLY',fine,.14))),.56,.70); pa=t.m('MULTIPLY',pa,t.m('SUBTRACT',1,t.m('MULTIPLY',ed,.8)))
+    x=t.add('ShaderNodeSeparateXYZ',{0:g}); k=t.vm('LENGTH',t.vm('MULTIPLY',t.vm('ADD',g,(0,0,-1.86)),(1,0,1))); wr=t.rng(k,.24,.10); pa=t.m('MULTIPLY',pa,t.m('SUBTRACT',1,wr))
+    c=t.mix(.6,(.125,.078,.038),t.ramp(n,[(.3,.4),(.55,1.0),(.75,1.5)]),'MULTIPLY'); c=t.mix(t.m('MAXIMUM',t.m('MULTIPLY',ed,.75),t.m('MULTIPLY',wr,.7)),c,(.52,.35,.16)); c=t.mix(pa,c,t.ramp(fine,[(.3,(.028,.070,.056)),(.52,(.075,.175,.140)),(.72,(.20,.33,.265))]))
+    ro=t.m('ADD',t.m('ADD',.33,t.m('MULTIPLY',fine,.25)),t.m('SUBTRACT',t.m('MULTIPLY',pa,.38),t.m('MULTIPLY',wr,.12)),clamp=True); return c,ro,t.m('SUBTRACT',1,t.m('MULTIPLY',pa,.9)),t.m('ADD',t.m('MULTIPLY',n,2.2),t.m('ADD',t.m('MULTIPLY',fine,.5),t.m('MULTIPLY',pa,.5))),.0035
 def wrapf(t,g,pt,ao,z,lc):
     n=t.noise(g,15,9,.68); fi=t.noise(t.vm('MULTIPLY',g,(1,1,1)),260,4,.6); sw=t.m('FRACT',t.m('ADD',t.m('MULTIPLY',lc,1.0),t.m('MULTIPLY',t.noise(g,9,2),.9))); lip=t.rng(sw,.0,.10); c=t.ramp(n,[(.3,(.20,.155,.105)),(.52,(.44,.37,.275)),(.72,(.60,.53,.42))]); c=t.mix(t.m('MULTIPLY',t.m('SUBTRACT',1,lip),.8),c,(.06,.042,.028)); st=t.rng(t.noise(g,6,8,.7,.6),.55,.66); c=t.mix(t.m('MULTIPLY',st,.5),c,(.13,.085,.05)); return c,.93,0.0,t.m('ADD',t.m('MULTIPLY',sw,2.4),t.m('ADD',t.m('MULTIPLY',lip,1.2),t.m('MULTIPLY',fi,.7))),.0030
 def woodf(col,hi):
@@ -300,7 +322,7 @@ emi=lambda c,e:(lambda t,g,pt,ao,z,lc:(c,.4,0.0,0.0,.001,c,e))
 def hairf(t,g,pt,ao,z,lc):
     x=t.add('ShaderNodeSeparateXYZ',{0:g}); al=t.m('MULTIPLY',t.m('ADD',x.outputs[1],x.outputs[2]),7); ac=t.m('MULTIPLY',t.m('SUBTRACT',x.outputs[1],x.outputs[2]),120); v=t.add('ShaderNodeCombineXYZ',{0:t.m('MULTIPLY',x.outputs[0],170),1:al,2:ac}).outputs[0]
     st=t.noise(v,1.0,6,.62,.9); cl=t.noise(g,16,5,.6,.4); c=t.ramp(st,[(.30,(.16,.155,.15)),(.5,(.46,.45,.425)),(.70,(.78,.76,.71))]); c=t.mix(.45,c,t.ramp(cl,[(.3,.45),(.7,1.35)]),'MULTIPLY'); return c,t.m('ADD',.36,t.m('MULTIPLY',st,.30)),0.0,t.m('MULTIPLY',st,2.6),.0020
-for k,f in dict(hair=hairf,redlac=lacq((.30,.022,.012),(.34,.24,.13)),leather=leather((.075,.042,.024),(.17,.10,.058)),glove=leather((.040,.028,.021),(.10,.068,.046)),coat=leather((.092,.034,.022),(.20,.085,.05)),indigo=cloth((.018,.030,.066),(.048,.074,.135)),cloak=cloth((.030,.040,.058),(.068,.086,.115)),dark=cloth((.022,.021,.024),(.055,.052,.055)),crimson=cloth((.20,.018,.014),(.38,.055,.035)),jade=cloth((.024,.105,.080),(.06,.19,.145)),teal=cloth((.012,.13,.135),(.04,.25,.24)),cream=cloth((.36,.30,.215),(.55,.48,.37)),linen=cloth((.20,.16,.115),(.36,.30,.225)),quilt=quilt,iron=metal((.155,.150,.148),.42,.30),steel=metal((.56,.57,.60),.0,.13,.05,(.85,.86,.88)),brass=metal((.46,.27,.085),.22,.26,.35,(.88,.66,.32)),gold=metal((.46,.29,.10),.15,.28,.2,(.9,.7,.38)),lacquer=lacq((.014,.013,.016)),lacquerred=lacq((.30,.30,.285),(.05,.045,.04)),wrap=wrapf,wraph=cloth((.022,.035,.07),(.06,.085,.15)),woodmask=woodf((.15,.070,.034),(.30,.165,.085)),woodh=woodf((.13,.075,.038),(.26,.16,.085)),black=flat((.006,.006,.007),.6,0.0),ember=emi((1.0,.26,.04),5.0),lens=emi((1.0,.50,.09),2.4)).items(): mk(k,f)
+for k,f in dict(bronze=bronze,hair=hairf,redlac=lacq((.30,.022,.012),(.34,.24,.13)),leather=leather((.075,.042,.024),(.17,.10,.058)),glove=leather((.040,.028,.021),(.10,.068,.046)),coat=leather((.092,.034,.022),(.20,.085,.05)),indigo=cloth((.018,.030,.066),(.048,.074,.135)),cloak=cloth((.030,.040,.058),(.068,.086,.115)),dark=cloth((.022,.021,.024),(.055,.052,.055)),crimson=cloth((.20,.018,.014),(.38,.055,.035)),jade=cloth((.024,.105,.080),(.06,.19,.145)),teal=cloth((.012,.13,.135),(.04,.25,.24)),cream=cloth((.36,.30,.215),(.55,.48,.37)),linen=cloth((.20,.16,.115),(.36,.30,.225)),quilt=quilt,iron=metal((.155,.150,.148),.42,.30),steel=metal((.56,.57,.60),.0,.13,.05,(.85,.86,.88)),brass=metal((.46,.27,.085),.22,.26,.35,(.88,.66,.32)),gold=metal((.46,.29,.10),.15,.28,.2,(.9,.7,.38)),lacquer=lacq((.014,.013,.016)),lacquerred=lacq((.30,.30,.285),(.05,.045,.04)),wrap=wrapf,wraph=cloth((.022,.035,.07),(.06,.085,.15)),woodmask=woodf((.15,.070,.034),(.30,.165,.085)),woodh=woodf((.13,.075,.038),(.26,.16,.085)),black=flat((.006,.006,.007),.6,0.0),ember=emi((1.0,.26,.04),5.0),lens=emi((1.0,.50,.09),2.4)).items(): mk(k,f)
 # ---- 形にする ----
 def build(p):
     lo,hi=np.array(p['lo'],float),np.array(p['hi'],float); v=p['vox']; n=np.ceil((hi-lo)/v).astype(int)+1; ax=[lo[i]+np.arange(n[i])*v for i in range(3)]; G=np.stack(np.meshgrid(*ax,indexing='ij'),-1); d=p['f'](G); d=np.pad(d,1,constant_values=.05); V,F,_,_=marching_cubes(d,0); V=(V-1)*v+lo; F=F[:,::-1]
@@ -333,7 +355,7 @@ if MODE=='view':
     # 武器を 手もとへ
     for p in PARTS:
         if p.get('wpn'): p['raw'].location=(-1.2+.75,0,.95)
-    world_sky(s); sun(s,4.5); fl=mesh_obj('f',[(-9,-9,0),(9,-9,0),(9,9,0),(-9,9,0)],[(0,1,2,3)],material('g')[0]); setup(s,1100,1100,40); camera(s,(-1.6,-4.6,1.35),(.02,0,.93),28 if not WPN else 30); render(s,OUT+f'/v_{WHO}.png')
+    world_sky(s); sun(s,4.5); fl=mesh_obj('f',[(-9,-9,0),(9,-9,0),(9,9,0),(-9,9,0)],[(0,1,2,3)],material('g')[0]); setup(s,1100,1100,40); camera(s,(-1.6,-4.6,1.35),(.02,0,.93),28 if not WPN else 30) if WHO!='bell' else camera(s,(-2,-7,1.9),(0,0,2.1),28); render(s,OUT+f'/v_{WHO}.png')
     camera(s,(-.35,-1.7,1.62),(0,0,1.5),30); s.render.resolution_x=s.render.resolution_y=700; render(s,OUT+f'/vf_{WHO}.png')
 else:
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'bake.py')).read())
