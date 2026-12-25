@@ -1,10 +1,10 @@
 // 試合：兵士・武器・AI・陣地（描画とは 出来事 ev() で つながる。画面なしでも動く）
 import {Phys,Nav,cl,mix,rnd} from './phys.js';import {Nades,GR} from './gear.js';import {Support,SK} from './support.js';import {ATT} from './feat.js';import {lawNow} from './rules.js';import {Lane,Quick} from './range.js';import {Wave,Range,Tags,Siege,Duel,SG,LAD,LADN,ladAt} from './modes.js';
 export const WP={ // 強みと弱みを はっきり分ける（均さない）
- ar:{n:'AR-17',jp:'突撃銃',mag:30,res:150,rpm:690,dmg:27,head:2,fall:[24,45,.72],hip:.030,ads:.0016,adsT:.20,rec:[.0088,.0034],rel:2.05,relE:2.5,mv:.95,adsF:52,auto:1,pel:1,snd:62,blo:.0042},
- sg:{n:'M12',jp:'散弾銃',mag:7,res:35,rpm:76,dmg:16,head:1.35,fall:[8.5,20,.2],hip:.050,ads:.036,adsT:.17,rec:[.042,.010],rel:.50,mv:1.03,adsF:60,auto:0,pel:9,snd:60,blo:.01},
+ ar:{n:'AR-17',jp:'突撃銃',mag:30,res:150,rpm:690,dmg:27,head:2,fall:[20,40,.68],hip:.030,ads:.0016,adsT:.20,rec:[.0088,.0034],rel:2.05,relE:2.5,mv:.95,adsF:52,auto:1,pel:1,snd:62,blo:.0042},
+ sg:{n:'M12',jp:'散弾銃',mag:7,res:35,rpm:88,dmg:16,head:1.35,fall:[11,24,.3],hip:.042,ads:.028,adsT:.17,rec:[.042,.010],rel:.50,mv:1.03,adsF:60,auto:0,pel:9,snd:60,blo:.01},
  sn:{n:'R-7',jp:'狙撃銃',mag:5,res:25,rpm:44,dmg:92,head:3,fall:[80,120,.9],hip:.085,ads:.0003,adsT:.34,rec:[.050,.008],rel:2.7,relE:3.2,mv:.88,adsF:17,auto:0,pel:1,snd:80,blo:.02},
- sm:{n:'K-9',jp:'短機関銃',mag:32,res:160,rpm:860,dmg:23,head:1.7,fall:[12,25,.5],hip:.022,ads:.004,adsT:.15,rec:[.0062,.0042],rel:1.8,relE:2.25,mv:1.06,adsF:60,auto:1,pel:1,snd:13,blo:.0034,qt:1},
+ sm:{n:'K-9',jp:'短機関銃',mag:32,res:160,rpm:860,dmg:25,head:1.7,fall:[10,25,.5],hip:.022,ads:.004,adsT:.15,rec:[.0062,.0042],rel:1.8,relE:2.25,mv:1.06,adsF:60,auto:1,pel:1,snd:13,blo:.0034,qt:1},
  mg:{n:'MG-60',jp:'機関銃',mag:100,res:200,rpm:620,dmg:25,head:1.7,fall:[30,55,.8],hip:.066,ads:.0040,adsT:.42,rec:[.0110,.0066],rel:4.4,relE:4.9,mv:.80,adsF:50,auto:1,pel:1,snd:75,blo:.0022,cs:.36},
  pi:{n:'P-11',jp:'拳銃',mag:14,res:70,rpm:430,dmg:29,head:2.2,fall:[12,26,.55],hip:.022,ads:.0022,adsT:.13,rec:[.016,.005],rel:1.4,relE:1.65,mv:1.05,adsF:62,auto:0,pel:1,snd:48,blo:.006,swT:.36}};
 export const ORD=['ar','sm','sg','mg','sn'],ALL=[...ORD,'pi'];
