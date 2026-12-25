@@ -5,6 +5,8 @@ import {World,sky} from './world.js';
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 export class Stage{
   constructor(cv,ql){this.ql=ql;this.q={...Q[ql]};setRes({low:1,mid:1,high:2,ultra:4}[ql]);const R=this.R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',stencil:false});R.toneMapping=T.NoToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.info.autoReset=false;setAniso(Math.min(8,R.capabilities.getMaxAnisotropy()));
+    // 影だけの体（人物）は、影を作っている間だけ見せる
+    this.shs=new Set();const M=R.shadowMap,sr=M.render;M.render=(...a)=>{for(const m of this.shs)m.visible=true;try{sr.apply(M,a)}finally{for(const m of this.shs)m.visible=false}};
     this.sc=new T.Scene();this.cam=new T.PerspectiveCamera(37.8,16/9,.08,320);this.post=new Post(R);U.uNoise.value=tex('noise.png');U.uMossD.value=tex('moss_d.webp',1);
     const s=this.sun=new T.DirectionalLight(0xffffff,3);s.castShadow=true;s.shadow.mapSize.set(this.q.shadow,this.q.shadow);const c=s.shadow.camera;c.left=c.bottom=-25;c.right=c.top=25;c.near=1;c.far=120;s.shadow.bias=-.0006;s.shadow.normalBias=.035;s.shadow.radius=2.2;this.sc.add(s,s.target);
     this.sky=sky();this.sc.add(this.sky);this.dir=new T.Vector3(-.72,.44,.52).normalize();const fl=this.fill=new T.DirectionalLight(0xa9bfe0,2.3);fl.position.set(.5,.8,-1);this.sc.add(fl,fl.target);this.mood(0);this.scale=1}
