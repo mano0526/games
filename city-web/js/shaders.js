@@ -60,6 +60,9 @@ void main(){ vec3 p=position*uS, n=aN; vA=ivec4(aA+.5); vU= vA.x==6? aU/32000. :
 export const FS = COMMON + LIGHT + `
 in vec3 vW,vN,vL; in vec2 vU; in vec4 vC; flat in ivec4 vA; flat in vec4 vI; out vec4 o;
 uniform sampler2DArray uTC,uTN; uniform float uAC; uniform sampler2D uAt,uShop,uShopF,uShopA,uGraf,uLeaf,uCol,uAlp; uniform vec3 uPal[48]; uniform vec4 uSig; uniform float uKeep;
+#ifdef SKIN
+uniform vec4 uTop,uBot; uniform float uCut;
+#endif
 vec3 tintOf(int i){ return i==0?vec3(.62,.42,.34):i==1?vec3(1.05,.86,.72):i==2?vec3(.50,.46,.44):vec3(.86,.78,.60); }
 vec4 wall(vec2 m,int L,vec3 N,out vec3 n){ float sc=L==0?.62:L==1?.42:L==2?.34:.4; vec3 u=vec3(m*sc,float(L)); vec3 t=texture(uTN,u).xyz*2.-1.; vec3 T=normalize(cross(vec3(0.,0.,1.),N)+vec3(1e-4,0.,0.)); vec3 B=cross(N,T); n=normalize(N+(T*t.x+B*t.y)*.85); vec3 c=texture(uTC,u).rgb; c*=c; float g=texture(uNoise,m*.031).r, g2=texture(uNoise,vec2(m.x*.21,m.y*.017)).g; c*=mix(.62,1.12,g)*mix(1.,.66,smoothstep(.5,.72,g2)); return vec4(c,1.); }
 // 部屋の中を奥行きつきで見せる
@@ -83,7 +86,7 @@ void main(){
  vec3 bk=vC.rgb*vC.rgb*4.; vec3 c=vec3(0.); float a=1., cv=1.; float D=distance(e,vW);
 #ifdef SKIN
  float al=texture(uAlp,vU).r; if(b==3||b==5){ if(uAC>.5){ cv=clamp((al-.42)/max(fwidth(al),1e-3)+.5,0.,1.); if(cv<.02) discard; } else if(al<.42) discard; } if(dot(N,V)<0.) N=-N;
- vec3 al3=texture(uCol,vU).rgb; al3*=al3; float A=mix(.25,1.,vC.r); float ro=.55; vec3 nn=texture(uNoise,vU*9.).rgb-.5; if(b==1){ N=normalize(N+nn*.45); ro=.62; al3*=mix(.62,1.,smoothstep(1.6,1.2,vL.z)); } if(b==0){ al3*=mix(vec3(1.),vec3(.52,.50,.52),vC.g*.85); ro=.38; N=normalize(N+nn*.10); } if(b==3) ro=.5; if(b==4) ro=.06; if(b==2) ro=.25;
+ vec3 al3=texture(uCol,vU).rgb; al3*=al3; if(b==1){ vec4 tc=mix(uBot,uTop,smoothstep(uCut-.006,uCut+.006,vL.z)); float lu=dot(al3,vec3(.3,.6,.1)); al3=mix(al3,tc.rgb*clamp(lu/.09,.25,1.9),tc.a); } float A=mix(.25,1.,vC.r); float ro=.55; vec3 nn=texture(uNoise,vU*9.).rgb-.5; if(b==1){ N=normalize(N+nn*.45); ro=.62; al3*=mix(.62,1.,smoothstep(1.6,1.2,vL.z)); } if(b==0){ al3*=mix(vec3(1.),vec3(.52,.50,.52),vC.g*.85); ro=.38; N=normalize(N+nn*.10); } if(b==3) ro=.5; if(b==4) ro=.06; if(b==2) ro=.25;
  if(b==4&&al<.3) discard; Dy L=dyn(vW,N,V,ro); vec3 d=L.d; if(b==0){ Dy L2=dyn(vW,normalize(N+V*.4),V,1.); d=mix(d,L2.d,vec3(.55,.25,.18)); } float f=fres(max(dot(N,V),0.),.04); vec3 R=reflect(-V,N); float rim=pow(1.-max(dot(N,V),0.),3.); c=al3*d*A+(L.s*(b==0?.22:b==1?.07:b==3?.06:.3)+env(R,ro)*f*(b==1?.6:b==3?.5:1.1)+env(normalize(-V+N*.7),.7)*rim*.20)*A; c*=vI.rgb;
  a=uKeep;
 #else
@@ -146,7 +149,7 @@ void main(){
  else if(m==14){ vec3 n=normalize(vec3(texture(uNoise,vW.xy*1.3).rg-.5,.6)); vec3 g=mix(vec3(.045,.075,.028),vec3(.11,.14,.05),texture(uNoise,vW.xy*.9).b); g*=.6+.8*texture(uNoise,vW.xy*.07).r; c=g*(lm(vW.xy,0.)+head(vW,n))*1.2; }
  else if(m==17){ vec3 R=reflect(-V,N); if(h1(gl_FragCoord.xy)>.35+.5*fres(abs(dot(N,V)),.1)) discard; c=env(R,.05)*.6+.01; }
  else { // 塗装・金属・木・樹皮
-  bool met=m==8; vec3 bc=m==16?vec3(.05,.04,.032)*(.5+texture(uNoise,vec2(vU.x*2.,vU.y*.5)).r):uPal[b]; if(m==7&&b==40){ int k=int(vI.w+.5); bc=k==0?vec3(.35,.03,.025):k==1?vec3(.03,.09,.26):k==2?vec3(.50,.30,.03):vec3(.05,.22,.12); } float ro=met?.38:.42; vec3 nz=texture(uNoise,(vL.xy+vL.zx*.7)*.9).rgb; bc*=.72+.5*nz.r; if(ex==2) bc=mix(bc,vec3(.62,.58,.5),step(.5,fract(vU.x*1.1))); if(dot(N,V)<0.) N=-N; vec3 n=normalize(N+(nz-.5)*.10);
+  bool met=m==8; vec3 bc=m==16?vec3(.05,.04,.032)*(.5+texture(uNoise,vec2(vU.x*2.,vU.y*.5)).r):uPal[b]; if(m==7&&b==40){ int k=int(vI.w+.5); bc=k==0?vec3(.35,.03,.025):k==1?vec3(.03,.09,.26):k==2?vec3(.50,.30,.03):k==3?vec3(.05,.22,.12):k==4?vec3(.014,.014,.016):vec3(.42,.43,.44); } float ro=met?.38:.42; vec3 nz=texture(uNoise,(vL.xy+vL.zx*.7)*.9).rgb; bc*=.72+.5*nz.r; if(ex==2) bc=mix(bc,vec3(.62,.58,.5),step(.5,fract(vU.x*1.1))); if(dot(N,V)<0.) N=-N; vec3 n=normalize(N+(nz-.5)*.10);
   #ifdef INST
   float ao=vC.r; Dy L=dyn(vW,n,V,ro); vec3 R=reflect(-V,n); float F=fres(max(dot(n,V),0.),.04); vec3 er=env(R,ro); if(b==36){ er=env(R,.05); ro=.1; } if(b==37){ bc=vec3(.018); er*=.5; } c=met? bc*(L.d*.5+er*1.5+L.s)*ao : (bc*L.d+er*F*.9+L.s*.06)*ao; if(b==38) c*=.1; if(m==7&&b!=30&&ex==1&&uKeep<.5) a=uKeep;
   #else
