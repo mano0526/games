@@ -26,6 +26,9 @@ with sync_playwright() as p:
     h.evaluate("()=>{window.__g={};const E=__sv.sim.ev,p=E.push;E.push=function(...q){for(const v of q)window.__g[v[0]]=(window.__g[v[0]]||0)+1;return p.apply(this,q)}}"); g.evaluate("()=>{const S=__sv.sim;S.boss=S.spawn(5,-2,17.5);S.boss.st=1;S.boss.p.y=1.3;const e=S.spawn(9,6,8);e.p.y=3;S.got=S.need+1;S.gunB(0)}"); h.wait_for_timeout(1800); ok('灯り砲と オタカラが 相手に 届く', h.evaluate("(window.__g.gunB||0)>0&&__sv.sim.E.some(e=>e.k===9)&&__sv.sim.E.some(e=>e.k===5)"), h.evaluate('JSON.stringify(window.__g)')[:160])
     # 雷雲（部屋主が 印を きめる → 友だちの 画面にも 落ちる）
     h.evaluate("()=>{window.__g={}}"); g.evaluate("()=>{const S=__sv.sim;S.phase='play';S.pt=Math.max(S.pt,30);S.mod=3;S.bt=.1;S.P.forEach(p=>{if(!p.net)p.inv=9})}"); g.wait_for_timeout(7000); q = h.evaluate("[__sv.sim.mod,(window.__g.bolt||0),(__sv.V.storm||0)]"); ok('雷雲が 相手に 届く', q[0] == 3 and q[1] > 0 and q[2] > .3, q)
+    if '--s2' in sys.argv: # 吊り荷：友だちが 撃つ → 部屋主が 決める → 両方で 落ちる
+        for q in (g, h): q.evaluate("()=>{window.__g={};const S=__sv.sim;S.P.forEach(p=>{if(!p.net)p.inv=99});if(S.ld&&!S.slave){S.ld.st=0;S.ld.hp=110;S.ld.t=0;S.phase='play';S.pt=Math.max(S.pt,30)}}")
+        h.wait_for_timeout(700); h.evaluate("()=>{const S=__sv.sim;S.cutL(150,S.mine)}"); g.wait_for_timeout(2500); q = [x.evaluate("[__sv.sim.ld.st,(window.__g.ldc||0)]") for x in (g, h)]; ok('友だちが 吊り荷を 落とせる', q[0][0] >= 3 and q[1][0] >= 3 and q[1][1] >= 1, q)
     print('通信 バイト/秒', g.evaluate("(()=>{const o=__sv.sim.pack;let n=0;const p=__sv.sim.pack.bind(__sv.sim);__sv.sim.pack=()=>{const k=p();window.__n=(window.__n||0)+JSON.stringify(k).length;return k}})()") or '', end=' '); time.sleep(3); print(g.evaluate('Math.round((window.__n||0)/3)'))
     if '--leave' in sys.argv:
         i = B['me']; h.close(); g.wait_for_timeout(1500); ok('ぬけた人は COMに', g.evaluate(f'__sv.sim.P[{i}].com'))

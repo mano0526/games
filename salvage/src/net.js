@@ -7,7 +7,7 @@ const RING = 24, GAP = .1, LATE = .24, r3 = v => typeof v === 'number' ? Math.ro
 const Z = { mx: 0, mz: 0, fire: false, swim: false, jump: false, at: null };
 // 自分のキャラの できごと（どの端末からも 送る）／世界の できごと（部屋主だけ 送る）
 const OWN = new Set(['ink', 'fire', 'wind', 'dive', 'rise', 'plop', 'jump', 'land', 'roll', 'down', 'splash', 'revive', 'toss', 'blast', 'sp', 'spw', 'ray', 'whirl', 'slop']);
-const WLD = new Set(['hit', 'clang', 'break', 'kill', 'boom', 'rope', 'pick', 'egg', 'throw', 'deliver', 'quota', 'snarl', 'bite', 'bell', 'rear', 'dash', 'thud', 'gurgle', 'fuse', 'spit', 'bash', 'slam', 'roar', 'horde', 'big', 'boss', 'start', 'clear', 'tide', 'gone', 'gunB']);
+const WLD = new Set(['hit', 'clang', 'break', 'kill', 'boom', 'rope', 'pick', 'egg', 'throw', 'deliver', 'quota', 'snarl', 'bite', 'bell', 'rear', 'dash', 'thud', 'gurgle', 'fuse', 'spit', 'bash', 'slam', 'roar', 'horde', 'big', 'boss', 'start', 'clear', 'tide', 'gone', 'gunB', 'ldc', 'ldf']);
 const enc = a => a.map(v => Array.isArray(v) ? v.map(r3) : v && typeof v === 'object' ? '@' + v.id : r3(v));
 class Track { // 届いた記録を 少しおくれて なめらかに読む
   constructor() { this.a = []; }
@@ -56,15 +56,15 @@ export class Host extends NetSim {
   revive(s, by) { if (!s.net) return super.revive(s, by); if (!s.down || this.vis) return; s.down = false; s.hold = 1; if (by >= 0) this.score[by].r++; this.e('revive', s.i, by); }
   fell(s) { this.score[s.i].dn++; for (let i = 0; i < s.carry; i++) this.egg(s.p.x, s.p.y + .6, s.p.z, 1); s.carry = 0; }
   fin(ok, why) { super.fin(ok, why); this.out.push(['FIN', JSON.stringify({ ok, why, over: this.over, res: this.res, score: this.score, total: this.total, kills: this.kills, got: this.got })]); }
-  on(seat, e) { const k = e[0]; if (k === 'h') { const q = this.E.find(q => q.id === e[1]); if (q) this.hit(q, clamp(+e[2] || 0, 0, 600), seat, e[3], e[4], e[5], e[6], e[7], e[8], e[9] || undefined); } else if (k === 'rv') { const m = this.P[e[1]]; if (m) this.revive(m, seat); } else if (OWN.has(k)) this.show(e); }
+  on(seat, e) { const k = e[0]; if (k === 'h') { const q = this.E.find(q => q.id === e[1]); if (q) this.hit(q, clamp(+e[2] || 0, 0, 600), seat, e[3], e[4], e[5], e[6], e[7], e[8], e[9] || undefined); } else if (k === 'rv') { const m = this.P[e[1]]; if (m) this.revive(m, seat); } else if (k === 'ld') this.cutL(clamp(+e[1] || 0, 0, 200), seat); else if (OWN.has(k)) this.show(e); }
   world() { }
   pack() {
-    const k = super.pack(); k.s = this.P.filter(s => !s.net).map(s => this.row(s)); k.c = this.P.map(s => s.carry); k.w = [this.phase, this.pt, this.wave, this.got, this.need, this.water, this.total, this.t, this.mod].map(r3); k.g = this.eg.map(g => [g.id, r3(g.x), r3(g.y), r3(g.z), g.st]);
+    const k = super.pack(); k.s = this.P.filter(s => !s.net).map(s => this.row(s)); k.c = this.P.map(s => s.carry); k.w = [this.phase, this.pt, this.wave, this.got, this.need, this.water, this.total, this.t, this.mod].map(r3); if (this.ld) k.L = [this.ld.st, this.ld.t, this.ld.h].map(r3); k.g = this.eg.map(g => [g.id, r3(g.x), r3(g.y), r3(g.z), g.st]);
     const odd = this.sn & 1; k.i = this.E.filter(e => !KIND[e.k].big && (e.id & 1) === odd).map(e => e.id); k.E = this.E.filter(e => KIND[e.k].big || (e.id & 1) !== odd).map(e => [e.id, e.k, e.p.x, e.p.y, e.p.z, e.yaw, e.st, e.t, e.jaw, e.ink, Math.ceil(e.hp), (e.climb ? 1 : 0) | (e.gr ? 2 : 0) | (e.wet ? 4 : 0), Math.ceil(Math.max(0, e.sh)), e.bs || 0].map(v => Math.round(v * 100) / 100)); return k;
   }
 }
 export class Client extends NetSim {
-  constructor(L, o) { super(L, o); this.P.forEach((s, i) => { s.com = !o.seats[i]; }); this.hs = now(); }
+  constructor(L, o) { super(L, o); this.slave = 1; this.P.forEach((s, i) => { s.com = !o.seats[i]; }); this.hs = now(); }
   fwd(k, a) { return super.fwd(k, a) && (k !== 'revive' || a[2] === -2) && !(this.nf && (k === 'ink' || k === 'splash')); }
   heard(i) { if (i === this.o.hostSeat) this.hs = now(); }
   step(dt, In) {
@@ -72,12 +72,12 @@ export class Client extends NetSim {
     for (const s of this.P) if (s === me) { const c = s.carry; s.I = In[s.i] || Z; this.stepP(s, s.I, dt); if (!s.down) s.carry = c; } else this.netP(s, dt);
     if (!me.sub && !me.down) { for (const b of this.P) { if (b === me || b.sub) continue; const x = me.p.x - b.p.x, z = me.p.z - b.p.z, d = Math.hypot(x, z); if (d < .5 && d > .001 && Math.abs(me.p.y - b.p.y) < 1) { me.p.x += x / d * (.5 - d) * .4; me.p.z += z / d * (.5 - d) * .4; } } }
     { const g = this.goal, p = me.p; if (Math.abs(p.y - g.y) < 1.1 && (this.phase === 'play' || this.phase === 'ready')) { const x = p.x - g.x, z = p.z - g.z, u = 1.32 - Math.abs(x), v = 1 - Math.abs(z); if (u > 0 && v > 0) u < v ? p.x += Math.sign(x || 1) * u : p.z += Math.sign(z || 1) * v; } }
-    this.foes(dt); this.stepB(dt); this.stepO(dt); this.stepV(dt); const all = this.P; this.P = [me]; this.solo = 1; this.stepS(dt); this.stepR(dt); this.solo = 0; this.P = all; for (const g of this.eg) { const k = 1 - Math.exp(-14 * dt); g.x += (g.tx - g.x) * k; g.y += (g.ty - g.y) * k; g.z += (g.tz - g.z) * k; }
+    this.foes(dt); this.stepL(dt); this.stepB(dt); this.stepO(dt); this.stepV(dt); const all = this.P; this.P = [me]; this.solo = 1; this.stepS(dt); this.stepR(dt); this.solo = 0; this.P = all; for (const g of this.eg) { const k = 1 - Math.exp(-14 * dt); g.x += (g.tx - g.x) * k; g.y += (g.ty - g.y) * k; g.z += (g.tz - g.z) * k; }
   }
   stepS(dt) { this.nf = 1; super.stepS(dt); this.nf = 0; }
   foes(dt) { const t = now(); this.E = this.E.filter(e => !e.dead && !(e.gone && t > e.gone + .4)); for (const e of this.E) { e.age += dt; e.flash = Math.max(0, e.flash - dt * 7); const q = e.tl.get(); if (!q) continue; const [A, B, u, h] = q, v = Math.min(1, u), x = e.p.x, z = e.p.z; e.p.x = lerp(A[2], B[2], u); e.p.y = lerp(A[3], B[3], u); e.p.z = lerp(A[4], B[4], u); e.yaw = A[5] + wrap(B[5] - A[5]) * v; e.vx = (B[2] - A[2]) / (h || GAP); e.vz = (B[4] - A[4]) / (h || GAP); if (e.st !== B[6]) { e.st = B[6]; e.t = B[7]; } else e.t = A[6] === B[6] ? lerp(A[7], B[7], u) : e.t + dt; e.jaw = lerp(A[8], B[8], v); e.ink = B[9]; e.climb = B[11] & 1; e.gr = B[11] & 2 ? 1 : 0; e.wet = B[11] & 4 ? 1 : 0; e.bs = lerp(A[13], B[13], v); } }
   world(k) {
-    const [ph, pt, wv, got, need, water, total, t, mod] = k.w.map((v, i) => i ? +v || 0 : v); if (!WAVE[wv]) return; if (this.phase !== 'end') { this.phase = ph; if (Math.abs(this.pt - pt) > .25) this.pt = pt; } if (wv !== this.wave) { this.wave = wv; this.goal = this.gp(WAVE[wv].tide); } this.mod = mod | 0; this.got = got; this.need = need; this.total = total; if (this.tw === undefined || Math.abs(water - this.water) > 1.2) this.water = water; this.tw = water; { const d = t - this.t; this.t += Math.abs(d) > .5 ? d : d * .1; } k.c.forEach((c, i) => { this.P[i].carry = c; });
+    const [ph, pt, wv, got, need, water, total, t, mod] = k.w.map((v, i) => i ? +v || 0 : v); if (!WAVE[wv]) return; if (this.phase !== 'end') { this.phase = ph; if (Math.abs(this.pt - pt) > .25) this.pt = pt; } if (wv !== this.wave) { this.wave = wv; this.goal = this.gp(WAVE[wv].tide); this.newL(); } if (k.L && this.ld) { const l = this.ld, [a, b, c] = k.L.map(Number); if (l.st !== a) { l.st = a; l.t = b; l.h = c; } } this.mod = mod | 0; this.got = got; this.need = need; this.total = total; if (this.tw === undefined || Math.abs(water - this.water) > 1.2) this.water = water; this.tw = water; { const d = t - this.t; this.t += Math.abs(d) > .5 ? d : d * .1; } k.c.forEach((c, i) => { this.P[i].carry = c; });
     const ids = new Set(k.i || []); for (const r of k.E) { ids.add(r[0]); let e = this.E.find(e => e.id === r[0]); if (!e) { if (this.dead && this.dead.has(r[0])) continue; const K = KIND[r[1]]; if (!K) continue; e = { id: r[0], k: r[1], p: { x: r[2], y: r[3], z: r[4] }, vx: 0, vz: 0, yaw: r[5], hp: r[10], mx: K.hp * this.D.hp, st: r[6], t: r[7], jaw: 0, ink: 0, flash: 0, climb: 0, sh: r[12], hue: Math.random(), br: .35 + Math.random() * .65, z0: .92 + Math.random() * .16, age: 0, tl: new Track() }; this.E.push(e); } e.gone = 0; e.tl.push(k.t, r); if (r[10] < e.hp - .5 && !(e.lh > now())) e.flash = 1; e.hp = r[10]; e.sh = r[12]; } for (const e of this.E) if (!ids.has(e.id) && !e.gone) e.gone = now(); this.boss = this.E.find(e => e.k === 5 && !e.dead && !e.gone) || null;
     const old = new Map(this.eg.map(g => [g.id, g])); this.eg = k.g.map(([id, x, y, z, st]) => { const g = old.get(id) || { id, x, y, z, t: 0 }; g.tx = x; g.ty = y; g.tz = z; g.st = st; return g; });
   }
@@ -89,6 +89,7 @@ export class Client extends NetSim {
   // 自分の弾が 当たった：手ごたえは すぐ返し、結果は 部屋主が 決める
   hit(e, dm, by, x, y, z, dx, dz, pw, m) { if (this.vis || e.dead || (e.k === 5 && e.st === 0)) return false; dm *= gf(this.P[this.mine], 'dm'); this.out.push(['h', e.id, r3(dm), r3(x), r3(y), r3(z), r3(dx), r3(dz), pw || 0, m || 0]); e.flash = 1; e.lh = now() + .5; const l = Math.hypot(dx, dz) || 1, fr = -(dx * Math.sin(e.yaw) + dz * Math.cos(e.yaw)) / l; if (e.k === 4 && e.sh > 0 && fr > .25) { e.flash = .6; this.e('clang', x, y, z, by); return true; } let cr = 0; if (e.k === 2) { if (m === 'm') cr = 1; else dm *= .45; } if (e.k === 1 && m === 'f' && (e.st === 1 || e.st === 3)) { dm *= 2; cr = 1; } if (e.k === 7 && e.st === 2) { dm *= 2; cr = 1; } if (e.k === 5 && e.jaw > .6) { dm *= 1.6; cr = 1; } this.e('hit', x, y, z, dm, cr, by, dm >= e.hp); return false; }
   revive(s, by) { if (this.vis) return; if (s.i === this.mine) return super.revive(s, by); if (!s.down || s.hold > 0) return; s.down = false; s.hold = 1; this.out.push(['rv', s.i]); }
+  cutL(dm, by) { if (this.vis || !this.ld || this.ld.st) return; this.out.push(['ld', r3(dm)]); super.e('clang', this.ld.x, this.ld.y + this.ld.h + .7, this.ld.z, by); }
   egg() { } kill() { } boom() { } spawn() { } fill() { }
   stepV(dt) { for (const w of this.V) w.t += dt; this.V = this.V.filter(w => w.t < w.T); }
   pack() { const k = super.pack(); k.s = [this.row(this.P[this.mine])]; return k; }

@@ -115,7 +115,7 @@ def container(b):
     for sz in (-1, 1):
         P.grid(N, 6, lambda u, v: (lambda x, y: (x * sz, y, sz * (W / 2 - .025 - corr(x + 9) * .036 + min(0, dent((x, y, sz * 3)) + .25) * .16)))((u - .5) * (L - 2 * fr), .16 + v * (H - .26)), 'paint', c(.04), uvs=(L / 2, H / 2), smooth=False, **pk)
     P.grid(14, 90, lambda u, v: ((v - .5) * (L - .2), H - .012 - corr((v - .5) * L + 9) * .02 + min(0, dent((u * 2, 5, v * 5)) + .2) * .1, (u - .5) * (W - .1)), 'paint', c(.04), uvs=(W / 2, L / 2), smooth=False, **pk)
-    P.grid(70, 5, lambda u, v: (-(L / 2 - .03 - corr((u - .5) * W + 9) * .035), .16 + (1 - v) * (H - .26), (.5 - u) * -(W - 2 * fr)), 'paint', c(.04), uvs=(W / 2, H / 2), smooth=False, **pk)
+    P.grid(70, 5, lambda u, v: (-(L / 2 - .03 - corr((u - .5) * W + 9) * .035), .16 + (1 - v) * (H - .26), (.5 - u) * (W - 2 * fr)), 'paint', c(.04), uvs=(W / 2, H / 2), smooth=False, **pk)
     for s in (-1, 1):  # 扉
         P.box((L / 2 - .045, H / 2 + .02, s * (W / 4 - .065)), (.05, H - .34, W / 2 - .15), 'paint', c(.1), b=.012, scale=2, **pk)
         for y in (.5, 1.0, 1.55, 2.05): P.box((L / 2 - .018, y, s * (W / 4 - .065)), (.03, .09, W / 2 - .3), 'paint', c(.1), b=.012, scale=2, **pk)

@@ -264,6 +264,7 @@
   - 遠い敵は 粗い形 `far`（`rough`）に切りかえ。
 - **2つ目の場所「船だまりの乾ドック」（2026-12-25）**：場所の一覧は `stage.js` の `PLACE`（名前・太陽・色あい `mood`・灯台・旗）。素材は `salvage/s2/`（`layout.json`・`mdl`・`tex` は lm.webp と sky.webp だけ。床などの絵は1つ目と共用）。つくり方：`STG=2 python layout.py` → `STG=2 python sky.py` → `STG=2 python build_stage.py bake` → `STG=2 python bake.py 40` → `STG=2 python export.py stage props tex`（4コアで約12分）。配置 `layout2.py`・かざり `decor2.py`・小物 `props2.py`。STG なし＝1つ目。**太陽の向きを変えたら `layout2.py` の SUN と `PLACE` の sun の両方**。
   - 切りかえは main.js の `toPlace(id)`／`setPlace`（`View.usePlace`。1度読みこんだら とっておく。インクと旗も 場所ごと）。オンラインは部屋の `m.s`。記録は `bk(難しさ, 場所)`＝難しさ＋3×場所。試験は `?st=1`、`act/full/input/net.py` は `--s2`、node の試験は `s2/layout.json` を `layout.json` として見せる。
+  - 仕掛け「吊り荷」（この場所だけ。`layout2.py` の LOAD＝潮ごとの場所）：撃つと落ちて 真下を つぶし、墨が広がる。自分も 下にいると いたい。計算は sim.js の `stepL`／`cutL`／`dropL`（`sim.ld`、st 0〜5）、見た目は `crane.js`。オンラインは 参加者の `ld`→部屋主が決め、状態は記録の `k.L`。敵が 3ひきぶん 下に来ると 床のわくが 光り、はじめてなら 案内が出る。仲間も 使う。試験 `test/load.mjs 難しさ 試合数`。
   - 直した不具合：大物が 段の上から 降りられず ふちで ゆれていた（壁から はなれる向きに 動いている時も「登る」に なっていた。`phys` の `h.nx`）。1つ目の場所にも あった。
 - 絵を撮る時は `test/pic.py 出力 1280x720,844x390 手順.json [st=1]`（古い絵を消してから撮る。前の絵を 見てしまう失敗を2回したため）。
 - node の試験（chase・bal・names）は `three` が見える場所で走らせる：`src` と `layout.json` への近道と `node_modules/three` を置いた一時の場所で `node --preserve-symlinks --preserve-symlinks-main 〜.mjs`。
