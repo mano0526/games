@@ -210,6 +210,11 @@ export class World{
   bamPose(f){const s=Math.min(1,f.t/.16),d=.10*s+.55*Math.sin(f.a),x=f.x+f.dir.x*d,z=f.z+f.dir.z*d,g=this.height(x,z)+.07,u=Math.min(1,f.a/1.45);f.G.position.set(x,(f.y0-.13*s)*(1-u*u)+g*u*u-(f.sk||0),z);f.G.quaternion.setFromAxisAngle(f.ax,f.a).multiply(f.q)}
   // 倒れる：重さで だんだん速く。地面で小さくはねて、しばらくして沈む。落ちた瞬間に on(f)
   bamStep(dt,on){for(let i=this.fal.length-1;i>=0;i--){const f=this.fal[i];f.t+=dt;if(f.t>9){this.sc.remove(f.G);this.fal.splice(i,1);continue}if(f.t>7)f.sk=(f.sk||0)+dt*.25;if(f.land<3){const L=4,gx=f.x+f.dir.x*L,gz=f.z+f.dir.z*L,lim=1.50-Math.max(-.3,Math.min(.5,(this.height(gx,gz)-this.height(f.x,f.z))/L));f.v+=(1.2+6.2*Math.sin(f.a))*dt;f.a+=f.v*dt;if(f.a>=lim){f.a=lim;if(!f.land)on(f);f.v*=-.16;f.land++}}this.bamPose(f)}}
+  // 試練「竹たおし」：近くの竹を 戦いの場の中へ 植えかえる。bamHome で もとの場所へ
+  bamPut(b,p){b.p=p;b.cut=0;const D=new T.Object3D();D.position.set(p[0],p[1],p[2]);D.rotation.set(0,p[3],0);D.scale.setScalar(p[4]);D.updateMatrix();for(const im of b.im)if(im){im.setMatrixAt(b.i,D.matrix);im.instanceMatrix.needsUpdate=true;if(im.boundingSphere&&!im.userData.wd){im.userData.wd=1;im.boundingSphere.radius+=14}}}
+  bamHome(){for(const b of this.bam)if(b.p0){this.bamPut(b,b.p0);b.p0=null}}
+  bamGrove(A){const cx=pathX(A.z),r=rngF(77),P=[];for(let i=0;i<400&&P.length<8;i++){const a=r()*6.283,q=4.7+r()*(A.r-6.2),x=cx+Math.cos(a)*q,z=A.z+Math.sin(a)*q;if(P.some(p=>Math.hypot(p[0]-x,p[1]-z)<3.1)||this.C.some(c=>Math.hypot(c.x-x,c.z-z)<(c.r??Math.hypot(c.hx,c.hz))+.8)||z<A.z-A.r+2.6&&Math.abs(x-cx)<3.4)continue;P.push([x,z])}
+    const L=this.bam.map(b=>[Math.hypot(b.p[0]-cx,b.p[2]-A.z),b]).filter(q=>q[0]>A.r+3).sort((a,b)=>a[0]-b[0]);P.forEach(([x,z],i)=>{const b=L[i]&&L[i][1];if(!b)return;b.p0=b.p;this.bamPut(b,[x,groundH(x,z)-.03,z,b.p[3],b.p[4]*.86])})}
   bamReset(){for(const f of this.fal)this.sc.remove(f.G);for(const s of this.stp)this.sc.remove(s);this.fal=[];this.stp=[];const D=new T.Object3D();for(const b of this.bam)if(b.cut){b.cut=0;const p=b.p;D.position.set(p[0],p[1],p[2]);D.rotation.set(0,p[3],0);D.scale.setScalar(p[4]);D.updateMatrix();for(const im of b.im)if(im){im.setMatrixAt(b.i,D.matrix);im.instanceMatrix.needsUpdate=true}}}
   mats(g){return g.userData.m.map(k=>this.m[k]||(console.warn('素材なし',k),this.m.dark))}
   build(){const {I}=this.lay,q=this.q,D=new T.Object3D(),CS=26;const L1={};
