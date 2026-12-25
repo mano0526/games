@@ -27,7 +27,7 @@
 | hari-log.html ／ hari/log/ | わらの中の針の 更新記録（log.js に 新しい順で足す。絵も ここ） |
 | hari-src/ | わらの中の針のソース（web/*.js と、素材・形・光の焼きこみを作る Python） |
 | teccho.html ＋ teccho/ | 鉄潮（一人称の対戦、3D、1人用。相手はCOM）。**teccho/ は作った結果**。ソースは teccho-src/（下の「鉄潮」の章） |
-| yonaki.html ＋ yonaki/ | 夜鳴き軒（ラーメン屋経営、3D、1〜6人の協力・声・一人称/三人称）。**どちらも作った結果**。ソースは yonaki-src/（下の「夜鳴き軒」の章） |
+| yonaki.html ＋ yonaki/ | 夜鳴き軒（ラーメン屋経営、3D、1〜6人の協力・声・一人称/三人称、開業から）。**どちらも作った結果**。ソースは yonaki-src/（下の「夜鳴き軒」の章） |
 | netdb.js | 共通部品：各自の端末で動かす方式のDB（`NetDB.open(game)`／`NetDB.mem()`）、全ゲーム共通の部屋一覧 `NetDB.lobby`（np/lobby/）、共通の名前 `NetDB.name` と音量 `NetDB.vol`。カート・ワナワナ・一覧ページ・netplay.js が使う |
 
 ## オンラインの仕組み
@@ -606,6 +606,15 @@
 - 客席と厨房は `inHall(z)` で 分かれ、さわれる物も ちがう（`things()` の z：k 厨房／h 客席／b 両方）。開店したら 必ず 厨房へ もどす `goHome()`（客席に 取り残されて 何も できなくなった）。
 - 伝票の 担当の印：どんぶりの `b.w`（最後に さわった人）。これが無いと 2人が 同じ注文を 作って 板が うまる。
 - 試験の追加：`test/net.js 人数 [relay]`（本物のページ 2枚で 1日。声・ぬけた時まで）、`test/coop.mjs 人数 日数 うまさ 遅れms アルバイト数`（esbuildで まとめて node。ずれが ないか）、`test/ui.js はば 高さ 出力の頭 [touch]`（全部の画面を 撮り、はみ出し・小さい字・小さいボタンを 数える）。**試験が 遅さで 落ちたと 決めつけず、その瞬間の 状態を 書き出す。**
+- **店を広げた・開業・できごと・自家の一杯・筆・模様がえ（2026-12-25 夕）**：
+  - 店の広さは `HD`（客席 +1.2m）・`KB`（厨房の奥 +.45m）。blender/shop.py・bake.py・web/sim.js の **3つを そろえる**。座標は 決め打ちせず HD・KB から（決め打ちで 物が 宙に 浮く）。変えたら 焼きこみ 全部（約40分）→ pack → gltf-transform。**world.glb と game.js は 必ず いっしょに 保存する。**
+  - 開業：はじめは `fresh0()`＝元手 `FUND` だけの 空の厨房。`GEAR` の 4つを 見る所を クリックして 買って 置く（`kitted`・`fix`・op `gear`・`s.kit`）。試験で 道具が そろった店から 始めるのは `?std=1`（`?test=1` も）。`G.lk`＝画面を 閉じた ひと押しを、はなすまで 数えない。
+  - できごと：jiken.js（決まり：火事 `S.fire`・泥棒 `doro`・目利き `hyo`）と jikenv.js（炎・消火器・なると手裏剣）。閉店後の 一勝負は toba.js・tobav.js（ゲームの中の お金だけ）。
+  - 自家の一杯：own.js（材料 `ING`・味 `taste`・人気 `learn`）・ownv.js（手元の どんぶり）。`setOwn(s)` が `MENU.jika` を 作る。
+  - 筆：art.js（のれん・ポスター。線は 文字列で `s.art`）。掛けた物を 見せる カメラは `G.cut`。
+  - 模様がえ：deco.js の `Deco`・sim.js の `DECO`（16個。k＝f 床／t 台／w 壁、s 大きさ、r 当たりの 広さ）。`s.deco`＝{名:0（しまってある）か [x,y,z,向き]}。形は `blender/deco.py` → `yonaki/d/`（使う時に 読む）。置ける所は `find`（入口・通り道・どんぶりの 所は 断る）。試験 `test/deco.js [touch]`。
+  - 壁の 薄い紙と 時計は 焼いた光が 荒れるので `dy`（その場の光）。時計の `wall_clock_glass` は 出さない（文字盤が まっ黒に なっていた）。
+  - 絵を 撮る試験は、暗転 `#fd` を 消してから（play.js が する）。消さずに 撮った 暗い絵で 光を 判断しない。
 - 絵づくりの順：people.py → tenwear.py（店員の服）→ pack.py → clothtex.py（**pack.py ppl/json の後は 必ず やり直す**）。furn.py＝窓ぎわの板と 丸椅子（furn.glb）。
 - **ついでの品（丼・生ビール・餃子、sim.js の `SIDE`）**：注文 `o.sd`・出した品 `c.side`・出来 `c.sdg.v`。どんぶりと 同じ `bowls/hand/pass` を通るが `b.type` は SIDE の名、`b.cid=-客id`。**`MENU[b.type]`・`TOP[k]` を 見る所は SIDE も考える。** ビールは `b.amt`＝液（.7）・`b.soup`＝泡（.3）、餃子は `S.pan.t` と `gyOf`（15〜21秒が パリッ）。形は kitchen.js の `SideV`。試験 `test/side.js`（本物のマウスで 3品）、`SIDE=1 … coop.mjs`。
 - 具を のせる先は `topBowl`：えらんだ丼に もう要らない具なら、要る丼へ（えらんだままの丼に 入り続けて 止まる不具合が あった）。

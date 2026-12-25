@@ -76,6 +76,27 @@ tube('f_chrome', curve([(0, .066, .222), (0, .078, .218), (0, .082, .205), (0, .
 for i in range(11): box('f_black', -.062, .024 + i * .011, .0142, .062, .029 + i * .011, .0150, bev=0)
 item('tap')
 lathe('f_black', [(0, 0), (.006, 0), (.0075, .010), (.011, .050), (.0125, .085), (.010, .098), (0, .101)], seg=24); item('taph')   # 引く 取っ手（動く）
+lathe('f_steel', [(0, .0), (.066, .0), (.072, .006), (.073, .150), (.077, .154), (.076, .157), (.070, .156), (.069, .150), (.067, .010), (0, .008)], (0, 0, 0), 48); item('tsubo')
+# ---- 思いがけない できごと：消火器（手に 持つ。筒先は 前）・なると手裏剣
+lathe('f_red', [(0, .006), (.052, .006), (.060, .014), (.0605, .30), (.056, .335), (.040, .362), (.024, .372)], (0, 0, 0), 40, wob=.0004); lathe('f_black', [(.0607, .002), (.0632, .004), (.0632, .026), (.0607, .028)], (0, 0, 0), 40)
+lathe('f_white', [(.0609, .13), (.0612, .131), (.0612, .235), (.0609, .236)], (0, 0, 0), 40); lathe('f_brass', [(.024, .366), (.021, .372), (.021, .398), (.014, .402), (0, .403)], (0, 0, 0), 24)
+box('f_steel', -.009, -.012, .398, .009, .085, .408, bev=.002); box('f_black', -.011, -.010, .425, .011, .100, .434, bev=.003, wob=.001); box('f_steel', -.006, -.014, .396, .006, .004, .430, bev=.002); tube('f_brass', [(math.cos(a) * .014 + .024, .02, .417 + math.sin(a) * .014) for a in np.linspace(0, TAU, 20)], .0014, 6)
+lathe('f_chrome', [(0, 0), (.013, 0), (.013, .008), (0, .009)], (.0, -.021, .384), 16)
+tube('f_black', curve([(.020, 0, .386), (.075, -.01, .380), (.098, -.03, .30), (.092, -.10, .24), (.070, -.20, .28), (.045, -.30, .335)], 40), .0085, 12); tube('f_black', [(.045, -.30, .335), (.036, -.345, .352), (.027, -.40, .372)], .013, 16, rad=[.010, .013, .019]); item('ext')
+mat('naruto', ct='naruto', ro=(1, .34), dirt=0); mat('naruw', tint=(.80, .765, .70), ro=(1, .36), dirt=0)
+n = 72; a = np.arange(n) / n * TAU; rad = .034 * (1 + .10 * np.abs(np.cos(a * 4)) ** 3); C_ = lambda z: [(r * math.cos(t), r * math.sin(t), z) for r, t in zip(rad, a)]
+for s_ in (1, -1): add('n', [(0, 0, s_ * .0052)] + C_(s_ * .0046), [[0, 1 + i, 1 + (i + 1) % n][::s_] for i in range(n)], 'naruto', [[(.5, .5), (.5 + .5 * math.cos(a[i]), .5 + .5 * math.sin(a[i])), (.5 + .5 * math.cos(a[(i + 1) % n]), .5 + .5 * math.sin(a[(i + 1) % n]))][::s_] for i in range(n)])
+add('n', C_(.0046) + C_(-.0046), [[i, n + i, n + (i + 1) % n, (i + 1) % n] for i in range(n)], 'naruw', [[(0, 0)] * 4] * n); item('shuri')
+# サイコロ（15mm）：ほった目。上=1（赤）下=6 ＋x=2 −x=5 ＋y=3 −y=4
+mat('dice', tint=(.80, .765, .68), ro=(1, .22), dirt=0, coat=.4); mat('dpip', tint=(.018, .017, .016), ro=(1, .30), dirt=0); mat('dpipr', tint=(.52, .022, .016), ro=(1, .30), dirt=0)
+h_ = .0075; box('dice', -h_, -h_, -h_, h_, h_, h_, bev=.0019, seg=4)
+P_ = {1: [(0, 0)], 2: [(-1, -1), (1, 1)], 3: [(-1, -1), (0, 0), (1, 1)], 4: [(-1, -1), (1, 1), (-1, 1), (1, -1)], 5: [(-1, -1), (1, 1), (-1, 1), (1, -1), (0, 0)], 6: [(-1, -1), (-1, 0), (-1, 1), (1, -1), (1, 0), (1, 1)]}
+for n_, (U, V, W) in {1: ((1, 0, 0), (0, 1, 0), (0, 0, 1)), 6: ((0, 1, 0), (1, 0, 0), (0, 0, -1)), 2: ((0, 1, 0), (0, 0, 1), (1, 0, 0)), 5: ((0, 0, 1), (0, 1, 0), (-1, 0, 0)), 3: ((0, 0, 1), (1, 0, 0), (0, 1, 0)), 4: ((1, 0, 0), (0, 0, 1), (0, -1, 0))}.items():
+    U, V, W = map(np.array, (U, V, W)); r_ = .0023 if n_ == 1 else .00135; m_ = 18
+    for a_, b_ in P_[n_]:
+        c = U * a_ * .0036 + V * b_ * .0036 + W * h_; ring = lambda r, z: [tuple(c + W * z + r * (math.cos(t) * U + math.sin(t) * V)) for t in np.arange(m_) / m_ * TAU]
+        add('n', ring(r_, .00006) + ring(r_ * .7, .00009) + [tuple(c + W * .0001)], [[i, (i + 1) % m_, m_ + (i + 1) % m_, m_ + i] for i in range(m_)] + [[m_ + i, m_ + (i + 1) % m_, 2 * m_] for i in range(m_)], 'dpipr' if n_ == 1 else 'dpip', None)
+item('dice')
 OUT = {}; g_ = np.random.default_rng(2)
 for n, L in IT.items():
     bpy.ops.object.select_all(action='DESELECT')
@@ -87,7 +108,7 @@ for n, L in IT.items():
     if len(L) > 1: bpy.ops.object.join()
     o = bpy.context.view_layer.objects.active; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.name = o.data.name = n; OUT[n] = o
 sc.render.engine = 'CYCLES'; sc.cycles.samples = 48; w = bpy.data.worlds.new('w'); sc.world = w; w.light_settings.distance = .16; sc.render.bake.use_clear = False
-SMALL = ('gy6', 'gyp', 'donb', 'nd_rice', 'nd_ricel', 'tap', 'taph', 'gyd', 'gylid')
+SMALL = ('shuri', 'dice', 'gy6', 'gyp', 'donb', 'nd_rice', 'nd_ricel', 'tap', 'taph', 'gyd', 'gylid')
 for n, o in OUT.items():
     if n in ('mug', 'beerl', 'foams', 'foamt'): continue
     w.light_settings.distance = .02 if n in ('gy6', 'nd_rice', 'nd_ricel') else .05 if n in SMALL else .16
