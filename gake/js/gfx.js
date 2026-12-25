@@ -139,7 +139,7 @@ export class Gfx{
   else if(m&&m.armor&&f.t<m.st+m.ac){c=SG.strong;k=.38;}
   else if(m&&m.counter&&f.t>=m.st&&f.t<m.st+m.ac){c=SG.sup;k=.42;}
   else if(m&&m.super){c=SG.sup;k=.30;}
-  else if(f.st==='hold'||f.st==='held'||m&&m.grab){c=SG.grab;k=f.st==='held'?.7:.45;}
+  else if(f.st==='hold'||f.st==='held'||m&&m.grab){c=SG.grab;k=f.st==='held'?.26:.34;}
   else if(f.st==='stun'){c=[1.6,.35,.3];k=.35+.25*Math.sin(this.time*18);}
   const r=a.rim;if(c){r[0]=c[0];r[1]=c[1];r[2]=c[2];}r[3]+=(k-r[3])*(1-Math.exp(-dt*(k>r[3]?60:16)));for(const q of[a.mt,a.wpn?.userData.m])if(q)q.userData.u.rm.value.set(...r);
   if(dodge&&f.inv>0){a.gt-=dt;if(a.gt<=0&&dt>0){a.gt=f.st==='spot'?.07:.05;a.gh.snap(SG.dodge,f.st==='spot'?.55:.8,.30);}}else a.gt=0;
@@ -152,9 +152,9 @@ export class Gfx{
    if(!M.stop)M.f.forEach((f,i)=>{const k=this.act[i]?.an.key,v=Math.abs(f.vx);if((k==='turn'||k==='brake')&&v>2&&f.ground!==null)this.fx.add({x:f.x+Math.sign(f.vx)*.35,y:f.y+.06,z:(Math.random()-.3)*.5,vx:f.vx*.35,vy:.5+Math.random()*.9,vz:0,s:.22+Math.random()*.2,grow:1.7,life:.4+Math.random()*.4,c:[[.70,.62,.52],[.72,.80,.92],[.86,.56,.36]][this.sid],a:.6,tex:0,rv:1,dr:3});});
    for(const f of M.f)if(f.edge>.35&&f.ground==='main'&&Math.random()<f.edge*.5)this.fx.add({x:f.x+(Math.random()-.5)*.9,y:.05,z:(Math.random()-.5)*.8,vx:-.4,vy:1.2+Math.random()*1.6,vz:0,s:.05+Math.random()*.05,g:-.5,life:.7+Math.random()*.6,c:[1.6,.5,.1],a:1,tex:6,add:1});}
   this.ambient(dt);for(const a of this.act)a.tr.update(dt);this.fx.update(dt,this.cam);this.camera(M,dt,opt);this.render(dt);}
- camera(M,dt,opt){let tx=0,ty=3.2,D=30;const asp=this.cam.aspect,tan=Math.tan(15*Math.PI/180);
+ camera(M,dt,opt){let tx=0,ty=3.2,D=30;const asp=this.cam.aspect,tan=Math.tan((opt.cam?30:this.cam.fov)/2*Math.PI/180);
   if(opt.cam){tx=opt.cam.x;ty=opt.cam.y;D=opt.cam.d;}
-  else if(M){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const f of M.f){if(f.st==='out')continue;const x=clamp(f.x,-17,17),y=clamp(f.y,-7,13);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y+1.8);}if(M.bell&&(M.bell.cd<=120||M.bell.cd>470)&&!M.over)y1=Math.max(y1,6.5);if(x0<x1+1e8){if(M.over){const w=M.f.find(f=>f.rank===1);x0=w.x-1.4;x1=w.x+1.4;y0=w.y-.3;y1=w.y+2;}const w=x1-x0+(M.over?1.5:5.6),h=y1-y0+(M.over?1:3.5);D=Math.max(w/2/(tan*asp),h/2/tan,M.over?8:12.5);D=Math.min(D,37);tx=(x0+x1)/2;ty=(y0+y1)/2+(M.over?0:.35);}}
+  else if(M){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const f of M.f){if(f.st==='out')continue;const x=clamp(f.x,-17,17),y=clamp(f.y,-7,13);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y+(f.c?.h||1.8));}if(M.bell&&(M.bell.cd<=120||M.bell.cd>470)&&!M.over)y1=Math.max(y1,6.5);if(x0<x1+1e8){if(M.over){const w=M.f.find(f=>f.rank===1);x0=w.x-1.4;x1=w.x+1.4;y0=w.y-.3;y1=w.y+2;}const w=x1-x0+(M.over?1.5:asp<1?3.2:5.6),h=y1-y0+(M.over?1:3.5);D=Math.max(w/2/(tan*asp),h/2/tan,M.over?8:12.5);D=Math.min(D,37);tx=(x0+x1)/2;ty=(y0+y1)/2+(M.over?0:.35);}}
   const k=1-Math.exp(-dt*(opt.snap?999:4.2));const hw=D*tan*asp;const lim=Math.max(0,20-hw);tx=clamp(tx,-lim,lim);this.prevT=this.camT.clone();this.camT.x=lerp(this.camT.x,tx,k);this.camT.y=lerp(this.camT.y,ty,k);this.camT.z=0;const d=lerp(this.camP.z,D,1-Math.exp(-dt*(opt.snap?999:3.2)));
   // 横へは 半分だけ動き、のこりは 首をふる（投影した絵が くずれないように）
   this.camP.set(this.camT.x*.62,this.camT.y+d*.085+.2,d);this.shake*=Math.exp(-dt*9);this.kick.multiplyScalar(Math.exp(-dt*11));const s=this.shake,t=this.time;const sx=Math.sin(t*71)*s,sy=Math.cos(t*83)*s;this.cam.position.copy(this.camP);this.cam.position.x+=sx+this.kick.x;this.cam.position.y+=sy+this.kick.y;this.cam.lookAt(this.camT.x+sx*.8+this.kick.x,this.camT.y+sy*.8+this.kick.y,0);this.sun.target.position.set(this.camT.x*.4,2,0);{const d=this.L.sd;this.sun.position.set(this.camT.x*.4+d[0],2+d[1],d[2]);}}
