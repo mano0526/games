@@ -61,7 +61,7 @@ const ui={tipK:null,done:{},
   koe(t,d){clearTimeout(this.kt);this.kt=setTimeout(()=>{if(G.mode!=='play')return;const e=$('koe');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')},d)},
   jizo(c,i){const o=store.get('hm_jizo',{b:0}),k=1<<(c*5+i);this.koe(KOE[c][i],o.b&k?200:2300);if(o.b&k){this.pop('ひと休み',1);return}o.b|=k;store.put('hm_jizo',o);const n=gems();this.title('玉 '+kan(n),n===1?'題字の画面で 教えを えらべる':'地蔵の 教え')},
   pop(s,k,nb){const e=document.createElement('div');e.className='pop k'+k+(nb?' big':'');e.textContent=s;e.append(document.createElement('i'));$('pops').replaceChildren(e);if(k===2&&!nb){this.done.saya=1;this.untip('saya')}if(k===1&&(s==='弾き'||s==='射返し')){this.done.grd=1;this.untip('grd')}},
-  now(){const n=$('now');n.innerHTML=`${mark('saya')}離せ`;n.style.opacity=1;clearTimeout(this.nt);this.nt=setTimeout(()=>n.style.opacity=0,620)},
+  now(){const n=$('now');if(!this.nw){this.nw=1;n.innerHTML=`${mark('saya')}離せ`;n.style.opacity=1}},nowOff(){this.nw=0;$('now').style.opacity=0},mk(n){lsSet('hm_mk',n);if(n===1)this.koe('光ったら 離す。これが 見切り',900)},
   hurt(){G.hu=.85;$('hp').animate([{transform:'translateX(-7px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:190})},heal(){$('hp').animate([{filter:'brightness(2.4)'},{filter:'none'}],{duration:600})},noKi(){$('ki').animate([{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:180})},
   clear(a){this.pop(['一つめの灯','二つめの灯','三つめの灯','四つめの灯'][a]||'灯',1)},save(a){lsSet(progK(),a)},big(s,f){const b=$('big');if(f)b.innerHTML=[...s].map(c=>`<span>${c}</span>`).join('');else b.textContent=s;b.classList.toggle('fin',!!f);b.classList.remove('on');void b.offsetWidth;b.classList.add('on')},
   nami(n){return'第'+kan(n)+'波から'},
@@ -96,7 +96,7 @@ const ui={tipK:null,done:{},
 let lockable=true;function lockP(){if(I.dev!=='kb'||COARSE||!lockable||TEST)return;try{const p=$('c').requestPointerLock();if(p&&p.catch)p.catch(()=>{lockable=false})}catch(e){lockable=false}}
 let relT=0;function unlock(){relT=performance.now();try{document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock()}catch(e){}}
 document.addEventListener('pointerlockerror',()=>{lockable=false});document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&performance.now()-relT>400&&G&&G.mode==='play'&&!cur&&!G.finish)pause()});
-function hideAll(){for(const k of['title','dead','res','menu'])$(k).hidden=true;$('dead').classList.remove('on')}
+function hideAll(){ui.nowOff();for(const k of['title','dead','res','menu'])$(k).hidden=true;$('dead').classList.remove('on')}
 function playing(){hideAll();ui.wz();$('tim').className='';$('big').className='';setCur(null);I.on=1;G.mode='play';$('hud').classList.remove('off');lockP();dev(I.dev)}
 function start(a,full){Snd.init();G.reset(a,full);if(a>0)ui.done={...ui.done,fwd:1,atk:1};ui.bd=1;playing();if(a>0)ui.tipK=null}
 function retry(){Snd.init();if(G.night)G.reset(4,1,1);else if(G.tri){goTri(TRI.indexOf(G.tri));return}else G.reset(G.arena);playing()}
@@ -143,7 +143,7 @@ const fit=()=>S.size(innerWidth,innerHeight,Math.min(devicePixelRatio||1,2));
   S=new Stage($('c'),ql);const lt=setInterval(()=>{$('lb').style.width=Math.min(100,(prog.n?prog.d/prog.n:0)*(S.world?100:30))+'%'},80);
   $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();err('絵を描くしくみが止まりました。読みこみ直してください。')});
   await Promise.all([S.load(),loadMotion()]);await new Promise(ok=>{const w=()=>prog.d>=prog.n&&S.world.fall&&S.world.gm&&S.world.splash?ok():setTimeout(w,60);w()});
-  fit();S.envMap();I=new Input($('c'));I.on=0;ui.init();G=new Game(S,I,ui);G.fit=Math.min(fitN(),+lsGet('hm_fit',0)||0);if(G.fit){G.newHero();G.reset(0)}{const l=store.get('hm_waza',{l:[]}).l||[],c=cleared();WAZA.forEach((w,i)=>{const [a,b]=w.at;if(l.includes(w.k)||c>a||prg(a)>b)G.learn(i,1)});G.wi=0;G.os=(store.get('hm_oshi',{l:[]}).l||[]).filter(k=>OSHI.some(o=>o.k===k))}apply();I.onDev=dev;
+  fit();S.envMap();I=new Input($('c'));I.on=0;ui.init();G=new Game(S,I,ui);G.fit=Math.min(fitN(),+lsGet('hm_fit',0)||0);if(G.fit){G.newHero();G.reset(0)}{const l=store.get('hm_waza',{l:[]}).l||[],c=cleared();WAZA.forEach((w,i)=>{const [a,b]=w.at;if(l.includes(w.k)||c>a||prg(a)>b)G.learn(i,1)});G.wi=0;G.mkN=cleared()||prg(0)>0?2:lsGet('hm_mk',0)|0;G.os=(store.get('hm_oshi',{l:[]}).l||[]).filter(k=>OSHI.some(o=>o.k===k))}apply();I.onDev=dev;
   // 敵の絵を先に用意して、出てきた時に止まらないようにする
   $('lt').textContent='雨を ふらせています';await new Promise(r=>setTimeout(r,30));if(!TEST||qs.has('warm')){const w=['bandit','spear','brute','boss','archer','ronin','shinobi','kage','sohei','twin','shiro','tate','hiya','gouka'].map((k,i)=>{const c=new Char(k,S,{wep:['katana','yari','kanabo','nodachi','yumi','katana','katana','katana','yari','katana','nodachi','katana','yumi','nodachi'][i]});c.pos.set(G.h.pos.x+(i-1.5)*1.2,G.h.pos.y,G.h.pos.z+4);c.yaw=Math.PI;c.update(.016,S.world);return c});G.mode='title';G.update(.016);w.forEach(c=>c.remove())}
   clearInterval(lt);toTitle();if(COARSE)I.setDev('touch');$('load').style.opacity=0;setTimeout(()=>$('load').hidden=true,TEST?0:800);$('load').style.pointerEvents='none';
