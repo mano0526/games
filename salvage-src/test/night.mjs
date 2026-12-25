@@ -1,0 +1,3 @@
+// 夜通し：何回 つづくか。node night.mjs 段 試合数 [idle]
+import { Sim } from './src/sim.js'; import fs from 'fs'; const L=JSON.parse(fs.readFileSync(new URL('./layout.json',import.meta.url))); const [d,n]=process.argv.slice(2).map(Number),T0=Date.now();
+for(let g=0;g<n&&Date.now()-T0<90000;g++){const S=new Sim(L,{diff:d,human:process.argv[4]==='idle'?[0]:[],wpn:[0,1,2,3].map(i=>(i+g)%4),end:1});if(!process.argv[4])S.P[0].pro=1;let t=0,b=0,q=[];while(!S.over&&t<2400&&Date.now()-T0<150000){const w=S.wave;S.step(1/60,[]);for(const e of S.ev){if(e[0]==='boss')b++;if(e[0]==='start')q.push(S.wi.tide[0]+S.need+(e[2]?'特'+e[2]:''));}S.ev.length=0;t+=1/60;}console.log('段',d,'のりきった',S.wave,S.over?.why,(t/60).toFixed(1)+'分','納',S.res.map(r=>r.got).join('/'),'ノルマ',q.join(' '),'ぬし',b);}

@@ -1,3 +1,5 @@
 block-src/dist/
 __pycache__/
+/_view.html
+/_chars.html
 hari-src/node_modules

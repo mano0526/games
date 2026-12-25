@@ -1,0 +1,4 @@
+// 特別な海を 1回だけ。node sea.mjs 海(1〜4) 難しさ 回(0〜2) 試合数
+import { Sim, KIND } from './src/sim.js'; import fs from 'fs'; const L=JSON.parse(fs.readFileSync(new URL('./layout.json',import.meta.url))); const [m,d,w,n]=process.argv.slice(2).map(Number);
+for(let g=0;g<n;g++){const S=new Sim(L,{diff:d,human:[],wpn:[0,1,2,3],start:w,sea:m});let t=0,dn=0,bo=0,bk=0,bh=0,lk=0,go=0,egg=0,sea=0;const bolt=S.bolt;S.bolt=s=>{const a=S.kills,h=S.P.map(p=>p.hp);bolt.call(S,s);bo++;bk+=S.kills-a;bh+=S.P.filter((p,i)=>p.hp<h[i]).length;};while(!(S.phase==='rest'||S.over)&&t<200){S.step(1/60,[]);for(const e of S.ev){if(e[0]==='down'){dn++;if(e[2])sea++;}if(e[0]==='gone')go++;if(e[0]==='egg')egg++;if(e[0]==='kill'&&e[1].k===9&&e[2]>=0)lk++;}S.ev.length=0;t+=1/60;}
+const r=S.res[S.res.length-1];console.log('海',S.mod,'難',d,'回',w+1,r?.ok?'○':'×'+(S.over?.why||''),'納',r?.got??S.got,'/',S.D.q[w],'玉',egg,'倒れ',dn,'（海',sea,'）','落雷',bo,'雷で倒した',bk,'雷に当たった人',bh,'宝 倒した',lk,'逃げた',go);}
