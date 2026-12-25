@@ -106,18 +106,19 @@ def strips(m, n, cx, cy, sp, z, dome, seed, r=.0011, ln=(.016, .026)):
 strips('kiku', 24, -.004, .050, .0115, Z + .001, .008, 41); item('kiku_1'); strips('kiku', 26, -.006, .048, .014, Z + .004, .010, 42); item('kiku_2'); strips('beni', 20, .054, -.028, .0075, Z + .002, .008, 43, .0010, (.010, .018)); item('beni_1'); strips('beni', 22, .052, -.028, .010, Z + .004, .009, 44, .0010, (.010, .018)); item('beni_2')
 # --- 入れものの 山（具材入れ .222×.169、底から）
 def pile(n, f): f(); item('p_' + n)
-def pch():
-    for i in range(14): slab_('chashu', 'chaedge', .036, .0065, (-.075 + .012 * i, -.028 + .058 * (i % 2) + rnd.uniform(-.006, .006), .030 + rnd.uniform(-.003, .003)), (rnd.uniform(-.1, .1), 1.05 + rnd.uniform(-.1, .1)), rnd.uniform(-.3, .3), seed=50 + i)
+def pch():   # ねかせて ずらして かさねる（切り口が 上から 見える）
+    for r in range(3):
+        for i in range(9): slab_('chashu', 'chaedge', .034, .0062, (-.088 + .0205 * i, (-.050, 0, .050)[r] + rnd.uniform(-.004, .004), .022 + .010 * (r == 1) + rnd.uniform(-.002, .002)), (rnd.uniform(-.08, .08), -.36 + rnd.uniform(-.07, .07)), rnd.uniform(0, 6), seed=50 + i + r * 9)
 def peg():
-    for i in range(12): lathe('eggw', [(.0165 * math.cos(p), .0215 * math.sin(p)) for p in np.linspace(-math.pi / 2, math.pi / 2, 14)], (-.08 + .042 * (i % 5) + rnd.uniform(-.003, .003), -.05 + .042 * (i // 5) + rnd.uniform(-.003, .003), .022), 24); OBJ[-1].rotation_euler = (0, 0, 0)
+    for i in range(15): lathe('eggw', [(.0165 * math.cos(p), .0215 * math.sin(p)) for p in np.linspace(-math.pi / 2, math.pi / 2, 14)], (-.08 + .042 * (i % 5) + rnd.uniform(-.003, .003), -.05 + .042 * (i // 5) + rnd.uniform(-.003, .003), .022), 24); OBJ[-1].rotation_euler = (0, 0, 0)
 def pme():
     global g
-    for i in range(70): menma(i, rnd.uniform(-.085, .085), rnd.uniform(-.06, .06), rnd.uniform(.012, .045), rnd.uniform(-.5, .5) + (0 if i % 3 else 1.5))
+    for i in range(170): menma(i, rnd.uniform(-.092, .092), rnd.uniform(-.066, .066), rnd.uniform(.008, .046), rnd.uniform(-.5, .5) + (0 if i % 3 else 1.5))
 def scat(fn, k=9):
     def f():
         for i in range(k): fn((i % 3 - 1) * .056, (i // 3 - 1) * .042, 60 + i)
     return f
-pile('chashu', pch); pile('egg', peg); pile('menma', pme); pile('negi', scat(lambda x, y, s: negi(95, x, y, .021, .030, s, .012))); pile('moyashi', scat(lambda x, y, s: moyashi(26, x, y, .018, .026, .016, s))); pile('corn', scat(lambda x, y, s: corn(28, x, y, .019, .030, .010, s))); pile('kiku', scat(lambda x, y, s: strips('kiku', 60, x, y, .019, .026, .014, s))); pile('beni', scat(lambda x, y, s: strips('beni', 80, x, y, .019, .026, .014, s, .0010, (.012, .022))))
+pile('chashu', pch); pile('egg', peg); pile('menma', pme); pile('negi', scat(lambda x, y, s: negi(135, x, y, .023, .032, s, .014))); pile('moyashi', scat(lambda x, y, s: moyashi(44, x, y, .020, .026, .018, s))); pile('corn', scat(lambda x, y, s: corn(60, x, y, .021, .028, .014, s))); pile('kiku', scat(lambda x, y, s: strips('kiku', 110, x, y, .019, .026, .014, s))); pile('beni', scat(lambda x, y, s: strips('beni', 150, x, y, .019, .026, .014, s, .0010, (.012, .022))))
 def pno():
     for i in range(26): z = .012 + i * .0014; u = np.linspace(-1, 1, 8); U, V = np.meshgrid(u, u); P = np.stack([U * .038 + rnd.uniform(-.002, .002), V * .046 + rnd.uniform(-.002, .002), z + .0010 * np.sin(U * 3 + i) + .0012 * np.sin(V * 2 + i * 2)], -1); grid(P, np.stack([U * .5 + .5, V * .5 + .5], -1), 'nori')
 def pna():
