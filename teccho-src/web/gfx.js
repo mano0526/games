@@ -8,7 +8,8 @@ export const QS=[ // 0軽い 1ふつう 2高い 3最高
  {n:'最高',tex:1,ptex:1,sh:8192,lsh:1024,ao:1,ssr:1,vol:28,volS:2,scale:1.25,sky:1,lm:1,env:512,low:0,pom:1}];
 const DIM={cobblestone_floor_08:2,broken_brick_wall:1.8,worn_brick_wall:2,concrete_floor_damaged_01:5};
 // 形の データ：ちぢめた物（.gz）を 読む。ほどけない 古いブラウザーは 元のまま
-async function binf(p){if(window.DecompressionStream)try{const r=await fetch(p+'.bin.gz');if(r.ok){const u=new Uint8Array(await r.arrayBuffer());if(u[0]!==31||u[1]!==139)return u.buffer;return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}}catch(e){console.warn('gz',e)}const r=await fetch(p+'.bin');if(!r.ok)throw Error(p);return r.arrayBuffer()}
+const FV='?v=11'; // 形の版：形を 作り直したら 上げる（古い 控えと まざらないように）
+async function binf(p){if(window.DecompressionStream)try{const r=await fetch(p+'.bin.gz'+FV);if(r.ok){const u=new Uint8Array(await r.arrayBuffer());if(u[0]!==31||u[1]!==139)return u.buffer;return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}}catch(e){console.warn('gz',e)}const r=await fetch(p+'.bin'+FV);if(!r.ok)throw Error(p);return r.arrayBuffer()}
 export class Gfx{
  constructor(cv,q,base){this.cv=cv;this.qi=q;this.q=QS[q];this.base=base;const r=this.r=new T.WebGLRenderer({canvas:cv,antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'high-performance'});r.autoClear=false;r.outputColorSpace=T.LinearSRGBColorSpace;r.sortObjects=true;r.setPixelRatio(1);this.gl=r.getContext();this.gl.getExtension('EXT_color_buffer_float');this.gl.getExtension('OES_texture_float_linear');this.aniso=Math.min(8,r.capabilities.getMaxAnisotropy());
   this.st=new T.Scene();this.tr=new T.Scene();this.shS=new T.Scene();this.shD=new T.Scene();for(const s of[this.st,this.tr,this.shS,this.shD])s.matrixWorldAutoUpdate=true;
@@ -23,7 +24,7 @@ export class Gfx{
   this.wt=new T.DataTexture(new Uint8Array([255,255,0,255]),1,1);this.wt.needsUpdate=true;this.nv=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);this.nv.needsUpdate=true}
  mat(vs,fs,u={},d={},o={}){return new T.RawShaderMaterial({glslVersion:T.GLSL3,vertexShader:vs,fragmentShader:fs,uniforms:{...this.U,...u},defines:{...(this.q.low?{LOWSH:1}:{}),...d},...o})}
  same(m,d){return new T.RawShaderMaterial({glslVersion:T.GLSL3,vertexShader:m.vertexShader,fragmentShader:m.fragmentShader,uniforms:m.uniforms,defines:{...m.defines,...d},side:m.side})}
- async load(on){const b=this.base,W=this.W=await (await fetch(b+'world.json')).json();const bin=new Uint8Array(await binf(b+'world'));await MeshoptDecoder.ready;on(.06);this.bin=bin;
+ async load(on){const b=this.base,W=this.W=await (await fetch(b+'world.json'+FV)).json();const bin=new Uint8Array(await binf(b+'world'));await MeshoptDecoder.ready;on(.06);this.bin=bin;
   this.map=0;this.geo={};this.geos(W,bin);on(.12);this.lights(W,bin);
   const dec1=(b,o,l,n,st)=>{const t=new Uint8Array(n*st);MeshoptDecoder.decodeGltfBuffer(t,n,st,b.subarray(o,o+l),'ATTRIBUTES','NONE');return t};this.dec1=dec1;
   // 絵
@@ -46,7 +47,7 @@ export class Gfx{
   U.uPz.value.set(...C.pz);U.uShX.value.set(...C.shed.slice(0,4));U.uShY.value.set(C.shed[4],C.shed[5]);U.tProbe.value&&U.tProbe.value.dispose();U.tProbe.value=this.p3(bin,W.probe)}
  async img(f,rep){const im=await createImageBitmap(await (await fetch(this.base+'t/'+f)).blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'});const t=new T.Texture(im);t.flipY=false;t.premultiplyAlpha=false;t.colorSpace=T.NoColorSpace;t.wrapT=T.ClampToEdgeWrapping;t.wrapS=rep?T.RepeatWrapping:T.ClampToEdgeWrapping;t.anisotropy=1;t.generateMipmaps=!!rep;t.minFilter=rep?T.LinearMipmapLinearFilter:T.LinearFilter;t.needsUpdate=true;this.r.initTexture(t);im.close&&im.close();return t}
  // 場所の 入れかえ：0 港／1 潮門ドック。銃・兵士・材質の絵は そのまま使う
- async swap(k,on=()=>{}){const b=this.base,q=this.q,X=k?'_d':'',nm=k?'dock':'world';const ok=r=>{if(!r.ok)throw Error(r.url);return r};const [N,buf,lm,sky]=await Promise.all([fetch(b+nm+'.json').then(r=>ok(r).json()),binf(b+nm),this.img((q.lm>1?'lm2':'lm')+X+'.avif'),this.img((q.sky>1?'sky2':'sky')+X+'.avif',1)]);on(.5);const bin=new Uint8Array(buf);
+ async swap(k,on=()=>{}){const b=this.base,q=this.q,X=k?'_d':'',nm=k?'dock':'world';const ok=r=>{if(!r.ok)throw Error(r.url);return r};const [N,buf,lm,sky]=await Promise.all([fetch(b+nm+'.json'+FV).then(r=>ok(r).json()),binf(b+nm),this.img((q.lm>1?'lm2':'lm')+X+'.avif'),this.img((q.sky>1?'sky2':'sky')+X+'.avif',1)]);on(.5);const bin=new Uint8Array(buf);
   const keep=n=>/^(gun_|soldier|arms|brk_)/.test(n);const G0=new Set();for(const n in this.geo)if(keep(n))G0.add(this.geo[n]);const D=new Set();for(const s of[this.st,this.tr,this.shS,this.shD,this.pre]){s.traverse(o=>{if(o.geometry&&!G0.has(o.geometry))D.add(o.geometry)});s.clear()}for(const g of D)g.dispose();for(const n in this.geo)if(!keep(n)){this.geo[n].dispose();delete this.geo[n]}
   for(const s of[this.nset,this.dset])if(s){s.lm.dispose();s.sky.dispose();s.pr.dispose()}this.nset=this.dset=this.nj=null;this.tx.lm.dispose();this.tx.sky.dispose();this.tx.lm=lm;this.tx.sky=sky;
   const W0=this.W;N.mesh=N.mesh.filter(m=>!keep(m.name));this.W={...N,mats:W0.mats,pmetal:W0.pmetal,bones:W0.bones,parts:W0.parts};this.M={};this.geos(this.W,bin);this.lights(this.W,bin);this.map=k;this.p.fin.uniforms.uNt.value=0;on(.7);this.world();this.re=1}
