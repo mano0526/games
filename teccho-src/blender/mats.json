@@ -1,3 +1,4 @@
 {"conc":["concrete_floor_damaged_01",0,0.62],"cobble":["cobblestone_floor_08",0,0.6],"granite":["granular_concrete",0,0.6],"conw":["concrete_wall_006",0,0.75],"steel":["rusty_metal_sheet",1,0.45],"rope":["hessian_230",0,0.9],
 "brick":["broken_brick_wall",0,0.8],"brickw":["worn_brick_wall",0,0.8],"plaster":["worn_plaster_wall",0,0.85],"shutter":["rusty_metal_sheet",1,0.5],"shutter2":["rusty_metal_sheet",1,0.5],"corr":["rusty_metal_sheet",1,0.6],"plate":["metal_plate",0,0.4],
-"paint":["rusty_metal_sheet",1,0.45],"yellow":["rusty_metal_03",0,0.5],"hull":["rusty_metal_04",1,0.5],"inn":["concrete_wall_006",0,0.7],"innf":["concrete_floor_damaged_01",0,0.6],"plank":["rough_wood",0,0.8]}
+"paint":["rusty_metal_sheet",1,0.45],"yellow":["rusty_metal_03",0,0.5],"hull":["rusty_metal_04",1,0.5],"inn":["concrete_wall_006",0,0.7],"innf":["concrete_floor_damaged_01",0,0.6],"plank":["rough_wood",0,0.8],
+"ballast":["gravel_floor_02",0,0.85],"dirt":["gravel_ground_01",0,0.9],"siding":["weathered_plank_siding",0,0.8]}

@@ -2,7 +2,7 @@
 import * as T from 'three';import {Body,attGun,skinGun} from './rig.js';import {COL} from './feat.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 // 場所ごとの カメラ：位置・向き（度）
-const CAM={harbor:[-19.4,1.5,4.9,-73,1.5],dock:[-20.9,4.95,10.9,-60,-1],hall:[-22.6,1.5,1.2,-82,0]};const CK=c=>CAM[c.map]?c.map:'harbor';
+const CAM={harbor:[-19.4,1.5,4.9,-73,1.5],dock:[-20.9,4.95,10.9,-60,-1],hall:[-22.6,1.5,1.2,-82,0],yard:[-37.4,1.5,5.2,-84,2]};const CK=c=>CAM[c.map]?c.map:'harbor';
 export class Lobby{
  constructor(g,ph){this.g=g;this.ph=ph;this.M=new Map();this.t=0;this.on=0}
  // L：[{id,name,team,w,at,col}] 先頭が 自分
