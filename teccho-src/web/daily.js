@@ -1,5 +1,5 @@
 // きょうの 三番勝負：日づけだけで 場所・遊び方・きまり・目標が きまる（通信しない）。負けても さいごまで やれば ★1つ
-import {FLD,FL,fname} from './fields.js';import {PRES,lawTx} from './rules.js';
+import {total as tenTotal} from './ten.js';import {FLD,FL,fname} from './fields.js';import {PRES,lawTx} from './rules.js';
 const rng=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
 export const DAYS=7;                                   // 何日前まで えらべるか
 export const ymd=(o=0,d=new Date)=>{const q=new Date(d.getFullYear(),d.getMonth(),d.getDate()-o);return q.getFullYear()*1e4+(q.getMonth()+1)*100+q.getDate()};
@@ -28,7 +28,7 @@ export function plan(day){const r=rng(day*7919);for(let i=0;i<5;i++)r();const ms
 export const nTx=b=>b.mode==='ffa'?b.n+'人':`${b.n}対${b.n}`;
 export const stars=(b,w,G,c)=>[1,w===0?1:0,AIM[b.aim][1](G.me,c)?1:0];
 export const cnt=a=>(a||[]).reduce((x,y)=>x+y,0);
-export const total=S=>Object.values(S.dy||{}).reduce((t,d)=>t+(Array.isArray(d)?d:[]).reduce((x,a)=>x+cnt(a),0),0);
+export const total=S=>tenTotal(S)+Object.values(S.dy||{}).reduce((t,d)=>t+(Array.isArray(d)?d:[]).reduce((x,a)=>x+cnt(a),0),0);
 export const put=(S,day,i,s)=>{S.dy=S.dy||{};const d=S.dy[day]=S.dy[day]||[0,0,0].map(()=>[0,0,0]);const o=d[i]||[0,0,0];d[i]=s.map((v,k)=>v||o[k]);return cnt(d[i])-cnt(o)};
 export const of=(S,day,i)=>(S.dy&&S.dy[day]&&S.dy[day][i])||[0,0,0];
 export const line=b=>`${fname(b.map)}・${nTx(b)}${b.p?'・'+lawTx(b.law):''}`;

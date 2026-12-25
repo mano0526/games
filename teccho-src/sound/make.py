@@ -127,7 +127,7 @@ K=lambda n:[rd(f'impact-sounds/{n}_{i:03d}') for i in range(5)]
 for x in K('footstep_concrete'): put('step',step(x,.86,.75,.05),.85); put('step',step(x,.78*R.uniform(.96,1.04),.9,.05),.85)
 for x in K('footstep_wood'): put('stepw',step(x,.8,.7,.05,.34),.85)
 for i,x in enumerate(K('footstep_concrete')):   # 金網・鉄板：薄い板の 鳴り
-    m=rd(f'impact-sounds/impactMetal_light_{i:03d}'); d=step(x,.9,.35,.05,.42); add(d,norm(rate(m,.62))*np.exp(-np.arange(int(len(m)/.62)-1)[:len(rate(m,.62))]/SR*9),0,.75); add(d,norm(hi(rate(m,1.1),1500)),.055,.18); put('stepm',d,.85)
+    m=rd(f'impact-sounds/impactMetal_light_{i:03d}'); d=step(x,.9,.35,.05,.42); add(d,norm(rate(m,.62))*np.exp(-np.arange(int(len(m)/.62)-1)[:len(rate(m,.62))]/SR*9),0,.75); add(d,norm(hi(rate(m,1.1),1500)),.055,.18); put('stepm',lo(detone(d,6,900),5200),.85)
 for x in K('footstep_snow'): put('stepg',step(x,.92,.55,.05,.34),.85)   # 砂利・砂：つぶの こすれ
 for x in K('footstep_grass')[:4]: put('jump',norm(x)+0*x if 0 else layer(.26,(cloth(.22,.7),0,1,1),(norm(x),.01,.4,.8)),.7)
 for x in K('footstep_concrete')[:3]: put('land',layer(.42,(norm(x),0,1.,.62),(norm(x),.02,.6,.8),(swp(.2,120,48,20,18),0,1.1,1),(cloth(.25,.4),.03,1,1)),.95)
@@ -144,10 +144,12 @@ sq=[rd(f'opengameart/squish-{i}') for i in(1,2)]
 for i,r in enumerate((1.,.88,1.1)):
     p=rd(f'impact-sounds/impactSoft_medium_{i:03d}'); put('iflesh',layer(.26,(norm(p),0,1,r),(norm(seg(sq[i%2],.12)),.006,.3,1.2),(hi(nz(500),2000)*np.exp(-np.arange(500)/60),0,.2,1)))
     put('smack',layer(.40,(norm(rd(f'impact-sounds/impactPunch_heavy_{i:03d}')),0,1,.92*r),(norm(clk[1]),.004,.22,.6),(swp(.2,130,50,24,20),0,.7,1)))
-for i in range(4): put('clink',layer(.40,(norm(rd(f'impact-sounds/impactMetal_light_{i:03d}')),0,1,.82),(norm(rd(f'impact-sounds/impactTin_medium_{i:03d}')),.002,.4,1.)),.8)
+def dull(x,f=4200,k=.7):   # 金物が 当たる音：細い 高い響きを けずり、低い「ゴッ」を 足す
+    y=lo(detone(detone(x,5,900),5,900),f); b=lo(rate(x,.45),700)[:len(y)]; y[:len(b)]+=k*norm(b)*np.max(np.abs(y))*ev(len(b),14); return y
+for i in range(4): put('clink',dull(layer(.40,(norm(rd(f'impact-sounds/impactMetal_light_{i:03d}')),0,1,.82),(norm(rd(f'impact-sounds/impactTin_medium_{i:03d}')),.002,.4,1.))),.8)
 for i in range(3): put('glass',layer(1.0,(norm(rd(f'impact-sounds/impactGlass_heavy_{i:03d}')),0,1,.95),(norm(rd(f'impact-sounds/impactGlass_medium_{i:03d}')),.07,.5,1.2),(norm(rd(f'impact-sounds/impactGlass_light_{i:03d}')),.19,.35,1.35),(norm(rd(f'impact-sounds/impactGlass_light_{i+1:03d}')),.33,.2,1.6)))
 for i in range(3): put('smash',layer(.8,(norm(rd(f'impact-sounds/impactPlank_medium_{i:03d}')),0,1,.8),(norm(rd(f'impact-sounds/impactWood_heavy_{i:03d}')),.02,.8,.85),(norm(rd(f'impact-sounds/impactWood_light_{i:03d}')),.16,.4,1.1),(norm(rd(f'impact-sounds/impactWood_light_{i+1:03d}')),.28,.25,.95)))
-for i in range(2): put('gundrop',layer(.75,(norm(rd(f'impact-sounds/impactMetal_medium_{i:03d}')),0,.7,.6),(norm(rd(f'impact-sounds/impactPlate_heavy_{i:03d}')),.004,.5,.8),(norm(clk[1]),.12,.8,.7),(norm(rd(f'impact-sounds/impactMetal_light_{i:03d}')),.20,.35,.7)))
+for i in range(2): put('gundrop',dull(layer(.75,(norm(rd(f'impact-sounds/impactMetal_medium_{i:03d}')),0,.7,.6),(norm(rd(f'impact-sounds/impactPlate_heavy_{i:03d}')),.004,.5,.8),(norm(clk[1]),.12,.8,.7),(norm(rd(f'impact-sounds/impactMetal_light_{i:03d}')),.20,.35,.7)),4600))
 # ---- 爆発：衝撃 → 火の玉 → がれき → 遠鳴り
 def blast(L,r,deb,s0,seed):
     n=int(L*SR); t=np.arange(n)/SR; d=np.zeros(n); sh=shots[3][seed%2]; add(d,rate(sh,r),0,1.); add(d,norm(rate(rd(f'sci-fi-sounds/explosionCrunch_{seed%5:03d}'),r*1.2)),.004,.75); add(d,swp(L,s0,30,9,4.2),0,.75); add(d,norm(lo(nz(n),1400))*np.exp(-t*9)*np.minimum(1,t*700),0,.8); add(d,norm(lo(nz(n),240))*np.exp(-t*3.2)*np.minimum(1,t*12),0,.30)
@@ -209,7 +211,7 @@ A['wind']=[norm(loop(rd('opengameart/wind-4')[:int(15*SR)]),.7)]
 A['hum']=[norm(loop(lo(rd('freesound/generator-1'),900)),.6)]
 A['town']=[norm(loop(lo(rd('freesound/traffic-2')[:int(13*SR)],700)),.5)]
 A['gull']=[norm(cut(hi(rd(f'opengameart/seagull-{i}'),700),0,3.8,.01,.1),.8) for i in(1,2,3,4,5)]
-A['creak']=[norm(rate(cut(rd(f'freesound/gate-{i}'),0,3.2,.02,.4),.6),.7) for i in(1,2,4)]
+A['creak']=[norm(lo(detone(rate(cut(rd(f'freesound/gate-{i}'),0,3.2,.02,.4),.6),8,700),2600),.7) for i in(1,2,4)]
 A['clang']=[norm(rate(rd(f'opengameart/clang-{i}'),.55),.7) for i in(1,2,3)]
 A['drip']=[]
 for i in(1,2,3):
