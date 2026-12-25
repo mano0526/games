@@ -73,7 +73,9 @@ const ANA = {
     if (this.st === 'done') { if (this.menu && game.state === 'playing' && ++this.t > 12) { this.t = 0; this.choose(); } return; }   // Esc で 閉じても えらぶ画面に もどる
     const M = this.mates(), H = this.host(M);
     for (let i = this.q.length - 1; i >= 0; i--) { const q = this.q[i]; if (--q.t <= 0) { this.q.splice(i, 1); this.place(w, a, q); } }
-    if (!H || w.tick % 5) return;
+    if (w.tick % 5) return;
+    // まとめ役は 1人（番号が 小さい人）。合図が とどかなかった時や、まとめ役が 先に終わった時に 取り残されないよう、敵のいない時間が 6秒つづいたら 自分で 進める
+    if (!H) { this.idle = !this.q.length && !this.foes() ? (this.idle | 0) + 1 : 0; if (this.idle < 24) return; this.idle = 0; this.t = 5; }
     if (!this.q.length && !this.foes()) { if (++this.t < 5) return; this.t = 0;
       if (this.wave >= this.waves(a.f)) { this.tell(M, a, 'clear'); this.clear(); } else { this.spawn(a, M.length); this.tell(M, a, 'wave'); if (this.waves(a.f) > 1) ui.dayBanner(this.wave === this.waves(a.f) ? 'さいごの むれ' : '第' + this.wave + 'の むれ'); } } else this.t = 0;
   },

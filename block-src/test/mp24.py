@@ -17,8 +17,13 @@ async def main():
     ON = '12,8,true,20,28,true'; OFF = '4,0,false,0,8,false'
     await m.ev(1, TAP); r = [await poll(m, i, ST, lambda r: r == ON) for i in (1, 0)]; check('B が レバーを 入れる → 2人とも 同じ', r == [ON, ON], r)
     await m.ev(0, TAP); r = [await poll(m, i, ST, lambda r: r == OFF) for i in (0, 1)]; check('A が 切る → 2人とも 同じ', r == [OFF, OFF], r)
-    for _ in range(4): await m.ev(1, TAP); await m.wait(350); await m.ev(0, TAP); await m.wait(350)
-    await m.wait(1200); r = [await m.ev(i, ST) for i in (0, 1)]; check('かわるがわる 8回 さわっても ずれない', r == [OFF, OFF], r)
+    want = ON; bad = 0
+    for n in range(8):   # さわった人と 反対がわの人が 同じ すがたを 見るまで 待ってから、次の人が さわる
+        await m.ev((n + 1) & 1, TAP); r = [await poll(m, i, ST, lambda r, w=want: r == w) for i in (0, 1)]; bad += r != [want, want]; want = OFF if want == ON else ON
+    check('かわるがわる 8回 さわっても ずれない', bad == 0 and r == [OFF, OFF], [bad, r])
+    for _ in range(4): await m.ev(1, TAP); await m.ev(0, TAP); await m.wait(350)
+    r = await poll(m, 0, ST, lambda r: r in (ON, OFF)); await m.wait(1200); r = [await m.ev(i, ST) for i in (0, 1)]; check('ほぼ同時に さわっても 2人は 同じ すがたに なる', r[0] == r[1] and r[0] in (ON, OFF), r)
+    if r[0] == ON: await m.ev(0, TAP); r = [await poll(m, i, ST, lambda r: r == OFF) for i in (0, 1)]; check('切れた すがたに もどせる', r == [OFF, OFF], r)
     SH = f"() => {{ const o = {o}, e = {K}.world.getEnt(o[0] + 6, o[1], o[2] - 4); return e && e.items[0] ? e.items[0].n : 0; }}"
     n0 = [await m.ev(i, SH) for i in (0, 1)]; await m.ev(1, f"(o) => {{ const p = {K}.player; p.x = o[0] + 5.5; p.z = o[2] - 3.5; p.y = o[1]; }}", o); t0 = await m.ev(1, f"() => {K}.world.tick"); await m.wait(700); t1 = await m.ev(1, f"() => {K}.world.tick"); await m.ev(1, f"(o) => {{ const p = {K}.player; p.x = o[0] - 2.5; p.z = o[2] + 1.5; }}", o); await m.wait(2500)
     n1 = [await m.ev(i, SH) for i in (0, 1)]; pl = [await m.ev(i, f"() => {{ const o = {o}; return {K}.world.getMeta(o[0] + 5, o[1], o[2] - 4); }}") for i in (0, 1)]
