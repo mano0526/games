@@ -101,7 +101,7 @@ function kaguParts(id, meta) {
   else if (id === B.sofa) L = [[[0, 0, 1, 16, 15, 15], 'none'], [[0, 1, 1, 16, 4, 14], D, 0, 0, 1], [[2, 4, 5, 14, 8, 15], null, 0, 0, 1], [[1, 4, 1, 15, 15, 5], null, 0, 0, 1], [[0, 4, 2, 2, 11, 15], null], [[14, 4, 2, 16, 11, 15], null], [[3, 8, 5, 8, 12, 7], Wh], [[1, 0, 2, 3, 1, 4], K], [[13, 0, 2, 15, 1, 4], K], [[1, 0, 11, 3, 1, 13], K], [[13, 0, 11, 15, 1, 13], K]];
   else if (id === B.tsukue) L = [[[0, 0, 0, 16, 15, 16], 'none'], [[0, 13, 0, 16, 15, 16], O, 0, 0, 1], [[2, 11, 2, 14, 13, 14], D], [[1, 0, 1, 3, 13, 3], D], [[13, 0, 1, 15, 13, 3], D], [[1, 0, 13, 3, 13, 15], D], [[13, 0, 13, 15, 13, 15], D]];
   else if (id === B.tana) L = [[[0, 3, 0, 16, 14, 6], 'none'], [[0, 5, 0, 16, 7, 6], O], [[1, 2, 0, 3, 5, 4], D], [[13, 2, 0, 15, 5, 4], D], [[0, 13, 0, 16, 14, 1], D], [[0, 7, 0, 1, 13, 1], D], [[15, 7, 0, 16, 13, 1], D]];
-  else if (id === B.gaku) L = [[[1, 1, 0, 15, 15, 2], 'none'], [[2, 2, 0, 14, 14, 1], Wh], [[1, 1, 0, 15, 2, 2], null], [[1, 14, 0, 15, 15, 2], null], [[1, 2, 0, 2, 14, 2], null], [[14, 2, 0, 15, 14, 2], null]];
+  else if (id === B.gaku || id === B.e_waku) L = [[[1, 1, 0, 15, 15, 2], 'none'], [[2, 2, 0, 14, 14, 1], Wh], [[1, 1, 0, 15, 2, 2], null], [[1, 14, 0, 15, 15, 2], null], [[1, 2, 0, 2, 14, 2], null], [[14, 2, 0, 15, 14, 2], null]];
   else if (id === B.tokei) L = [[[3, 0, 0, 13, 16, 5], 'none'], [[3, 1, 0, 13, 15, 3], null], [[3, 1, 3, 4, 15, 4], null], [[12, 1, 3, 13, 15, 4], null], [[4, 7, 3, 12, 14, 4], Wh], [[4, 6, 3, 12, 7, 4], O], [[4, 14, 3, 12, 15, 4], null], [[5, 1, 3, 11, 2, 4], K], [[2, 15, 0, 14, 16, 5], O], [[2, 0, 0, 14, 1, 5], O]];
   else if (id === B.ueki) L = [[[4, 0, 4, 12, 7, 12], 'none'], [[5, 0, 5, 11, 5, 11], null, 0, 0, 1], [[4, 5, 4, 12, 7, 5], null], [[4, 5, 11, 12, 7, 12], null], [[4, 5, 5, 5, 7, 11], null], [[11, 5, 5, 12, 7, 11], null], [[5, 5, 5, 11, 6, 11], 'dirt']];
   else if (id === B.ooana) L = [[[0, 0, 0, 16, 2, 16], 'obsidian'], [[0, 2, 0, 16, 7, 3], null, 0, 0, 1], [[0, 2, 13, 16, 7, 16], null, 0, 0, 1], [[0, 2, 3, 3, 7, 13], null, 0, 0, 1], [[13, 2, 3, 16, 7, 13], null, 0, 0, 1], [[0, 7, 0, 3, 11, 3], 'crystal_lamp', 1], [[13, 7, 0, 16, 11, 3], 'crystal_lamp', 1], [[0, 7, 13, 3, 11, 16], 'crystal_lamp', 1], [[13, 7, 13, 16, 11, 16], 'crystal_lamp', 1]];
@@ -505,6 +505,7 @@ class World {
     if (cur && cur.t === e.t) {   // 開いている画面が同じ物を見続けられるよう、中身だけ入れかえる
       if (e.t === 'chest') { for (let k = 0; k < 27; k++) cur.items[k] = e.items[k] || null; if (e.g) cur.g = 1; else delete cur.g; }
       else if (e.t === 'sign') cur.s = e.s;
+      else if (e.t === 'pic') { cur.d = e.d; cur.s = e.s; }
       else { cur.in = e.in; cur.fuel = e.fuel; cur.out = e.out; cur.burn = e.burn; cur.burnMax = e.burnMax; cur.cook = e.cook; }
     } else c.ents.set(i, e);
     c.modified = true;
@@ -587,7 +588,7 @@ class World {
   }
   spillEnt(x, y, z) {
     const e = this.getEnt(x, y, z);
-    if (!e || e.t === 'sign') return;
+    if (!e || e.t === 'sign' || e.t === 'pic') return;
     const list = e.t === 'chest' ? e.items : [e.in, e.fuel, e.out];
     for (const s of list) if (s) spawnDrop(x + 0.5, y + 0.5, z + 0.5, s.id, s.n, s.d || 0);
   }

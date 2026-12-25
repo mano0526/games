@@ -305,6 +305,7 @@ _kg(758, 'tokei', '柱時計', { wall: true, support: 'wall', tex: 'planks_spruc
 _kg(760, 'dai', 'かざり台', { solid: true, interact: 'kazaru', ent: 'chest', tex: 'stone_bricks', sound: 'stone', tool: 'pick', hard: 1.5 });
 _kg(761, 'nabe', 'なべ', { solid: true, interact: 'nabe', ent: 'chest', tex: 'smooth_stone', sound: 'stone', tool: 'pick', hard: 1.5, light: 10 });   // 09d_cook.js
 _kg(762, 'ooana', 'ためしの大穴', { solid: true, interact: 'ooana', tex: 'stone_bricks', sound: 'stone', tool: 'pick', hard: 2, light: 7 });   // 10h_ana.js
+_kg(780, 'e_waku', 'えの がく', { wall: true, support: 'wall', interact: 'pic', ent: 'pic', tex: 'planks_spruce', hard: 0.5 });   // 10n_pic.js
 for (let i = 0; i < NB; i++) if (BLOCKS[i] && typeof BLOCKS[i].drop === 'string') BLOCKS[i].drop = B[BLOCKS[i].drop];
 
 // ブロックをそのままアイテムとしても登録（持てないものは除く）
@@ -457,6 +458,7 @@ defItem(426, 'hoshigari', '星がりのカマ', { stack: 1, tool: { type: 'sword
 // 廃坑の おくの 宝：かべを 3×3マス まとめて ほる（しゃがむと 1マスだけ）。作れない
 defItem(427, 'oyakata', '親方のツルハシ', { stack: 1, tool: { type: 'pick', tier: 3, speed: 6, dur: 2600, dmg: 5, mat: 'iron', wide: true }, tip: '3×3マスを まとめて ほる（しゃがむと 1マス）' });
 // さしがね：むけた面と つながった 同じブロックを まとめて 1だん のばす（09e_wand.js）
+defItem(429, 'utsushi', 'うつし箱', { stack: 1, tip: '使うと けしきを 写真に とる（しゃがんで使うと アルバム）' });
 defItem(428, 'sashigane', 'さしがね', { stack: 1, tool: { type: 'wand', tier: 0, speed: 1, dur: 600, dmg: 1, mat: 'iron' }, tip: 'かべや床を まとめて のばす（しゃがむと 横1列）' });
 const ARMOR_MATS = [
   { k: 'iron', n: '鉄', def: [2, 6, 5, 2], dur: [165, 240, 225, 195], mat: 259 },
@@ -605,6 +607,7 @@ shapeless(B.mossy_cobble, 1, [B.cobble, B.moss], 'block');
 shaped(B.altar, 1, ['OSO', 'SDS', 'OSO'], { O: B.obsidian, S: I.shadow_shard, D: I.diamond }, 'block');
 
 // ---- 畑と動物 ----
+shaped(I.utsushi, 1, ['PIP', 'PGP', 'PPP'], { P: '#planks', I: I.iron_ingot, G: B.glass }, 'tool'); shaped(B.e_waku, 2, ['SSS', 'SPS', 'SSS'], { S: I.stick, P: '#planks' }, 'build');
 shaped(I.sashigane, 1, ['I  ', 'I  ', 'SII'], { S: I.stick, I: I.iron_ingot }, 'tool');
 shaped(I.shears, 1, [' I', 'I '], { I: I.iron_ingot }, 'tool');
 shapeless(I.pumpkin_seeds, 4, [B.pumpkin], 'food');

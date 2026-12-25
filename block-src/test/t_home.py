@@ -29,7 +29,7 @@ async def main():
     await J("k.settings.view = 2;"); await s.wait(700); await s.shot('home_sit'); await J("k.settings.view = 0;"); await s.wait(200); await s.shot('home_sit1'); await s.pg.keyboard.down('KeyW'); await s.wait(500); await s.pg.keyboard.up('KeyW')
     r = await J("return [!!p.sit, p.y - o[1]];"); check('歩くと 立つ', not r[0] and r[1] >= 0, r)
     # 時計
-    r = await J("H.at = 0; H.scan(w); w.time = 11499; H.tick(w); w.time = 11501; H.tick(w); const a = H.bell; let n = 0; for (let i = 0; i < 90; i++) { w.tick++; const b = H.bell; H.tick(w); if (H.bell < b) n++; } w.time = 6000; H.tick(w); return [a, n];"); check('柱時計が 夜の前に 3回 鳴る', r == [3, 3], r)
+    r = await J("H.at = 0; H.scan(w); w.tick += 23 - w.tick % 22; w.time = 11499; H.tick(w); w.time = 11501; H.tick(w); const a = H.bell; let n = 0; for (let i = 0; i < 90; i++) { w.tick++; const b = H.bell; H.tick(w); if (H.bell < b) n++; } w.time = 6000; H.tick(w); return [a, n];"); check('柱時計が 夜の前に 3回 鳴る', r == [3, 3], r)
     # しょいこ
     r = await J("p.inv.fill(null); p.sel = 0; hold(I.shoiko); const a = p.canTake(I.apple, 0); H.wear(p.held()); const n1 = p.pack.length; for (let i = 0; i < 36; i++) p.inv[i] = { id: B.stone, n: 64, d: 0 }; const c = p.canTake(I.apple, 0), left = p.give(I.apple, 70, 0); const Q = p.serialize(); return [n1, c, left, p.pack.filter(Boolean).map(q => q.n), Q.pack.length];"); check('しょいこ：いっぱいの時は そちらへ入る・保存される', r == [9, True, 0, [64, 6], 9], r)
     await J("p.inv[20] = null; p.inv[0] = { id: I.shoiko3, n: 1, d: 0 }; p.sel = 0; H.wear(p.held()); k.ui.open('inv');"); await s.wait(300); await s.shot('home_inv'); await s.ev("() => document.getElementById('bPack').click()"); await s.wait(300); await s.shot('home_pack')

@@ -234,7 +234,7 @@ const ui = {
     on('bInvite', () => this.copyInvite());
     on('bRules', () => this.openRules());
     on('bMap', () => map.openMap());
-    on('signOk', () => this.closeSign(true)); on('signCancel', () => this.closeSign(false));
+    PIC.bind(); on('signOk', () => this.closeSign(true)); on('signCancel', () => this.closeSign(false));
     for (const id of ['signL1', 'signL2']) $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (id === 'signL1') $('signL2').focus(); else this.closeSign(true); } else if (e.key === 'Escape') { e.preventDefault(); this.closeSign(false); } });
     on('bMsgOk', () => { const f = this._msgOk; this._msgOk = null; if (f) f(); else this.back(); });
     $('inNick').addEventListener('change', () => { net.setName($('inNick').value); });
@@ -579,6 +579,7 @@ const ui = {
     if (!this.screen) return;
     if (this.screen === 'map') { map.closeMap(silent); return; }
     if (this.screen === 'sign') { this.closeSign(false, silent); return; }
+    if (this.screen === 'pic') { PIC.close(silent); return; }
     if (this.enchS) { for (const s of this.enchS) if (s) { const left = player.give(s.id, s.n, s.d); if (left) spawnDrop(player.x, player.eyeY() - 0.3, player.z, s.id, left, s.d); } this.enchS = null; }
     for (let i = 0; i < this.craft.length; i++) { const s = this.craft[i]; if (s) { const left = player.give(s.id, s.n, s.d); if (left) spawnDrop(player.x, player.eyeY() - 0.3, player.z, s.id, left, s.d); this.craft[i] = null; } }
     this.craft = [];
@@ -872,7 +873,7 @@ const ui = {
       if (c === 'Escape') { if (this.screen) this.close(); else if (this.menu && this.menuStack.length) this.back(); else if (game.state === 'playing') game.pause(); else if (game.state === 'paused' && performance.now() - game.pausedAt > 350) game.resume(); return; }
       if (game.state !== 'playing') return;
       if (c === K.inv) { this.toggleInv(); return; }
-      if (c === 'KeyR' && this.screen && !$('bSort').hidden && this.screen !== 'sign' && this.screen !== 'map') { this.sortNow(); return; }
+      if (c === 'KeyR' && this.screen && !$('bSort').hidden && this.screen !== 'sign' && this.screen !== 'pic' && this.screen !== 'map') { this.sortNow(); return; }
       if (c === K.map && this.screen === 'map') { this.close(); return; }
       if (this.screen) return;
       let hot = -1; for (let i = 1; i <= 9; i++) if (K['hot' + i] === c) hot = i - 1;

@@ -31,6 +31,7 @@ const ACHS = [
   { id: 'tomo4', title: '灯を 4の段まで そだてる', hint: '段が上がるほど、来る波も ほうびも 大きい。壁や うちだし箱で そなえよう', icon: B.tomoshibi },
   { id: 'suwaru', title: 'いすに すわる', hint: '板4まいと棒2本で いす2つ。すわると おなかが へらず、体力も はやく もどる', icon: B.isu },
   { id: 'kazaru', title: '物を かざる', hint: 'かざりだな（板3・棒2）や がく（棒8・羊毛1）を かべにつけ、物を持って「使う」。くらしの物の 種類も ふえる', icon: B.tana },
+  { id: 'shashin', title: 'けしきを うつす', hint: 'うつし箱（板7・鉄1・ガラス1）で 好きな けしきを 写真に とろう。「えの がく」に かざれる。自分で えがいた絵も かざれる', icon: I.utsushi },
   { id: 'shoiko', title: 'しょいこを せおう', hint: '糸2・羊毛1・チェスト1・棒5本。手に持って「使う」と 荷物が 9マス ふえる。鉄や ヒスイで さらに 大きく できる', icon: I.shoiko },
   { id: 'tanomi', title: '村の たのみごとに こたえる', hint: '頭の上に「！」が出ている 村人に「使う」。わたせる物を 持っていると ♥に かわる', icon: I.bread },
   { id: 'sodatsu', title: '村を いちばん 大きく する', hint: 'たのみごとに こたえると なかよしが ふえて、あかり → 花の広場 → 市場 → 祭りの門 と 村が そだつ', icon: B.lantern },
@@ -744,7 +745,7 @@ const game = {
     fishing.draw(cam);
     drawParticles(w, cam);
     const t = fishing.on ? null : player.target;
-    if (t && this.state === 'playing' && !ui.screen && !player.dead) {
+    if (t && this.state === 'playing' && !ui.screen && !player.dead && !PIC.want) {
       const b = t.box || selectionBoxes(t.id, t.meta)[0] || BOX_FULL[0], e = 0.004;
       const x0 = t.x + b[0] - e - cam.x, y0 = t.y + b[1] - e - cam.y, z0 = t.z + b[2] - e - cam.z, x1 = t.x + b[3] + e - cam.x, y1 = t.y + b[4] + e - cam.y, z1 = t.z + b[5] + e - cam.z;
       addBoxLines(dynLine, x0, y0, z0, x1, y1, z1, 0, 0, 0, 0.55);
@@ -753,12 +754,13 @@ const game = {
       if (player.brk && player.brk.p > 0) addLayerBox(dynCrack, x0, y0, z0, x1, y1, z1, TEX['crack_' + clamp(Math.floor(player.brk.p * 8), 0, 7)], 1, 1, 1, 1);
       if (player.brk && player.brk.sp && player.brk.p < 1) digSpotDraw(t, player.brk.sp);
     }
-    if (settings.handShow && !settings.view) player.drawHand(w);
+    if (settings.handShow && !settings.view && !PIC.want) player.drawHand(w);
     handLight();
     // 自分の目線のとき：自分の体は 見えないけれど、影だけは 地面に落とす（ならびの いちばん後ろに足して、影の絵だけに使う）
     if (GFX.lv > 0 && !settings.view && !player.dead && !this.inBed) { const mk = [dynEnt.n, dynTex.n, dynCol.n]; drawSelf(w, cam); R.ownMark = mk; }
     const skip = R.skip; if (map.open) R.skip = true;   // 大きな地図を開いている間は 3Dの絵を描かない（軽くするため）
     renderFrame(w, cam, vd, player.headIn, !player.dead && !this.inBed);
+    if (PIC.want) PIC.take();
     R.skip = skip;
     ui.updateHud(dt);
     if (net.on) updTags(cam);
@@ -797,5 +799,5 @@ function startApp(data) {
   game.boot();
 }
 try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => { if (game.world && !game.isDemo) { game.save(); return { resume: game.online ? '@' + net.code : game.worldId }; } return {}; }); } catch (e) { }
-window.__kk = { NEAR, AIBO, netGive, applyMobUse, mobEx, applyEx, get MOB_USED() { return MOB_USED; }, TOCHI, TC_ID, MOBS, ACHS, SEASON, SEASONAL, WAZA, WAND, LIFEZ, LIFE, GOAL, GOAL_MAKE, GOAL_SEQ, ANA, ANA_BO, VIL, VLV, COOK, CK, DISHES, CUISINE, HOME, kaguParts, sites, FLUID0: (x, y, z) => fluidAt(game.world, x, y, z), takara, SEA_FISH, seaSpawn, HEARTH, RAID, DECO, KARA, KM, fishing, FISH, sortStacks, pickW, SPAWN_NIGHT, SPAWN_RED, SPAWN_CAVE, NIGHT, nightKind, SONGS, SHAPE, GFX, FAR, farUpdate, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
+window.__kk = { NEAR, PIC, AIBO, netGive, applyMobUse, mobEx, applyEx, get MOB_USED() { return MOB_USED; }, TOCHI, TC_ID, MOBS, ACHS, SEASON, SEASONAL, WAZA, WAND, LIFEZ, LIFE, GOAL, GOAL_MAKE, GOAL_SEQ, ANA, ANA_BO, VIL, VLV, COOK, CK, DISHES, CUISINE, HOME, kaguParts, sites, FLUID0: (x, y, z) => fluidAt(game.world, x, y, z), takara, SEA_FISH, seaSpawn, HEARTH, RAID, DECO, KARA, KM, fishing, FISH, sortStacks, pickW, SPAWN_NIGHT, SPAWN_RED, SPAWN_CAVE, NIGHT, nightKind, SONGS, SHAPE, GFX, FAR, farUpdate, gfxSet, get selfPose() { return _self; }, tradesOf, VJOBS, spawnSato, VIL_CELL, lotXZ, walkPath, F4, rideCode, rideRec, RAIL_CON, mkMob, WX, weatherAt, WX_SLOT, mobEx, hurtMob, mobUse, POTIONS, itemDmg, enchOf, enchSet, enchAny, enchList, enchRoll, enchKind, ENCH, ENCH_NEED, xpNeed, spawnXp, holdKind, spawnShot, spawnPrimed, blast, blastAll, losTo, get MOB_USED() { return MOB_USED; }, mobUse, applyMobUse, passiveLife, setBaby, meId, CULL, get VIS_VER() { return VIS_VER; }, DIM_NAMES, tryLightGate, buildGate, soraPillars, fortInfo, nearestFort, NET_VER, H_LAVA, SORA_PED_Y, game, get world() { return game.world; }, player, settings, ui, R, storage, get ents() { return ents; }, spawnMob, spawnDrop, BLOCKS, ITEMS, B, I, RECIPES, TEX, audio, input, matchGrid, MOBS, meshSection, touchSt, hurtMob, selectionBoxes, genWorkers, updateMeshes, net, spawnCycle, MODELS, keepsMob, map, ICON_URL, blockDrops, GENS, GEN_CUR, BIOME, BIOME_NAMES, collisionBoxes };
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(startApp); else startApp((window.claude && window.claude.hot && window.claude.hot.data) || {});

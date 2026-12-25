@@ -18,7 +18,7 @@ class Player {
     this.fx = { regen: 0, speed: 0, str: 0, fire: 0, night: 0 };   // くすりの効き目の のこり（20＝1秒）
     this.chi = {}; this.chiSeen = {}; this.dj = false;   // 土地のヌシの 力・気配を 感じた場所・空中ジャンプを 使ったか
     this.ride = null; this.gliding = false; this.airT = 0; this.jumpWas = false; this.sneakHold = false; this.glAcc = 0; this.glWear = 0; this.h = 1.8;   // 乗り物（ride＝{t, hp, c, s, tm, n, yaw, …}）と 滑空
-    this.trades = {};   // 村人との こうかん：{村人の番号: [日にち, 1つ目を使った回数, …]}
+    this.album = []; this.trades = {};   // 村人との こうかん：{村人の番号: [日にち, 1つ目を使った回数, …]}
     this.xpLv = 0; this.xpPt = 0; this.enchSeed = (Math.random() * 0x7fffffff) | 0;   // 経験値：レベルと、そのレベルの中で ためた数
     this.drawT = 0; this.autoBow = 0; this.blocking = false; this.blockK = 0; this.noBlockT = 0; this.webT = 0; this.noArrowT = 0;   // 弓を引いている時間／タップで自動で引く残り／盾をかまえているか／糸にからまっている残り
   }
@@ -569,6 +569,7 @@ class Player {
     if (world.dim === 3 && (isBlk(it.id) || def.bucket || def.vehicle || (def.tool && def.tool.type === 'lighter'))) { ui.toast('大穴の中では 置けない', 1.5); return false; }
     if (def.tool && def.tool.type === 'lighter') return t ? this.useLighter(world, t) : false;
     if (ITEMS[it.id].pack) { HOME.wear(it); return true; }
+    if (it.id === I.utsushi) { if (this.sneaking) PIC.open(null); else PIC.shoot(); return true; }
     if (it.id === I.sashigane) return t ? WAND.use(world, t) : false;
     if (it.id === I.takara_map) { takara.read(); return true; }
     if (def.vehicle) return this.useVehicle(world, it, def);
@@ -681,6 +682,7 @@ class Player {
     const be = BLOCKS[id].ent;
     if (be === 'chest') world.setEnt(px, py, pz, { t: 'chest', items: new Array(27).fill(null) });
     else if (be === 'furnace') world.setEnt(px, py, pz, { t: 'furnace', in: null, fuel: null, out: null, burn: 0, burnMax: 0, cook: 0 });
+    else if (be === 'pic') { world.setEnt(px, py, pz, { t: 'pic', d: '', s: 1 }); PIC.open({ x: px, y: py, z: pz }); }
     else if (be === 'sign') { world.setEnt(px, py, pz, { t: 'sign', s: '' }); ui.editSign(px, py, pz); }
     this.useHeldOne(); this.swing();
     sfxAt('place_' + BLOCKS[id].sound, px, py, pz);
@@ -795,7 +797,7 @@ class Player {
     else if (kind === 'lever' || kind === 'button' || kind === 'okure' || kind === 'otobako') KARA.touch(world, t, kind, this);
     else if (kind === 'ooana') ANA.open(t);
     else if (kind === 'nabe') COOK.use(world, t);
-    else if (kind === 'kazaru') HOME.put(world, t); else if (kind === 'sit') HOME.sit(world, t);
+    else if (kind === 'pic') PIC.open(t); else if (kind === 'kazaru') HOME.put(world, t); else if (kind === 'sit') HOME.sit(world, t);
     else if (kind === 'sign') ui.editSign(t.x, t.y, t.z);
     else if (kind === 'bed') {
       if (world.dim) { ui.toast('この世界では ねむれない（復活地点にも できない）'); sfx('deny', 0.4); return; }
@@ -911,7 +913,7 @@ class Player {
   serialize() {
     const day = game.world ? game.world.day : 0, tr = {}; for (const k in this.trades) if (this.trades[k][0] === day) tr[k] = this.trades[k];   // きょうの分だけ のこす
     const ak = {}; for (const k in this.ask) if (day - this.ask[k][0] < 5) ak[k] = this.ask[k];
-    return { chi: this.chi, chiSeen: this.chiSeen, life: this.life, goal: this.goal, ana: this.ana, anaB: this.anaB, trades: tr, vil: this.vil, ask: ak, ride: this.ride, x: this.x, y: this.y, z: this.z, yaw: this.yaw, pitch: this.pitch, hp: this.hp, food: this.food, sat: this.sat, air: this.air, inv: this.inv, pack: this.pack, ate: Object.keys(this.ate).map(Number), dish: Object.keys(this.dish).map(Number), armor: this.armor, sel: this.sel, spawn: this.spawn, flying: this.flying, stats: this.stats, dead: this.dead, deathPos: this.deathPos, xpLv: this.xpLv, xpPt: this.xpPt, enchSeed: this.enchSeed, fx: this.fx, fish: this.fish };
+    return { album: this.album, chi: this.chi, chiSeen: this.chiSeen, life: this.life, goal: this.goal, ana: this.ana, anaB: this.anaB, trades: tr, vil: this.vil, ask: ak, ride: this.ride, x: this.x, y: this.y, z: this.z, yaw: this.yaw, pitch: this.pitch, hp: this.hp, food: this.food, sat: this.sat, air: this.air, inv: this.inv, pack: this.pack, ate: Object.keys(this.ate).map(Number), dish: Object.keys(this.dish).map(Number), armor: this.armor, sel: this.sel, spawn: this.spawn, flying: this.flying, stats: this.stats, dead: this.dead, deathPos: this.deathPos, xpLv: this.xpLv, xpPt: this.xpPt, enchSeed: this.enchSeed, fx: this.fx, fish: this.fish };
   }
   load(o) {
     for (const k of ['x', 'y', 'z', 'yaw', 'pitch', 'hp', 'food', 'sat', 'air', 'sel', 'spawn', 'flying', 'deathPos', 'xpLv', 'xpPt', 'enchSeed']) if (o[k] !== undefined) this[k] = o[k];
@@ -920,6 +922,7 @@ class Player {
     if (o.inv) this.inv = o.inv.map(s => s ? { id: s.id, n: s.n, d: s.d || 0 } : null); while (this.inv.length < 36) this.inv.push(null);
     if (Array.isArray(o.pack)) this.pack = o.pack.slice(0, 27).map(s => s && ITEMS[s.id] ? { id: s.id, n: s.n, d: s.d || 0 } : null);
     if (o.armor) this.armor = o.armor.map(s => s ? { id: s.id, n: s.n, d: s.d || 0 } : null); while (this.armor.length < 5) this.armor.push(null);   // 昔のセーブには 盾のマスがない
+    this.album = PIC.load(o.album);
     if (o.stats) Object.assign(this.stats, o.stats);
     this.goal = typeof o.goal === 'string' && ACHS.some(a => a.id === o.goal) ? o.goal : ''; this.anaB = clamp(o.anaB | 0, 0, 9999); this.ana = null; { const a = o.ana; if (a && a.f > 0 && Array.isArray(a.bag) && a.bo) this.ana = { d: a.d | 0, f: a.f | 0, bag: a.bag.filter(q => Array.isArray(q) && ITEMS[q[0]] && q[1] > 0).map(q => [q[0] | 0, q[1] | 0]), bo: Object.assign({}, a.bo) }; }
     this.vil = {}; if (o.vil && typeof o.vil === 'object') for (const k in o.vil) { const r = o.vil[k]; if (Array.isArray(r)) this.vil[k] = [clamp(r[0] | 0, 0, 999), clamp(r[1] | 0, 0, 4)]; }

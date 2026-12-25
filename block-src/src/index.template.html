@@ -61,6 +61,14 @@ p { margin: 0 0 8px; }
 #signScr.on { display: flex; }
 #signScr .panel { width: min(100%, 360px); display: flex; flex-direction: column; gap: 10px; }
 #signScr h2 { margin: 0; font-size: 20px; }
+#picScr { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,6,5,.6); padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); box-sizing: border-box; }
+#picScr.on { display: flex; } #picScr .panel { width: min(100%, 760px); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; } #picScr h2 { margin: 0; font-size: 22px; flex: 1; white-space: nowrap; }
+#picGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; max-height: min(52vh, 420px); overflow-y: auto; touch-action: pan-y; }
+#picGrid button { padding: 4px; border: 3px solid #5b4a38; background: #f2ead8; cursor: pointer; } #picGrid button.on { border-color: var(--accent); } #picGrid img { display: block; width: 100%; aspect-ratio: 1; image-rendering: pixelated; } #picGrid small { display: block; color: #4a3a28; font-size: 12px; line-height: 1.4; white-space: nowrap; overflow: hidden; }
+#picBar, #picBar .rowf { align-items: center; } #picEdit:not([hidden]) { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; justify-content: center; } #picCv { width: min(64vh, 82vw, 400px); aspect-ratio: 1; image-rendering: pixelated; border: 4px solid #5b4a38; background: #fff; touch-action: none; cursor: crosshair; }
+#picSide { display: flex; flex-direction: column; gap: 12px; } #picPal { display: grid; grid-template-columns: repeat(6, 40px); gap: 4px; } #picPal button { height: 40px; border: 3px solid #1c1812; cursor: pointer; } #picPal button.on { border-color: #fff; outline: 3px solid var(--accent); }
+#picPop { position: absolute; left: 50%; top: 18%; width: 210px; margin-left: -105px; padding: 10px 10px 6px; box-sizing: border-box; background: #f7f1e2; box-shadow: 0 8px 0 rgba(0,0,0,.35); pointer-events: none; opacity: 0; text-align: center; color: #4a3a28; font-family: var(--font-display); font-size: 14px; } #picPop img { display: block; width: 100%; image-rendering: pixelated; margin-bottom: 4px; }
+#picPop.on { animation: picPop 2.4s ease-out forwards; } @keyframes picPop { 0% { opacity: 0; transform: translateY(-60px) rotate(-14deg) scale(.7); } 12% { opacity: 1; transform: translateY(8px) rotate(4deg) scale(1.06); } 20%, 78% { opacity: 1; transform: rotate(-3deg); } 100% { opacity: 0; transform: translateY(120px) rotate(-3deg) scale(.6); } }
 .stag { position: absolute; left: 0; top: 0; font-family: var(--font-display); font-size: 14px; line-height: 1.25; text-align: center; white-space: pre; padding: 2px 8px 3px; background: rgba(176,138,85,.94); color: #2b1c08; border: 2px solid #5b3d18; pointer-events: none; will-change: transform; }
 .stag[hidden] { display: none; }
 #mapScr { position: absolute; inset: 0; display: none; background: #1a1612; }
@@ -445,6 +453,16 @@ kbd { font-family: var(--font-display); background: var(--slot); border: 2px sol
       </div>
     </div>
   </div>
+
+  <div id="picScr">
+    <div class="panel">
+      <div class="rowf" id="picHead"><h2 id="picTitle">アルバム</h2><button class="btn sm" id="picNew" type="button">自分で えがく</button><button class="btn sm" id="picClose" type="button">とじる</button></div>
+      <div id="picList"><div id="picGrid"></div><p class="dim" id="picHint"></p>
+        <div class="rowf" id="picBar"><span id="picSizes" class="rowf"><span>大きさ</span><button class="btn sm" data-s="1" type="button">小</button><button class="btn sm" data-s="2" type="button">中</button><button class="btn sm" data-s="3" type="button">大</button></span><button class="btn sm" id="picOff" type="button">がくから はずす</button><button class="btn sm bad" id="picDel" type="button">すてる</button></div></div>
+      <div id="picEdit" hidden><canvas id="picCv" width="16" height="16"></canvas><div id="picSide"><div id="picPal"></div><div class="rowf"><button class="btn sm on" data-k="pen" type="button">ペン</button><button class="btn sm" data-k="fill" type="button">ぬりつぶす</button><button class="btn sm" data-k="undo" type="button">もどす</button></div><div class="rowf"><button class="btn pri" id="picOk" type="button">できた</button><button class="btn" id="picNo" type="button">やめる</button></div></div></div>
+    </div>
+  </div>
+  <div id="picPop"><img alt=""><span></span></div>
 
   <div id="signScr">
     <div class="panel">

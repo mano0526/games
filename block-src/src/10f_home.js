@@ -1,14 +1,14 @@
 // ---------------- くらしの物：すわる・かざる・柱時計・しょいこ ----------------
 // 飾る家具の中身は チェストと同じ入れ物（27マス）の 先頭だけを使う。だから 保存も みんなの世界も、こわした時に 中身が出るのも 今までのしくみのまま
 const HOME_N = {}; HOME_N[B.tana] = 3; HOME_N[B.gaku] = 1; HOME_N[B.ueki] = 1; HOME_N[B.dai] = 1;
-for (const id of [B.tana, B.gaku, B.ueki, B.dai, B.tokei, B.nabe]) KM[id] = K_POLL;   // チャンクの からくり表に 入れて、さがす手間を なくす
+for (const id of [B.e_waku, B.tana, B.gaku, B.ueki, B.dai, B.tokei, B.nabe]) KM[id] = K_POLL;   // チャンクの からくり表に 入れて、さがす手間を なくす
 const HOME = {
   list: [], at: 0, bell: 0, lastT: -1,
   scan(w) {
     const L = this.list; L.length = 0; const pc = Math.floor(player.x) >> 4, pz = Math.floor(player.z) >> 4;
     for (let cz = pz - 2; cz <= pz + 2; cz++) for (let cx = pc - 2; cx <= pc + 2; cx++) {
       const c = w.getChunk(cx, cz); if (!c || c.stage < 2 || !c.mech || !c.mech.size) continue;
-      for (const [i, id] of c.mech) if (id === B.tokei || id === B.nabe || HOME_N[id]) {
+      for (const [i, id] of c.mech) if (id === B.e_waku || id === B.tokei || id === B.nabe || HOME_N[id]) {
         const x = cx * 16 + (i & 15), y = i >> 8, z = cz * 16 + ((i >> 4) & 15), d = Math.hypot(x + 0.5 - player.x, y - player.y, z + 0.5 - player.z); if (d < 30) L.push({ x, y, z, id, m: c.meta[i], d });
       }
     }
@@ -37,6 +37,7 @@ const HOME = {
       if (w.getBlock(q.x, q.y, q.z) !== q.id) continue; const x = q.x + 0.5 - cam.x, y = q.y - cam.y, z = q.z + 0.5 - cam.z;
       lightRGB(w.getLightRaw(q.x, q.y, q.z), _lcE); const r = _lcE[0], g = _lcE[1], b = _lcE[2], f = q.id === B.dai || q.id === B.ueki ? q.m & 3 : (q.m + 2) & 3, d = F4[f], yaw = Math.atan2(d[0], d[1]);
       const base = (dx, dy, dz) => { m4Translate(_mm, x + d[1] * dx + d[0] * dz, y + dy, z - d[0] * dx + d[1] * dz); m4RotY(_mr, yaw); m4Mul(_mm, _mm, _mr); };
+      if (q.id === B.e_waku) { PIC.draw(w.getEnt(q.x, q.y, q.z), base, r, g, b); continue; }
       if (q.id === B.nabe) { COOK.draw(w, q, x, y, z, r, g, b); continue; }
       if (q.id === B.tokei) {   // 短い針は 1日で2まわり（本物の時計と同じ）、長い針は 1時間で1まわり
         const h = (w.time / 1000 + 6) % 24, A = [[h / 12, 2.1, 0.5], [h % 1, 3, 0.32]];

@@ -18,6 +18,7 @@ function parseStack(v) { if (typeof v !== 'string') return null; const a = v.spl
 // 入れ物の中身 ⇔ 中継サーバーに置く形（欄ごとに分けて、同時に触っても ほかの欄を消さないようにする）
 function entToNet(e) {
   if (e.t === 'chest') { const i = {}; for (let k = 0; k < 27; k++) if (e.items[k]) i[k] = stackStr(e.items[k]); const o = { t: 'c', i }; if (e.g) o.g = 1; return o; }
+  if (e.t === 'pic') return { t: 'p', d: PIC.ok(e.d) ? e.d : '', s: e.s | 0 };
   if (e.t === 'sign') return { t: 's', s: String(e.s || '').slice(0, 40) };
   const o = { t: 'f', b: e.burn | 0, bm: e.burnMax | 0, k: e.cook | 0 };
   if (e.in) o.in = stackStr(e.in); if (e.fuel) o.fuel = stackStr(e.fuel); if (e.out) o.out = stackStr(e.out);
@@ -30,6 +31,7 @@ function entFromNet(v) {
     if (src && typeof src === 'object') for (const k in src) { const s = parseStack(src[k]); if (s && +k >= 0 && +k < 27) items[+k] = s; }
     const e = { t: 'chest', items }; if (v.g) e.g = 1; return e;
   }
+  if (v.t === 'p') return { t: 'pic', d: PIC.ok(v.d) ? v.d : '', s: clamp(v.s | 0, 1, 3) };
   if (v.t === 's') return { t: 'sign', s: String(v.s == null ? '' : v.s).slice(0, 40) };
   if (v.t === 'f') return { t: 'furnace', in: parseStack(v.in), fuel: parseStack(v.fuel), out: parseStack(v.out), burn: v.b | 0, burnMax: v.bm | 0, cook: v.k | 0 };
   return null;
@@ -43,6 +45,7 @@ function entDiff(sh, nv, own) {
     for (let k = 0; k < 27; k++) { const v = nv.i[k] || null, o = a[k] || null; if (v !== o) out.push(['i/' + k, v]); }
     if ((nv.g || 0) !== (sh.g || 0)) out.push(['g', nv.g || null]);
   } else if (nv.t === 's') { if (nv.s !== sh.s) out.push(['s', nv.s]); }
+  else if (nv.t === 'p') { for (const f of ['d', 's']) if (nv[f] !== sh[f]) out.push([f, nv[f]]); }
   else for (const f of (own ? ['in', 'fuel', 'out', 'b', 'bm', 'k'] : ['in', 'fuel', 'out'])) { const v = nv[f] === undefined ? null : nv[f], o = sh[f] === undefined ? null : sh[f]; if (v !== o) out.push([f, v]); }
   return out;
 }

@@ -122,6 +122,7 @@ const audio = {
       case 'saezuri': { const k = 2 + (Math.random() * 4 | 0); for (let i = 0; i < k; i++) { const f = (2400 + Math.random() * 1500) * r; T(0.07 + Math.random() * 0.06, 'sine', f, f * (Math.random() < 0.5 ? 1.35 : 0.78), 0.075, 0.012, null, i * (0.1 + Math.random() * 0.05)); } break; }
       case 'fukuro': [0, 0.34, 0.5].forEach((q, i) => T(i ? 0.26 : 0.18, 'sine', 392 * r, 350 * r, 0.16, 0.04, [5, 6], q)); break;
       case 'habataki': for (let i = 0; i < 5; i++) N(0.045, 'bandpass', 1500 * r, 700, 0.8, 0.22 - i * 0.03, 0.006, i * 0.062); break;
+      case 'shutter': T(0.03, 'square', 2200, 900, 0.16, 0.001); T(0.05, 'square', 1500, 500, 0.16, 0.001, null, 0.07); T(0.3, 'sine', 1760, 1760, 0.1, 0.004, null, 0.16); break;
       case 'click': T(0.025, 'square', 760, 700, 0.12); break;
       case 'deny': T(0.09, 'square', 170, 150, 0.16); break;
       case 'craft': T(0.05, 'triangle', 240, 150, 0.4); N(0.04, 'lowpass', 1500, 700, 1, 0.25); T(0.09, 'triangle', 523, 0, 0.22, 0.004, null, 0.07); T(0.09, 'triangle', 659, 0, 0.22, 0.004, null, 0.13); T(0.16, 'triangle', 784, 0, 0.25, 0.004, null, 0.19); break;
