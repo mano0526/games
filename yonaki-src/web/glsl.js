@@ -86,6 +86,9 @@ if(uDay>.5)vCol=vec3(uv1.x,1.-uv1.y,uv2.x);
 gl_Position=projectionMatrix*(viewMatrix*w);}`;
 export const FS = /*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vL;in vec2 vUv;`+COMMON+/*glsl*/`
 uniform sampler2D tC,tN,tEm,tLm,tLd,tMk;uniform vec3 uTint,uDc,uWc,uEc;uniform vec4 uM;/* 粗さ×,＋,金属,でこぼこ */uniform vec4 uK;/* よごれ,すれ,つや,すける */uniform float uSc,uEm,uLx,uLy,uWet;uniform vec4 uSoup;uniform vec3 uAb,uSs;uniform float uFlat;uniform float uTube;
+#ifdef ABU
+uniform float uChar;
+#endif
 #ifdef CUT
 uniform float uCut;
 #endif
@@ -170,6 +173,10 @@ void main(){
 #endif
 #endif
  alb*=uTint*shb;
+#ifdef ABU
+ /* あぶった 焼き色：全体が きつね色に → 脂の ところから 焦げの 点 → 黒 */
+ if(uChar>0.){float n=fbm(vUv*7.+3.),m=vn(vUv*46.),q=clamp(uChar,0.,1.);alb*=mix(vec3(1.),vec3(.86,.60,.36),q*.72);float a=smoothstep(.97-.52*q,1.08-.52*q,n*.78+m*.30);alb=mix(alb,vec3(.040,.017,.008),a*.92);alb=mix(alb,vec3(.014,.011,.010),smoothstep(.97,1.2,uChar)*.93);}
+#endif
 #ifdef SGN
  emt+=alb*uSg;
 #endif
