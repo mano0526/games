@@ -16,6 +16,7 @@ def window(g,G,x,y,w,h,fr,z=0,lit=.5,cur=None,n=(2,2),sill=True,arch=0):
         for s in(-1,1):
             k=np.linspace(0,1,14);X=x+s*(w/2-k*w*.30);Z=z-.20+.022*np.sin(k*24);g.grid(np.stack([np.stack([X,np.full(14,y+h),Z],1),np.stack([X+s*.03*k,np.full(14,y),Z*1.0],1)]),V('linen',PAL.get(cur,cur)),flip=s>0)
 def shop(W,x,s,w,n,st):
+    nm_=n
     # 店 1けん。x＝まん中、s＝+1 南がわ / -1 北がわ、w＝はば
     g=M();G=M();q=st;h1=3.35;h=q.get('h',6.6);bc=PAL.get(q['c'],q['c']);wl=V(q.get('m','plaster'),bc,wear=q.get('w',.35));tr=V('paint',PAL.get(q['t'],q['t']),wear=.42);tr2=V('paint',PAL.get(q.get('t2','cream'),'#efe2c8'),wear=.4);D=q.get('d',8.6);R=np.random.default_rng(int(x*7+s*3+900))
     dw=1.15;dx=q.get('door',-w/2+1.25);wx0,wx1=(dx+dw/2+.45,w/2-.55) if dx<0 else (-w/2+.55,dx-dw/2-.45);open_=q.get('open',False)
@@ -93,9 +94,9 @@ def shop(W,x,s,w,n,st):
                 p=np.array([(0,h,0.3),(0,h+rh,-1.1),(0,h+rh+.5,-D/2),(0,h,-D-.2)])+[sd*w/2,0,0];g.poly(p,(sd,0,0),wl)
             g.box((0,h-.02,.30),(w+.3,.14,.24),co,.03);g.rod((-w/2-.12,h+rh+.02,-1.1),(w/2+.12,h+rh+.02,-1.1),.07,co,8)
             for X in np.linspace(-w/2,w/2,q.get('dm',2)+2)[1:-1]: # 屋根の 窓
-                g.push((X,h+.32,.02));wall(g,-.62,.62,0,1.15,[(-.42,.42,.12,.98)],wl,.2);window(g,G,0,.12,.84,.86,q.get('t2','cream'),0,lit=.7,cur='cream',n=(2,2),sill=False);g.extr([(-.72,1.12),(.72,1.12),(0,1.62)],-1.2,.08,rm,.01)
+                g.push((X,h+.32,.02));G.push((X,h+.32,.02));wall(g,-.62,.62,0,1.15,[(-.42,.42,.12,.98)],wl,.2);window(g,G,0,.12,.84,.86,q.get('t2','cream'),0,lit=.7,cur='cream',n=(2,2),sill=False);g.extr([(-.72,1.12),(.72,1.12),(0,1.62)],-1.2,.08,rm,.01)
                 for sd in(-1,1): quad(g,[(sd*.62,0,0),(sd*.62,0,-1.2),(sd*.62,1.15,-1.2),(sd*.62,1.15,0)],(sd,0,0),wl)
-                g.pop()
+                g.pop();G.pop()
             B=[(-w/2-.1,h-.10,.45),(w/2+.1,h-.10,.45)]
         if q.get('ch'): g.box((w*.3,h+rh*.9,-D*.55),(.62,rh*1.3,.5),V('brick'),.02);g.lathe([(.12,0),(.15,.4),(.11,.4)],V('tile','#c07050'),10,(w*.3,h+rh*1.55,-D*.55))
     # 右左に 出る 小さな 看板
@@ -112,7 +113,7 @@ def shop(W,x,s,w,n,st):
     for p in W.flw: W.inst(['flB','flC','flA'][int(abs(x))%3],w2(p),0 if s<0 else np.pi,.62)
     W.flw=[]
     W.light(w2((0,2.5,-1.0)),'#ffd49a',34,8);W.light(w2((-w*.25,2.9,1.2)),'#ffc98a',22,9);W.light(w2((w*.25,2.9,1.2)),'#ffc98a',22,9);W.light(w2((0,5.2,1.6)),'#ffc070',14,8)
-    W.cbox(x,s*(9+D/2),w/2,D/2,0,h);W.meta.setdefault('shop',[]).append(dict(n=n,p=[round(float(v),2) for v in w2((0,0,1.15))],s=s,m=q.get('menu')))
+    W.cbox(x,s*(9+D/2),w/2,D/2,0,h);W.meta.setdefault('shop',[]).append(dict(n=nm_,p=[round(float(v),2) for v in w2((0,0,1.15))],s=s,m=q.get('menu')))
 def _nrm2(t): d=np.gradient(t,axis=0);d/=np.linalg.norm(d,axis=1)[:,None];return np.stack([-d[:,1],d[:,0]],1)*np.where((-d[:,1:2]*0+d[:,0:1])>=0,1,-1)*[1,1]
 def goods(g,G,a,b,y,z,R,k):
     x=a
@@ -149,9 +150,9 @@ def gate(W):
     for s in(1,-1):
         z=s*11.2;w=4.2;H_=9.6
         for ry in range(4):
-            g.push((x0,0,z),rotY(ry*np.pi/2));g.push((0,0,w/2));hs=[(-.55,.55,4.6,6.6)]+([(-.7,.7,0,2.6)] if ry in(1,3) else []);wall(g,-w/2,w/2,0,H_,hs,cr,.3);window(g,G,0,4.6,1.1,2.0,'teal',0,.8,'coral',(2,4))
+            g.push((x0,0,z),rotY(ry*np.pi/2));g.push((0,0,w/2));G.push((x0,0,z),rotY(ry*np.pi/2));G.push((0,0,w/2));hs=[(-.55,.55,4.6,6.6)]+([(-.7,.7,0,2.6)] if ry in(1,3) else []);wall(g,-w/2,w/2,0,H_,hs,cr,.3);window(g,G,0,4.6,1.1,2.0,'teal',0,.8,'coral',(2,4))
             if ry in(1,3): quad(g,[(-.7,0,-.3),(.7,0,-.3),(.7,2.6,-.3),(-.7,2.6,-.3)],(0,0,1),te);g.box((0,2.66,.03),(1.7,.14,.2),co,.02)
-            g.pop();g.pop()
+            g.pop();g.pop();G.pop();G.pop()
         for y,k in((.3,.35),(3.5,.22),(3.8,.12),(7.6,.2),(9.5,.45)): g.box((x0,y,z),(w+k,.34 if y<1 or y>9 else .16,w+k),co,.04)
         for a in(-1,1):
             for b in(-1,1): g.box((x0+a*w/2,4.8,z+b*w/2),(.34,9.3,.34),co,.03)
