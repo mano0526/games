@@ -2,7 +2,7 @@
 import {T} from './gfx.js';import {TY} from './table.js';import {WH,RED,SPOT} from './roul.js';import {rng} from './rng.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mix=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),W37=Math.PI*2/37;
 // 回る物の 材質：色の a を 0 に＝前の コマと まぜない（まぜると 数字が 流れて 読めない）
-const DY=m=>{const o=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{o?.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a=0.;')};m.customProgramCacheKey=()=>'dyn';return m};
+export const DY=m=>{const o=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{o?.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a=0.;')};m.customProgramCacheKey=()=>'dyn';return m};
 export const RO=.300,WZ=-.165,BR=.0078; // 盤の 半径・場所・玉の 半径
 const RN0=.166,RN1=.199,RP=.127; // 数字の 輪・目の くぼみの 内がわ
 // 高さ：外の 溝 → すべり台 → 数字の 輪 → 目

@@ -16,7 +16,7 @@ export class Yacht{
   case 'pay':return this.pay();case 'end':this.ph='wait';return;case 'fin':this.over=true;this.ph='over';this.emit('over')}}
  go(){this.ph='roll';this.emit('yturn',this.turn)}
  waiting(){return this.ph==='roll'||this.ph==='pick'?[this.turn]:[]}
- canPush(i){const p=this.P[i];return this.ph==='pick'&&p.n===1&&!p.mode&&p.chips>=this.u}
+ canPush(i){const p=this.P[i];return this.o.push!==0&&this.ph==='pick'&&p.n===1&&!p.mode&&p.chips>=this.u}
  act(i,a){const p=this.P[i];if(!p||!a||typeof a!=='object')return 'わからない 操作';if(i!==this.turn||!this.waiting().length)return 'あなたの番では ない';
   if(a.t==='roll'){if(p.n>=3)return 'もう 3回 振った';let K=[];if(p.n){if(!Array.isArray(a.keep))return 'のこす さいを えらぶ番';K=[...new Set(a.keep)].filter(x=>Number.isInteger(x)&&x>=0&&x<5);if(K.length>4)return '振る さいが ない'}const ix=[0,1,2,3,4].filter(x=>!K.includes(x)),s=this.rnd.int(4294967295),r=this.toss(s,ix.length).d;p.d=p.d?p.d.slice():[0,0,0,0,0];ix.forEach((x,k)=>p.d[x]=r[k]);p.n++;this.ph='pick';this.emit('roll5',i,p.n,s,ix,p.d.slice());return ''}
   if(this.ph!=='pick')return 'サイコロを 振る番';
