@@ -213,7 +213,9 @@ function onOver(){const r=on.rb,R=on.R,g=on.go,w=G.champ;const T=S.newMatch(g.c[
   if(w>=0)R.win[w]++;const k=r;let c=0;const last=()=>{if(on?.R!==R)return;if(c++<20){R.send({t:'i',n:on.n,...k.packet()});setTimeout(last,50)}else{R.playing=0}};last();on.rb=null;R.busy=0;R.put({rdy:0});on.msg=w<0?'引き分け':w===R.me?'あなたの 勝ち！':nm(w)+'の 勝ち';scene='over';$('#touch').classList.remove('on');ui('room')}
 function tick(){if(bon){bonTick();return}if(on?.rb){onTick();return}if(cfg.mode===7&&!rp)return;if(rp){repTick();return}if(G.tr&&cfg.mode===2){const n=[1,2,4][TR.tr.slow];if(++slowT%n&&!stepF)return;if(pauseF&&!stepF)return;stepF=0}
   let[a,b]=inputs();if(lockIn>0){lockIn--;a&=15;b&=15}
-  if(cfg.mode===0||cfg.mode===3||cfg.mode===6||cfg.mode===8)b=cpu(G,1,ai);
+  if(cfg.mode===0||cfg.mode===3||cfg.mode===6||cfg.mode===8){b=cpu(G,1,ai);if(G.ph==='fight'){   // COMの あせり（cpu.js の an）：汗と 札で「今が 攻めどき」を 見せる
+    if(ai.an>=.6&&!ai.as){ai.as=1;call[1]={t:'あせっている！',a:-.7,c:'#ffd84a'};ai.sw=0}else if(ai.an<.15)ai.as=0;
+    if(ai.an>.5&&(ai.sw=(ai.sw||0)+1)%14===1){const q=look[1].at('head')||{x:G.f[1].x/1000,y:1.6};bits(q.x,q.y+.08,5,0xcfeaff,1.3,-G.f[1].f,1)}}}
   if(cfg.mode===2){if(TR.rec.mode==='rec'){TR.rec.push(a,G.f[1].f);b=a;a=0}else b=TR.dummy(G,b,cfg.lv)}
   if(cfg.mode===4){b=0;if(TR.trial.demo){a=TR.trial.demo.next(G);if(TR.trial.demo.done&&S.isFree(G.f[0])&&S.isFree(G.f[1])){TR.trial.demo=null;TR.trial.k=0;TR.trial.clear=0;place(0)}}}
   if(cfg.mode===5){if(dojo.demo){a=dojo.input(G,cfg.md[0])}b=dojo.foe(G)}
