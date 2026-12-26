@@ -2,7 +2,7 @@
 // 部屋主＝Host（計算する）、参加者＝Client（先に 動かして見せ、部屋主の 答えに あわせる）
 import {setOwn,Sim,WHO,SEAT,turn} from './sim.js';
 const BID={bowl:1,rice:0,beer:0,gyup:0};const r3=v=>Math.round(v*1000)/1000,r2=v=>Math.round(v*100)/100;
-export const COPV=15;                                           // 通信の版
+export const COPV=16;                                           // 通信の版
 const D=b=>b&&b.id;
 // ---- 店の ようすを 小さな 塊に 分ける：[ゆっくり変わる中身, 時間で動く値]
 export function pack(S){const o={},s=S.s;const {pots,stock,hist,art,...sv}=s;

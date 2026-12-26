@@ -46,6 +46,11 @@ M_=dict(sap='さっぱりした 気分。',gat='がっつり 食べたい。',hi
 for w in C:
     if w in('me','hyo'):continue
     if w in L or 1:L.setdefault(w,{})['om']=O_.get(w,'おまかせで、お願いします。');L[w].update({'m_'+k:t for k,t in M_.items()})
+# 自分の 品の 名前を 呼んで たのむ（web/own.js の NAMES と 同じ ならび）
+N_=['ろじうらそば','あかりそば','つきみざかそば','あまやどりそば','しはつそば','かんばんそば','よかぜそば','にばんぼしそば','たいしょうそば','ちょうちんそば']
+for w in C:
+    if 'o_tonkotsu' in L.get(w,{}):
+        for i,n in enumerate(N_):L[w][f'o_n{i}']=L[w]['o_tonkotsu'].replace('とんこつ',n)
 # 頼み方の ことば（web/konomi.js の say と そろえる）
 import re
 K_=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'web/konomi.js')).read()
