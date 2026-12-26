@@ -4,7 +4,7 @@ export function z1(M){const R=M.R,P=(t,r,y)=>M.at(t,r,y);M.zone.push({n:'岩場'
  // ---- 岩柱の 本体：崖の 形を 何重にも。高いほど 細い
  const C=['cfB','cfC','cfA','cfB','cfD','cfC'];let k=0;
  for(let y=-26;y<50;y+=5.4){const rr=16.2-y*.075,n=y<0?6:5;for(let i=0;i<n;i++){const m=C[(k++)%C.length],s=m==='cfB'?1.0+R()*.15:m==='cfC'?1.05+R()*.2:m==='cfA'?1.35+R()*.2:1.45+R()*.2;const th=i*360/n+y*23+R()*18;const d={cfB:2.4,cfC:1.6,cfA:2.2,cfD:2.4}[m]*s;M.put(m,P(th,rr-d+.3,y+R()*1.4),th+(R()-.5)*14,{s,tilt:[-6+R()*8,(R()-.5)*8],core:1})}}
- M.core=[...(M.core||[]),{y0:-40,y1:48,r0:15.2,r1:9.6}];
+ M.core=[...(M.core||[]),{y0:-40,y1:49,r0:15.6,r1:9.4}];
  // 棚（広い所）：平たい 岩を 岩柱に さしこむ
  const shelf=(th,r,y,o={})=>{M.put(o.m||'rkE',P(th,r,y),th+90+(o.yaw||0),{s:o.s||1});M.put('cfA',P(th+3,r-1.6,y-3.4),th+6,{s:1.15,tilt:[8,0],core:1});M.put('ms4',P(th-14,r+.4,y-.9),th+40,{s:1.5,core:1});M.put('ms6',P(th+15,r+.2,y-1.1),th-60,{s:1.4,core:1});M.sh(th,r-.3,y,o)};
  // 受けとめる 棚＋もどる あみ

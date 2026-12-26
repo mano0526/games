@@ -20,7 +20,7 @@ export class Make{
  back(to,L){this.alt.push({to,L:L.map(n=>Array.isArray(n)?{p:n}:n)})}
  bell(p){this.item.push({p})}
  graph(){const R=this.route.map((n,i)=>({...n,nx:i+1,pg:i}));R.forEach((n,i)=>{if(i===R.length-1)n.nx=-1});for(const a of this.alt)a.L.forEach((n,i)=>R.push({...n,alt:1,pg:a.to-.5,nx:i<a.L.length-1?R.length+1:a.to}));this.main=this.route.length;return R}
- done(solo){const f=e=>!e.solo||(e.solo>0)===!!solo;return {kit:this.kit,piece:this.piece.filter(f),mover:this.mover.filter(f),deco:this.deco,shelf:this.shelf,wind:this.wind,hook:this.hook,item:this.item,plate:this.plate,route:this.graph(),top:this.top,zone:this.zone,tris:this.tris,net:22}}
+ done(solo){const f=e=>!e.solo||(e.solo>0)===!!solo;return {kit:this.kit,piece:this.piece.filter(f),mover:this.mover.filter(f),deco:this.deco,shelf:this.shelf,wind:this.wind,hook:this.hook,item:this.item,plate:this.plate,route:this.graph(),top:this.top,zone:this.zone,core:this.core,tris:this.tris,net:22}}
 }
 export function build(kit,o={}){const M=new Make(kit);const Z=[z1];for(const z of Z.slice(0,o.zones||9))z(M);clear(M);return M.done(o.solo)}
 
