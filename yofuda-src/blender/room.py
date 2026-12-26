@@ -117,7 +117,7 @@ def wall(a,b,fix,horiz,inn,holes=()):
         for q in(h0,h1):
             bx(WD,q-.07,q+.07,-.17,.035,0,2.1,.008,2)
         bx(WD,h0-.09,h1+.09,-.17,.045,2.08,2.22,.01)
-wall(-3.7,3.7,4.0,1,-1);wall(-3.7,3.7,-3.7,1,1);wall(-3.7,4.0,3.7,0,-1);wall(-3.7,4.0,-3.62,0,1,[(.55,1.55)])
+wall(-3.7,3.7,4.0,1,-1);wall(-3.7,3.7,-3.7,1,1);wall(-3.7,4.0,3.7,0,-1,[(-2.95,-1.35)]);wall(-3.7,4.0,-3.62,0,1,[(.55,1.55)])
 # 個室
 wall(-1.35,2.75,-3.80,0,-1,[(.55,1.55)]);wall(-1.35,2.75,-6.5,0,1);wall(-6.5,-3.8,2.75,1,-1);wall(-6.5,-3.8,-1.35,1,1)
 # ---- 酒場カウンターと 棚（奥の壁の 右がわ）
@@ -182,11 +182,11 @@ else:
     ph('GothicCabinet_01',-2.45,3.42,0,0,.98);ph('marble_bust_01',-.75,3.6,1.02,0,1.15);lathe('marble',[(.19,0),(.19,.06),(.15,.09),(.14,.90),(.18,.96),(.18,1.02)],-.75,3.6,0,28);ph('fancy_picture_frame_02',-.75,3.98,2.05,0,.9) if 0 else None
 # ---- 左右の壁
 if K==0:
-    ph('vintage_grandfather_clock_01',3.36,.2,0,-math.pi/2,.95);ph('fancy_picture_frame_02',3.68,-1.5,1.5,-math.pi/2,1.0);ph('fancy_picture_frame_01',3.67,1.5,1.7,-math.pi/2,1.2);ph('wooden_crate_01',-3.2,2.55,0,.2);ph('fancy_picture_frame_01',-3.58,-.6,1.7,math.pi/2,1.2)
+    ph('vintage_grandfather_clock_01',3.36,.2,0,-math.pi/2,.95);ph('fancy_picture_frame_01',3.67,1.5,1.7,-math.pi/2,1.2);ph('wooden_crate_01',-3.2,2.55,0,.2);ph('fancy_picture_frame_01',-3.58,-.6,1.7,math.pi/2,1.2)
 elif K==1:
-    ph('chinese_cabinet',3.38,.3,0,-math.pi/2,.8);ph('fancy_picture_frame_01',3.67,-1.6,1.7,-math.pi/2,1.3);ph('brass_vase_01',3.35,1.9,0,0,1.1);ph('fancy_picture_frame_01',-3.58,-.6,1.7,math.pi/2,1.2)
+    ph('chinese_cabinet',3.38,.3,0,-math.pi/2,.8);ph('brass_vase_01',3.35,1.9,0,0,1.1);ph('fancy_picture_frame_01',-3.58,-.6,1.7,math.pi/2,1.2)
 else:
-    ph('vintage_grandfather_clock_01',3.36,.2,0,-math.pi/2,.95);ph('fancy_picture_frame_02',3.68,-1.5,1.6,-math.pi/2,1.1);ph('fancy_picture_frame_02',3.68,1.7,1.6,-math.pi/2,1.1);ph('fancy_picture_frame_02',-3.6,-.7,1.6,math.pi/2,1.1);ph('brass_candleholders',-3.0,2.6,0,.6,1.1) if 0 else None
+    ph('vintage_grandfather_clock_01',3.36,.2,0,-math.pi/2,.95);ph('fancy_picture_frame_02',3.68,1.7,1.6,-math.pi/2,1.1);ph('fancy_picture_frame_02',-3.6,-.7,1.6,math.pi/2,1.1);ph('brass_candleholders',-3.0,2.6,0,.6,1.1) if 0 else None
 # 緋の間の 重い 幕
 def curtain(x0,x1,y,z0,z1,m='velv',n=90,fold=9):
     bm=bmesh.new();u=bm.loops.layers.uv.verify();rows=14;V=[]
@@ -200,7 +200,7 @@ def curtain(x0,x1,y,z0,z1,m='velv',n=90,fold=9):
 if K==2:
     curtain(-3.65,-3.15,3.93,0,2.95,fold=3,n=40);curtain(-1.85,-1.2,3.93,0,2.95,fold=4,n=44);curtain(-.35,.22,3.93,0,2.95,fold=4,n=40);o=lathe('brass',[(.018,0),(.018,3.9)],0,0,0,14);o.matrix_world=Matrix.Translation((-3.65,3.88,2.97))@Matrix.Rotation(math.pi/2,4,'Y')
 # ---- 手前の くつろぐ場所
-ph(['Sofa_01','sofa_03','sofa_03'][K],1.6,-3.0,0,math.pi,1.05 if K==0 else .85);ph(['modern_arm_chair_01','chinese_armchair','ArmChair_01'][K],-.5,-2.95,0,math.pi-.5);ph('side_table_01',.45,-3.1,0,.1);ph('book_encyclopedia_set_01',.45,-3.1,.55,.3,.7);ph('potted_plant_01',3.15,-3.1,0,1,1.0)
+ph(['Sofa_01','sofa_03','sofa_03'][K],1.6,-3.0,0,math.pi,1.05 if K==0 else .85);ph(['modern_arm_chair_01','chinese_armchair','ArmChair_01'][K],-.5,-2.95,0,math.pi-.5);ph('side_table_01',.45,-3.1,0,.1);ph('book_encyclopedia_set_01',.45,-3.1,.55,.3,.7);ph('potted_plant_01',3.27,-1.02,0,1,.9)
 # 個室
 ph(['sofa_03','sofa_03','Sofa_01'][K],-5.2,2.25,0,0,.8 if K<2 else 1.05);ph('side_table_tall_01',-6.1,-.9,0,0);ph('mantel_clock_01',-6.1,-.9,.76,.4);ph(['ArmChair_01','chinese_armchair','GreenChair_01'][K],-5.9,.5,0,math.pi/2+.3);ph('fancy_picture_frame_01',-5.1,2.72,1.7,0,1.3);ph('brass_vase_03',-4.2,2.45,0,0,2)
 light(-5.2,.7,2.35,30,WARM,.12);lathe('glow',[(.07,0),(.085,.05),(.07,.11)],-5.2,.7,2.33,18,'glow');lathe('iron',[(.012,0),(.012,.6)],-5.2,.7,2.44,8);lathe('black' if K!=1 else 'cloth',[(.21,0),(.20,.012),(.06,.17),(.02,.19),(.02,.185),(.055,.165),(.195,.008)],-5.2,.7,2.34,32)
@@ -210,7 +210,8 @@ def sconce(x,y,z,nx,ny,p=13):
     o=lathe('brass',[(.009,0),(.009,.12)],0,0,0,10);o.matrix_world=Matrix.Translation((x,y,z))@Matrix.Rotation(a,4,'Z')@Matrix.Rotation(math.pi/2,4,'Y');cx,cy=x+nx*.12,y+ny*.12
     lathe('brass',[(.03,-.05),(.034,-.045),(.02,-.02)],cx,cy,z,18);lathe('glow',[(.022,-.03),(.033,.0),(.033,.05),(.018,.09)],cx,cy,z,16,'glow')
     lathe('cloth' if K!=0 else 'iron',[(.085,-.045),(.052,.12),(.050,.12),(.083,-.045)],cx,cy,z+.01,26);light(x+nx*.15,y+ny*.15,z+.15,p*.65,WARM,.05);light(x+nx*.15,y+ny*.15,z-.08,p*.5,WARM,.05,rt=0)
-for a in((-1.62 if K==0 else -1.5,4.0,1.95,0,-1),(-.02 if K!=2 else -.45,4.0,1.98,0,-1),(3.7,1.0 if K!=1 else 1.15,1.95,-1,0),(3.7,-.62,1.95,-1,0),(-3.62,2.35,1.95,1,0),(-3.62,-1.6,1.95,1,0),(-1.6,-3.7,1.95,0,1),(2.6,-3.7,2.0,0,1)):sconce(*a)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ura.py')).read())
+for a in(*SC2,(-1.62 if K==0 else -1.5,4.0,1.95,0,-1),(-.02 if K!=2 else -.45,4.0,1.98,0,-1),(3.7,1.0 if K!=1 else 1.15,1.95,-1,0),(3.7,-.62,1.95,-1,0),(-3.62,2.35,1.95,1,0),(-3.62,-1.6,1.95,1,0),(-1.6,-3.7,1.95,0,1),(2.6,-3.7,2.0,0,1)):sconce(*a)
 light(-.2,-1.9,2.7,7,(1.,.66,.40),.4)
 # 吊り灯（卓の上）。影は 遊ぶ側で その場で 出すので、焼く時は はね返りだけ
 PEN=dict(x=0,y=0,z=1.98)
