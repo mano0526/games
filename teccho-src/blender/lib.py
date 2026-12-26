@@ -1,5 +1,5 @@
 # 形づくりの道具：すべて「格子の面（patch）」で作り、光の焼きこみ用の座標（LM）を いっしょに決める
-import numpy as np, math
+import numpy as np, math, os, json
 rng=np.random.default_rng(11)
 MATS={}                      # 材質名 → [面の一覧]
 COL=[]; RAMP=[]; LAMP=[]; PROP=[]; BRK=[]
@@ -54,8 +54,8 @@ def box(c,s,mat,tint=(1,1,1),bev=.012,yaw=0,skip='',col=False,step=1.2,uvr=0,lm=
     if col: solid(c,s,yaw)
 def solid(c,s,yaw=0,kind=0):
     M=STATE['M']; p=M[:3,:3]@np.asarray(c,float)+M[:3,3]; COL.append([*map(float,p),*[float(q)/2 for q in s],float(yaw+math.atan2(M[1,0],M[0,0])),kind])
-def ramp(a,b,w):             # 低い方の まん中 a → 高い方の まん中 b、はば w
-    M=STATE['M']; a=M[:3,:3]@np.asarray(a,float)+M[:3,3]; b=M[:3,:3]@np.asarray(b,float)+M[:3,3]; RAMP.append([*map(float,a),*map(float,b),float(w)])
+def ramp(a,b,w,op=0):        # 低い方の まん中 a → 高い方の まん中 b、はば w。op＝下が あいている（鉄の階段）
+    M=STATE['M']; a=M[:3,:3]@np.asarray(a,float)+M[:3,3]; b=M[:3,:3]@np.asarray(b,float)+M[:3,3]; RAMP.append([*map(float,a),*map(float,b),float(w),*([0,1] if op else [])])
 def climb(a,b):              # はしご：下の 足もと a → 上の 足もと b（ゲームの 当たり。形は 別に 作る）
     M=STATE['M']; a=M[:3,:3]@np.asarray(a,float)+M[:3,3]; b=M[:3,:3]@np.asarray(b,float)+M[:3,3]; RAMP.append([*map(float,a),*map(float,b),1.,1])
 def tube(pts,r,mat,tint=(1,1,1),seg=8,E=0,cap=False,uv=1.):
@@ -122,3 +122,12 @@ def catenary(a,b,sag,n=16): a=np.asarray(a,float); b=np.asarray(b,float); t=np.l
 MV={}                        # 動く物：名前 → 材質名 → 面の一覧（焼かない。ゲームが 動かす）
 def moving(n,f):
     old=dict(MATS); nc=len(COL),len(RAMP),len(PROP); MATS.clear(); f(); MV[n]={k:list(v) for k,v in MATS.items()}; MATS.clear(); MATS.update(old); del COL[nc[0]:],RAMP[nc[1]:],PROP[nc[2]:]
+def fix(name):               # 見た目から 測った 当たりの箱（test/hole.mjs の FIX=）を 足す。書いてある 座標は ゲームの 物
+    f=os.path.join(os.path.dirname(os.path.abspath(__file__)),f'fix_{name}.json')
+    if not os.path.exists(f): return
+    L=json.load(open(f)); put=lambda x,y,z,hx,hy,hz,a,k,*_: COL.append([x,-z,y,hx,hz,hy,a,k])
+    for e in L:
+        if e[0]!='cut': put(*e); continue
+        x,y,z,hx,hy,hz=e[1]; t=[x,-z,y,hx,hz,hy]; q=[i for i,c in enumerate(COL) if max(abs(c[j]-t[j]) for j in range(6))<.004]
+        if not q: print('切る箱が 見つからない',name,e[1]); continue
+        del COL[q[0]]; [put(*c) for c in e[2]]

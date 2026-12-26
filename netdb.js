@@ -90,7 +90,7 @@
     fight: { name: '人獣拳', url: 'fight.html', join: 'room' },
     block: { name: 'block', url: 'block.html', join: 'room' },
     salvage: { name: '夕凪サルベージ', url: 'salvage.html', join: 'room' },
-    gake: { name: 'ガケップチ', url: 'gake.html', join: 'join' },
+    gake: { name: 'ガケップチ', url: 'gake.html', join: 'room' },
     teccho: { name: '鉄潮', url: 'teccho.html', join: 'room' },
     yonaki: { name: '夜鳴き軒', url: 'yonaki.html', join: 'room' },
     tsunagu: { name: 'ツナグ島', url: 'tsunagu.html', join: 'room' },

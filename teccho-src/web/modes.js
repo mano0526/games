@@ -38,7 +38,7 @@ export class Flags{
  // 陣：出る場所の まん中に いちばん 近い、広い 所
  init(){const G=this.G,nav=G.nav,mid=L=>{let x=0,y=0,z=0;for(const n of L){x+=n.x;y+=n.y;z+=n.z}return [x/L.length,y/L.length,z/L.length]},C=[mid(G.S0[0]),mid(G.S0[1])],pit=G.C.blast?G.C.blast.p:[];
   // 復活する 所の まん中に 置くと、取っても すぐ 囲まれて 点が 入らない。相手の方へ FLK だけ 前に 出す
-  this.F=[0,1].map(t=>{const c=C[t],e=C[1-t],x=c[0]+(e[0]-c[0])*FLK,z=c[2]+(e[2]-c[2])*FLK;const Q=[];for(const n of nav.N){if(n.out||n.lad||Math.hypot(n.x-x,n.z-z)>8||Math.abs(n.y-c[1])>1.2||G.C.train&&n.y<.5||pit.some(q=>Math.hypot(n.x-q[0],n.z-q[1])<G.C.blast.r+1))continue;let s=Math.hypot(n.x-x,n.z-z);for(let k=0;k<8;k++){const a=k*Math.PI/4;s+=(1-G.ph.ray(n.x,n.y+.7,n.z,n.x+Math.cos(a)*1.6,n.y+.7,n.z+Math.sin(a)*1.6))*3}Q.push([s,n])}
+  this.F=[0,1].map(t=>{const c=C[t],e=C[1-t],fk=globalThis.FLK_??G.C.flk??FLK,x=c[0]+(e[0]-c[0])*fk,z=c[2]+(e[2]-c[2])*fk;const Q=[];for(const n of nav.N){if(n.out||n.lad||Math.hypot(n.x-x,n.z-z)>8||Math.abs(n.y-c[1])>1.2||G.C.train&&n.y<.5||pit.some(q=>Math.hypot(n.x-q[0],n.z-q[1])<G.C.blast.r+1))continue;let s=Math.hypot(n.x-x,n.z-z);for(let k=0;k<8;k++){const a=k*Math.PI/4;s+=(1-G.ph.ray(n.x,n.y+.7,n.z,n.x+Math.cos(a)*1.6,n.y+.7,n.z+Math.sin(a)*1.6))*3}Q.push([s,n])}
    Q.sort((a,b)=>a[0]-b[0]);const b=(Q.find(q=>nav.path(G.S0[t][0],q[1]))||[0,G.S0[t][0]])[1];return {i:t,team:t,hx:b.x,hy:b.y,hz:b.z,x:b.x,y:b.y,z:b.z,by:null,st:0,t:0}})}
  home(f){f.st=0;f.by=null;f.t=0;f.x=f.hx;f.y=f.hy;f.z=f.hz}
  has(m){return this.F.find(f=>f.by===m)}
