@@ -1,0 +1,3 @@
+// odai.js の 答え s を 総当たりで 書きこむ（とき方が いくつか ある時は、おく場所が まん中に 近い 分かりやすい物）
+import fs from'fs';import{solve}from'./solve.mjs';const F=new URL('../../fall/js/odai.js',import.meta.url);let t=fs.readFileSync(F,'utf8').split('\n');
+t=t.map(l=>{if(!l.startsWith("{g:'"))return l;const q=new Function('return '+l.replace(/[,\]];?$/,'').replace(/\];$/,''))();const r=solve(Uint8Array.from(q.g.padStart(78,'0')),q.p,{k:q.k,n:q.n});if(!r.sols.length)throw new Error('とけない '+l);const c=s=>s.reduce((a,[x,o])=>a+Math.abs(x-2)+(o===0?0:o===2?1.5:.5),0);r.sols.sort((a,b)=>c(a)-c(b));return l.replace(/s:\[.*\]\}/,'s:'+JSON.stringify(r.sols[0])+'}');});fs.writeFileSync(F,t.join('\n'));
