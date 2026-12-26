@@ -34,7 +34,7 @@ export function agari(o){const {c,m,w,ts}=o,closed=m.every(x=>x.k==='akan'),n=4-
    // 役満
    const Y=F.slice();if(ank===4)Y.push(['四暗刻',13]);const dr=[31,32,33].filter(tr).length,wd=[27,28,29,30].filter(tr).length;if(dr===3)Y.push(['大三元',13]);if(wd===4)Y.push(['大四喜',13]);else if(wd===3&&pr>26&&pr<31)Y.push(['小四喜',13]);if(sn===0)Y.push(['字一色',13]);if(all(t=>GRN.has(t)))Y.push(['緑一色',13]);if(!hz&&all(yao))Y.push(['清老頭',13]);if(kan===4)Y.push(['四槓子',13]);if(closed&&!m.length&&sn===1&&!hz){const f=(w/9|0)*9;if([3,1,1,1,1,1,1,1,3].every((v,i)=>c[f+i]>=v))Y.push(['九蓮宝燈',13])}if(Y.length){put(Y,30,Y.length);continue}
    const y=base.slice(),yh=t=>t>30||t===o.sw||t===o.rw;const wa=a<0?'tan':G[a].k==='t'?'sha':w===G[a].b+1?'kan':w%9===2&&G[a].b%9===0||w%9===6&&G[a].b%9===6?'pen':'ryan';
-   const pin=closed&&Q.length===4&&wa==='ryan'&&!yh(pr);if(pin)y.push(['平和',1]);if(all(t=>!yao(t)))y.push(['断幺九',1]);
+   const pin=closed&&Q.length===4&&wa==='ryan'&&!yh(pr);if(pin)y.push(['平和',1]);if((closed||o.kui!==0)&&all(t=>!yao(t)))y.push(['断幺九',1]);
    if(tr(31))y.push(['白',1]);if(tr(32))y.push(['發',1]);if(tr(33))y.push(['中',1]);if(tr(o.rw))y.push(['場風 '+tn(o.rw),1]);if(tr(o.sw))y.push(['自風 '+tn(o.sw),1]);
    if(closed){const d={};for(const g of Q)d[g.b]=(d[g.b]||0)+1;const e=Object.values(d).reduce((s,v)=>s+(v>>1),0);if(e===2)y.push(['二盃口',3]);else if(e===1)y.push(['一盃口',1])}
    const q=b=>Q.some(g=>g.b===b);for(let b=0;b<7;b++)if(q(b)&&q(b+9)&&q(b+18)){y.push(['三色同順',closed?2:1]);break}for(let b=0;b<9;b++)if(tr(b)&&tr(b+9)&&tr(b+18)){y.push(['三色同刻',2]);break}for(const f of[0,9,18])if(q(f)&&q(f+3)&&q(f+6)){y.push(['一気通貫',closed?2:1]);break}

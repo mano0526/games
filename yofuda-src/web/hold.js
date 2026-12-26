@@ -9,7 +9,7 @@ export function power7(h){const n=Array(13).fill(0),S=[0,0,0,0],q=[0,0,0,0];let 
 // いちばん 強い 5枚：{c,s,name, use 手札の 場所, ub 場の 場所}
 export function best(hand,bd){const A=[...hand,...bd],n=A.length;if(n<5){const p=n===2&&A[0]>>2===A[1]>>2;return n<2?null:{c:p?1:0,s:0,name:p?'ワンペア':'ハイカード',use:[],ub:[]}}let b=null,bi;const pick=(k,s)=>{if(k.length===5){const j=judge(k.map(i=>A[i]));if(!b||j.s>b.s){b=j;bi=k}return}for(let i=s;i<n;i++)pick([...k,i],i+1)};pick([],0);const u=b.use.map(i=>bi[i]);return {...b,use:u.filter(i=>i<hand.length),ub:u.filter(i=>i>=hand.length).map(i=>i-hand.length)}}
 export class Holdem extends Poker{
- constructor(s,o={}){super(s,o);this.k='hold';this.bd=[];this.fl=0;this.face=0}
+ constructor(s,o={}){super(s,{...o,x:0});this.k='hold';this.bd=[];this.fl=0;this.face=0}
  get bb(){return this.ante*2}
  get high(){return Math.max(this.ph==='bet1'?this.fl:0,...this.P.map(p=>p.bet))}
  waiting(){return (this.ph==='bet1'||this.ph==='bet2')&&this.turn>=0?[this.turn]:[]}
