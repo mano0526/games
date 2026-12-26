@@ -566,7 +566,7 @@ const SONG = {
 const LAYN = 9; // 0草 1落ち葉 2岩 3砂 4雪 5赤い 噴石 6樹皮 7板 8灰と 小石
 const LAND = [ // 島ごと：[草, 土, 岩, 砂] の 層と 色あい
   { l: [0, 1, 2, 3], c: ['#50672c', '#655637', '#8a8474', '#c9b48a'] }, { l: [0, 1, 2, 3], c: ['#465624', '#4a3d28', '#6f7062', '#a8946c'] }, { l: [3, 3, 2, 3], c: ['#cfa468', '#b98a50', '#b07a50', '#dcbb82'] },
-  { l: [4, 4, 2, 4], c: ['#dfe6ee', '#cfd8e2', '#7d8894', '#d5dde6'] }, { l: [8, 5, 2, 3], c: ['#45413f', '#42312b', '#3d383a', '#3b3634'] }, { l: [0, 1, 2, 3], c: ['#7f9a58', '#7d7a58', '#8f877c', '#e6dcf0'] }
+  { l: [4, 4, 2, 4], c: ['#dfe6ee', '#cfd8e2', '#7d8894', '#d5dde6'] }, { l: [8, 5, 2, 3], c: ['#45413f', '#42312b', '#3d383a', '#3b3634'] }, { l: [0, 1, 2, 3], c: ['#5f7a3a', '#6f6a48', '#8f877c', '#e6dcf0'] }
 ];
 // 遠くの かすみ：空と 同じ色に とけて 消えず、青く しずむ（霧の日は いつもどおり 消える）
 T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
@@ -714,7 +714,7 @@ const Blade = {
   },
   gw(I, lx, lz) { const S = I.S, N = I.N, c = 2 * S / N, i = Math.round((lx + S) / c), j = Math.round((lz + S) / c); return i < 0 || j < 0 || i > N || j > N ? 0 : clamp(I.wt[(j * (N + 1) + i) * 4] * 1.25, 0, 1); },
   tick(dt) {
-    const q = Gfx.q, on = !Cave.on && !!q, I = on && W.isleAt(P.pos.x, P.pos.z); if (!on || !I || this.off) { if (this.m) this.m.visible = false; Ishi.tick(null); return; } if (q !== this.q) this.build(q); this.m.visible = true; const p = P.pos, c = Game.cam, u = this.u;     const F = u.uC.value, l = BL[q].r * .45, v = _blv.set(0, 0, -1).applyQuaternion(c.quaternion); v.y = 0; v.normalize(); F.set(p.x + v.x * l, 0, p.z + v.z * l); this.map(F, I); Ishi.tick(I); u.uWn.value = W.wind.value; u.uWk.value = Wx.id === 'thunder' ? 1 + Wx.k * .9 : 1;
+    const q = Gfx.q, on = !Cave.on && !!q, I = on && W.isleAt(P.pos.x, P.pos.z); if (!on || !I || this.off) { if (this.m) this.m.visible = false; Ishi.tick(null); Hana.tick(null); return; } if (q !== this.q) this.build(q); this.m.visible = true; const p = P.pos, c = Game.cam, u = this.u;     const F = u.uC.value, l = BL[q].r * .45, v = _blv.set(0, 0, -1).applyQuaternion(c.quaternion); v.y = 0; v.normalize(); F.set(p.x + v.x * l, 0, p.z + v.z * l); this.map(F, I); Ishi.tick(I); Hana.tick(I); u.uWn.value = W.wind.value; u.uWk.value = Wx.id === 'thunder' ? 1 + Wx.k * .9 : 1;
     const L = u.uFt.value, w = clamp(1 - (p.y - W.h(p.x, p.z, p.y)) * 1.6, 0, 1); this.st = damp(this.st || 0, w, 9, dt); L[0].set(p.x, p.z, .62, this.st); let n = 1; for (const e of Cr.list) { if (n > 4) break; if (e.gone || e.air > .4 || dist2(e.pos.x, e.pos.z, p.x, p.z) > BL[q].r) continue; L[n++].set(e.pos.x, e.pos.z, e.r * 1.15 + .3, .95); } for (; n < 5; n++) L[n].w = 0; const G = u.uRg.value, rg = Fx.rings.slice(-4); for (const p of Tomo.flat()) if (rg.length < 4) rg.push({ g: { position: p }, r: 1.3 }); for (const e of Cr.list) if (rg.length < 4 && e.grd && !e.gone && e.side === 'wild') rg.push({ g: { position: e.pos }, r: SOS_R }); for (let i = 0; i < 4; i++) { const r = rg[i]; if (r) { const g = r.g.position; G[i].set(g.x, g.z, r.r, damp(dist2(G[i].x, G[i].y, g.x, g.z) < 1 ? G[i].w : 0, 1, 14, dt)); } else G[i].w = damp(G[i].w, 0, 5, dt); }
   }
 };
@@ -813,6 +813,60 @@ const Ishi = {
   }
 };
 
+// ---- 04f_hana.js
+// ===== 野の 花：花びら 1まいずつ 形の ある 花。かたまって 咲く =====
+// 置き方は 草むら（04c_blade.js）と 同じ 地図 uH を 使う。草の ある 所の、むらの こい 所だけ
+const HN = {
+  low: { s: .62, r: 8.5 }, mid: { s: .34, r: 15 }, high: { s: .31, r: 19 },
+  // 島ごと：3種の 花びらの 色、こさ（0＝咲かない）、大きさ
+  t: { 0: { c: ['#f6f2e4', '#f4c22a', '#b08fe0'], d: 1, k: 1 }, 1: { c: ['#f2efe6', '#7d93ea', '#e9e2b0'], d: .75, k: .9 }, 5: { c: ['#f3b2d6', '#f7f1ea', '#a48cf0'], d: 1.1, k: 1.1 } }
+};
+const Hana = {
+  m: null, q: '', u: { uS: { value: new T.Vector2(1, 1) }, uC3: { value: [new T.Color(), new T.Color(), new T.Color()] }, uD: { value: new T.Vector2(1, 1) } },
+  // aP：[0 茎 | 1 しべ | 2 花びら, 花びらの 根元→先 0〜1]
+  geo() {
+    const P = [], A = [], X = [], v = (x, y, z, k, t) => { P.push(x, y, z); A.push(k, t); return P.length / 3 - 1; };
+    for (const [x, y] of [[-1, 0], [1, 0], [-1, .55], [1, .55], [-1, 1], [1, 1]]) v(x, y, 0, 0, y); X.push(0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4);
+    const c = v(0, .34, 0, 1, 1); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; v(Math.cos(a) * .27, .1, Math.sin(a) * .27, 1, 0); } for (let i = 0; i < 6; i++) X.push(c, c + 1 + (i + 1) % 6, c + 1 + i);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, C = Math.cos(a), Z = Math.sin(a), q = (r, w, y, t) => v(C * r - Z * w, y, Z * r + C * w, 2, t), y = i % 2 * .03, b = q(.16, -.07, y, 0); q(.16, .07, y, 0); q(.62, -.19, y + .05, .55); q(.62, .19, y + .05, .55); q(1, 0, y, 1); X.push(b, b + 1, b + 2, b + 1, b + 3, b + 2, b + 2, b + 3, b + 4); }
+    const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(new Float32Array(P.length), 3)); g.setAttribute('aP', new T.Float32BufferAttribute(A, 2)); g.setIndex(X); return g;
+  },
+  mat() {
+    const m = new T.MeshStandardMaterial({ roughness: .7, side: T.DoubleSide }); m.customProgramCacheKey = () => 'hana'; m.onBeforeCompile = s => {
+      const B = Blade.u; Object.assign(s.uniforms, { uC: B.uC, uH: B.uH, uY: B.uY, uRg: B.uRg, uFt: B.uFt, uWn: B.uWn, uWk: B.uWk, uG: B.uG, uSun: Land.sunV }, this.u);
+      s.vertexShader = `attribute vec2 iO,aP;uniform vec3 uC,uG,uC3[3];uniform vec2 uS,uD;uniform sampler2D uH;uniform float uY,uWn,uWk;uniform vec4 uRg[4],uFt[5];varying vec3 vK;varying float vTr;
+        vec3 h3(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yxz+33.33);return fract((q.xxy+q.yzz)*q.zyx);}
+        float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h3(i).x,h3(i+vec2(1,0)).x,f.x),mix(h3(i+vec2(0,1)).x,h3(i+1.).x,f.x),f.y);}
+        ` + s.vertexShader.replace('#include <beginnormal_vertex>', `
+        float S_=uS.x*uS.y;vec2 b_=(iO+.5)*uS.x,w_=uC.xz+mod(b_-uC.xz+S_*.5,S_)-S_*.5,id_=floor(w_/uS.x);vec3 r_=h3(id_+211.),e_=h3(id_*1.3+47.);w_+=(r_.xy-.5)*uS.x*1.5;
+        vec4 g_=texture2D(uH,w_/${(BL.CN * BL.CE).toFixed(2)});float D_=distance(w_,uC.xz),R_=S_*.5,pt_=n2(w_*.13+3.)*.7+n2(w_*.41)*.3;
+        float on_=step(r_.z,uD.x*(smoothstep(.46,.62,pt_)*.95+.03))*smoothstep(.35,.6,g_.g)*(1.-smoothstep(R_*.68,R_*.97,D_));
+        for(int i=0;i<4;i++)on_*=1.-uRg[i].w*(1.-smoothstep(uRg[i].z,uRg[i].z+.4,distance(w_,uRg[i].xy)));
+        float sp_=n2(w_*.09+31.)+(e_.x-.5)*.5;int kd_=sp_<.42?0:sp_<.6?1:2;
+        float hh_=(.24+.2*e_.y)*(.8+.4*g_.b)*uD.y,hr_=(kd_==0?.064:kd_==1?.05:.056)*(.8+.4*e_.z)*uD.y*(1.+D_*.04);
+        float pr_=0.;vec2 ps_=vec2(0.);for(int i=0;i<5;i++){vec2 q_=w_-uFt[i].xy;float l_=length(q_),k_=uFt[i].w*(1.-smoothstep(uFt[i].z*.35,uFt[i].z,l_));ps_+=q_/max(l_,.02)*k_;pr_=max(pr_,k_);}
+        float a_=e_.x*6.283;vec2 bn_=(vec2(cos(a_),sin(a_))*.22+vec2(.8,.6)*(.55+.45*sin(uWn*1.1+w_.x*.16+w_.y*.21))*(.6+.4*sin(uWn*2.6+w_.x*.9+w_.y*.7))*.4*uWk)*(1.-pr_)+ps_*.95;
+        float bl_=min(length(bn_),1.05);vec3 tp_=vec3(bn_.x*hh_*.7,hh_*(1.-.42*bl_*bl_),bn_.y*hh_*.7),up_=normalize(vec3(bn_.x*.8+(e_.y-.5)*.7,1.,bn_.y*.8+(e_.z-.5)*.7)),sx_=normalize(cross(up_,vec3(.13,.1,1.))),sz_=cross(sx_,up_);
+        vec3 bp_,objectNormal;vec3 pc_=uC3[kd_];
+        if(aP.x<.5){float t_=position.y;vec2 tc_=normalize(cameraPosition.xz-w_);bp_=vec3(bn_.x*hh_*.7*t_*t_,tp_.y*t_,bn_.y*hh_*.7*t_*t_);bp_.xz+=vec2(-tc_.y,tc_.x)*position.x*(.0028+D_*.0004);objectNormal=normalize(vec3(tc_.x*.5,1.,tc_.y*.5));vK=uG*mix(.7,1.25,t_);vTr=.3;}
+        else{vec3 l_=position;float cu_=kd_==0?.12:kd_==1?.62:.4;if(aP.x>1.5)l_.y+=aP.y*aP.y*cu_-(kd_==0?.1*aP.y*e_.x:0.);l_.xz*=aP.x>1.5?1.-cu_*.3*aP.y:(kd_==0?1.:.7);
+          bp_=tp_+(sx_*l_.x+up_*l_.y+sz_*l_.z)*hr_;objectNormal=aP.x>1.5?normalize(up_-(sx_*l_.x+sz_*l_.z)*(cu_-.1)*1.2):normalize(up_+(sx_*l_.x+sz_*l_.z)*2.);
+          vK=aP.x>1.5?pc_*mix(.62,1.,smoothstep(0.,.6,aP.y))*(.88+.2*e_.y):(kd_==2?vec3(.75,.68,.3):vec3(.72,.4,.03))*(.7+.5*aP.y);vTr=aP.x>1.5?1.:.2;}
+        bp_=on_<.05?vec3(w_.x,uY-60.,w_.y):vec3(w_.x,uY+g_.r-.01,w_.y)+bp_*on_;`)
+        .replace('#include <begin_vertex>', 'vec3 transformed=bp_;');
+      s.fragmentShader = 'uniform vec3 uSun;varying vec3 vK;varying float vTr;\n' + s.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb=vK;').replace('#include <normal_fragment_begin>', 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor*=.4;')
+        .replace('#include <opaque_fragment>', 'float bl=pow(max(0.,dot(-normalize(vViewPosition),uSun)),3.);\n#if NUM_DIR_LIGHTS > 0\noutgoingLight+=vK*directLight.color*(.02+.16*bl)*vTr;\n#endif\n#include <opaque_fragment>');
+    }; return m;
+  },
+  build(q) {
+    this.q = q; const o = HN[q]; if (this.m) { W.scene.remove(this.m); this.m.geometry.dispose(); } const M = Math.ceil(o.r * 2 / o.s), g = this.geo(), io = new Float32Array(M * M * 2); for (let i = 0; i < M * M; i++) { io[i * 2] = i % M; io[i * 2 + 1] = i / M | 0; } g.setAttribute('iO', new T.InstancedBufferAttribute(io, 2)); g.instanceCount = M * M;
+    this.mt = this.mt || this.mat(); const m = this.m = new T.Mesh(g, this.mt); m.frustumCulled = false; m.receiveShadow = true; m.userData.blade = 1; W.scene.add(m); this.u.uS.value.set(o.s, M);
+  },
+  tick(I) {
+    const t = I && HN.t[I.id]; if (!t || this.off) { if (this.m) this.m.visible = false; return; } if (Gfx.q !== this.q) this.build(Gfx.q); this.m.visible = true; t.c.forEach((c, i) => this.u.uC3.value[i].set(c)); this.u.uD.value.set(t.d, t.k);
+  }
+};
+
 // ---- 05_world.js
 // ===== 世界：島・海・空・木や岩 =====
 const PROP = { // 木や岩。hp たたく量、w = 'chop'/'mine'、r 当たり、drop [物,最小,最大,確率]
@@ -839,7 +893,7 @@ const PROPM = {};
 // 島ごとの 下草：lim 生えない 所の 広さ、p えらぶ 割合（草/草2/株/しだ/イラクサ/花）
 const GRASSY = [
   { lim: .36, s: .72, p: [.5, .8, .92, .935, .95, 1], c: ['#c4dc80', '#ecdf94'] }, { lim: .32, s: .85, p: [.36, .6, .72, .88, .97, 1], c: ['#b4c56c', '#d6d88c'] }, { lim: .6, s: .85, p: [0, .1, 1, 1, 1, 1], c: ['#e2c47c', '#cdb368'], q: ['#ffb27c', '#ffc896'], b: 1.75 },
-  { lim: .72, s: .6, p: [0, .1, 1, 1, 1, 1], c: ['#ffb4c6', '#ffd2d2'], b: 2.5, sk: .13, d: 0 }, { d: 0, lim: .7, s: .72, p: [0, .1, 1, 1, 1, 1], c: ['#a87a6a', '#86604e'], b: 1.3 }, { lim: .3, s: .95, p: [.4, .66, .8, .82, .84, 1], c: ['#a6d472', '#d2e29c'], b: 1.7 }
+  { lim: .72, s: .6, p: [0, .1, 1, 1, 1, 1], c: ['#ffb4c6', '#ffd2d2'], b: 2.5, sk: .13, d: 0 }, { d: 0, lim: .7, s: .72, p: [0, .1, 1, 1, 1, 1], c: ['#a87a6a', '#86604e'], b: 1.3 }, { lim: .3, s: .95, p: [.4, .66, .8, .82, .84, 1], c: ['#a6d472', '#d2e29c'], b: 1.15 }
 ];
 const SKYGL = `float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float nz2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
@@ -3487,21 +3541,21 @@ const Yukio = {
   L: [],
   im(n) { const a = n.I.inst.tree3; return a && a[n.v][2]; },
   set(n, v, t = 0) { const m = this.im(n); if (m) { m.instanceColor.setXYZ(n.i, v, t, 0); m.instanceColor.needsUpdate = true; } },
-  drop(n) {
-    if (!n || n.k !== 'tree3' || n.yo || n.dead) return; n.yo = 1; this.L.push({ n, t: 0, hit: 0 }); const x = W.nx(n), z = W.nz(n), y = W.ny(n), s = n.s, d = 1 - W.night * .6; const c = h => '#' + _yo.setRGB(.39 * d * h, .46 * d * h, .57 * d * h).getHexString(); Au.play('yuki');
+  drop(n, m) { // m：ともだちが 落とした（絵だけ。いたみは 落とした 人の 端末が 決める）
+    if (!n || n.k !== 'tree3' || n.yo || n.dead) return; n.yo = 1; this.L.push({ n, t: 0, hit: 0, m }); if (!m && Tomo.on) for (const q of Tomo.lives()) if (q.here && dist2(q.pos.x, q.pos.z, W.nx(n), W.nz(n)) < 90) Tomo.send(q.pid, { k: 'yuki', n: [n.v, n.i] }); const x = W.nx(n), z = W.nz(n), y = W.ny(n), s = n.s, d = 1 - W.night * .6; const c = h => '#' + _yo.setRGB(.39 * d * h, .46 * d * h, .57 * d * h).getHexString(); Au.play('yuki');
     for (let i = 0; i < (UI.set.lowfx ? 14 : 34); i++) { const a = rand(TAU), k = rand(0, 1), r = lerp(2.3, .5, k) * s * rand(.5, 1); Fx.p(x + Math.sin(a) * r, y + lerp(1.6, 6, k) * s, z + Math.cos(a) * r, { vx: Math.sin(a) * .7, vz: Math.cos(a) * .7, vy: rand(-1.5, 0), l: rand(.7, 1.2), s: rand(.12, .34) * (.5 + rand(.5)), g: 13, c: c(rand(.88, 1)), floor: y }); }
     for (let i = 0; i < 6; i++) { const a = rand(TAU), r = rand(.4, 2) * s; Fx.p(x + Math.sin(a) * r, y + rand(1.4, 4.5) * s, z + Math.cos(a) * r, { vx: Math.sin(a) * .5, vz: Math.cos(a) * .5, vy: rand(-2.5, -1), l: rand(.5, .9), s: rand(.22, .42), g: .5, gr: .8, c: c(1) }); }
   },
-  land(n) {
+  land(n, m) {
     const x = W.nx(n), z = W.nz(n), y = W.ny(n), R = YUK.r * n.s + .5, d = 1 - W.night * .6, c = '#' + _yo.setRGB(.45 * d, .53 * d, .63 * d).getHexString(); Au.play('dosa'); const q = dist2(P.pos.x, P.pos.z, x, z); if (q < 12) Fx.quake(.22 * (1 - q / 12) + .06);
     for (let i = 0; i < 13; i++) { const a = i / 13 * TAU + rand(.3); Fx.p(x + Math.sin(a) * R * .6, y + .25, z + Math.cos(a) * R * .6, { vx: Math.sin(a) * rand(1.4, 3.2), vz: Math.cos(a) * rand(1.4, 3.2), vy: rand(.4, 1.6), l: rand(.5, .9), s: rand(.22, .42), g: 1.6, gr: 1, c }); }
     for (let i = 0; i < (UI.set.lowfx ? 14 : 34); i++) { const a = rand(TAU), v = rand(1, 4); Fx.p(x + Math.sin(a) * R * rand(.2, .9), y + .15, z + Math.cos(a) * R * rand(.2, .9), { vx: Math.sin(a) * v, vz: Math.cos(a) * v, vy: rand(1.5, 4.2), l: rand(.6, 1.1), s: rand(.07, .2), g: 12, c: '#' + _yo.setRGB(.39 * d, .46 * d, .57 * d).getHexString(), floor: y }); }
-    let k = 0; for (const e of Cr.list.slice()) { if (e.gone || e.side !== 'wild' && e.side !== 'boss' || e.wait || e.state === 'faint' || e.state === 'caught' || Math.abs(e.pos.y - y) > 2.5 || dist2(e.pos.x, e.pos.z, x, z) > R + e.r * .6) continue; k++; e.hurt(P.atk(), { pow: YUK.pow, from: P, kb: 0, stun: YUK.stun[Math.min(2, e.yoN || 0)] * (e.boss ? .4 : 1), heavy: 1, hold: 1 }); e.yoN = (e.yoN || 0) + 1; Fx.num(e.pos, 'どさっ！', '#dff0ff', 1.3, e.hh + .5); }
+    if (m) return; let k = 0; for (const e of Cr.list.slice()) { if (e.gone || e.side !== 'wild' && e.side !== 'boss' || e.wait || e.state === 'faint' || e.state === 'caught' || Math.abs(e.pos.y - y) > 2.5 || dist2(e.pos.x, e.pos.z, x, z) > R + e.r * .6) continue; k++; e.hurt(P.atk(), { pow: YUK.pow, from: P, kb: 0, stun: YUK.stun[Math.min(2, e.yoN || 0)] * (e.boss ? .4 : 1), heavy: 1, hold: 1 }); e.yoN = (e.yoN || 0) + 1; Fx.num(e.pos, 'どさっ！', '#dff0ff', 1.3, e.hh + .5); }
     if (k) { Fx.hitStop(.08); Game.vib && Game.vib(.5, 120); const s = Game.s; s.did.yuki = (s.did.yuki || 0) + 1; Quest.on('yuki'); if (k > 1) UI.say(`まとめて ${k}ひき！`, '#dff0ff'); }
   },
   tick(dt) {
     for (const o of this.L) { const n = o.n; o.t += dt; if (!n.I.joined || !W.nodes.includes(n)) { o.end = 1; continue; }
-      if (o.t < 1.7) this.set(n, 1, o.t); else if (!o.z) { o.z = 1; this.set(n, 0); } if (!o.hit && o.t > YUK.fall) { o.hit = 1; this.land(n); }
+      if (o.t < 1.7) this.set(n, 1, o.t); else if (!o.z) { o.z = 1; this.set(n, 0); } if (!o.hit && o.t > YUK.fall) { o.hit = 1; this.land(n, o.m); }
       if (o.t > YUK.back) { const k = Math.min(1, (o.t - YUK.back) / YUK.grow); this.set(n, k); if (k >= 1) { n.yo = 0; o.end = 1; } } }
     if (this.L.some(o => o.end)) this.L = this.L.filter(o => !o.end);
   }
@@ -3509,6 +3563,7 @@ const Yukio = {
 const _yo = new T.Color();
 { const h = W.hitNode; W.hitNode = function (n, d, dir) { Yukio.drop(n); return h.call(this, n, d, dir); }; }
 QUESTS.push({ t: '木の 雪を シマモノの 上に おとす', h: 'atk', on: 'yuki', n: 1, rw: { rope2: 3, echo: 1 }, tip: 'シンシン島の 雪の つもった 木を たたくと、枝の 雪が 下に 落ちる。木の 下へ おびきよせよう' });
+{ const g = Tomo.got; Tomo.got = function (q) { if (q && q.k === 'yuki') { const a = q.n; if (has_(this.M, q.f) && Array.isArray(a) && W.isles[3].joined) Yukio.drop(W.isles[3].nodes.find(n => n.k === 'tree3' && n.v === a[0] && n.i === a[1]), this.M[q.f]); return; } return g.call(this, q); }; }
 Object.assign(SFX, {
   yuki: a => { a.n(.55, { t: 'bandpass', f: 1500, f2: 420, v: .3, q: .6 }); }, dosa: a => { a.n(.38, { t: 'lowpass', f: 420, f2: 90, v: .75, q: .5 }); a.n(.7, { t: 'lowpass', f: 1300, f2: 300, v: .16, q: .4 }); a.o(82, .2, { f2: 42, v: .4 }); }
 });
@@ -3732,7 +3787,7 @@ const Game = {
   },
   draw(dt) { Art.wind.value += dt; if (this.on) { UI.hud(dt); UI.photoTick(dt); } if (W.seaU.eye) W.seaU.eye.value.copy(this.cam.position); Gfx.env(W.t); Gfx.render(dt); }
 };
-Object.assign(window, { __ts: { Yukio, YUK, Tako, TK, Ato, AT, Tado, TD, Yama, YA, Yoru, YR, Tomo, TM, Okuri, OK, GLOWP, Lamp, LA, Furi, FU, Heave, HV, Blade, Ishi, BL, Tie, TI, Day, Dive, DV, FISH, Wa, Kake, KK, Sos, Photo, Cave, Wx, Duel, DUEL_C, Bond, Folk, FOLK, Body, Fish, FISHL, Au, BLD, PROP, TIER_LV, TIER_MAT, CLOTH, BIGROPE, BM, CROPM, CHESTB, TOWERB, Land, End, Game, P, W, Cr, Catch, Base, Boss, UI, In, Quest, Gfx, Fx, Art, newMon, SPL, SP, T } });
+Object.assign(window, { __ts: { Hana, HN, Yukio, YUK, Tako, TK, Ato, AT, Tado, TD, Yama, YA, Yoru, YR, Tomo, TM, Okuri, OK, GLOWP, Lamp, LA, Furi, FU, Heave, HV, Blade, Ishi, BL, Tie, TI, Day, Dive, DV, FISH, Wa, Kake, KK, Sos, Photo, Cave, Wx, Duel, DUEL_C, Bond, Folk, FOLK, Body, Fish, FISHL, Au, BLD, PROP, TIER_LV, TIER_MAT, CLOTH, BIGROPE, BM, CROPM, CHESTB, TOWERB, Land, End, Game, P, W, Cr, Catch, Base, Boss, UI, In, Quest, Gfx, Fx, Art, newMon, SPL, SP, T } });
 
 setTimeout(() => (async () => { const l = document.getElementById('load'); l.innerHTML = '島を つくっています…<i></i>'; let n = 0; const go = async () => { try { await Land.load(() => { l.lastChild.style.width = (++n / 5 * 100) + '%'; }); Game.init(); } catch (e) { console.error(e); l.innerHTML = 'うまく 読みこめませんでした。<b>もういちど</b>'; l.onclick = () => location.reload(); } }; await go(); })(), 30);
 })();
