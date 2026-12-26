@@ -22,14 +22,14 @@ touchEl.querySelectorAll('button').forEach(b=>{const k=b.dataset.k;const on=e=>{
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off);});
 const KB={kb1:{l:['KeyA'],r:['KeyD'],u:['KeyW','Space'],d:['KeyS'],cw:['KeyE'],ccw:['KeyQ'],hold:['ShiftLeft','KeyC'],it:['KeyF'],st:['Escape','KeyP'],a:['Space','KeyE']},
   kb2:{l:['ArrowLeft'],r:['ArrowRight'],u:['ArrowUp'],d:['ArrowDown'],cw:['Slash','Enter'],ccw:['Period'],hold:['ShiftRight'],it:['Comma'],st:['Backspace'],a:['Enter','Slash']}};
-const KBM={l:['KeyA','ArrowLeft'],r:['KeyD','ArrowRight'],u:['Space','KeyW'],d:['KeyS','ArrowDown'],cw:['ArrowUp','KeyX','KeyE','Enter'],ccw:['KeyZ','KeyQ','ControlLeft'],hold:['KeyC','ShiftLeft','ShiftRight'],it:['KeyV','KeyF'],st:['Escape','KeyP'],a:['Space','Enter','KeyX']};
+const KBM={l:['ArrowLeft','KeyA'],r:['ArrowRight','KeyD'],u:['Space','KeyW'],d:['ArrowDown','KeyS'],cw:['KeyX','ArrowUp','KeyE','Enter'],ccw:['KeyZ','KeyQ','ControlLeft'],hold:['KeyC','ShiftLeft','ShiftRight'],it:['KeyV','KeyF'],st:['Escape','KeyP'],a:['Space','Enter','KeyX']};
 const DEVNAME={kb1:'キーボード左',kb2:'キーボード右',touch:'タッチ',any:COARSE?'画面のボタン・コントローラー':'キーボード・コントローラー'};
 const BTN=['l','r','u','d','cw','ccw','hold','it','st','a','b'];let devs={},devPrev={};
 const kbMerged=()=>OD.on||G.active&&scr==='game'&&!Object.values(S.local).some(l=>l.dev==='kb2');
-function readDevs(dt){const out={},mg=kbMerged(),im=S.meta&&S.meta.mode==='item';
-  for(const id in KB){const m=id==='kb1'&&mg?KBM:KB[id],o={};for(const b of BTN){let k=m[b]||[];if(b==='u'&&scr!=='game'&&!OD.on)k=k.filter(c=>c!=='Space');/* メニューでは 決定だけ */o[b]=k.some(c=>keys[c]||keyHit[c]);o['h'+b]=k.some(c=>keyHit[c]);}if(id==='kb2'&&mg)for(const b of BTN)o[b]=o['h'+b]=false;out[id]=o;}
+function readDevs(dt){const pl=scr==='game'||OD.on,pm=pl&&KEYC.map('gp'),out={},mg=kbMerged(),im=S.meta&&S.meta.mode==='item';
+  for(const id in KB){const m=pl?KEYC.map(id==='kb1'&&mg?'km':id):id==='kb1'&&mg?KBM:KB[id],o={};for(const b of BTN){let k=m[b]||[];if(b==='u'&&scr!=='game'&&!OD.on)k=k.filter(c=>c!=='Space');/* メニューでは 決定だけ */o[b]=k.some(c=>keys[c]||keyHit[c]);o['h'+b]=k.some(c=>keyHit[c]);}if(id==='kb2'&&mg)for(const b of BTN)o[b]=o['h'+b]=false;out[id]=o;}
   const pads=navigator.getGamepads?navigator.getGamepads():[];for(const p of pads){if(!p||!p.connected)continue;const ax=Math.abs(p.axes[0])>.45?p.axes[0]:0,ay=Math.abs(p.axes[1])>.55?p.axes[1]:0,B=i=>!!(p.buttons[i]&&p.buttons[i].pressed);
-    out['gp'+p.index]={l:B(14)||ax<0,r:B(15)||ax>0,u:B(12)||ay<-.85,d:B(13)||ay>0,cw:B(0),ccw:B(1),hold:im?B(2)||B(4):B(2)||B(3)||B(4)||B(5),it:im&&(B(3)||B(5)),st:B(9),a:B(0),b:B(1)};}
+    out['gp'+p.index]={l:B(14)||ax<0,r:B(15)||ax>0,u:B(12)||ay<-.85,d:B(13)||ay>0,cw:B(0),ccw:B(1),hold:im?B(2)||B(4):B(2)||B(3)||B(4)||B(5),it:im&&(B(3)||B(5)),st:B(9),a:B(0),b:B(1)};if(pl){const g=out['gp'+p.index],on=a=>pm[a].some(B);g.u=on('u')||ay<-.85;g.cw=on('cw');g.ccw=on('ccw');g.it=(im||OD.on)&&on('it');g.hold=on('hold')&&!g.it;}}
   out.touch={};for(const b of BTN){out.touch[b]=!!(touchK[b]||touchHit[b]);out.touch['h'+b]=!!touchHit[b];}out.touch.a=false;
   const all=Object.values(out);out.any={};for(const b of BTN){out.any[b]=all.some(d=>d[b]);out.any['h'+b]=all.some(d=>d['h'+b]);}
   for(const id in out){const d=out[id],p=devPrev[id]||{};for(const b of BTN)d['p'+b]=!!d[b]&&(!p[b]||!!d['h'+b]);d.x=(d.r?1:0)-(d.l?1:0);d.y=(d.d?1:0)-(d.u?1:0);
@@ -216,7 +216,8 @@ function helpScreen(){scr='help';nav.i=0;
   <section class="panel"><h3>あそび方は 4つ</h3><p>${Object.values(MODES).map(m=>`<b>${m.n}</b>…${m.d}`).join('<br>')}</p><p class="sub">アイテム：${Object.values(C.ITEMS).map(i=>i.n+(i.d?'（'+i.d+'）':'')).join('・')}</p></section>
   <section class="panel"><h3>うでに 差がある時は「ハンデ」</h3><p>えらぶ画面の カードで、自分に とどく じゃまを 75・50・25% に へらせます。スコア方式では 得点が ふえます。ハンデありの 試合では 段位と 連勝は うごきません。</p></section>
   <section class="panel"><h3>操作</h3><table class="key"><tr><th></th><th>1人のとき</th><th>左の人</th><th>右の人</th><th>コントローラー</th></tr>
-  <tr><td>うごかす</td><td>${K('←')}${K('→')}</td><td>${K('A')}${K('D')}</td><td>${K('←')}${K('→')}</td><td>十字・スティック</td></tr><tr><td>はやく落とす</td><td>${K('↓')}</td><td>${K('S')}</td><td>${K('↓')}</td><td>下</td></tr><tr><td>一気に落とす</td><td>${K('Space')}</td><td>${K('W')}</td><td>${K('↑')}</td><td>上</td></tr><tr><td>まわす</td><td>${K('X')}${K('↑')} ／ ${K('Z')}</td><td>${K('E')} ／ ${K('Q')}</td><td>${K('/')} ／ ${K('.')}</td><td>A ／ B</td></tr><tr><td>ホールド（ブロック）</td><td>${K('C')}</td><td>${K('左Shift')}</td><td>${K('右Shift')}</td><td>X・Y・L・R</td></tr><tr><td>アイテム</td><td>${K('V')}</td><td>${K('F')}</td><td>${K(',')}</td><td>Y・R</td></tr></table></section>
+  ${[['l','うごかす'],['d','はやく落とす'],['u','一気に落とす'],['cw','まわす'],['hold','ホールド（ブロック）'],['it','アイテム']].map(([a,n])=>`<tr><td>${n}</td>${['km','kb1','kb2'].map(i=>`<td>${K(KEYC.name(i,a))}${a==='l'?K(KEYC.name(i,'r')):a==='cw'?' ／ '+K(KEYC.name(i,'ccw')):''}</td>`).join('')}<td>${a==='l'?'十字・スティック':a==='d'?'下':a==='cw'?KEYC.name('gp','cw')+' ／ '+KEYC.name('gp','ccw'):KEYC.names('gp',a).slice(0,2).join('・')}</td></tr>`).join('')}</table></section>
+  <p class="hint">操作は「設定」→「操作を 変える」で 変えられます</p>
   <section class="panel"><h3>使った素材</h3><p class="sub">声：VOICEVOX（${[...new Set(LINES.vo.map(v=>'VOICEVOX:'+v[0]))].join('、')}）<br>曲のピアノ：VSCO 2 Community Edition（Versilian Studios、CC0。ピアノの録音 Simon Dalzell）<br>字：Dela Gothic One・M PLUS Rounded 1c</p></section>
   <div class="row"><button class="btn s" data-nav data-back>もどる</button></div></div>`);ui.querySelector('[data-back]').onclick=titleScreen;}
 const pct=v=>Math.round(v*10)+'';
@@ -226,7 +227,7 @@ const SMAX={das:3,shake:2,q:3};
 function sideSet(e,d){if(!e||!e.dataset||!e.dataset.set)return false;chSet(e.dataset.set,d);return true;}
 function chSet(k,d){if(SMAX[k]){SET[k]=(SET[k]+d+SMAX[k])%SMAX[k];applySet();}else{AUD.v[k]=clamp(Math.round((AUD.v[k]+d*.1)*10)/10,0,1);AUD.apply();}if(k==='o')AUD.voice(titleScreen.c?titleScreen.c[0]:0,'sel',{id:'set',pr:5});else snd('ui');const b=ui.querySelector(`[data-set=${k}] b`);if(b)b.textContent=SMAX[k]?({das:['ゆっくり','ふつう','はやい'],shake:['ひかえめ','あり'],q:['軽い','ふつう','高い']}[k][SET[k]]):pct(AUD.v[k]);}
 function bindSet(){ui.querySelectorAll('[data-set] button').forEach(b=>b.onclick=e=>{e.stopPropagation();chSet(b.parentNode.dataset.set,+b.dataset.d);});}
-function setScreen(){scr='set';nav.i=0;h(`<div class="wrap nar"><h2>設定</h2><section class="panel">${setRows()}</section><div class="row"><button class="btn s" data-nav data-back>もどる</button></div></div>`);bindSet();ui.querySelector('[data-back]').onclick=titleScreen;}
+function setScreen(){scr='set';nav.i=0;h(`<div class="wrap nar"><h2>設定</h2><section class="panel">${setRows()}</section><div class="row"><button class="btn s" data-nav data-back>もどる</button><button class="btn s" data-nav data-a="keys">操作を 変える</button></div></div>`);bindSet();on('keys',KEYC.screen);ui.querySelector('[data-back]').onclick=titleScreen;}
 function recScreen(){scr='rec';nav.i=0;const d=REC.d,r=REC.rank(d.rp),st=(n,v,u)=>`<div class="stt"><b>${v}<small>${u||''}</small></b><span>${n}</span></div>`;
   h(`<div class="wrap"><h2>記録</h2><section class="panel rkp"><div class="bigrk" style="--c:${r.c}">${r.n}</div><div class="rkb"><div class="bar"><i style="width:${Math.round(r.k*100)}%;background:${r.c}"></i></div><p>${r.next?`${r.next}まで あと ${r.left}`:'いちばん 上の 段位です'}</p><p class="sub">弱いCOMでは 六級、普通では 初段、強いでは 六段まで。その先は オンラインで。</p></div></section>
   <section class="panel stg">${st('勝ち',d.w,'勝')}${st('負け',d.l,'敗')}${st('いまの連勝',d.st)}${st('最大連勝',d.bst)}${st('最大連鎖',d.ch)}${st('最大コンボ',d.cb)}${st('スコア最高',d.sc.toLocaleString())}</section>
@@ -298,7 +299,7 @@ let lastTs=0;
 function frame1(ts,dt){readDevs(dt);if(G.active&&S.meta&&S.meta.st==='game'){if(!G.menu&&scr==='game')for(const pid in S.local){const d=devOf(pid);if(d&&d.pst){pauseMenu();break;}}
     if(G.guard&&performance.now()<G.guard)for(const k in devs){const d=devs[k];d.pu=d.pcw=d.pccw=d.phold=d.pit=false;}
     if(!G.menu||S.online)gameTick(dt);if(G.res&&!(G.menu&&!S.online))G.res.t+=dt;}
-  if(scr==='lobby')lobbyInput();if(OD.on)OD.tick(dt);else if(scr!=='game')navStep();V.draw(G.menu&&!S.online?0:dt,OD.on?OD.vg:VG);}
+  if(scr==='lobby')lobbyInput();if(OD.on)OD.tick(dt);else if(scr!=='game'&&!KEYC.tick())navStep();V.draw(G.menu&&!S.online?0:dt,OD.on?OD.vg:VG);}
 function frame(ts){const dt=Math.min(.1,(ts-lastTs)/1000||0);lastTs=ts;if(!window.__manual)try{frame1(ts,dt);}catch(e){console.error(e);if(!frame.err){frame.err=1;setTimeout(()=>{throw e;});}}requestAnimationFrame(frame);}
 // 絵の中で 使う字の 書体を 先に 読む（読めたら 字を 作り直す）
 (()=>{const f=document.fonts;if(!f||!f.load)return;const big='0123456789+−-勝ち負けまけ引き分け本目さいごのスタートれんさコンボテトラダブルトリプルＴTスピンぜんけしはねかえし！つぶれたガードせいかい！ぜんぶとけた！おしい！もう1かい！'+Object.values(C.ITEMS).map(i=>i.n).join(''),all=[...new Set(big+LINES.t.flat().join('')+CHARS.map(c=>c.name+c.en).join('')+Object.values(MODES).map(m=>m.n+m.i).join('')+'つぎ最大こうげきアップだんだん強くなるよ数列連問お題に ちょうせん列いちどに回つづけてまわして入れよう番勝負型屋相手'+TABI.map(e=>e.n).join('')+'うけるじゃま%得点倍称号「」だったけしたライン弱い普通強オンラインあなたキーボード左右コントローラー先取')].join('');
