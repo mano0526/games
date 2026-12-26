@@ -327,6 +327,25 @@ for z in (1, -1): g.grid(72, 7, lambda u, v, z=z: (lambda a, r, y: (math.sin(a) 
 twist(g, .037, .005, .160, .0065, [NV, (.2, .3, .7)], k=6, n=50)
 for s in (-1, 1): g.tube([(0, .160, .044), (s * .028, .182, .056), (s * .046, .164, .058), (s * .026, .150, .054), (0, .158, .046)], .0055, 'cloth', NV, n=6); g.tube([(0, .158, .046), (s * .014, .13, .062), (s * .022, .10, .088)], .0052, 'cloth', NV, n=6); g.lathe([(0, -.002), (.0105, -.001), (.0095, .003), (0, .005)], 'enam', (.02, .02, .025), n=14, R=rotX(1.45), T=(s * .032, .258, .0835))
 g.tube([(math.sin(a_) * .026, .234 - .012 * math.cos(a_ * 1.2), .0885 - abs(math.sin(a_)) * .003) for a_ in np.linspace(-1.1, 1.1, 9)], .0032, 'enam', (.02, .02, .025), n=6)
+# --- 練習場の まと：流木の 柱に、魚の形の 板。まん中に 赤い輪（正面 +z、足もとが 原点）
+g = new('tgt_b'); g.lathe([(0, 0), (.30, 0), (.31, .015), (.30, .04), (.10, .06), (.085, .14), (0, .14)], 'steel', (.40, .34, .30), n=26, scale=.5)
+for k in range(6): a = k / 6 * TW; g.lathe([(0, .03), (.022, .03), (.022, .055), (0, .06)], 'steel', ST, n=8, T=(math.cos(a) * .24, .0, math.sin(a) * .24))
+g = new('tgt'); g.tube([(math.sin(t * 9) * .055 * (1 - t), .0 + t * .16, math.cos(t * 9) * .055 * (1 - t) - .0) for t in np.linspace(0, 1, 9)], .03, 'steel', DK, n=8); g.lathe([(0, 0), (.055, 0), (.06, .02), (.052, .5), (.056, .8), (.045, 1.05), (0, 1.06)], 'wood', (.80, .66, .50), n=14, scale=.5, T=(0, 0, -.05))
+def tb_(n=48): return [(.62 * math.cos(t) * (1 if math.cos(t) > 0 else .92), .42 * math.sin(t)) for t in np.linspace(0, TW, n + 1)[:-1]]
+TZ = 1.11
+for sg in (1, -1):  # 体の 板：赤と 木地の 輪を 同じ面に ならべる（重ねると 焼いた明るさが 黒くなる）
+    for r0, r1, c in ((.004, .17, 1), (.17, .40, 0), (.40, .62, 1), (.62, 1, 0)):
+        o_ = tb_(); n_ = len(o_); K_ = (r0, (r0 + r1) / 2, r1); V = [(x * k, TZ + y * k, sg * .035) for k in K_ for x, y in o_]; F = []
+        for a in range(2):
+            for i in range(n_):
+                q = [a * n_ + i, a * n_ + (i + 1) % n_, (a + 1) * n_ + (i + 1) % n_, (a + 1) * n_ + i]; q = q[::-1] if sg > 0 else q
+                F.append(q)
+        g.add(np.array(V), F, 'cloth' if c else 'wood', (.95, .16, .08) if c else (1.35, 1.2, 1.0), scale=.6)
+g.tube([(x, TZ + y, 0) for x, y in tb_() + tb_()[:1]], .037, 'rope', (.62, .52, .40), n=8, scale=.2, cap=False)
+for s_ in (1, -1):  # 尾びれ
+    P_ = [(-.54, .07), (-.92, .30), (-.84, 0), (-.92, -.30), (-.54, -.07)]; g.add(np.array([(x, TZ + y, s_ * .025) for x, y in P_]), [[0, 1, 2, 3, 4]] if s_ < 0 else [[4, 3, 2, 1, 0]][::1], 'wood', (.95, .42, .26), scale=.6)
+g.tube([(x, TZ + y, 0) for x, y in [(-.54, .07), (-.92, .30), (-.84, 0), (-.92, -.30), (-.54, -.07)]], .026, 'wood', (.8, .36, .22), n=6)
+g.lathe([(0, 0), (.036, 0), (.034, .01), (0, .012)], 'enam', (.03, .03, .035), n=16, R=Zr, T=(.47, TZ + .10, .035))
 if __name__ == '__main__':
     from export import geom, packgeo; s = reset(); w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND').inputs[0].default_value = (1, 1, 1, 1)
     M = {}
