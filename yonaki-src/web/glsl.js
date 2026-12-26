@@ -2,7 +2,7 @@
 export const COMMON = /*glsl*/`
 #define PI 3.14159265
 #define NL 4
-uniform float uT,uFr,uDay,uRain;uniform vec4 uFi;/* 火の 場所・強さ */uniform vec3 uLP[NL],uLD[NL],uLC[NL];uniform vec2 uLA[NL];uniform mat4 uLM[NL];uniform highp sampler2DShadow tSh,tSd;
+uniform float uT,uFr,uDay,uRain,uOk;uniform vec4 uFi;/* 火の 場所・強さ */uniform vec3 uLP[NL],uLD[NL],uLC[NL];uniform vec2 uLA[NL];uniform mat4 uLM[NL];uniform highp sampler2DShadow tSh,tSd;
 uniform highp sampler3D tPi,tPo;uniform float uZi[5],uZo[3];uniform vec4 uGi,uGo;uniform vec2 uGd;uniform vec3 uGn,uGm;uniform samplerCube tE0,tE1,tE2;uniform vec3 uE0,uE1,uE2;uniform vec4 uAmb;
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -105,11 +105,21 @@ uniform float uSg;
 #ifdef VCOL
 in vec3 vCol;
 #endif
+#ifdef NEARD
+uniform float uNr;
+#endif
 void main(){
+#ifdef NEARD
+ /* 相方が 目の前に いる時は 透けさせる（厨房で 手元が 見えなくなるため） */if(ign(gl_FragCoord.xy)>=uNr)discard;
+#endif
+
 #ifdef CUT
  if(vL.y>uCut)discard;
 #endif
  float shb=1.;
+#ifdef HOLE
+ if(uOk>.5&&vP.x<-2.84&&vP.x>-3.05&&vP.z>1.62&&vP.z<3.22&&vP.y<2.06)discard;   // 奥の間の 口（左の 壁を ぬいた 所）
+#endif
 #ifdef SHUT
  if(uMo>0.)for(int i=0;i<9;i++)if(uMs[i].w>0.&&abs(vP.x-MX[i])<2.02&&(i<5?vP.z>9.2:vP.z<4.9)){float h=vP.y+.06-2.38*uMs[i].w;if(h<0.)discard;shb=h<.055?.35:1.;}
 #endif
@@ -267,7 +277,7 @@ vec3 i0=ind;
 #endif
  o1=vec4(oct(N)*.5+.5,ro,sw);}`;
 export const TB0 = `vec3 tb0(vec3 p,vec2 uv,vec3 N){vec3 a=dFdx(p),b=dFdy(p);vec2 c=dFdx(uv),d=dFdy(uv);vec3 B=cross(b,N)*c.y+cross(N,a)*d.y;return B+1e-5;}`;
-export const FS_DEP = `out vec4 o;void main(){o=vec4(1.);}`;
+export const FS_DEP = `in vec3 vP;uniform float uOk;out vec4 o;void main(){if(uOk>.5&&vP.x<-2.84&&vP.x>-3.02&&vP.z>1.62&&vP.z<3.22&&vP.y<2.06)discard;o=vec4(1.);}`;
 // 透ける物（ガラス・水）。奥行きは 自分で 見る
 export const DTEST = `uniform sampler2D tD;uniform vec2 uRes;uniform vec2 uNF;float lin(float z){z=z*2.-1.;return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-z*(uNF.y-uNF.x));}float sceneZ(){return lin(texture(tD,gl_FragCoord.xy/uRes).r);}float fragZ(){return lin(gl_FragCoord.z);}\n`;
 export const FS_GLASS = /*glsl*/`layout(location=0) out vec4 o0;in vec3 vP,vN,vL;in vec2 vUv;`+COMMON+DTEST+/*glsl*/`uniform vec3 uTint;uniform vec4 uK;
