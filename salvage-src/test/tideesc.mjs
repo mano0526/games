@@ -1,0 +1,4 @@
+// 大潮：潮が 上がる時に 低い所に いた人が 海に のまれるか（仲間の 倒れた時刻と 高さ）
+import { Sim } from './src/sim.js'; import fs from 'fs'; const L = JSON.parse(fs.readFileSync(new URL('./layout.json', import.meta.url)));
+let dn = 0, sea = 0, sg = [], n = 0; for (let g = 0; g < +process.argv[3]; g++) { const S = new Sim(L, { diff: +process.argv[2], human: [], sea: 6, start: g % 2 }); let t = 0, w0 = S.water, w = S.wave; while (!S.over && S.wave === w && t < 110) { S.step(1 / 60, []); t += 1 / 60; for (const e of S.ev) { if (e[0] === 'surge') { sg.push(t.toFixed(0) + ':' + S.P.map(s => s.p.y.toFixed(1)).join('/')); } if (e[0] === 'down') { dn++; const s = S.P[e[1]]; const h = s && s.p.y < S.water + .4; if (h) { sea++; console.log(' 海', g, t.toFixed(1), '水', S.water.toFixed(1), 'いた高さ', s.p.y.toFixed(1)); } } } S.ev.length = 0; } n++; }
+console.log('試合', n, '倒れ', dn, '海で', sea, '\n', sg.join(' '));

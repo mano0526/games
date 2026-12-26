@@ -53,7 +53,7 @@ export class Host extends NetSim {
   stepS(dt) { this.fx = this.skip = 1; super.stepS(dt); this.fx = this.skip = 0; } // 落ちてくる物と 波は 全端末が 同じ計算をする
   stepR(dt) { this.skip = 1; super.stepR(dt); this.skip = 0; }
   hurt(s, d, x, z, kb = 0) { if (!s.net) return super.hurt(s, d, x, z, kb); if (this.skip || s.down || this.phase === 'end' || this.phase === 'rest') return false; this.out.push(['hu', s.i, r3(d), r3(x), r3(z), kb]); return true; }
-  revive(s, by) { if (!s.net) return super.revive(s, by); if (!s.down || this.vis) return; s.down = false; s.hold = 1; if (by >= 0) this.score[by].r++; this.e('revive', s.i, by); }
+  revive(s, by) { if (!s.net) return super.revive(s, by); if (!s.down || this.vis) return; s.down = false; s.hold = 1.4; if (by >= 0) this.score[by].r++; this.e('revive', s.i, by); }
   fell(s) { this.score[s.i].dn++; for (let i = 0; i < s.carry; i++) this.egg(s.p.x, s.p.y + .6, s.p.z, 1); s.carry = 0; }
   fin(ok, why) { super.fin(ok, why); this.out.push(['FIN', JSON.stringify({ ok, why, over: this.over, res: this.res, score: this.score, total: this.total, kills: this.kills, got: this.got })]); }
   on(seat, e) { const k = e[0]; if (k === 'h') { const q = this.E.find(q => q.id === e[1]); if (q) this.hit(q, clamp(+e[2] || 0, 0, 600), seat, e[3], e[4], e[5], e[6], e[7], e[8], e[9] || undefined); } else if (k === 'rv') { const m = this.P[e[1]]; if (m) this.revive(m, seat); } else if (k === 'ld') this.cutL(clamp(+e[1] || 0, 0, 200), seat); else if (OWN.has(k)) { this.show(e); if (k === 'sig') this.order(seat, e[2] | 0, e[3]); if (k === 'lob' && this.P[seat]) this.fling(this.P[seat], e[2] ? 1 : 0, +e[3] || 0, +e[5] || 0); } }
@@ -88,7 +88,7 @@ export class Client extends NetSim {
   }
   // 自分の弾が 当たった：手ごたえは すぐ返し、結果は 部屋主が 決める
   hit(e, dm, by, x, y, z, dx, dz, pw, m) { if (this.vis || e.dead || (e.k === 5 && e.st === 0) || e.k === 14 && e.st === 5 || under(e) && dm < 150) return false; dm *= gf(this.P[this.mine], 'dm'); this.out.push(['h', e.id, r3(dm), r3(x), r3(y), r3(z), r3(dx), r3(dz), pw || 0, m || 0]); e.flash = 1; e.lh = now() + .5; const l = Math.hypot(dx, dz) || 1, fr = -(dx * Math.sin(e.yaw) + dz * Math.cos(e.yaw)) / l; if (e.k === 4 && e.sh > 0 && fr > .25) { e.flash = .6; e.wf = 1; this.e('clang', x, y, z, by); return true; } let cr = 0; if (e.k === 2 && m === 'm' || m === 'w' || e.k === 15 && e.st !== 3 && m !== 'x') { cr = 1; if (e.k === 15) { this.e('hit', x, y, z, dm, 1, by); return false; } } else { const gd = soft(e, fr, m, pw); if (gd < 1) e.wf = gd ? .7 : 1; if (!gd) { e.flash = .12; this.e('clang', x, y, z, by, e.k); return true; } dm *= gd; if (gd > 1) cr = 1; } if (e.k === 5 && e.jaw > .6) { dm *= 1.6; cr = 1; } this.e('hit', x, y, z, dm, cr, by, dm >= e.hp); return false; }
-  revive(s, by) { if (this.vis) return; if (s.i === this.mine) return super.revive(s, by); if (!s.down || s.hold > 0) return; s.down = false; s.hold = 1; this.out.push(['rv', s.i]); }
+  revive(s, by) { if (this.vis) return; if (s.i === this.mine) return super.revive(s, by); if (!s.down || s.hold > 0) return; s.down = false; s.hold = 1.4; this.out.push(['rv', s.i]); }
   cutL(dm, by) { if (this.vis || !this.ld || this.ld.st) return; this.out.push(['ld', r3(dm)]); super.e('clang', this.ld.x, this.ld.y + this.ld.h + .7, this.ld.z, by); }
   fling() { } egg() { } kill() { } boom() { } spawn() { } fill() { }
   stepV(dt) { for (const w of this.V) { w.t += dt; if (w.f === 5) this.roll5(w, dt); } this.V = this.V.filter(w => w.t < w.T); }
