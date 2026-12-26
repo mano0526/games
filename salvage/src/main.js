@@ -9,7 +9,7 @@ if (!(REC.hz >= 0 && REC.hz <= 300)) REC.hz = HT_[lvOf(PICK.lv) - 1]; REC.hb = M
 if (!(REC.mh && REC.mh.hz >= 0 && REC.mh.hz <= 300)) delete REC.mh; else REC.mh.hb = Math.max(REC.mh.hz, +REC.mh.hb || 0); if (!Array.isArray(PICK.lm)) delete PICK.lm; else { PICK.lm = mix(PICK.lm).concat(pctOf(PICK.lm) ?? []); if (REC.mh && pctOf(PICK.lm) !== null) PICK.lm = hz(REC.mh.gm ? XZ + REC.mh.gz : REC.mh.hz); }
 const HR = () => NT ? REC.mh ||= { hz: REC.hz, hb: REC.hz, gz: REC.gz, gb: REC.gz, gm: 0, ws: 0, ls: 0 } : REC, hv = () => { const r = HR(); return r.gm ? XZ + r.gz : r.hz; }, opX = () => Math.max(REC.hb, REC.mh ? REC.mh.hb : 0) >= HZ, PL = v => { const k = NT ? 'lm' : 'lv'; if (v) PICK[k] = v; return PICK[k] ||= hz(hv()); };
 function hzSet(p) { const r = HR(), o = opX(); p = hz(p)[4]; if (isX(p)) { r.gz = pv(p); r.gb = Math.max(r.gb || 0, r.gz); } else { r.hz = p; r.hb = Math.max(r.hb, p); } if (!o && opX()) G.op = 1; if (pctOf(PL()) !== null) { PL(hz(hv())); sv('sv_pick', PICK); if (NT && NT.host) NT.setD(PL().join()); } }
-const cv = $('#cv'); let V, IN, INK, SCH, GUL, FX, FLG, STG, SQ = [], FUR, sim, me = 0, state = 'load', auto = true, HU; const G = window.__sv = { get sim() { return sim; }, get V() { return V; }, get INK() { return INK; }, get state() { return state; }, get place() { return STG && STG.id; }, SET };
+const cv = $('#cv'); let V, IN, INK, SCH, GUL, FX, FLG, STG, SQ = [], FUR, sim, me = 0, state = 'load', auto = true, HU; const G = window.__sv = { get sim() { return sim; }, get V() { return V; }, get INK() { return INK; }, get FX() { return FX; }, get state() { return state; }, get place() { return STG && STG.id; }, SET };
 // ── 読みこみ ──
 prog.cb = p => { const i = $('#lb i'); if (i) i.style.width = p * 92 + '%'; };
 (async () => {
