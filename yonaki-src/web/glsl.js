@@ -105,7 +105,14 @@ uniform float uSg;
 #ifdef VCOL
 in vec3 vCol;
 #endif
+#ifdef NEARD
+uniform float uNr;
+#endif
 void main(){
+#ifdef NEARD
+ /* 相方が 目の前に いる時は 透けさせる（厨房で 手元が 見えなくなるため） */if(ign(gl_FragCoord.xy)>=uNr)discard;
+#endif
+
 #ifdef CUT
  if(vL.y>uCut)discard;
 #endif
