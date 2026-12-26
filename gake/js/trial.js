@@ -49,7 +49,7 @@ export const TRIALS=[
  {k:'watari',n:'灯わたり',own:'touma',d:'灯籠の そばへ 来た 相手へ 入れかわって 打つ。4回',tip:'灯籠の そばへ 来た時に！',unit:'回',need:4,lim:60,star:[16,30],st:0,foes:[{cpu:0}],
   tick(T){const f=T.M.f[1];quick(f);f.hibi=Math.min(f.hibi,20);},foe(T,f){const a=me(T),x=(a.tn>0?a.tx:a.x)-f.x;const w=f.st!=='hit'&&Math.abs(x)>.9?Math.sign(x):0,bl=a.tn>0&&w&&Math.abs(a.x-f.x)<1.5&&(a.x-f.x)*w>0;/* 間に 立たれたら とびこえる */if(bl&&f.ground!==null&&T.t%24===0)T.hp=10;if(T.hp>0)T.hp--;return{...NOIN,x:w*(bl||f.ground===null?1:.6),j:T.hp>0?1:0};},
   ev(e,T){if(e.k==='hit'&&e.f===0){if(e.id==='B2')T.add();else T.say();}}},
- {k:'enishi',n:'むすんで 引いて 断つ',own:'yosuga',d:'必殺で つなぎ、もう一度 必殺で 引き、下＋必殺で 断ち切る。4回',tip:'つなぐ → 引く → 下＋必殺！',unit:'回',need:4,lim:60,star:[18,32],st:0,foes:[{cpu:0}],
+ {k:'enishi',n:'縁むすび',own:'yosuga',d:'必殺で つなぎ、もう一度 必殺で 引き、下＋必殺で 断ち切る。4回',tip:'つなぐ → 引く → 下＋必殺！',unit:'回',need:4,lim:60,star:[18,32],st:0,foes:[{cpu:0}],
   tick(T){const f=T.M.f[1];quick(f);f.hibi=Math.min(f.hibi,20);},foe(T,f){const d=me(T).x-f.x;return{...NOIN,x:f.st!=='hit'&&f.ground!==null&&me(T).ln<0&&Math.abs(d)>4.2?Math.sign(d)*.6:0};},
   ev(e,T){if(e.k==='link'&&e.f===0)T.pl=0;if(e.k==='lpull'&&e.f===0)T.pl=1;if(e.k==='hit'&&e.f===0&&e.id==='B2'){if(T.pl)T.add();else T.say();T.pl=0;}}}];
 export class Trial{
