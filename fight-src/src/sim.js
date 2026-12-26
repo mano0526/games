@@ -295,7 +295,10 @@ export const tot=p=>{const m=CH[p.c].mv[p.mv];return m.su+m.ac+m.re};
 /* 向きの入力を 前=6 後=4 下=2 のテンキーで おぼえ、コマンドを読む */
 const pad=(i,f)=>{const x=(i&R?1:0)-(i&L?1:0),y=(i&U?1:0)-(i&D?1:0);return 5+x*f+y*3};
 function motion(h,fr,sa){const has=(seq,win)=>{let k=seq.length-1;for(let i=h.length-1;i>=0&&k>=0;i--){if(fr-h[i][1]>win&&i<h.length-1)break;if(seq[k]===h[i][0])k--}return k<0};
-  if(sa&&has([2,3,6,2,3,6],34))return'S1';if(sa&&has([2,1,4,2,1,4],34))return'S2';if(has([6,2,3],20))return'd';if(has([2,3,6],16))return'n';if(has([2,1,4],16))return'f';return''}
+  if(sa&&has([2,3,6,2,3,6],34))return'S1';if(sa&&has([2,1,4,2,1,4],34))return'S2';
+  const q=has([2,3,6],16);if(has([6,2,3],20)){/* 前へ 歩いて、手を はなして、2 3 6 → 昇竜でなく 波動。最後が 6 で、2の前に 7コマ いじょう 手を はなしていたら */
+    let i=h.length-1;while(i>0&&h[i][0]!==2)i--;if(!(q&&h[h.length-1][0]===6&&i>0&&h[i-1][0]===5&&h[i][1]-h[i-1][1]>=7))return'd'}
+  if(q)return'n';if(has([2,1,4],16))return'f';return''}
 // クラシックの ボタン→技
 const STD={lp:'l',mp:'m',hp:'hp',lk:'lk',mk:'mk',hk:'h'},CRO={lp:'clp',mp:'cmp',hp:'chp',lk:'dl',mk:'dm',hk:'dh'},AIR={lp:'jp',mp:'jmp',hp:'jhp',lk:'jl',mk:'jmk',hk:'jh',l:'jl',m:'jh',h:'jh',sk:'jh'};
 

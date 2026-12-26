@@ -7,6 +7,7 @@ for(const c of[0,1]){const N=CH[c].name+' ';
  const Q=[D,D|R,R],B=[D,D|L,L],Z=[R,D,D|R];
  for(const[q,b,m]of[[Q,P1,'n_l'],[Q,P2,'n'],[Q,P3,'n_h'],[Q,P1|P2,'n_o'],[B,P2,'f'],[B,P1|P3,'f_o'],[Z,P1,'d_l'],[Z,P2|P3,'d_o'],[Q,K2,'k'],[Q,K1|K2,'k_o'],[B,K3,'b_h'],[B,K1,'b_l']]){const k=q.slice();k.push(q[2]|b);const r=run(near(c),k);ok(r.mv[0]===m,N+m,r.mv.join())}
  for(const[q,b,m]of[[[...Q,...Q],P2,'s1'],[[...B,...B],P2,'s2'],[[...Q,...Q],K2,'s3']]){const S=near(c);S.sg[0]=SMAX;const r=run(S,[...q,q[5]|b],120);ok(r.mv[0]===m,N+m,r.mv.join())}
+ for(const[w,m]of[[0,'d'],[1,'d'],[4,'d'],[8,'n'],[12,'n'],[15,'n']]){const r=run(near(c),[R,...Array(w).fill(0),D,D|R,R|P2]);ok(r.mv[0]===m,`前・はなす${w}コマ・下 前下 前 → ${m}`,r.mv.join())}
  {const r=run(near(c),[...Q,...Q,R|P2]);ok(r.mv[0][0]==='n','ゲージなしなら 必殺になる',r.mv.join())}
  {const S=near(c);run(S,[P1,P1|K1],8);ok(S.f[0].st==='throw','1コマずれても投げ',S.f[0].st)}
  {const S=near(c);run(S,[P2,P2|K2,P2|K2],5);ok(S.f[0].st==='parry','1コマずれてもパリィ',S.f[0].st)}
