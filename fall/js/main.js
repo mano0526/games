@@ -70,7 +70,7 @@ function onMeta(v){S.meta=v;if(v)S.seenMeta=true;
   if(v.rd&&v.rd.seed!==G.seed)startRound(v);
   if(v.rd&&v.rd.ph==='res'&&(!G.res||G.res.k!==v.rd.seed))showRes(v);
   if(v.st==='end'&&scr!=='end')endScreen();}
-function startRound(v){const rd=v.rd,first=rd.n===1;G.seed=rd.seed;G.n=rd.n;G.t0=rd.t0;G.res=null;G.dead={};G.EVID=new Set();G.order=v.order.slice();G.mds=Object.assign({},v.mds);G.cnt=9;G.endAt=0;G.seq=0;G.swN=0;G.fin=false;G.fv=false;G.say={};G.hur=false;G.q={};S.boards={};G.me={};G.pk="";G.mode=v.mode||'vs';if(first){G.sum={};G.recd=false;}
+function startRound(v){const rd=v.rd,first=rd.n===1;G.seed=rd.seed;G.n=rd.n;G.t0=rd.t0;G.res=null;G.dead={};G.EVID=new Set();G.order=v.order.slice();G.mds=Object.assign({},v.mds);G.cnt=9;G.endAt=0;G.seq=0;G.swN=0;G.fin=false;G.fv=false;G.say={};G.hur=false;G.q={};S.boards={};G.me={};G.pk="";G.mode=v.mode||'vs';if(first){G.sum={};G.recd=false;G.why=null;}
   C.setRule({mode:G.mode,time:v.time||90});
   G.order.forEach((pid,i)=>{if(!owns(pid))return;const o=C.newOwner(pid,G.mds[pid]||'t',rd.seed,G.mode);o.tg=i;o.hc=hcOf(pid);o.ai=pid[0]==='c'||window.__fAuto?{lv:pid[0]==='c'?(v.lv||0):2,P:pid[0]==='c'&&TB.on?TB.now().P:null}:null;G.me[pid]=o;});
   if(G.evOff)G.evOff();G.evOff=S.db.on(rp('e/'+rd.seed),'child_added',(k,e)=>{if(e&&!G.EVID.has(k)){G.EVID.add(k);onEv(e);}});
@@ -88,7 +88,18 @@ function sendEv(e){const id=String(e.pid||e.from||'x').replace(/[^A-Za-z0-9-]/g,
 function onEv(e){const o=G.me[e.to];
   if(e.k==='a'){if(o&&o.al){const n=C.cut(o,e.n);if(n>0){if(e.dl)o.wait.push({n,t:e.dl});else C.receive(o,n);}}V.shot(e.from,e.to,e.n);snd(e.n>=30?'atk3':e.n>=12?'atk2':'atk1',{p:pan(e.from)});const s=sumOf(e.from);s.atk+=e.n;s.big=Math.max(s.big,e.n);}
   else if(e.k==='i'){if(o)C.hitItem(o,e.it);snd('itemhit',{p:pan(e.to)});if(!o)V.ev(e.to,'hititem',e.it);}
-  else if(e.k==='d'&&!G.dead[e.pid]){G.dead[e.pid]=1;if(G.me[e.pid])G.me[e.pid].al=false;V.ev(e.pid,'ko');snd('ko',{p:pan(e.pid)});AUD.duck(.6,.8);say(e.pid,'lose',3);}}
+  else if(e.k==='d'&&!G.dead[e.pid]){G.dead[e.pid]=1;if(G.me[e.pid]){if(S.local[e.pid])G.why=whyLose(G.me[e.pid]);G.me[e.pid].al=false;}V.ev(e.pid,'ko');snd('ko',{p:pan(e.pid)});AUD.duck(.6,.8);say(e.pid,'lose',3);}}
+// 負けた 時の 一言。盤面と 数から 言い切れる ことだけ（言えない時は なし）。od＝れんしゅうに なる お題
+function whyLose(o){const f=o.f,g=f.g,q=sumOf(o.pid),W=f.md==='t'?C.TW:C.PW,H=g.length/W,hs=[];for(let x=0;x<W;x++){let y=0;while(y<H&&!g[y*W+x])y++;hs.push(H-y);}
+  if(f.md==='p'){const oj=g.reduce((a,v)=>a+(v===C.OJ?1:0),0),rest=hs.filter((h,x)=>x!==2).reduce((a,b)=>a+b,0)/5;
+    if(hs[2]>=11&&rest<=8.5)return{t:'×の 列だけ 高く なって いました。ほかの 列は まだ 平均 '+Math.max(1,Math.round(12-rest))+'だん 空いて います。'};
+    if(oj>=18&&q.off<12)return{t:'じゃまが '+oj+'こ たまって いました。予告が 出ている間に 消すと、その分 へらせます。'};
+    if(q.chain<=1)return{t:'この 試合は れんさが 出ませんでした。先に 消える 色の 上に べつの 色を のせて、落ちた先で 4つ そろえると つながります。',od:'p'};
+    if(oj>=18)return{t:'さいごは じゃまが '+oj+'こ。となりで 消すと、じゃまも いっしょに 消えます。'};return null;}
+  let holes=0,gr=0;for(let y=0;y<H;y++)if(g[y*W]===8||g[y*W+1]===8)gr++;for(let x=0;x<W;x++)for(let y=H-hs[x];y<H;y++)if(!g[y*W+x]&&!(g[y*W]===8||g[y*W+1]===8))holes++;
+  if(gr>=7&&q.off<12)return{t:'せり上がりが '+gr+'だん。予告が 出ている間に 列を 消すと、その分 へらせます。'};
+  if(holes>=8)return{t:'ふさがった すきまが '+holes+'こ ありました。まず 上から 消して、すきまを 開けましょう。'};
+  if(q.tetra<1&&q.combo<3&&q.lines>=6)return{t:'1〜3列ずつの 消し方だけでした。はしを 1列 空けて 4列 まとめて 消すと、こうげきが 大きく なります。',od:'t'};return null;}
 function target(o){const n=G.order.length;for(let k=1;k<=n;k++){const i=(o.tg+k)%n,q=G.order[i];if(q!==o.pid&&!G.dead[q]){o.tg=i;return q;}}return null;}
 C.H.t=()=>OD.on?0:Math.max(0,elapsed());
 C.H.send=(o,n)=>{if(OD.on)return;const to=target(o);if(!to)return;const tm=G.me[to]?G.me[to].md:(S.boards[to]&&S.boards[to].md)||G.mds[to];sendEv({k:'a',from:o.pid,to,n:C.conv(n,o.f.md,tm),dl:o.f.md==='t'&&tm==='p'?1:0});};
@@ -257,13 +268,16 @@ function lobbyInput(){if(!S.meta||S.meta.st!=='lobby')return;for(const id in dev
     if(p.ok){if(back){upP(pid,{ok:false});snd('back');}continue;}
     if(d.px){upP(pid,{char:((p.char||0)+d.px+CHARS.length)%CHARS.length});snd('ui');}if(d.py&&!d.a){upP(pid,{md:(p.md||'t')==='t'?'p':'t'});snd('ui');}
     if(d.pa){setOk(pid,true);snd('ok');}else if(back){if(S.quick)leaveRoom('');else removeLocal(pid);return;}}}
+// 助言の 札（1人で COMに 負けた 時だけ）
+const tipBox=(w)=>{const L=Object.keys(S.local);if(S.online||L.length!==1||L[0]===w||!G.why||G.mode==='score')return'';return`<section class="panel tip"><p>${G.why.t}</p>${G.why.od?'<button class="btn s" data-nav data-a="tipod">お題で れんしゅう</button>':''}</section>`;};
+const tipOnClick=()=>{if(!ui.querySelector('[data-a=tipod]'))return;const E=navEls(),i=E.findIndex(e=>e.classList.contains('main'));if(i>=0){nav.i=i;markNav();}/* 連打で お題へ とばない */on('tipod',()=>{const m=G.why.od;TB.stop();leaveQuiet();OD.go(m);});};
 function endScreen(){scr='end';nav.i=0;nav.show=true;if(TB.on){G.active=false;touchEl.hidden=true;S.win=S.meta.win;TB.end(S.win);return;}const m=S.meta,w=m.win,ord=m.order.slice().sort((a,b)=>(m.wins[b]||0)-(m.wins[a]||0)),r=record(w);G.active=false;touchEl.hidden=true;S.win=w;V.confetti();
   const rk=r?`<section class="panel rkp${r.up?' up':''}"><div class="bigrk" style="--c:${r.ra.c}">${r.ra.n}</div><div class="rkb"><div class="bar"><i style="width:${Math.round(r.rb.i===r.ra.i?r.rb.k*100:0)}%;background:${r.ra.c}" data-w="${Math.round(r.ra.k*100)}"></i></div><p>${r.up?'<b class="upn">昇段！</b> ':''}${r.after>r.before?'＋'+(r.after-r.before):r.after<r.before?'−'+(r.before-r.after):r.hc?'ハンデありの 試合は 段位が うごきません':r.capped?'この強さで 上がれるのは ここまで':'±0'}${r.ra.next&&!r.hc?`　${r.ra.next}まで あと ${r.ra.left}`:''}</p></div></section>${r.news.length?`<div class="news">${r.news.map(n=>`<span>${n}</span>`).join('')}</div>`:''}${REC.d.st>1?`<div class="streak">${REC.d.st}連勝中！</div>`:''}`:'';
   h(`<div class="en"><h2>${esc(nameOf(w))}の 勝ち！</h2><p class="said">「${LINES.t[charOf(w)][LINES.keys.indexOf('win')]}」</p>
-   <section class="panel"><table class="sc"><tr><th></th><th>勝ち</th><th>最大連鎖</th><th>コンボ</th><th>${G.mode==='score'?'スコア':'こうげき'}</th></tr>${ord.map(p=>{const q=sumOf(p);return`<tr class="${p===w?'w':''}"><td><i style="background:${PCOLR[m.order.indexOf(p)]}"></i>${esc(nameOf(p))}</td><td>${m.wins[p]||0}</td><td>${q.chain}</td><td>${q.combo}</td><td>${(G.mode==='score'?q.score:q.atk).toLocaleString()}</td></tr>`;}).join('')}</table></section>${rk}
+   <section class="panel"><table class="sc"><tr><th></th><th>勝ち</th><th>最大連鎖</th><th>コンボ</th><th>${G.mode==='score'?'スコア':'こうげき'}</th></tr>${ord.map(p=>{const q=sumOf(p);return`<tr class="${p===w?'w':''}"><td><i style="background:${PCOLR[m.order.indexOf(p)]}"></i>${esc(nameOf(p))}</td><td>${m.wins[p]||0}</td><td>${q.chain}</td><td>${q.combo}</td><td>${(G.mode==='score'?q.score:q.atk).toLocaleString()}</td></tr>`;}).join('')}</table></section>${tipBox(w)}${rk}
    <div class="row">${S.host?'<button class="btn main" data-nav data-a="again"><b>もう1戦！</b></button><button class="btn s" data-nav data-a="sel">えらび直す</button>':'<span class="hint">ホストが 次を えらんでいます…</span>'}<button class="btn s" data-nav data-back>${S.online?'部屋を出る':'おわる'}</button></div></div>`,'bare');
   setTimeout(()=>{const b=ui.querySelector('.bar i');if(b)b.style.width=b.dataset.w+'%';if(r&&r.up)snd('rankup');},500);
-  on('again',()=>{if(performance.now()-G.endT>350)hostStart();});on('sel',()=>{for(const pid in S.players){if(S.players[pid].cpu)S.db.remove(rp('p/'+pid));else upP(pid,{ok:false});}S.db.update(rp('m'),{st:'lobby',rd:null,win:null,cs:newSeed()});if(S.pub)S.pub.update({st:'lobby'});});G.endT=performance.now();ui.querySelector('[data-back]').onclick=()=>leaveRoom('');}
+  tipOnClick();on('again',()=>{if(performance.now()-G.endT>350)hostStart();});on('sel',()=>{for(const pid in S.players){if(S.players[pid].cpu)S.db.remove(rp('p/'+pid));else upP(pid,{ok:false});}S.db.update(rp('m'),{st:'lobby',rd:null,win:null,cs:newSeed()});if(S.pub)S.pub.update({st:'lobby'});});G.endT=performance.now();ui.querySelector('[data-back]').onclick=()=>leaveRoom('');}
 function pauseMenu(){G.menu=true;scr='pause';nav.i=0;nav.show=true;if(!S.online){G.pzAt=S.db.now();AUD.muffle(true);}for(const k in devs)devs[k].pst=devs[k].pa=devs[k].pb=false;
   h(`<div class="wrap nar"><h2>${S.online?'メニュー':'ひとやすみ'}</h2>${S.online?'<p class="hint">オンラインの間は 対戦は 止まりません</p>':''}<button class="btn main" data-nav data-back><b>つづける</b></button><section class="panel">${setRows()}</section><div class="row">${S.online?'':'<button class="btn s" data-nav data-a="re">はじめから</button>'}<button class="btn s" data-nav data-a="q">${S.online?'部屋を出る（負けになります）':'やめる'}</button></div></div>`,'dim');bindSet();
   const go=()=>{if(!S.online){G.pz+=S.db.now()-G.pzAt;AUD.muffle(false);}G.menu=false;scr='game';ui.hidden=true;ui.innerHTML='';G.guard=performance.now()+150;};ui.querySelector('[data-back]').onclick=go;on('re',()=>{go();hostStart();});on('q',()=>{G.menu=false;leaveRoom(null);});}

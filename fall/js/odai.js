@@ -65,7 +65,7 @@ O.tick=dt=>{if(!O.on||!O.o)return;const tb=!!keys.Tab&&!O.tb;O.tb=!!keys.Tab;if(
 O.ev=(k,v)=>{if(k==='lock'){used++;O.wait=true;hud();}else if(k==='chainend')best=Math.max(best,v.n);
   else if(k==='clear'&&T()){const Q=ODAIT[O.i],c=Q.k==='r'?v.combo+1:v.n;best=Math.max(best,c);const e=Q.k==='a'?+v.pc:Q.k==='s'?(v.ts===2&&v.n>=Q.n?1:v.ts?.5:0):c>=Q.n?1:c>=Q.n-1?.5:0;hit=Math.max(hit,e);}};
 const tipOn=()=>!!(tip()&&O.st==='play'&&O.o&&O.o.f.cur&&O.o.f.g.join('')===exp[used]);
-O.vg={noG:()=>T()&&tipOn(),on:true,busy:false,calm:true,view:()=>O.o?C.snap(O.o):null,live:()=>O.o?O.o.f:null,lock:()=>{const f=O.o&&O.o.f;return f&&f.lockT?Math.min(1,f.lockT/C.TUNE.lock):0;},held:()=>false,dead:{},res:null,mode:'vs',wins:{},target:0,el:9,time:0,swapIn:null,label:'',intro:['',''],
+O.vg={noPop:true,noG:()=>T()&&tipOn(),on:true,busy:false,calm:true,view:()=>O.o?C.snap(O.o):null,live:()=>O.o?O.o.f:null,lock:()=>{const f=O.o&&O.o.f;return f&&f.lockT?Math.min(1,f.lockT/C.TUNE.lock):0;},held:()=>false,dead:{},res:null,mode:'vs',wins:{},target:0,el:9,time:0,swapIn:null,label:'',intro:['',''],
   after:(v,l)=>{const f=O.o&&O.o.f;if(!tip()||O.st!=='play'||!f||!f.cur||f.g.join('')!==exp[used])return;const Q=QS_()[O.i],cs=v.cs(l,O.md),R=v.R,p=.5+.5*Math.sin(v.t*6);if(T()){const s=Q.s[used],cu=f.cur,e=s[3],at=e&&(cu.x===e[0]&&cu.y===e[1]&&cu.r===e[2]||cu.y>=e[1]&&cu.r===s[2]),k=Q.p[used],col=v.tcol(k);
     // 回して 入れる時は、まず「ここまで」、着いたら 入る場所
     const L=e&&!at?[[e[0],e[1],e[2],1],[...s.slice(0,3),.3]]:[[...s.slice(0,3),1]];for(const[x0,y0,r,a]of L)for(const[a1,b1]of C.ROT[k][r]){const x=l.bx+(x0+a1)*cs,y=l.by+(y0+b1-2)*cs+(l.oy||0);R.glow(x+cs/2,y+cs/2,cs*.8,col,(.3+.3*p)*a,1.2);R.spr(v.ghost,x,y,cs,cs,{col,br:1.5,a:(.65+.35*p)*a});}return;}

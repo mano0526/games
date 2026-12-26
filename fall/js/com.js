@@ -4,7 +4,9 @@
 const C=root.Core||require('./core.js');const{TW,TH,PW,PHH,POFF,OJ,ROT,PK,CHAIN_P,COLOR_B,GROUP_B,OJ_LINE}=C;const N=PW*PHH;
 const LV=[{think:.85,key:.17,noise:14,want:2,beam:0,tn:1.6,tt:.6},{think:.42,key:.095,noise:2.5,want:4,beam:6,tn:1,tt:.45},{think:.16,key:.048,noise:.3,want:6,beam:12,tn:.1,tt:.27}];
 // 相手ごとの くせ ai.P（tabi.js）：LV の数字の 上書き＋ cnt 1＝こちらが うつまで ためて 返す／one 1＝ブロックで 1列ずつ コンボ（テトラを ねらわない）
-const LX=ai=>ai.P?(ai.L=ai.L||Object.assign({},LV[ai.lv],ai.P)):LV[ai.lv];
+const LX=ai=>ai.P?(ai.L=ai.L||Object.assign({},LV[ai.lv],ai.P)):C.RULE.mode==='score'&&ai.lv===1?SC1:LV[ai.lv];
+// スコア方式の 普通：つぶされる 心配が ないので 1つ 長い れんさを ねらう（ブロックと 五分に するため）
+const SC1=Object.assign({},LV[1],{want:5,think:.36});
 // ---------- まる ----------
 const _st=new Int16Array(N),_sn=new Uint8Array(N);
 function settle(g){for(let x=0;x<PW;x++){let w=N-PW+x;for(let i=w;i>=0;i-=PW){const v=g[i];if(!v)continue;if(w!==i){g[w]=v;g[i]=0;}w-=PW;}}}

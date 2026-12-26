@@ -1,6 +1,7 @@
 // COM同士。 node bal.mjs 試合数 まる/ブロックの組(pp|pt|tt) 強さ1 強さ2 [mode] [秒] [種のはじめ（分けて 同時に 走らせる時）]
 import{createRequire}from'module';const rq=createRequire(import.meta.url);const C=rq('../../fall/js/core.js'),M=rq('../../fall/js/com.js');
 if(process.env.LV)for(const s of process.env.LV.split(',')){const[l,k,v]=s.split(':');M.LV[+l][k]=+v;}// LV=1:tt:.44 で 数字を かえて ためせる
+if(process.env.SC)C.TUNE.sc=process.env.SC.split(',').map(Number);// SC=10.5,.6,8 スコア方式の まるの 得点
 const[n='20',mt='pt',a='1',b='1',mode='vs',time='90',s0='0']=process.argv.slice(2);const DT=1/60;let T=0;const os=[];
 const win=[0,0,0],st=[0,1].map(()=>({chain:[],atk:0,sc:0,tetra:0,off:0,why:{},combo:0,crash:0,it:0}));let len=0,maxms=0;C.setRule({mode,time:+time});
 C.H.t=()=>T;C.H.send=(o,x)=>{const t=os[1-os.indexOf(o)];x=C.conv(x,o.f.md,t.f.md);if(o.f.md==='t'&&t.f.md==='p')t.wait.push({n:x,t:1});else C.receive(t,x);};C.H.die=()=>{};C.H.item=(o,k)=>C.hitItem(os[1-os.indexOf(o)],k);C.H.ev=(o,k,v)=>{const s=st[os.indexOf(o)];if(!s)return;if(k==='chainend')s.chain[v.n]=(s.chain[v.n]||0)+1;if(k==='crash')s.crash++;};

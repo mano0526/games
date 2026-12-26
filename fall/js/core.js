@@ -13,7 +13,7 @@ const PW=6,PHH=13,POFF=[[0,-1],[1,0],[0,1],[-1,0]],OJ=9;
 const CHAIN_P=[0,8,16,32,64,96,128,160,192,224,256,288,320,352,384,416,448,480,512],COLOR_B=[0,0,3,6,12,24],GROUP_B=n=>n<=4?0:n>=11?10:n-3;
 const SWAP_T=25,FEVER_T=20;
 // うで前で 変わる数は ここだけ
-const TUNE={das:.15,arrT:.033,arrP:.05,lock:.5,clear:.30,pop:.44,buf:.16,t2p:+(typeof process!=='undefined'&&process.env&&process.env.T2P)||.7};
+const TUNE={/* スコア方式の まるの 得点 */sc:[14.4,.55,8.4],das:.15,arrT:.033,arrP:.05,lock:.5,clear:.30,pop:.44,buf:.16,t2p:+(typeof process!=='undefined'&&process.env&&process.env.T2P)||.7};
 // 画面側が さしかえる（t＝はじまってからの秒、ev＝できごと、send＝こうげき、die＝まけ）
 const H={t:()=>0,ev(){},send(){},die(){},item(){}};
 let RULE={mode:'vs',time:90};
@@ -137,7 +137,7 @@ function pStepChain(f){const o=f.o,gs=pGroups(f.g);if(!gs.length)return false;f.
   for(const grp of gs){gb+=GROUP_B(grp.length);n+=grp.length;colors.add(f.g[grp[0]]);for(const c of grp)set.add(c);}
   for(const c of set){const x=c%PW;for(const[k,ok]of[[c+1,x<PW-1],[c-1,x>0],[c+PW,c+PW<PW*PHH],[c-PW,c-PW>=PW]])if(ok&&f.g[k]===OJ)oj.add(k);}
   const mult=clamp(CHAIN_P[Math.min(CHAIN_P.length-1,f.chain-1)]+COLOR_B[colors.size]+gb,1,999),pt=10*n*mult;f.score+=pt;o.st.pops+=n;o.st.chain=Math.max(o.st.chain,f.chain);
-  f.pop={cells:[...set,...oj],t:TUNE.pop};f.ph='pop';addScore(o,3.6*Math.pow(pt,.75)+n*14);charge(o,n*4+f.chain*9);
+  f.pop={cells:[...set,...oj],t:TUNE.pop};f.ph='pop';addScore(o,TUNE.sc[0]*Math.pow(pt,TUNE.sc[1])+n*TUNE.sc[2]);charge(o,n*4+f.chain*9);
   H.ev(o,'chain',{n:f.chain,cells:f.pop.cells,v:f.pop.cells.map(c=>f.g[c]),oj:Math.floor((f.score+f.carry)/70),f});return true;}
 function pEndChain(f){const o=f.o;if(f.chain>0){const tot=f.score+f.carry;let oj=Math.floor(tot/70);f.carry=tot%70;if(f.acb){oj+=30;f.acb=false;addScore(o,1500);}
     if(f.g.every(v=>!v)){f.acb=true;o.st.ac++;H.ev(o,'allclear');}H.ev(o,'chainend',{n:f.chain,oj});attack(o,f,oj);}
@@ -156,12 +156,14 @@ function pStep(f,inp,dt){const o=f.o;decay(f,dt);if(f.qt>0)f.qt-=dt;
   if(!pFits(f,c.x,c.y+1,c.r)){if(f.lockT===0)H.ev(o,'touch');f.acc=0;f.lockT+=dt*(inp.soft?6:1);if(f.lockT>=TUNE.lock)pLock(f,inp.soft);}else f.lockT=0;}
 function pGhost(f){// 落ちる場所（まるは 1つずつ 別々に 落ちる）
   const c=f.cur,o=POFF[c.r],top=x=>{let y=PHH-1;while(y>=0&&f.g[y*PW+x])y--;return y;};const x2=c.x+o[0];if(x2===c.x){const t=top(c.x);return c.r===0?[[c.x,t,c.a],[c.x,t-1,c.b]]:[[c.x,t-1,c.a],[c.x,t,c.b]];}return[[c.x,top(c.x),c.a],[x2,top(x2),c.b]];}
+// いま 置いたら はじめに 消える まる（れんさの 先は 教えない）。[ます,色]
+function pHint(f){const G=pGhost(f);if(G.some(c=>c[1]<1))return[];const g=f.g.slice(),own=new Set();for(const[x,y,c]of G){g[y*PW+x]=c;own.add(y*PW+x);}const out=[];for(const q of pGroups(g))if(q.length>=4&&q.some(i=>own.has(i)))for(const i of q)out.push([i,g[i]]);return out;}
 // ---------- 送る形 ----------
 function snap(o){const f=o.f,s={md:f.md,al:o.al?1:0,pd:o.pend,f:Array.from(f.g,v=>v.toString(36)).join('')};
   if(f.md==='t'){if(f.cur)s.c=[f.cur.k,f.cur.r,f.cur.x,f.cur.y];s.q=f.q.slice(0,5).join('');s.h=f.hold||'';if(f.gauge)s.ga=f.gauge;if(f.combo>0)s.cb=f.combo;if(f.clr)s.cl=f.clr.rows;}
   else{if(f.cur)s.c=[f.cur.a,f.cur.b,f.cur.x,f.cur.y,f.cur.r];s.q=f.q.slice(0,2).map(p=>p.join('')).join('');if(f.pop)s.pp=f.pop.cells;if(f.acb)s.ac=1;if(f.ph!=='play'&&f.chain)s.ch=f.chain;}
   s.ln=o.st.lines;s.mx=f.md==='t'?o.st.combo:o.st.chain;if(RULE.mode==='score')s.sc=o.score;if(RULE.mode==='item')s.it=[Math.round(o.item.g),...o.item.s];const e=Object.keys(o.eff);if(e.length)s.ef=e;
   if(o.b){s.bf=Array.from(o.b.g,v=>v.toString(36)).join('');}return s;}
-const Core={clamp,rng,OJ_LINE,TW,TH,TV,PK,ROT,PW,PHH,POFF,OJ,CHAIN_P,COLOR_B,GROUP_B,SWAP_T,FEVER_T,TUNE,H,ITEMS,get RULE(){return RULE;},setRule(r){RULE=r;},newOwner,swap,step,receive,cut,HC,HCS,conv,hitItem,margin,fever,topout,stackH,ROTK:(k,a,b)=>(k==='I'?KI:KJ)[''+a+b],tFits,tGhostY,tGround,pFits,pGroups,pGhost,snap};
+const Core={clamp,rng,OJ_LINE,TW,TH,TV,PK,ROT,PW,PHH,POFF,OJ,CHAIN_P,COLOR_B,GROUP_B,SWAP_T,FEVER_T,TUNE,H,ITEMS,get RULE(){return RULE;},setRule(r){RULE=r;},newOwner,swap,step,receive,cut,HC,HCS,conv,hitItem,margin,fever,topout,stackH,ROTK:(k,a,b)=>(k==='I'?KI:KJ)[''+a+b],tFits,tGhostY,tGround,pFits,pGroups,pGhost,pHint,snap};
 root.Core=Core;if(typeof module!=='undefined')module.exports=Core;
 })(typeof window!=='undefined'?window:globalThis);
