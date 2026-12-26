@@ -1,7 +1,7 @@
 // 遺物。r: 0 初期 1 並 2 上 3 秘宝 4 主 5 店 6 出来事 / on：fs 戦闘の始め ts 番の始め te 番の終わり card カードを使った atk 攻撃カード kill 倒した hurt 体力がへった fe 戦闘に勝った get 手に入れた時 ex 廃棄 shuf 山札を混ぜた kube くべた
 // 引数 (G, p, q, o, r)：G 進行、p 戦闘中の人、q 旅の人、o くわしく、r この遺物 {id,n}
 export const R={
- hyoshigi:{n:'拍子木',r:0,ch:'igusa',tx:'戦闘に勝つと 体力を 5 回復する。',on:{fe:(G,p,q)=>G.heal(q,5)}},
+ hyoshigi:{n:'拍子木',r:0,ch:'igusa',tx:'戦闘に勝つと 体力を 6 回復する。',on:{fe:(G,p,q)=>G.heal(q,6)}},
  kusari:{n:'鎖かたびら',r:1,tx:'戦闘の始めに 防御 10。',on:{fs:(G,p)=>G.block(p,10,1)}},
  mame:{n:'炒り豆',r:1,tx:'最大体力 +8。',on:{get:(G,p,q)=>G.maxhp(q,8)}},
  hagane:{n:'鋼の指輪',r:1,tx:'戦闘の始めに 力 1。',on:{fs:(G,p)=>G.st(p,'str',1)}},
