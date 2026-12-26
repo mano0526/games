@@ -1,11 +1,13 @@
 // オンライン：部屋・つなぐ仕組み（WebRTC。だめなら Firebase で 中継）・声。決まりは 部屋主の Host だけが 動かし、ほかの人には その人に 見える物だけ 送る
 // 中継サーバーの 置き場は np/yofuda/r/{コード}/ の下だけ
 import {T} from './gfx.js';import {CAST} from './folk.js';import {RATE,KINDS} from './save.js';import {el,esc,$} from './ui.js';import {num} from './show.js';import {rfix,rchg,LIM} from './rule.js';import {SG,SI} from './shigu.js';
-export const NETV=11,MAXN=6,LIMIT=35;
+export const NETV=12,MAXN=6,LIMIT=35;
 export const clean=(s,n=10)=>String(s??'').replace(/[<>&"'`\\\u0000-\u001f]/g,'').trim().slice(0,n);
 const wash=x=>typeof x==='string'?x.replace(/[<>&"'`]/g,'').slice(0,80):Array.isArray(x)?x.slice(0,400).map(wash):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).slice(0,60).map(([k,v])=>[wash(k),wash(v)])):typeof x==='number'||typeof x==='boolean'?x:null;
 // 個室の 仕切り x=−3.7。出入口は z −1.55〜−0.55
-export function path(a,b){const W=-3.7,z0=-1.45,z1=-.65,D=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);const d0=D(a,b);if((a.x<W)===(b.x<W))return {x:b.x,y:b.y,z:b.z,d:d0,g:1,fc:13000/(1+d0*.10),wall:0};const t=(W-a.x)/(b.x-a.x),z=a.z+(b.z-a.z)*t;if(z>z0&&z<z1)return {x:b.x,y:b.y,z:b.z,d:d0,g:.9,fc:9000/(1+d0*.10),wall:0};const o={x:W,z:z<z0?z0:z1},d=D(a,o)+D(o,b),dx=o.x-a.x,dz=o.z-a.z,k=d/Math.max(.1,Math.hypot(dx,dz));return {x:a.x+dx*k,y:b.y,z:a.z+dz*k,d,g:.42,fc:1500/(1+d*.10),wall:1}}
+// 声の 道：仕切りは 2つ（左＝個室、右＝裏の間）。出入口が 見えていなければ、出入口を まわる 道のりで 弱く・こもる
+const WL_=[[-3.7,-1.45,-.65],[3.79,1.43,2.87]];
+export function path(a,b){const D=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z),L=WL_.filter(w=>a.x<w[0]!==b.x<w[0]);if(a.x>b.x)L.reverse();const d0=D(a,b);if(!L.length)return {x:b.x,y:b.y,z:b.z,d:d0,g:1,fc:13000/(1+d0*.10),wall:0};const P=[];for(const w of L){const t=(w[0]-a.x)/(b.x-a.x),z=a.z+(b.z-a.z)*t;if(!(z>w[1]&&z<w[2]))P.push({x:w[0],z:z<w[1]?w[1]:w[2]})}if(!P.length)return {x:b.x,y:b.y,z:b.z,d:d0,g:.9,fc:9000/(1+d0*.10),wall:0};let d=0,c=a;for(const o of[...P,b]){d+=D(c,o);c=o}const o=P[0],dx=o.x-a.x,dz=o.z-a.z,k=d/Math.max(.1,Math.hypot(dx,dz));return {x:a.x+dx*k,y:b.y,z:a.z+dz*k,d,g:P.length>1?.26:.42,fc:(P.length>1?1000:1500)/(1+d*.10),wall:P.length}}
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};const Q=new URLSearchParams(location.search);const AB='ABCDEFGHJKLMNPQRSTUVWXYZ';const rid=n=>{const a=crypto.getRandomValues(new Uint8Array(n));return [...a].map(v=>AB[v%AB.length]).join('')};
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('読みこめない'));document.head.append(s)});
 const NOPE='中継サーバーに 断られた（使える期限が 切れている 可能性がある）';let ready=null;export function open(){return ready||(ready=(async()=>{if(!window.NetDB)await script('netdb.js');if(!NetDB.LOCAL&&!window.firebase){await script('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');await script('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js')}const db=NetDB.open('yofuda');if(!db)throw Error('中継サーバーに つながらない');return db})().catch(e=>{ready=null;throw e}))}
