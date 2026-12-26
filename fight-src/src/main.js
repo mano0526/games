@@ -93,7 +93,8 @@ let dim=0;
 /* ───── 入力 ───── */
 const{L,R,U:UP,D,P1,P2,P3,SP,TH,IM,PA,AS}=S,SA=SP|P3;
 let touch=0;
-function inputs(){const P=pads(),m=cfg.md,two=cfg.mode===1||cfg.mode===2&&TR.tr.act===5;if(!two)return[kb(m[0],0)|kb(m[0],1)|touch|P.reduce((v,p)=>v|padBits(p,m[0]),0),0];
+const padU=new Set;   // この試合で 使った コントローラー（外れたら 止める）
+function inputs(){const P=pads();for(const p of P)if(p.buttons.some(b=>b.pressed))padU.add(p.index);const m=cfg.md,two=cfg.mode===1||cfg.mode===2&&TR.tr.act===5;if(!two)return[kb(m[0],0)|kb(m[0],1)|touch|P.reduce((v,p)=>v|padBits(p,m[0]),0),0];
   const a=kb(m[0],0),b=kb(m[1],1);return P.length>=2?[a|touch|padBits(P[0],m[0]),b|padBits(P[1],m[1])]:P.length?[a|touch,b|padBits(P[0],m[1])]:[a|touch,b]}
 /* ───── 進行 ───── */
 const cfg=Object.assign({c:[0,1],mode:0,lv:0,md:[1,1],st:7,col:[0,0]},JSON.parse(LS.get('fg_cfg')||'{}'));if(cfg.sn!==7){if(cfg.st===(cfg.sn===5?5:3))cfg.st=7;cfg.sn=7}/* 舞台が増えて「おまかせ」の番号が 3→5→7 に */const save=()=>LS.set('fg_cfg',JSON.stringify(cfg));
@@ -490,7 +491,10 @@ addEventListener('keydown',e=>{if(e.target?.tagName==='INPUT')return;unlock();if
   if(e.code==='Escape'){if(uiN&&uiN!=='pause'&&uiN!=='over'&&uiN!=='clear'&&uiN!=='fixed'&&uiN!=='bon'&&!/^sv/.test(uiN)||uiN==='opause')goBack();else pause();e.preventDefault();return}
   if(e.target?.tagName==='INPUT')return;if(scene==='game'&&!uiN){if(/^Digit[1-5]$/.test(e.code)&&!e.repeat)trKey(+e.code[5]);else if(rp&&!rp.take){const q={Space:'pause',Enter:'pause',ArrowLeft:'back',KeyA:'back',ArrowRight:'fwd',KeyD:'fwd',Period:'one'}[e.code];if(q)repAct(q)}if(e.code==='Space'||/^(Arrow|Numpad|Slash|Quote|Tab)/.test(e.code))e.preventDefault();return}
   const m={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]}[e.code];if(m&&uiN){move(...m);e.preventDefault()}});
-addEventListener('keyup',e=>{keys[e.code]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;touch=0;if(scene==='game'&&!window.__manual&&!on)pause()});addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keyup',e=>{keys[e.code]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;touch=0;if(scene==='game'&&!window.__manual&&!on)pause()});
+// 画面を かくした（スマホは blur が 来ない ことが ある）・使っている コントローラーが 外れた：止めて 待つ。オンラインは 止められないので 知らせるだけ
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&scene==='game'&&!on&&!window.__manual)pause()});
+addEventListener('gamepaddisconnected',e=>{if(!padU.delete(e.gamepad?.index)||scene!=='game'||rp&&!rp.take)return;msg('コントローラーの 接続が 切れました。つなぎ直してください',6);if(!on)pause()});addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f&&uiN==='sel')setFile(cfg.c[e.clientX<W/2?0:1],f)});
 /* さわる操作 */
 let buildTouch=()=>{};
