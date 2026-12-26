@@ -10,7 +10,7 @@ export const QS=[ // 0軽い 1ふつう 2高い 3最高
  {n:'最高',tex:1,ptex:1,sh:8192,lsh:1024,ao:1,ssr:1,vol:28,volS:2,scale:1.25,sky:1,lm:1,env:512,low:0,pom:1}];
 const DIM={cobblestone_floor_08:2,broken_brick_wall:1.8,worn_brick_wall:2,concrete_floor_damaged_01:5,gravel_floor_02:2};
 // 形の データ：ちぢめた物（.gz）を 読む。ほどけない 古いブラウザーは 元のまま
-const FV='?v=27'; // 形の版：形を 作り直したら 上げる（古い 控えと まざらないように）
+const FV='?v=28'; // 形の版：形を 作り直したら 上げる（古い 控えと まざらないように）
 async function binf(p){if(window.DecompressionStream)try{const r=await fetch(p+'.bin.gz'+FV);if(r.ok){const u=new Uint8Array(await r.arrayBuffer());if(u[0]!==31||u[1]!==139)return u.buffer;return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}}catch(e){console.warn('gz',e)}const r=await fetch(p+'.bin'+FV);if(!r.ok)throw Error(p);return r.arrayBuffer()}
 export class Gfx{
  constructor(cv,q,base){this.cv=cv;this.qi=q;this.q=QS[q];this.base=base;const r=this.r=new T.WebGLRenderer({canvas:cv,antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'high-performance'});r.autoClear=false;r.outputColorSpace=T.LinearSRGBColorSpace;r.sortObjects=true;r.setPixelRatio(1);this.gl=r.getContext();this.gl.getExtension('EXT_color_buffer_float');this.gl.getExtension('OES_texture_float_linear');this.aniso=Math.min(8,r.capabilities.getMaxAnisotropy());
