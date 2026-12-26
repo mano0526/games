@@ -259,7 +259,13 @@ vec3 i0=ind;
  if(dep>0.){vec3 t=exp(-dep*uAb);c=c*t+uSs*(1.-t)*(probe(vP,vec3(0,1,0))+uAmb.rgb);sw=0.;}
 #endif
  c+=emt;if(uFlat>0.)c=mix(c,vec3(uFlat)*uTint,.5);
- if(!(c.r+c.g+c.b<1e4))c=vec3(.02);o0=vec4(max(c,0.),1.);o1=vec4(oct(N)*.5+.5,ro,sw);}`;
+ if(!(c.r+c.g+c.b<1e4))c=vec3(.02);
+#ifdef DYN
+ o0=vec4(max(c,0.),0.);   // 動く人：前のコマを 残しすぎない 印
+#else
+ o0=vec4(max(c,0.),1.);
+#endif
+ o1=vec4(oct(N)*.5+.5,ro,sw);}`;
 export const TB0 = `vec3 tb0(vec3 p,vec2 uv,vec3 N){vec3 a=dFdx(p),b=dFdy(p);vec2 c=dFdx(uv),d=dFdy(uv);vec3 B=cross(b,N)*c.y+cross(N,a)*d.y;return B+1e-5;}`;
 export const FS_DEP = `out vec4 o;void main(){o=vec4(1.);}`;
 // 透ける物（ガラス・水）。奥行きは 自分で 見る
