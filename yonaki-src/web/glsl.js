@@ -39,7 +39,7 @@ float V_(float nv,float nl,float a){float a2=a*a;return .5/(nl*sqrt(nv*nv*(1.-a2
 vec3 spec(vec3 N,vec3 V,vec3 L,float ro,vec3 F0){vec3 H=normalize(V+L);float nl=max(dot(N,L),0.),nv=max(dot(N,V),1e-3),nh=max(dot(N,H),0.),vh=max(dot(V,H),0.);float a=max(ro*ro,.003);return (F0+(1.-F0)*pow(1.-vh,5.))*D_(nh,a)*V_(nv,nl,a)*nl;}
 vec3 envB(vec3 F0,float r,float nv){vec4 c0=vec4(-1.,-.0275,-.572,.022),c1=vec4(1.,.0425,1.04,-.04);vec4 q=r*c0+c1;float a=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y;vec2 AB=vec2(-1.04,1.04)*a+q.zw;return F0*AB.x+AB.y;}
 float att(int i,vec3 P,out vec3 L){vec3 d=uLP[i]-P;float r2=dot(d,d);L=d/sqrt(r2);float k=clamp((dot(-L,uLD[i])-uLA[i].x)/uLA[i].y,0.,1.);return k*k*(3.-2.*k)/(r2+.01);}
-float sh1(highp sampler2DShadow t,int i,vec3 P,vec3 N,float rad,float b){float sk=abs(dot(N,uLD[i]));sk=sqrt(max(0.,1.-sk*sk));sk=min(1.,sk*1.6+.10);b*=sk;vec4 q=uLM[i]*vec4(P+N*.012*sk,1.);if(q.w<=.0)return 1.;vec3 u=q.xyz/q.w;if(any(greaterThan(abs(u.xy),vec2(.998))))return 1.;u=u*.5+.5;vec2 c=vec2(float(i&1),float(i>>1));float a=ign(gl_FragCoord.xy+7.)*6.2831,s=0.;for(int j=0;j<SHN;j++){vec2 o=vec2(cos(a),sin(a))*rad*sqrt((float(j)+.5)/float(SHN));a+=2.39996;s+=texture(t,vec3((clamp(u.xy+o,.002,.998)+c)*.5,u.z-b));}return s/float(SHN);}
+float sh1(highp sampler2DShadow t,int i,vec3 P,vec3 N,float rad,float b){float sk=abs(dot(N,uLD[i]));sk=sqrt(max(0.,1.-sk*sk));sk=min(1.,sk*1.6+.10);b*=sk;vec4 q=uLM[i]*vec4(P+N*.012*sk,1.);if(q.w<=.0)return 1.;vec3 u=q.xyz/q.w;if(any(greaterThan(abs(u.xy),vec2(.998))))return 1.;u=u*.5+.5;vec2 c=vec2(float(i&1),float(i>>1));float a=ign(gl_FragCoord.xy+7.)*6.2831,s=0.;for(int j=SHN-1;j>=0;j--){vec2 o=vec2(cos(a),sin(a))*rad*sqrt((float(j)+.5)/float(SHN));a+=2.39996;s+=texture(t,vec3((clamp(u.xy+o,.002,.998)+c)*.5,u.z-b));if(j==SHN-3&&(s<=0.||s>=3.))return s/3.;}return s/float(SHN);}
 vec2 oct(vec3 n){n/=abs(n.x)+abs(n.y)+abs(n.z);return n.y>=0.?n.xz:(1.-abs(n.zx))*vec2(n.x>=0.?1.:-1.,n.z>=0.?1.:-1.);}
 vec3 uoct(vec2 e){vec3 n=vec3(e.x,1.-abs(e.x)-abs(e.y),e.y);float t=max(-n.y,0.);n.x+=n.x>=0.?-t:t;n.z+=n.z>=0.?-t:t;return normalize(n);}
 mat3 cot(vec3 N,vec3 p,vec2 uv){vec3 a=dFdx(p),b=dFdy(p);vec2 c=dFdx(uv),d=dFdy(uv);vec3 q=cross(b,N),r=cross(N,a);vec3 T=q*c.x+r*d.x,B=q*c.y+r*d.y;float m=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));return mat3(T*m,B*m,N);}
@@ -239,7 +239,7 @@ vec3 i0=ind;
 #endif
 #endif
 #ifdef HAIR
-  {vec3 T=normalize(tb0(vP,vUv,Ng));vec3 H=normalize(V+L);float th=dot(T,H);lq+=uLC[i]*a*s*(pow(max(0.,1.-sq(th+.10)),140.)*.034+alb*pow(max(0.,1.-sq(th-.12)),30.)*.42)*max(n*.6+.4,0.);}
+  {vec3 T=normalize(tb0(vP,vUv,Ng));vec3 H=normalize(V+L);float th=dot(T,H);vec3 q=uLC[i]*a*s*(pow(max(0.,1.-sq(th+.10)),140.)*.034+alb*pow(max(0.,1.-sq(th-.12)),30.)*.42)*max(n*.6+.4,0.);lq+=q/(1.+lum(q)*5.);}
 #else
   if(n>0.){vec3 q=uLC[i]*a*s*spec(N,V,L,max(ro,.11),F0);
 #ifdef COAT
@@ -259,7 +259,13 @@ vec3 i0=ind;
 #endif
  vec3 er=env(R,ro,vP);if(me>.5)er=mix(vec3(lum(er)),er,.45)*(vP.z<-.8?1.7:1.);
  // 流し場の 蛍光灯（細長い灯り）の 映りこみ。映る向きに いちばん近い 1点で 代表させる
- if(vP.z<-.80&&vP.y<2.02){vec3 l0=vec3(-1.1,2.03,-1.99)-vP,ld=vec3(2.2,0.,0.);float rl=dot(R,ld);float t=clamp((dot(R,l0)*rl-dot(l0,ld))/(dot(ld,ld)-rl*rl+1e-4),0.,1.);vec3 l=l0+ld*t;float d2=dot(l,l),d1=sqrt(d2);l/=d1;float a0=max(ro*ro,.02),a1=min(1.,a0+.30/d1);vec3 q=vec3(1.,.90,.74)*uTube*clamp(l.y,0.,1.)/(d2+.02)*spec(N,V,l,max(ro,.14),F0)*(a0/a1)*so;c+=q/(1.+lum(q)*.12)*smoothstep(-.80,-1.05,vP.z);}
+ if(vP.z<-.80&&vP.y<2.02){vec3 l0=vec3(-1.1,2.03,-1.99)-vP,ld=vec3(2.2,0.,0.);float rl=dot(R,ld);float t=clamp((dot(R,l0)*rl-dot(l0,ld))/(dot(ld,ld)-rl*rl+1e-4),0.,1.);vec3 l=l0+ld*t;float d2=dot(l,l),d1=sqrt(d2);l/=d1;float a0=max(ro*ro,.02),a1=min(1.,a0+.30/d1);vec3 q=vec3(1.,.90,.74)*uTube*clamp(l.y,0.,1.)/(d2+.02)*spec(N,V,l,max(ro,.14),F0)*(a0/a1)*so;
+#if defined(CLOTH)||defined(SOFT)
+ q*=.22;
+#elif defined(HAIR)
+ q=q*.35/(1.+lum(q)*4.);
+#endif
+ c+=q/(1.+lum(q)*.12)*smoothstep(-.80,-1.05,vP.z);}
 #ifdef CLOTH
  c+=(alb*.75+.015)*ind*uWv.w*pow(1.-nv,3.)*.9;es*=.55;
 #endif

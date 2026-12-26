@@ -18,3 +18,7 @@ export class Gotoku{
   this.f=P.map((q,i)=>{const o=new T.Mesh(G,m);o.position.set(q.x,0,q.z);o.userData.cast=false;g.dy.add(o);const f=new T.Mesh(F,g.shader({},{...g.D,uH:{value:0},uSd:{value:i*7}},{vs:GL.VS,fs:GL.COMMON+GL.DTEST+FL,side:T.DoubleSide,m:{transparent:true,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor}}));f.position.set(q.x,.326,q.z);g.tr.add(f);f.visible=false;return f})}
  tick(dt,heat){this.f.forEach((f,i)=>{const u=f.material.uniforms.uH,h=[0,.58,.80,1][heat[i]||0];u.value+=(h-u.value)*Math.min(1,dt*6);f.visible=u.value>.03})}
 }
+// 流しの 脚と、戸棚の 下の 台輪（前は 床から 10cm 浮いたままで、支えが なかった）
+export function feet(g,KB){g.J.mat.i_ft??={...g.J.mat.i_f_steel,ro:[1,.16],tint:[.62,.60,.57]};const m=g.mat('i_ft','dy','item'),add=(G,x,y,z,s)=>{const n=G.attributes.position.count,c=new Uint8Array(n*4);for(let i=0;i<n;i++){const k=(s+.25*(G.attributes.position.getY(i)<0?0:1)*-s)*255;c[i*4]=c[i*4+1]=c[i*4+2]=k;c[i*4+3]=255}G.setAttribute('color',new T.BufferAttribute(c,4,true));const o=new T.Mesh(G,m);o.position.set(x,y,z);o.userData.cast=false;g.dy.add(o)};
+ for(const x of[-1.95,-1.31])for(const z of[-1.67-KB,-2.23-KB]){add(new T.CylinderGeometry(.019,.019,.10,16),x,.052,z,.8);add(new T.CylinderGeometry(.024,.028,.016,16),x,.008,z,.35)}
+ add(new T.BoxGeometry(5.04,.104,.012),.37,.052,-.535,.32)}

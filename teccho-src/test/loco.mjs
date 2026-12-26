@@ -1,0 +1,6 @@
+// 足どり：足が 地面で すべっていないか（着いている 足の 世界での 動き m/秒）・歩はば・足が とどくか。node loco.mjs
+import {Loco} from '../web/loco.js';let bad=0;
+for(const [n,vf,vl,cr] of[['歩き',1.3,0,0],['小走り',3.9,0,0],['全力',6,0,0],['後ろ',-1.8,0,0],['後ろ速',-3.9,0,0],['左',0,1.6,0],['左速',0,3.9,0],['右速',0,-3.9,0],['ななめ',2.76,2.76,0],['ななめ後ろ',-2.76,-2.76,0],['しゃがみ',1.9,0,1],['しゃがみ左',0,1.9,1],['しゃがみ右',0,-1.9,1],['しゃがみ後ろ',-1.9,0,1]]){
+ const L=new Loco(),dt=1/60;for(let i=0;i<90;i++)L.step(vf,vl,cr,dt);let p=[null,null],sl=0,ns=0,mx=0,st=[0,0],on=[0,0],hy=[9,-9];const N=240;for(let i=0;i<N;i++){const o=L.step(vf,vl,cr,dt);const c=Math.cos(L.turn),s=Math.sin(L.turn);hy=[Math.min(hy[0],o[1]),Math.max(hy[1],o[1])];for(const f of[0,1]){const q=f?25:15;const x=o[q]*c+o[q+2]*s+vl*i*dt,z=-o[q]*s+o[q+2]*c+vf*i*dt;const g=o[35+f]>.8;mx=Math.max(mx,Math.hypot(o[q]-o[0],o[q+2]-o[2]));if(g&&p[f]&&p[f][2]){sl+=Math.hypot(x-p[f][0],z-p[f][1])/dt;ns++}if(g&&!on[f])st[f]++;on[f]=g;p[f]=[x,z,g]}}
+ const v=sl/Math.max(1,ns),q=v>Math.max(.7,Math.hypot(vf,vl)*.2);if(q)bad++;console.log(q?'×':'○',n,'すべり',v.toFixed(2),'m/秒　1周期',L.Tc.toFixed(2),'秒　足の とどき',mx.toFixed(2),'m　歩数/秒',((st[0]+st[1])/(N*dt)).toFixed(1),'腰の回り',(L.turn*57.3).toFixed(0),'°　腰の上下',((hy[1]-hy[0])*100).toFixed(0),'cm',L.w.map(w=>w[0]+w[1].toFixed(2)).join(' '))}
+console.log(bad?'×'+bad:'よし');process.exit(bad?1:0)
