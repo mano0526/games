@@ -8,7 +8,7 @@ const T=(n,k=1)=>p.evaluate(([n,k])=>{const G=__gk.G;if(k<1){G.scaleK=k;G.size()
 const S=async n=>{await T(2);await p.screenshot({path:`tv${w}_${n}.png`,animations:'disabled'});};
 for(const n of (only||'t4,t6,rush,arc,boss,vs').split(',')){
  await p.evaluate(async([n,t])=>{const k=__gk,d=t?'touch':'kb1';__hold(1);
-  if(n[0]==='t'){k.act('tr'+n[1]);}else if(n==='rush')k.act('rush');
+  if(n[0]==='t'){k.act('tr'+n.slice(1));}else if(n==='rush')k.act('rush');
   else if(n==='vs')k.setRun({mode:'vs',want:0,pl:[{key:'amane',cpu:0,dev:d},...['misaki','nagi','hibana'].map(key=>({key,cpu:2}))],opt:{stocks:1,items:0,seed:7}});
   if(n==='vs')await k.start();},[n,t]);
  if(n==='arc'||n==='boss'){await p.evaluate(n=>{window.__gkArcN=n==='boss'?5:0;__gk.act('arcade');},n);await T(3);await p.evaluate(()=>{__gk.SEL().s[0].ok=true;__gk.act('go');});}

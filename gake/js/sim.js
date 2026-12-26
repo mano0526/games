@@ -433,13 +433,13 @@ export class Match{
   const L=[...this.f];if(this.opt.time)L.sort((a,b)=>S[b.team].p-S[a.team].p||a.team-b.team||(b.kos-b.falls)-(a.kos-a.falls)||a.hibi-b.hibi);else L.sort((a,b)=>S[b.team].s-S[a.team].s||S[a.team].r-S[b.team].r||a.team-b.team||b.stocks-a.stocks||(a.rank||1)-(b.rank||1));L.forEach((f,i)=>f.rank=i+1);this.emit('over',{win:L[0].i});}
 }
 // ---- COM ----
-const LV=[null,{re:50,atk:.06,ap:.6,gd:0,ju:.25,sm:.03},{re:34,atk:.14,ap:.55,gd:.06,ju:.4,sm:.08},{re:14,atk:.62,gd:.32,ju:.8,sm:.26},{re:9,atk:.78,gd:.52,ju:.9,sm:.32},{re:5,atk:.92,gd:.72,ju:1,sm:.38}];
+const LV=[null,{re:50,atk:.06,ap:.6,gd:0,ju:.25,sm:.03},{re:34,atk:.14,ap:.55,gd:.06,ju:.4,sm:.08},{re:24,atk:.22,ap:.6,gd:.12,ju:.55,sm:.13},{re:16,atk:.40,ap:.68,gd:.28,ju:.75,sm:.22},{re:5,atk:.92,gd:.72,ju:1,sm:.38}];
 const dir0=(T,f)=>sgn(T.x-f.x)||f.dir;
 // いちばん弱いCOMは 技の出の早さだけで 差が つきやすいので、攻める回数を 闘士ごとに 直す
 const LV1=Object.fromEntries(Object.entries({nagi:1.15,tsuzumi:.88,touma:.94,kurogane:.61,hibana:1.24,misaki:1.36,amane:.92,iwao:.75}).map(([k,v])=>[k,{...LV[1],atk:LV[1].atk*v}]));
 const LV2=Object.fromEntries(Object.entries({nagi:1.2,kurogane:.84,hibana:1.24,misaki:1.12,shigure:1.08,amane:1,iwao:.82,tsuzumi:.95}).map(([k,v])=>[k,{...LV[2],atk:LV[2].atk*v}]));
-const LV3=Object.fromEntries(Object.entries({hibana:1.12,kurogane:1.1,amane:.9}).map(([k,v])=>[k,{...LV[3],atk:LV[3].atk*v}]));
-const LV4=Object.fromEntries(Object.entries({hibana:1.1,kurogane:1.12}).map(([k,v])=>[k,{...LV[4],atk:LV[4].atk*v}]));
+const LV3=Object.fromEntries(Object.entries({iwao:.86,hibana:1.2,kurogane:1.1,amane:.9}).map(([k,v])=>[k,{...LV[3],atk:LV[3].atk*v}]));
+const LV4=Object.fromEntries(Object.entries({iwao:.86,misaki:.94,hibana:1.18,kurogane:1.12}).map(([k,v])=>[k,{...LV[4],atk:LV[4].atk*v}]));
 const LV5=Object.fromEntries(Object.entries({iwao:.78,kurogane:1.06,hibana:1.08}).map(([k,v])=>[k,{...LV[5],atk:LV[5].atk*v}]));
 // 拍の 闘士：打つと 決めたら、強いほど 次の拍まで 待ってから 打つ
 export function cpuInput(M,f){const o=think(M,f);if(!f.c.beat||f.st==='out')return o;const A=f.ai,P=A.oo||NOIN,D=beatD(M.bc+1);
