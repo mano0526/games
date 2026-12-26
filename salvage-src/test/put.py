@@ -15,4 +15,6 @@ with sync_playwright() as p:
     g.evaluate("()=>{const S=__sv.sim,s=S.P[0];for(let a=0;a<6.3;a+=.2){const x=S.goal.x+Math.cos(a)*1.9,z=S.goal.z+Math.sin(a)*1.9,y=S.W.ground(x,z,S.goal.y+1);if(Math.abs(y-S.goal.y)<.3&&S.beltAt(x,y,z)<0){s.p.x=x;s.p.z=z;s.p.y=y+.05;break}}__sv.cam.yaw=Math.atan2(S.goal.x-s.p.x,S.goal.z-s.p.z)+.5}")
     adv(60); v = see(); ok('近くに 立っただけでは 入らない・案内が出る', v[0] == 3 and v[1] == 0 and not v[2], v); g.evaluate('()=>{for(let i=0;i<3;i++)R0(1/60)}'); g.screenshot(path=sys.argv[2] + f'/put_{m}{st}.png')
     key(1); adv(3); key(0); adv(50); v = see(); ok('1回 おすと 1こ', v[0] == 2 and v[1] == 1, v); key(1); adv(60); key(0); adv(40); v = see(); ok('おしつづけると 全部', v[0] == 0 and v[1] == 3 and v[2], v)
+    for i in range(7): g.evaluate("()=>{__sv.sim.P[0].carry=3}"); adv(5); key(1); adv(3); key(0); adv(20)
+    g.evaluate("()=>{__sv.sim.P[0].carry=0}"); adv(5); g.evaluate("()=>{__sv.sim.P[0].carry=2}"); adv(5); v = see(); ok('8回 つかったら 札は ボタンだけに なる', not v[2] and '入れる' not in v[3] and v[3], v); g.evaluate('()=>{for(let i=0;i<3;i++)R0(1/60)}'); g.screenshot(path=sys.argv[2] + f'/sm_{m}{st}.png')
     print('エラー', errs[:3]); b.close()
