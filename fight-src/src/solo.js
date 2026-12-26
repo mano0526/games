@@ -5,12 +5,12 @@ import{CH}from'./sim.js';import{LS}from'./audio.js';
 const J=(k,d)=>{try{return JSON.parse(LS.get(k)||d)}catch(e){return JSON.parse(d)}};
 /* ───── 色ちがい：元の色あい（N 灰・R 赤・Y 黄・G 緑・B 青、頭に f がつくと 毛）ごとに 染めかえる ───── */
 export const COL=[
- [['いつもの色'],['墨',{N:'#2b2d34',R:'#e0a92a'}],['藍',{N:'#2b4f92',R:'#efe6d2'}],['緋',{N:'#a3211c',R:'#17130f'}],['影',{R:'#14151b',N:'#14151b',Y:'#6b0f1a',G:'#14151b',B:'#14151b'}]],
- [['いつもの色'],['紅',{B:'#7d1d20'}],['白虎',{fR:'#ebe7de',fY:'#f6f3ec',B:'#2d3038'}],['青虎',{fR:'#3f6f94',fY:'#9fb9c8',B:'#c9a23a'}],['影',{fR:'#26242c',fY:'#6d6872',R:'#14151b',N:'#14151b',Y:'#6b0f1a',G:'#14151b',B:'#14151b'}]],
- [['いつもの色'],['白',{R:'#e9e4d8',N:'#26345c',Y:'#b52f2c'}],['紺',{R:'#25427f',N:'#d8d2c4',Y:'#e8e2d2'}],['黒',{R:'#1b1b20',N:'#6d1f4d',Y:'#c9a23a'}],['影',{R:'#14151b',N:'#14151b',Y:'#6b0f1a',G:'#14151b',B:'#14151b'}]],
- [['いつもの色'],['紺',{G:'#24365f',Y:'#24365f',N:'#24365f'}],['白熊',{fR:'#e4e0d6',fY:'#f3f0e8',fN:'#8f8c86',G:'#7d1d20',Y:'#7d1d20',N:'#7d1d20'}],['黒熊',{fR:'#2a2724',fY:'#d9cfb8',G:'#5b5148',Y:'#5b5148',N:'#5b5148'}],['影',{fR:'#1d1b22',fY:'#4c4752',fN:'#1d1b22',R:'#14151b',N:'#14151b',Y:'#6b0f1a',G:'#14151b',B:'#14151b'}]],
- [['いつもの色'],['藍',{R:'#22407a',N:'#22407a'}],['白ワニ',{sG:'#d9d6c8',sY:'#efe9d8',sN:'#8d8a80',R:'#26345c',N:'#26345c'}],['赤ワニ',{sG:'#7a2418',sY:'#d8a860',sN:'#2c1210',R:'#1d1d22',N:'#1d1d22'}],['影',{sG:'#1d1b22',sY:'#4c4752',sN:'#14131a',R:'#14151b',N:'#14151b',Y:'#6b0f1a',G:'#14151b',B:'#14151b'}]],
- [['いつもの色'],['松葉',{Y:'#4a5a34',N:'#4a5a34',B:'#1c1f18'}],['藤',{Y:'#7d6a9a',N:'#7d6a9a',B:'#262033'}],['柿',{Y:'#a8532a',N:'#a8532a',B:'#241a14'}],['影',{R:'#14151b',N:'#14151b',Y:'#6b0f1a',G:'#14151b',B:'#14151b'}]]];
+ [['いつもの色'],['墨',{N:'#2b2d34',R:'#e0a92a'}],['藍',{N:'#2b4f92',R:'#efe6d2'}],['緋',{N:'#a3211c',R:'#17130f'}],['影',{R:'#14151b',N:'#14151b',Y:'#6b0f1a',G:'#14151b',B:'#14151b'}],['金',{N:'#c08a1c',R:'#5a1512'}]],
+ [['いつもの色'],['紅',{B:'#7d1d20'}],['白虎',{fR:'#ebe7de',fY:'#f6f3ec',B:'#2d3038'}],['青虎',{fR:'#3f6f94',fY:'#9fb9c8',B:'#c9a23a'}],['影',{fR:'#26242c',fY:'#6d6872',R:'#14151b',N:'#14151b',Y:'#6b0f1a',G:'#14151b',B:'#14151b'}],['金',{fR:'#d8a52a',fY:'#fff0b8',B:'#5a1512',R:'#5a1512'}]],
+ [['いつもの色'],['白',{R:'#e9e4d8',N:'#26345c',Y:'#b52f2c'}],['紺',{R:'#25427f',N:'#d8d2c4',Y:'#e8e2d2'}],['黒',{R:'#1b1b20',N:'#6d1f4d',Y:'#c9a23a'}],['影',{R:'#14151b',N:'#14151b',Y:'#6b0f1a',G:'#14151b',B:'#14151b'}],['金',{R:'#c08a1c',N:'#5a1512',Y:'#f3e3b0'}]],
+ [['いつもの色'],['紺',{G:'#24365f',Y:'#24365f',N:'#24365f'}],['白熊',{fR:'#e4e0d6',fY:'#f3f0e8',fN:'#8f8c86',G:'#7d1d20',Y:'#7d1d20',N:'#7d1d20'}],['黒熊',{fR:'#2a2724',fY:'#d9cfb8',G:'#5b5148',Y:'#5b5148',N:'#5b5148'}],['影',{fR:'#1d1b22',fY:'#4c4752',fN:'#1d1b22',R:'#14151b',N:'#14151b',Y:'#6b0f1a',G:'#14151b',B:'#14151b'}],['金',{fR:'#c9962a',fY:'#fbe9b0',fN:'#7a5512',G:'#5a1512',Y:'#5a1512',N:'#5a1512'}]],
+ [['いつもの色'],['藍',{R:'#22407a',N:'#22407a'}],['白ワニ',{sG:'#d9d6c8',sY:'#efe9d8',sN:'#8d8a80',R:'#26345c',N:'#26345c'}],['赤ワニ',{sG:'#7a2418',sY:'#d8a860',sN:'#2c1210',R:'#1d1d22',N:'#1d1d22'}],['影',{sG:'#1d1b22',sY:'#4c4752',sN:'#14131a',R:'#14151b',N:'#14151b',Y:'#6b0f1a',G:'#14151b',B:'#14151b'}],['金',{sG:'#c08a1c',sY:'#ffeeb0',sN:'#5a3c08',R:'#5a1512',N:'#5a1512'}]],
+ [['いつもの色'],['松葉',{Y:'#4a5a34',N:'#4a5a34',B:'#1c1f18'}],['藤',{Y:'#7d6a9a',N:'#7d6a9a',B:'#262033'}],['柿',{Y:'#a8532a',N:'#a8532a',B:'#241a14'}],['影',{R:'#14151b',N:'#14151b',Y:'#6b0f1a',G:'#14151b',B:'#14151b'}],['金',{Y:'#c08a1c',N:'#c08a1c',B:'#5a1512'}]]];
 const lin=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255)**2.2);
 export function recolor(g,c,v){const P=COL[c][v]?.[1];if(!P)return g;const n=g.clone(),A=g.attributes.color,K=g.attributes.mt.array,a=new Float32Array(A.array),m=A.count,b=new Array(m),sum={};
   for(let i=0;i<m;i++){const k=K[i*3+2];if(k!==1&&k!==2&&k!==7)continue;const r=a[i*3],q=a[i*3+1],l=a[i*3+2],mx=Math.max(r,q,l),mn=Math.min(r,q,l),d=mx-mn;let h=0;if(d)h=mx===r?((q-l)/d*60+360)%360:mx===q?(l-r)/d*60+120:(r-q)/d*60+240;
@@ -19,10 +19,10 @@ export function recolor(g,c,v){const P=COL[c][v]?.[1];if(!P)return g;const n=g.c
   for(let i=0;i<m;i++){const t=T[b[i]];if(!t)continue;const y=Math.min(2.2,(a[i*3]*.3+a[i*3+1]*.6+a[i*3+2]*.1)/t[1]);for(let z=0;z<3;z++)a[i*3+z]=Math.min(1,t[0][z]*(.35+.65*y))}
   n.setAttribute('color',new A.constructor(a,3));return n}
 /* 2番目は さいしょから。3番目＝アーケードを そのキャラでクリア。4番目＝サバイバルで そのキャラで5人ぬき。5番目＝つづけずに クリアすると 出る「影」に勝つ */
-export const HOWC=['','','アーケードを 最後まで クリア','サバイバルで 5人ぬき','アーケードで「影」をたおす'],NC=5;
+export const HOWC=['','','アーケードを 最後まで クリア','サバイバルで 5人ぬき','アーケードで「影」をたおす','番付戦で 横綱に なる'],NC=6;
 export const rec=()=>J('fg_rec','{}'),of=c=>({w:0,l:0,arc:0,sv:0,...rec()[c]});
 export const add=(c,f)=>{const r=rec(),o={w:0,l:0,arc:0,sv:0,...r[c]};f(o);r[c]=o;LS.set('fg_rec',JSON.stringify(r))};
-export const open=(c,v)=>v<2||v===2&&!!of(c).arc||v===3&&of(c).sv>=5||v===4&&!!of(c).kg;
+export const open=(c,v)=>v<2||v===2&&!!of(c).arc||v===3&&of(c).sv>=5||v===4&&!!of(c).kg||v===5&&J('fg_ban','{}')?.hr===9;
 export const nextCol=(c,v)=>{do v=(v+1)%NC;while(!open(c,v));return v};
 /* ───── サバイバル ───── */
 export const BOON={
@@ -34,7 +34,7 @@ export const BOON={
  hunt:['賞金首','次の相手が 強くなる。勝てば 体力を 60% 回復',s=>{s.hunt=1},1],
  dr:['追いはぎ','勝つたびの 回復が ＋8%（ずっと）',s=>{s.leech+=8}]};
 export const newRun=c=>({c,n:0,hp:100,sg:0,atk:100,df:100,hunt:0,leech:0,t:0,bag:[],log:null,cards:null,foe:-1});
-export function foe(s){if(!s.bag.length){s.bag=CH.map((c,i)=>i);for(let i=3;i>0;i--){const j=Math.random()*(i+1)|0;[s.bag[i],s.bag[j]]=[s.bag[j],s.bag[i]]}if(s.bag[0]===s.foe)s.bag.push(s.bag.shift())}s.foe=s.bag.shift();return s.foe}
+export function foe(s){if(!s.bag.length){s.bag=CH.map((c,i)=>i);for(let i=s.bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[s.bag[i],s.bag[j]]=[s.bag[j],s.bag[i]]}if(s.bag[0]===s.foe)s.bag.push(s.bag.shift())}s.foe=s.bag.shift();return s.foe}
 // 相手の強さ：1人目は 体力55%・よわい から。だんだん 体力→考え→力 の順に上がる
 export const lvOf=s=>Math.min(3,(s.n<3?0:s.n<8?1:s.n<14?2:3)+(s.hunt?1:0));
 export const opt=s=>({hp:[s.hp,Math.min(100,55+s.n*6+(s.hunt?25:0))],sg:[s.sg,Math.min(20000,s.n*1500)],atk:[s.atk,Math.min(140,80+s.n*4+(s.hunt?12:0))],df:[s.df,Math.max(60,100-Math.max(0,s.n-7)*4)]});

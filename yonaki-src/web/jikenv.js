@@ -4,7 +4,7 @@ const FP=at=>at==='pan'?V(GYP[0],GYP[1]+.01,GYP[2]):V(.22,.93,-1.94-KB);
 export class Jiken{
  constructor(g,kit,hands,au,hud){Object.assign(this,{g,kit,hands,au,hud});this.fl=[];this.sh=[];this.ext=g.item('ext');this.ext.visible=false;g.dy.add(this.ext);this.acc=0;this.lv=0;this.pw=[];
   // 泥棒が つけ台の 上に ひっぱり出した 売上（札 9まい・小銭 5まい）
-  this.nt=new T.Group();this.nt.visible=false;this.nt.position.set(2.50,1.002,.62);const J=[[-.10,.04,.3],[.02,-.03,1.2],[.12,.05,-.4],[-.03,.07,.9],[.07,.0,2.1],[-.14,-.04,1.7],[.15,-.05,.6],[-.06,-.01,-.7],[.03,.03,.1]];J.forEach((q,i)=>{const o=g.item('note');o.position.set(q[0],.0012*i,q[1]);o.rotation.set((i%3-1)*.05,q[2],(i%2-.5)*.07);o.q=q;this.nt.add(o)});for(let i=0;i<5;i++){const o=g.item(i%2?'coin':'coing');o.position.set(-.18+.09*i,.003,.075-.03*(i%3));this.nt.add(o)}g.dy.add(this.nt)}
+  this.nt=new T.Group();this.nt.visible=false;this.nt.position.set(2.11,1.002,.40);const J=[[-.10,.04,.3],[.02,-.03,1.2],[.12,.05,-.4],[-.03,.07,.9],[.07,.0,2.1],[-.14,-.04,1.7],[.15,-.05,.6],[-.06,-.01,-.7],[.03,.03,.1]];J.forEach((q,i)=>{const o=g.item('note');o.position.set(q[0],.0012*i,q[1]);o.rotation.set((i%3-1)*.05,q[2],(i%2-.5)*.07);o.q=q;this.nt.add(o)});for(let i=0;i<5;i++){const o=g.item(i%2?'coin':'coing');o.position.set(-.18+.09*i,.003,.075-.03*(i%3));this.nt.add(o)}g.dy.add(this.nt)}
  clear(){this.pw.length=0;for(const s of this.sh)this.g.dy.remove(s.o);this.sh.length=0;this.lv=0}
  // さわれる物
  things(S,add,H){const f=S.fire;if(f)add('fire','b',FP(f.at).add(V(0,.16,0)),.42,{t:H?'先に 手の物を 置く':'消火器で 消す（おしつづける）',hold:1,big:1});for(const c of S.cs)if(c.who==='doro'&&c.hp>0&&/^th(in|grab|run)$/.test(c.st))add('doro','b',V(c.x,1.25,c.z),.34,{c,t:'なると手裏剣を 投げる',big:1})}
