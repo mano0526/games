@@ -1,6 +1,14 @@
 # ブキ・背負いタンク・納品炉・盾・機雷・脚・カモメなど：python gear.py [-s]
 import sys; sys.path.insert(0, '.'); from bl import *; import bpy, bl
 bl.rng = rng = np.random.default_rng(21); G = {}
+class Geo(Geo):  # 丸い 平らな面（ふた・筒先など）は 絵を 正面から 貼る。ぐるりと 巻くと 真ん中へ 模様が 集まって 放射状の すじに なる（調べるのは test/uvst.py）
+    def lathe(s, prof, mat, tint=(1, 1, 1), n=24, scale=1., **k):
+        a = len(s.uv); super().lathe(prof, mat, tint, n=n, scale=scale, **k)
+        for i in range(len(prof) - 1):
+            (r0, y0), (r1, y1) = prof[i], prof[i + 1]
+            if abs(r1 - r0) > 1.5 * abs(y1 - y0) and min(r0, r1) < .7 * max(r0, r1):
+                for j in range(n):
+                    for c, (kk, r) in enumerate(((j, r0), (j + 1, r0), (j + 1, r1), (j, r1))): w = 2 * math.pi * kk / n; s.uv[a + (i * n + j) * 4 + c] = [r * math.cos(w) / scale + .31, r * math.sin(w) / scale + .17]
 def new(n): G[n] = Geo(); return G[n]
 def circ(r, n=24, y=0, ax='y', c=(0, 0, 0)):
     t = np.linspace(0, 2 * math.pi, n + 1); a, b = np.cos(t) * r, np.sin(t) * r; z = np.full(n + 1, y); P = np.stack([a, z, b] if ax == 'y' else [a, b, z] if ax == 'z' else [z, a, b], 1); return P + np.array(c, float)
