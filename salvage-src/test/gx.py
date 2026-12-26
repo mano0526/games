@@ -1,0 +1,12 @@
+# 特注品 4つ：見た目（持った姿・近く）と、まとへの 当たり・何発で 空になるか：gx.py 出力の頭
+import sys, glob, os; from shot import *
+o = sys.argv[1]; [os.remove(f) for f in glob.glob(o + '_*.jpg')]
+with sync_playwright() as p:
+    b, g, errs = open_page(p, 'salvage.html?manual=1&q=' + os.environ.get('Q', 'mid'), 1280, 720); g.wait_for_function('window.__sv&&__sv.ready', timeout=100000)
+    g.evaluate("()=>{const V=__sv.V;window.R0=V.render.bind(V);V.render=()=>{};localStorage.setItem('sv_hint','{\"fire\":1}');window.st=n=>{for(let i=0;i<n;i++)__sv.step(1/60)};__sv.title();document.querySelector('#ot').click();document.querySelector('#tr').click()}"); g.wait_for_function("__sv.state==='play'", timeout=100000); g.evaluate("st(40)"); g.wait_for_timeout(3000); g.evaluate("st(60)")
+    r = g.evaluate("""()=>{const S=__sv.sim,m=S.me,s=S.P[m],In=[0,0,0,0].map(()=>({mx:0,mz:0})),out=[];for(const w of [4,3,6,2]){S.setTool(s,w,1);let best='';for(const d of [2,5,9,16]){const e=S.E.find(e=>e.k===16&&!e.h[3])||S.E[0];s.ink=100;s.p={x:e.p.x,y:e.p.y,z:e.p.z+d};s.vy=s.vx=s.vz=0;s.sw=s.cd=0;let dm=0,sh=0,t0=0,bk=0;for(let i=0;i<600;i++){const I=In[m];e.st=0;e.hp=e.mx=1e5;I.yaw=Math.PI;const y=e.p.y+1.1,sy=s.p.y+1.3,q=s.p.z-e.p.z;I.pit=Math.asin((y-sy)/Math.hypot(y-sy,q));I.at=[e.p.x,y,e.p.z];I.fire=w===6?i%84<76:1;I.fe=I.fire;const h=e.hp,i0=s.ink;S.ev.length=0;S.step(1/60,In);const f=S.ev.some(q=>q[0]==='fire');if(f){sh++;t0=i;}dm+=h-e.hp;if(S.ev.some(q=>q[0]==='empty')||s.ink<3)break;bk=Math.max(bk,s.p.z-e.p.z-d)}best+=d+'m: '+sh+'発 '+(t0/60).toFixed(1)+'秒 いたみ'+Math.round(dm)+' さがる'+bk.toFixed(1)+' ／ ';}out.push(w+' '+best);for(const e of S.E)e.hp=e.mx=100}S.ev.length=0;return out}"""); print('\n'.join(r))
+    for w in (4, 3, 6, 2):
+        g.evaluate("w=>{const S=__sv.sim,s=S.P[S.me];s.p={x:0,y:1.4,z:6};s.vx=s.vz=0;s.ink=100;S.setTool(s,w,1);s.yaw=__sv.cam.yaw=Math.PI;__sv.cam.pit=-.02;st(50)}", w)
+        g.evaluate("()=>{for(let i=0;i<3;i++){st(1);R0(1/60)}}"); g.screenshot(path=f'{o}_{w}a.jpg', type='jpeg', quality=90, timeout=90000)
+        g.evaluate("""()=>{const V=__sv.V,U=__sv.U,s=__sv.sim.P[__sv.sim.me];U.uNr.value=0;U.uNear.value=.3;const f=[Math.sin(s.yaw),Math.cos(s.yaw)];V.cam.position.set(s.p.x+f[0]*1.1-f[1]*1.25,s.p.y+1.35,s.p.z+f[1]*1.1+f[0]*1.25);V.cam.lookAt(s.p.x+f[0]*.35-f[1]*.15,s.p.y+.92,s.p.z+f[1]*.35);V.cam.updateMatrixWorld();for(let i=0;i<8;i++)R0(1/60)}"""); g.screenshot(path=f'{o}_{w}b.jpg', type='jpeg', quality=92, timeout=90000)
+    print(errs[:4]); b.close()

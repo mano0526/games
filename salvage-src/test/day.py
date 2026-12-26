@@ -14,4 +14,4 @@ with sync_playwright() as p:
         run(f"__sv.sim.phase==='play'&&__sv.sim.wave==={w}")
         r = st(); print(r, '○' if r['道具'] == r['予定']['w'][w] and r['海'] == D['m'][w] and r['場所'] == D['s'] and len(set(r['道具'])) == 4 else '×')
     J("()=>{const s=__sv.sim;s.got=99;s.pt=.05}"); run("__sv.sim.over"); g.wait_for_timeout(5000)
-    print('終わり', J("__sv.sim.over"), '記録', J("JSON.parse(localStorage.sv_rec).dy")); J("__sv.V.render=VR"); g.screenshot(path=o + '_e.png'); g.click('#b'); g.wait_for_timeout(500); print('題名', J("__sv.state"), 'しるし', J("document.querySelectorAll('#dy>i').length"), 'エラー', errs[:4]); b.close()
+    print('終わり', J("__sv.sim.over"), '記録', J("JSON.parse(localStorage.sv_rec).dy")); J("__sv.V.render=VR"); g.screenshot(path=o + '_e.png'); [(g.wait_for_timeout(250), J('()=>{for(let i=0;i<20;i++)__sv.step(1/60)}')) for _ in range(16) if not g.query_selector('#ui #b')]; print('結果の ボタン', g.evaluate("()=>[...document.querySelectorAll('#ui button')].map(b=>b.id+':'+b.innerText)")); g.click('#b'); g.wait_for_timeout(500); print('題名', J("__sv.state"), 'しるし', J("document.querySelectorAll('#dy>i').length"), 'エラー', errs[:4]); b.close()

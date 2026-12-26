@@ -1,0 +1,6 @@
+// リプレイ：COM同士の試合を 録って、保存した文字から 作りなおすと 1コマも ちがわないか。早送り・巻きもどしの後も 同じか
+const st={};globalThis.localStorage={getItem:k=>st[k]??null,setItem(k,v){st[k]=v}};const S=await import('../src/sim.js'),{cpu,newCpu}=await import('../src/cpu.js'),{recd,list,player}=await import('../src/replay.js');let bad=0;
+for(let z=0;z<6;z++){const c=[z%S.CH.length,(z*2+1)%S.CH.length],G=S.newMatch(...c,2,0,[1,1]),A=newCpu(2),B=newCpu(1),H=[];recd.start(G,{m:0});let n=0;while(G.champ===undefined||G.ph!=='over'){const a=cpu(G,0,A),b=cpu(G,1,B);recd.push(G,a,b);S.step(G,a,b);H.push(JSON.stringify([G.f.map(p=>[p.x,p.y,p.hp,p.st,p.t,p.dg]),G.sg,G.win]));if(++n>60000)break;if(G.ev.some(e=>e.k==='over'))break}
+ recd.end(G);const r=list()[0],P=player(r);let i=0,ng=-1;while(!P.end&&i<n){const[a,b]=P.next();S.step(P.G,a,b);if(JSON.stringify([P.G.f.map(p=>[p.x,p.y,p.hp,p.st,p.t,p.dg]),P.G.sg,P.G.win])!==H[i]&&ng<0)ng=i;i++}
+ const t=n>>1,t0=performance.now();P.seek(t);const ms=performance.now()-t0,ok2=JSON.stringify([P.G.f.map(p=>[p.x,p.y,p.hp,p.st,p.t,p.dg]),P.G.sg,P.G.win])===H[t-1];if(ng>=0||!ok2||i!==n)bad++;console.log(ng<0&&ok2&&i===n?'OK ':'NG ',c.join('-'),n+'コマ',(r.d.length/1024).toFixed(1)+'KB','ちがい',ng,'巻きもどし',ok2,ms.toFixed(0)+'ms')}
+if(list().length!==6)bad++,console.log('NG 一覧の数');process.exit(bad?1:0);

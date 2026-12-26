@@ -24,6 +24,7 @@ export class Audio_{
   case'shake':this.noise({f:3400,d:.085,v:.63,p,q:.9,a:.008});this.noise({f:900,d:.07,v:.39,p});this.modes(p,2100,[[1,.2,.06],[2.7,.1,.04]],.10);break;
   case'noodle':this.noise({f:700,f2:300,d:.22,v:.58,p,ft:'lowpass'});break;
   case'scoop':this.noise({f:600,f2:1200,d:.3,v:.26,p,q:.8});break;
+  case'chop':this.modes(p,310*x,[[1,.6,.05],[2.3,.35,.035],[3.9,.15,.02]],.34);this.noise({f:1500*x,d:.028,v:.30,p,q:.8});break;
   case'top':this.noise({f:480+R()*200,d:.07,v:.54,p,ft:'lowpass'});this.tone({f:300+x*70,f2:210,d:.07,v:.15,p});break;
   case'ok':this.modes(null,880*x,[[1,.5,.35],[2,.2,.2]],.12);break;
   case'bell':this.modes(p,2350,[[1,.6,.9],[2.76,.35,.5],[5.4,.2,.25]],.16);break;
@@ -40,6 +41,8 @@ export class Audio_{
   case'put':this.noise({f:240,d:.08,v:.7,p,ft:'lowpass'});this.modes(p,1300,[[1,.4,.12],[2.4,.2,.08]],.16);break;
   case'dish':this.play('bowl',p,1);this.modes(p,1700,[[1,.4,.2],[2.2,.2,.1]],.12,.07);break;
   case'wash':this.noise({f:2300,d:.28,v:.24,p,q:.5,a:.05});this.play('bowl',p,.5);break;
+  case'scrub':this.noise({f:3400+R()*900,f2:2300,d:.11,v:.15,p,a:.03,q:.7});break;
+  case'dry':this.modes(p,1500+R()*160,[[1,.4,.16],[2.4,.2,.10],[4.1,.1,.06]],.17);if(x===2)this.modes(p,2100,[[1,.6,.5],[2.0,.25,.3]],.14);break;
   case'wipe':this.noise({f:1100,f2:1900,d:.2,v:.22,p,a:.05,q:.8});break;
   case'burn':this.noise({f:3800,d:.9,v:.22,p,a:.08,q:.6});break;
   case'sizz':this.noise({f:5200,f2:2600,d:1.1,v:.34,p,a:.01,q:.4});for(let i=0;i<10;i++)this.noise({f:3600+R()*3000,d:.014,v:.30,dl:.05+R()*.8,p});break;

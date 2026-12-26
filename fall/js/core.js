@@ -18,7 +18,9 @@ const TUNE={das:.15,arrT:.033,arrP:.05,lock:.5,clear:.30,pop:.44,buf:.16,t2p:+(t
 const H={t:()=>0,ev(){},send(){},die(){},item(){}};
 let RULE={mode:'vs',time:90};
 // ---------- 持ち主 ----------
-function newOwner(pid,md,seed,mode){const o={pid,al:true,pend:0,wait:[],tg:0,score:0,md,
+// ハンデ：hc 0〜3＝うけるじゃま 100/75/50/25%。スコア方式では 得点が ふえる
+const HC=[1,.75,.5,.25],HCS=[1,1.2,1.5,2];
+function newOwner(pid,md,seed,mode){const o={pid,al:true,hc:0,hcr:0,pend:0,wait:[],tg:0,score:0,md,
     st:{chain:0,combo:0,lines:0,pops:0,atk:0,off:0,tetra:0,ts:0,ac:0,sw:0,it:0},item:{g:0,s:[]},eff:{}};
   o.f=newField(o,md,seed);o.b=mode==='swap'?newField(o,md==='p'?'t':'p',seed^0x5a5a):null;return o;}
 function newField(o,md,seed){return md==='p'?newPuyo(o,seed):newTet(o,seed);}
@@ -36,9 +38,11 @@ function step(o,inp,dt){if(!o.al)return;
 // ブロックは こまめに 速く うてるので、まるへ とどく時は 半分ほどに なる（COM同士 数百試合で そろえた値）
 function conv(n,from,to){return from==='t'&&to==='p'?Math.max(1,Math.round(n*TUNE.t2p)):n;}
 function receive(o,n){if(o.eff.shield){delete o.eff.shield;H.ev(o,'guard',n);n=Math.max(0,n-24);if(!n)return;}o.pend+=n;H.ev(o,'warn',n);}
+// 自分に とどいた時に 1回だけ へらす。はしたは つぎに くりこす（小さい こうげきが いつも 消える・ふえるを ふせぐ）
+function cut(o,n){if(!o.hc)return n;const v=n*HC[o.hc]+o.hcr,r=Math.floor(v+1e-9);o.hcr=v-r;return r;}
 function margin(){return 1+.25*Math.floor(Math.max(0,H.t()-90)/30);}
 function fever(){return RULE.mode==='score'&&H.t()>=RULE.time-FEVER_T;}
-function addScore(o,n){if(RULE.mode!=='score'||n<=0)return;n=Math.round(n*(fever()?2:1)/10)*10;o.score+=n;H.ev(o,'score',n);}
+function addScore(o,n){if(RULE.mode!=='score'||n<=0)return;n=Math.round(n*(fever()?2:1)*HCS[o.hc]/10)*10;o.score+=n;H.ev(o,'score',n);}
 function offset(o,oj){let c=Math.min(o.pend,oj);o.pend-=c;oj-=c;for(const w of o.wait){const k=Math.min(w.n,oj);w.n-=k;oj-=k;c+=k;}o.wait=o.wait.filter(w=>w.n>0);if(c>0){o.st.off+=c;H.ev(o,'offset',c);}return oj;}
 function attack(o,f,oj){if(RULE.mode==='score')return;if(f.md==='p')oj=Math.floor(oj*margin());if(oj<=0)return;oj=offset(o,oj);if(oj>0){o.st.atk+=oj;H.send(o,oj);}}
 function topout(o,f){if(!o.al)return;
@@ -57,7 +61,7 @@ function useItem(o){if(RULE.mode!=='item'||!o.item.s.length||(o.f.ph!=='play'))r
   else if(k==='broom'){if(f.md==='t'){const rows=[];for(let y=TH-4;y<TH;y++)rows.push(y);H.ev(o,'sweep',rows);f.clr={rows,t:.3,quiet:true};f.ph='clear';if(f.cur){f.q.unshift(f.cur.k);f.cur=null;}}
     else{const cells=[];for(let y=PHH-3;y<PHH;y++)for(let x=0;x<PW;x++)if(f.g[y*PW+x])cells.push(y*PW+x);if(cells.length){f.chain=0;f.score=0;f.pop={cells,t:.36};f.ph='pop';if(f.cur){f.q.unshift([f.cur.a,f.cur.b]);f.cur=null;}}}}
   return true;}
-function hitItem(o,k){if(!o.al)return;if(o.eff.shield){delete o.eff.shield;H.ev(o,'guard',0);return;}if(k==='bomb')receive(o,12);else o.eff[k]=k==='fog'?7:6;H.ev(o,'hititem',k);}
+function hitItem(o,k){if(!o.al)return;if(o.eff.shield){delete o.eff.shield;H.ev(o,'guard',0);return;}if(k==='bomb')receive(o,cut(o,12));else o.eff[k]=k==='fog'?7:6;H.ev(o,'hititem',k);}
 function stackH(f){const W=f.md==='t'?TW:PW,Hh=f.md==='t'?TH:PHH;for(let y=0;y<Hh;y++)for(let x=0;x<W;x++)if(f.g[y*W+x])return Hh-y;return 0;}
 // ---------- ブロック ----------
 function newTet(o,seed){const f={md:'t',o,g:new Int8Array(TW*TH),q:[],bag:[],R:rng(seed),gr:rng(seed^0x9e37),hold:null,held:false,cur:null,combo:-1,b2b:false,ph:'play',clr:null,acc:0,lockT:0,resets:0,das:0,dasDir:0,lastRot:false,lines:0,lowest:0,gauge:0,buf:{}};fillQ(f);return f;}
@@ -115,7 +119,7 @@ function newPuyo(o,seed){const R=rng(seed^0x51ed),all=[1,2,3,4,5];for(let i=4;i>
 function newPair(f){return[f.cols[Math.floor(f.R()*4)],f.cols[Math.floor(f.R()*4)]];}
 function pFree(f,x,y,g){g=g||f.g;return x>=0&&x<PW&&y<PHH&&(y<0||!g[y*PW+x]);}
 function pFits(f,x,y,r){const o=POFF[r];return y>=0&&pFree(f,x,y)&&pFree(f,x+o[0],y+o[1]);}
-function pSpawn(f){if(f.g[1*PW+2]){topout(f.o,f);return;}const[a,b]=f.q.shift();while(f.q.length<3)f.q.push(newPair(f));f.cur={a,b,x:2,y:1,r:0,id:(f.pid=(f.pid||0)+1)};f.acc=0;f.lockT=0;f.resets=0;
+function pSpawn(f){if(f.g[1*PW+2]){topout(f.o,f);return;}const[a,b]=f.q.shift();while(f.q.length<3)f.q.push(newPair(f));f.cur={a,b,x:2,y:RULE.mode==='odai'&&pFits(f,2,2,0)?2:1/* お題は 止まって 考えるので、2つとも 見える所に */,r:0,id:(f.pid=(f.pid||0)+1)};f.acc=0;f.lockT=0;f.resets=0;
   if(f.buf.rot>0){f.buf.rot=0;pRot(f,f.buf.dir);}H.ev(f.o,'spawn');}
 function pTouch(f){if(f.lockT>0&&f.resets<10){f.lockT=0;f.resets++;}}
 function pMove(f,dx){const c=f.cur;if(pFits(f,c.x+dx,c.y,c.r)){c.x+=dx;pTouch(f);H.ev(f.o,'move');return true;}return false;}
@@ -123,7 +127,7 @@ function pRot(f,dir){const c=f.cur,r2=(c.r+dir+4)%4,o=POFF[r2],tries=[[0,0]];if(
   for(const[dx,dy]of tries)if(pFits(f,c.x+dx,c.y+dy,r2)){c.x+=dx;c.y+=dy;c.r=r2;c.rn=(c.rn||0)+dir;H.ev(f.o,'rot');pTouch(f);return true;}
   // せまい所では すばやく2回 押すと 上下が ひっくり返る（クイックターン）
   if(!(f.qt>0)){f.qt=.35;H.ev(f.o,'no');return false;}f.qt=0;const r3=(c.r+2)%4;for(const dy of[0,-1])if(pFits(f,c.x,c.y+dy,r3)){c.y+=dy;c.r=r3;c.rn=(c.rn||0)+2*dir;H.ev(f.o,'rot');return true;}return false;}
-function pSpeed(o){return Math.min(4,1.1+Math.max(0,H.t())/60)*(o.eff.heavy?5:1);}
+function pSpeed(o){if(RULE.mode==='odai')return 0;/* お題は ゆっくり 考えられる */return Math.min(4,1.1+Math.max(0,H.t())/60)*(o.eff.heavy?5:1);}
 function pLock(f,fast){const c=f.cur,o=POFF[c.r],cells=[c.y*PW+c.x];f.g[c.y*PW+c.x]=c.a;const by=c.y+o[1];if(by>=0){f.g[by*PW+c.x+o[0]]=c.b;cells.push(by*PW+c.x+o[0]);}f.cur=null;f.chain=0;f.score=0;H.ev(f.o,'lock',{cells,hard:fast?2:0,c:c.a});pGravity(f);f.ph='fall';}
 function pGravity(f){for(let x=0;x<PW;x++){let w=PHH-1;for(let y=PHH-1;y>=0;y--){const v=f.g[y*PW+x];if(!v)continue;if(w!==y){f.g[w*PW+x]=v;f.g[y*PW+x]=0;f.off[w*PW+x]=Math.max(f.off[y*PW+x],0)+(w-y);f.off[y*PW+x]=0;}w--;}}f.vy=5;}
 function pGroups(g){const seen=new Uint8Array(PW*PHH),out=[];for(let i=PW;i<PW*PHH;i++){const v=g[i];if(!v||v===OJ||seen[i])continue;const grp=[i];seen[i]=1;
@@ -158,6 +162,6 @@ function snap(o){const f=o.f,s={md:f.md,al:o.al?1:0,pd:o.pend,f:Array.from(f.g,v
   else{if(f.cur)s.c=[f.cur.a,f.cur.b,f.cur.x,f.cur.y,f.cur.r];s.q=f.q.slice(0,2).map(p=>p.join('')).join('');if(f.pop)s.pp=f.pop.cells;if(f.acb)s.ac=1;if(f.ph!=='play'&&f.chain)s.ch=f.chain;}
   s.ln=o.st.lines;s.mx=f.md==='t'?o.st.combo:o.st.chain;if(RULE.mode==='score')s.sc=o.score;if(RULE.mode==='item')s.it=[Math.round(o.item.g),...o.item.s];const e=Object.keys(o.eff);if(e.length)s.ef=e;
   if(o.b){s.bf=Array.from(o.b.g,v=>v.toString(36)).join('');}return s;}
-const Core={clamp,rng,OJ_LINE,TW,TH,TV,PK,ROT,PW,PHH,POFF,OJ,CHAIN_P,COLOR_B,GROUP_B,SWAP_T,FEVER_T,TUNE,H,ITEMS,get RULE(){return RULE;},setRule(r){RULE=r;},newOwner,swap,step,receive,conv,hitItem,margin,fever,topout,stackH,tFits,tGhostY,tGround,pFits,pGroups,pGhost,snap};
+const Core={clamp,rng,OJ_LINE,TW,TH,TV,PK,ROT,PW,PHH,POFF,OJ,CHAIN_P,COLOR_B,GROUP_B,SWAP_T,FEVER_T,TUNE,H,ITEMS,get RULE(){return RULE;},setRule(r){RULE=r;},newOwner,swap,step,receive,cut,HC,HCS,conv,hitItem,margin,fever,topout,stackH,tFits,tGhostY,tGround,pFits,pGroups,pGhost,snap};
 root.Core=Core;if(typeof module!=='undefined')module.exports=Core;
 })(typeof window!=='undefined'?window:globalThis);
