@@ -31,6 +31,6 @@ img(['far6_hi.png','far6_mid.png','far6_lo.png'],'far6.webp',90); img(['stage6_h
 img(['far4_hi.png','far4_mid.png','far4_lo.png'],'far4.webp',90); img(['stage4_hi.png','stage4_mid.png','stage4_lo.png'],'stage4.webp',90)
 for f in('stage6.glb','env6.hdr','stage5.glb','env5.hdr','stage4.glb','env4.hdr','stage.glb','env.hdr','stage2.glb','env2.hdr','stage3.glb','env3.hdr'):
     if os.path.exists(S+'/'+f): shutil.copy(S+'/'+f,D)
-for k in('kurogane','shigure','hibana','nagi','misaki','amane','iwao','tsuzumi','touma','lift','bell','flap','tray'):
+for k in('kurogane','shigure','hibana','nagi','misaki','amane','iwao','tsuzumi','touma','yosuga','lift','bell','flap','tray'):
     d=os.path.join(S,k)
     if os.path.exists(d+'/m.glb'): shutil.copytree(d,os.path.join(D,k),dirs_exist_ok=True); print(k,sum(os.path.getsize(os.path.join(d,f)) for f in os.listdir(d))//1024,'KB')
