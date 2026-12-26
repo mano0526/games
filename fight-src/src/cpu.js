@@ -3,13 +3,14 @@
    前は f・後ろは b で書いた「台本」を q に入れて 1コマずつ出す。 */
 import{CH,L,R,U,D,P1,P2,P3,SP,TH,IM,PA,AS,SLV,SMAX,isFree}from'./sim.js';
 const HBR=600,F=1<<20,B=1<<21; // 前・後ろ（向きが決まってから 左右にする）
-export const newCpu=lv=>({lv,q:[],t:20,keep:0,seen:0,hot:0,air:0,mood:0,moodT:0,last:'',h:{jp:0,lo:0,hi:0,wa:0,wb:0,wj:0,thr:0,st:'',up:-1,sd:0}});
+export const newCpu=lv=>({lv:Math.floor(lv),lf:lv%1?lv:null,rr:0,q:[],t:20,keep:0,seen:0,hot:0,air:0,mood:0,moodT:0,last:'',h:{jp:0,lo:0,hi:0,wa:0,wb:0,wj:0,thr:0,st:'',up:-1,sd:0}});
 /* 達人だけ：相手の くせを おぼえる（古い くせは だんだん 忘れる）。
    jp とぶ・lo/hi しゃがみ/立ちで守る・起きあがりに wa なぐる/wb 守る/wj とぶ */
 const add=(h,k,ks)=>{for(const q of ks)h[q]*=.86;h[k]+=1},W3=['wa','wb','wj'],rate=(h,k,ks)=>{let n=0;for(const q of ks)n+=h[q];return n<1.5?1/ks.length:h[k]/n};
 function habit(h,o){const st=o.st;if(h.up>=0&&++h.up>0){const k=st==='atk'?'wa':st==='jump'?'wj':h.up>16?'wb':'';if(k){add(h,k,W3);h.up=-1}else if(st==='hit'||st==='air'||st==='thrown'){add(h,'wb',W3);h.up=-1}}
   if(st!==h.st){if((h.st==='up'||h.st==='down')&&st!=='up'&&st!=='down')h.up=0;if(st==='jump')h.jp=Math.min(6,h.jp+1);if(st==='block')add(h,o.lo?'lo':'hi',['lo','hi']);h.st=st}h.jp*=.9985}
-export function cpu(S,i,m,rnd=Math.random){const p=S.f[i],o=S.f[1-i];if(S.ph!=='fight'){m.q=[];return 0}
+export function cpu(S,i,m,rnd=Math.random){if(m.lf!=null&&--m.rr<0){m.rr=45;m.lv=Math.min(3,Math.floor(m.lf)+(rnd()<m.lf%1?1:0))}   // 段の 間の 強さ：0.75秒ごとに どちらかの段で 考える
+  const p=S.f[i],o=S.f[1-i];if(S.ph!=='fight'){m.q=[];return 0}
   const fx=v=>{let r=v&~(F|B);if(v&F)r|=p.f>0?R:L;if(v&B)r|=p.f>0?L:R;return r},lv=m.lv,hit=x=>rnd()<x;
   if(S.stop>0&&!m.q.length)return fx(m.keep&(B|D));
   const run=(...a)=>{m.q=a.flatMap(z=>Array.isArray(z)?Array(z[1]).fill(z[0]):[z]);return fx(m.q.shift())};
