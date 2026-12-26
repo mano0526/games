@@ -27,7 +27,7 @@ export function cpu(S,i,m,rnd=Math.random){if(m.lf!=null&&--m.rr<0){m.rr=45;m.lv
   if(p.st==='rush'){if(p.t>7&&(d<1700||p.t>20)&&!m.q.length)return run(hit(.55)?P2:hit(.5)?D|P2:hit(.5)?TH:P3);if(m.q.length)return fx(m.q.shift());return 0}
   if(p.st==='jump'){if(CH[p.c].air&&!m.air&&p.y>500&&d>700&&d<2300&&hit([.02,.05,.08,0.1][lv])){m.air=1;m.q=[];return SP}if(!m.air&&p.vy<-40&&d<1500){m.air=1;m.q=[];return P3}return m.q.length?fx(m.q.shift()):0}m.air=0;
   // 守り：相手の攻撃が見えてから（強さで 遅れと 正かく さが変わる）
-  const shot=S.pr.find(s=>s.o!==i&&Math.abs(s.x-p.x)<1500&&Math.sign(p.x-s.x)===Math.sign(s.vx)),delay=[15,9,5,4][lv];
+  const shot=S.pr.find(s=>s.o!==i&&Math.abs(s.x-p.x)<1500&&Math.sign(p.x-s.x)===Math.sign(s.vx)),delay=om&&om.su>=14&&!shot?[21,17,14,12][lv]:[15,9,5,4][lv];   // 大きく ふりかぶる技は 人が 見て 動ける 速さで（前は 4〜5コマ＝0.08秒で インパクトを 返していた）。速い技は「読み」の かわり
   const near=om&&om.box&&o.t<om.su+om.ac&&d<Math.min(om.box[1],3000)+(om.mv?om.mv[2]*12:0)+500,id=near?o.aid:shot?-shot.aid:0;
   if(id&&(free||p.st==='block')&&m.seen!==id&&(shot||o.t>=Math.min(delay,om.su-2))){m.seen=id;m.q=[];
     if(near&&o.mv==='im'&&bars>=1&&hit([.15,.5,.85,0.9][lv]))return run(IM);

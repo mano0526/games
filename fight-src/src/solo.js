@@ -33,13 +33,26 @@ export const BOON={
  risk:['背水','あたえるダメージ ＋35%（ずっと）。かわりに 体力が 半分になる',s=>{s.atk+=35;s.hp=Math.max(5,Math.ceil(s.hp/2))},1],
  hunt:['賞金首','次の相手が 強くなる。勝てば 体力を 60% 回復',s=>{s.hunt=1},1],
  dr:['追いはぎ','勝つたびの 回復が ＋8%（ずっと）',s=>{s.leech+=8}]};
-export const newRun=c=>({c,n:0,hp:100,sg:0,atk:100,df:100,hunt:0,leech:0,t:0,bag:[],log:null,cards:null,foe:-1});
-export function foe(s){if(!s.bag.length){s.bag=CH.map((c,i)=>i);for(let i=s.bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[s.bag[i],s.bag[j]]=[s.bag[j],s.bag[i]]}if(s.bag[0]===s.foe)s.bag.push(s.bag.shift())}s.foe=s.bag.shift();return s.foe}
+/* わざの力：数字ではなく 戦い方が 変わる。1つずつしか 持てない。組み合わせて 自分の 型を 作る（背水＋逆境、見切り＋鉄の肌 など）。4人目からは 相手も 持って くる＝先に 見えるので それに 合わせて えらべる。しくみは sim.js の boon */
+export const ART={
+ fire:['炎','燃える技','必殺技が 当たると、相手の 体力が 4秒 へり続ける'],
+ rage:['逆','逆境','体力が 30%より 少ない間、ダメージ 1.5倍'],
+ first:['先','先手','試合で 最初の 1発が 2.5倍'],
+ combo:['乱','乱打','連続技の 3発目から ダメージ 1.4倍'],
+ skin:['鉄','鉄の肌','6秒 なぐられないと、次に うける1発が 3割に へる'],
+ just:['見','見切り','ジャストパリィで 体力 6%と ゲージが もどる'],
+ crush:['崩','くずし屋','ガードした 相手の 気力を 2倍 けずる'],
+ deep:['底','底なし','気力の へりが 半分'],
+ leech:['吸','吸血','あたえた ダメージの 7分の1 回復']};
+export const card=k=>ART[k]?{n:ART[k][1],t:ART[k][2],g:ART[k][0]}:{n:BOON[k][0],t:BOON[k][1],rk:BOON[k][3]};
+export const take=(s,k)=>{if(ART[k])s.art.push(k);else BOON[k][2](s)};
+export const newRun=c=>({c,n:0,hp:100,sg:0,atk:100,df:100,hunt:0,leech:0,t:0,bag:[],log:null,cards:null,foe:-1,art:[],ea:[],nx:null});
+export function foe(s){if(s.nx!=null){const q=s.nx;s.nx=null;return q}if(!s.bag.length){s.bag=CH.map((c,i)=>i);for(let i=s.bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[s.bag[i],s.bag[j]]=[s.bag[j],s.bag[i]]}if(s.bag[0]===s.foe)s.bag.push(s.bag.shift())}s.foe=s.bag.shift();return s.foe}
 // 相手の強さ：1人目は 体力55%・よわい から。だんだん 体力→考え→力 の順に上がる
 export const lvOf=s=>Math.min(3,(s.n<3?0:s.n<8?1:s.n<14?2:3)+(s.hunt?1:0));
-export const opt=s=>({hp:[s.hp,Math.min(100,55+s.n*6+(s.hunt?25:0))],sg:[s.sg,Math.min(20000,s.n*1500)],atk:[s.atk,Math.min(140,80+s.n*4+(s.hunt?12:0))],df:[s.df,Math.max(60,100-Math.max(0,s.n-7)*4)]});
+export const opt=s=>({bn:[[...s.art],[...s.ea]],hp:[s.hp,Math.min(100,55+s.n*6+(s.hunt?25:0))],sg:[s.sg,Math.min(20000,s.n*1500)],atk:[s.atk,Math.min(140,80+s.n*4+(s.hunt?12:0))],df:[s.df,Math.max(60,100-Math.max(0,s.n-7)*4)]});
 export function won(s,G){const p=G.f[0],mx=CH[p.c].hp,sec=Math.floor((99*60-G.time)/60),hp0=s.hp;s.n++;s.sg=G.sg[0];s.hp=Math.max(1,Math.ceil(p.hp*100/mx));const L=[['勝った',10+s.leech]];if(s.hp>=hp0)L.push(['無きず',20]);if(sec<=20)L.push(['20秒以内',10]);if(s.lastSa)L.push(['超必殺技で とどめ',10]);if(s.hunt)L.push(['賞金首',60]);s.hunt=0;
-  const from=s.hp;s.hp=Math.min(100,s.hp+L.reduce((a,b)=>a+b[1],0));s.log={L,from,to:s.hp};const k=Object.keys(BOON),a=[];while(a.length<3){const q=k[Math.random()*k.length|0];if(!a.includes(q)&&!(q==='heal'&&s.hp>=100))a.push(q)}s.cards=a}
+  const from=s.hp;s.hp=Math.min(100,s.hp+L.reduce((a,b)=>a+b[1],0));s.log={L,from,to:s.hp};const k=Object.keys(BOON),z=Object.keys(ART).filter(q=>!s.art.includes(q)),a=[];if(z.length)a.push(z[Math.random()*z.length|0]);while(a.length<3){const q=k[Math.random()*k.length|0];if(!a.includes(q)&&!(q==='heal'&&s.hp>=100))a.push(q)}s.cards=a;s.nx=foe(s);const E=Object.keys(ART).filter(q=>q!=='combo'&&q!=='just');s.ea=[];for(let i=0;i<(s.n<3?0:s.n<12?1:2);i++)s.ea.push(...E.splice(Math.random()*E.length|0,1))}
 /* 勝ちぜりふ：[勝った人][相手]。同じ相手なら いつも同じ言葉（関係が 伝わるように） */
 export const SAY=[
  ['自分に 勝つのが いちばん むずかしいな。','その牙、正面から 受けとめた。また やろう。','いい けりだ。目が 追いつくまで 時間が かかったよ。','岩を 押しているみたいだった。…腕が まだ しびれてる。','水の切れ目が 見えた。…服は びしょぬれだけどな。','力を ぬけ、か。…おかげで いちばん いい 突きが 出たよ。'],
