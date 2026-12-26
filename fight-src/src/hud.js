@@ -18,4 +18,4 @@ export const grad=(h,y,hh,c)=>{if(!Array.isArray(c))return c;const g=h.createLin
 /* 矢印は 端末で 絵文字に ならないように 自分で描く */
 export const AW={'→':0,'↘':1,'↓':2,'↙':3,'←':4,'↖':5,'↑':6,'↗':7},AR=/[←→↑↓↖↗↘↙]/;
 export const arrow=(h,ch,x,y,s)=>{h.save();h.translate(x,y);h.rotate(AW[ch]*Math.PI/4);const a=s*.42;h.beginPath();h.moveTo(a,0);h.lineTo(a*.05,-a*.82);h.lineTo(a*.05,-a*.30);h.lineTo(-a*.92,-a*.30);h.lineTo(-a*.92,a*.30);h.lineTo(a*.05,a*.30);h.lineTo(a*.05,a*.82);h.closePath();h.restore()};
-export const cmdH=s=>s.replace(/＋/g,' + ').replace(/必殺|[弱中強]?[PK]|[弱中強]/g,'<u>$&</u>').replace(/[←→↑↓↖↗↘↙]/g,c=>`<i class="aw" style="transform:rotate(${AW[c]*45}deg)"></i>`);
+export const cmdH=s=>s.replace(/＋/g,' + ').replace(/必殺|[弱中強]?[PK]|(?<!空)[弱中強]/g,'<u>$&</u>').replace(/[←→↑↓↖↗↘↙]/g,c=>`<i class="aw" style="transform:rotate(${AW[c]*45}deg)"></i>`);
