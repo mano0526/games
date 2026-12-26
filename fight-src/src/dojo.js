@@ -6,7 +6,7 @@ const fx=(v,p)=>{let r=v&~(F|B);if(v&F)r|=p.f>0?R:L;if(v&B)r|=p.f>0?L:R;return r
 /* n コマごとに v を出す相手（遠ければ 近づく） */
 const every=(n,v,far=1050,hold=2)=>(G,T)=>{const p=G.f[1],d=Math.abs(p.x-G.f[0].x);if(T.fq>0){T.fq--;return v}if(!isFree(p)){T.ft=0;return 0}if(d>far)return F;if(++T.ft>=n){T.ft=0;T.fq=hold-1;return v}return 0};
 const seq=(...a)=>(G,md,T)=>{if(T.dq===undefined){T.dq=[];T.dw=0}if(T.dq.length)return T.dq.shift();if(isFree(G.f[0])&&++T.dw>26){T.dw=0;T.dq=a.flatMap(z=>Array.isArray(z)?Array(z[1]).fill(z[0]):[z])}return 0};
-const dm=(mv,how)=>(G,md,T)=>{if(!T.dm||T.dm.done&&isFree(G.f[0])&&isFree(G.f[1]))T.dm=demoer({mv,how},md);return T.dm.next(G)};
+const dm=(mv,how)=>(G,md,T)=>{if(!T.dm||T.dm.done&&isFree(G.f[0])&&isFree(G.f[1])){if(mv[0]==='dm'&&Math.abs(G.f[0].x-G.f[1].x)>1250)return F;T.dm=demoer({mv,how},md)}return T.dm.next(G)};
 const hit=(e,f)=>e.k==='hit'&&e.i===1&&f(e);
 export const LESSON=[
  {n:'近づく・はなれる',t:'相手の目の前まで 近づいて、そのあと はなれよう',c:()=>'→ で前　← で後ろ　→→ で前ステップ',b:[],need:2,gap:3000,tick:(G,T)=>{const d=Math.abs(G.f[0].x-G.f[1].x);if(T.k===0&&d<1000)return 1;if(T.k===1&&d>2300)return 1},demo:(G,md,T)=>T.k?B:F},
