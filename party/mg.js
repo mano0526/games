@@ -23,3 +23,5 @@ function floor3(c,ar,th){const I=mgImg('a_'+th);if(!I)return false;const kx=ar.w
  else if(th==='park'||th==='castle'||th==='farm'){const col=th==='park'?'#ffc6dc':'#fff6c8';for(let i=0;i<14;i++){const l=(T*.05+i*.173)%1,x=((i*233+l*420)%1360)-40,y=((i*149+l*300)%760)-20;c.save();c.translate(x,y);c.rotate(T*1.6+i);c.globalAlpha=Math.sin(l*Math.PI)*.85;c.fillStyle=col;ell(c,0,0,5,2.6+1.4*Math.sin(T*3+i));c.fill();c.restore()}}
  else if(th==='ruins'||th==='quarry'){for(let i=0;i<5;i++){const l=(T*.035+i*.2)%1,x=-300+l*1880,y=60+i*150;const o=c.globalAlpha;c.globalAlpha=o*.10*Math.sin(l*Math.PI);c.drawImage(mgBlob('du',g=>{g.addColorStop(0,'rgba(255,236,200,1)');g.addColorStop(1,'rgba(255,236,200,0)')}),x,y,520,150);c.globalAlpha=o}}
  return true}
+// 遊び場の 絵が ぜんぶ 来たか（一覧の 小さい絵を 作る前に 待つ。10秒で あきらめる）
+var MG_W=0;function mgReady(){MG_W=MG_W||NOW;const L=['props','a_beach','a_park','a_quarry','a_volcano','a_ice','a_farm','a_ruins','a_castle'].map(n=>{mgImg(n);return MG_I[n]});return L.every(i=>i.ok||i.bad)||NOW-MG_W>10}
