@@ -10,7 +10,8 @@ const rng = a => k => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ a >>> 15
 const sh = (L, r) => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = r(i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L; };
 const mix = (s, n) => Math.imul((s | 0) + n * 7919 + 1, 2654435761) ^ 0x3c6e;
 export const mystery = s => !!s && !(s & 1);
-// 特注品：くじの出港だけ、1人1回ごとに 1/14。道具は 同じで、力が けたちがい
+// 特注品：くじの出港だけ、1人1回ごとに 1/14。もとの道具 SPB の どれかを つぶして 作りかえた物（形も 使い方も べつ。強いが くせが ある）
+export const SPB = [4, 3, 6, 2];
 export const spec = (s, w) => { if (!mystery(s)) return [0, 0, 0, 0]; const r = rng(mix(s, 1300 + w)); return [0, 1, 2, 3].map(() => r(14) === 0 ? 1 : 0); };
 // g=何組めか（夜通しは 4回ごとに 道具が 総入れかえ）。近くの道具と 遠くの道具が かならず 1つずつ 入る
 export function setOf(s, g = 0) { const r = rng(mix(s, g)); for (;;) { const S = sh([...Array(NW).keys()], r).slice(0, 4); if (S.some(x => NEAR.includes(x)) && S.some(x => FAR.includes(x))) return S; } }
@@ -25,6 +26,6 @@ export function deal4(s, w, i, hw) { const L = dealt(s, w); if (!hw || !hw.some(
 export function sp4(s, i, hs) { let q = spOf(s); const h = Array.isArray(hs) ? hs : [hs ?? -1]; for (const k of [1, 2, 3, 0]) if (h[k] >= 0) q = own(q, (i + k) % 4, h[k]); return q; }
 export function dealt(s, w) {
   const g = w >> 2, r = rng(mix(s, 500 + g)), p = sh([0, 1, 2, 3], r), o = sh([0, 1, 2, 3], r); const S = setOf(s, g), k = 4;
-  if (mystery(s)) { const q = rng(mix(s, 700)); let L = [-1, -1, -1, -1]; for (let u = 0; u <= w; u++) L = L.map(b => { let v = q(NW - 1); if (b >= 0 && v >= b) v++; return v; }); return L; }
+  if (mystery(s)) { const z = spec(s, w), zr = rng(mix(s, 1500 + w)), q = rng(mix(s, 700)); let L = [-1, -1, -1, -1]; for (let u = 0; u <= w; u++) L = L.map(b => { let v = q(NW - 1); if (b >= 0 && v >= b) v++; return v; }); return L.map((v, i) => { const u = zr(SPB.length); return z[i] ? SPB[u] : v; }); }
   return p.map(i => S[(i + o[w & 3]) % k]);
 }

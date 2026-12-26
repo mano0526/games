@@ -44,6 +44,7 @@ export const SND = {
       case 'hit': if (a) n = 'hitc'; break; case 'tick': if (a) n = 'tick1'; q = 1; break; case 'step': n = ['step', 'stepw', 'stepp', 'stepk', 'steps'][a] || n; q = rnd(.88, 1.12); break; case 'snarl': case 'kill': q *= { 6: 1.32, 12: .7, 13: 1.18 }[a] || 1; break; case 'near': case 'heart': q = 1; break;
       case 'deliver': q = semi([-3, 0, 2, 5, 7][a % 5] + 12 * Math.min(1, Math.floor(a / 5))); break; case 'quota': case 'spok': q = 1.3348; break; case 'horn': q = a < 1 ? 1.19 : 1; len = a || 1.7; break;
       case 'charge': case 'full': case 'ok': case 'no': case 'ui': case 'dome': case 'fail': case 'revive': case 'bell': case 'fuse': case 'sp': case 'whirl': case 'rain': case 'calm': q = 1; break;
+      case 'gx2': n = 'blast'; q *= 1.45; g = .8; break; case 'gx3': n = 'blast'; q *= .72; break; case 'gx4': n = 'fire4'; q *= 1.5; g = .7; break; case 'gx6': n = 'blast'; q *= 1.2; g = .7; break;
       case 'fire2': g = .45 + .55 * a; q *= 1.22 - .24 * a; break; case 'fire5': g = .85 + .15 * a; q *= .9 + .28 * a; break; case 'fire6': g = .7 + .3 * a; q *= 1.08 - .12 * a; break;
       case 'land': g = Math.min(1.3, a / 7 + .3); break; case 'splash': q *= v > 1 ? .85 : v < .6 ? 1.25 : 1; break; case 'egg': q = semi([0, 3, 5, 7][Math.random() * 4 | 0]); break; case 'gull': q = rnd(.9, 1.1); break; case 'creak': q = rnd(.75, 1.1); break;
     }
