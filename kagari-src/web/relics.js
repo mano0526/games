@@ -40,7 +40,7 @@ export const R={
  hyakki:{n:'百鬼の面',r:4,tx:'戦闘の始めに 力 2・堅さ 2。報酬の金が 出なくなる。',on:{fs:(G,p)=>{G.st(p,'str',2);G.st(p,'dex',2)}}},
  // ---- 2人目からの 初期の遺物 ----
  yagen:{n:'古い薬研',r:0,ch:'shikimi',tx:'戦闘の始めに ランダムな小瓶を 1本 手札に加える。',on:{fs:(G,p)=>{p.vq=(p.vq||0)+1},ts:(G,p)=>{if(p.vq){G.vial(p,p.vq);p.vq=0}}}},
- kagefuda:{n:'影の札',r:0,ch:'tobari',tx:'「連」のたびに（このターン 4枚使うごとに）防御 4。',on:{ren:(G,p)=>G.block(p,4,1)}},
+ kagefuda:{n:'影の札',r:0,ch:'tobari',tx:'「連」のたびに（このターン 3枚使うごとに）防御 4。',on:{ren:(G,p)=>G.block(p,4,1)}},
  monkake:{n:'門のかけら',r:0,ch:'iwane',tx:'番の終わりに 防御が 12以上あると 敵全体に 4 ダメージ。',on:{te:(G,p)=>{if(p.block>=12)G.foes().forEach(e=>G.hurt(e,4,p,{th:1}))}}},
  // ---- その人だけの遺物 ----
  hizara:{n:'消えずの火皿',r:2,ch:'igusa',tx:'戦闘の始めに 熱 4。',on:{fs:(G,p)=>G.st(p,'heat',4)}},
