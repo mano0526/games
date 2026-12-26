@@ -382,6 +382,7 @@
       var self = this;
       return sig.createRoom().then(function (room) {
         self.room = room;
+        if (window.NPVoice) window.NPVoice.room(true);
         // 一覧ページの「いま開いている部屋」に出す（netdb.js があるとき）
         if (window.NetDB) self.pub = NetDB.lobby.publish(GAME, room.code, { host: NetDB.name.get() || 'ホスト', n: 1, max: MAX_GUESTS + 1 });
         room.onGuest(function (api) { self.addGuest(api); });
@@ -427,9 +428,10 @@
             var kind = t.receiver && t.receiver.track && t.receiver.track.kind;
             if (kind === 'video' && !g.videoSender) { t.direction = 'sendonly'; g.videoSender = t.sender; t.sender.replaceTrack(self.videoTrack); }
             else if (kind === 'audio' && !g.audioSender) { t.direction = 'sendonly'; g.audioSender = t.sender; if (self.audioTrack) t.sender.replaceTrack(self.audioTrack); }
+            else if (kind === 'audio' && window.NPVoice && !g.voice) { g.voice = t; window.NPVoice.hostGuest(g, t); }
           });
           return pc.createAnswer();
-        }).then(function (ans) { return pc.setLocalDescription(ans); })
+        }).then(function (ans) { return pc.setLocalDescription(window.NPVoice ? { type: ans.type, sdp: stereoSDP(ans.sdp) } : ans); })
           .then(function () { api.sendAnswer({ type: pc.localDescription.type, sdp: pc.localDescription.sdp }); })
           .catch(function (e) { console.warn('[netplay] answer', e); g.state = 'エラー'; UI.refresh(); });
       });
@@ -458,6 +460,7 @@
     drop: function (id) {
       var g = this.guests[id]; if (!g) return;
       delete this.guests[id];
+      if (window.NPVoice && g.voice) window.NPVoice.hostDrop(g);
       try { g.pc.close(); } catch (e) {}
       try { g.api.close(); } catch (e) {}
       if (g.pad) removeVPad(g.pad);
@@ -465,6 +468,7 @@
     },
     guestGone: function (id) { this.drop(id); },
     stop: function () {
+      if (window.NPVoice) window.NPVoice.room(false);
       for (var k in this.guests) this.drop(k);
       if (this.pub) { this.pub.close(); this.pub = null; }
       if (this.room) { try { this.room.close(); } catch (e) {} }
@@ -472,7 +476,16 @@
       if (this.videoTrack) { try { this.videoTrack.stop(); } catch (e) {} this.videoTrack = null; }
     }
   };
+  // 音を 左右つきで 送る（何も書かないと 1つの音に まとめられ、声の 向きが 消える）
+  function stereoSDP(sdp) {
+    return sdp.split(/(?=\r?\nm=)/).map(function (sec) {
+      if (!/^\r?\n?m=audio/.test(sec)) return sec;
+      var m = /a=rtpmap:(\d+) opus\/48000/i.exec(sec); if (!m) return sec;
+      return sec.replace(new RegExp('(a=fmtp:' + m[1] + ' )([^\\r\\n]*)'), function (a, h, prm) { return /stereo=1/.test(prm) ? a : h + prm + ';stereo=1;sprop-stereo=1'; });
+    }).join('');
+  }
   function boostSDP(sdp) {
+    if (window.NPVoice) sdp = stereoSDP(sdp);
     var kb = Math.round(BITRATE / 1000), start = Math.round(kb * 0.6), min = Math.round(kb * 0.25);
     var extra = 'x-google-start-bitrate=' + start + ';x-google-min-bitrate=' + min + ';x-google-max-bitrate=' + kb;
     var sections = sdp.split(/(?=\r?\nm=)/);
@@ -556,6 +569,7 @@
         var pc = self.pc = new RTCPeerConnection({ iceServers: ICE });
         pc.addTransceiver('video', { direction: 'recvonly' });
         pc.addTransceiver('audio', { direction: 'recvonly' });
+        var vt = window.NPVoice ? pc.addTransceiver('audio', { direction: 'sendrecv' }) : null; if (vt) window.NPVoice.guest(pc, vt);
         var dc = self.dc = pc.createDataChannel('in', { ordered: false, maxRetransmits: 0 });
         dc.onopen = function () { self.connected = true; self.startSending(); UI.guestStatus('つながりました'); self.sendQuality(); };
         self.connected = false;
@@ -565,6 +579,7 @@
         uc.onmessage = function (m) { self.onMsg(m.data); };
         var ms = new MediaStream();
         pc.ontrack = function (e) {
+          if (vt && e.transceiver === vt) { window.NPVoice.play(e.track); return; }
           ms.addTrack(e.track);
           try { if (e.receiver && 'jitterBufferTarget' in e.receiver) e.receiver.jitterBufferTarget = 0; } catch (x) {}
           try { if (e.receiver && 'playoutDelayHint' in e.receiver) e.receiver.playoutDelayHint = 0; } catch (x) {}
@@ -581,7 +596,7 @@
           else if (st === 'disconnected') UI.guestStatus('通信が不安定です…');
           else if (st === 'connected') UI.guestStatus('つながりました');
         };
-        return pc.createOffer().then(function (o) { return pc.setLocalDescription(o); })
+        return pc.createOffer().then(function (o) { return pc.setLocalDescription(window.NPVoice ? { type: o.type, sdp: stereoSDP(o.sdp) } : o); })
           .then(function () { s.sendOffer({ type: pc.localDescription.type, sdp: pc.localDescription.sdp }); });
       });
     },
