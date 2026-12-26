@@ -1,6 +1,6 @@
 // ===== 足もとの 草むら：1本ずつの 形を ならべる。人や シマモノが 通ると たおれる =====
 // 株は 目の前の 四角の 中を くり返し 使う（遠ざかった 分が 前へ まわる）。高さと こさは 小さな 地図 uH（1ます CE m、CN×CN）から 読む
-const BL = { low: { s: .34, r: 8.5 }, mid: { s: .27, r: 13 }, high: { s: .235, r: 17 }, n: 7, CN: 72, CE: .6 };
+const BL = { lite: { s: .42, r: 5.5 }, low: { s: .34, r: 8.5 }, mid: { s: .27, r: 13 }, high: { s: .235, r: 17 }, n: 7, CN: 72, CE: .6 };
 const Blade = {
   m: null, q: '', key: null, id: -1,
   u: { uC: { value: new T.Vector3() }, uS: { value: new T.Vector2(1, 1) }, uH: { value: null }, uY: { value: 0 }, uG: { value: new T.Color() }, uT: { value: new T.Color() }, uFt: { value: [0, 1, 2, 3, 4].map(() => new T.Vector4(0, 0, 0, 0)) }, uRg: { value: [0, 1, 2, 3].map(() => new T.Vector4()) }, uWn: { value: 0 }, uWk: { value: 1 } },
@@ -34,8 +34,8 @@ const Blade = {
   map(P, I) {
     const n = BL.CN, c = BL.CE, ci = Math.round(P.x / c), cj = Math.round(P.z / c), K = n / 2 - 1, G = GRASSY[I.id], hf = T.DataUtils.toHalfFloat, d = this.h, bx = I.d.boss; if (this.id !== I.id || this.iy !== I.y) { this.id = I.id; this.iy = I.y; this.reset(); this.u.uY.value = I.y; this.u.uG.value.set(LAND[I.id].c[0]); this.u.uT.value.set(G.c[0]).multiply(this.u.uG.value).multiplyScalar(1.7); } if (ci === this.ci && cj === this.cj && this.key[0] !== -1e9) return; this.ci = ci; this.cj = cj; let ch = 0;
     for (let j = cj - K; j <= cj + K; j++) for (let i = ci - K; i <= ci + K; i++) {
-      const e = ((j % n) + n) % n * n + ((i % n) + n) % n, k = (i + 2000) * 5000 + j + 2000; if (this.key[e] === k) continue; this.key[e] = k; ch = 1; const x = (i + .5) * c, z = (j + .5) * c, lx = x - I.cx, lz = z - I.cz, y = W.lh(I, lx, lz); let g = 0, f = 0; if (y > 1.9) { f = fbm(x * .09, z * .09, 7, 2); g = (G.d === undefined ? 1 : G.d) * this.gw(I, lx, lz) * smooth(1.9, 2.5, y) * lerp(G.lim < .4 ? .62 : 0, 1, smooth(G.lim - .16, G.lim + .1, f)) * smooth(11, 14, Math.hypot(lx - bx[0], lz - bx[1])); if (g > .05 && (Base.list.length && Base.blocked(x, z) || Game.mouths.some(m => dist2(x, z, m.pos.x, m.pos.z) < 2.2))) g = 0; if (g > .05) g *= Tado.tram(x, z); } if (g < .03 && y > .35) { g = Ishi.w(I, lx, lz, y, fbm(x * .09, z * .09, 7, 2)); if (g > .03 && Base.list.length && Base.blocked(x, z)) g *= .2; g = -g; } d[e * 4] = hf(y); d[e * 4 + 1] = hf(g); d[e * 4 + 2] = hf(smooth(G.lim, G.lim + .3, f)); d[e * 4 + 3] = hf(fbm(x * .23, z * .23, 11, 2));
-    } if (ch) this.tx.needsUpdate = true;
+      const e = ((j % n) + n) % n * n + ((i % n) + n) % n, k = (i + 2000) * 5000 + j + 2000; if (this.key[e] === k) continue; this.key[e] = k; ch = 1; const x = (i + .5) * c, z = (j + .5) * c, lx = x - I.cx, lz = z - I.cz, y = W.lh(I, lx, lz); let g = 0, f = 0; if (y > 1.9) { f = fbm(x * .09, z * .09, 7, 2); g = (G.d === undefined ? 1 : G.d) * this.gw(I, lx, lz) * smooth(1.9, 2.5, y) * lerp(G.lim < .4 ? .62 : 0, 1, smooth(G.lim - .16, G.lim + .1, f)) * smooth(11, 14, Math.hypot(lx - bx[0], lz - bx[1])); if (g > .05 && (Base.list.length && Base.blocked(x, z) || Game.mouths.some(m => dist2(x, z, m.pos.x, m.pos.z) < 2.2))) g = 0; if (g > .05) g *= Tado.tram(x, z); } if (g < .03 && y > .35) { g = Ishi.w(I, lx, lz, y, fbm(x * .09, z * .09, 7, 2)); if (g > .03 && Base.list.length && Base.blocked(x, z)) g *= .2; g = -g; } d[e * 4] = hf(y); d[e * 4 + 1] = hf(g); this.d[e * 4] = y; this.d[e * 4 + 1] = g; d[e * 4 + 2] = hf(smooth(G.lim, G.lim + .3, f)); d[e * 4 + 3] = hf(fbm(x * .23, z * .23, 11, 2));
+    } if (ch) { this.tx.needsUpdate = true; this.mv = (this.mv || 0) + 1; }
   },
   gw(I, lx, lz) { const S = I.S, N = I.N, c = 2 * S / N, i = Math.round((lx + S) / c), j = Math.round((lz + S) / c); return i < 0 || j < 0 || i > N || j > N ? 0 : clamp(I.wt[(j * (N + 1) + i) * 4] * 1.25, 0, 1); },
   tick(dt) {
