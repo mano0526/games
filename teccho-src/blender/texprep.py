@@ -16,4 +16,5 @@ def one(n):
     else: al=h if h is not None else np.full((H,W),128,np.uint8); lo,hi=np.percentile(al,[1,99]); al=np.clip((al.astype(np.float32)-lo)/(hi-lo+1e-3),0,1)*255
     A=np.dstack([c*255,al]).round().clip(0,255).astype(np.uint8); cv2.imwrite(f'{O}/{n}_c.png',A); B=np.dstack([ro,nn[...,1],nn[...,2],a if a is not None else np.full((H,W),255,np.uint8)]); cv2.imwrite(f'{O}/{n}_n.png',B)
     s=cv2.resize(A,(1024,1024),interpolation=cv2.INTER_AREA); cv2.imwrite(f'{O}/{n}_1k.png',s); sc=cv2.resize(cv2.dilate(A,None) if 0 else A,(512,512),interpolation=cv2.INTER_AREA)
-with ThreadPoolExecutor(4) as e: list(e.map(one,L))
+NW=[n for n in L if not os.environ.get('NEW') or n in os.environ['NEW'].split(',')]
+with ThreadPoolExecutor(4) as e: list(e.map(one,NW))

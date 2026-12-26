@@ -24,6 +24,8 @@ export const TRIALS=[
   tick(T){const M=T.M;for(const f of M.f)if(f.i)quick(f);if(M.bell.cd>150)M.bell.cd=150;},ev(e,T){if(e.k==='bell')T.by=e.f;if(e.k==='bellhit'&&e.f&&T.by===0)T.add();}},
  {k:'dare',n:'崖ぎわの挑発',d:'守り中に 上で 挑発。左の崖と 右の崖で かわりばんこに 4回 やりきる',tip:'反対の 崖ぎわで！',unit:'回',need:4,lim:60,star:[17,28],st:2,foes:[{cpu:2}],
   tick(T){quick(T.M.f[1]);},ev(e,T){if(e.k==='taunt'&&e.f===0&&e.ok){const s=Math.sign(e.x);if(e.edge>.25&&s!==T.sd){T.sd=s;T.add();}else T.say();}}},
+ {k:'wind',n:'谷風のり',d:'赤い布が はためく側の 崖の外で 風に のり、台へ もどる。左右 かわるがわる 5回',tip:'赤い布が はためく側へ！',unit:'回',need:5,lim:60,star:[20,32],st:3,foes:[],
+  tick(T){const M=T.M,f=me(T),h=M.S.wind.per/2;if(f.st==='respawn'||f.st==='out')T.r=0;if(T.r&&f.ground!==null){T.r=0;T.add();M.t+=Math.max(0,h-1-M.t%h);}},ev(e,T){if(e.k==='ride'&&!e.f)T.r=1;}},
  {k:'crowd',n:'3人がかり',d:'手を組んだ3人を 合わせて 5回 場外へ',unit:'人',need:5,lim:120,star:[45,75],st:0,foes:[{cpu:1},{cpu:1},{cpu:1}],team:1,items:1,
   tick(T){for(const f of T.M.f)if(f.i){quick(f);if(f.st!=='respawn')f.hibi=Math.max(f.hibi,55);}},ev(e,T){if(e.k==='ko'&&e.f&&e.by===0)T.add();}}];
 export class Trial{

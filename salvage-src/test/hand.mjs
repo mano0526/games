@@ -1,0 +1,4 @@
+// 道具の配り方の たしかめ。node hand.mjs：4人が 別々・同じ人に 続けて来ない・1つの組は 4つ・近い道具と遠い道具が入る・8つが かたよらず出る
+import { dealt, setOf, mystery, NEAR, FAR } from './src/hand.js';
+let bad = 0, my = 0; const c = Array(12).fill(0); for (let s = 1; s <= 4000; s++) { const m = mystery(s); my += m; const L = [...Array(12).keys()].map(w => dealt(s, w)); L.forEach((d, w) => { if (new Set(d).size !== 4) bad++; if (w) d.forEach((x, i) => { if (x === L[w - 1][i] && w % 4) bad++; }); }); for (let i = 0; i < 4; i++) if (new Set([0, 1, 2].map(w => L[w][i])).size !== 3) bad++; const S = setOf(s); if (!m) { if (new Set(L.slice(0, 4).flat()).size !== 4) bad++; if (!S.some(x => NEAR.includes(x)) || !S.some(x => FAR.includes(x))) bad++; } S.forEach(x => c[x]++); }
+console.log('まちがい', bad, '？の割合', (my / 40).toFixed(1) + '%', '出た数', c.join(' '));

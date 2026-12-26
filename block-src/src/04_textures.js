@@ -209,6 +209,8 @@ function buildTextures() {
     p.blot(CP(['#c23a30', '#b8332a', '#cc4338', '#bd372d']), 4);
     for (const [x, y, w, h] of [[2, 2, 3, 2], [10, 1, 2, 2], [6, 6, 3, 3], [12, 8, 2, 2], [1, 10, 2, 2], [5, 12, 2, 2], [10, 12, 3, 2]]) { p.rect(x, y, w, h, C('#f6ece6')); p.px(x + w - 1, y + h - 1, C('#dccbc2')); }
   });
+  newTex('hikari_kasa', p => { p.blot(CP(['#1f7f8c', '#2a94a0', '#1a6c7c', '#259aa6']), 4); for (const [x, y, w] of [[2, 2, 3], [10, 1, 2], [6, 6, 3], [12, 9, 2], [1, 10, 2], [6, 12, 3]]) { p.rect(x, y, w, w, C('#8ff6ea')); p.px(x, y, C('#e6fffb')); p.px(x + w - 1, y + w - 1, C('#4fc9c4')); } });
+  newTex('hikari_hida', p => { for (let x = 0; x < 16; x++) for (let y = 0; y < 16; y++) p.px(x, y, C(x % 3 === 0 ? '#2f8f98' : x % 3 === 1 ? '#8fe8de' : '#5cc6c2')); });
   newTex('mush_stem', p => {
     for (let x = 0; x < 16; x++) { const c = C(['#d9ccb4', '#cfc2a9', '#e3d7c0', '#d9ccb4'][Math.floor(p.rng() * 4)]); for (let y = 0; y < 16; y++) p.px(x, y, p.rng() < 0.12 ? C('#c4b69c') : c); }
     p.dash(4, 1, C('#b5a78c'));
@@ -459,6 +461,41 @@ function buildTextures() {
     for (let i = 0; i < 16; i++) { p.px(i, 0, C('#f6feff')); p.px(0, i, C('#f6feff')); p.px(i, 15, C('#7fc6dc')); p.px(15, i, C('#7fc6dc')); }
     for (let i = 3; i < 13; i++) { p.px(i, i, C('#ffffff')); p.px(15 - i, i, C('#9adbee')); }
   });
+  // ---- からくり ----
+  for (const [k, c] of [['k_on', ['#7dffd8', '#b6ffee', '#5cf0c4']], ['k_off', ['#2d5a54', '#35675f', '#254b46']], ['k_red', ['#b5382c', '#c8463a', '#9c2c22']], ['k_dark', ['#4a4c52', '#54565c', '#424449']]]) newTex(k, p => p.speckle(CP(c)));
+  newTex('hibiki_on', p => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) p.px(x, y, C((x + y) % 4 < 2 ? '#8effe0' : '#4fe0bb')); });
+  newTex('hibiki_off', p => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) p.px(x, y, C((x + y) % 4 < 2 ? '#3a6f68' : '#28504b')); });
+  const edge = (p, l, d) => { for (let i = 0; i < 16; i++) { p.px(i, 0, l); p.px(0, i, l); p.px(i, 15, d); p.px(15, i, d); } };
+  newTex('fumiita', p => { p.copy('stone'); for (let i = 1; i < 15; i++) { p.px(i, 1, C('#b2b4b9')); p.px(1, i, C('#b2b4b9')); p.px(i, 14, C('#5c5e63')); p.px(14, i, C('#5c5e63')); } p.rect(5, 6, 2, 4, C('#6a6c71')); p.rect(9, 6, 2, 4, C('#6a6c71')); });
+  newTex('kara_side', p => { p.copy('stone'); for (let x = 0; x < 16; x++) { p.px(x, 14, C('#b6b8bc')); p.px(x, 15, C('#707277')); } });
+  // 石の皿に 矢じるし（上＝力の出る向き）。はんてん石は「さかさ」の太陽と月の印、おくれ石は めもり
+  const slab = (p) => { p.copy('stone'); edge(p, C('#b6b8bc'), C('#606267')); };
+  for (const s of ['on', 'off']) {
+    const c = C(s === 'on' ? '#7dffd8' : '#2f5f58');
+    newTex('hanten_' + s, p => { slab(p); p.rect(7, 1, 2, 4, c); p.rect(5, 6, 6, 4, C('#3a3c42')); p.rect(7, 12, 2, 3, c); for (const [x, y] of [[6, 11], [9, 11], [5, 12], [10, 12]]) p.px(x, y, C('#d8453a')); });
+    newTex('okure_' + s, p => { slab(p); p.rect(7, 1, 2, 14, c); for (const y of [5, 7, 10, 13]) { p.rect(4, y, 2, 1, C('#e8d9a8')); p.rect(10, y, 2, 1, C('#e8d9a8')); } });
+    newTex('yorumi_' + s, p => { p.rect(0, 0, 16, 16, C('#5c4022')); for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) p.rect(1 + x * 5, 1 + y * 5, 4, 4, C(s === 'on' ? ((x + y) & 1 ? '#5a78d8' : '#6e8cf0') : ((x + y) & 1 ? '#c9b98a' : '#d8caa0'))); if (s === 'on') for (const [x, y] of [[6, 5], [7, 4], [6, 6], [6, 7], [7, 8], [8, 9], [9, 9], [8, 3], [7, 7], [7, 5], [7, 6]]) p.px(x + 1, y + 1, C('#fff2b0')); else p.rect(6, 6, 4, 4, C('#ffe9a0')); });
+    newTex('mihari_' + s, p => { p.copy('cobble'); edge(p, C('#a8aaaf'), C('#4c4e53')); p.rect(2, 5, 12, 6, C('#2a2b30')); p.rect(3, 4, 10, 1, C('#2a2b30')); p.rect(3, 11, 10, 1, C('#2a2b30')); if (s === 'on') { p.rect(5, 5, 6, 6, C('#ff5a3a')); p.rect(6, 6, 3, 3, C('#ffd0a0')); p.rect(7, 5, 2, 6, C('#5a0c06')); } else { p.rect(3, 7, 10, 1, C('#8a8c91')); p.rect(4, 8, 8, 1, C('#5c5e63')); } });
+  }
+  newTex('yorumi_side', p => { p.copy('planks_spruce'); for (let x = 0; x < 16; x++) p.px(x, 10, C('#8a6a3e')); });
+  newTex('mihari_top', p => { p.copy('cobble'); edge(p, C('#a8aaaf'), C('#4c4e53')); });
+  for (const on of [0, 1]) newTex(on ? 'k_lamp_on' : 'k_lamp', p => { p.blot(CP(on ? ['#ffd98a', '#ffe7a8', '#fff3cc', '#ffcf70'] : ['#5e4a30', '#6b5536', '#533f28', '#76603e']), 4); edge(p, C('#8a6a3e'), C('#4a3720')); for (const [x, y] of [[1, 1], [14, 1], [1, 14], [14, 14]]) p.px(x, y, C('#c9a24a')); for (let i = 1; i < 15; i++) { p.px(i, 7, C(on ? '#d99a3a' : '#443320')); p.px(7, i, C(on ? '#d99a3a' : '#443320')); } });
+  for (const k of ['stone_bricks', 'planks_oak', 'cobble']) {   // かくし壁：よく見ると 四すみに 小さな くさび
+    newTex('kabe_' + k, p => { p.copy(k); for (const [x, y] of [[1, 1], [14, 1], [1, 14], [14, 14]]) { const q = p.get(x, y); p.px(x, y, [q[0] * 0.62, q[1] * 0.62, q[2] * 0.62]); } });
+    newTex('kabe_o_' + k, p => { p.copy(k); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (Math.min(x, 15 - x) + Math.min(y, 15 - y) > 3) p.clr(x, y); });
+  }
+  newTex('uchidashi', p => { p.copy('stone'); edge(p, C('#c2c4c8'), C('#5a5c61')); p.rect(4, 4, 8, 8, C('#6a6c71')); p.rect(5, 5, 6, 6, C('#17181b')); p.rect(7, 5, 2, 6, C('#3a3c42')); for (const [x, y] of [[2, 2], [13, 2], [2, 13], [13, 13]]) p.px(x, y, C('#4a4c52')); });
+  newTex('otobako', p => { p.copy('planks_walnut'); edge(p, C('#a87a4a'), C('#3e2814')); for (const y of [5, 7, 9, 11]) p.rect(4, y, 8, 1, C('#24160a')); });
+  newTex('otobako_top', p => { p.copy('planks_walnut'); edge(p, C('#a87a4a'), C('#3e2814')); p.rect(5, 9, 3, 3, C('#f0d890')); p.rect(7, 4, 1, 6, C('#f0d890')); p.rect(8, 4, 3, 1, C('#f0d890')); p.rect(10, 5, 1, 2, C('#f0d890')); });
+  for (const [k, c] of [['momo', ['#e8628e', '#f58fb0', '#c8466e', '#ffc2d2']], ['ki', ['#e8a82a', '#f5c95a', '#c2811a', '#ffe9a0']], ['mura', ['#8e52c4', '#b07ee0', '#6e3aa0', '#d6b4f5']], ['ao', ['#2f8fc4', '#5ab8e0', '#1f6a9c', '#a8e6f7']]]) newTex('sango_' + k, p => { const q = CP(c); p.blot(q.slice(0, 3), 2); for (let i = 0; i < 7; i++) { const x = Math.floor(p.rng() * 14), y = Math.floor(p.rng() * 14); p.px(x, y, q[3]); p.px(x + 1, y, q[2]); p.px(x, y + 1, q[2]); p.px(x + 1, y + 1, q[0]); } });
+  newTex('tomo_side', p => { p.copy('stone_bricks'); p.mul(0.82); for (let x = 0; x < 16; x++) { p.px(x, 3, C('#c9a24a')); p.px(x, 4, C('#8a6a2a')); p.px(x, 14, C('#c9a24a')); } });
+  newTex('tomo_top', p => { p.copy('stone'); p.mul(0.8); edge(p, C('#c9a24a'), C('#8a6a2a')); for (let i = 2; i < 14; i++) { p.px(i, 2, C('#c9a24a')); p.px(i, 13, C('#8a6a2a')); p.px(2, i, C('#c9a24a')); p.px(13, i, C('#8a6a2a')); } });
+  newTex('tomo_coal', p => { p.speckle(CP(['#ff9a3a', '#e8622a', '#ffd27a', '#7a2a14', '#c8461e'])); });
+  { const add = (n, rows, pal) => newTex(n, p => p.d.set(sprite(rows, P(pal))));
+    add('hibiki_i', ['', '', '....aaaaaa......', '...abbbbbba.....', '..abaaaaaaba....', '..aba....aba....', '..aba.aa.aba....', '..aba.abaaba....', '..aba..aaaba....', '..abaaaaaaba....', '...abbbbbbaaa...', '....aaaaaaabba..', '..........aabba.', '............aac.', '.............cc.'], { a: '#28504b', b: '#6fe0c4', c: '#c9cdd4' });
+    add('tomo_i', ['.......y........', '......yoy.......', '.....yoooy......', '....yoowooy.....', '....yowwwoy.....', '....yowwwoy.....', '..ggggggggggg...', '..gsssssssssg...', '...sSsSsSsSs....', '....ggggggg.....', '......sSs.......', '......sSs.......', '......sSs.......', '....ggggggg.....', '...sSsSsSsSs....', '................'], { y: '#e8622a', o: '#ff9a3a', w: '#ffe9a0', g: '#c9a24a', s: '#7e8085', S: '#5c5e63' });
+    add('lever_i', ['', '..........rr....', '.........rRr....', '.........rr.....', '........ht......', '.......ht.......', '......ht........', '......ht........', '.....ht.........', '.....ht.........', '..dddhtddddd....', '..dcccccccgd....', '..dcgcccgccd....', '..dccccgcccd....', '..dddddddddd....'], { r: '#8a2018', R: '#e8604a', h: '#8f6d40', t: '#5c4327', d: '#55575c', c: '#8f9195', g: '#74767b' });
+    add('button_i', ['', '', '', '', '....dddddddd....', '...dkkkkkkkkd...', '...dkllllllkd...', '...dklccccskd...', '...dklccccskd...', '...dkssssskkd...', '...dkkkkkkkkd...', '....dddddddd....'], { d: '#2e3034', k: '#4a4c52', l: '#b6b8bc', c: '#8f9195', s: '#6a6c71' }); }
   // ---- かざり ----
   newTex('hay_side', p => {
     const st = CP(['#d9b13c', '#c99f30', '#e6c24e', '#b88d25']);
@@ -732,6 +769,7 @@ function buildIcons() {
   S(I.raw_chicken, R_DRUM, { m: '#f2b8a6', l: '#f9d5c8', d: '#b0705f', b: '#f2efe6' });
   S(I.cooked_chicken, R_DRUM, { m: '#c98a45', l: '#e0aa66', d: '#7a4d20', b: '#f2efe6' });
   S(I.feather, ['', '...........dd...', '.........ddlld..', '........dllllmd.', '.......dlllmmd..', '......dlllmmd...', '.....dllmmmd....', '....dllmmmd.....', '....dlmmdd......', '...dqmdd........', '..dq.d..........', '.dq.............', '.q..............', '', '', ''], { l: '#ffffff', m: '#d9dde3', d: '#9aa1ab', q: '#c9c0a8' });
+  S(I.hachimitsu, ['', '', '.....tttttt.....', '....tTTTTTTt....', '.....dddddd.....', '....dllmmmmd....', '...dlwlmmmmsd...', '...dlwmmmmmsd...', '...dlwppppmsd...', '...dlmppppmsd...', '...dlmppppmsd...', '...dmmmmmmssd...', '....dmmmsssd....', '.....dddddd.....'], { t: '#7a5230', T: '#b07c46', d: '#8a5208', l: '#ffd66a', m: '#f2a722', s: '#d1850f', w: '#fff4cc', p: '#f7ecd0' });
   S(I.bowl, R_BOWL, { m: '#8a6238', l: '#5e4124', s: '#6e4c29', d: '#3d2a16' });
   const stew = R_BOWL.slice(); stew[7] = '.dllxllllxllllld'; stew[5] = '......w...w.....'; stew[4] = '.......w...w....';
   S(I.mushroom_stew, stew, { m: '#8a6238', l: '#b5651d', s: '#6e4c29', d: '#3d2a16', x: '#d63a2f', w: '#e8e8e8' });
@@ -763,6 +801,39 @@ function buildIcons() {
     S(I.glass_bottle, R_BOTTLE, { d: '#7f9aa8', c: '#b08a5a', g: '#d6ecf4', f: '#eaf6fa', l: '#ffffff' });
     S(I.water_bottle, R_BOTTLE, { d: '#7f9aa8', c: '#b08a5a', g: '#d6ecf4', f: '#3f76e4', l: '#8fb4ff' });
     for (const k in POTIONS) { const c = C(POTIONS[k][1]), hx = (v) => '#' + v.map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join(''); S(I['potion_' + k], R_BOTTLE, { d: '#7f9aa8', c: '#b08a5a', g: '#d6ecf4', f: POTIONS[k][1], l: hx([c[0] * 0.5 + 128, c[1] * 0.5 + 128, c[2] * 0.5 + 128]) }); } }
+  // ---- 釣り ----
+  S(I.rod, ['', '.............hs.', '............hhs.', '...........hh.s.', '..........hh..s.', '.........hh...s.', '........hh....s.', '.......hh.....s.', '......hh......s.', '.....hh......rr.', '....kHk......ww.', '...kHkk.......j.', '..HH.k......j.j.', '.HH..........jj.', '.H..............', ''], { h: '#b08a4a', H: '#6e4c29', k: '#8c9096', s: '#e8ecee', r: '#d8362c', w: '#f6f2ea', j: '#9da1a8' });
+  S(I.rod_h, ['..............h.', '.............hh.', '............hh..', '...........hh...', '..........hh....', '.........hh.....', '........hh......', '.......hh.......', '......hh........', '.....hh.........', '....kHk.........', '...kHkk.........', '..HH.k..........', '.HH.............', '.H..............', ''], { h: '#b08a4a', H: '#6e4c29', k: '#8c9096' });
+  { const F1 = ['', '', '', '......aa........', '....ddhhdd......', '..ddhhhhhhdd..dd', '.dhhhshhshhhddad', 'dhkhhhshhhhhhaad', 'dmmmmmmmmmmmmad.', '.dllllllllllddad', '..ddllllllldd.dd', '....dddddda.....', '.......a........'];
+    const F2 = ['', '', '.....aaaa.......', '....dhhhhda.....', '...dhhhhhhda..dd', '..dhhhshhhhd.dad', '.dhkhhhhshhhdaad', '.dhhhhshhhhhhad.', 'dmmmmmmmmsmmmad.', '.dmmmmmmmmmmdaad', '..dllllllllld.ad', '...dlllllllda.dd', '....ddllldd.....', '......aaa.......'];
+    const F3 = ['', '', '', '.......a........', '......aa......dd', '...dddddddd..dad', '.ddhhhhhhhhddad.', 'dhkhhhhhhhhhhad.', 'dhhhhhhhhhhhhad.', 'dmmsmsmsmsmmmad.', '.dllllllllldddad', '..ddlllllldd..dd', '....ddddddaa....', '........a.......'];
+    const F4x = ['', '', '', '', '....ddddd.......', '..ddhhhhhdaaa...', '.dhkhhhhhhhddddd', 'dhhhhshhhshhhhad', 'ddmmmmmmmmmmhaad', 'w.dllllllllllddd', '.wddlllldddddd..', 'w...dddd........', '.w..............'];
+    const D = '#23303a';
+    S(I.aji, F1, { d: '#3a4650', h: '#6f93a8', m: '#e2c65a', l: '#e8eef0', a: '#c9a24a', k: '#101418', s: '#87abbd' }); S(I.saba, F1, { d: '#1f3440', h: '#3a7f8c', m: '#9cc3c8', l: '#f0f4f2', a: '#5a8894', k: '#101418', s: '#163c48' });
+    S(I.ayu, F1, { d: '#4a5230', h: '#8f9f5a', m: '#cfd6a0', l: '#f2f0d8', a: '#e0b84a', k: '#101418', s: '#a8b670' }); S(I.iwana, F1, { d: '#3a3226', h: '#7a6a50', m: '#b88a5a', l: '#ead0a0', a: '#d8763a', k: '#101418', s: '#f0e6cc' });
+    S(I.medaka, F1, { d: '#1b6a72', h: '#4fd8d0', m: '#a8fff0', l: '#e6fffb', a: '#7af0e0', k: '#0b2a30', s: '#c8fff6' });
+    S(I.tai, F2, { d: '#8a2a26', h: '#e8605a', m: '#f08a7e', l: '#fbd8cc', a: '#c9413a', k: '#16100e', s: '#7fc8f0' }); S(I.funa, F2, { d: '#3f4228', h: '#7d8450', m: '#a3a874', l: '#d8d8b0', a: '#5e6238', k: '#101208', s: '#979e66' });
+    S(I.koi, F2, { d: '#7a5a4a', h: '#f6f2ea', m: '#f6f2ea', l: '#ffffff', a: '#e8e0d4', k: '#1a1410', s: '#e0482c' }); S(I.fugu, F2, { d: '#4a4030', h: '#9a8a5e', m: '#d8c890', l: '#fdfaf0', a: '#e0a83a', k: '#0c0a08', s: '#3c3424' });
+    S(I.nijiuo, F2, { d: '#4a3a7a', h: '#7a8cf0', m: '#6ae0a0', l: '#ffe27a', a: '#ff7ab0', k: '#14102a', s: '#ff9a6a' });
+    S(I.katsuo, F3, { d: '#1c2638', h: '#3a5080', m: '#8fa0b8', l: '#eef0f2', a: '#4a5e88', k: '#080c14', s: '#33415c' }); S(I.maguro, F3, { d: '#101a30', h: '#263c70', m: '#6a84b0', l: '#dfe6ee', a: '#f0c43a', k: '#04060c', s: '#8fa6cc' });
+    S(I.namazu, F4x, { d: '#26241e', h: '#4e4a3c', m: '#76705a', l: '#c9c0a0', a: '#5e5846', k: '#e8d86a', s: '#3a362c', w: '#4e4a3c' }); S(I.tsukiuo, F3, { d: '#5a5a8a', h: '#c8d0f8', m: '#eef0ff', l: '#fffbe0', a: '#a8b0f0', k: '#2a2a50', s: '#fff0a0' });
+    S(I.yakizakana, F1, { d: '#4a2a14', h: '#a8662e', m: '#c98a48', l: '#e8bc7a', a: '#7a451e', k: '#1c0e06', s: '#5e3416' }); S(I.ooyaki, F3, { d: '#4a2a14', h: '#b06a30', m: '#d09450', l: '#f0c888', a: '#7a451e', k: '#1c0e06', s: '#5e3416' }); }
+  { const us = R_BOWL.slice(); us[7] = '.dllxllwllllglld'; us[5] = '......w...w.....'; us[4] = '.......w...w....'; S(I.ushio, us, { m: '#8a6238', l: '#e8d8a0', s: '#6e4c29', d: '#3d2a16', x: '#f08a2e', w: '#ffffff', g: '#6fae3a' }); }
+  { const G = { d: '#3a2413', w: '#8a5a30', c: '#d0ab72', C: '#a88350', r: '#efe0b4', R: '#a83a30', q: '#7c2620', i: '#c8ccd2', j: '#3fae6c', J: '#8ff0b0' }; S(I.shoiko, ['.....dddddd.....', '...ddRRRRRRdd...', '...dqRRRRRRqd...', '..wddddddddddw..', '..wdccccccccdw..', '..wrrrrrrrrrrw..', '..wdccccccccdw..', '..wdccccccCCdw..', '..wdccccccCCdw..', '..wdccccccCCdw..', '..wrrrrrrrrrrw..', '..wdcccccCCCdw..', '..wdcccCCCCCdw..', '..wddddddddddw..', '..w..........w..', '................'], G); S(I.shoiko2, ['.....dddddd.....', '...ddRRRRRRdd...', '...dqRRRRRRqd...', '..wddddddddddw..', '..wdccccccccdw..', '..wrrrrrrrrrrw..', '..wdccccccccdw..', '..wdcciiicCCdw..', '..wdcciiicCCdw..', '..wdccccccCCdw..', '..wrrrrrrrrrrw..', '..wdcccccCCCdw..', '..wdcccCCCCCdw..', '..wddddddddddw..', '..w..........w..', '................'], G); S(I.shoiko3, ['.....dddddd.....', '...ddRRRRRRdd...', '...dqRRRRRRqd...', '..wddddddddddw..', '..wdccccccccdw..', '..wrrrrrrrrrrw..', '..wdccccccccdw..', '..wdccjJjcCCdw..', '..wdccjJjcCCdw..', '..wdccccccCCdw..', '..wrrrrrrrrrrw..', '..wdcccccCCCdw..', '..wdcccCCCCCdw..', '..wddddddddddw..', '..w..........w..', '................'], G); }
+  S(I.oyakata, ['.....ooooo......', '...oorrrrroo....', '..osssllllsso...', '.osslllllldsso..', '.oo..oggogdlsso.', '......ggg.odlso.', '.....owgo..olso.', '.....owo...olso.', '....owo.....oso.', '...owo......oso.', '...owo.......o..', '..orro..........', '..owo...........', '.orro...........', '.owo............', '..o.............'], { o: '#15100c', s: '#6d7480', l: '#c3cbd6', d: '#4b515c', g: '#e2b33c', w: '#8a5a30', r: '#a83a30' });
+  S(I.utsushi, ['', '', '.....oooo.......', '.oo.ommmmo......', 'orrooooooooooo..', 'owwwwwwwwwwwwwo.', 'owlllooooolllwo.', 'owwwosssssowwwo.', 'okkosgggggsokko.', 'okkosgwgggsokko.', 'okkosgggggsokko.', 'okkosgggggsokko.', 'odddosssssodddo.', 'oddddooooodddo..', '.oooooooooooo...', ''], { o: '#1c1812', w: '#a8703c', l: '#c98f52', k: '#5b3a1e', d: '#7d4f28', s: '#c9ced6', g: '#3f6f9c', m: '#d9b44a', r: '#c0392b' });
+  S(I.sashigane, ['', '..ooo...........', '.olsdo..........', '.olkdo..........', '.olsdo..........', '.olsdo..........', '.olkdo..........', '.olsdo..........', '.olsdo..........', '.olkdo..........', '.olsdoooooooooo.', '.olssssssssssso.', '.owwwkssksskssdo', '.owrrdddddddddo.', '..ooooooooooooo.', ''], { o: '#1c1812', s: '#c9b98a', l: '#f2e8c4', d: '#94835a', k: '#3a3022', w: '#a8703c', r: '#6e4422' });
+  S(I.kazakiri, ['', '.............oo.', '............ohb.', '...........ohbo.', '..........ohbo..', '.........ohbo...', '........ohbo....', '.......ohbo.....', '......ohbo......', '..g..ohbo.......', '..gg.obo........', '...ggog.........', '...ogg..........', '..oro.gg........', '.oro............', '.oo.............'], { o: '#1f4a44', h: '#eafff8', b: '#6fd8c0', g: '#e0b040', r: '#a03a3a' });
+  S(I.oozuchi, ['', '....oooooooo....', '...ohhssssddo...', '..ohhsssmsdddo..', '..ohssmsssddho..', '..osssssmsdddo..', '..omsssssdmddo..', '...odddddddoo...', '....ooowwoo.....', '.......wr.......', '......wr........', '......wr........', '.....wr.........', '.....wr.........', '....gg..........', ''], { o: '#2c2824', h: '#c8c0b2', s: '#928a7e', m: '#6a8a4a', d: '#5e574e', w: '#a87a48', r: '#6a4826', g: '#d8a030' });
+  S(I.hoshigari, ['', '.....oooooo.....', '...oohhhhhboo...', '..ohhbbbbbbbbo..', '.ohbooooooobbo..', '.obo......orwo..', '.oo.......wro...', '.........wro....', '........wro.....', '.......yro......', '......wro.......', '.....wro........', '....wro.........', '...wro..........', '...oo...........', ''], { o: '#1c1430', h: '#f4ecff', b: '#a884f0', w: '#6a5a8a', r: '#40325e', y: '#ffe06a' });
+  for (const d of DISHES) {   // 料理：わんと 皿の 2つの形に、色だけ 変える
+    const bowl = ['', '', '......w..w......', '.....w..w.......', '......w..w......', '.....abtabt.....', '...ddsatssbtdd..', '..dssbssatssasd.', '..dsatssbssbssd.', '..dddddddddddd..', '..dlmmmmmmmmnd..', '...dmmmmmmmnd...', '....dmmmmmnd....', '.....dddddd.....', '', ''];
+    const plate = ['', '', '', '.......tt.......', '......bttb......', '....sbbbbbbs....', '...sbbabbabbs...', '...sabbbbbbas...', '...ssaaaaaass...', '...sbbbbbbbbs...', '..dsssssssssddd.', '.dwwwwwwwwwwwmd.', '..ddmmmmmmmmdd..', '....dddddddd....', '', ''];
+    S(I[d.k], d.b ? plate : bowl, d.b ? { s: d.p[0], a: d.p[1], b: d.p[2], t: d.p[3], w: '#f4f0e6', m: '#b8b2a4', d: '#4a4238' } : { s: d.p[0], a: d.p[1], b: d.p[2], t: d.p[3], l: '#b88a58', m: '#8a5c34', n: '#64401f', d: '#3a2412', w: '#dfe6ea' });
+  }
+  S(I.takara_map, ['', '..dddd....dddd..', '.dlllmddddmlld..', '.dllllmmmmllld..', '.dlgglllllllld..', '.dlgggllllblld..', '.dllgglllbbbld..', '.dlllllkllblld..', '.dllkklklllmld..', '.dlklllllrlrld..', '.dlkmlllllrlld..', '.dllklllkrlrld..', '.dlllkkkllllld..', '.dmlldddddmlld..', '..ddd.....ddd...'], { d: '#6a4a24', l: '#e6cf9a', m: '#c4a468', g: '#7aa05a', b: '#5a96b8', k: '#7a5a34', r: '#c8302a' });
+  S(I.shio_mamori, ['......kk........', '.....k..k.......', '.....k..k.......', '......kk........', '....dddddd......', '...dlaaaamd.....', '..dlaawwaamd....', '..daawbbwaad....', '..dawbbbbwad....', '..dawbwbbwad....', '..daawbbwaad....', '..dmaawwaamd....', '...dmaaaamd.....', '....dddddd......', '......rr........', '......rr........'], { d: '#123e5c', l: '#8fe0f5', a: '#2f8fc4', m: '#1f6a9c', w: '#f4fbff', b: '#5ad0e0', k: '#c8a24a', r: '#c8302a' });
+  S(I.nagagutsu, ['', '', '....dddddd......', '....dllmmd......', '....dlmmmd......', '....dlmmmd......', '....dlmmmd......', '....dlmmsd......', '....dlmmsd......', '....dlmmmddd....', '....dlmmmmmmdd..', '....dmmmmmmmmsd.', '....dssssssssd..', '....dddddddddd..'], { d: '#2a2018', l: '#8a6a48', m: '#6a4e34', s: '#4a3624' });
   // ---- 弓矢と盾 ----
   S(I.bow, ['', '.........HHHHH', '.......HHhhhs', '......Hhh..s', '.....Hhh..s', '....Hhh..s', '....Hh..s', '...Hhh.s', '...Hh.s', '..Hh.s', '..Hhs', '..Hh', '..H', '', '', ''], { h: '#9a7040', H: '#6e4c29', s: '#eeeee6' });
   S(I.bow_p1, ['', '.........HHHHH', '..tt...HHhhhs', '..tt..Hhh...s', '....aHhh....s', '....Hah....s', '....Hha...s', '...Hhh.a..s', '...Hh...a.s', '..Hh....sw', '..Hh..ss', '..Hhss', '..Hs', '', '', ''], { h: '#9a7040', H: '#6e4c29', s: '#eeeee6', a: '#c9a36a', t: '#b9bcc2', w: '#f6f6f6' });
@@ -800,6 +871,7 @@ function itemParts(id) {
     case S_FENCE: case S_WALL: case S_PANE: return shapeParts(b.shape, 0, 10, false);
     case S_GATE: case S_TRAP: case S_LANTERN: case S_FIRE: return shapeParts(b.shape, 0, 0, b.big);
     case S_LAYER: return [[0, 0, 0, 16, b.lh || 2, 16]];
+    case S_KARA: if (b.kagu) return kaguParts(id, b.wall ? 2 : 0).slice(1).map(q => q[0].concat([q[1]])); return karaParts(id, 4).filter(q => q[1] !== 'none').map(q => q[0]);
   }
   return null;
 }
@@ -812,9 +884,10 @@ function buildIconUrls() {
     else if (it.block) {
       // ななめ上から見た絵。箱ごとに 上の面・手前左の面（南）・手前右の面（東）を描く。奥の箱から順に
       const b = BLOCKS[id], tl = b.tl, tint = TINT[id] ? TINT_RGB[TINT[id]] : null;
-      const top = shadedCanvas(TEX_DATA[tl[2]], 1, tint), left = shadedCanvas(TEX_DATA[tl[4]], 0.8, tint), right = shadedCanvas(TEX_DATA[tl[0]], 0.6, tint);
+      const top0 = shadedCanvas(TEX_DATA[tl[2]], 1, tint), left0 = shadedCanvas(TEX_DATA[tl[4]], 0.8, tint), right0 = shadedCanvas(TEX_DATA[tl[0]], 0.6, tint);
       const parts = (itemParts(id) || [[0, 0, 0, 16, 16, 16]]).slice().sort((p, q) => (p[1] - q[1]) || ((p[0] + p[2]) - (q[0] + q[2])));
-      for (const [x0, y0, z0, x1, y1, z1] of parts) {
+      for (const [x0, y0, z0, x1, y1, z1, tx] of parts) {
+        const T0 = tx && TEX_DATA[TEX[tx]]; let top = top0, left = left0, right = right0; if (T0) { top = shadedCanvas(T0, 1, null); left = shadedCanvas(T0, 0.8, null); right = shadedCanvas(T0, 0.6, null); }
         const w = x1 - x0, h = y1 - y0, d = z1 - z0;
         ctx.setTransform(14 / 16, 7 / 16, -14 / 16, 7 / 16, 16, 1 + (16 - y1));
         ctx.drawImage(top, x0, z0, w, d, x0, z0, w, d);

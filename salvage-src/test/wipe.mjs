@@ -1,0 +1,3 @@
+// 全滅の割合と 倒した相手。node wipe.mjs 試合の番号 難しさ 試合数 [idle]
+import { Sim, KIND } from './src/sim.js'; import fs from 'fs'; const L=JSON.parse(fs.readFileSync(new URL('./layout.json',import.meta.url))); const [g0,d,n]=process.argv.slice(2).map(Number), idle=process.argv[5]==='idle';
+for(let g=g0;g<g0+n;g++){const S=new Sim(L,{diff:d,human:idle?[0]:[],wpn:[0,1,2,3].map(i=>(i+g)%4)});const dn=[0,0,0],rope=[0,0,0];let t=0;while(!S.over&&t<420){S.step(1/60,[]);for(const e of S.ev){if(e[0]==='down')dn[S.wave]++;if(e[0]==='rope')rope[S.wave]++;}S.ev.length=0;t+=1/60;}console.log('難',d,idle?'立ったまま':'',S.over?.ok?'成功':'失敗 '+S.over?.why+' '+(S.wave+1)+'回目',S.res.map(r=>r.got).join('/'),'特別な海',S.mw+1,S.mk,'倒れ',dn.join('/'),'命綱',rope.join('/'),'ぬし',S.bossDead?1:0);}

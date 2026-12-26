@@ -27,7 +27,7 @@ class Builder {
   r(b, c, x, y, z, r, rot) { return this.add(b, prim('ico', () => new T.IcosahedronGeometry(1, 0)), c, x, y, z, Array.isArray(r) ? r[0] : r, Array.isArray(r) ? r[1] : r, Array.isArray(r) ? r[2] : r, rot); }
   t(b, c, x, y, z, r, tube, rot, arc = TAU) { return this.add(b, new T.TorusGeometry(r, tube, 6, Math.max(8, Math.round(18 * arc / TAU)), arc), c, x, y, z, 1, 1, 1, rot); }
   tube(b, c, pts, r, seg = 12) { return this.add(b, new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), seg, r, 6), c, 0, 0, 0, 1, 1, 1); }
-  leaf(b, c, x, y, z, w, l, rot) { return this.add(b, prim('leaf', () => { const g = new T.SphereGeometry(1, 8, 6); g.translate(0, 1, 0); return g; }), c, x, y, z, w, l / 2, w * .28, rot); }
+  leaf(b, c, x, y, z, w, l, rot, th = .28) { return this.add(b, prim(l > .44 ? 'Leaf' : 'leaf', () => { const g = l > .44 ? new T.SphereGeometry(1, 20, 14) : new T.SphereGeometry(1, 8, 6); g.translate(0, 1, 0); return g; }), c, x, y, z, w, l / 2, w * th, rot); }
   both(f) { f(1, 0); f(-1, 1); return this; }
   geo(skin) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.col, 3));

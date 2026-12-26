@@ -1,0 +1,197 @@
+// 材質：実物スキャンの絵＋焼いた光＋ぬれ・さび・インク を まとめて計算する
+import * as T from 'three'; import { NOISE } from './util.js';
+export const U = { uT: { value: 0 }, uWater: { value: .4 }, uWet: { value: .6 }, uInk: { value: null }, uLM: { value: null }, uSun: { value: new T.Vector3() }, uSunC: { value: new T.Color() }, uGust: { value: 0 }, uAmb: { value: 1 }, uFill: { value: .1 }, uFA: { value: new T.Color() }, uF0: { value: new T.Color() }, uF1: { value: new T.Color() }, uGlr: { value: new T.Color() }, uTone: { value: new T.Vector3(1, .42, 1) }, uLH: { value: 0 }, uFlash: { value: new T.Vector4() }, uFlashC: { value: new T.Color(0, 0, 0) }, uStorm: { value: 0 }, uNight: { value: 0 }, uSnow: { value: 0 }, uRim: { value: .8 }, uShel: { value: new T.Vector4() }, uLp: { value: Array.from({ length: 5 }, () => new T.Vector4()) }, uNear: { value: 0 }, uNr: { value: 1 }, uRu: { value: null },
+  uInkA: { value: new T.Color(.012, .30, .50) }, uInkB: { value: new T.Color(.085, .37, .016) }, uGlowA: { value: new T.Color(.02, .55, .85) } };
+const VP = /* glsl */`
+varying vec3 vW; varying vec3 vWN; varying vec3 vOP; varying vec2 vUA;
+#ifdef TINT
+attribute vec4 tint; varying vec3 vTint;
+#endif
+#ifdef LIT
+attribute vec4 lit; varying vec3 vLit;
+#endif
+#ifdef STAGE
+attribute vec2 uv2; varying vec2 vU2;
+#endif
+#ifdef XATT
+attribute vec4 x; varying vec4 vX;
+#endif
+#ifdef INST
+attribute vec4 iA; attribute vec4 iB; varying vec4 vIA; varying vec4 vIB;
+#endif
+uniform float uT;`;
+const FP = /* glsl */`
+varying vec3 vW; varying vec3 vWN; varying vec3 vOP; varying vec2 vUA; uniform float uFill,uT,uWater,uWet,uAmb,uLH,uNight,uSnow,uRim; uniform vec4 uShel; uniform vec4 uLp[5]; uniform vec3 uInkA,uInkB,uGlowA,uMul,uSun,uSunC; uniform sampler2D uC,uN,uM,uInk,uLM; uniform vec4 uFlash; uniform vec3 uFlashC; uniform vec4 uP; uniform float uNear,uNr; uniform sampler2D uRu;
+#ifdef TINT
+varying vec3 vTint;
+#endif
+#ifdef LIT
+varying vec3 vLit;
+#endif
+#ifdef STAGE
+varying vec2 vU2;
+#endif
+#ifdef XATT
+varying vec4 vX;
+#endif
+#ifdef INST
+varying vec4 vIA; varying vec4 vIB;
+#endif
+${NOISE}
+mat3 tfr(vec3 p,vec3 n,vec2 uv){vec3 a=dFdx(p),b=dFdy(p);vec2 c=dFdx(uv),d=dFdy(uv);vec3 q1=cross(b,n),q0=cross(n,a);vec3 t=q1*c.x+q0*d.x,s=q1*c.y+q0*d.y;float m=max(dot(t,t),dot(s,s));float k=m==0.?0.:inversesqrt(m);return mat3(t*k,s*k,n);}
+vec3 bumpN(vec3 n,float h,float s){vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition);vec3 r1=cross(b,n),r2=cross(n,a);float d=dot(a,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2)*s;return normalize(abs(d)*n-g);}
+float gR,gMt,gAO=1.,gCav=1.; vec3 gEm=vec3(0.),gLM=vec3(0.),gNm=vec3(0,0,1); float gH=0.,gHs=0.,gSkin=0.;`;
+const LIGHT = /* glsl */`
+#if defined( RE_IndirectDiffuse )
+#if defined(STAGE)||(defined(LIT)&&!defined(DYN))
+ { float fl=dot(gLM,vec3(.3,.6,.1)); gLM+=vec3(.86,1.,1.22)*uFill*(1.-smoothstep(0.,uFill*3.,fl)); } // 坂の下・箱の中が 真っ黒に ならないように（焼いた光の 下限）
+ irradiance += gLM*3.14159*uAmb*mix(vec3(1.),vec3(.62,.85,1.35),uNight);
+#else
+ irradiance += getIBLIrradiance( geometryNormal )*gAO*uAmb*mix(vec3(1.),vec3(.62,.85,1.35),uNight);
+#endif
+ if(uNight>.02) for(int i=0;i<5;i++){ vec3 fd=uLp[i].xyz-vW; float fr=dot(fd,fd); irradiance += vec3(1.,.60,.27)*uLp[i].w*uNight/(1.+fr*.075+fr*fr*.0007)*max(0.,dot(normalize(fd),normalize(vWN))*.72+.28); }
+ { vec3 fd=uFlash.xyz-vW; float fr=dot(fd,fd); irradiance += uFlashC*uFlash.w/(1.+fr*.6)*max(0.,dot(normalize(fd),normalize(vWN))*.5+.5); }
+#endif
+#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
+ { vec3 r=getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );
+#if defined(STAGE)||(defined(LIT)&&!defined(DYN))
+ float so=clamp(dot(gLM,vec3(.35,.45,.2))*2.6,0.,1.);
+#else
+ float so=gAO*.85;
+#endif
+ radiance += r*mix(so*so,so,.5+.5*material.roughness)*gCav; }
+#endif`;
+// 塗れる面・飾り・小物・道具 の色の決め方
+// カメラに 近い 体と道具：消さずに うすく のこす（すぐ目の前だけ 消す）
+const GHOST = 'float gd=length(vViewPosition), gk=(smoothstep(1.7,1.1,gd)*.6+smoothstep(.75,.5,gd)*.45)*uNr; vec2 gq=mod(floor(gl_FragCoord.xy),4.); float gx=mod(gq.x*2.+gq.y*3.,4.)*4.+mod(gq.x+gq.y*2.,4.); if((gx+.5)/16.<gk) discard;';
+const SURF = /* glsl */`
+#if defined(GEAR)
+ ${GHOST}
+#elif defined(LIT)
+ { float cd=length(vViewPosition); if(cd<uNear){ float k=smoothstep(uNear,uNear*.88,cd)*1.02; vec2 bq=mod(floor(gl_FragCoord.xy),4.); float bx=mod(bq.x*2.+bq.y*3.,4.)*4.+mod(bq.x+bq.y*2.,4.); if((bx+.5)/16.<k) discard; } }
+#endif
+ vec3 wn=normalize(vWN); vec2 ua=vUA; vec3 alb; vec3 nr; float big=vn(vW*.42+3.);
+#ifdef TEX
+ nr=texture2D(uN,ua).rgb; alb=texture2D(uC,ua).rgb;
+ #ifdef ROT
+ { vec2 ub=mat2(.8,.6,-.6,.8)*ua*.71+.37; float k=smoothstep(.38,.62,big+(nr.b-.5)*.25); alb=mix(alb,texture2D(uC,ub).rgb,k); vec3 n2=texture2D(uN,ub).rgb; n2.xy=(n2.xy*2.-1.)*mat2(.8,-.6,.6,.8)*.5+.5; nr=mix(nr,n2,k); }
+ #endif
+#else
+ alb=vec3(1.); nr=vec3(.5,.5,.5);
+#endif
+ alb*=uMul;
+#ifdef TINT
+ alb*=vTint*2.;
+#endif
+ float mac=vn(vW*.55)*.6+vn(vW*1.3+9.)*.4; alb*=mix(.62,1.16,mac);
+ gR=mix(uP.x,uP.y,nr.b); gMt=uP.z; gNm=vec3((nr.xy*2.-1.)*uP.w,1.);
+#ifdef RUST
+ { float st=vn(vec3(vW.x*5.5+vW.z*5.5,vW.y*.55,vW.z*3.))*.42+vn(vW*2.1)*.36+vn(vW*7.3)*.24+vn(vW*23.)*.16+(nr.b-.5)*.22; float r=smoothstep(.70,.80,st+(1.-smoothstep(0.,4.,vW.y))*.08); vec3 ru=texture2D(uRu,vUA*.9+.31).rgb; float lip=smoothstep(.60,.70,st)*(1.-r); alb*=1.-lip*.35; ru=mix(vec3(dot(ru,vec3(.35,.5,.15))),ru,.78)*(.62+.5*smoothstep(.95,.74,st)); alb=mix(alb,ru,r*.96); nr.xy=mix(nr.xy,(nr.xy-.5)*1.6+.5,r); gR=mix(gR,.88,r*.8); gMt*=1.-r; }
+#endif
+#if defined(STAGE)||defined(STATIC)
+ // 水ぎわ：藻と黒ずみ、潮が引いたあとの ぬれ
+ float yy=vW.y+(mac-.5)*1.3; float al=1.-smoothstep(.55,1.55,yy); alb=mix(alb,alb*vec3(.40,.44,.30)+vec3(.004,.008,.002)*al,al*.85);
+ float wet=1.-smoothstep(uWet-.05,uWet+.35,vW.y+(mac-.5)*.35); float up=smoothstep(.85,.97,wn.y);
+ #ifdef STAGE
+ float pn=fb2(vW.xz*.42+1.7)+(nr.b-.5)*.10; float pud=up*smoothstep(.665,.72,pn)*uPud; wet=max(wet,pud); 
+ #endif
+ alb*=mix(1.,.52,wet); gR=mix(gR,mix(gR*.45,.13,.6),wet); gNm.xy*=mix(1.,.55,wet);
+ #ifdef STAGE
+ float pc=up*smoothstep(.70,.735,pn)*uPud; gR=mix(gR,.035,pc); gNm.xy*=1.-pc*.96; alb*=1.-pc*.35; gMt*=1.-pc;
+ #endif
+#endif
+#if defined(STAGE)||defined(STATIC)
+ // 雪：上を向いた面に つもる。歩く床は まだら、屋根の下は うすい、水ぎわは とける
+ if(uSnow>.01){ float dr=fb2(vW.xz*.50+4.3)+(nr.b-.5)*.16; vec2 sq=smoothstep(uShel.xy-1.2,uShel.xy+1.2,vW.xz)*smoothstep(uShel.zw+1.2,uShel.zw-1.2,vW.xz); float inn=sq.x*sq.y*step(vW.y,8.35);
+  #ifdef STAGE
+  float th=vW.y<3.45?mix(.445,.64,inn):.30;
+  #else
+  float th=mix(.24,.62,inn);
+  #endif
+  float sn=uSnow*smoothstep(th,th+.09,dr)*smoothstep(.42,.80,wn.y+(mac-.5)*.35)*(1.-wet); alb=mix(alb,vec3(.78,.83,.90)*(.88+.16*vn(vW*3.1)),sn*.96); gR=mix(gR,.62,sn); gMt*=1.-sn; gNm.xy=mix(gNm.xy,(vec2(vn(vW*9.),vn(vW*9.+7.))-.5)*.32,sn); }
+#endif
+#ifdef LIT
+ gLM=vLit*vLit*4.; gAO=clamp(gLM.g,0.,1.);
+#endif
+#ifdef STAGE
+ { vec3 l=texture2D(uLM,vU2).rgb; gLM=l*l*4.; }
+ // ---- インク
+ { vec4 k=texture2D(uInk,vU2); float w1=vn(vW*3.4); float A=k.r+(w1-.5)*.16*smoothstep(0.,.3,k.r)*(1.-smoothstep(.75,1.,k.r)), Bk=k.g+(w1-.5)*.16*smoothstep(0.,.3,k.g)*(1.-smoothstep(.75,1.,k.g));
+  float fw=clamp(fwidth(A)+fwidth(Bk),.01,.4); float ca=smoothstep(.46-fw,.50+fw,A), cb=smoothstep(.46-fw,.50+fw,Bk)*(1.-ca); float c=ca+cb;
+  if(c>.002){ float I=max(A,Bk); float age=max(0.,uT-k.b); float wt=exp(-age/16.); float dry=1.-exp(-max(0.,age-3.)/26.);
+   float rim=smoothstep(.46,.60,I)*(1.-smoothstep(.62,.92,I)*.35); float rip=vn(vec3(vW.xz*3.2+vW.y*2.,uT*.35*wt))*.5+vn(vec3(vW.xz*7.5-vW.y*5.,uT*.5*wt+4.))*.25;
+   gH=rim*.030+rip*mix(.004,.013,wt)+(1.-c)*0.; gHs=c*smoothstep(17.,5.,length(vViewPosition)); gCav=mix(1.,.40,c); 
+   float sw=vn(vW*2.3+k.b*.7); vec3 ia=mix(uInkA*.62,uInkA*1.35+vec3(.0,.05,.03),sw); ia=mix(ia,vec3(.05,.10,.30),smoothstep(.55,.9,vn(vW*1.1+20.))*.35);
+   vec3 ib=mix(uInkB*.45,uInkB*1.6,sw); float fz=pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),2.); ib*=mix(.22,1.,smoothstep(.50,.80,Bk))*mix(.55,1.12,smoothstep(.35,.62,vn(vW*1.7+5.))); ib+=vec3(.09,.10,.02)*fz*wt*(.5+.5*sin(sw*22.+vec3(0,2,4)));
+   vec3 ic=mix(ib,ia,ca/max(c,1e-3)); ic*=mix(.86,1.,wt)*mix(.8,1.06,rim); float gr=vn(vW*9.); ic*=mix(1.,.90+.16*gr,dry*.8);
+   alb=mix(alb,ic,c*.97); gR=mix(gR,mix(mix(.085,.15,rip),.46+.14*gr,dry),c); gMt*=1.-c; gNm.xy*=1.-c*mix(.93,.55,dry);
+   float sp=smoothstep(.84,.94,vn(vW*5.))*smoothstep(.4,.6,vn(vec3(vW.xz*1.3,uT*.5))); gEm+=uGlowA*ca*(.045+.30*exp(-age*1.6)+sp*.42*(1.-dry*.55)+rim*(1.-smoothstep(.5,.66,I))*.10)*uGl; } }
+#endif
+#if defined(XT)
+ XT
+#endif
+ diffuseColor.rgb=alb;`;
+const SQUID = /* glsl */`
+ ${GHOST}
+ alb=texture2D(uC,vUA).rgb; nr=texture2D(uN,vUA).rgb; vec3 mm=texture2D(uM,vUA).rgb; gNm=vec3(nr.xy*2.-1.,1.); gR=nr.b; gMt=mm.b*0.; alb=mix(alb,alb*uCoat,mm.g); gSkin=vX.g;
+ float gw=mm.g*0.; { float bl=.55+.45*sin(uT*2.1+vW.y*9.); float ph=smoothstep(.18,.5,alb.b-alb.r)*vX.g; gEm+=uGlowA*ph*(1.1+1.6*uPow)*bl; } gNm.xy*=mix(1.,.38,gSkin); gR=mix(gR,gR*.55,gSkin); gAO=mix(.55,1.,smoothstep(-.6,.6,normalize(vWN).y));
+ { float k=1.-smoothstep(uSoak-.12,uSoak+.12,vOP.y+(vn(vW*14.)-.5)*.3); alb=mix(alb,uInkA*1.1,k*.85); gR=mix(gR,.07,k); gEm+=uGlowA*k*.10; }
+ alb=mix(alb,uInkB*1.4,uHurt*smoothstep(.62-uHurt*.35,.72-uHurt*.35,vn(vOP*9.+3.))); `;
+const SALMON = /* glsl */`
+ alb=texture2D(uC,vUA).rgb; nr=texture2D(uN,vUA).rgb; vec3 mm=texture2D(uM,vUA).rgb; gNm=vec3((nr.xy*2.-1.)*1.25,1.); gR=mix(nr.b*.62,nr.b,uSc)*.9; gMt=mm.r; gSkin=mm.g; gAO=mm.b*mix(.5,1.,smoothstep(-.7,.5,normalize(vWN).y));
+ alb*=mix(vec3(1.),mix(vec3(.75,.95,1.1),vec3(1.2,.8,.72),vIB.x),.6)*mix(.8,1.12,fract(vIB.y)); { /* 大物は 種類ごとに 体の色を 変える（歯・口の中は そのまま） */ float L=dot(alb,vec3(.3,.6,.1)), k=uKC.w*smoothstep(.0,.05,L)*(1.-smoothstep(.45,.7,L)*.5); alb=mix(alb,uKC.rgb*(L*1.5+.012),k); } if(vIB.y<1.) alb*=vec3(.78,.84,.80); /* 大物の 模様は Blender の絵に かいてある（1より 上は 大物、9台は 金のシャケ） */ { float s=smoothstep(.55,.75,vn(vOP*6.+vIB.x*30.)); alb=mix(alb,vec3(.14,.05,.02),s*.4); gR=mix(gR,.7,s*.5); }
+ { float k=smoothstep(.66-vIA.y*.62,.74-vIA.y*.62,vn(vOP*8.+vIB.x*9.)*.7+vn(vOP*19.)*.3); k*=step(.01,vIA.y); alb=mix(alb,uInkA*.75,k*.92); gR=mix(gR,.06,k); gMt*=1.-k; gEm+=uGlowA*k*.07; }
+ { vec3 e=vec3(abs(vOP.x)-uEye.x,vOP.yz-uEye.yz); float d=length(e); float rl=smoothstep(uEye.w*1.7,uEye.w*.8,d); gEm+=mix(vec3(1.3,.62,.10),vec3(3.2,.25,.05),vIA.w)*rl*(.10+uNight*(vIB.y<.99?1.5:.35)); }
+ { float hs=uEye.w/.024; vec3 op=vec3(vOP.x/hs,(vOP.y+.055)/hs-.055,(vOP.z-.45)/hs+.45); float th=smoothstep(.70,.50,op.z)*smoothstep(.42,.5,op.z)*smoothstep(.09,.03,abs(op.x))*smoothstep(.0,-.05,op.y)*smoothstep(-.13,-.08,op.y); gEm+=vec3(1.6,.55,.09)*th*vIB.w*2.; float bl=smoothstep(.0,-.12,vOP.y)*smoothstep(.30,.05,abs(vOP.z-.05)); gEm+=vec3(1.5,.5,.08)*bl*vIB.w*(.55+.45*sin(uT*2.4))*.8; }
+ { /* 見のがさないための ふちの光（敵の色）と 暗い面の 持ち上げ */ float gd=step(8.99,vIB.y)*step(vIB.y,10.), rm=pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),3.4)*(vIB.y>1.?.35:1.); gEm+=(1.-gd)*uRim*(mix(uInkB,vec3(.30,.36,.22),.35)*rm+alb*(vIB.y>1.?.10:.30)); }
+ if(vIB.y>8.99&&vIB.y<10.) gEm+=vec3(.95,.46,.05)*(.05+.45*pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),2.5));gEm+=vec3(.9,.72,.5)*vIA.z*(.07+.20*pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),2.)); { float ds=vIB.z; float n=vn(vOP*13.)*.6+vn(vOP*31.)*.4; if(ds>n*1.02+.001) discard; gEm+=uGlowA*smoothstep(.12,.0,n-ds)*step(.001,ds)*2.2; } `;
+export function mk(o) {
+  const m = new T.MeshStandardMaterial({ side: o.double ? T.DoubleSide : T.FrontSide, transparent: !!o.transparent, alphaTest: o.alphaTest || 0 }); m.name = o.name || ''; if (o.offset) { m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = o.offset; }
+  const D = { ...(o.def || {}) }; if (o.c) D.TEX = 1; const code = o.kind === 'squid' ? SQUID : o.kind === 'salmon' ? SALMON : null; m.defines = { STANDARD: '', ...D };
+  const u = { uC: { value: o.c || null }, uN: { value: o.n || null }, uM: { value: o.m || null }, uMul: { value: new T.Color(...(o.mul || [1, 1, 1])) }, uP: { value: new T.Vector4(...(o.p || [0, 1, 0, 1])) }, uPud: { value: o.pud ?? 1 }, uGl: { value: 1 }, uCoat: { value: new T.Color(1, 1, 1) }, uPow: { value: 0 }, uSoak: { value: -1 }, ...(o.kind === 'salmon' ? { uKC: { value: new T.Vector4(...(o.kc || [1, 1, 1, 0])) } } : {}), uHurt: { value: 0 }, uEye: { value: new T.Vector4(.09, .034, .555, .024) }, uSc: { value: o.sc ?? .8 }, uAl: { value: o.al || null }, ...(o.u || {}) };
+  m.userData.u = u; const ex = Object.keys(u).filter(k => !['uC', 'uN', 'uM', 'uMul', 'uP'].includes(k)).map(k => { const v = u[k].value; return `uniform ${v && v.isColor ? 'vec3' : v && v.isVector4 ? 'vec4' : v && v.isVector3 ? 'vec3' : typeof v === 'number' ? 'float' : 'sampler2D'} ${k};`; }).join('\n');
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, U, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VP + (o.vp || '')).replace('#include <begin_vertex>', `#include <begin_vertex>
+ vUA=uv; vOP=position;
+#ifdef TINT
+ vTint=tint.rgb;
+#endif
+#ifdef LIT
+ vLit=lit.rgb;
+#endif
+#ifdef STAGE
+ vU2=uv2;
+#endif
+#ifdef XATT
+ vX=x;
+#endif
+#ifdef INST
+ vIA=iA; vIB=iB;
+#endif
+`).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + (o.vn || '')).replace('#include <project_vertex>', (o.v || '') + `
+#include <project_vertex>
+ { vec4 wp=vec4(transformed,1.); vec3 wq=objectNormal;
+#ifdef USE_INSTANCING
+ wp=instanceMatrix*wp; wq=mat3(instanceMatrix)*wq;
+#endif
+ vW=(modelMatrix*wp).xyz; vWN=normalize(mat3(modelMatrix)*wq); }`);
+    if (o.skin) s.vertexShader = s.vertexShader.replace('#include <skinning_vertex>', (o.v || '') + '\n#include <skinning_vertex>').replace((o.v || '\u0000') + '\n#include <project_vertex>', '#include <project_vertex>');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>').replace('#include <normal_pars_fragment>', '#include <normal_pars_fragment>\n' + FP + ex).replace('#include <map_fragment>', code ? 'vec3 alb,nr;' + code + ' diffuseColor.rgb=alb;' : SURF.replace('#if defined(XT)\n XT\n#endif', o.xt || '') + (o.al ? ' diffuseColor.a=texture2D(uAl,vUA).r;' : '')).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(gR,.03,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=clamp(gMt,0.,1.);')
+      .replace('#include <normal_fragment_maps>', `normal=normalize(tfr(-vViewPosition,normal,vUA)*vec3(gNm.xy,1.));
+#ifdef STAGE
+ if(gHs>.001) normal=normalize(mix(normal,bumpN(normalize(mix(normal,normalize(vNormal),gHs*.6)),gH,1.),gHs));
+#endif`).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=gEm;').replace('#include <lights_fragment_maps>', LIGHT)
+      .replace('#include <opaque_fragment>', `
+#ifdef DYN
+ { // うすい所を 光が抜ける・ふちの光
+  vec3 V=normalize(vViewPosition); vec3 Ls=normalize((viewMatrix*vec4(uSun,0.)).xyz); float bk=pow(max(0.,dot(V,-Ls)),3.)*.6+max(0.,dot(normal,-Ls))*.35; outgoingLight+=alb*alb*uSunC*bk*gSkin*.32; }
+#endif
+#include <opaque_fragment>
+#ifdef DYN
+ gl_FragColor.a*=.0;
+#endif`);
+    if (o.fx) o.fx(s); m.userData.s = s;
+  };
+  m.customProgramCacheKey = () => (o.kind || 'surf') + JSON.stringify(D) + (o.key || '') + (o.al ? 'a' : '') + (o.skin ? 'k' : ''); return m;
+}
+

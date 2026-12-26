@@ -22,7 +22,16 @@ class Sess:
     async def new_world(self, seed='12345', mode=0, diff=2, timeout=120000):
         await self.ev(f"() => window.__kk.game.startNew('テスト', '{seed}', {mode}, {diff})")
         await self.pg.wait_for_function('window.__kk.game.state === "playing"', timeout=timeout)
-    async def wait(self, ms): await self.pg.wait_for_timeout(ms)
+    # 実際の時間と、ゲームの中の時間（1秒＝20コマ）の 両方が すすむまで待つ。機械が 混んでいると ゲームの中だけ おくれるため。止まっている画面では 実際の時間だけ
+    async def wait(self, ms):
+        T = "() => { const k = window.__kk; return k && k.world && k.game.state === 'playing' ? k.world.tick : -1; }"
+        t0 = await self.pg.evaluate(T); await self.pg.wait_for_timeout(ms)
+        if t0 < 0: return
+        need = int(ms / 50 * 0.9)
+        for _ in range(100):
+            t = await self.pg.evaluate(T)
+            if t < 0 or t < t0 or t - t0 >= need: return
+            await self.pg.wait_for_timeout(50)
     def dump(self, n=30):
         for l in self.logs[:n]: print('  LOG', l)
     async def close(self):

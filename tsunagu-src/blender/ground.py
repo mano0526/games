@@ -3,7 +3,7 @@ import sys, os, json, urllib.request as U
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 out, dst = sys.argv[1:3]; os.makedirs(out + '/g', exist_ok=True)
-L = ['leafy_grass', 'forest_leaves_03', 'rock_face_03', 'coast_sand_01', 'snow_02', 'burned_ground_01', 'pine_bark', 'weathered_brown_planks']
+L = ['leafy_grass', 'forest_leaves_03', 'rock_face_03', 'coast_sand_01', 'snow_02', 'terrain_red_01', 'pine_bark', 'weathered_brown_planks', 'rocks_ground_09']  # 5＝赤い 噴石 8＝灰と 小石（火の島）
 H = {'User-Agent': 'game-asset-fetch/1.0'}; get = lambda u: U.urlopen(U.Request(u, headers=H), timeout=90).read()
 def one(a):
     d = json.loads(get('https://api.polyhaven.com/files/' + a))

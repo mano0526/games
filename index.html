@@ -11,7 +11,7 @@
 /* Layout: one column shelf of four game cards; each card = color band + name + how online works */
 :root{
   --bg:#f4f1fb; --ink:#211a33; --mute:#615a75; --card:#ffffff; --line:#d9d2ea; --acc:#ff5a3c;
-  --party:#2fa3d8; --kart:#2048c8; --kitchen:#ef6b3a; --trap:#c9881a; --asobi:#2f8a57; --bomber:#d6453a; --fall:#7a4fd0; --block:#4f9a3a; --hari:#a8791f; --hori:#2c5f7c; --teccho:#8a3f2a; --tsunagu:#b8862e; --gake:#b4521c; 
+  --party:#2fa3d8; --kart:#2048c8; --kitchen:#ef6b3a; --trap:#c9881a; --asobi:#2f8a57; --bomber:#d6453a; --fall:#7a4fd0; --block:#4f9a3a; --hari:#a8791f; --hori:#2c5f7c; --teccho:#8a3f2a; --tsunagu:#b8862e; --gake:#b4521c; --akane:#b8352c; --yonaki:#8f2a1c; --salvage:#b4551d;
   --f-d:"Dela Gothic One","M PLUS Rounded 1c","Hiragino Sans",sans-serif;
   --f-b:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
 }
@@ -98,15 +98,25 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
     <p class="empty" id="roomsEmpty">今は開いている部屋がありません。だれかが部屋をつくると、ここに出ます（押すだけで参加できます）。</p>
   </section>
   <ul class="shelf">
+    <li class="game" style="--c:var(--yonaki)"><div class="band"></div><div class="body">
+      <h2>夜鳴き軒</h2>
+      <p>夜の商店街の、小さなラーメン屋の店主になる。麺をゆで、たれとスープを注ぎ、具をのせて、お客さんの好みに合う一杯を出す。もうけで席・品書き・道具をふやす。</p>
+      <div class="meta"><span class="chip">1人</span><span class="chip">自動で保存</span><span class="chip">パソコン推奨</span></div>
+      <a class="play" href="yonaki.html">遊ぶ</a></div></li>
+    <li class="game" style="--c:var(--akane)"><div class="band"></div><div class="body">
+      <h2>茜ノ翼</h2>
+      <p>戦闘機で飛ぶ3Dの空戦アクション。港町の夕焼け、雪山の雲海、赤い峡谷、空中要塞まで5つの作戦。近づくほど攻撃が強くなります。</p>
+      <div class="meta"><span class="chip">1人</span><span class="chip">自動で保存</span><span class="chip">パソコン推奨</span></div>
+      <a class="play" href="akane.html">遊ぶ</a></div></li>
     <li class="game" style="--c:var(--teccho)"><div class="band"></div><div class="body">
       <h2>鉄潮</h2>
-      <p>夕暮れの港で撃ち合う、一人称の対戦ゲーム。時雨が来ると足音が消え、遠くが見えなくなる。相手と味方はコンピューター。</p>
-      <div class="meta"><span class="chip">1人</span><span class="chip">1対1〜3対3</span><span class="chip">PC推奨</span></div>
+      <p>一人称の撃ち合い。夕暮れの港、水をぬいた造船ドック、広い操車場の3つの戦場で、コンピューターとも友だちとも戦える。射撃訓練場つき。</p>
+      <div class="meta"><span class="chip">1人〜6人</span><span class="chip">オンライン</span><span class="chip">PC推奨</span></div>
       <a class="play" href="teccho.html">遊ぶ</a></div></li>
     <li class="game" style="--c:var(--tsunagu)"><div class="band"></div><div class="body">
       <h2>ツナグ島</h2>
       <p>綱引きで生きものを仲間にして、いっしょに拠点をつくり、海の向こうの島を大綱でたぐりよせる3Dの冒険ゲーム。</p>
-      <div class="meta"><span class="chip">1人</span><span class="chip">自動で保存</span><a class="chip" href="tsunagu-log.html">更新の記録</a></div>
+      <div class="meta"><span class="chip">1〜4人</span><span class="chip">オンライン</span><span class="chip">自動で保存</span><a class="chip" href="tsunagu-log.html">更新の記録</a></div>
       <a class="play" href="tsunagu.html">遊ぶ</a></div></li>
     <li class="game" style="--c:var(--gake)"><div class="band"></div><div class="body">
       <h2>ガケップチ</h2>
@@ -145,7 +155,7 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
       <a class="play" href="bomber.html">遊ぶ</a></div></li>
     <li class="game" style="--c:var(--fall)"><div class="band"></div><div class="body">
       <h2>ドロップ・バトル</h2>
-      <p>「まるドロップ（同じ色を4つつなげて消す）」と「ブロック（横1列をそろえて消す）」を、それぞれ好きなほうで対戦する落ちものパズル。消すと相手にじゃまが届きます。</p>
+      <p>つなげて消す「まる」と、そろえて消す「ブロック」。好きなほうで 2本先取の対戦。途中で入れかわるスワップ、アイテム、90秒のスコア勝負も。どうぶつ10ぴき、段位つき。</p>
       <div class="meta"><span class="chip">2〜4人</span><span class="chip">各自の端末で動かす方式</span><span class="chip">1台でもOK</span></div>
       <a class="play" href="fall.html">遊ぶ</a></div></li>
     <li class="game" style="--c:var(--block)"><div class="band"></div><div class="body">
@@ -153,6 +163,11 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
       <p>ブロックをほって、つんで、生きのびる3Dの箱庭ゲーム。「みんなの世界」を作ると、コードを知っている友だちがいつでも入れます。</p>
       <div class="meta"><span class="chip">1〜4人</span><span class="chip">各自の端末で動かす方式</span><span class="chip">いつでも入れる世界</span></div>
       <a class="play" href="block.html">遊ぶ</a></div></li>
+    <li class="game" style="--c:var(--salvage)"><div class="band"></div><div class="body">
+      <h2>夕凪サルベージ</h2>
+      <p>夕暮れの海の作業場で、インクを撃ち、塗った所を泳ぎ、敵の群れから「灯り玉」を取り返して納める3Dアクション。1人でも（仲間3人はコンピューター）、友だちと最大4人のオンライン協力でも遊べます。画面がきれいなぶん、性能の高めの端末向きです（画質は設定で下げられます）。</p>
+      <div class="meta"><span class="chip">1〜4人</span><span class="chip">足りない席はCOM</span><span class="chip">各自の端末で動かす方式</span></div>
+      <a class="play" href="salvage.html">遊ぶ</a></div></li>
     <li class="game" style="--c:var(--hari)"><div class="band"></div><div class="body">
       <h2>わらの中の針</h2>
       <p>五百万本の わらの山を 掘って、売って、道具を買って、針を8本 さがしだす。からくりに まかせると速いけれど、針が曲がる。傷つけずに見つけた針は、ずっと続く力になる。</p>
@@ -191,7 +206,7 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
 'use strict';
 // ---- みんなの部屋：ホームで集まって、ホストが えらんだ ゲームへ 全員で 移動する ----
 (function(){const box=document.getElementById('hub');const DB=NetDB.open('hub');const G=NetDB.lobby.GAMES;const LOCAL=NetDB.LOCAL;
-  const COL={party:'var(--party)',kart:'var(--kart)',kitchen:'var(--kitchen)',trap:'var(--trap)',asobi:'var(--asobi)',bomber:'var(--bomber)',fall:'var(--fall)',block:'var(--block)',gake:'var(--gake)'};
+  const COL={party:'var(--party)',kart:'var(--kart)',kitchen:'var(--kitchen)',trap:'var(--trap)',asobi:'var(--asobi)',bomber:'var(--bomber)',fall:'var(--fall)',block:'var(--block)',gake:'var(--gake)',teccho:'var(--teccho)',yonaki:'var(--yonaki)',tsunagu:'var(--tsunagu)'};
   const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let pid='';try{pid=sessionStorage.getItem('hub_pid')||'';if(!pid){pid='h'+Math.random().toString(36).slice(2,10);sessionStorage.setItem('hub_pid',pid)}}catch(e){pid='h'+Math.random().toString(36).slice(2,10)}
   const S={code:'',m:null,p:{},offs:[],beat:0,err:'',msg:'',got:false};
@@ -236,10 +251,10 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
   draw();if(NetDB.hub.code)enter(NetDB.hub.code,false);
   setInterval(()=>{if(S.code)draw()},15000);})();
 // ---- open rooms (all games) ----
-(function(){const ul=document.getElementById('rooms'),em=document.getElementById('roomsEmpty');const G=NetDB.lobby.GAMES;const C={party:'var(--party)',kart:'var(--kart)',kitchen:'var(--kitchen)',trap:'var(--trap)',asobi:'var(--asobi)',bomber:'var(--bomber)',fall:'var(--fall)',block:'var(--block)',gake:'var(--gake)'};
+(function(){const ul=document.getElementById('rooms'),em=document.getElementById('roomsEmpty');const G=NetDB.lobby.GAMES;const C={party:'var(--party)',kart:'var(--kart)',kitchen:'var(--kitchen)',trap:'var(--trap)',asobi:'var(--asobi)',bomber:'var(--bomber)',fall:'var(--fall)',block:'var(--block)',gake:'var(--gake)',teccho:'var(--teccho)',salvage:'var(--salvage)',yonaki:'var(--yonaki)',tsunagu:'var(--tsunagu)'};
   const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   NetDB.lobby.watch(list=>{em.hidden=list.length>0;ul.innerHTML=list.slice(0,12).map(r=>{const full=(r.n||0)>=(r.max||4),busy=r.st&&r.st!=='lobby';
-    return`<li style="--c:${C[r.g]}"><span class="dot"></span><span class="t"><b>${esc(G[r.g].name)}</b><small>${esc(r.host||'')}さんの部屋・${r.n||1}/${r.max||4}人・コード ${esc(r.code)}</small></span>${full?'<span class="busy">満員</span>':busy&&(r.g==='kart'||r.g==='trap'||r.g==='asobi')?'<span class="busy">ゲーム中</span>':`<a href="${NetDB.lobby.joinUrl(r)}">参加</a>`}</li>`;}).join('');});})();
+    return`<li style="--c:${C[r.g]}"><span class="dot"></span><span class="t"><b>${esc(G[r.g].name)}</b><small>${esc(r.host||'')}さんの部屋・${r.n||1}/${r.max||4}人・コード ${esc(r.code)}</small></span>${full?'<span class="busy">満員</span>':busy&&(r.g==='kart'||r.g==='trap'||r.g==='asobi'||r.g==='teccho')?'<span class="busy">ゲーム中</span>':`<a href="${NetDB.lobby.joinUrl(r)}">参加</a>`}</li>`;}).join('');});})();
 // ---- shared settings ----
 (function(){const nm=document.getElementById('nm'),vol=document.getElementById('vol');nm.value=NetDB.name.get();vol.value=Math.round(NetDB.vol.get()*100);
   nm.addEventListener('change',()=>{nm.value=NetDB.name.set(nm.value);});vol.addEventListener('input',()=>NetDB.vol.set(vol.value/100));

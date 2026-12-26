@@ -1,0 +1,2 @@
+import fs from 'fs';import * as P from '/home/user/games/teccho-src/web/phys.js';
+for(const f of['world','dock','yard','metro','quarry','slope']){const W=JSON.parse(fs.readFileSync(`/home/user/games/teccho/${f}.json`));let t=performance.now();const ph=new P.Phys(W.col,W.ramp,W.cfg&&W.cfg.map?W.cfg:null);const a=performance.now()-t;t=performance.now();const n=new P.Nav(ph);console.log(f,'phys',a|0,'nav',performance.now()-t|0,'点',n.N.length)}

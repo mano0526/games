@@ -8,19 +8,21 @@ class Player {
     this.x = 0; this.y = 80; this.z = 0; this.vx = 0; this.vy = 0; this.vz = 0; this.yaw = 0; this.pitch = 0;
     this.onGround = false; this.hitH = false; this.mode = 0; this.flying = false;
     this.hp = 20; this.food = 20; this.sat = 5; this.exh = 0; this.air = 300; this.dead = false;
-    this.inv = new Array(36).fill(null); this.armor = [null, null, null, null, null]; this.sel = 0; this.cursor = null;   // 防具4つ＋盾
-    this.spawn = null; this.brk = null; this.brkDelay = 0; this.digN = 0; this.digT = 0; this.swingT = 0; this.cool = 0; this.useCool = 0; this.eating = 0; this.eatSnd = 0; this.equipT = 0;
+    this.inv = new Array(36).fill(null); this.armor = [null, null, null, null, null]; this.sel = 0; this.cursor = null; this.pack = []; this.sit = null;   // 防具4つ＋盾
+    this.spawn = null; this.brk = null; this.brkDelay = 0; this.digN = 0; this.digT = 0; this.goal = ''; this.ana = null; this.anaB = 0; this.vil = {}; this.ask = {}; this.fish = {}; this.life = {}; this.ate = {}; this.dish = {}; this.swingT = 0; this.cool = 0; this.useCool = 0; this.eating = 0; this.eatSnd = 0; this.equipT = 0;
     this.sneaking = false; this.sprinting = false; this.inWater = false; this.inLava = false; this.headIn = 0;
     this.fallDist = 0; this.hurtT = 0; this.regenT = 0; this.starveT = 0; this.stepAcc = 0; this.bob = 0; this.bobAmp = 0; this.jumpCd = 0;
     this.target = null; this.targetMob = null; this.ray = [0, 0, -1]; this.eyeOff = 1.62; this.invDirty = true; this.deathPos = null; this.lastSel = -1;
     this.stats = { broken: 0, placed: 0, kills: 0, deaths: 0, crafted: 0, dist: 0 };
     this.burnT = 0; this.gateT = 0; this.gateWait = false;   // 火がついている残り時間／門の中にいる時間／門から出るまで待つ
     this.fx = { regen: 0, speed: 0, str: 0, fire: 0, night: 0 };   // くすりの効き目の のこり（20＝1秒）
+    this.chi = {}; this.chiSeen = {}; this.dj = false;   // 土地のヌシの 力・気配を 感じた場所・空中ジャンプを 使ったか
     this.ride = null; this.gliding = false; this.airT = 0; this.jumpWas = false; this.sneakHold = false; this.glAcc = 0; this.glWear = 0; this.h = 1.8;   // 乗り物（ride＝{t, hp, c, s, tm, n, yaw, …}）と 滑空
-    this.trades = {};   // 村人との こうかん：{村人の番号: [日にち, 1つ目を使った回数, …]}
+    this.album = []; this.michi = []; this.trades = {};   // 村人との こうかん：{村人の番号: [日にち, 1つ目を使った回数, …]}
     this.xpLv = 0; this.xpPt = 0; this.enchSeed = (Math.random() * 0x7fffffff) | 0;   // 経験値：レベルと、そのレベルの中で ためた数
     this.drawT = 0; this.autoBow = 0; this.blocking = false; this.blockK = 0; this.noBlockT = 0; this.webT = 0; this.noArrowT = 0;   // 弓を引いている時間／タップで自動で引く残り／盾をかまえているか／糸にからまっている残り
   }
+  maxHp() { return 20 + 2 * Math.min(5, Math.floor(COOK.count() / 5)); }   // 食べた料理の種類で ふえる
   eyeY() { return this.y + this.eyeOff; }
   held() { return this.inv[this.sel]; }
   heldTool() { const s = this.inv[this.sel]; return s && ITEMS[s.id] && ITEMS[s.id].tool ? ITEMS[s.id].tool : null; }
@@ -33,6 +35,10 @@ class Player {
     const max = maxStack(id);
     if (max > 1 && !d) for (let i = 0; i < 36 && n > 0; i++) { const s = this.inv[i]; if (s && s.id === id && s.n < max && !s.d) { const k = Math.min(n, max - s.n); s.n += k; n -= k; } }
     for (let i = 0; i < 36 && n > 0; i++) if (!this.inv[i]) { const k = Math.min(n, max); this.inv[i] = { id, n: k, d: d || 0 }; n -= k; }
+    if (n > 0 && this.pack.length) {   // 手もとが いっぱいなら しょいこへ
+      const P = this.pack; if (max > 1 && !d) for (const s of P) if (s && s.id === id && s.n < max && !s.d && n > 0) { const k = Math.min(n, max - s.n); s.n += k; n -= k; }
+      for (let i = 0; i < P.length && n > 0; i++) if (!P[i]) { const k = Math.min(n, max); P[i] = { id, n: k, d: d || 0 }; n -= k; }
+    }
     this.invDirty = true;
     return n;
   }
@@ -40,9 +46,10 @@ class Player {
     if (id === I.xp_orb) return true;
     const max = maxStack(id);
     for (let i = 0; i < 36; i++) { const s = this.inv[i]; if (!s) return true; if (max > 1 && !d && s.id === id && s.n < max && !s.d) return true; }
+    for (const s of this.pack) if (!s || (max > 1 && !d && s.id === id && s.n < max && !s.d)) return true;
     return false;
   }
-  tradeLeft(vs, i, max) { const r = this.trades[vs]; return r && r[0] === game.world.day ? Math.max(0, max - (r[i + 1] | 0)) : max; }
+  tradeLeft(vs, i, max, more) { max += more | 0; const r = this.trades[vs]; return r && r[0] === game.world.day ? Math.max(0, max - (r[i + 1] | 0)) : max; }
   tradeUse(vs, i) { const day = game.world.day; let r = this.trades[vs]; if (!r || r[0] !== day) r = this.trades[vs] = [day, 0, 0, 0, 0, 0, 0]; r[i + 1]++; }
   countSpec(spec) { let c = 0; for (const s of this.inv) if (s && specMatch(spec, s.id)) c += s.n; return c; }
   consumeSpec(spec, n) {
@@ -83,7 +90,7 @@ class Player {
     this.interact(world, dt);
     input.usePressed = input.breakPressed = false;
     this.sprintK = (this.sprintK || 0) + ((this.sprinting ? 1 : 0) - (this.sprintK || 0)) * Math.min(1, dt * 8);   // 走り出すと 画面が なめらかに広がる
-    const want = this.ride ? RIDE_EYE[this.ride.t] : this.gliding ? 0.6 : this.sneaking ? 1.47 : 1.62; this.eyeOff += (want - this.eyeOff) * Math.min(1, dt * 14);
+    const want = this.sit ? 0.98 : this.ride ? RIDE_EYE[this.ride.t] : this.gliding ? 0.6 : this.sneaking ? 1.47 : 1.62; this.eyeOff += (want - this.eyeOff) * Math.min(1, dt * 14);
     if (this.stepLift) { this.stepLift -= Math.max(this.stepLift * dt * 16, dt * 1.2); if (this.stepLift < 0.004) this.stepLift = 0; }
   }
   // ---- 乗り物 ----
@@ -240,15 +247,18 @@ class Player {
     if (inW && !this.inWater && this.vy < -4) { sfx('splash'); fxPuff(this.x, this.y + 0.5, this.z, 14, 0.7, 0.85, 1, { speed: 3, life: 0.6, grav: 12, up: 2 }); }
     this.inWater = inW; this.inLava = inL; this.headIn = FLUID[world.getBlock(fx, Math.floor(this.eyeY()), fz)];
     const ladder = SHAPE[feet] === S_LADDER || SHAPE[body] === S_LADDER;
+    if (this.sit) {   // いす・ソファ：動くと 立つ
+      if (this.sit.t > 6 && (l > 0.2 || jump || sneak)) HOME.stand(); else { this.vx = this.vy = this.vz = 0; this.fallDist = 0; this.sneaking = this.sprinting = false; this.onGround = true; return; }
+    }
     if (this.ride) {   // 乗り物：しゃがむ で おりる
       if (sneak && !this.sneakHold) this.dismount();
       else { if (!sneak) this.sneakHold = false; this.ridePhysics(world, dt, f, s, jump); return; }
     }
     // 滑空：「ソラの羽」を つけて、空中で ジャンプ
     this.airT = this.onGround || inW || inL || ladder || this.flying ? 0 : this.airT + dt;
-    const wing = this.armor[1] && ITEMS[this.armor[1].id].glide;
+    const wing = this.armor[1] && ITEMS[this.armor[1].id].glide, dj = TOCHI.jump2(jump);
     if (this.gliding && (!wing || this.airT === 0)) this.gliding = false;
-    else if (!this.gliding && wing && jump && !this.jumpWas && this.airT > 0.22) { this.gliding = true; this.glAcc = 0; sfx('glide', 0.5); game.onStat('glide', 0); }
+    else if (!dj && !this.gliding && wing && jump && !this.jumpWas && this.airT > 0.22) { this.gliding = true; this.glAcc = 0; sfx('glide', 0.5); game.onStat('glide', 0); }
     this.jumpWas = jump;
     if (this.gliding) { this.glide(world, dt); return; }
     this.sneaking = sneak && !this.flying;
@@ -265,7 +275,7 @@ class Player {
       this.vx += (wx - this.vx) * k; this.vz += (wz - this.vz) * k;
       this.vy += (((jump ? 1 : 0) - (sneak ? 1 : 0)) * 7.5 - this.vy) * k;
     } else if (inW || inL) {
-      const k = 1 - Math.exp(-6 * dt), sp = inL ? 0.3 : 0.5;
+      const k = 1 - Math.exp(-6 * dt), sp = inL ? 0.3 : this.mamori ? 0.85 : 0.5;
       this.vx += (wx * sp - this.vx) * k; this.vz += (wz * sp - this.vz) * k;
       this.vy -= 7 * dt; if (jump) this.vy += 24 * dt;
       this.vy = clamp(this.vy * (1 - 1.6 * dt), -3.6, 3.4);
@@ -288,6 +298,7 @@ class Player {
       while (dz !== 0 && !this.hasFloor(world, this.x, this.z + dz)) { if (Math.abs(dz) < st) dz = 0; else dz -= Math.sign(dz) * st; }
       while (dx !== 0 && dz !== 0 && !this.hasFloor(world, this.x + dx, this.z + dz)) { if (Math.abs(dx) < st) dx = 0; else dx -= Math.sign(dx) * st; if (Math.abs(dz) < st) dz = 0; else dz -= Math.sign(dz) * st; }
     }
+    if (this.onGround && !this.flying) { const v = HAKO.belt(world, this); if (v) { dx += v[0] * dt; dz += v[1] * dt; } }
     const ox = this.x, oy = this.y, oz = this.z, wasG = this.onGround;
     const lift = moveStep(world, this, dx, dy, dz, this.flying || inW || inL || ladder ? 0 : 0.6);
     if (lift > 0) this.stepLift = Math.min(0.7, (this.stepLift || 0) + lift);   // 目の高さは なめらかに追いつかせる
@@ -295,7 +306,7 @@ class Player {
     else if (this.y < oy) this.fallDist += oy - this.y;
     if (this.onGround) {
       if (this.flying) this.flying = false;
-      if (this.fallDist > 3.4 && this.mode === 0) { const bt = this.armor[3], dmg = Math.floor((this.fallDist - 3) * (1 - (bt ? enchOf(bt.d, 2) * 0.15 : 0))); if (dmg > 0) this.damage(dmg, this.x, this.z, 0, '落下', true); }
+      if (this.fallDist > 3.4 && this.mode === 0) { const bt = this.armor[3], dmg = Math.floor((this.fallDist - 3) * (1 - (bt ? enchOf(bt.d, 2) * 0.15 : 0)) * (this.chi.yuki ? 0.5 : 1)); if (dmg > 0) this.damage(dmg, this.x, this.z, 0, '落下', true); }
       if (this.fallDist > 0.7 && !wasG) { const below = world.getBlock(fx, Math.floor(this.y - 0.2), fz); if (below) sfx('step_' + BLOCKS[below].sound, 0.6); }
       this.fallDist = 0;
     }
@@ -327,7 +338,7 @@ class Player {
       const dl = Math.hypot(dx, dy, dz) || 1; dx /= dl; dy /= dl; dz /= dl;
     } else { const cp = Math.cos(this.pitch); dx = -Math.sin(this.yaw) * cp; dy = Math.sin(this.pitch); dz = -Math.cos(this.yaw) * cp; }
     this.ray[0] = dx; this.ray[1] = dy; this.ray[2] = dz;
-    if (ui.screen) { this.target = null; this.targetMob = null; this.brk = null; this.eating = 0; this.drawT = 0; this.autoBow = 0; this.blocking = false; return; }
+    if (ui.screen) { if (fishing.on) fishing.end(); this.target = null; this.targetMob = null; this.brk = null; this.eating = 0; this.drawT = 0; this.autoBow = 0; this.blocking = false; return; }
     const reach = this.mode === 1 ? 6 : 5;
     this.target = world.raycast(ex, ey, ez, dx, dy, dz, reach);
     const mh = pickMob(ex, ey, ez, dx, dy, dz, Math.min(3.7, this.target ? this.target.t : 99));
@@ -342,8 +353,10 @@ class Player {
     const it = this.held(), def = it ? ITEMS[it.id] : null;
     const tInteract = this.target && BLOCKS[this.target.id].interact && !this.sneaking;
     const mobAct = this.targetMob ? mobUse(this.targetMob, it) : null;   // 動物に使える物を持っているか
+    const rodOk = !!def && !!def.tool && def.tool.type === 'rod' && (fishing.on || !tInteract) && !mobAct;   // 釣りざお
+    fishing.step(world, dt, input.useHeld || (fishing.ph === 'fight' && input.breakHeld)); if (fishing.on) this.brk = null;
     const plant = !!def && !!def.place && !!this.target && this.target.id === B.farmland;   // 食べられる作物（ニンジンなど）を 畑に植えようとしている
-    const canEat = !!def && !!def.food && !tInteract && !mobAct && !plant && (this.food < 20 || !!def.heal || !!def.drink || this.mode === 1);
+    const canEat = !!def && !!def.food && !tInteract && !mobAct && !plant && (this.food < 20 || !!def.heal || !!def.dish || !!def.drink || this.mode === 1);
     this.autoEat = Math.max(0, (this.autoEat || 0) - dt);
     const bowOk = !!def && !!def.tool && def.tool.type === 'bow' && !tInteract && !mobAct;   // 弓を持っている
     const hasArrow = bowOk && (this.mode === 1 || this.countSpec(I.arrow) > 0);
@@ -353,6 +366,7 @@ class Player {
       if (this.targetMob && mobAct) { this.use(world); this.useCool = 0.24; }   // えさ・ハサミなどを持っていれば、たたかずに使う
       else if (this.targetMob) { if (this.cool <= 0) this.attack(this.targetMob); }
       else if (this.targetPeer) { if (this.cool <= 0) this.attackPeer(this.targetPeer); }
+      else if (rodOk) fishing.press(world);
       else if (canEat) this.autoEat = 1.7;
       else if (bowOk) { if (hasArrow) this.autoBow = 1.05; else if (this.noArrowT <= 0) { this.noArrowT = 2; ui.toast('矢がない（火打ち石＋棒＋羽根で作れる）'); } }   // 軽くタップ：自動で いっぱいまで引いて はなつ
       else { this.use(world); this.useCool = 0.24; }
@@ -370,28 +384,31 @@ class Player {
       if (this.eating >= 1.5) {
         this.eating = 0;
         this.food = Math.min(20, this.food + def.food[0]); this.sat = Math.min(20, this.sat + def.food[1]);
-        if (def.heal) this.hp = Math.min(20, this.hp + def.heal);
+        if (def.heal) this.hp = Math.min(this.maxHp(), this.hp + def.heal);
         if (def.drink) this.burnT = 0;
         if (def.potion) this.applyPotion(def.potion);
+        if (def.poison && this.mode === 0) { this.damage(def.poison, this.x, this.z, 0, 'フグの毒', true); ui.toast('毒に あたった！ フグは 焼いてから 食べよう', 4); }
         if (def.eatFx) this.fx[def.eatFx[0]] = Math.max(this.fx[def.eatFx[0]] || 0, def.eatFx[1]);
-        const id = it.id; this.useHeldOne();
+        if (def.eatFx2) this.fx[def.eatFx2[0]] = Math.max(this.fx[def.eatFx2[0]] || 0, def.eatFx2[1]);
+        const id = it.id; this.useHeldOne(); COOK.ate(id); if (def.dish && def.eatFx) ui.toast(POTIONS[def.eatFx[0]][0].replace('の くすり', '') + 'の 効き目！', 2);
         if (def.leftover && this.mode === 0) { if (!this.inv[this.sel]) this.inv[this.sel] = { id: def.leftover, n: 1, d: 0 }; else if (this.give(def.leftover, 1, 0)) spawnDrop(this.x, this.y + 1, this.z, def.leftover, 1, 0); }
         sfx(def.drink ? 'gulp' : 'burp'); ui.bumpFood(); this.stat('eat', id); this.invDirty = true;
       }
     } else {
       this.eating = 0;
-      if (input.usePressed || (input.useHeld && this.useCool <= 0)) { if (this.use(world)) this.noBlockT = 0.35; this.useCool = 0.24; }
+      if (rodOk) { if (input.usePressed) fishing.press(world); this.noBlockT = 0.35; }
+      else if (input.usePressed || (input.useHeld && this.useCool <= 0)) { if (this.use(world)) this.noBlockT = 0.35; this.useCool = 0.24; }
     }
     // 盾：左手のマスに入れておき、使うボタンを おしている間 かまえる（置く・食べるなど ほかのことをした時は かまえない）
     this.blocking = !!this.armor[4] && input.useHeld && !canEat && !bowOk && this.noBlockT <= 0;
     }
-    this.blockK += ((this.blocking ? 1 : 0) - this.blockK) * Math.min(1, dt * 14);
+    WAZA.frame(dt); this.blockK += ((this.blocking ? 1 : 0) - this.blockK) * Math.min(1, dt * 14);
   }
   // 矢をはなつ。t＝引いた秒数（1秒でいっぱい）
   shootBow(t) {
     const pw = Math.min(1, t), k = pw * pw * 0.6 + pw * 0.4, sp = 14 + 36 * k, dmg = Math.max(1, Math.round(2 + 7 * k)), r = this.ray;
     const bd = this.held() ? this.held().d : 0, ep = enchOf(bd, 0);   // 「つよ弓」「火の矢」
-    const s = spawnShot(this.x + r[0] * 0.4, this.eyeY() - 0.1 + r[1] * 0.4, this.z + r[2] * 0.4, r[0] * sp, r[1] * sp + 1.2, r[2] * sp, ep ? Math.round(dmg * (1 + 0.25 * (ep + 1))) : dmg, 6);
+    const s = spawnShot(this.x + r[0] * 0.4, this.eyeY() - 0.1 + r[1] * 0.4, this.z + r[2] * 0.4, r[0] * sp, r[1] * sp + 1.2, r[2] * sp, Math.round((ep ? dmg * (1 + 0.25 * (ep + 1)) : dmg) * (1 + 0.25 * ANA.n('atk'))), 6);
     s.flame = enchOf(bd, 1);
     s.ox = this.x; s.oz = this.z; s.noPick = this.mode === 1; netShot(s);
     if (this.mode !== 1) this.consumeSpec(I.arrow, 1);
@@ -404,13 +421,15 @@ class Player {
     const can = !b.needTool || (match && tool.tier >= b.level);
     const ef = match && enchKind(this.held().id) === 'tool' ? enchOf(this.held().d, 0) : 0;   // 「はやほり」
     let t = b.hard * (can ? 1.5 : 5) / (match ? tool.speed + (ef ? ef * ef + 1 : 0) : 1);
+    if (this.chi.suna && b.tool === 'shovel') t *= 0.5;   // 「ほりぬく力」
     if (this.headIn === 1) t *= 3;
     if (!this.onGround && !this.flying) t *= 2;
+    if (match && tool.wide && !this.sneaking) t *= 1.9;
     return t;
   }
   breakStep(world, dt) {
     const t = this.target, b = BLOCKS[t.id];
-    if (b.hard < 0) { this.brk = null; if (input.breakPressed) { this.swing(); sfx('dig_stone', 0.4); } return; }
+    if (b.hard < 0 || world.dim === 3) { this.brk = null; if (input.breakPressed) { this.swing(); sfx('dig_stone', 0.4); } return; }
     if (this.mode === 1) { if (this.cool <= 0) { this.finishBreak(world, t); this.cool = 0.2; this.swing(); } return; }
     if (this.brkDelay > 0 && b.hard > 0) return;
     if (!this.brk || this.brk.x !== t.x || this.brk.y !== t.y || this.brk.z !== t.z) this.brk = { x: t.x, y: t.y, z: t.z, p: 0, s: 0 };
@@ -431,7 +450,22 @@ class Player {
       } else if (b.tool === 'pick' && this.heldTool() && this.heldTool().type === 'pick') fxPuff(t.x + hx, t.y + hy, t.z + hz, 2, 1, 0.75, 0.35, { glow: true, speed: 2.2, life: 0.28, size: 0.03, grav: 9, spread: 0.06 });   // 火花
       fxBlockBits(this.x + this.ray[0] * t.t + t.nx * 0.05, this.eyeY() + this.ray[1] * t.t + t.ny * 0.05, this.z + this.ray[2] * t.t + t.nz * 0.05, t.id, 4, 0.18);
     }
-    if (this.brk.p >= 1) { this.finishBreak(world, t); this.brk = null; this.brkDelay = b.hard > 0 ? 0.16 : 0; }
+    if (this.brk.p >= 1) { const W = this.wideCells(world, t); this.finishBreak(world, t); if (W.length) this.wideBreak(world, W); this.brk = null; this.brkDelay = b.hard > 0 ? 0.16 : 0; }
+  }
+  // 親方のツルハシ：ねらった面の まわり 3×3 のうち、いっしょに ほれるマス（しゃがむと なし）
+  wideCells(world, t) {
+    const T = this.heldTool(), out = []; if (!T || !T.wide || this.sneaking || !t || BLOCKS[t.id].tool !== 'pick' || SHAPE[t.id] !== S_CUBE) return out;
+    const u = t.nx ? [0, 1, 0] : [1, 0, 0], v = t.nz ? [0, 1, 0] : [0, 0, 1], lim = Math.max(3, BLOCKS[t.id].hard * 1.5);
+    for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { if (!a && !c) continue; const x = t.x + u[0] * a + v[0] * c, y = t.y + u[1] * a + v[1] * c, z = t.z + u[2] * a + v[2] * c, id = world.getBlock(x, y, z), b = BLOCKS[id]; if (id && b && b.tool === 'pick' && b.hard > 0 && b.hard <= lim && !b.ent && !b.interact && (!b.needTool || T.tier >= b.level)) out.push([x, y, z, id]); }
+    return out;
+  }
+  wideBreak(world, L) {
+    for (const [x, y, z, id] of L) {
+      if (world.getBlock(x, y, z) !== id || !this.heldTool()) continue; const b = BLOCKS[id], xo = XP_ORE[id]; fxBlockBits(x + 0.5, y + 0.5, z + 0.5, id, 9, 0.8);
+      if (this.mode === 0) { const D = blockDrops(id, world.getMeta(x, y, z), this.heldTool(), world.rng); world.setBlock(x, y, z, 0, 0); for (const [did, n] of D) spawnDrop(x + 0.5, y + 0.35, z + 0.5, did, n, 0); if (xo && D.length && D[0][0] !== id) { spawnXp(x + 0.5, y + 0.35, z + 0.5, xo[0] + rnd(xo[1] - xo[0] + 1)); sfx('orepop', 0.6); } this.wearHeld(1); this.exh += 0.003; } else world.setBlock(x, y, z, 0, 0);
+      this.stats.broken++; this.stat('break', id);
+    }
+    sfx('break_stone', 0.8); game.shake = Math.max(game.shake, 0.2); game.hitStop(0.03);
   }
   digSpot(u, v, t) {   // つぎの急所：いま ねらっている所から 少し はなれた所
     let a, b, n = 0; do { a = 0.16 + Math.random() * 0.68; b = 0.16 + Math.random() * 0.68; } while (++n < 20 && (Math.hypot(a - u, b - v) < 0.24 || Math.hypot(a - u, b - v) > 0.55));
@@ -462,7 +496,7 @@ class Player {
     world.spillEnt(t.x, t.y, t.z);
     if (this.mode === 0) {
       const tool = this.heldTool();
-      const drops = (tool && tool.type === 'shears' && (ISLEAF[id] || id === B.vine || id === B.tallgrass || id === B.fern)) ? [[id, 1]] : blockDrops(id, meta, tool, world.rng);   // ハサミなら 葉・つた・草が そのまま手に入る
+      const drops = (tool && tool.type === 'shears' && (ISLEAF[id] || id === B.vine || id === B.tallgrass || id === B.fern)) ? [[id, 1]] : SEASON.bonus(world, id, meta, t.x, t.z, blockDrops(id, meta, tool, world.rng));   // ハサミなら 葉・つた・草が そのまま手に入る
       const toWater = id === B.ice && (SOLID[world.getBlock(t.x, t.y - 1, t.z)] || FLUID[world.getBlock(t.x, t.y - 1, t.z)]);
       world.setBlock(t.x, t.y, t.z, toWater ? B.water : 0, 0);
       for (const [did, n] of drops) spawnDrop(t.x + 0.5, t.y + 0.35, t.z + 0.5, did, n, 0);
@@ -473,18 +507,19 @@ class Player {
       this.exh += 0.005;
     } else world.setBlock(t.x, t.y, t.z, 0, 0);
     if (id === B.hoshi_crystal) crystalBurst(world, t.x, t.y, t.z);
-    this.stats.broken++; this.stat('break', id);
+    this.stats.broken++; this.stat('break', id); if (this.mode === 0 || this.mode === 1) { AIBO.dug(world, t.x, t.y, t.z); takara.dug(world, t.x, t.y, t.z); }
   }
   attack(e) {
-    if (e.type === 'dog' && e.tamer === meId()) { this.swing(); this.cool = 0.32; return; }   // 自分のイヌは たたけない
+    if ((e.type === 'dog' || e.type === 'neko') && e.tamer === meId()) { this.swing(); this.cool = 0.32; return; }   // 自分のイヌは たたけない
     const tool = this.heldTool(); let dmg = tool ? tool.dmg : 1;
     const ed = tool && tool.type === 'sword' ? this.held().d : 0, sharp = enchOf(ed, 0);   // 剣に こめた力
     if (sharp) dmg += 0.5 * sharp + 0.5;
     if (this.fx.str > 0) dmg += 3;   // 「ちからの くすり」
     const crit = this.vy < -0.5 && !this.onGround && !this.inWater && !this.flying;
     if (crit) dmg *= 1.5;
+    dmg = WAZA.dmg(e, ANA.atk(e, dmg, crit, tool), crit, tool);
     if (this.mode === 1) dmg = Math.max(dmg, 12);
-    this.swing(); this.cool = 0.32;
+    this.swing(); this.cool = tool && tool.cool ? tool.cool : 0.32; if (tool && tool.slam) sfx('swing', 0.9);
     e.pk = 1;   // 人が たたいた（たおれた時に 経験値が出る）
     e.hb = enchOf(ed, 1) * 60; e.hl = enchOf(ed, 3);
     if (hurtMob(e, dmg, this.x, this.z, (this.sprinting ? 8 : 5.5) + enchOf(ed, 2) * 3)) {
@@ -493,7 +528,7 @@ class Player {
       fxPuff(e.x + (this.x - e.x) * 0.25, e.y + e.h * 0.62, e.z + (this.z - e.z) * 0.25, kill ? 12 : 6, 1, 0.95, 0.75, { glow: true, speed: kill ? 5 : 3, life: 0.22, size: 0.07, up: 0.2, grav: 0, spread: 0.1 });
       if (crit) fxPuff(e.x, e.y + e.h * 0.7, e.z, 10, 1, 0.9, 0.3, { glow: true, speed: 3, life: 0.4, size: 0.06 });
       if (tool && tool.type !== 'lighter' && tool.type !== 'shears' && tool.type !== 'bow') this.wearHeld(tool.type === 'sword' ? 1 : 2);
-      this.exh += 0.1;
+      this.exh += 0.1; ANA.hit(e, dmg, tool); WAZA.hit(e, dmg, crit, tool); if (tool && (tool.type === 'pick' || tool.type === 'lighter')) TOCHI.chip(e, tool.type === 'pick' ? 1 : 2);
     }
   }
   // 友だちへの攻撃（ルールでオンのときだけ）
@@ -504,7 +539,7 @@ class Player {
     net.dm(p.pid, { t: 'pvp', a: dmg, x: r2(this.x), z: r2(this.z), k: this.sprinting ? 8 : 5.5 });
     if (tool) this.wearHeld(tool.type === 'sword' ? 1 : 2);
   }
-  onKill(e) { this.stats.kills++; this.stat('kill', e.type); }
+  onKill(e) { this.stats.kills++; VIL.kill(e.type); ANA.kill(e); this.stat('kill', e.type); }
   // 動物に 手に持った物を使う（えさ・ハサミ・バケツ・染料・おすわり）
   useOnMob(e, act, it) {
     if (act === 'ride') {
@@ -513,12 +548,12 @@ class Player {
       this.x = e.x; this.y = e.y; this.z = e.z; e.dead = true; this.mount(rideRec(e)); return true;
     }
     if (act === 'trade') { ui.open('trade', e); sfx('click'); sfxAt('say_sato', e.x, e.y, e.z); return true; }
-    this.swing();
-    if (act === 'wait') return true;
+    this.swing(); if (act === 'wait') return true;
+    if (act === 'pet') AIBO.say(e, e.nap > 0 ? '休んでいる… 肉をあげると すぐ元気になる' : 'うれしそう'); else if (act === 'sit') { if (e.type === 'neko') ui.toast(e.sit ? 'ネコ：ついてくる' : 'ネコ：ここで まつ（バクダケよけ・朝の おくり物）', 3); else AIBO.say(e, e.sit ? 'ついてくる' : 'おすわり'); } else if (act === 'sniff') NAKA.sniff(game.world, e);
     const me = meId(), arg = act === 'dye' ? DYE.indexOf(it.id) : 0;
     if (e.remote) net.dm(e.owner, { t: 'use', n: e.rnid, a: act, c: arg }); else applyMobUse(e, act, me, arg);
     if (act === 'saddle') this.useHeldOne();
-    else if (act === 'love' || act === 'grow' || act === 'tame' || act === 'heal' || act === 'dye') { this.useHeldOne(); sfx('eat', 0.4); }
+    else if (act === 'love' || act === 'sniff' || act === 'grow' || act === 'tame' || act === 'heal' || act === 'dye') { this.useHeldOne(); sfx('eat', 0.4); }
     else if (act === 'shear') this.wearHeld(1);
     else if (act === 'milk') {
       sfx('splash', 0.5);
@@ -530,9 +565,14 @@ class Player {
   use(world) {
     const t = this.target, it = this.held(), def = it ? ITEMS[it.id] : null;
     if (this.targetMob) { const act = mobUse(this.targetMob, it); if (act) return this.useOnMob(this.targetMob, act, it); }
-    if (t && !this.sneaking) { const b = BLOCKS[t.id]; if (b.interact) { this.swing(); this.interactBlock(world, t, b.interact); return true; } }
+    if (t && !this.sneaking) { const b = BLOCKS[t.id]; if (b.interact && !((t.id === B.oshidashi || t.id === B.tsumitori) && it && isBlk(it.id) && KM[it.id])) { this.swing(); this.interactBlock(world, t, b.interact); return true; } }
     if (!it) return false;
+    if (world.dim === 3 && (isBlk(it.id) || def.bucket || def.vehicle || (def.tool && def.tool.type === 'lighter'))) { ui.toast('大穴の中では 置けない', 1.5); return false; }
     if (def.tool && def.tool.type === 'lighter') return t ? this.useLighter(world, t) : false;
+    if (ITEMS[it.id].pack) { HOME.wear(it); return true; }
+    if (it.id === I.utsushi) { if (this.sneaking) PIC.open(null); else PIC.shoot(); return true; }
+    if (it.id === I.sashigane) return t ? WAND.use(world, t) : false;
+    if (it.id === I.takara_map) { takara.read(); return true; }
     if (def.vehicle) return this.useVehicle(world, it, def);
     if (def.bucket) return this.useBucket(world, it, def);
     if (def.fert) return t ? this.useFert(world, t) : false;
@@ -563,7 +603,7 @@ class Player {
     let { x, y, z } = t, id = world.getBlock(x, y, z), done = false;
     if (id === B.farmland || (id === B.grass && SHAPE[world.getBlock(x, y + 1, z)] === S_CROP)) { y++; id = world.getBlock(x, y, z); }
     if (SHAPE[id] === S_CROP) { const m = world.getMeta(x, y, z); if (m < 3) { world.setBlock(x, y, z, id, Math.min(3, m + 1 + rnd(2))); done = true; } }
-    else if (SAP_TYPE[id] !== undefined) { done = true; if (Math.random() < 0.5 && world.areaLoaded(x, z, 7)) world.growTree(x, y, z, SAP_TYPE[id]); }
+    else if (SAP_TYPE[id] !== undefined) { done = true; if (Math.random() < 0.5 && world.areaLoaded(x, z, 7, 2)) world.growTree(x, y, z, SAP_TYPE[id]); }
     else if (id === B.grass) {
       const L = [B.tallgrass, B.tallgrass, B.tallgrass, B.flower_red, B.flower_yellow, B.flower_blue, B.flower_white].filter(v => v);
       for (let i = 0; i < 26; i++) { const a = x + rnd(7) - 3, c = z + rnd(7) - 3; for (let b = y + 2; b >= y - 2; b--) if (world.getBlock(a, b, c) === B.grass) { if (world.getBlock(a, b + 1, c) === 0) { world.setBlock(a, b + 1, c, L[rnd(L.length)], 0); done = true; } break; } }
@@ -621,9 +661,18 @@ class Player {
     else if (sh === S_LANTERN) {                                       // ブロックの下の面に置くと つるす。それ以外は床に置く
       meta = t.ny === -1 ? 1 : 0;
       if (!world.hasSupport(id, meta, px, py, pz)) { meta ^= 1; if (!world.hasSupport(id, meta, px, py, pz)) return false; }
-    } else if (BLOCKS[id].support) { if (!world.hasSupport(id, 0, px, py, pz)) return false; }
+    } else if (id === B.lever || id === B.button) {
+      if (t.ny === 1 || (px === t.x && pz === t.z && py === t.y)) meta = 4; else if (t.ny === 0) meta = F4.findIndex(d => d[0] === -t.nx && d[1] === -t.nz); else return false;
+      if (!world.hasSupport(id, meta, px, py, pz)) return false;
+    } else if (id === B.hanten || id === B.okure) { if (!world.hasSupport(id, 0, px, py, pz)) return false; meta = lf; }
+    else if (BLOCKS[id].wall) { if (t.ny !== 0 || (px === t.x && pz === t.z)) { ui.toast('かべに つける物です', 2); return false; } meta = F4.findIndex(d => d[0] === -t.nx && d[1] === -t.nz); if (!world.hasSupport(id, meta, px, py, pz)) return false; }
+    else if (id === B.okuri) meta = lf;   // 見ている向きへ はこぶ
+    else if (id === B.suikomi) meta = t.ny === 0 && (px !== t.x || pz !== t.z) ? F4.findIndex(d => d[0] === -t.nx && d[1] === -t.nz) : 4;   // つけた先へ 入れる
+    else if (id === B.oshidashi) meta = this.pitch < -0.9 ? 4 : this.pitch > 0.9 ? 5 : toward;   // 顔を 自分へ。見おろして置くと 上むき
+    else if (BLOCKS[id].kagu) meta = toward;
+    else if (BLOCKS[id].support) { if (!world.hasSupport(id, 0, px, py, pz)) return false; }
     else if (BLOCKS[id].facing) meta = toward;
-    else if (ISLEAF[id]) meta = 1;
+    else if (ISLEAF[id] || id === B.tomoshibi) meta = 1;
     if (SOLID[id]) {
       for (const b of collisionBoxes(id, meta, 15)) {
         if (px + b[0] < this.x + this.hw && px + b[3] > this.x - this.hw && py + b[1] < this.y + this.h && py + b[4] > this.y && pz + b[2] < this.z + this.hw && pz + b[5] > this.z - this.hw) return false;
@@ -637,6 +686,7 @@ class Player {
     const be = BLOCKS[id].ent;
     if (be === 'chest') world.setEnt(px, py, pz, { t: 'chest', items: new Array(27).fill(null) });
     else if (be === 'furnace') world.setEnt(px, py, pz, { t: 'furnace', in: null, fuel: null, out: null, burn: 0, burnMax: 0, cook: 0 });
+    else if (be === 'pic') { world.setEnt(px, py, pz, { t: 'pic', d: '', s: 1 }); PIC.open({ x: px, y: py, z: pz }); }
     else if (be === 'sign') { world.setEnt(px, py, pz, { t: 'sign', s: '' }); ui.editSign(px, py, pz); }
     this.useHeldOne(); this.swing();
     sfxAt('place_' + BLOCKS[id].sound, px, py, pz);
@@ -675,7 +725,7 @@ class Player {
   // くすりを のんだ
   applyPotion(k) {
     const P = POTIONS[k]; if (!P) return;
-    if (k === 'heal') { this.hp = Math.min(20, this.hp + 8); ui.bumpHearts(); } else this.fx[k] = Math.max(this.fx[k], P[2]);
+    if (k === 'heal') { this.hp = Math.min(this.maxHp(), this.hp + 8); ui.bumpHearts(); } else this.fx[k] = Math.max(this.fx[k], P[2]);
     if (k === 'fire') this.burnT = 0;
     const c = C(P[1]); for (let i = 0; i < 16; i++) { const a = Math.random() * 6.283, rr = 0.5 + Math.random() * 0.25; fxPuff(this.x + Math.cos(a) * rr, this.y + 0.1 + Math.random() * 1.0, this.z + Math.sin(a) * rr, 1, c[0] / 255, c[1] / 255, c[2] / 255, { glow: true, speed: 0.3, life: 0.9, size: 0.045, up: 1, grav: 0 }); }   // 目の前に出すと 画面いっぱいに見えてしまうので、足もとのまわりに
     sfx('potion', 0.7); ui.toast(P[0] + '：' + P[4], 4); this.stat('potion', k); ui.fxKey = '';
@@ -747,6 +797,11 @@ class Player {
       if (m & 4) { const f = m & 3, d = F4[f], away = (this.x - (t.x + 0.5)) * d[0] + (this.z - (t.z + 0.5)) * d[1] > 0; if (away) m = (m & ~3) | ((f + 2) & 3); }   // 自分とは反対がわへ開く
       world.setBlock(t.x, t.y, t.z, t.id, m, 1); sfxAt('door', t.x, t.y, t.z);
     } else if (kind === 'trap') { world.setBlock(t.x, t.y, t.z, t.id, t.meta ^ 4, 1); sfxAt('door', t.x, t.y, t.z); }
+    else if (kind === 'hearth') { ui.open('hearth', null, t); sfx('click'); }
+    else if (kind === 'lever' || kind === 'button' || kind === 'okure' || kind === 'otobako') KARA.touch(world, t, kind, this);
+    else if (kind === 'ooana') ANA.open(t); else if (kind === 'subako') NAKA.take(world, t); else if (kind === 'oshidashi' || kind === 'tsumitori') HAKO.touch(world, t, this);
+    else if (kind === 'nabe') COOK.use(world, t);
+    else if (kind === 'michi') MICHI.open(t); else if (kind === 'pic') PIC.open(t); else if (kind === 'kazaru') HOME.put(world, t); else if (kind === 'sit') HOME.sit(world, t);
     else if (kind === 'sign') ui.editSign(t.x, t.y, t.z);
     else if (kind === 'bed') {
       if (world.dim) { ui.toast('この世界では ねむれない（復活地点にも できない）'); sfx('deny', 0.4); return; }
@@ -765,14 +820,14 @@ class Player {
     if (this.mode === 0) {
       if (this.exh >= 4) { this.exh -= 4; if (this.sat > 0) this.sat = Math.max(0, this.sat - 1); else if (game.diff > 0) this.food = Math.max(0, this.food - 1); }
       if (game.diff === 0 && this.food < 20 && world.tick % 20 === 0) this.food++;
-      if (this.food >= 18 && this.hp < 20) { if (++this.regenT >= (this.sat > 0 && this.food >= 20 ? 20 : 70)) { this.regenT = 0; this.hp = Math.min(20, this.hp + 1); this.exh += 3; ui.bumpHearts(); } }
+      if (this.food >= 18 && this.hp < this.maxHp()) { if (++this.regenT >= (this.sat > 0 && this.food >= 20 ? 20 : 70)) { this.regenT = 0; this.hp = Math.min(this.maxHp(), this.hp + 1); this.exh += 3; ui.bumpHearts(); } }
       else if (this.food <= 0) { if (++this.starveT >= 80) { this.starveT = 0; if (this.hp > (game.diff >= 3 ? 0 : game.diff === 2 ? 1 : 10)) this.damage(1, this.x, this.z, 0, '空腹', true); } }
-      if (this.headIn === 1) { this.air--; if (this.air <= -20) { this.air = 0; this.damage(2, this.x, this.z, 0, '水', true); } }
+      if (this.headIn === 1) { if (!this.mamori || game.world.tick % 4 === 0) this.air--; if (this.air <= -20) { this.air = 0; this.damage(2, this.x, this.z, 0, '水', true); } }
       else this.air = Math.min(300, this.air + 6);
       if (this.inLava && world.tick % 10 === 0) { this.damage(4, this.x, this.z, 0, '溶岩', true); this.burnT = Math.max(this.burnT, 60); }
       for (const k in this.fx) if (this.fx[k] > 0) {   // くすりの効き目
         this.fx[k]--;
-        if (k === 'regen' && this.fx[k] % 50 === 0 && this.hp < 20) { this.hp = Math.min(20, this.hp + 1); ui.bumpHearts(); }
+        if (k === 'regen' && this.fx[k] % 50 === 0 && this.hp < this.maxHp()) { this.hp = Math.min(this.maxHp(), this.hp + 1); ui.bumpHearts(); }
         if (world.tick % 8 === 0) { const c = C(POTIONS[k][1]), a = Math.random() * 6.283; fxPuff(this.x + Math.cos(a) * 0.55, this.y + 0.1 + Math.random() * 0.8, this.z + Math.sin(a) * 0.55, 1, c[0] / 255, c[1] / 255, c[2] / 255, { glow: true, speed: 0.1, life: 0.7, size: 0.035, up: 0.6, grav: 0 }); }
         if (this.fx[k] === 0) { ui.toast(POTIONS[k][0] + 'の 効き目が きれた'); sfx('fizz', 0.3); }
       }
@@ -811,6 +866,8 @@ class Player {
     if (!raw && this.blocking && this.armor[4]) {   // 盾：前から来たものは ふせぐ（盾が すりへる）
       const dx = fromX - this.x, dz = fromZ - this.z, dl = Math.hypot(dx, dz);
       if (dl > 0.05 && (dx * -Math.sin(this.yaw) + dz * -Math.cos(this.yaw)) / dl > 0.1) {
+        if (WAZA.ok()) { WAZA.mikiri(fromX, fromZ); this.stat('block', 0); return 'block'; }
+        WAZA.guard();
         const a = this.armor[4], un = unbrLv(a.id, a.d || 0); if (!(un && Math.random() < un / (un + 1))) a.d = (a.d || 0) + 1 + Math.floor(amount); this.invDirty = true;
         if (itemDmg(a.d) >= ITEMS[a.id].armor.dur) { this.armor[4] = null; this.blocking = false; sfx('toolbreak'); ui.toast('盾 がこわれた'); }
         if (kb) { this.vx -= dx / dl * kb * 0.25; this.vz -= dz / dl * kb * 0.25; }
@@ -819,6 +876,7 @@ class Player {
         return 'block';
       }
     }
+    amount *= Math.pow(0.85, ANA.n('def')) * (game.world.dim === 3 && !raw && player.ana ? Math.min(2.2, 1 + (player.ana.f - 1) * 0.05) * (1 + 0.3 * ANA.n('yoku')) : 1);   // 大穴は 深いほど 痛い
     if (!raw) {
       amount *= 1 - Math.min(20, this.armorPoints()) * 0.04;
       let prot = 0; for (let i = 0; i < 4; i++) if (this.armor[i]) prot += enchOf(this.armor[i].d || 0, 0);   // 「まもり」：1レベルごとに 4% へる（64%まで）
@@ -826,26 +884,26 @@ class Player {
       for (let i = 0; i < 4; i++) { const a = this.armor[i]; if (a) { const un = unbrLv(a.id, a.d || 0); if (!(un && Math.random() < un / (un + 1))) a.d = (a.d || 0) + 1; if (itemDmg(a.d) >= ITEMS[a.id].armor.dur) { this.armor[i] = null; sfx('toolbreak'); ui.toast(itemName(a.id) + ' がこわれた'); } } }
       this.invDirty = true;
     }
-    this.hp -= amount; this.hurtT = 10; this.exh += 0.1; if (game.inBed) game.wake();
+    WAZA.hurt(); this.hp -= amount; this.hurtT = 10; this.exh += 0.1; if (game.inBed) game.wake();
     if (kb) { const dx = this.x - fromX, dz = this.z - fromZ, d = Math.hypot(dx, dz) || 1; this.vx += dx / d * kb; this.vz += dz / d * kb; this.vy = Math.max(this.vy, 4.2); this.onGround = false; }
     game.camKick = 1; ui.hurtFlash(); sfx('hurt'); ui.bumpHearts();
     if (this.hp <= 0) { this.hp = 0; this.die(source); }
   }
   die(source) {
-    if (this.ride) this.dismount(); this.gliding = false;
+    if (this.ride) this.dismount(); this.gliding = false; this.sit = null;
     this.dead = true; this.stats.deaths++; this.burnT = 0; this.gateT = 0; this.drawT = 0; this.autoBow = 0; this.blocking = false; this.webT = 0; for (const k in this.fx) this.fx[k] = 0;
     this.deathPos = { x: Math.floor(this.x), y: Math.floor(this.y), z: Math.floor(this.z) };
-    let dropped = false;
-    if (!game.rules.keep) {
-      const all = this.inv.concat(this.armor);
+    let dropped = false; const inAna = game.world.dim === 3, anaMsg = inAna ? ANA.lost() : '';
+    if (!game.rules.keep && !inAna) {
+      const all = this.inv.concat(this.armor, this.pack);
       for (const s of all) if (s) { const e = spawnDrop(this.x, this.y + 0.6, this.z, s.id, s.n, s.d || 0, (Math.random() - 0.5) * 4, 3 + Math.random() * 2, (Math.random() - 0.5) * 4, 40); if (e) e.life = 12000; dropped = true; }
-      this.inv.fill(null); this.armor = [null, null, null, null, null];
+      this.inv.fill(null); this.pack.fill(null); this.armor = [null, null, null, null, null];
       spawnXp(this.x, this.y + 0.6, this.z, Math.min(100, this.xpLv * 7)); this.xpLv = 0; this.xpPt = 0;   // 経験値も その場に落ちる（レベル×7、100まで）
     }
     this.invDirty = true; this.brk = null;
     if (ui.screen) ui.close(true);   // 持ち物や地図を開いたままにしない
     sfx('death');
-    ui.showDeath(DEATH_MSG[source] || (source ? source + ' にやられてしまった' : '力尽きてしまった'), dropped);
+    ui.showDeath(DEATH_MSG[source] || (source ? source + ' にやられてしまった' : '力尽きてしまった') + (anaMsg ? '。' + anaMsg : ''), dropped);
   }
   respawn() {
     const world = game.world;
@@ -853,20 +911,30 @@ class Player {
     if (sp && world.getBlock(Math.floor(sp.x), Math.floor(sp.y - 0.6), Math.floor(sp.z)) !== B.bed && world.isLoaded(Math.floor(sp.x), Math.floor(sp.z))) { sp = null; this.spawn = null; ui.toast('ベッドがなくなったので最初の場所にもどります'); }
     if (!sp) sp = game.worldSpawn;
     this.x = sp.x; this.y = sp.y; this.z = sp.z; this.vx = this.vy = this.vz = 0;
-    this.hp = 20; this.food = 20; this.sat = 5; this.exh = 0; this.air = 300; this.dead = false; this.hurtT = 60; this.fallDist = 0; this.burnT = 0; this.gateT = 0; this.gateWait = true;
+    this.hp = this.maxHp(); this.food = 20; this.sat = 5; this.exh = 0; this.air = 300; this.dead = false; this.hurtT = 60; this.fallDist = 0; this.burnT = 0; this.gateT = 0; this.gateWait = true;
     game.needSafeSpot = sp === game.worldSpawn ? 1 : 2;
   }
   serialize() {
     const day = game.world ? game.world.day : 0, tr = {}; for (const k in this.trades) if (this.trades[k][0] === day) tr[k] = this.trades[k];   // きょうの分だけ のこす
-    return { trades: tr, ride: this.ride, x: this.x, y: this.y, z: this.z, yaw: this.yaw, pitch: this.pitch, hp: this.hp, food: this.food, sat: this.sat, air: this.air, inv: this.inv, armor: this.armor, sel: this.sel, spawn: this.spawn, flying: this.flying, stats: this.stats, dead: this.dead, deathPos: this.deathPos, xpLv: this.xpLv, xpPt: this.xpPt, enchSeed: this.enchSeed, fx: this.fx };
+    const ak = {}; for (const k in this.ask) if (day - this.ask[k][0] < 5) ak[k] = this.ask[k];
+    return { album: this.album, michi: this.michi, chi: this.chi, chiSeen: this.chiSeen, life: this.life, goal: this.goal, ana: this.ana, anaB: this.anaB, trades: tr, vil: this.vil, ask: ak, ride: this.ride, x: this.x, y: this.y, z: this.z, yaw: this.yaw, pitch: this.pitch, hp: this.hp, food: this.food, sat: this.sat, air: this.air, inv: this.inv, pack: this.pack, ate: Object.keys(this.ate).map(Number), dish: Object.keys(this.dish).map(Number), armor: this.armor, sel: this.sel, spawn: this.spawn, flying: this.flying, stats: this.stats, dead: this.dead, deathPos: this.deathPos, xpLv: this.xpLv, xpPt: this.xpPt, enchSeed: this.enchSeed, fx: this.fx, fish: this.fish };
   }
   load(o) {
     for (const k of ['x', 'y', 'z', 'yaw', 'pitch', 'hp', 'food', 'sat', 'air', 'sel', 'spawn', 'flying', 'deathPos', 'xpLv', 'xpPt', 'enchSeed']) if (o[k] !== undefined) this[k] = o[k];
     if (o.fx) for (const k in this.fx) this.fx[k] = Math.max(0, Math.min(12000, o.fx[k] | 0));
     this.xpLv = Math.max(0, this.xpLv | 0); this.xpPt = Math.max(0, +this.xpPt || 0);
     if (o.inv) this.inv = o.inv.map(s => s ? { id: s.id, n: s.n, d: s.d || 0 } : null); while (this.inv.length < 36) this.inv.push(null);
+    if (Array.isArray(o.pack)) this.pack = o.pack.slice(0, 27).map(s => s && ITEMS[s.id] ? { id: s.id, n: s.n, d: s.d || 0 } : null);
     if (o.armor) this.armor = o.armor.map(s => s ? { id: s.id, n: s.n, d: s.d || 0 } : null); while (this.armor.length < 5) this.armor.push(null);   // 昔のセーブには 盾のマスがない
+    this.album = PIC.load(o.album); this.michi = MICHI.load(o.michi);
     if (o.stats) Object.assign(this.stats, o.stats);
+    this.goal = typeof o.goal === 'string' && ACHS.some(a => a.id === o.goal) ? o.goal : ''; this.anaB = clamp(o.anaB | 0, 0, 9999); this.ana = null; { const a = o.ana; if (a && a.f > 0 && Array.isArray(a.bag) && a.bo) this.ana = { d: a.d | 0, f: a.f | 0, bag: a.bag.filter(q => Array.isArray(q) && ITEMS[q[0]] && q[1] > 0).map(q => [q[0] | 0, q[1] | 0]), bo: Object.assign({}, a.bo) }; }
+    this.vil = {}; if (o.vil && typeof o.vil === 'object') for (const k in o.vil) { const r = o.vil[k]; if (Array.isArray(r)) this.vil[k] = [clamp(r[0] | 0, 0, 999), clamp(r[1] | 0, 0, 4)]; }
+    this.ask = {}; if (o.ask && typeof o.ask === 'object') for (const k in o.ask) { const r = o.ask[k]; if (Array.isArray(r) && r.length === 4) this.ask[k] = r.map(n => n | 0); }
+    this.ate = {}; this.dish = {}; for (const k of ['ate', 'dish']) if (Array.isArray(o[k])) for (const i of o[k]) if (ITEMS[i]) this[k][i] = 1;
+    this.chi = {}; if (o.chi && typeof o.chi === 'object') for (const k of TC_KEYS) if (o.chi[k]) this.chi[k] = 1; this.chiSeen = {}; if (o.chiSeen && typeof o.chiSeen === 'object') for (const k in o.chiSeen) if (/^-?\d+_-?\d+$/.test(k)) this.chiSeen[k] = 1;
+    this.life = {}; if (o.life && typeof o.life === 'object') for (const q of LIFE) if (o.life[q[0]]) this.life[q[0]] = 1;
+    this.fish = {}; if (o.fish && typeof o.fish === 'object') for (const f of FISH) { const q = o.fish[f[0]]; if (Array.isArray(q)) this.fish[f[0]] = [q[0] | 0, +q[1] || 0]; }
     this.ride = null; this.h = 1.8; if (o.ride && RIDE_EYE[o.ride.t]) { const q = o.ride; this.ride = { t: q.t, hp: +q.hp || 1, c: q.c | 0, s: q.s ? 1 : 0, tm: q.tm ? String(q.tm) : null, n: q.n | 0, yaw: +q.yaw || 0, wild: 0, rv: 0, walk: 0, walkAmp: 0 }; if (q.t === 'horse') this.h = 2.5; }
     this.trades = {}; if (o.trades && typeof o.trades === 'object') for (const k in o.trades) { const r = o.trades[k]; if (Array.isArray(r) && r.length === 7) this.trades[k] = r.map(n => n | 0); }
     if (o.dead) { this.hp = 20; this.food = 20; }
@@ -892,10 +960,26 @@ class Player {
     }
     return cam;
   }
+  // 釣りざお：にぎった所から 前の上へ のびる さお。引き合いでは 先が しなる。竿先の場所を おぼえて 糸をつなぐ
+  drawRod(hx, bx, by, s1, s2, sc, r, g, b) {
+    const f = fishing.on && fishing.ph === 'fight', T = f ? 0.35 + fishing.T * 0.95 + (fishing.run ? Math.sin(R.time * 38) * 0.05 : 0) : fishing.ph === 'bite' ? 0.3 : 0.06, up = f ? 0.14 : 0;
+    let x = hx * 0.56 + bx, y = -0.56 + by + s2 * 0.1, z = -0.78, a = 0.62 + up + s2 * 0.75, L = 0.2 * sc; const yw = 0.24 * Math.min(1, hx);
+    for (let i = 0; i < 8; i++) {   // a＝上への かたむき。先へ行くほど しなって 下がる
+      const w = (0.017 - i * 0.0016) * sc, c = i < 1 ? [0.52, 0.36, 0.22] : i % 2 ? [0.76, 0.58, 0.32] : [0.7, 0.52, 0.27];
+      m4Translate(_mm, x, y, z); m4RotY(_mr, yw); m4Mul(_mm, _mm, _mr); m4RotX(_mr, a); m4Mul(_mm, _mm, _mr); const q = i < 1 ? 1.7 : 1; addColorBox(handCol, _mm, -w * q, -w * q, -L, w * q, w * q, 0.004, c[0] * r, c[1] * g, c[2] * b, 1);
+      if (i === 1) { addColorBox(handCol, _mm, -0.034 * sc, -0.085 * sc, -0.07 * sc, 0.034 * sc, -0.018 * sc, 0, 0.55 * r, 0.58 * g, 0.62 * b, 1); const h = f && fishing.pull + (input.useHeld ? 1 : 0) > 0 ? R.time * 17 : 0; addColorBox(handCol, _mm, 0.034 * sc, (-0.06 + Math.sin(h) * 0.03) * sc, (-0.05 + Math.cos(h) * 0.03) * sc, 0.075 * sc, (-0.036 + Math.sin(h) * 0.03) * sc, (-0.026 + Math.cos(h) * 0.03) * sc, 0.2 * r, 0.2 * g, 0.22 * b, 1); }
+      x -= Math.sin(yw) * Math.cos(a) * L; y += Math.sin(a) * L; z -= Math.cos(yw) * Math.cos(a) * L; a -= T * (0.05 + i * 0.055);
+    }
+    m4Translate(_mm, hx * 0.56 + bx, -0.6 + by + s2 * 0.1, -0.76); m4RotY(_mr, yw); m4Mul(_mm, _mm, _mr); m4RotX(_mr, -0.5 + s2 * 0.4); m4Mul(_mm, _mm, _mr);   // にぎる手
+    addColorBox(handCol, _mm, -0.055 * sc, -0.05 * sc, -0.06 * sc, 0.055 * sc, 0.055 * sc, 0.07 * sc, 0.93 * r, 0.74 * g, 0.58 * b, 1); addColorBox(handCol, _mm, -0.065 * sc, -0.06 * sc, 0.07 * sc, 0.065 * sc, 0.065 * sc, 0.5, 0.82 * r, 0.38 * g, 0.2 * b, 1);
+    this.rodTip = [x, y, z];
+  }
   drawHand(world) {
     if (this.dead) return;
     const it = this.held();
     lightRGB(world.getLightRaw(Math.floor(this.x), Math.floor(this.eyeY()), Math.floor(this.z)), _lcE);
+    // きれいな描き方では 明るさが あとで 2.2乗されるので、日かげや 洞窟で 手だけ まっ黒に 見えないように 持ち上げる
+    if (GFX.lv > 0) for (let i = 0; i < 3; i++) _lcE[i] = Math.max(0.3 * (_lcE[i] / Math.max(_lcE[0], 1e-3)), Math.pow(_lcE[i], 0.55));
     let r = _lcE[0], g = _lcE[1], b = _lcE[2];
     const p = 1 - this.swingT, s1 = Math.sin(Math.sqrt(p) * Math.PI), s2 = Math.sin(p * Math.PI);
     const ba = settings.bobbing ? this.bobAmp : 0;
@@ -927,6 +1011,7 @@ class Player {
       addColorBox(handCol, _mm, -0.085, -0.2, -0.085, 0.085, 0.3, 0.085, 0.82 * r, 0.38 * g, 0.2 * b, 1);
       return;
     }
+    if (it.id === I.rod) { this.drawRod(hx, bx, by, s1, s2, sc, r, g, b); return; }
     const isCube = isBlk(it.id) && !ICON[it.id];
     if (enchAny(it.d)) { const gl = 0.5 + 0.5 * Math.sin(R.time * 3.5); r *= 1 + 0.2 * gl; g *= 0.94; b *= 1.12 + 0.45 * gl; }   // 力のこもった物は むらさきに ゆらめく
     if (isCube) {

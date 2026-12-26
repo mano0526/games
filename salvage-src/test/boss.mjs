@@ -1,0 +1,3 @@
+// ぬし：どれだけ けずれたか。node bs.mjs 試合の番号 難しさ [pro]
+import { Sim } from './src/sim.js'; import fs from 'fs'; const L=JSON.parse(fs.readFileSync(new URL('./layout.json',import.meta.url))); const g=+process.argv[2],d=+process.argv[3]; const S=new Sim(L,{diff:d,human:process.argv[4]==='idle'?[0]:[],wpn:[0,1,2,3].map(i=>(i+g)%4),start:3}); if(process.argv[4]==='pro'){S.P[0].pro=1;} let t=0,h=1,b=0,T0=Date.now(),dn=0; while(!S.over&&t<200&&Date.now()-T0<50000){S.step(1/60,[]);if(S.boss){h=S.boss.hp/S.boss.mx;b+=1/60;}else if(S.bossDead)h=0;for(const e of S.ev)if(e[0]==='down')dn++;S.ev.length=0;t+=1/60;}
+console.log('難',d,process.argv[4]||'','ぬし のこり',(h*100).toFixed(0)+'%','いた秒',b.toFixed(0),'納',S.got+'/'+S.need,'倒れ',dn,S.over?.why);

@@ -32,13 +32,24 @@ def decals(path):
     cell('arrow',0,1280,512,256,arrow)
     def line(x,y,w,h): d.rectangle((x,y,x+w,y+h),fill=(200,150,40,255))
     cell('line',512,1280,512,64,line); cell('lw',512,1344,512,64,lambda x,y,w,h:d.rectangle((x,y,x+w,y+h),fill=w8))
+    cell('DOCK',512,1408,512,128,tx('DRY DOCK 7',84,w8))
     cell('ship',1024,1280,1024,256,tx('HALCYON BAY',140,w8)); cell('ware',0,1536,2048,256,tx('NORDVIK TERMINAL  -  SHED 7',138,(214,206,186,255)))
+    for i,k in enumerate((5,10,20,30,40)): cell(f'd{k}',i*256,1792,256,256,tx(str(k),190,w8))   # 訓練場の きょり
+    J=lambda z:ImageFont.truetype('/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf',z)   # 操車場：貨車の番号と 駅名（IPAゴシック）
+    def jt(t,z,c=w8):
+        def g(x,y,w,h): b=d.textbbox((0,0),t,font=J(z)); d.text((x+(w-b[2]+b[0])/2-b[0],y+(h-b[3]+b[1])/2-b[1]),t,font=J(z),fill=c,stroke_width=1,stroke_fill=c)
+        return g
+    for i,t in enumerate(('ワム 71428','トラ 40216','タキ 3557','コキ 1186')): cell(f'y{i}',1280+(i%2)*192,1792+(i//2)*64,192,64,jt(t,36))
+    cell('yk',1280,1920,192,64,jt('三ツ木駅常備',28)); cell('ys',1472,1920,192,64,jt('荷 13 t',34)); cell('yw',1280,1984,384,64,jt('線路に おりるな',40,(150,24,18,255)))
+    def eki(x,y,w,h): d.rectangle((x,y,x+w,y+h),fill=(222,220,210,255)); d.rectangle((x,y+186,x+w,y+206),fill=(30,62,110,255)); jt('三ツ木',92,(24,24,26,255))(x,y+6,w,104); jt('みつぎ',34,(24,24,26,255))(x,y+128,w,44); jt('はしば',26,(24,24,26,255))(x,y+208,128,44); jt('かやの',26,(24,24,26,255))(x+w-128,y+208,128,44)
+    cell('eki',1664,1792,384,256,eki)
     # はがれ・かすれ
     a=np.array(im).astype(float); r=np.random.default_rng(5); n=np.zeros((W,W)); 
     for k,g in((8,.5),(24,.7),(90,.8),(400,.6)): t=Image.fromarray((r.random((k,k))*255).astype('u1')).resize((W,W),Image.BICUBIC); n+=np.array(t)/255.*g
-    n/=2.6; a[...,3]*=np.clip((n-.30)/.10,0,1)*.93; a[...,:3]=np.where(a[...,3:]>0,a[...,:3]*(.80+.3*n[...,None]),a[...,:3]); Image.fromarray(np.clip(a,0,255).astype('u1')).save(path)
+    n/=2.6; n[1792:,1280:]=np.maximum(n[1792:,1280:],.385); a[...,3]*=np.clip((n-.30)/.10,0,1)*.93; a[...,:3]=np.where(a[...,3:]>0,a[...,:3]*(.80+.3*n[...,None]),a[...,:3]); Image.fromarray(np.clip(a,0,255).astype('u1')).save(path)
+DT=[(1,1,1)] # 文字の色（明るいコンテナには 濃い紺）
 def decal(name,P,off=.004,N=None):
-    P=np.asarray(P,float); nv,nu=P.shape[:2]; N=nrm(np.cross(np.gradient(P,axis=1),np.gradient(P,axis=0))) if N is None else N; u0,v0,u1,v1=DEC[name]; A,B=np.meshgrid(np.linspace(u0,u1,nu),np.linspace(v0,v1,nv)); i=(np.arange(nv-1)[:,None]*nu+np.arange(nu-1)[None]).ravel(); mesh('decal',(P+N*off).reshape(-1,3),np.concatenate([np.c_[i,i+1,i+nu+1],np.c_[i,i+nu+1,i+nu]]),np.stack([A,B],-1).reshape(-1,2),N=N.reshape(-1,3))
+    P=np.asarray(P,float); nv,nu=P.shape[:2]; N=nrm(np.cross(np.gradient(P,axis=1),np.gradient(P,axis=0))) if N is None else N; u0,v0,u1,v1=DEC[name]; ax=P[0,-1]-P[0,0]; tt=(P[0]-P[0,0])@ax/max(ax@ax,1e-9); A,B=np.meshgrid(u0+(u1-u0)*tt,np.linspace(v0,v1,nv)); i=(np.arange(nv-1)[:,None]*nu+np.arange(nu-1)[None]).ravel(); mesh('decal',(P+N*off).reshape(-1,3),np.concatenate([np.c_[i,i+1,i+nu+1],np.c_[i,i+nu+1,i+nu]]),np.stack([A,B],-1).reshape(-1,2),tint=DT[0],N=N.reshape(-1,3))
 def dquad(name,c,u,v,w,h,off=.006,k=2): c,u,v=[np.asarray(q,float) for q in(c,u,v)]; a=np.linspace(-.5,.5,k); decal(name,c+a[None,:,None]*w*u+a[:,None,None]*h*v,off)
 decals(__import__('os').environ.get('DECAL','/tmp/decal.png'))
 # ---- コンテナ
@@ -61,8 +72,9 @@ def container(x,y,z,yaw,L,tint,brand,cid,doors=(0,0),open_=False,nocol=False,far
             if open_ and not far: corr((-(L/2-.16),sy*(W/2-.066),.155) if sy>0 else ((L/2-.16),sy*(W/2-.066),.155),(sy,0,0),z3,L-.32,H-.25,m,[t*.55+.12 for t in tint],nv=4)
             # 社名は 波に そわせて
             if brand and not far:
+                DT[0]=(.045,.085,.13) if tint is GRY else (1,1,1)
                 w=min(L*.62,1.0*len(brand)*.62); cx=0; X0=P[0,:,0]; Y0=P[0,:,1]; o=np.argsort(X0); xs=np.unique(np.r_[np.linspace(cx-w/2,cx+w/2,30),X0[(X0>cx-w/2)&(X0<cx+w/2)]]); xs=xs[::-1] if sy>0 else xs; ys=np.interp(xs,X0[o],Y0[o]); hh=w/4; zs=np.linspace(1.30-hh/2,1.30+hh/2,3); decal(brand,np.stack([np.broadcast_to(xs,(3,len(xs))),np.broadcast_to(ys,(3,len(xs))),np.broadcast_to(zs[:,None],(3,len(xs)))],-1),.005,np.broadcast_to(np.array([0,sy,0.]),(3,len(xs),3)))
-                ex=(L/2-1.05)*sy*-1; xs=np.unique(np.r_[ex-.62,ex+.62,X0[(X0>ex-.62)&(X0<ex+.62)]]); xs=xs[::-1] if sy>0 else xs; ys=np.interp(xs,X0[o],Y0[o]); zs=np.array([2.16,2.31]); decal(cid,np.stack([np.broadcast_to(xs,(2,len(xs))),np.broadcast_to(ys,(2,len(xs))),np.broadcast_to(zs[:,None],(2,len(xs)))],-1),.005,np.broadcast_to(np.array([0,sy,0.]),(2,len(xs),3)))
+                ex=(L/2-1.05)*sy*-1; xs=np.unique(np.r_[ex-.62,ex+.62,X0[(X0>ex-.62)&(X0<ex+.62)]]); xs=xs[::-1] if sy>0 else xs; ys=np.interp(xs,X0[o],Y0[o]); zs=np.array([2.16,2.31]); decal(cid,np.stack([np.broadcast_to(xs,(2,len(xs))),np.broadcast_to(ys,(2,len(xs))),np.broadcast_to(zs[:,None],(2,len(xs)))],-1),.005,np.broadcast_to(np.array([0,sy,0.]),(2,len(xs),3))); DT[0]=(1,1,1)
         corr((-(L/2-.12),-(W/2-.08),H-.018),(1,0,0),(0,1,0),L-.24,W-.16,m,[t*.85 for t in tint],depth=.02,pitch=.21,nv=2)
         if open_:
             corr((-(L/2-.12),(W/2-.08),H-.05),(1,0,0),(0,-1,0),L-.24,W-.16,m,[t*.55+.12 for t in tint],depth=.02,pitch=.21,nv=2)
@@ -99,7 +111,11 @@ def ground():
     def g(x0,x1,y0,y1,mat,z=0,st=1.): 
         A,B=np.meshgrid(np.linspace(x0,x1,int((x1-x0)/st)+1),np.linspace(y0,y1,int((y1-y0)/st)+1)); patch(mat,np.stack([A,B,A*0+z],-1),np.stack([A,B],-1),(1,1,1),0,np.broadcast_to(z3,(*A.shape,3)),(x1-x0,y1-y0))
     with at(dens=1.3): g(-24,24,-14.4,-4,'conc'); g(-24,24,-3.7,17,'cobble')
-    with at(dens=.45): g(-60,-24,-14.4,30,'conc',-.002,4); g(24,64,-14.4,30,'conc',-.002,4); g(-24,24,17,44,'conc',-.002,4)
+    with at(dens=1.05): g(-38,-24,-14.4,9,'conc'); g(-32,-24,9,17,'conc'); g(24,38,-14.4,17,'conc')
+    for sx in(-1,1):   # 横の 置き場との 境目
+        y=-3.7
+        while y<17: l=min(rng.uniform(.85,1.25),17-y); box((sx*24,y+l/2,-.09),(.292,l-.008,.2),'granite',[rng.uniform(.8,1.05)]*3,.014,skip='b',step=0); y+=l
+    with at(dens=.45): g(-60,-38,-14.4,30,'conc',-.002,4); g(-38,-32,9,30,'conc',-.002,3); g(-32,-24,17,30,'conc',-.002,4); g(38,64,-14.4,30,'conc',-.002,4); g(24,38,17,30,'conc',-.002,4); g(-24,24,17,44,'conc',-.002,4)
     x=-24.
     while x<24:   # 境目の みかげ石
         l=rng.uniform(.85,1.25); l=min(l,24-x); box((x+l/2,-3.85,-.09),(l-.008,.292,.2),'granite',[rng.uniform(.8,1.05)]*3,.014,skip='b',step=0,yaw=rng.normal(0,.002)); x+=l
@@ -108,14 +124,14 @@ def ground():
         l=rng.uniform(1.4,1.9); box((x+l/2,-14.72,-.06),(l-.012,.62,.30),'granite',[rng.uniform(.72,1.)]*3,.03,skip='b',step=.6); x+=l
     for k in range(-6,7): A,B=np.meshgrid(np.linspace(k*10-5,k*10+5,11),np.linspace(-2.9,-.12,5)); patch('conw',np.stack([A,A*0-14.95,B],-1),np.stack([A,B],-1),(.8,.8,.8),0,None,(10,2.8))
     for yy in(-13.35,-6.35):   # クレーンの レール
-        for dx in range(-3,3): bar((dx*8,yy,.012),((dx+1)*8,yy,.012),.07,.05,'steel',(.42,.36,.31)); 
-        for s in(-1,1): bar((-24,yy+s*.075,-.001),(24,yy+s*.075,-.001),.045,.012,'steel',(.25,.19,.15))
-    for x in(-20,-13.5,-7.2,7.2,13.5,20): bollard(x,-14.2)
-    for i,x in enumerate(np.arange(-22,23,4.4)):  # 岸の タイヤ（防舷材）
+        for dx in range(-5,5): bar((dx*8,yy,.012),((dx+1)*8,yy,.012),.07,.05,'steel',(.42,.36,.31)); 
+        for s in(-1,1): bar((-40,yy+s*.075,-.001),(40,yy+s*.075,-.001),.045,.012,'steel',(.25,.19,.15))
+    for x in(-34,-27,-20,-13.5,-7.2,13.5,27.5,34): bollard(x,-14.2)
+    for i,x in enumerate(np.arange(-35.2,36,4.4)):  # 岸の タイヤ（防舷材）
         PROP.append(('old_tyre',T(x,-15.12,-.62,0,0,0,1.55),None))
     dquad('line',(-14,-11.9,.002),(1,0,0),(0,1,0),14,.13,.004,14); dquad('line',(12,-11.9,.002),(1,0,0),(0,1,0),16,.13,.004,16)
     dquad('n7',(-1.2,-11,.002),(1,0,0),(0,1,0),1.6,1.9,.004,3); dquad('arrow',(1.2,2.2,.03),(0,1,0),(-1,0,0),2.2,1.1,.006,4)
-    solid((0,-15.2,1),(52,.6,3),0,1)     # 海へは 落ちない（見えない かべ）
+    for x0,x1 in((-40,7.15),(9.25,16.95),(18.95,40)): solid(((x0+x1)/2,-15.05,4),(x1-x0,.3,9),0,1)     # 海へは 落ちない（見えない かべ。船へ わたる 橋の 所だけ あける）
 def bollard(x,y):
     t=np.linspace(0,1,14); pr=[(.21,0),(.21,.03),(.165,.045),(.14,.10),(.135,.26),(.15,.31),(.215,.345),(.235,.385),(.225,.43),(.16,.462),(.0,.47)]; V=[];U=[]
     for r,z in pr:
@@ -128,7 +144,7 @@ def shedA():
     X0,X1,Y0,Y1=-22,-6,4.2,17; H=6.4; BR=(.70,.60,.56)
     wall((X0,Y0),(X1,Y0),0,H,.42,'brick','plaster',[(5.0,9.4,0,4.0),(1.2,3.4,2.6,4.6),(11.2,14.6,2.6,4.6)],BR)
     wall((X1,Y0),(X1,Y1),0,H,.42,'brick','plaster',[(2.6,5.0,1.05,2.7),(8.0,10.0,0,2.75),(10.35,11.85,3.2,5.35)],BR)
-    wall((X1,Y1),(X0,Y1),0,H,.42,'brick','plaster',[(3,5.4,3.6,5.4),(9,11.4,3.6,5.4)],BR); wall((X0,Y1),(X0,Y0),0,H,.42,'brick','plaster',[(4,6.4,3.4,5.2),(8.6,11,3.4,5.2)],BR)
+    wall((X1,Y1),(X0,Y1),0,H,.42,'brick','plaster',[(3,5.4,3.6,5.4),(9,11.4,3.6,5.4)],BR); wall((X0,Y1),(X0,Y0),0,H,.42,'brick','plaster',[(4.6,6.2,3.2,5.4),(8.6,11,3.4,5.2),(1.6,3.6,0,2.75)],BR)
     with at(dens=1.1):
         A,B=np.meshgrid(np.linspace(X0+.2,X1-.2,17),np.linspace(Y0+.2,Y1-.2,14)); patch('conc',np.stack([A,B,A*0+.035],-1),np.stack([A,B],-1),(.92,.9,.88),0,np.broadcast_to(z3,(*A.shape,3)),(X1-X0,Y1-Y0))
     for a in((X0+5.0,X0+9.4,Y0),): box(((a[0]+a[1])/2,Y0,.012),(4.4,.44,.05),'granite',(.8,.8,.8),.01)
@@ -143,7 +159,11 @@ def shedA():
     window(X0+2.3,Y0,3.6,2.2,2.0,0,4,3); window(X0+12.9,Y0,3.6,3.4,2.0,0,6,3)
     window(X1,Y0+3.8,1.875,2.4,1.65,math.pi/2,4,3,.35); 
     for x in(X1-4.2,X1-10.2): window(x,Y1,4.5,2.4,1.8,math.pi,4,3)
-    for y in(Y1-5.2,Y1-9.8): window(X0,y,4.3,2.4,1.8,-math.pi/2,4,3)
+    window(X0,Y1-9.8,4.3,2.4,1.8,-math.pi/2,4,3)
+    for y,w,z in((Y1-5.4,2.1,5.55),(Y1-2.6,2.5,2.92)): box((X0-.19,y,z),(.16,w,.32),'granite',(.86,.83,.78),.02)
+    box((X0,Y1-2.6,.012),(.44,2,.05),'granite',(.8,.8,.8),.01)
+    deck(-25.6,-22.21,10.6,12.8,3.2,rail='wns',gap={'s':(-25.5,-24.3)}); stairs((-24.9,6.2,0),(-24.9,10.6,3.2),1.1)   # 西の 外階段
+    for x,y in((-25.45,10.75),(-25.45,12.65),(-22.5,12.65)): ibeam((x,y,0),(x,y,3.05),.14,.14,'steel',DK); solid((x,y,1.5),(.16,.16,3))
     # 巻き上げ戸（半分あいている）
     x0,x1=X0+5.0,X0+9.4; n=22; zz=np.linspace(2.75,4.05,n*2+1); prof=np.where(np.arange(n*2+1)%2==0,0,.022)
     for s,fl in((1,False),(-1,True)):
@@ -234,6 +254,7 @@ def shedB():
     for y in(Y1-3.2,Y1-6.6): window(X0,y,4.6,2.4,2.0,-math.pi/2,4,3,.2); box((X0-.2,y,5.75),(.14,2.8,.3),'granite',(.8,.78,.74),.02); box((X0-.24,y,3.54),(.24,2.7,.12),'granite',(.8,.78,.74),.02)
     box(((X0+X1)/2,Y0-.12,7.5),(X1-X0+.5,.4,.24),'granite',(.7,.68,.65),.03); box((X0-.12,(Y0+Y1)/2,7.5),(.4,Y1-Y0+.5,.24),'granite',(.7,.68,.65),.03)
     A,B=np.meshgrid(np.linspace(X0,X1,8),np.linspace(Y0,Y1,5)); patch('conc',np.stack([A,B,A*0+H],-1),np.stack([A,B],-1),(.6,.6,.6),0,None,(18,9))
+    roofB(X0,X1,Y0,Y1,H)
     # 台（z=1.1）
     x0,x1,y0,y1=8.2,21.4,5.0,7.99; box(((x0+x1)/2,(y0+y1)/2,.55),(x1-x0,y1-y0,1.1),'conw',(.9,.9,.9),.03,skip='bn',col=True)
     A,B=np.meshgrid(np.linspace(x0+.06,x1-.06,14),np.linspace(y0+.06,y1,5)); patch('conc',np.stack([A,B,A*0+1.104],-1),np.stack([A,B],-1),(1,1,1),0,np.broadcast_to(z3,(*A.shape,3)),(x1-x0,y1-y0)); bar((x0,y0+.02,1.09),(x1,y0+.02,1.09),.08,.05,'steel',(.6,.44,.1)); dquad('hazard',((x0+x1)/2,y0-.002,.93),(1,0,0),z3,x1-x0,.2,.006,14)
@@ -249,8 +270,30 @@ def shedB():
     tube([(X0-.18,9.0,7.1),(X0-.18,9.0,.4),(X0-.3,9.0,.2)],.055,'steel',(.33,.36,.35),10); tube([(X0-.13,16.4,.3),(X0-.13,16.4,3.0),(X0-.13,9.6,3.0),(X0-.13,9.6,6.8)],.03,'steel',(.42,.2,.12),8); tube([(X0-.12,16.2,.3),(X0-.12,16.2,2.88),(X0-.12,9.7,2.88)],.02,'steel',(.4,.4,.4),8)
     for y in np.arange(10,16.2,1.2): box((X0-.12,y,2.94),(.05,.04,.22),'steel',DK,.004,lm=False)
     PROP.append(('exterior_aircon_unit',T(X0-.28,12.3,2.2+1.0,-math.pi/2),1)); dquad('nC',(X0-.215,Y0+.9,2.6),(0,-1,0),z3,.9,1.0,.008); dquad('nB',(X0+6.7,Y0-.215,3.0),(1,0,0),z3,.9,1.0,.008)
+def roofB(X0,X1,Y0,Y1,H):   # 屋上：低い ふち（しゃがむと かくれる）・室外機・水の タンク
+    K=(.62,.58,.55)
+    for a,b in(((X0,Y0+.02),(X1,Y0+.02)),((X0+.02,Y0),(X0+.02,15.3)),((X0+.02,16.5),(X0+.02,Y1)),((X1,Y1-.02),(X0,Y1-.02)),((X1-.02,9.05),(X1-.02,Y1))):
+        a=np.array(a,float); b=np.array(b,float); c=(a+b)/2; d=b-a; L=np.hypot(*d); yw=math.atan2(d[1],d[0]); box((c[0],c[1],H+.34),(L+.2,.26,.68),'brickw',K,.015,yaw=yw,skip='b',col=True); box((c[0],c[1],H+.72),(L+.26,.36,.09),'granite',(.7,.68,.65),.02,yaw=yw)
+    for x,y,w,d,h in((11.2,12.8,2.6,1.5,1.25),(17.6,11.2,1.6,2.8,1.15),(20.6,14.6,2.4,1.3,1.3)):   # 換気の 箱
+        box((x,y,H+h/2+.08),(w,d,h),'paint',(.42,.44,.43),.03,col=True,step=.8); box((x,y,H+h+.14),(w+.16,d+.16,.08),'steel',(.36,.37,.38),.01)
+        for i in range(6): box((x,y-d/2-.012,H+.32+i*.14),(w*.8,.03,.05),'steel',DK,.004,lm=False)
+        for sx in(-1,1): box((x+sx*(w/2-.15),y,H+.05),(.12,d+.2,.1),'steel',DK,.01,lm=False)
+    x,y=8.6,10.4   # 水の タンク
+    for a in(-.75,.75):
+        for b in(-.75,.75): ibeam((x+a,y+b,H),(x+a,y+b,H+1.5),.10,.10,'steel',DK); solid((x+a,y+b,H+.75),(.14,.14,1.5))
+    box((x,y,H+1.52),(1.9,1.9,.08),'steel',DK,.01); tube([(x,y,H+1.56),(x,y,H+1.6),(x,y,H+3.1),(x,y,H+3.45)],[.9,.92,.92,.12],'paint',(.30,.36,.36),28); solid((x,y,H+2.3),(1.7,1.7,1.6))
+    for z in(1.9,2.4,2.9): a=np.linspace(0,2*np.pi,30); tube(np.c_[x+.93*np.cos(a),y+.93*np.sin(a),np.full(30,H+z)],.018,'steel',DK,6)
+    tube([(x+.95,y,H+1.9),(x+1.15,y,H+1.9),(x+1.15,y,H+.12),(14.5,y,H+.12)],.045,'steel',(.33,.36,.35),8)
+    for yy in(9.4,): tube([(14.0,yy+.6,H+.0),(14.0,yy+.6,H+2.6)],.03,'steel',(.5,.5,.5),7); seg((13.5,yy+.6,H+2.3),(14.5,yy+.6,H+2.3),.015,'steel',(.5,.5,.5),6)
+    # 東の 外階段（2つ折り）
+    deck(24.62,28.1,14.2,16.6,3.8,rail='ne'); stairs((25.4,9.0,0),(25.4,14.2,3.8),1.25); stairs((27.3,14.2,3.8),(27.3,9.0,7.62),1.25); deck(24.2,28.1,6.7,9.0,7.62,rail='wes')
+    railing((26.1,14.25,3.8),(26.6,14.25,3.8)); railing((24.75,14.2,3.8),(24.75,16.5,3.8)); railing((24.75,8.95,7.62),(26.6,8.95,7.62))
+    for x,y_,z in((24.8,16.45,3.65),(28.0,16.45,3.65),(28.0,14.35,3.65),(28.0,6.85,7.47),(24.85,6.85,7.47),(28.0,8.85,7.47)): ibeam((x,y_,0),(x,y_,z),.16,.16,'steel',DK); solid((x,y_,z/2),(.18,.18,z)); box((x,y_,.02),(.34,.34,.04),'steel',DK,.006,lm=False)
+    seg((28.0,6.85,.3),(28.0,8.85,7.2),.016,'steel',DK,6); seg((28.0,8.85,.3),(28.0,6.85,7.2),.016,'steel',DK,6)
+    # 路地の はしご（西）
+    rungs((X0-.42,15.9),(-1,0),.3,H+.02); climb((X0-.85,15.9,0),(X0+.75,15.9,H))
 # ---- 門形クレーン
-def crane(far=False):
+def crane(far=False,north=True):
     Y=YEL
     for sx in(-1,1):
         for y in(-13.35,-6.35):
@@ -266,7 +309,10 @@ def crane(far=False):
     for y in(-13.35,-6.35): box((0,y,6.75),(9.8,.55,.75),'yellow',(1,1,1),.018); [tube([(sx*4.4,y,4.6),(sx*2.3,y,6.4)],.085,'yellow',(1,1,1),10) for sx in(-1,1)]
     dquad('swl',(0,-6.35+.277,6.75),(-1,0,0),z3,2.0,.9,.004); dquad('swl',(0,-13.35-.277,6.75),(1,0,0),z3,2.0,.9,.004); dquad('hazard',(4.6,-6.35+.312,1.9),(-1,0,0),z3,.6,.16,.004); dquad('hazard',(-4.6,-6.35+.312,1.9),(-1,0,0),z3,.6,.16,.004)
     A,B=np.meshgrid(np.linspace(-4.6,4.6,9),np.linspace(-13.2,-6.5,7)); box((0,-9.85,7.15),(9.4,7.2,.05),'plate',(1,1,1),.005)
-    for a,b in(((-4.6,-13.4),(4.6,-13.4)),((-4.6,-6.3),(4.6,-6.3)),((-4.6,-13.4),(-4.6,-6.3)),((4.6,-13.4),(4.6,-6.3))): railing((*a,7.18),(*b,7.18),False)
+    for a,b in(((-4.6,-13.4),(4.6 if far else 3.9,-13.4)),((-4.6 if far else -3.9,-6.3),(4.6,-6.3)),((-4.6,-13.4),(-4.6,-6.3)),((4.6,-13.4),(4.6,-6.3))): railing((*a,7.18),(*b,7.18),not far)
+    if not far:
+        solid((0,-9.85,7.09),(9.4,7.2,.18)); solid((0,-9.85,7.5),(2.6,2.6,.8))
+        with at(T(0,-9.85,7.8,.55)): solid((.6,0,1.4),(6.,2.9,2.8))
     # 旋回台・機械室・運転台
     tube([(0,-9.85,7.17),(0,-9.85,7.75)],1.5,'yellow',(.8,.8,.8),36,cap=True); bolts([(1.42*math.cos(a),-9.85+1.42*math.sin(a),7.75) for a in np.linspace(0,2*np.pi,24,endpoint=False)],z3,'steel',.03,.03)
     with at(T(0,-9.85,7.8,.55)):
@@ -284,9 +330,14 @@ def crane(far=False):
         box(tip+[0,0,.1],(.5,.7,.5),'yellow',(1,1,1),.02,lm=False)
     # はしご
     if not far:
-        x=-4.6-.42
-        for s in(-.2,.2): seg((x,-6.35+s,.3),(x,-6.35+s,7.2),.018,'steel',(.6,.42,.1),8)
-        for z in np.arange(.5,7.1,.3): seg((x,-6.55,z),(x,-6.15,z),.011,'steel',(.6,.42,.1),6)
+        if north: rungs((-4.6,-5.93),(0,1),.3,7.2); climb((-4.6,-5.5,0),(-4.35,-7.0,7.18))
+        rungs((4.6,-13.77),(0,-1),.3,7.2); climb((4.6,-14.2,0),(4.35,-12.7,7.18))
+def rungs(p,n,z0,z1,over=1.0):   # はしごの 形。n＝のぼる人の いる向き。上に 手すりが のびる
+    n=np.array([*n,0.]); p=np.array([*p,0.]); s=np.array([-n[1],n[0],0]); K=(.62,.43,.10)
+    for q in(-.22,.22): tube([p+s*q+z3*z0,p+s*q+z3*z1,p+s*q*1.25+z3*(z1+over*.85),p+s*q*1.3+z3*(z1+over)-n*.12,p+s*q*1.3+z3*(z1+over*.9)-n*.42],.02,'steel',K,8)
+    for z in np.arange(z0+.2,z1+.05,.29): seg(p-s*.22+z3*z,p+s*.22+z3*z,.013,'steel',K,6)
+    for z in np.arange(z0+.5,z1,1.6):
+        for q in(-.22,.22): bar(p+s*q+z3*z,p+s*q+z3*z-n*.22,.03,.012,'steel',DK)
 def lattice(a,b,w0,w1,n):
     a,b=np.asarray(a,float),np.asarray(b,float); d=nrm(b-a); s=np.array([0,1.,0]); t=np.cross(d,s); f=lambda i,p,q:a+(b-a)*(i/n)+(s*p+t*q)*(w0+(w1-w0)*i/n)/2; C=[(-1,-1),(1,-1),(1,1),(-1,1)]
     for p,q in C: tube([f(i,p,q) for i in range(0,n+1,2)],.052,'yellow',(1,1,1),8)
@@ -294,14 +345,18 @@ def lattice(a,b,w0,w1,n):
         for k in range(4): p,q=C[k],C[(k+1)%4]; seg(f(i,*(p if i%2 else q)),f(i+1,*(q if i%2 else p)),.024,'yellow',(1,1,1),6,div=9)
 # ---- まわりの 仕切り
 def bounds():
-    for x,yaw,rg in((-24,0,(-14.4,4.0)),):
-        for i,y in enumerate(np.arange(-14.4,4.0,2.3)): w=min(2.28,4.0-y); box((x-.1,y+w/2,1.4),(.18,w,2.8),'conw',[rng.uniform(.8,1.)]*3,.02,skip='b'); box((x-.1,y,1.45),(.26,.18,2.9),'conw',(.75,.75,.75),.02,skip='b')
-    solid((-24.1,-5,2),(.3,19,5)); fence((24.1,-14.4),(24.1,4.6)); fence((24.1,4.6),(24.1,8.2)); solid((24.1,-3,2),(.2,23,5))
+    rngs=((-38,-14.4,9.0),)
+    for x,y0,y1 in rngs:
+        for i,y in enumerate(np.arange(y0,y1,2.3)): w=min(2.28,y1-y); box((x-.1,y+w/2,1.4),(.18,w,2.8),'conw',[rng.uniform(.8,1.)]*3,.02,skip='b'); box((x-.1,y,1.45),(.26,.18,2.9),'conw',(.75,.75,.75),.02,skip='b')
+    solid((-38.1,-3,4),(.3,25,9)); solid((-35,9.15,4.2),(6.2,.3,8.5)); solid((-32.15,12.5,4.2),(.3,7.4,8.5))
+    wall((-22.2,15.6),(-32,15.6),0,3.2,.4,'brickw','brickw'); box((-27,15.6,3.28),(10,.5,.16),'granite',(.8,.78,.74),.03); solid((-27,15.8,5),(10,.3,10),0,1)
+    fence((38.1,-14.4),(38.1,16.8)); solid((38.1,1,2),(.2,32,5)); solid((38.1,1,8),(.2,32,8),0,1)
+    wall((38,16.9),(24.4,16.9),0,3.0,.4,'brickw','brickw'); box((31.2,16.9,3.08),(13.6,.5,.16),'granite',(.8,.78,.74),.03); solid((31.2,17.1,6),(14,.3,12),0,1)
     # 路地の 奥の門
     wall((6.4,17.2),(-6,17.2),0,3.6,.4,'brickw','brickw',[(4.6,7.8,0,3.0)]); 
     for i in range(27): x=-1.35+i*.115; seg((x,17.2,.08),(x,17.2,2.9),.011,'steel',DK,6)
     for z in(.2,1.5,2.85): bar((-1.4,17.2,z),(1.8,17.2,z),.05,.04,'steel',DK)
-    box((.2,17.2,3.75),(13,.5,.16),'granite',(.8,.78,.74),.03); solid((0,17.2,2),(13,.4,5)); solid((-14,17.3,3),(18,.3,8)); solid((-22.2,10,3),(.3,14,8))
+    box((.2,17.2,3.75),(13,.5,.16),'granite',(.8,.78,.74),.03); solid((0,17.2,2),(13,.4,5)); solid((-14,17.3,3),(18,.3,8)); solid((0,17.2,8),(13,.3,8),0,1)
 def fence(a,b):
     a=np.array([*a,0.]); b=np.array([*b,0.]); L=np.linalg.norm(b-a); n=round(L/2.4); d=(b-a)/L
     for t in np.linspace(0,1,n+1): p=a+(b-a)*t; seg(p,p+z3*2.7,.03,'steel',(.4,.42,.42),10); tube([p+z3*2.7,p+z3*3.05+np.array([-.28,0,0])],.02,'steel',(.4,.42,.42),6)
@@ -309,19 +364,28 @@ def fence(a,b):
     for k in range(3): o=np.array([-.08-.095*k,0,2.8+.11*k]); P=catenary(a+o,b+o,.03,40); tube(P,.0035,'steel',(.35,.33,.32),4)
     k=n; A,B=np.meshgrid(np.linspace(0,L,k*2+1),np.linspace(.08,2.65,5)); P=a+A[...,None]*d+B[...,None]*z3; i=(np.arange(4)[:,None]*(2*k+1)+np.arange(2*k)[None]).ravel(); F=np.concatenate([np.c_[i,i+1,i+2*k+2],np.c_[i,i+2*k+2,i+2*k+1]]); mesh('mesh',P.reshape(-1,3),F,np.stack([A,B],-1).reshape(-1,2))
 # ---- 船（貨物船の 船体）
-def ship(x0,y0,yaw):
+SHIPM='hull'; SHIPC=(1,1,1)
+def ship(x0,y0,yaw,gap=()):   # gap＝手すりを あける 所（岸がわ）。あれば 甲板に のれる
     with at(T(x0,y0,-1.6,yaw)):
         L,Bm,D=46,9.,6.4; S=np.linspace(0,1,34); Q=np.linspace(0,1,9)
         def pt(s,q,sd):
             wb=Bm/2*np.clip(1-max(0,(s-.72)/.28)**2.2,0,1)*np.clip(1-max(0,(.10-s)/.10)**2*.35,0,1); fl=(.62+.38*q**.55) if s<.72 else (.62+.38*q**.55)*(1-(s-.72)/.28*(1-q)*.9); sh=D*(1+.28*max(0,(s-.6)/.4)**2+.05*max(0,(.2-s)/.2)); return (-L/2+L*s+(q*2.2*max(0,(s-.8)/.2)),sd*wb*fl,q*sh)
         for sd in(-1,1):
-            P=np.array([[pt(s,q,sd) for s in S] for q in Q]); patch('hull',P,np.stack([P[...,0],P[...,2]],-1),(1,1,1),0,None,(30,6),flip=sd>0)
+            P=np.array([[pt(s,q,sd) for s in S] for q in Q]); patch(SHIPM,P,np.stack([P[...,0],P[...,2]],-1),SHIPC,0,None,(30,6),flip=sd>0)
             for q in(.55,.995): tube([np.array(pt(s,q,sd))+[0,sd*.03,0] for s in S],.07,'paint',(.12,.05,.04) if q<.9 else (.5,.5,.48),6)
             R=[np.array(pt(s,1,sd))*[1,.985,1] for s in S]
-            for i in range(0,33): seg(R[i],R[i]+z3*1.0,.02,'paint',(.6,.6,.58),5)
-            for z in(.5,1.0): tube([r+z3*z for r in R],.017,'paint',(.6,.6,.58),5)
+            G=[(R[0][0],R[-1][0])] if sd<0 or not gap else [(p,q) for p,q in zip((R[0][0],*[g[1] for g in gap]),(*[g[0] for g in gap],R[-1][0]))]; RX=np.array(R)
+            for i in range(0,33):
+                if any(p-.01<=R[i][0]<=q+.01 for p,q in G): seg(R[i],R[i]+z3*1.0,.02,'paint',(.6,.6,.58),5)
+            for p,q in G:
+                X=np.array([p,*[r[0] for r in R if p<r[0]<q],q]); W_=np.stack([X,np.interp(X,RX[:,0],RX[:,1]),np.interp(X,RX[:,0],RX[:,2])],-1)
+                for z in(.5,1.0): tube([r+z3*z for r in W_],.017,'paint',(.6,.6,.58),5)
+                if gap: [seg(W_[j],W_[j]+z3*1.0,.024,'paint',(.6,.6,.58),6) for j in(0,-1)]
+                if gap:
+                    for u,v in zip(W_,W_[1:]): c=(u+v)/2; d=v-u; solid((c[0],c[1],c[2]+.52),(np.hypot(d[0],d[1])+.02,.07,1.08),math.atan2(d[1],d[0]),3)
         dk=np.array([[np.array(pt(s,1,sd))*[1,.98,1]-[0,0,.05] for s in S] for sd in(-1,0,1)]); patch('paint',dk,dk[...,:2],(.20,.10,.08),0,None,(24,6))
-        P=np.array([[pt(0,q,sd) for sd in(-1,-.5,0,.5,1)] for q in Q]); patch('hull',P,P[...,1:],(1,1,1),0,None,(5,5),flip=True)
+        P=np.array([[pt(0,q,sd) for sd in(-1,-.5,0,.5,1)] for q in Q]); patch(SHIPM,P,P[...,1:],SHIPC,0,None,(5,5),flip=True)
+        if gap: shipdeck(D)
         dquad('ship',(15.2,-3.42,5.6),(.985,.17,0),(0,-.12,.99),6.5,1.4,.30,2)
         with at(T(-15.5,0,D)):   # 船橋
             box((0,0,1.4),(9,7.2,2.8),'paint',WHT,.04); box((.6,0,4.0),(6.6,6.6,2.5),'paint',WHT,.04); box((1.4,0,6.3),(4.6,7.6,2.3),'paint',WHT,.04); box((-2.2,0,7.2),(1.8,1.8,3.8),'paint',(.45,.10,.07),.05); tube([(1.5,0,7.4),(1.5,0,13)],.12,'paint',WHT,8); bar((1.5,-1.6,11),(1.5,1.6,11),.08,.08,'paint',WHT)
@@ -333,24 +397,75 @@ def ship(x0,y0,yaw):
             for z,x0_,x1_ in((2.8,-4.5,4.5),(5.25,-2.7,3.9)): railing((x0_,-3.55,z),(x1_,-3.55,z),False)
         for i,x in enumerate((-6,0,6.2)): box((x,0,D+.55),(5.4,5.6,1.1),'paint',(.22,.26,.24),.04)
         for x in(-3,9.8): tube([(x,0,D),(x,0,D+9)],[.22,.12],'paint',(.62,.5,.2),10); tube([(x,0,D+1.2),(x+5.6,1.0,D+6.5)],.09,'paint',(.62,.5,.2),8); seg((x,0,D+8.8),(x+5.6,1.0,D+6.5),.02,'steel',DK,5,div=3)
+def shipdeck(D):   # 甲板の 当たりと、かくれる物（船の 中の 座標）
+    solid((-4,0,D-3.6),(39,8.6,7.1)); 
+    e=lambda x:D*(1+.28*max(0,((x+23)/46-.6)/.4)**2)-.05
+    X=[4.6,7.5,10,12.2,14.4]
+    for a,b in zip(X,X[1:]): ramp((a,0,e(a)),(b,0,e(b)),8.6); solid(((a+b)/2,0,(e(a)+D-.4)/2-.1),(b-a,7.6,e(a)-D+.2)) if e(a)-D>.25 else None
+    solid((-15.5,0,D+1.4),(9,7.2,2.8)); solid((-14.9,0,D+4),(6.6,6.6,2.5)); solid((-14.1,0,D+6.3),(4.6,7.6,2.3))
+    for sy in(-1,1): box((-11.1,sy*4.0,D+.6),(.12,.86,1.2),'paint',WHT,.02); solid((-11.1,sy*4.0,D+2),(.12,.9,4))   # 船橋の 横は 行き止まり
+    for x in(-6,0,6.2): solid((x,0,D+.55 if x<5 else D+.6),(5.4,5.6,1.1 if x<5 else 1.2))
+    for x in(-3,9.8): solid((x,0,D+3),(.44,.44,6))
+    box((14.2,0,e(14.2)+.62),(.14,6.9,1.3),'paint',(.5,.5,.48),.02); solid((14.2,0,D+3),(.14,8.6,5)); 
+    for y in(-2.4,0,2.4): bar((14.3,y,e(14.2)+1.1),(15.0,y,e(14.9)),.08,.08,'paint',(.5,.5,.48))
+    tube([(12.4,-1.3,e(12.4)+.45),(12.4,1.3,e(12.4)+.45)],[.36,.36],'steel',(.25,.27,.27),20,cap=True); [box((12.4,s*1.4,e(12.4)+.42),(.8,.14,.9),'paint',(.12,.22,.20),.03) for s in(-1,1)]; solid((12.4,0,e(12.4)+.45),(.8,3.0,.9))
+    for x,y,s,a in((-9.6,-2.4,1.15,.2),(-9.5,-2.4,.8,.7)):
+        with at(T(0,0,D+(1.15 if s<1 else 0))): crate(x,y,0,s,a)
+    for x,y,a in((2.95,-3.55,.1),(-9.3,2.9,.4)):
+        with at(T(0,0,D)): pallets(x,y,a,6)
+    for x,y in((9.0,2.6),(9.6,3.1),(-3.1,-3.6)): PROP.append(('barrel_03',STATE['M']@T(x,y,e(x) if x>5 else D,rng.random()*6),None)); solid((x,y,(e(x) if x>5 else D)+.46),(.55,.55,.93))
+def gangways():   # 岸から 船へ：東は 階段、西は はしご。橋で わたる（床 z=4.8）
+    Z=4.8
+    deck(16.9,19.0,-14.5,-13.0,Z,rail='wn'); stairs((25.4,-13.75,0),(19.0,-13.75,Z),1.25); deck(17.25,18.65,-18.35,-14.5,Z,rail='we')
+    for x,y in((17.05,-13.15),(18.85,-13.15),(17.05,-14.35),(18.85,-14.35)): ibeam((x,y,0),(x,y,Z-.15),.16,.16,'steel',DK); solid((x,y,2.3),(.18,.18,4.6)); box((x,y,.02),(.36,.36,.04),'steel',DK,.006,lm=False)
+    for y in(-13.15,-14.35): seg((17.05,y,.2),(18.85,y,4.5),.016,'steel',DK,6)
+    deck(7.2,9.2,-14.5,-13.2,Z,rail='we'); railing((7.2,-13.25,Z),(7.75,-13.25,Z)); railing((8.65,-13.25,Z),(9.2,-13.25,Z)); deck(7.5,8.9,-18.35,-14.5,Z,rail='we')
+    for x,y in((7.35,-13.35),(9.05,-13.35),(7.35,-14.35),(9.05,-14.35)): ibeam((x,y,0),(x,y,Z-.15),.14,.14,'steel',DK); solid((x,y,2.3),(.16,.16,4.6)); box((x,y,.02),(.34,.34,.04),'steel',DK,.006,lm=False)
+    rungs((8.2,-13.1),(0,1),.25,Z+.02); climb((8.2,-12.65,0),(8.2,-14.0,Z))
 # ---- 遠くの物
 def far():
     with at(lm=True,dens=.22,far=True):
-        for x,y,yaw,L,t,b,n in((28.2,-10,1.5708,12.19,BLU,None,3),(31.2,-9,1.5708,12.19,ORG,None,2),(28.5,1.5,1.5708,6.06,GRN,None,2),(31.5,3,1.5708,6.06,RED,None,3),(35,-8,1.5708,12.19,GRY,None,4),(38,-9,1.5708,12.19,RED,None,3),(-28,-9,1.5708,12.19,RED,None,2),(-31,-8,1.5708,12.19,TEAL,None,3),(-34.5,-9,1.5708,12.19,BLU,None,4),(-28,1,1.5708,6.06,GRY,None,1)):
+        for x,y,yaw,L,t,b,n in((41.6,-7,1.5708,12.19,BLU,None,3),(44.6,-6,1.5708,12.19,ORG,None,2),(41.9,4.5,1.5708,6.06,GRN,None,2),(45,6,1.5708,6.06,RED,None,3),(48.5,-5,1.5708,12.19,GRY,None,4),(51.5,-6,1.5708,12.19,RED,None,3),(-41.4,-7,1.5708,12.19,RED,None,2),(-44.4,-6,1.5708,12.19,TEAL,None,3),(-48,-7,1.5708,12.19,BLU,None,4),(-41.4,4,1.5708,6.06,GRY,None,1)):
             for k in range(n): container(x,y,k*2.595,yaw+rng.normal(0,.008),L,[TEAL,RED,BLU,ORG,GRY,GRN][(int(x*3)+k)%6] if k else t,None,'id0',nocol=True,far=True)
-        for x,y,w,d,h,m in((-34,16,20,16,8.5,'brick'),(-9,36,26,14,10,'brickw'),(22,33,22,12,12.5,'brick'),(41,14,18,22,9,'brickw'),(48,30,16,16,17,'plaster')):
+        for x,y,w,d,h,m in((-42,17,20,16,8.5,'brick'),(-9,36,26,14,10,'brickw'),(22,33,22,12,12.5,'brick'),(54,16,18,22,9,'brickw'),(48,36,16,16,17,'plaster')):
             box((x,y,h/2),(w,d,h),m,[rng.uniform(.6,.85)]*3,.03,skip='b',step=5); 
             for i in range(int(w/3)):
                 for j in range(int((h-2)/3)):
                     q=(x-w/2+1.7+i*3,y-d/2-.02,2.6+j*3); lit=rng.random()<.16; box(q,(1.5,.05,1.7),'lampw' if lit else 'glass2',(1,.66,.34) if lit else (.05,.06,.07),.01,lm=False); box((q[0],q[1]-.04,q[2]-.95),(1.8,.16,.12),'granite',(.7,.7,.7),.01,lm=False)
-        for x in(-52,54):
+        for x in(-62,64):
             with at(T(x,0,0,.5 if x<0 else -.7)): crane(True)
         # 沖の 防波堤と 灯台
         A=np.linspace(-95,30,60); B=np.linspace(-1,1,4); P=np.stack([np.stack([A,np.full_like(A,-88)+b*4+np.sin(A*.9)*.4,np.where(abs(b)<.5,1.0,-2.0)+rng.normal(0,.25,60)],-1) for b in B]); patch('conw',P,P[...,:2],(.5,.5,.5),0,None,(20,3)); tube([(30,-88,0),(30,-88,2),(30,-88,2.2),(30,-88,11),(30,-88,11.2),(30,-88,12.2),(30,-88,12.4),(30,-88,14)],[2.4,2.4,1.5,1.0,1.5,1.5,.8,.7],'paint',(.62,.12,.09),18); box((30,-88,14.4),(1.1,1.1,1),'lampr',(1,.12,.06),.05,lm=False)
 def flags():   # 旗ざお（布は ゲームで 計算）
-    seg((-23.6,-13.6,0),(-23.6,-13.6,9.5),.05,'paint',WHT,10); seg((23.2,-13.9,0),(23.2,-13.9,9.5),.05,'paint',WHT,10); solid((-23.6,-13.6,1.5),(.14,.14,3)); solid((23.2,-13.9,1.5),(.14,.14,3)); seg((-5.8,4.9,5.7),(-4.2,4.9,6.5),.025,'steel',DK,8)
+    seg((-23.6,-13.6,0),(-23.6,-13.6,9.5),.05,'paint',WHT,10); seg((29.2,-13.9,0),(29.2,-13.9,9.5),.05,'paint',WHT,10); solid((-23.6,-13.6,1.5),(.14,.14,3)); solid((29.2,-13.9,1.5),(.14,.14,3)); seg((-5.8,4.9,5.7),(-4.2,4.9,6.5),.025,'steel',DK,8)
 def lamp(x,y,z,dx,dy,dz,k,e,deg=62,kind='flood'): LAMP.append(dict(p=[x,y,z],d=[float(q) for q in nrm(np.array([dx,dy,dz],float))],c=k,e=e,a=deg,k=kind))
 WARM=[1,.56,.24]; COLD=[.74,.88,1.]
+def yards():   # 東西の コンテナ置き場
+    # 西
+    container(-29.6,-10.0,0,0,6.06,RED,'NORDVIK','id2'); container(-29.9,-10.1,2.595,.03,6.06,GRY,'OSTMARE','id0')
+    container(-27.4,-1.4,0,math.pi/2,12.19,TEAL,'KAIRYU','id3'); container(-27.4,-4.4,2.595,math.pi/2+.02,6.06,ORG,'KAIRYU','id1')
+    container(-33.0,3.6,0,0,6.06,BLU,'NORDVIK','id1',doors=(3.9,3.9),open_=True)
+    rungs((-27.4,4.95),(0,1),.25,2.62,.8); climb((-27.4,5.4,0),(-27.4,3.9,2.595))      # 北の はしから 1段目へ
+    rungs((-27.4,-1.2),(0,1),2.8,5.2,.8); climb((-27.4,-.75,2.595),(-27.4,-2.2,5.19))   # 1段目から 2段目へ
+    for x,y,z,s,a in((-34.2,-9.0,0,1.25,.1),(-35.4,-9.2,0,1.2,-.15),(-34.6,-9.1,1.25,1.0,.3),(-24.9,1.6,0,1.2,.2),(-30.6,6.9,0,1.15,.1),(-30.5,12.9,0,1.25,.1),(-29.2,13.4,0,1.1,-.2),(-25.0,-11.2,0,1.2,.15)): crate(x,y,z,s,a)
+    pallets(-31.2,-3.0,.2,6); pallets(-35.6,-1.2,1.4,4)
+    # 東
+    container(30.5,-4.4,0,math.pi/2,12.19,RED,'NORDVIK','id0'); container(30.5,-7.4,2.595,math.pi/2-.02,6.06,TEAL,'KAIRYU','id3')
+    container(34.3,8.6,0,math.pi/2,6.06,GRY,'OSTMARE','id2',doors=(3.9,3.9),open_=True); container(34.4,-10.6,0,.03,6.06,ORG,'KAIRYU','id1')
+    rungs((30.5,1.95),(0,1),.25,2.62,.8); climb((30.5,2.4,0),(30.5,.9,2.595)); rungs((30.5,-4.2),(0,1),2.8,5.2,.8); climb((30.5,-3.75,2.595),(30.5,-5.2,5.19))
+    for x,y,z,s,a in((35.6,-3.6,0,1.25,.1),(35.5,-2.3,0,1.15,-.1),(35.6,-3.0,1.25,1.0,.4),(26.4,-1.9,0,1.2,.15),(30.0,8.4,0,1.2,.2),(31.2,13.6,0,1.25,-.1),(30.0,13.8,0,1.1,.2),(26.6,-9.4,0,1.2,.1)): crate(x,y,z,s,a)
+    pallets(33.4,2.4,.15,6); pallets(27.6,4.6,1.3,5)
+    for n,L in(('concrete_road_barrier',((-33.4,-5.9,.2),(-24.9,-6.6,1.5),(-29.6,9.6,.1),(26.2,3.0,1.4),(33.9,-6.4,.1),(34.6,4.0,.2))),('concrete_road_barrier_02',((-31.6,-13.0,1.5),(-35.0,6.6,.1),(24.6,-7.6,1.5),(32.4,-13.0,1.6),(31.8,11.0,.1)))):
+        for x,y,a in L: PROP.append((n,T(x,y,0,a),None)); solid((x,y,.41 if n[-1]=='r' else .55),(1.52,.6,.82) if n[-1]=='r' else (1.57,.44,1.1),a)
+    for x,y in((-24.7,-8.6),(-25.2,-8.9),(36.8,1.0),(37.0,1.7),(28.6,11.4),(-36.8,2.2)): PROP.append(('barrel_03',T(x,y,0,rng.random()*6),None)); solid((x,y,.46),(.55,.55,.93))
+    PROP.append(('covered_car',T(34.8,13.6,0,1.5),None)); solid((34.8,13.6,.45),(1.75,4.2,.9),1.5); solid((34.6,13.6,1.05),(1.5,2.2,.5),1.5)
+    PROP.append(('industrial_storage_cart',T(-28.6,7.6,0,.6),None)); solid((-28.6,7.6,.6),(1.5,1.,1.3),.6)
+    for x,y,yw in((-37.86,-2.5,-math.pi/2),(-37.86,-9.5,-math.pi/2)): dquad('nC',(x+.06,y,1.9),(0,1,0),z3,.9,1.0,.006)
+    for x,y in((-30.5,-6.2),(28.0,-12.2),(32.6,5.6)):   # 高い 照明の 柱（明るさは 焼きつけ）
+        seg((x,y,0),(x,y,8.2),.085,'steel',(.33,.35,.35),12); box((x,y,.06),(.46,.46,.12),'conw',(.8,.8,.8),.02); solid((x,y,2),(.22,.22,4)); bar((x-.7,y,8.1),(x+.7,y,8.1),.08,.08,'steel',DK)
+        for q in(-.5,.5): box((x+q,y-.1,8.0),(.42,.34,.12),'steel',DK,.01,lm=False); box((x+q,y-.1,7.925),(.38,.30,.02),'lampw',WARM,.003,lm=False)
+    dquad('nA',(-29.2,2.4,.004),(0,1,0),(-1,0,0),1.7,1.9,.004,3); dquad('nB',(28.0,-6.2,.004),(0,-1,0),(1,0,0),1.7,1.9,.004,3)
+    dquad('line',(-31,-11.9,.002),(1,0,0),(0,1,0),13,.13,.004,14); dquad('line',(31,-11.9,.002),(1,0,0),(0,1,0),13,.13,.004,14)
 def build():
     ground(); shedA(); shedB(); bounds(); flags()
     with at(dens=.6): crane()
@@ -364,14 +479,14 @@ def build():
     with at(T(9.4,-1.6,0,.12)):
         deck(-4.55,-3.05,-1.2,1.2,2.6,rail='wn'); stairs((-3.8,-5.2,0),(-3.8,-1.2,2.6),1.1); [ (ibeam((x,y,0),(x,y,2.45),.12,.12,'steel',DK),solid((x,y,1.2),(.14,.14,2.4))) for x in(-4.45,-3.2) for y in(-1.1,1.1)]
         for s in(-1,1): seg((-4.45,s*1.1,.2),(-3.2,s*1.1,2.4),.015,'steel',DK,6)
-        for i,(x,y) in enumerate(((-.4,-.98),(.35,-.98),(1.1,-.98),(-.02,-.98),(.72,-.98))): PROP.append(('cement_bag',T(x,y,2.6+(.17 if i>2 else 0),1.57+rng.normal(0,.12)),None))
+        for i,(x,y) in enumerate(((-.4,-.98),(.35,-.98),(1.1,-.98),(-.02,-.98),(.72,-.98))): PROP.append(('cement_bag',T(9.4,-1.6,0,.12)@T(x,y,2.6+(.17 if i>2 else 0),1.57+rng.normal(0,.12)),None))
         solid((.35,-.98,2.8),(2.2,.5,.62))
-    ship(16,-22.5,0.02); far()
+    ship(16,-22.5,0.0,gap=((-8.55,-7.05),(1.2,2.7))); gangways(); yards(); far()
     # 遮蔽物
     for x,y,a in((-1.9,-9.2,.25),(2.1,-8.4,-.15),(-11,-11.5,1.4),(5.2,-3.0,1.2)): PROP.append(('concrete_road_barrier',T(x,y,0,a),None)); solid((x,y,.41),(1.52,.6,.82),a)
     for x,y,a in((1.6,8.2,.1),(-2.0,5.2,.35),(16.5,1.6,-.2),(-21.5,-2.4,1.5)): PROP.append(('concrete_road_barrier_02',T(x,y,0,a),None)); solid((x,y,.55),(1.57,.44,1.1),a)
     # 木箱の 大きな山（板ばり）
-    for x,y,z,s,a in((-12.2,8.4,.035,1.25,.12),(-12.0,9.75,.035,1.25,-.05),(-12.15,9.0,1.285,1.1,.3),(-9.0,6.3,.035,1.2,.2),(-16.0,12.2,.035,1.25,-.1),(-14.7,12.3,.035,1.1,.15),(14.2,6.9,1.1,1.1,.1),(18.6,6.6,1.1,1.2,-.15),(4.6,14.3,0,1.25,.1),(4.7,13.0,0,1.1,-.1),(4.65,13.9,1.25,.95,.4),(-18.8,-4.9,0,1.2,.1),(3.0,-12.6,0,1.2,.3)): crate(x,y,z,s,a)
+    for x,y,z,s,a in((-12.2,8.4,.035,1.25,.12),(-12.0,9.75,.035,1.25,-.05),(-12.15,9.0,1.285,1.1,.3),(-9.0,6.3,.035,1.2,.2),(-16.0,12.2,.035,1.25,-.1),(-14.7,12.3,.035,1.1,.15),(14.2,6.9,1.1,1.1,.1),(18.6,6.6,1.1,1.2,-.15),(4.6,14.3,0,1.25,.1),(4.7,13.0,0,1.1,-.1),(4.65,13.9,1.25,.95,.4),(-17.3,-5.15,0,1.2,.04),(16.8,-7.55,0,1.2,.05),(3.0,-12.6,0,1.2,.3)): crate(x,y,z,s,a)
     for x,y,a in((-3.9,-12.0,.3),(17.0,-5.3,.1)): pallets(x,y,a,5)
     ropes(); 
     P=lambda n,*a,o=None:PROP.append((n,T(*a),o))
@@ -396,7 +511,7 @@ def fl(x,y,z,dx,dy,dz,c,e,deg):
     with at(T(x,y,z,yaw,p)): box((-.10,0,0),(.12,.46,.34),'steel',DK,.015,lm=False); box((-.035,0,0),(.012,.40,.28),'lampc',COLD,.004,lm=False); [box((-.2,q,0),(.09,.014,.30),'steel',DK,.003,lm=False) for q in np.linspace(-.18,.18,8)]
     seg((x,y,z+.1),(x,y,z+.45),.02,'steel',DK,8)
 def hang(x,y,z,e):
-    lamp(x,y,z-.18,0,.02,-1,WARM,e,78,'hang'); PROP.append(('hanging_industrial_lamp',T(x,y,z,0),None)); tube([(x,y,z-.10),(x,y,z-.2)],[.03,.045],'lampw',WARM,10,cap=True)
+    lamp(x,y,z-1.33,0,.02,-1,WARM,e,78,'hang'); PROP.append(('hanging_industrial_lamp',T(x,y,z,0),None)); tube([(x,y,z-1.14),(x,y,z-1.24)],[.03,.045],'lampw',WARM,10,cap=True)
 def walll(x,y,z,f,e):
     d=[(0,-1),(-1,0),(1,0)][f]; lamp(x+d[0]*.42,y+d[1]*.42,z-.12,d[0]*.42,d[1]*.42,-1,WARM,e,76,'wall'); a=np.array([x-d[0]*.1,y-d[1]*.1,z]); D=np.array([*d,0.]); tube([a,a+D*.12+z3*.16,a+D*.34+z3*.2,a+D*.52+z3*.10,a+D*.52],.016,'steel',DK,8); t=np.linspace(0,1,8); c=a+D*.52
     tube([c-z3*(.02+.17*q) for q in t],.035+.17*t**1.5,'steel',(.12,.17,.15),20); tube([c-z3*(.188-.165*q) for q in t],.03+.17*(1-t)**1.5,'lampw',[q*.35 for q in WARM],20); tube([c-z3*.07,c-z3*.13,c-z3*.17,c-z3*.19],[.03,.045,.035,.005],'lampw',[1,.62,.3],12)
@@ -428,5 +543,6 @@ def pallets(x,y,a,n):
 def ropes():
     for x,y,r in((-17.6,-12.9,.42),(9.6,-13.2,.36)):   # とぐろを巻いた 綱
         t=np.linspace(0,2*np.pi*13,420); R=r-.045*((t/(2*np.pi))%4)-.02; Z=.028+.05*np.floor(t/(2*np.pi)/4)+.004*np.sin(t*1.7); tube(np.c_[x+R*np.cos(t),y+R*np.sin(t),Z],.026,'rope',(1,1,1),7)
-    tube(catenary((-13.5,-14.35,.2),(3.0,-18.4,3.2),1.0,40),.035,'rope',(1,1,1),8); tube(catenary((13.5,-14.35,.2),(10.0,-18.2,3.4),.6,30),.035,'rope',(1,1,1),8); tube(catenary((20,-14.35,.2),(30.0,-18.4,3.6),.9,40),.035,'rope',(1,1,1),8)
+    tube(catenary((-13.5,-14.35,.2),(3.0,-18.4,3.2),1.0,40),.035,'rope',(1,1,1),8); tube(catenary((13.5,-14.35,.2),(10.0,-18.2,3.4),.6,30),.035,'rope',(1,1,1),8); tube(catenary((27.5,-14.35,.2),(33.0,-19.6,4.6),.9,40),.035,'rope',(1,1,1),8)
     tube(catenary((-5.7,9.6,6.0),(6.2,12.0,6.9),.55,30),.014,'black',(.03,.03,.03),6); tube(catenary((-5.7,9.9,6.0),(6.2,12.3,6.9),.7,30),.010,'black',(.03,.03,.03),6); tube(catenary((-5.7,5.4,6.1),(-4.3,-6.4,7.0),.6,30),.014,'black',(.03,.03,.03),6)
+GRID=[-38.,32,-27.,19,2.5]; PZ=[.35,2.,5.4,8.6]   # 港の 光の格子（ゲーム側の HARB の grid・pz と 同じ数）

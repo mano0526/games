@@ -606,6 +606,6 @@ function genFeature(kind, rng, put) {
 
 // 地形の版。新しい版を足しても、古い場所は古い版のまま作れるように全部残す
 const GENS = { 1: WorldGen, 2: WorldGen2 };
-const GEN_CUR = 4;   // 3＝村と見はり塔（03d_gen3.js）／4＝けわしい山・湖・滝・大空洞（03e_gen4.js）
+const GEN_CUR = 6;   // 3＝村と見はり塔（03d_gen3.js）／4＝けわしい山・湖・滝・大空洞（03e_gen4.js）／5＝沈没船・ほこら・砂の宮・氷のいえ・野営地・サンゴ（03g_gen5.js）／6＝廃坑・ひかりキノコの大洞窟・水晶玉（03i_gen6.js）
 // 新しく出会った区画を どの版で作るか：版4からあとの世界は 今の版、それより前の世界は 版3のまま（地形の式がちがうので、まぜると さかい目に がけができる）
 function genNew(gv0) { return gv0 >= 4 ? GEN_CUR : 3; }
