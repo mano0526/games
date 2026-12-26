@@ -63,6 +63,7 @@ in vec2 uv1,uv2;uniform float uDay;
 uniform float uT;uniform vec4 uSw;
 #endif
 out vec3 vP,vN,vL;out vec2 vUv;
+invariant gl_Position;
 void main(){vec3 transformed=position;vec3 objectNormal=normal;vL=position;
 #include <morphtarget_vertex>
 #include <skinbase_vertex>
