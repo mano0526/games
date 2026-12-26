@@ -20,6 +20,7 @@ with sync_playwright() as p:
         for i in range(g.evaluate("document.querySelectorAll('.tb button').length")): g.evaluate("i=>document.querySelectorAll('.tb button')[i].click()", i); look(f'{n} 札{i}')
         if q == 'pr':
             g.evaluate("()=>document.querySelectorAll('.tb button')[0].click()"); g.click('#wr'); look('きがえ'); esc('きがえ')
+            g.evaluate("()=>document.querySelectorAll('.tb button')[3].click()"); g.click('#dm'); look('こまかく'); esc('こまかく')
         if q == 'ot':
             for k in ('dy', 'les1'): g.click('#' + k); look(k); esc(k)
         esc(n)
