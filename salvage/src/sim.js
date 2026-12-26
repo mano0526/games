@@ -54,7 +54,9 @@ export class Sim {
   // きょうの海（daily.js）：o.dy={ m:[特別な海×3], w:[[4人の道具]×3] }。回の合間に 道具が 入れかわる
   setTool(s, w) { if (s.w === w) return; s.w = w; s.ch = s.heat = s.roll = s.sw = s.su = s.cd = s.fire = s.aiming = 0; s.sl = 0; }
   swapW() { const y = this.o.dy, L = y ? y.w[this.wave % 3] : this.o.sd ? dealt(this.o.sd, this.wave) : null; if (!L) return; this.P.forEach((s, i) => this.setTool(s, L[i])); }
-  modW() { if (this.o.dy) return this.o.dy.m[this.wave % 3]; if (this.o.sea !== undefined) return this.wave === this.o.start ? this.o.sea : 0; if (this.nu() || Math.random() > this.D.sea[this.wave ? 1 : 0]) return 0; if (this.ml.length > 3) this.ml.length = 0; const k = [1, 2, 3, 4, 5, 6, 7, 8].filter(k => !this.ml.includes(k) && !(this.wi.boss && (k === 6 || k === 8))), m = k[Math.random() * k.length | 0]; this.ml.push(m); return m; }
+  modW() { if (this.o.dy) return this.o.dy.m[this.wave % 3]; if (this.o.sea !== undefined) return this.wave === this.o.start ? this.o.sea : 0; const q = this.D.sea[this.wave ? 1 : 0]; if (this.nu() || Math.random() > (q && this.o.sf && this.wave && !this.ml.length ? Math.max(q, this.wave > 1 ? 1 : .5) : q)) return 0;
+    // 見てから 日の あさい 5つは えらばない（o.sx＝前の出港までに 見た海、o.sf＝前の出港で 来なかったので 1つは 必ず）
+    const L = this.sq || (this.sq = [...(this.o.sx || [])].slice(-5)), k = [1, 2, 3, 4, 5, 6, 7, 8].filter(k => !L.includes(k) && !(this.wi.boss && (k === 6 || k === 8))), m = k[Math.random() * k.length | 0]; this.ml.push(m); L.push(m); if (L.length > 5) L.shift(); return m; }
   nu() { return this.wave === 3 && !this.o.end; } // ぬしの夜か
   tide0() { this.sg = this.wn = 0; if (this.mod === 6) this.wi = { ...this.wi, tide: ORD[0] }; }
   setT(t) { this.wi = { ...this.wi, tide: t }; this.goal = this.gp(t); this.newL(); }
