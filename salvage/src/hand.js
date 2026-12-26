@@ -1,5 +1,5 @@
 // 道具の 配り方。出港ごとに 4つの道具が 決まり、1回ごとに 4人へ 1つずつ 配られる。同じ人に 同じ道具は（ひとまわりするまで）来ない。
-// たねの数字だけで 決まるので、オンラインでも 通信は いらない。？の出港では 毎回 ぜんぶの中から くじびき
+// たねの数字だけで 決まるので、オンラインでも 通信は いらない。たねが 偶数＝「くじ」の出港：1回ごとに 1人ずつ 全部の中から 引く（仲間と かぶることも ある）。まれに 特注品（spec）
 // 0 ポンプ銃 1 ローラー 2 モリ撃ち 3 桶 4 どん筒 5 手まわし銃 6 石弓 7 デッキブラシ
 // 8 長筒 9 放水ホース 10 くさり錨 11 二丁ポンプ
 export const NW = 12, NEAR = [1, 7], FAR = [2, 5, 6, 8];
@@ -9,7 +9,9 @@ export const NS = 11, SPX = 2, sk = s => s.sk;
 const rng = a => k => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) % k; };
 const sh = (L, r) => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = r(i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L; };
 const mix = (s, n) => Math.imul((s | 0) + n * 7919 + 1, 2654435761) ^ 0x3c6e;
-export const mystery = s => rng(mix(s, 99))(6) === 0;
+export const mystery = s => !!s && !(s & 1);
+// 特注品：くじの出港だけ、1人1回ごとに 1/14。道具は 同じで、力が けたちがい
+export const spec = (s, w) => { if (!mystery(s)) return [0, 0, 0, 0]; const r = rng(mix(s, 1300 + w)); return [0, 1, 2, 3].map(() => r(14) === 0 ? 1 : 0); };
 // g=何組めか（夜通しは 4回ごとに 道具が 総入れかえ）。近くの道具と 遠くの道具が かならず 1つずつ 入る
 export function setOf(s, g = 0) { const r = rng(mix(s, g)); for (;;) { const S = sh([...Array(NW).keys()], r).slice(0, 4); if (S.some(x => NEAR.includes(x)) && S.some(x => FAR.includes(x))) return S; } }
 export const spOf = s => { const r = rng(mix(s, 900)); return sh([...Array(NS).keys()], r).slice(0, 4); };
@@ -22,7 +24,7 @@ export function deal4(s, w, i, hw) { const L = dealt(s, w); if (!hw || !hw.some(
 // 必殺 4つ。hs[0]＝自分、[1..3]＝となりの 仲間から 順に
 export function sp4(s, i, hs) { let q = spOf(s); const h = Array.isArray(hs) ? hs : [hs ?? -1]; for (const k of [1, 2, 3, 0]) if (h[k] >= 0) q = own(q, (i + k) % 4, h[k]); return q; }
 export function dealt(s, w) {
-  const g = w >> 2, r = rng(mix(s, 500 + g)), p = sh([0, 1, 2, 3], r), o = sh([0, 1, 2, 3], r); let S = setOf(s, g), k = 4;
-  if (mystery(s)) { S = sh([...Array(NW).keys()], r); k = 8; if (w & 1) return p.map(i => S[4 + (i + o[w & 3]) % 4]); return p.map(i => S[(i + o[w & 3]) % 4]); }
+  const g = w >> 2, r = rng(mix(s, 500 + g)), p = sh([0, 1, 2, 3], r), o = sh([0, 1, 2, 3], r); const S = setOf(s, g), k = 4;
+  if (mystery(s)) { const q = rng(mix(s, 700)); let L = [-1, -1, -1, -1]; for (let u = 0; u <= w; u++) L = L.map(b => { let v = q(NW - 1); if (b >= 0 && v >= b) v++; return v; }); return L; }
   return p.map(i => S[(i + o[w & 3]) % k]);
 }
