@@ -81,14 +81,21 @@ in vec2 vLm;uniform sampler2D tLM;uniform float uLmM;
 #else
 in vec3 vBk;
 #endif
+uniform float uFarW;
+// 港の 遠い建物の窓：まん中からの 位置（窓は 3mごと）と、ガラスか(1) 桟か(0)
+vec2 farW(vec3 p){float x0=p.x<38.?.7:p.z>-10.?1.7:2.7;return vec2(mod(p.x-x0+1.5,3.)-1.5,mod(p.y-1.1,3.)-1.5);}
+float farB(vec2 w){return smoothstep(.03,.05,abs(w.x))*smoothstep(.03,.05,abs(w.y-.25))*smoothstep(.73,.70,abs(w.x))*smoothstep(.83,.80,abs(w.y));}
 void main(){vec3 V=normalize(cameraPosition-vP);float dist=length(cameraPosition-vP);vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec2 uv=vUv;mat3 T=cot(Ng,vP,uv);vec3 alb=vec3(.5),n=vec3(0,0,1);float ro=uRo,me=uMe,hgt=.5,ao=1.,por=.6;vec3 tint=pow(vTint.rgb,vec3(2.2));float edge=vTint.a;
 #if KIND==7
- float lk=1.;for(int i=0;i<NL;i++)if(distance(vP,uLP[i])<.75)lk=1.-uLA[i].w;o0=sane(vec4(tint*uTintM*uEm*lk+tint*.02,1.));o1=vec4(oct(Ng)*.5+.5,1.,0.);return;
+ float lk=1.;for(int i=0;i<NL;i++)if(distance(vP,uLP[i])<.75)lk=1.-uLA[i].w;
+ // 港の 遠い建物の 明かりの ついた窓（色が この値の 物だけ）：白い板に 見えないように、桟・カーテン・濃淡
+ vec2 wq=abs(vTint.gb*255.-vec2(211.,156.));if(max(wq.x,wq.y)<1.&&abs(Ng.y)<.3){vec2 w=farW(vP);float id=h12(floor(vP.xy/3.)+7.);float cu=smoothstep(.36,.31+.05*sin(w.y*3.),abs(w.x)+(id-.5)*.25)*.75+.25;cu*=.82+.18*sin(w.x*46.);lk*=mix(.012,.17,farB(w))*cu*(.55+.45*smoothstep(-.9,.7,w.y))*(.6+.8*id);}
+ o0=sane(vec4(tint*uTintM*uEm*lk+tint*.02,1.));o1=vec4(oct(Ng)*.5+.5,1.,0.);return;
 #endif
 #if KIND==11
  {vec2 q=uv*8.;vec2 r=vec2(q.x+q.y,q.x-q.y);vec2 f=abs(fract(r)-.5);float w=max(fwidth(r.x),fwidth(r.y));float a=1.-smoothstep(.07,.07+w,.5-max(f.x,f.y));a=mix(a,.26,smoothstep(.25,.9,w));if(a<ign(gl_FragCoord.xy)*.9+.05)discard;alb=vec3(.22,.21,.2);ro=.5;me=.6;}
 #elif KIND==8
- alb=tint;ro=uRo;
+ alb=tint;ro=uRo;if(uFarW>.5&&uRo<.1&&abs(Ng.z)>.9&&vP.y>1.7&&(abs(vP.x)>32.||vP.z<-27.)){float b=farB(farW(vP));alb=mix(vec3(.16,.15,.13),alb*.6,b);ro=mix(.7,ro,b);}
 #else
  #ifdef POM
  if(dist<11.){vec3 vt=transpose(T)*V;float fade=smoothstep(11.,7.,dist);vec2 sc=vt.xy/max(vt.z,.22)*uHs*fade;float ns=mix(22.,9.,clamp(vt.z,0.,1.));float st=1./ns,h=1.;vec2 d=sc*st,q=uv,gx=dFdx(uv),gy=dFdy(uv);float jt=ign(gl_FragCoord.xy);h-=st*jt;q-=d*jt;float s=textureGrad(tH,q,gx,gy).r,ps=s,ph=h;for(int i=0;i<24;i++){if(s>=h)break;ps=s;ph=h;h-=st;q-=d;s=textureGrad(tH,q,gx,gy).r;}float a=s-h,b=ph-ps;float k=a/(a+b+1e-4);uv=q+d*k;hgt=mix(s,ps,k);
