@@ -7,7 +7,7 @@ export async function loadIcons(){try{const j=await(await fetch(BASE+'ic.json'))
 export function icon(c,n,x,y,s,a=0){const r=IC.m[n];if(!r||!IC.im)return false;if(a){c.save();c.translate(x,y);c.rotate(a);c.drawImage(IC.im,r[0],r[1],r[2],r[2],-s/2,-s/2,s,s);c.restore();}else c.drawImage(IC.im,r[0],r[1],r[2],r[2],x-s/2,y-s/2,s,s);return true;}
 export function itemIcon(c,it,x,y,s){const t=S.TRI[it]||(it==='dash3'?'dash':it);if(t!==it){icon(c,t,x-s*.25,y+s*.13,s*.60);icon(c,t,x+s*.25,y+s*.13,s*.60);icon(c,t,x,y-s*.16,s*.64);}else icon(c,t,x,y,s);}
 export function bindHud(cv){hc=cv.getContext('2d');return hc;}
-export function txt(s,x,y,z,f,al,st,ft,it){hc.font=`${z}px ${ft||F1}`;hc.textAlign=al||'left';hc.textBaseline='alphabetic';hc.lineJoin='round';if(it){hc.save();hc.transform(1,0,-.14,1,y*.14,0);}if(st!==false){hc.lineWidth=Math.max(2.5,z*.15);hc.strokeStyle=typeof st==='string'?st:'rgba(14,16,28,.88)';hc.strokeText(s,x,y);}hc.fillStyle=f;hc.fillText(s,x,y);if(it)hc.restore();}
+export function txt(s,x,y,z,f,al,st,ft,it){hc.font=`${ft&&ft!==F1?800:400} ${z}px ${ft||F1}`;hc.textAlign=al||'left';hc.textBaseline='alphabetic';hc.lineJoin='round';if(it){hc.save();hc.transform(1,0,-.14,1,y*.14,0);}if(st!==false){hc.lineWidth=Math.max(2.5,z*.15);hc.strokeStyle=typeof st==='string'?st:'rgba(14,16,28,.88)';hc.strokeText(s,x,y);}hc.fillStyle=f;hc.fillText(s,x,y);if(it)hc.restore();}
 const rrect=(x,y,w,h,r)=>{hc.beginPath();hc.roundRect(x,y,w,h,r);};const pill=(x,y,w,h,a=.62)=>{rrect(x,y,w,h,h/2);hc.fillStyle=`rgba(14,17,32,${a})`;hc.fill();};
 const mapC={};
 function mapPath(tr,B){const p=new Path2D();B.forEach((s,i)=>i?p.lineTo(s.x,s.z):p.moveTo(s.x,s.z));return p;}
@@ -43,7 +43,7 @@ export function drawHud(k,vp,n,o,dt){const race=o.race,[x,y,w,h]=vp,u=Math.min(w
   // 秒読み
   if(race.phase==='count'&&race.cd<=3){const c=Math.ceil(race.cd),f=race.cd%1;if(c>=1)txt(String(c),x+w/2,y+h*.40,(150+Math.max(0,f-.7)*330)*sc,'#fff','center','#12141f');for(let i=0;i<3;i++){hc.beginPath();hc.arc(x+w/2+(i-1)*52*sc,y+h*.47,17*sc,0,7);hc.fillStyle=3-c>=i?'#ff3a24':'rgba(14,17,32,.6)';hc.fill();hc.lineWidth=4*sc;hc.strokeStyle='#fff';hc.stroke();}}
   if(race.phase==='race'&&race.t<.95){hc.globalAlpha=Math.min(1,(.95-race.t)*4);txt('スタート！',x+w/2,y+h*.40,(96+Math.max(0,.15-race.t)*420)*sc,'#3ff07a','center','#0c2a18');hc.globalAlpha=1;}
-  if(k.out)txt('ここまで！　みんなを 見ているよ',x+w/2,y+h*.34,30*sc,'#fff','center');else if(k.msgT>0&&!k.finished){const f=k.msg&&/最後|ファイナル|FINAL/.test(k.msg);txt(k.msg,x+w/2,y+h*.27,(f?54:36)*sc,f?'#ffd22e':'#fff','center');}
+  if(k.out)txt('ここまで！　みんなを 見ているよ',x+w/2,y+h*.34,30*sc,'#fff','center');else if(k.msgT>0&&!k.finished){const f=k.msg&&/さいご/.test(k.msg);txt(k.msg,x+w/2,y+h*.27,(f?54:36)*sc,f?'#ffd22e':'#fff','center');}
   if(k.wrongT>1.2&&!k.finished&&U.t%.6<.42)txt('ぎゃくそう！',x+w/2,y+h*.34,56*sc,'#ff4b3a','center','#fff');
   if(k.popT>0&&!k.finished){const a=Math.min(1,k.popT*3);hc.globalAlpha=a;txt(k.popTxt,x+w/2,y+h*.735-(1-a)*14,30*sc,'#ffd22e','center');hc.globalAlpha=1;}
   // うしろから 来る 物の 知らせ

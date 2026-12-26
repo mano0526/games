@@ -368,8 +368,8 @@ function stepKart(k,inp,dt){const tr=race.track;const racing=race.phase==='race'
   // laps
   if(!race.battle){const lapNow=Math.floor(k.prog/tr.N)+1;if(lapNow>k.lapMax){k.lapMax=lapNow;if(lapNow>=2){k.laps.push(race.t-k.lapStart);k.lapStart=race.t;}else k.lapStart=race.t;
     k.lap=lapNow;if(lapNow>LAPS&&!k.finished){k.finished=true;k.ftime=race.t;k.auto=true;if(k.human){sfx('finish');}}
-    else if(lapNow===LAPS&&k.human){k.msg='ファイナルラップ！';k.msgT=2.2;sfx('final');if(!race.finalPlayed){race.finalPlayed=true;H.mul(1.12);}}
-    else if(lapNow>=2&&k.human){k.msg='LAP '+lapNow+'/'+LAPS;k.msgT=1.6;sfx('lap');}}
+    else if(lapNow===LAPS&&k.human){k.msg='さいごの 1周！';k.msgT=2.2;sfx('final');if(!race.finalPlayed){race.finalPlayed=true;H.mul(1.12);}}
+    else if(lapNow>=2&&k.human){k.msg=lapNow+'周め';k.msgT=1.6;sfx('lap');}}
   // wrong way
   const s=kS(k);if(k.speed>5&&fx*s.tx+fz*s.tz<-.3)k.wrongT+=dt;else k.wrongT=0;}
   // items use

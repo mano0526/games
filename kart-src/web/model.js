@@ -8,13 +8,13 @@ export async function loadM(n){if(MC[n])return MC[n];return MC[n]=(async()=>{con
 // 走る人の まわりの 光（1台ごとの 値）
 export const lightU=()=>({kA:{value:new T.Vector3(.4,.45,.6)},kG:{value:new T.Vector3(.2,.22,.1)},kS:{value:1},kF:{value:new T.Vector4(1,1,1,0)},kC1:{value:new T.Color(1,0,0)},kC2:{value:new T.Color(1,1,1)},kE:{value:0},kFd:{value:0}});
 const HEAD='uniform vec3 kA,kG;uniform float kS,kE,kFd;uniform vec4 kF;uniform vec3 kC1,kC2;varying vec4 vC;varying vec4 vAO;varying vec2 vUv0;';
-const BK='{float up=wN.y*.5+.5;amb=mix(kG,kA,up)*mix(.30,1.,vAO.x);sunB=kS;}';
-const FIN='outgoingLight=mix(outgoingLight,kF.rgb,kF.a);';
+const BK='{float up=wN.y*.5+.5;amb=mix(kG,kA,up)*mix(.42,1.,vAO.x);sunB=kS;}';
+const FIN='{float ly=dot(outgoingLight,vec3(.3,.55,.15));outgoingLight=mix(outgoingLight,kF.rgb*(.22+ly*1.5),kF.a);}';
 // キャラの 肌・布・髪： 2段の やわらかい 影＋ふちの 光。顔は 絵
 export function charMat(u,face,env){const m=new T.MeshStandardMaterial({roughness:.75});return patch(m,{k:'char',u:Object.assign({tF:{value:face}},u),vp:'attribute vec4 aC,aAO;varying vec4 vC,vAO;varying vec2 vUv0;',v:'vC=aC;vAO=aAO;vUv0=uv;',fp:HEAD+'uniform sampler2D tF;',
  c:`if(kFd>0.&&fract(dot(floor(gl_FragCoord.xy),vec2(.7548,.5698)))<kFd)discard;float mt=floor(vC.a*8.+.5);diffuseColor.rgb=vC.rgb;rgh=.8;if(mt<.5){vec4 f=texture2D(tF,vUv0);diffuseColor.rgb=mix(vC.rgb,f.rgb,f.a);rgh=.62;}`,bake:BK,
- e:`{vec3 V=normalize(cameraPosition-vWP);float nl=dot(wN,uSun);float s0=clamp(sunK,0.,1.);float mtt=mt;bool sk=mtt<2.5&&(mtt<.5||mtt>1.5);float wr=smoothstep(sk?-.12:-.02,sk?.30:.26,nl);vec3 sh=diffuseColor.rgb;vec3 shc=sk?vec3(.93,.62,.58):mix(vec3(.62,.60,.78),vec3(1.),.25);vec3 li=amb*1.02+uSunC*.205*(wr*s0);vec3 col=sh*li;col*=mix(shc,vec3(1.),clamp(wr*s0*.9+(mtt<.5?.62:.32),0.,1.));if(mtt<.5)col=max(col,sh*(amb+uSunC*.075*s0));
-  if(mtt>2.5&&mtt<3.5){vec3 H=normalize(V+uSun);float b=dot(normalize(wN+vec3(0.,.18*sin(vWP.x*60.)*0.,0.)),normalize(V+vec3(0.,.85,0.)));float r=smoothstep(.90,.935,b)*(1.-smoothstep(.965,.985,b));col+=(sh*.55+.10)*r*(amb.g+uSunC*.16*s0)*.75;}
+ e:`{vec3 V=normalize(cameraPosition-vWP);float nl=dot(wN,uSun);float s0=clamp(sunK,0.,1.);float mtt=mt;bool sk=mtt<2.5&&(mtt<.5||mtt>1.5);float wr=smoothstep(sk?-.12:-.02,sk?.30:.26,nl);vec3 sh=diffuseColor.rgb;vec3 shc=sk?vec3(.93,.62,.58):mix(vec3(.62,.60,.78),vec3(1.),.25);vec3 li=amb*1.02+uSunC*.205*(wr*s0);vec3 col=sh*li;col*=mix(shc,vec3(1.),clamp(wr*s0*.9+(mtt<.5?.62:mtt>2.5&&mtt<3.5?.5:.32),0.,1.));if(mtt<.5)col=max(col,sh*(amb+uSunC*.075*s0));
+  if(mtt>2.5&&mtt<3.5){col=max(col,sh*(amb*.9+uSunC*.05*s0));vec3 H=normalize(V+uSun);float b=dot(normalize(wN+vec3(0.,.18*sin(vWP.x*60.)*0.,0.)),normalize(V+vec3(0.,.85,0.)));float r=smoothstep(.90,.935,b)*(1.-smoothstep(.965,.985,b));col+=(sh*.55+.10)*r*(amb.g+uSunC*.16*s0)*.75;}
   float fr=pow(1.-max(dot(wN,V),0.),3.2);col+=fr*(mix(uHor,uZen,.3)*.30+uSunC*.13*s0*smoothstep(-.4,.5,nl))*mix(vec3(1.),sh*2.2,.5)*vAO.x;
   if(mtt>4.5&&mtt<5.5){vec3 R=reflect(-V,wN);float q=smoothstep(-.1,.5,R.y);col=mix(col,sh*mix(kG*2.2,skyG(R)*1.25,q),.45)+uSunC*pow(max(dot(R,uSun),0.),40.)*.9*s0*sh;}
   if(mtt>5.5){vec3 R=reflect(-V,wN);col=mix(sh*(.25+amb),skyG(R),.16+.4*pow(1.-max(dot(wN,V),0.),3.))+uSunC*pow(max(dot(R,uSun),0.),90.)*1.2*s0;}
@@ -37,7 +37,15 @@ vec4 w=modelMatrix*vec4(transformed,1.);vec3 n=normalize(mat3(modelMatrix)*objec
 export const FACES={hayate:{iris:['#7a3312','#e0772a'],brow:'#43170a',bw:9,ba:.16,ey:0,eh:1.0,lash:'#2a0f0a',skin:'#ffcda9',mouth:'fang'},
  momo:{iris:['#a01c58','#ff7ba8'],brow:'#b24a62',bw:5,ba:-.10,ey:2,eh:1.10,lash:'#5c1830',skin:'#ffd9bf',mouth:'cat',cheek:1,girl:1},
  gantetsu:{iris:['#1d3c2a','#4f9a63'],brow:'#3a1a0a',bw:17,ba:.24,ey:4,eh:.74,ew:.86,lash:'#1c0f08',skin:'#cc8559',mouth:'none',cheek:0},
- luna:{iris:['#3a1b8c','#a48bff'],brow:'#8f8cb0',bw:5,ba:-.02,ey:3,eh:1.02,lash:'#2b1c52',skin:'#ffdcc2',mouth:'small',cheek:.6,girl:1,half:.12}};
+ luna:{iris:['#3a1b8c','#a48bff'],brow:'#8f8cb0',bw:5,ba:-.02,ey:3,eh:1.02,lash:'#2b1c52',skin:'#ffdcc2',mouth:'small',cheek:.6,girl:1,half:.12},
+ bolt:{iris:['#0b4f6e','#35d3ee'],brow:'#141a30',bw:9,ba:.05,ey:-2,eh:.90,ew:.96,lash:'#0c1020',skin:'#ffcda9',mouth:'small',cheek:.3},
+ mint:{iris:['#0e6b4c','#59d99a'],brow:'#b5651a',bw:6,ba:.06,ey:3,eh:1.08,lash:'#3a1c08',skin:'#ffcda9',mouth:'cat',cheek:1,girl:1},
+ zack:{iris:['#173a78','#4c8fe0'],brow:'#8e93a3',bw:15,ba:.18,ey:2,eh:.76,ew:.90,lash:'#141420',skin:'#cc8559',mouth:'fang',cheek:0},
+ koko:{iris:['#4a2410','#a8642c'],brow:'#2a1206',bw:9,ba:-.12,ey:4,eh:1.0,lash:'#1e0d05',skin:'#fab98c',mouth:'cat',cheek:1},
+ suzu:{iris:['#8c1016','#f0584a'],brow:'#1a1018',bw:5,ba:.02,ey:2,eh:1.0,ew:1.02,lash:'#160b12',skin:'#ffdcc2',mouth:'small',cheek:.7,girl:1,half:.05},
+ popo:{iris:['#1a3f86','#62b8f2'],brow:'#5a3a1e',bw:7,ba:-.16,ey:10,eh:1.06,ew:.98,gap:1.08,lash:'#24140a',skin:'#ffd9bf',mouth:'cat',cheek:1.2},
+ rize:{iris:['#1b3aa0','#5c9bff'],brow:'#a8792a',bw:6,ba:.12,ey:0,eh:.98,lash:'#2a1c2c',skin:'#ffdcc2',mouth:'small',cheek:.4,girl:1},
+ gou:{iris:['#5a3a08','#dca02c'],brow:'#1d1008',bw:18,ba:.22,ey:4,eh:.78,ew:.90,lash:'#160c06',skin:'#f3b184',mouth:'fang',cheek:.2}};
 // 表情： 0 ふつう 1 うれしい 2 いたい 3 まばたき 4 気合い 5 しょんぼり
 export function drawFace(c,F,ex,S=512){c.save();c.scale(S/512,S/512);const X=256,EY=296+(F.ey||0),dx=99*(F.gap||1),w=60*(F.ew||1),h0=75*(F.eh||1);c.lineCap='round';c.lineJoin='round';
   const ck=F.cheek==null?.7:F.cheek;if(ck>0)for(const s of[-1,1]){const g=c.createRadialGradient(X+s*138,EY+74,2,X+s*138,EY+74,42);const a=.34*ck*(ex===1?1.35:1);g.addColorStop(0,`rgba(255,105,95,${a})`);g.addColorStop(1,'rgba(255,105,95,0)');c.fillStyle=g;c.fillRect(X+s*138-50,EY+24,100,100);if(F.girl||ex===1){c.strokeStyle='rgba(228,86,84,.5)';c.lineWidth=2.6;for(let i=-1;i<2;i++){c.beginPath();c.moveTo(X+s*138+i*9+4,EY+68);c.lineTo(X+s*138+i*9-3,EY+79);c.stroke();}}}
