@@ -1,6 +1,6 @@
 // 材質：実物スキャンの絵＋焼いた光＋ぬれ・さび・インク を まとめて計算する
 import * as T from 'three'; import { NOISE } from './util.js';
-export const U = { uT: { value: 0 }, uWater: { value: .4 }, uWet: { value: .6 }, uInk: { value: null }, uLM: { value: null }, uSun: { value: new T.Vector3() }, uSunC: { value: new T.Color() }, uGust: { value: 0 }, uAmb: { value: 1 }, uFill: { value: .1 }, uFA: { value: new T.Color() }, uF0: { value: new T.Color() }, uF1: { value: new T.Color() }, uGlr: { value: new T.Color() }, uTone: { value: new T.Vector3(1, .42, 1) }, uLH: { value: 0 }, uFlash: { value: new T.Vector4() }, uFlashC: { value: new T.Color(0, 0, 0) }, uStorm: { value: 0 }, uNight: { value: 0 }, uSnow: { value: 0 }, uRim: { value: .8 }, uShel: { value: new T.Vector4() }, uLp: { value: Array.from({ length: 5 }, () => new T.Vector4()) }, uNear: { value: 0 }, uBm: { value: new T.Vector4() }, uBmK: { value: 0 }, uNr: { value: 1 }, uRu: { value: null }, uSD: { value: null },
+export const U = { uT: { value: 0 }, uWater: { value: .4 }, uWet: { value: .6 }, uInk: { value: null }, uLM: { value: null }, uSun: { value: new T.Vector3() }, uSunC: { value: new T.Color() }, uGust: { value: 0 }, uAmb: { value: 1 }, uFill: { value: .1 }, uFA: { value: new T.Color() }, uF0: { value: new T.Color() }, uF1: { value: new T.Color() }, uGlr: { value: new T.Color() }, uTone: { value: new T.Vector3(1, .42, 1) }, uLH: { value: 0 }, uFlash: { value: new T.Vector4() }, uFlashC: { value: new T.Color(0, 0, 0) }, uStorm: { value: 0 }, uNight: { value: 0 }, uSnow: { value: 0 }, uRim: { value: .8 }, uShel: { value: new T.Vector4() }, uLp: { value: Array.from({ length: 5 }, () => new T.Vector4()) }, uNear: { value: 0 }, uBm: { value: new T.Vector4() }, uBmK: { value: 0 }, uNr: { value: 1 }, uMe: { value: new T.Vector4(0, 0, -5, 0) }, uRu: { value: null }, uSD: { value: null },
   uInkA: { value: new T.Color(.012, .30, .50) }, uInkB: { value: new T.Color(.085, .37, .016) }, uGlowA: { value: new T.Color(.02, .55, .85) } };
 const VP = /* glsl */`
 varying vec3 vW; varying vec3 vWN; varying vec3 vOP; varying vec2 vUA;
@@ -21,7 +21,7 @@ attribute vec4 iA; attribute vec4 iB; varying vec4 vIA; varying vec4 vIB;
 #endif
 uniform float uT;`;
 const FP = /* glsl */`
-varying vec3 vW; varying vec3 vWN; varying vec3 vOP; varying vec2 vUA; uniform float uFill,uT,uWater,uWet,uAmb,uLH,uNight,uSnow,uRim; uniform vec4 uShel; uniform vec4 uLp[5]; uniform vec4 uBm; uniform float uBmK; uniform vec3 uInkA,uInkB,uGlowA,uMul,uSun,uSunC; uniform sampler2D uC,uN,uM,uInk,uLM; uniform vec4 uFlash; uniform vec3 uFlashC; uniform vec4 uP; uniform float uNear,uNr; uniform sampler2D uRu,uSD;
+varying vec3 vW; varying vec3 vWN; varying vec3 vOP; varying vec2 vUA; uniform float uFill,uT,uWater,uWet,uAmb,uLH,uNight,uSnow,uRim; uniform vec4 uShel; uniform vec4 uLp[5]; uniform vec4 uBm; uniform float uBmK; uniform vec3 uInkA,uInkB,uGlowA,uMul,uSun,uSunC; uniform sampler2D uC,uN,uM,uInk,uLM; uniform vec4 uFlash; uniform vec3 uFlashC; uniform vec4 uP; uniform float uNear,uNr; uniform vec4 uMe; uniform sampler2D uRu,uSD;
 #ifdef TINT
 varying vec3 vTint;
 #endif
@@ -65,8 +65,12 @@ const LIGHT = /* glsl */`
 // 塗れる面・飾り・小物・道具 の色の決め方
 // カメラに 近い 体と道具：消さずに うすく のこす（すぐ目の前だけ 消す）
 const GHOST = 'float gd=length(vViewPosition), gk=(smoothstep(1.7,1.1,gd)*.6+smoothstep(.75,.5,gd)*.45)*uNr; vec2 gq=mod(floor(gl_FragCoord.xy),4.); float gx=mod(gq.x*2.+gq.y*3.,4.)*4.+mod(gq.x+gq.y*2.,4.); if((gx+.5)/16.<gk) discard;';
+// 炉：自分と 重なる所だけ 丸く うすくする（まるごと 消すと 入れる先が わからない）。uMe＝目から見た 自分の 場所と 強さ
+export const HOLE = 'vec3 hP=-vViewPosition, hd=normalize(hP), hq=uMe.xyz-hd*dot(uMe.xyz,hd); hq.y*=.62; float hk=uMe.w*.86*smoothstep(.86,.44,length(hq))*step(length(hP),length(uMe.xyz)-.25); vec2 hb=mod(floor(gl_FragCoord.xy),4.); float hx=mod(hb.x*2.+hb.y*3.,4.)*4.+mod(hb.x+hb.y*2.,4.); if((hx+.5)/16.<hk) discard;';
 const SURF = /* glsl */`
-#if defined(GEAR)
+#if defined(HOLED)
+ ${HOLE}
+#elif defined(GEAR)
  ${GHOST}
 #elif defined(LIT)
  { float cd=length(vViewPosition); if(cd<uNear){ float k=smoothstep(uNear,uNear*.88,cd)*1.02; vec2 bq=mod(floor(gl_FragCoord.xy),4.); float bx=mod(bq.x*2.+bq.y*3.,4.)*4.+mod(bq.x+bq.y*2.,4.); if((bx+.5)/16.<k) discard; } }
