@@ -1,7 +1,9 @@
 // できごと（host.js の 小包）を 順番に 絵と 音に する。決まりは 知らない。見ている間も 押せば 早送り
-import {T} from './gfx.js';import {pickLine,FACE} from './lines.js';import {TY} from './table.js';import {hv as hand} from './bj.js';import {cname} from './ind.js';import {SPOT,col} from './roul.js';
+import {SI} from './shigu.js';import {T} from './gfx.js';import {pickLine,FACE} from './lines.js';import {TY} from './table.js';import {hv as hand} from './bj.js';import {cname} from './ind.js';import {SPOT,col} from './roul.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 const face=c=>['2','3','4','5','6','7','8','9','10','J','Q','K','A'][c>>2];
+// 気持ちが 手にも 出る
+const GS={win:['fist','good','peace','clap'],glad:['good'],cheer:['clap'],lose:['shrug','give'],hurt:['give','shrug'],hi:['wave','bow']};
 export class Show{
  constructor(S,au,H){this.S=S;this.au=au;this.H=H;this.Q=[];this.on=0;this.id=0}
  get busy(){return !!this.on||this.Q.length>0}
@@ -13,7 +15,7 @@ export class Show{
  man(i){return this.S.seat[i]?.man}
  name(i){return this.who[i].name}
  // 表情＋ひとこと。pr＝しゃべる 見こみ（しゃべりすぎない）
- react(i,k,pr=1,sec=2.6,face){const m=this.man(i);m?.face(face||FACE[k]||'n',sec);if(!this.who[i].cpu&&i!==this.me&&!this.who[i].ch)return;if(i===this.me||Math.random()>pr)return;const L=pickLine(this.who[i].ch,k);if(!L)return;m?.say(Math.min(2.2,.5+L.length*.07));this.H.bub(i,L,1.6+L.length*.06)}
+ react(i,k,pr=1,sec=2.6,face){const m=this.man(i);m?.face(face||FACE[k]||'n',sec);const gs=GS[k];if(gs&&m&&!m.away&&!m.fh&&this.who[i].cpu&&Math.random()<.55)m.act(SI[gs[Math.random()*gs.length|0]]);if(!this.who[i].cpu&&i!==this.me&&!this.who[i].ch)return;if(i===this.me||Math.random()>pr)return;const L=pickLine(this.who[i].ch,k);if(!L)return;m?.say(Math.min(2.2,.5+L.length*.07));this.H.bub(i,L,1.6+L.length*.06)}
  lit(i){this.S.seat.forEach((s,j)=>{if(s.man)s.man.litT=i<0?1:j===i?1.12:this.v?.P[j].fold?.55:.86});this.H.turn(i)}
  // ---- ポーカー
  async e_hand(n,d,ante){const S=this.S,ho=this.kind==='hold';this.H.newHand(n,this.v);S.look('table');this.lit(-1);S.seat.forEach(s=>s.man?.face('n'));await S.sweepCards();if(n>1&&ante!==this.la)this.H.toast(ho?`始めの 賭けが ${ante/2}・${ante} に 上がった`:`参加料が ${ante} に 上がった`);this.la=ante;const b=S.button(d);await S.shuffle();await b;if(n===1){const L=this.who.map((w,i)=>i).filter(i=>i!==this.me);const i=L[Math.random()*L.length|0];this.react(i,'hi',1,2.4)}}

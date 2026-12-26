@@ -38,7 +38,7 @@ export class Ui{
  sum(i,m,o){if(!m)return this.fl.forEach(f=>f.i===i&&f.w==='sum'&&(f.t=.2));this.float(i,`<div class="su ${m.k==='bust'?'x':m.k==='n'?'':'g'}">${m.k==='nat'?'21':m.k==='sev'?'777':m.k==='five'?'5枚':m.k==='bust'?m.s+' ×':esc(m.name)}${m.m>1?`<small>${m.m}倍</small>`:o?`<small>${esc(o)}</small>`:''}</div>`,'sum',600)}
  dice(i,m,d,n){const g=['pin','zoro','shigoro'].includes(m.k);this.float(i,`<div class="ya ${g?'g':''}">${esc(m.name)}</div>`,'dice',m.k==='none'?1:1.9)}
  big(t,s='',happy){this.big_.innerHTML='';this.big_.append(el(`<div${happy===false?' style="color:#ff9d8c"':''}>${esc(t)}${s?`<small>${esc(s)}</small>`:''}</div>`))}
- toast(t){const e=el(`<div>${esc(t)}</div>`);this.ts.append(e);setTimeout(()=>e.remove(),2600);if(this.ts.children.length>3)this.ts.firstChild.remove()}
+ toast(t){if(!this.ts?.isConnected){this.ts=el('<div></div>');this.ts.id='toast';this.r.append(this.ts)}const e=el(`<div>${esc(t)}</div>`);this.ts.append(e);setTimeout(()=>e.remove(),2600);if(this.ts.children.length>3)this.ts.firstChild.remove()}
  toast2(t){this.toast(t)}
  turn(i){this.lab.forEach((e,j)=>e?.classList.toggle('on',i===j));this.meB?.classList.toggle('on',i===this.me)}
  oya(o){this.lab.forEach((e,j)=>{if(!e)return;$('.oy',e)?.remove();if(j===o)e.append(el('<span class="oy">親</span>'))});this.oyI=o;this.mine()}
