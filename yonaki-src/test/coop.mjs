@@ -1,7 +1,7 @@
 // 画面なしで 協力の 1日を 通す：部屋主＋参加者（遅れつき）。 引数：人数 日数 うまさ 遅れms アルバイト数
 import {Sim,fresh,UP} from '../web/sim.js';import {Host,Client,pack} from '../web/coop.js';import {Bot} from '../web/staff.js';
 const [N,days,sk,lag,npc,sd]=[2,2,.8,120,0,1].map((d,i)=>+(process.argv[i+2]??d));let r=sd*7919+3;const rn=()=>{r=(r*16807)%2147483647;return r/2147483647};globalThis.setTimeout=(f)=>f;
-const s=fresh();if(process.env.DAI)s.dai={n:3,er:process.env.DAI,kd:['tare','kao','hana'],d:80};s.seed=sd*977;const SD=process.env.SIDE?['don','beer','gyoza']:[];if(process.env.TBL){s.up.tbl=1;s.bowls+=3;s.day=3}for(const k of SD){s.up[k]=1;s.stock[k]=60}const cnt={};const now={t:0},Q=[];const post=(f,ms)=>Q.push({t:now.t+ms/1e3+rn()*ms/3e3,f,o:Q.n=(Q.n||0)+1});let bytes=0,most=0,bad=0,badBy={};
+const s=fresh();if(process.env.DAI)s.dai={n:3,er:process.env.DAI,kd:['tare','kao','hana'],d:80};s.seed=sd*977;const SD=process.env.SIDE?['don','beer','gyoza']:[];if(process.env.TBL){s.up.tbl=1;s.bowls+=3;s.day=3}if(process.env.OKU){s.up.oku=1;s.bowls+=6;s.day=Math.max(s.day,3)}for(const k of SD){s.up[k]=1;s.stock[k]=60}const cnt={};const now={t:0},Q=[];const post=(f,ms)=>Q.push({t:now.t+ms/1e3+rn()*ms/3e3,f,o:Q.n=(Q.n||0)+1});let bytes=0,most=0,bad=0,badBy={};
 s.arb=[];for(let i=0;i<npc;i++)s.arb.push('a'+(i+1));let S=new Sim(s);const H=new Host(S,(pid,m)=>{const j=JSON.stringify(m);bytes+=j.length;most=Math.max(most,j.length);post(()=>{const c=C.find(c=>c.me===pid);c.msg(JSON.parse(j))},lag/2)});
 const C=[];const claim=new Map(),roles=N===1?['both']:N===2?['cook','hall']:N===3?['cook','cook','hall']:N===4?['cook','cook','hall','hall']:['cook','cook','cook','hall','hall','both'];
 const B=[new Bot('me',roles[0],{sk,rn,claim,do:(n,a)=>H.S.op('me',n,a)})];
