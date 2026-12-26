@@ -1,8 +1,8 @@
 // 乗り物の 動き：時刻だけで 決まる（どの端末でも 同じ）。コースターだけ「いつ 出たか」を みんなで 持つ
-import {T,cl,ss} from './gfx.js';import {SIT} from './pose.js';
+import {T,cl,ss} from './gfx.js';import {SIT,RIDE} from './pose.js';
 const M4=T.Matrix4,V3=T.Vector3;const mv=(x,y,z,ry=0)=>new M4().makeRotationY(ry).setPosition(x,y,z);
 export class Rides{
- constructor(A){this.A=A;const J=A.W.J.meta;this.L={};if(J.wheel)this.L.wheel=this.wheel=new Wheel(A,J.wheel);if(J.coaster)this.L.coaster=this.coaster=new Coaster(A,J.coaster);this.seats=J.seats||[]}
+ constructor(A){this.A=A;const J=A.W.J.meta;this.L={};if(J.wheel)this.L.wheel=this.wheel=new Wheel(A,J.wheel);if(J.coaster)this.L.coaster=this.coaster=new Coaster(A,J.coaster);if(J.carou)this.L.carou=this.carou=new Carou(A,J.carou);this.seats=J.seats||[]}
  tick(t,dt){this.t=t;for(const k in this.L)this.L[k].tick(t,dt)}
  seatOf(mode,seat,av){if(mode==='bench'){const s=this.seats[seat>>2];if(!s)return null;const k=(seat&3)-1;const x=s[0]+Math.cos(s[2])*k*.5,z=s[1]-Math.sin(s[2])*k*.5;return{m:mv(x,0,z,s[2]).multiply(mv(0,0,.0)),y:.47,pos:new V3(x,0,z),P:SIT(av.p.t,.47)}}return this.L[mode]?.seatOf(seat,av)}
 }
@@ -17,6 +17,17 @@ class Wheel{
  prog(i,t){return(this.ang(i,t)+.25)%1}
  low(t){let b=0,d=9;for(let i=0;i<this.o.n;i++){const q=this.prog(i,t),e=Math.min(q,1-q);if(e<d){d=e;b=i}}return b}
  seatOf(s){const i=s>>2,k=s&3;const z=k<2?.60:-.60,x=k%2?-.40:.40;const m=this.mat(i,this.t).multiply(mv(x,-2.815,z,k<2?Math.PI:0));return{m,y:.47,pos:new V3().setFromMatrixPosition(m),G:[0,0]}}
+}
+// メリーゴーラウンド：曲の 1小節 1.2秒、木馬は 2小節で 1回 上下
+class Carou{
+ constructor(A,o){this.A=A;this.o=o;this.x=o.c[0];this.z=o.c[2];const w=A.W;this.top=w.mk('caroT');this.h=o.S.map(s=>w.mk(s[2]<0?'caroC':'horse'+'ABCD'[s[2]]))}
+ mat(i,t){const o=this.o,s=o.S[i],a=s[1]+t/o.T*Math.PI*2;const y=s[2]<0?.02:.20+.17*Math.sin(t/2.4*Math.PI*2+s[3]*Math.PI*2);const m=mv(o.c[0]+Math.sin(a)*s[0],o.c[1]+y,o.c[2]+Math.cos(a)*s[0],a+Math.PI/2);if(s[2]>=0)m.multiply(new M4().makeRotationX(Math.cos(t/2.4*Math.PI*2+s[3]*Math.PI*2)*-.045));return m}
+ tick(t){this.t=t;const o=this.o,W=this.A.W;W.set(this.top,mv(o.c[0],0,o.c[2],t/o.T*Math.PI*2));for(let i=0;i<o.S.length;i++)W.set(this.h[i],this.mat(i,t))}
+ // うでの 前を 通るまで（秒。過ぎた直後は マイナス）
+ toArm(i,t){const o=this.o,k=((o.arm-o.S[i][1])/(Math.PI*2)-t/o.T)%1;const q=((k%1)+1)%1*o.T;return q>o.T-1.5?q-o.T:q}
+ near(p){let b=0,d=1e9;for(let i=0;i<this.o.S.length;i++){const e=this.mat(i,this.t).elements,q=Math.hypot(e[12]-p.x,e[14]-p.z);if(q<d){d=q;b=i}}return b}
+ free(s,used){const i=s>>2,c=this.o.S[i][2]<0;if(c)for(const k of[0,1,2,3])if(!used(i*4+k))return i*4+k;for(let d=1;d<30;d++)for(const j of[i+d,i-d])if(j>=0&&j<this.o.S.length&&this.o.S[j][2]>=0&&!used(j*4))return j*4}
+ seatOf(s,av){const i=s>>2,k=s&3,m=this.mat(i,this.t);if(this.o.S[i][2]<0){m.multiply(mv(k%2?-.36:.36,.06,k<2?-.55:.62,k<2?0:Math.PI));return{m,y:.44,P:SIT(av.p.t,.44),pos:new V3().setFromMatrixPosition(m),G:[0,0]}}return{m,P:RIDE(av.p.t),pos:new V3().setFromMatrixPosition(m),G:[0,0]}}
 }
 // コースター：時刻表 st（出発からの .05秒ごとの 進んだ長さ）
 export class Coaster{

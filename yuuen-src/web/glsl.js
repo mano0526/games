@@ -73,6 +73,7 @@ vec4 em_(int k){ // 光る 物の 組ごとの 光り方
   vec3 c0=mix(A,B,.5+.5*sin(a*6.2831*2.+t*.4))*(.35+.65*w1);vec3 c1=mix(W,C,.5+.5*sin(r*9.-t*1.3))*w2*1.2;float st=step(.5,fract(a*7.+t*.12));vec3 c2=mix(B,W,st)*(.45+.55*w2);float f=smoothstep(14.,16.,m)-smoothstep(30.,32.,m),g=smoothstep(30.,32.,m)-smoothstep(46.,48.,m);c=mix(mix(c0,c1,f),c2,g);return vec4(c*mix(.12,5.5,uNi),1.);}
  if(k==3)return vec4(vC.rgb*mix(.25,3.2,uNi)*(.9+.1*sin(uT*2.+vP.x)),1.);
  if(k==4)return vec4(vC.rgb*mix(.10,1.5,uNi),1.);
+ if(k==6)return vec4(vC.rgb*vC.rgb*mix(.42,1.25,uNi)*(.62+.38*clamp(dot(normalize(vN),normalize(uCam-vP)),0.,1.)),1.);
  return vec4(vC.rgb*2.,1.);}
 void main(){vec3 V=normalize(uCam-vP);float dist=length(uCam-vP);vec3 Ng=normalize(vN);
 #ifndef GLASS

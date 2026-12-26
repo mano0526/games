@@ -9,6 +9,8 @@ export function gait(ph,v,dx=0,dz=1,fem=1,ln=0){const r=ss(2.3,3.6,v),k=ss(.05,.
 export function mix(a,b,k){if(k<=0)return a;if(k>=1)return b;const o={...a};for(const n of new Set([...Object.keys(a),...Object.keys(b)])){const x=a[n],y=b[n];if(Array.isArray(x)||Array.isArray(y)){const z=(x||y).map(()=>0);o[n]=mixA(x||z,y||z,k)}else o[n]=k>.5?y:x}return o}
 // すわる：y＝いすの 高さ
 export const SIT=(t,y=.46)=>{const b=S(t*1.4);return{hip:[0,y+.085-.90,-.02],hr:[-.06,0,0],sp:[.05,0,0],ch:[.02+b*.01,0,0],nk:[.02,0,0],hd:[-.02,0,0],HL:[.085,.965,.24],HR:[-.085,.965,.24],eL:[.9,-.4,-.4],eR:[-.9,-.4,-.4],FL:[.078,Math.max(.08,y-.38),.40],FR:[-.078,Math.max(.08,y-.38),.40],kL:[.05,1,.4],kR:[-.05,1,.4],kq:1,fL:[0,.08,0],fR:[0,-.08,0],g:[.4,.4],sk:-.9}};
+// またがる（木馬）
+export const RIDE=t=>({hip:[0,.45,-.06],hr:[.02,0,0],sp:[.03,0,0],ch:[.02+Math.sin(t*1.4)*.01,0,0],nk:[.02,0,0],hd:[0,0,0],HL:[.03,1.22,.165],HR:[-.03,1.06,.165],eL:[.9,-.6,-.1],eR:[-.9,-.6,-.1],FL:[.235,.735,.09],FR:[-.235,.735,.09],kL:[.75,.35,1],kR:[-.75,.35,1],kq:1,fL:[.1,.25,0],fR:[.1,-.25,0],g:[.85,.85],sk:-.42});
 // 上半身の しぐさ：k 0〜1 の 出入りは よぶ側。返すのは さしかえる 所だけ
 export const ACT={
  wave:t=>({HR:[-.30+S(t*9)*.055,1.47,.13],eR:[-1,-.7,-.2],wR:[0,0,S(t*9)*.25],hd:[0,-.05,.08],g:[.42,.05]}),

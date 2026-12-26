@@ -1,10 +1,10 @@
 // 進行：題名 → 園を 歩く → 乗る・あそぶ
-import {T,U,cl,lerp,damp,ss} from './gfx.js';import {UI,$,$$,esc,el} from './ui.js';import {Input,KEY0,KN,kname} from './input.js';import {Save,loadSet} from './save.js';import {Walk} from './walk.js';import {Player} from './player.js';import {Avatar} from './avatar.js';import {Crowd} from './crowd.js';import {RideCom} from './ridecom.js';import {CAST} from './people.js';import {CoRide} from './coride.js';import {Room} from './net.js';import {Audio_} from './audio.js';
+import {T,U,cl,lerp,damp,ss} from './gfx.js';import {UI,$,$$,esc,el} from './ui.js';import {Input,KEY0,KN,kname} from './input.js';import {Save,loadSet} from './save.js';import {Walk} from './walk.js';import {Player} from './player.js';import {Avatar} from './avatar.js';import {Crowd} from './crowd.js';import {RideCom} from './ridecom.js';import {CAST} from './people.js';import {CoRide} from './coride.js';import {Room} from './net.js';import {Audio_} from './audio.js';import {Lamps,Fire,Mau,Water,Parade} from './fx.js';
 const V3=T.Vector3;
 export const HS=100; // ゲームの 1時間 ＝ 100秒
 export class Game{
  constructor(A,test){Object.assign(A,{test,sv:new Save(),set:loadSet(KEY0),peers:new Map,extra:[]});this.A=A;A.in=new Input(A);A.ui=new UI(A);A.au=new Audio_(A);A.wake=()=>A.au.wake();A.walk=new Walk(A);A.game=this;
-  A.me=new Player(A,new Avatar(A,A.set.ch));A.crowd=new Crowd(A,A.G.q.crowd??34);A.com=new RideCom(A,A.G.q.com??14);this.t=0;this.tm=0;A.mode='title';A.playing=()=>A.mode==='play';A.nextEv=()=>this.nextEv();this.cr=new CoRide(A,this);A.R.tick(0,0);A.me.warp(64,0,-Math.PI/2);this.things=this.mkThings();A.room=new Room(A,this)}
+  A.me=new Player(A,new Avatar(A,A.set.ch));A.crowd=new Crowd(A,A.G.q.crowd??34);A.com=new RideCom(A,A.G.q.com??14);this.t=0;this.tm=0;A.mode='title';A.playing=()=>A.mode==='play';A.nextEv=()=>this.nextEv();this.cr=new CoRide(A,this);A.R.tick(0,0);A.me.warp(64,0,-Math.PI/2);this.things=this.mkThings();A.lamps=new Lamps(A);A.fw=new Fire(A,this);A.parade=new Parade(A,this);A.water=new Water(A);A.extra.push(A.fw,A.parade,new Mau(A));A.room=new Room(A,this)}
  // 時こく：15:30 から はじまる。22時で 翌日の 10時へ
  hour(t=this.t){return this.tm?[0,13,17.15,20][this.tm]:10+(((t/HS+5.5)%12)+12)%12}
  get day(){return Math.floor(this.t/HS/12+5.5/12)}
@@ -22,6 +22,7 @@ export class Game{
  menu(){const A=this.A,on=A.room?.on;A.ui.open(`<div class="pn" style="width:23rem"><h2>ひとやすみ</h2><div style="display:grid;gap:.6rem"><button class="b m" data-a="x" data-f>つづける</button><button class="b" data-a="nt">手帳</button><button class="b" data-a="net">${on?'部屋の ようす':'友だちと'}</button><button class="b" data-a="set">設定</button><button class="b" data-a="tt">${on?'部屋を 出る':'題名へ'}</button></div></div>`,{nt:()=>this.note?.(),net:()=>A.room?.open(),set:()=>this.setting(),tt:()=>{A.room?.leave?.();A.ui.fade(()=>{this.off(1);this.title()})}},{c:'d'})}
  // ---- 調べられる 物
  mkThings(){const A=this.A,R=A.R,L=[];const co=R.coaster,wh=R.wheel;if(wh){for(const s of[1,-1])L.push({x:wh.o.c[0]+s*2.1,z:.8,y:1.25,r:2.6,t:'観覧車に 乗る',go:()=>this.board('wheel',null,s)})}
+  if(R.carou)for(let i=0;i<14;i++){const a=i/14*Math.PI*2;L.push({x:Math.sin(a)*8.2,z:50+Math.cos(a)*8.2,y:.3,r:2.3,t:'木馬に 乗る',go:()=>this.board('carou')})}
   if(co){const M=[];for(let k=0;k<co.o.n;k++)for(const row of[0,1])M.push([k,row]);for(const[k,row]of M){const m=co.car(k,0).elements;const x=m[12]+m[8]*co.o.seat[row*2][2];L.push({x,z:-38+1.55,y:2.02,r:1.15,t:()=>co.on?'':`${k*2+row+1}列目に 乗る`,wait:()=>co.on?'つぎの 列車を 待っています':'',go:()=>this.board('coaster',k*4+row*2+1)})}}
   (R.seats||[]).forEach((s,i)=>L.push({x:s[0]+Math.sin(s[2])*.4,z:s[1]+Math.cos(s[2])*.4,y:0,r:1.15,lo:1,t:'すわる',ok:()=>!this.benchUsed(i),go:()=>this.sit(i)}));return L}
  benchUsed(i){return this.A.crowd.L.some(a=>a.mode==='bench'&&(a.seat>>2)===i)}
@@ -29,25 +30,39 @@ export class Game{
  used(mode,s){return[...this.A.peers.values()].some(p=>p.av&&p.av.mode===mode&&p.av.seat===s)}
  async board(mode,seat,sd=1){const A=this.A,av=A.me.av,R=A.R;if(this.bz)return;if(mode==='wheel'){const f=R.wheel.low(R.t);let g=f;// 友だちが 乗っている かごが 近ければ そこへ
     for(const p of A.peers.values())if(p.av?.mode==='wheel'){const q=R.wheel.prog(p.av.seat>>2,R.t);if(q<.06||q>.97)g=p.av.seat>>2}seat=[0,2,1,3].map(k=>g*4+k).find(s=>!this.used(mode,s));if(seat===undefined)return A.au.play('no')}
+  else if(mode==='carou'){const c=R.carou,n=c.near(av.pos);const U=s=>this.used(mode,s);seat=c.o.S[n][2]<0?[0,1,2,3].map(k=>n*4+k).find(s=>!U(s)):U(n*4)?undefined:n*4;seat??=c.free(n*4,U);if(seat===undefined)return A.au.play('no')}
   else if(this.used(mode,seat)){seat^=1;if(this.used(mode,seat)){A.au.play('no');return A.ui.toast('その席は うまっています')}}
-  this.bz=1;A.au.play('board',{at:av.pos});await A.ui.fade(()=>{av.act='';av.mode=mode;av.seat=seat;this.rd={mode,up:0,t:0};this.back=mode==='wheel'?[-72+sd*3.6,1.4,sd>0?Math.PI/2:-Math.PI/2,1.25]:[-6,-35.4,Math.PI/2,2.02];if(mode==='coaster')this.cr.begin()},180);this.bz=0;if(mode==='coaster')setTimeout(()=>this.say(av,'ride'),A.test?0:500);A.room?.now?.()}
+  this.bz=1;A.au.play('board',{at:av.pos});await A.ui.fade(()=>{av.act='';av.mode=mode;av.seat=seat;this.rd={mode,up:0,t:0};this.back=mode==='wheel'?[-72+sd*3.6,1.4,sd>0?Math.PI/2:-Math.PI/2,1.25]:mode==='carou'?[3.2,39.6,Math.PI,0]:[-6,-35.4,Math.PI/2,2.02];if(mode==='coaster')this.cr.begin()},180);this.bz=0;if(mode==='coaster')setTimeout(()=>this.say(av,'ride'),A.test?0:500);A.room?.now?.()}
  off(q){const A=this.A,av=A.me.av;if(av.mode==='walk')return;const b=this.back||[0,9,0,0];const f=()=>{const m=av.mode;av.mode='walk';av.act='';av.wind=0;av.G=[0,0];A.me.warp(b[0],b[1],b[2],b[3]);A.me.rm='';this.rd=null;this.cr.hide();A.room?.now?.();this.after?.(m)};if(q||av.mode==='bench'){f();return}if(this.bz)return;this.bz=1;A.ui.fade(f,180).then(()=>{this.bz=0;A.room?.now?.()})}
  stamp(k,n){const A=this.A,d=A.sv.d;if(d.st[k])return;d.st[k]=1;A.sv.get(5);A.au.play('stamp');A.ui.toast(`スタンプ「${n}」＋5枚`,4200);this.stamped?.(k)}
  // ---- 毎コマ
  tick(dt){const A=this.A,ui=A.ui,I=A.in.tick(dt),R=A.R;if(!A.room?.on)this.t+=ui.modal&&A.mode==='play'?0:dt;else this.t=A.room.time();const t=this.t;U.uT.value=(t%2048+2048)%2048;A.h=this.hour();if(Math.abs(A.h-(this.lh??-9))>.004||this.lh===undefined){this.lh=A.h;A.G.time(A.h)}
   this.cr.host(dt);R.tick(t,dt);A.gr.tick();ui.tick(I);const me=A.me,av=me.av;const J=ui.modal?{...I,mx:0,my:0,lx:0,ly:0,d:{},h:{}}:I;
   if(A.mode==='title'){this.titleCam(dt)}else{this.play(dt,J,I);if(!this.cam?.(dt))me.tick(dt,J)}
-  av.tick(dt,A.G.cam);A.crowd.tick(t,dt);A.com.tick(t,dt);for(const x of A.extra)x.tick(t,dt);A.room?.tick?.(dt);A.au.tick(dt);this.chat(dt);if(A.mode==='play')ui.hud();this.names()}
+  av.tick(dt,A.G.cam);A.crowd.tick(t,dt);A.com.tick(t,dt);for(const x of A.extra)x.tick(t,dt);A.lamps.tick();A.room?.tick?.(dt);A.au.tick(dt);this.chat(dt);if(A.mode==='play')ui.hud();this.names()}
  titleCam(dt){const A=this.A,c=A.G.cam;this.tc=(this.tc||0)+dt;const k=this.tc*.012;c.up.set(0,1,0);c.position.set(17-Math.sin(k)*3,2.0+Math.sin(k*.7)*.25,8.5+Math.cos(k)*1.2);c.lookAt(-60,14.5,-3);c.fov=innerWidth<innerHeight?72:52;A.me.av.pos.set(9.4,0,9.0);A.me.av.yaw=.95;A.me.av.p.u.uNear.value=0;A.me.av.lk=[.2,-.1];if(!this.t1){A.G.re=1;this.t1=1}}
  play(dt,J,I){const A=this.A,ui=A.ui,me=A.me,av=me.av,p=av.pos,R=A.R;if(I.d.menu&&!ui.modal&&!this.mini){this.menu();return}if(ui.modal){if(av.mode==='wheel')this.wheel(dt,J);else if(av.mode==='coaster')this.cr.tick(dt,J);else if(av.mode!=='walk'&&av.mode!=='bench')this.ride2?.(dt,J);ui.prompt(null);return}if(this.mini){this.mini.tick(dt,J);return}
   if(J.d.emo)this.emo();if(J.num>=0&&J.num<EMO.length&&!this.rd)this.act(J.num);if(J.d.map)this.map?.();if(J.d.photo)this.photo?.();if(J.d.mic)A.room?.mic?.();if(J.d.ping)A.room?.ping?.();
   if(av.mode==='walk'){let b=null,bs=1e9;const fx=Math.sin(av.yaw),fz=Math.cos(av.yaw);for(const o of this.things){const dx=o.x-p.x,dz=o.z-p.z,d=Math.hypot(dx,dz);if(d>o.r||Math.abs((o.y||0)-p.y)>1.1||(o.ok&&!o.ok()))continue;const k=d>.5?(dx*fx+dz*fz)/d:1;if(o.lo&&k<-.2)continue;const s=d-(k*.6)+(o.lo?.8:0);if(s<bs){bs=s;b=o}}const f=x=>typeof x==='function'?x():x;const w=b&&f(b.wait),l=b&&f(b.t);ui.prompt(b?l?[['use',l]]:w?[['',w,'s']]:null:null);if(b&&l&&J.d.use){A.au.play('ok');A.in.rumble(.1,.2,40);b.go()}else if(J.d.use&&!b){av.do('point',1.1)}
    if(!this.tI||this.tI<14){this.tI=(this.tI||0)+dt;const e=$('#hint');if(!this.hs){this.hs=1;e.innerHTML=[['run','走る'],['jump','とぶ'],['photo','写真'],['emo','しぐさ'],['map','地図']].map(([k,n])=>`<span>${ui.k(k)}${n}</span>`).join('')}e.style.display=this.tI<13.5?'':'none'}}
   else if(av.mode==='bench'){ui.prompt([['use','立つ']]);if(J.d.use||J.d.jump||Math.hypot(J.mx,J.my)>.6)this.off()}
-  else if(av.mode==='wheel')this.wheel(dt,J);else if(av.mode==='coaster')this.cr.tick(dt,J);else this.ride2?.(dt,J)}
+  else if(av.mode==='wheel')this.wheel(dt,J);else if(av.mode==='coaster')this.cr.tick(dt,J);else if(av.mode==='carou')this.carou(dt,J);else this.ride2?.(dt,J)}
  wheel(dt,J){const A=this.A,ui=A.ui,W=A.R.wheel,g=A.me.av.seat>>2,q=W.prog(g,A.R.t),r=this.rd;r.t+=dt;if(q>.2&&q<.8)r.up=1;if(q>.492&&q<.52&&!r.top){r.top=1;A.au.play('top');ui.cap('てっぺん','園と 海が ぜんぶ 見える',3000);A.me.av.face('star',3);this.say(A.me.av,'top')}
   if(r.up&&q>.93){ui.prompt([['use',r.again?'もう1周 する':'もう1周'],['','まもなく おります','s']]);if(J.d.use){r.again=!r.again}}else if(r.up&&q<.05){if(!r.dn){r.dn=1;this.stamp('wheel','観覧車');A.sv.n('wheel')}if(!r.again)this.off();else{r.up=r.top=r.again=r.dn=0}}
   else{const hold=J.h.use&&r.t>1;r.h=hold?(r.h||0)+dt:0;if(r.h>.9){r.h=0;if(r.top)this.stamp('wheel','観覧車');this.off();return}ui.prompt(r.t<9||hold?[['use',hold?'そのまま おしつづける':'長おしで おりる','s'],['view','視点','s']]:null)}}
+ // 木馬：外の うでに 下がる 輪を、身を のりだして つかむ。早すぎると よろける、近いほど 高い 点
+ carou(dt,J){const A=this.A,ui=A.ui,C=A.R.carou,av=A.me.av,i=av.seat>>2,r=this.rd,ch=C.o.S[i][2]<0,out=!ch&&C.o.S[i][0]>7;r.t+=dt;r.n??=0;r.gd??=0;av.ex='smile';
+  if(J.d.back||(J.h.use&&!out&&r.t>1&&(r.h=(r.h||0)+dt)>.8)){this.endCarou();return}if(!J.h.use)r.h=0;
+  if(r.t>20&&!r.st){r.st=1;this.stamp('carou','木馬')}
+  if(!out){ui.prompt(r.t<8?[['back','おりる'],['view','視点','s'],...(ch?[]:[['','輪が とれるのは いちばん 外の 木馬','s']])]:null);return}
+  const q=C.toArm(i,A.R.t);r.lap??=0;if(q>C.o.T*.5&&r.pq<1){r.lap++;r.dn=0;r.gold=(r.lap+i)%3===2||r.cb>=2}r.pq=q;
+  if(q<4&&q>0&&!r.dn&&!r.cd){r.cd=1;A.au.play('cnt',{v:.6});if(r.gold)ui.cap('金の 輪！','',1200)}if(q>5)r.cd=0;
+  if(J.d.use&&r.t>1&&!r.lean&&!r.fall){r.lean=.001;av.do('reach',1.5);A.au.play('hands',{v:.7})}
+  if(r.lean){r.lean+=dt;if(r.lean>1.25){r.lean=0;r.fall=1.1;r.cb=0;av.acd=0;av.face('wow',1);A.au.play('miss',{v:.6});this.say(av,'sway');ui.cap('おっとっと','早すぎた',900)}else if(q<.10&&q>-.4&&!r.dn&&r.lean>.12){r.dn=1;const e=Math.abs(r.lean-.45),p=e<.18?2:1;r.lean=0;av.acd=av.at+.25;r.cb=(r.cb||0)+1;r.n++;const v=(r.gold?6:1)*p;r.gd+=v;A.au.play(r.gold?'gold':'ring');A.in.rumble(.3,.5,90);av.face(r.gold?'star':'joy',1.6);if(r.gold)this.say(av,'win');ui.cap(p===2?'ぴったり！':r.gold?'金の 輪！':'とった',`＋${v}枚`,1000);A.sv.get(v);A.room?.ev?.('rg',i,r.gold?1:0);this.rg?.(r.gold)}}
+  if(r.fall>0){r.fall-=dt;if(r.fall<=0)r.fall=0}
+  if(q<-.4&&!r.dn){r.dn=1;r.cb=0;if(r.lap>0)A.au.play('clink',{v:.5})}
+  ui.prompt(q<5&&!r.dn?[['use','輪が 前に 来たら 身を のりだす']]:r.t<9?[['back','おりる'],['view','視点','s']]:null)}
+ endCarou(){const A=this.A,r=this.rd;if(r.st&&r.n)A.ui.toast(`輪 ${r.n}こ・${r.gd}枚`);A.sv.n('carou');this.off()}
  act(i){const a=EMO[i];if(!a)return;const av=this.A.me.av;av.do(a[1],a[2]||2.4);av.face(a[3]||'joy',a[2]||2.4);this.A.au.play('emo');this.A.room?.ev?.('s',i)}
  emo(){const A=this.A;A.ui.open(`<div class="pn"><h2>しぐさ</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem">${EMO.map((e,i)=>`<button class="b" data-a="e" data-v="${i}">${e[0]}</button>`).join('')}</div></div>`,{e:v=>{A.ui.clear();this.act(+v)}},{c:'',tick:I=>{if(I.d.emo)A.ui.clear();if(I.num>=0){A.ui.clear();this.act(I.num)}}})}
  // しゃべる：声と 吹き出し
