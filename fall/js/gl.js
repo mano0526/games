@@ -74,7 +74,7 @@ class GLR{
       if(this.txc.size>340){let q=0;for(const[kk,v]of this.txc){if(this.fr-v.fr>120){this.flush();this.del(v.t);this.txc.delete(kk);if(++q>100)break;}}}
       this.flush();const cur=this.cur;e={t:this.tex(c,true),w:c.width,h:c.height,tw:w,pad};this.cur=cur;this.txc.set(key,e);}
     e.fr=this.fr;const m=(o.sc||1)*sz/px,w=e.w*m,h=e.h*m;const al=o.al||'c',X=al==='l'?x-e.pad*m:al==='r'?x-w+e.pad*m:x-w/2;const mw=o.max&&e.tw*m>o.max?o.max/(e.tw*m):1;
-    this.spr(e.t,mw<1?(al==='l'?x-e.pad*m*mw:al==='r'?x-w*mw+e.pad*m*mw:x-w*mw/2):X,y-h/2,w*mw,h,{a:o.a,rot:o.rot,br:o.br,fl:o.fl,skew:o.skew});return e.tw*m*mw;}
+    this.spr(e.t,mw<1?(al==='l'?x-e.pad*m*mw:al==='r'?x-w*mw+e.pad*m*mw:x-w*mw/2):X,y-h*mw/2,w*mw,h*mw,{a:o.a,rot:o.rot,br:o.br,fl:o.fl,skew:o.skew});return e.tw*m*mw;}
   end(t){this.flush();this.fr=(this.fr||0)+1;const gl=this.gl;gl.disable(gl.BLEND);gl.bindVertexArray(this.v0);
     const pass=(p,dst,src,f)=>{gl.useProgram(p.p);gl.bindFramebuffer(gl.FRAMEBUFFER,dst?dst.f:null);gl.viewport(0,0,dst?dst.w:this.W,dst?dst.h:this.H);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,src.t);gl.uniform1i(p.u.T,0);f(p.u);gl.drawArrays(gl.TRIANGLES,0,3);};
     let s=this.sc;for(let i=0;i<6;i++){const d=this.bl[i];pass(this.pd,d,s,u=>{gl.uniform2f(u.px,.5/d.w*1.6,.5/d.h*1.6);gl.uniform1f(u.th,i===0?.94:0);});s=d;}

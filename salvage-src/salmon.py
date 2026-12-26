@@ -74,7 +74,7 @@ for k in range(-1, 2):
     r_ = row + k; c = np.floor(w + .5 * (r_ % 2)) + .5 - .5 * (r_ % 2)
     for j in (-1, 0, 1): dd = np.hypot((u - (r_ + .5)) * .72, w - (c + j)); hh = np.where(dd < .72, (1 - (dd / .72) ** 4) * .35 + (u - r_) * -.42 + .45, -9); m = hh > best; best = np.where(m, hh, best); sid = np.where(m, np.sin(r_ * 12.9898 + (c + j) * 78.233) * 43758.5453 % 1, sid)
 best = np.clip(best, 0, 1); head = np.clip((z - (hz - .055)) / .03 - 0, 0, 1); jawin = np.clip((-ell((np.c_[np.abs(x), y, z].astype('f') - C0) / HS + C0, (0, -.06, .60), (.066, .05, .19))) / .012, 0, 1) * (z > .42)
-nn = noise3(v, 7, 1, 4); nf = noise3(v, 45, 2, 3); nb = noise3(v, 3.1, 8, 3); wound = np.clip((nb - .28) / .06, 0, 1) * (1 - head) * (1 - isfin); miss = (sid > .93) & (nn > -.1)
+nn = noise3(v, 7, 1, 4); nf = noise3(v, 45, 2, 3); nb = noise3(v, 3.1, 8, 3); wound = np.clip((nb - .28) / .06, 0, 1) * (1 - head) * (1 - isfin) * (KIND != 'obi'); miss = (sid > .93) & (nn > -.1)
 sc = (1 - head) * (1 - isfin) * np.clip((z + .60) / .06, 0, 1) * (lab == 0); disp = (lab == 4) * noise3(v, 30, 61, 3) * .0022 + sc * (best * .0026 * (1 - miss * .8)) * (1 - wound)
 ray = np.where(z < -.6, np.sin(np.arctan2(y, z + .50) * 95), np.where(np.abs(x) > .09, np.sin(np.arctan2(np.abs(x), z - np.where(z > .1, .33, -.06)) * 60), np.sin((z * .8 + y * .5) * 330))); disp += isfin * (ray * .0011 + nf * .0006)
 c1, c2, _ = cell(np.c_[z, ang * .16] * 34, 3); disp += head * (lab == 0) * (nf * .0008 + np.clip(c2 - c1, 0, .22) * .004) - wound * .0035 + wound * nf * .003 + nn * .0025
