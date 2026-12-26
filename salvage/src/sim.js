@@ -182,7 +182,7 @@ export class Sim {
       if (this.mod === 8) { const c = this.E.some(e => e.k === 15 && !e.dead); if (!c && this.cn < 2 && (this.ct -= dt) <= 0 && this.pt > 26) { this.ct = 16; this.cn++; const s = this.sp(); this.spawn(15, s[0], s[1]); this.e('big', 15, s[0], s[1]); } }
       this.ot -= dt; if (this.ot <= 0) { this.ot = this.mod === 4 && this.pt > 26 ? 13 : 1e9; const s = this.sp(); this.spawn(9, s[0], s[1]); this.e('big', 9, s[0], s[1]); }
       if (this.bs <= 0) { this.bs = 1e9; this.king(this.o.nv = this.o.nv === undefined ? Math.floor(Math.random() * NVN) : this.kg ? (this.o.nv + 1) % NVN : this.o.nv); this.kg = 1; }
-      if (this.P.every(s => s.down)) { this.wipe = (this.wipe || 0) + dt; if (this.wipe > 2.2) { if ((this.D.rope || this.o.end && this.rope === undefined) && this.rope !== this.wave) { this.rope = this.wave; this.wipe = 0; this.e('rope'); for (const s of this.P) { this.revive(s, -1); s.inv = 3.5; } for (const e of this.E) if (e.k !== 5 && Math.min(...this.P.map(s => Math.hypot(s.p.x - e.p.x, s.p.z - e.p.z))) < 5) e.cd = Math.max(e.cd || 0, 3); } else { if (this.nu()) { this.res.push({ got: this.got, need: 0, ok: false }); return this.fin(true, 'gone'); } return this.fin(false, 'wipe'); } } } else this.wipe = 0;
+      if (this.P.every(s => s.down)) { this.wipe = this.hope() ? Math.min(this.wipe || 0, .8) : (this.wipe || 0) + dt; if (this.wipe > 2.2) { if ((this.D.rope || this.o.end && this.rope === undefined) && this.rope !== this.wave) { this.rope = this.wave; this.wipe = 0; this.e('rope'); for (const s of this.P) { this.revive(s, -1); s.inv = 3.5; } for (const e of this.E) if (e.k !== 5 && Math.min(...this.P.map(s => Math.hypot(s.p.x - e.p.x, s.p.z - e.p.z))) < 5) e.cd = Math.max(e.cd || 0, 3); } else { if (this.nu()) { this.res.push({ got: this.got, need: 0, ok: false }); return this.fin(true, 'gone'); } return this.fin(false, 'wipe'); } } } else this.wipe = 0;
       if (this.pt <= 0) { const ok = this.got >= this.need; this.res.push({ got: this.got, need: this.need, ok: this.nu() ? !!this.bossDead : ok }); if (this.nu()) return this.fin(true, this.bossDead ? 'clear' : 'gone'); if (!ok) return this.fin(false, 'quota'); if (this.wave === 2 && !this.o.end && !this.o.bo) return this.fin(true, 'clear'); this.phase = 'rest'; this.pt = 15; this.clr(); this.e('clear', this.wave); }
       return;
     }
@@ -233,6 +233,12 @@ export class Sim {
   drift(s) { // 落ちたら いちばん近い 足場へ 打ち上げられる
     const b = this.dry(s.p.x, s.p.z); s.fl = { x: s.p.x, y: Math.max(s.p.y, this.water), z: s.p.z, tx: b.x, ty: b.y, tz: b.z, t: 0 }; }
   dry(x, z) { let b = null, m = 1e9; const N = this.nav, wt = this.water + .5; for (let i = -28; i < 28; i += 1.6) for (let j = -20; j < 36; j += 1.6) { const d = (i - x) ** 2 + (j - z) ** 2; if (d > m) continue; const a = N.i(i) * NN + N.i(j); if (N.ok(a, wt) && N.h[a] > wt - .2) { m = d; b = { x: N.c(N.i(i)), y: N.h[a], z: N.c(N.i(j)) }; } } for (const q of this.W.pon) { const X = clamp(x, q.c[0] - q.s[0] / 2 + .5, q.c[0] + q.s[0] / 2 - .5), Z_ = clamp(z, q.c[1] - q.s[1] / 2 + .5, q.c[1] + q.s[1] / 2 - .5), d = (X - x) ** 2 + (Z_ - z) ** 2; if (d < m) { m = d; b = { x: X, y: q.y[1], z: Z_ }; } } return b || { x: 0, y: 3.4, z: 2 }; }
+  // 全員 倒れても、だれかを 起こせる物（必殺・とんでいるボムや 弾）が 残っていれば 終わらせない。いちばん 望みのある 場所を 返す
+  hope() {
+    let b = null, m = -1; for (const w of this.V) { if (w.f === 6 || w.x_) continue; const v = w.f === 2 || w.f === 4 ? 3 : w.f === 5 ? 2 : 1; if (v > m) { m = v; b = w; } }
+    if (b) return { x: b.x, y: b.y, z: b.z, r: b.f === 4 || b.f === 2 ? b.r : 1, stay: b.f !== 5 }; if (this.O.length) { const p = this.O[0].p; return { x: p[0], y: p[1], z: p[2], r: 2 }; }
+    if (this.B.some(q => q.l > 0) || this.P.some(s => s.fl && s.fl.by !== undefined)) return { no: 1 }; return null;
+  }
   revive(s, by) { if (!s.down) return; if (s.fl) { s.fl.by = by; return; } s.down = false; s.hp = by < 0 ? 100 : 70; s.ink = Math.max(s.ink, 60); s.inv = 2; s.fl = 0; s.vy = 4; s.vx = s.vz = 0; s.ground = false; if (by >= 0) this.score[by].r++; this.e('revive', s.i, by); this.ink(s.p.x, s.p.y, s.p.z, 1.9, 1); }
   stepP(s, I, dt) {
     const W = this.W, p = s.p; s.put = I.put ? .13 : Math.max(0, (s.put || 0) - dt); s.dt += dt; s.inv = Math.max(0, s.inv - dt); s.cd = Math.max(0, s.cd - dt); if (this.phase === 'end' && !this.over.ok) I = Z;
