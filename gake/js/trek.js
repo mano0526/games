@@ -1,6 +1,6 @@
 // 関所やぶり：7つの関所と 炉の主。札には 相手・場所・決まり・もらえる力が 見えていて、きつい札ほど よい力。残り人数と ひびは 持ちこし
 // 画面は 知らない（node で 試せる）
-import {KEYS,FIGHTERS,STAGES,MODS,Rng} from './sim.js';
+import {BOSS_ST,KEYS,FIGHTERS,STAGES,MODS,Rng} from './sim.js';
 export const GATES=7;
 // 力：up は 重ねるたびに 上がる。mx は 重ねられる 数
 export const POW={
@@ -32,7 +32,7 @@ export class Trek{
  }
  // 札 i の 試合の 中身（sim.js の Match に わたす 形）
  match(i){const c=this.cards[i],p=this.px,boss=this.n>=GATES;const me={key:this.me.key,col:this.me.col||0,dev:this.me.dev,team:0,start:Math.round(this.hibi),stocks:Math.max(1,this.stocks),px:{...p}},cut=(p.cut||0)*25;
-  if(boss)return{want:2,pl:[me,{key:'kurogane',cpu:4,boss:1,col:3,team:1,start:cut,stocks:2}],opt:{stocks:2,items:0,mod:0,ff:0}};
+  if(boss)return{want:BOSS_ST,pl:[me,{key:'kurogane',cpu:4,boss:1,col:3,team:1,start:cut,stocks:2}],opt:{stocks:2,items:0,mod:0,ff:0}};
   return{want:c.st,pl:[me,...c.foes.map(k=>({key:k,cpu:Math.min(5,c.lv),team:1,start:cut,stocks:c.est,px:c.head?{atk:1,wt:1}:null}))],opt:{stocks:c.est,items:c.mod===4?2:1,mod:c.mod,ff:0}};}
  // おわった 試合を 書きこむ。勝ちなら もらった力の 一覧
  done(i,win,f,t){this.t+=t;this.stocks=Math.max(0,f.stocks);if(!win){this.over=1;return[];}this.hibi=Math.max(0,Math.min(150,f.hibi*.6));if(this.n>=GATES){this.over=this.won=1;this.n++;return[];}

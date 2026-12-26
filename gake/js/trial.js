@@ -1,6 +1,6 @@
 // 試練：1つに つき 1つの技術が 身につく 短い課題。画面は 知らない（node でも 動く）
 // foes 相手／need 達成の数／lim 制限（秒）／star [★3,★2]（秒。これより早ければ）／ev(出来事, T) で 数える／own この闘士だけの 試練
-import {NOIN,KEYS,DZ,FL} from './sim.js';
+import {NOIN,KEYS,DZ,FL,VENT,ventAt} from './sim.js';
 const me=T=>T.M.f[0],edgeSpot=(M,f,x)=>Object.assign(f,{x,y:0,vx:0,vy:0,kx:0,ky:0,ground:'main',st:'idle',t:0,inv:0,stun:0,move:null,jumps:0});
 // 立つだけの相手：場外から すぐ もどる
 const quick=f=>{if(f.st==='respawn'&&f.t>24)f.t=171;};
@@ -30,6 +30,10 @@ export const TRIALS=[
   tick(T){quick(T.M.f[1]);},ev(e,T){if(e.k==='taunt'&&e.f===0&&e.ok){const s=Math.sign(e.x);if(e.edge>.25&&s!==T.sd){T.sd=s;T.add();}else T.say();}}},
  {k:'wind',n:'谷風のり',d:'赤い布が はためく側の 崖の外で 風に のり、台へ もどる。左右で 5回',tip:'赤い布が はためく側へ！',unit:'回',need:5,lim:60,star:[20,32],st:3,foes:[],
   tick(T){const M=T.M,f=me(T),h=M.S.wind.per/2;if(f.st==='respawn'||f.st==='out')T.r=0;if(T.r&&f.ground!==null){T.r=0;T.add();M.t+=Math.max(0,h-1-M.t%h);}},ev(e,T){if(e.k==='ride'&&!e.f)T.r=1;}},
+ {k:'shaku',n:'灼熱の一撃',d:'床の すきまが 赤く 光っている間、その上から 攻撃を 当てる。左右で 4回',tip:'光っている 床の 上から！',unit:'回',need:4,lim:60,star:[17,28],st:5,foes:[{cpu:0}],
+  tick(T){const M=T.M,f=M.f[1],S=M.S;quick(f);const w=ventAt(S,M.t+M.vo),h=S.vent.per/2;/* 待ち時間は とばす */if(w.b>=VENT.ac)M.vo+=h-w.p;else if(w.p<VENT.on-50)M.vo+=VENT.on-50-w.p;/* その側へ 着くまで 待つ */if(w.p===VENT.on-1&&me(T).x*w.side<S.vent.x-1.4)M.vo--;if(w.side!==T.s&&w.p>VENT.on-60){T.s=w.side;T.h=0;edgeSpot(M,f,w.side*(S.half-.8));f.dir=-w.side;}f.hibi=Math.min(f.hibi,25);},
+  foe(T,f){const x=(T.s||-1)*(T.M.S.half-.8)-f.x;return{...NOIN,x:f.ground!==null&&f.st!=='hit'&&Math.abs(x)>.5?Math.sign(x)*.7:0};},
+  ev(e,T){if(e.k==='hit'&&e.f===0&&!T.h){if(T.M.hot(me(T))){T.h=1;T.add();}else T.say();}}},
  {k:'crowd',n:'3人がかり',d:'手を組んだ3人を 合わせて 5回 場外へ',unit:'人',need:5,lim:120,star:[45,75],st:0,foes:[{cpu:1},{cpu:1},{cpu:1}],team:1,items:1,
   tick(T){for(const f of T.M.f)if(f.i){quick(f);if(f.st!=='respawn')f.hibi=Math.max(f.hibi,55);}},ev(e,T){if(e.k==='ko'&&e.f&&e.by===0)T.add();}},
  {k:'nori',n:'三つのり',own:'tsuzumi',d:'輪が とじる瞬間に 攻撃して のりを 3つ ため、必殺を 当てる。3回',tip:'輪が とじる瞬間に！',unit:'回',need:3,lim:60,star:[14,26],st:2,foes:[{cpu:0}],
