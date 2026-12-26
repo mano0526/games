@@ -1,0 +1,4 @@
+#!/bin/bash
+# bash kart-src/build.sh three・esbuildのある node_modules  → kart/game.js
+cd "$(dirname "$0")"; NM=${1:-/tmp/claude-0/s/237236506202/scratchpad/nm/node_modules}
+NODE_PATH=$NM $NM/.bin/esbuild web/${2:-main}.js --bundle --minify --format=iife --target=es2020 --outfile=${3:-../kart/game.js} --log-level=warning

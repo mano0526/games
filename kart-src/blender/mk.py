@@ -62,6 +62,8 @@ class Mk:
     # --- 断面を 線にそって のばす。 prof=[(外へ,上へ)…]、line=[(x,y,z,nx,nz)…]
     def sweep(s,line,prof,mat,closed=False,flip=False,caps=True,tint=None,mats=None):
         L=np.array(line,float);m=len(L);q=len(prof);V=[]
+        pa=np.array(prof,float);ar=.5*float(np.sum(pa[:,0]*np.roll(pa[:,1],-1)-np.roll(pa[:,0],-1)*pa[:,1]));dv=L[min(1,m-1),:3]-L[0,:3];sg=float(np.cross([0,1,0],dv)@np.array([L[0,3],0,L[0,4]]))
+        if abs(ar)>1e-6 and abs(sg)>1e-9: flip=(sg>0)!=(ar>0)# 外が 表になる 向きを 自分で 決める
         for x,y,z,nx,nz in L:
             for o,h in prof: V.append((x+nx*o,y+h,z+nz*o))
         F=[];M=[]
@@ -93,7 +95,7 @@ class Mk:
             for i in L: f=[i+m,2*m,i+1+m];F.append(f if fl else f[::-1])
             for i in Rr: f=[i+m,2*m+1,i+1+m];F.append(f if fl else f[::-1])
             s.raw(V,F,mat,tint=tint)
-        V=[(x,y,z+d/2) for x,y in A]+[(x,y,z-d/2) for x,y in A];s.raw(V,[[i,i+m,i+1+m,i+1][::-1] for i in range(m-1)],inner or mat,tint=tint)
+        V=[(x,y,z+d/2) for x,y in A]+[(x,y,z-d/2) for x,y in A];s.raw(V,[[i,i+m,i+1+m,i+1] for i in range(m-1)],inner or mat,tint=tint)
         s.raw([(-W/2,0,z+d/2),(-W/2,0,z-d/2),(-W/2,H,z-d/2),(-W/2,H,z+d/2),(W/2,0,z+d/2),(W/2,0,z-d/2),(W/2,H,z-d/2),(W/2,H,z+d/2)],[[1,0,3,2],[4,5,6,7],[3,7,6,2]],mat,tint=tint)
     def arrays(s): return (np.concatenate(s.V) if s.V else np.zeros((0,3))),s.F,s.mt,s.col,s.uv
 # ----- ノイズ

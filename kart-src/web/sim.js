@@ -401,7 +401,7 @@ function throwItem(k,it,aim){const fx=Math.sin(k.yaw),fz=Math.cos(k.yaw);const f
   if(it==='trap'){if(fwd)addHaz({type:'trap',x:k.x+fx*2.5,z:k.z+fz*2.5,y:k.y+1.5,vx:fx*(k.speed+14),vz:fz*(k.speed+14),vy:9,life:60,owner:k,age:0,idx:k.idx});
     else addHaz({type:'trap',x:k.x-fx*2.6,z:k.z-fz*2.6,y:k.y+.6,vx:0,vz:0,vy:0,life:60,owner:k,age:0,idx:k.idx});return;}
   if(it==='bomb'){const d=fwd?1:-1;addHaz({type:'bomb',x:k.x+fx*2.8*d,z:k.z+fz*2.8*d,y:k.y+1.6,vx:fwd?fx*(k.speed+17):-fx*3+fx*k.speed*.4,vz:fwd?fz*(k.speed+17):-fz*3+fz*k.speed*.4,vy:fwd?11:5,life:fwd?3.4:4.2,owner:k,age:0,idx:k.idx});return;}
-  const v=it==='homing'?48:46;const dir=fwd?1:-1;const h={type:it,x:k.x+fx*2.6*dir,z:k.z+fz*2.6*dir,y:0,vx:fx*dir*(v+Math.max(0,k.speed)*(dir>0?1:0)),vz:fz*dir*(v+Math.max(0,k.speed)*(dir>0?1:0)),vy:0,y:k.y,life:it==='homing'?12:10,owner:k,age:0,idx:k.idx,target:null};
+  const v=it==='homing'?48:46;const dir=fwd?1:-1;const h={type:it,x:k.x+fx*2.6*dir,z:k.z+fz*2.6*dir,vx:fx*dir*(v+Math.max(0,k.speed)*(dir>0?1:0)),vz:fz*dir*(v+Math.max(0,k.speed)*(dir>0?1:0)),vy:0,y:k.y,life:it==='homing'?12:10,owner:k,age:0,idx:k.idx,target:null};
   if(it==='homing'&&fwd){h.target=race.battle?((nearestFoe(k)||{}).k||null):race.order[k.rank-1]||null;}addHaz(h);}
 
 function stepHaz(dt){const tr=race.track,S=tr.S,N=tr.N;for(const h of race.haz){h.age+=dt;h.life-=dt;

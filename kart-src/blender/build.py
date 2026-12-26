@@ -21,6 +21,14 @@ for f,m,cl,u in zip(F,mt,col,uv):
     for i in range(1,n-1): TV.append((P[0],P[i],P[i+1]));TU.append((u[0],u[i],u[i+1]));TM.append(mi[m]);TC.append(cl)
 TV=np.array(TV);TU=np.array(TU,float);TM=np.array(TM);TC=np.array(TC,float)
 ar=np.linalg.norm(np.cross(TV[:,1]-TV[:,0],TV[:,2]-TV[:,0]),axis=1);k=ar>1e-7;TV,TU,TM,TC=TV[k],TU[k],TM[k],TC[k]
+# 裏がえしの かたまりを さがして 向きを 直す（閉じた形の 体積が 負なら 裏）
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+_,vv_=np.unique(np.round(TV.reshape(-1,3)*500).astype(np.int64),axis=0,return_inverse=True);vv_=vv_.reshape(-1,3);nq=vv_.max()+1;_,lb=connected_components(coo_matrix((np.ones(len(vv_)*2),(np.r_[vv_[:,0],vv_[:,1]],np.r_[vv_[:,1],vv_[:,2]])),(nq,nq)),directed=False);lb=lb[vv_[:,0]];nc_=lb.max()+1
+cn=np.bincount(lb,minlength=nc_);cen=np.stack([np.bincount(lb,TV.mean(1)[:,z],minlength=nc_)/cn for z in range(3)],1)[lb][:,None];Q_=TV-cen;vol=np.bincount(lb,np.einsum('ij,ij->i',Q_[:,0],np.cross(Q_[:,1],Q_[:,2]))/6,minlength=nc_);are=np.bincount(lb,np.linalg.norm(np.cross(TV[:,1]-TV[:,0],TV[:,2]-TV[:,0]),axis=1)/2,minlength=nc_)
+ed_=np.sort(np.concatenate([vv_[:,[0,1]],vv_[:,[1,2]],vv_[:,[2,0]]]),1);ku,ii_,ct2=np.unique(ed_[:,0].astype(np.int64)*nq+ed_[:,1],return_index=True,return_counts=True);el_=np.tile(lb,3)[ii_];opn=np.bincount(el_,ct2==1,minlength=nc_)/np.maximum(np.bincount(el_,minlength=nc_),1);vol[opn>.06]=0# ふたの ない形は 体積では 決められない
+FLAT=[mi[m_] for m_ in('road','cobble','dirt','deck','ice','curb') if m_ in mi];bad=(vol<-.004*are**1.5)[lb]&~np.isin(TM,FLAT);log('裏がえし',int(bad.sum()),'/',len(TV),'かたまり',int((vol<-.004*are**1.5).sum()),'/',nc_)
+TV[bad]=TV[bad][:,::-1];TU[bad]=TU[bad][:,::-1]
 # 長い 辺を 割る（同じ辺は 同じ所で 割れるので すき間は できない）
 LM=3.2;BIG=np.array([m in('road','cobble','castle','white','bridge','stonewall','plaster','concrete','roofblue','roofred','roofslate','awning','rockwall','deck','ice','dirt','glassw','facade') for m in mats])
 for it in range(7):
@@ -37,6 +45,15 @@ for it in range(7):
         i=np.where((cnt==2)&~b[:,q])[0];put(i,[(A[a],A[b_],Mm[b_]),(A[a],Mm[b_],Mm[d]),(Mm[d],Mm[b_],A[d])])
     TV,TU,TM,TC=[np.concatenate([x[z] for x in o]) for z in range(4)]
 log('三角',len(TV))
+# 点検： 走る人の 目から 見て 裏がえしの面が 先に 当たらないか
+import bpy;from mathutils.bvhtree import BVHTree
+bv_=BVHTree.FromPolygons([tuple(v) for v in TV.reshape(-1,3)],[(i*3,i*3+1,i*3+2) for i in range(len(TV))]);r_=np.random.default_rng(2);bk={};al_={};N3=np.cross(TV[:,1]-TV[:,0],TV[:,2]-TV[:,0])
+for i_ in r_.integers(0,c.N,220):
+    p_=(c.a['x'][i_],c.a['y'][i_]+2.2,c.a['z'][i_])
+    for d_ in r_.normal(size=(24,3))*[1,.45,1]:
+        h_=bv_.ray_cast(p_,d_)
+        if h_[0]: m_=mats[TM[h_[2]]];al_[m_]=al_.get(m_,0)+1;bk[m_]=bk.get(m_,0)+(N3[h_[2]]@d_>0)
+log('裏が見えた',{k:f'{v}/{al_[k]}' for k,v in sorted(bk.items(),key=lambda x:-x[1]) if v})
 # ---- なめらかな 法線（38度より 浅い所は つなぐ）
 fn=np.cross(TV[:,1]-TV[:,0],TV[:,2]-TV[:,0]);fl=np.linalg.norm(fn,axis=1);k=fl>1e-9;TV,TU,TM,TC,fn,fl=TV[k],TU[k],TM[k],TC[k],fn[k],fl[k];fnu=fn/fl[:,None]
 q=np.round(TV.reshape(-1,3)*400).astype(np.int64);_,vid=np.unique(q,axis=0,return_inverse=True);vid=vid.ravel();T=len(TV);cf=np.repeat(np.arange(T),3)
@@ -74,6 +91,9 @@ def mesh(name,co,tri,colr=None,rgb=(.5,.5,.5)):
     me.materials.append(mt);ob=bpy.data.objects.new(name,me);sc.collection.objects.link(ob);return ob
 cc=np.array([AV[m] for m in mats])[TM]*TC;pr=mesh('props',TV.reshape(-1,3),np.arange(T*3).reshape(-1,3),np.repeat(cc,3,0))
 pr.data.normals_split_custom_set(B(CN).astype(np.float32)) if False else None
+# 光を うける所は 角から 少し内がわ・面から 3cm 浮かせて 測る（角ぴったりだと となりの面に めりこんで まっ黒になる）
+ct_=TV.mean(1,keepdims=True);rv=TV+(ct_-TV)*.16+fnu[:,None]*.03;pv_=mesh('recv',rv.reshape(-1,3),np.arange(T*3).reshape(-1,3),rgb=(.8,.8,.8))
+for q_ in('visible_diffuse','visible_glossy','visible_shadow','visible_transmission','visible_camera'): setattr(pv_,q_,False)
 nz,nx=Hx.shape;gv=np.stack([c.gx,Hx,c.gz],-1).reshape(-1,3);ii=np.arange(nz*nx).reshape(nz,nx);a,b,cq,dq=ii[:-1,:-1].ravel(),ii[:-1,1:].ravel(),ii[1:,:-1].ravel(),ii[1:,1:].ravel();tt=np.concatenate([np.stack([a,cq,b],1),np.stack([b,cq,dq],1)])
 te=mesh('terrain',gv,tt,rgb=L['ground']);uvl=te.data.uv_layers.new(name='lm');vi=tt.ravel();uvl.data.foreach_set('uv',np.stack([(vi%nx+.5)/nx,(vi//nx+.5)/nz],1).astype(np.float32).ravel())
 # 木の かわり（影と 照り返し用）
@@ -113,12 +133,12 @@ q0=mode=='nobake';NS=int(os.environ.get('SPP','20'))
 LR=(1024,int(1024*nz/nx)//4*4) if q0 else (2048,int(2048*nz/nx)//4*4)
 if q0: LV=np.full((T*3,3),.55);SV=np.ones(T*3);LT=np.full((LR[1],LR[0],3),.55);ST=np.ones((LR[1],LR[0]))
 else:
-    tot=bakev(pr,NS,{'DIRECT','INDIRECT'},'a');dr=bakev(pr,4,{'DIRECT'},'b',skyon=False);log('建物の 光')
+    tot=bakev(pv_,NS,{'DIRECT','INDIRECT'},'a');dr=bakev(pv_,4,{'DIRECT'},'b',skyon=False);log('建物の 光',np.percentile(tot[:,1],[5,25,50,75]))
     # 灯りがある時 dr に 灯りも 入るので 太陽だけ 別に
     if getattr(c,'lamps',[]): 
         for o in sc.objects:
             if o.type=='LIGHT' and o.name!='sun': o.hide_render=True
-        dr=bakev(pr,4,{'DIRECT'},'c',skyon=False)
+        dr=bakev(pv_,4,{'DIRECT'},'c',skyon=False)
         for o in sc.objects: o.hide_render=False if o.type=='LIGHT' else o.hide_render
     LV=np.maximum(tot-dr,0);nl=np.maximum((np.repeat(fnu,3,0)@sd_),0);SV=np.where(nl>.05,np.clip(dr.max(1)*math.pi/(mx*np.maximum(nl,.05)),0,1),0)
     tot=bakei(te,NS,{'DIRECT','INDIRECT'},LR);log('地形の 光1')
@@ -128,6 +148,9 @@ else:
     dr=bakei(te,6,{'DIRECT'},LR,skyon=False);log('地形の 光2');LT=np.maximum(tot-dr,0)
     gy,gx=np.gradient(Hx,c.cell);nn=np.stack([-gx,np.ones_like(gx),-gy],-1);nn/=np.linalg.norm(nn,axis=-1,keepdims=True);nl=cv2.resize(np.maximum(nn@sd_,.05).astype(np.float32),LR);ST=np.clip(dr.max(-1)*math.pi/(mx*nl),0,1)
     LT=cv2.bilateralFilter(LT.astype(np.float32),7,.25,2.2);LT=cv2.GaussianBlur(LT,(0,0),.7)
+if not q0:# 物の 中に うまって 見えない 面を のぞく
+    kp=(LV.reshape(T,9).max(1)>1e-6)|(SV.reshape(T,3).max(1)>1e-3)|np.isin(TM,[mats.index(m_) for m_ in('road','cobble','dirt','deck','ice','curb') if m_ in mats]);log('見えない面',int((~kp).sum()),'/',T);k3=np.repeat(kp,3)
+    TV,TU,TM,TC,fnu=TV[kp],TU[kp],TM[kp],TC[kp],fnu[kp];CN,LV,SV=CN[k3],LV[k3],SV[k3];T=len(TV)
 # 同じ点の 光は ならす
 key=np.concatenate([np.round(TV.reshape(-1,3)*400),np.round(CN*12)],1).astype(np.int32);_,g=np.unique(key,axis=0,return_inverse=True);g=g.ravel();n=np.bincount(g);LV=np.stack([np.bincount(g,LV[:,z])/n for z in range(3)],1)[g];SV=(np.bincount(g,SV)/n)[g]
 np.savez_compressed(f'{W}/bk{ci}.npz',LT=LT.astype(np.float16),ST=(ST*255).astype(np.uint8))

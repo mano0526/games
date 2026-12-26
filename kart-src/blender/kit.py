@@ -5,6 +5,8 @@ def bend(c,m,mk,e0,B=False,absy=False):
     # mk の x=道なりの m（e0 から）、z=横（外が＋）、y=高さ（absy なら 世界の高さ）を 道にそって 曲げて m へ
     V,F,mt,col,uv=mk.arrays();O=np.empty_like(V);N=len(c.b['x']) if B else c.N
     for i,(x,y,z) in enumerate(V): p,nx,nz=c.at(e0+x/2.0,z,0,B=B);O[i]=(p[0],y if absy else p[1]+y,p[2])
+    p0,nx,nz=c.at(e0+1,0,0,B=B);p1,_,_=c.at(e0+2,0,0,B=B);pz,_,_=c.at(e0+1,1,0,B=B);ex=np.array([p1[0]-p0[0],0,p1[2]-p0[2]]);ez=np.array([pz[0]-p0[0],0,pz[2]-p0[2]]);fl=np.cross(ex,[0,1,0])@ez<0# 曲げると 裏がえるか
+    if fl: F=[f[::-1] for f in F];uv=[u if u is None else u[::-1] for u in uv]
     for M in dict.fromkeys(mt):
         ii=[k for k in range(len(F)) if mt[k]==M];used=sorted({q for k in ii for q in F[k]});r={q:n for n,q in enumerate(used)}
         n0=m.n;m.V.append(O[used])
@@ -32,8 +34,8 @@ def boards(c,m,r,sd,seed=0,h=1.15,B=False):
         q=[a+[0,.12,0],b+[0,.12,0],b+[0,.12+h,0],a+[0,.12+h,0]];q=[x+o*(.22*(j//2)) for j,x in enumerate(q)]
         if sd>0: uv=[uv[1],uv[0],uv[3],uv[2]];q2=[q[1],q[0],q[3],q[2]];uv=[(u0,v0),(u0+.5,v0),(u0+.5,v0+.25),(u0,v0+.25)];q=q2
         # 運転手から 見て 左から 右へ よめる 向き
-        m.raw(np.array(q),[[0,1,2,3][::-1]],'ads',uv=[uv[::-1]])
-        t=np.array(q)+o*.12;m.raw(t,[[0,1,2,3]],'paint',tint=(.12,.13,.16));tp=[q[3],q[2],t[2],t[3]];m.raw(np.array(tp),[[0,1,2,3][::-1]],'paint',tint=(.9,.9,.9))
+        m.raw(np.array(q),[[0,1,2,3]],'ads',uv=[uv])
+        t=np.array(q)+o*.12;m.raw(t,[[0,1,2,3][::-1]],'paint',tint=(.12,.13,.16));tp=[q[3],q[2],t[2],t[3]];m.raw(np.array(tp),[[0,1,2,3]],'paint',tint=(.9,.9,.9))
         m.push(tuple((a+b)/2+o*.6),math.atan2(o[0],o[2]));m.box((0,-1,0),(.16,2.1,.16),'steel',.02);m.box((0,-.1,-.25),(.1,.1,.9),'steel',.02);m.pop()
 def tires(c,m,r,sd,B=False):
     n=int((r[-1]-r[0])*2/.98)
@@ -63,12 +65,12 @@ def viaduct(c,m,e0,e1,main,mw=46,H=1.3,mat='bridge',ext=1.0,low=-4,sw=13):
         tl=ys(xa)-H+.12-low;tr=ys(xb)-H+.12-low;T=lambda x:tl+(tr-tl)*(x+w/2)/w
         for z,fl in((W-.15,0),(-W+.15,1)):
             V=[(x,y,z) for x,y in A]+[(-w/2,0,z),(-w/2,T(-w/2),z)]+[(x,T(x),z) for x,_ in A[2:-2]]+[(w/2,T(w/2),z),(w/2,0,z)];na=len(A);F=[[0,1,na+1,na],[1,2,na+2,na+1]]+[[i,i+1,na+i+1,na+i] for i in range(2,na-3)]+[[na-3,na-2,na+na-2,na+na-3],[na-2,na-1,na+na-1,na+na-2]]
-            k.raw(V,[f if fl else f[::-1] for f in F],mat)
+            k.raw(V,[f[::-1] if fl else f for f in F],mat)
             # 迫石（アーチの ふち）
             rr=[(x*(1+.55/r) if True else x,y+(.55 if 1<i<na-2 else 0)) for i,(x,y) in enumerate(A)];zo=z+(.14 if not fl else -.14);V=[(x,y,zo) for x,y in A[1:-1]]+[(x,y,zo) for x,y in rr[1:-1]]+[(x,y,z) for x,y in rr[1:-1]]+[(x,y,z*.98) for x,y in A[1:-1]];q=na-2;F=[]
             for i in range(q-1): F+=[[i,i+1,q+i+1,q+i],[q+i,q+i+1,2*q+i+1,2*q+i],[3*q+i,3*q+i+1,i+1,i]]
-            k.raw(V,[f if fl else f[::-1] for f in F],'trim')
-        V=[(x,y,W-.15) for x,y in A]+[(x,y,-W+.15) for x,y in A];na=len(A);k.raw(V,[[i,i+na,i+1+na,i+1][::-1] for i in range(na-1)],mat);k.pop()
+            k.raw(V,[f[::-1] if fl else f for f in F],'trim')
+        V=[(x,y,W-.15) for x,y in A]+[(x,y,-W+.15) for x,y in A];na=len(A);k.raw(V,[[i,i+na,i+1+na,i+1] for i in range(na-1)],mat);k.pop()
         for x in(xa,xb):
             if 1<x<L-1:
                 for sd in(-1,1): k.box((x,low,sd*(W+.2)),(2.6,ys(x)-H-low+.3,1.6),mat,.2,taper=.8)
