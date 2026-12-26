@@ -28,6 +28,7 @@
 | hari-src/ | わらの中の針のソース（web/*.js と、素材・形・光の焼きこみを作る Python） |
 | teccho.html ＋ teccho/ | 鉄潮（一人称の対戦、3D、1人用。相手はCOM）。**teccho/ は作った結果**。ソースは teccho-src/（下の「鉄潮」の章） |
 | yonaki.html ＋ yonaki/ | 夜鳴き軒（ラーメン屋経営、3D、1〜6人の協力・声・一人称/三人称、開業から）。**どちらも作った結果**。ソースは yonaki-src/（下の「夜鳴き軒」の章） |
+| yofuda.html ＋ yofuda/ | 夜札（ポーカーとチンチロの賭場、3D、1〜6人・声）。**どちらも作った結果**。ソースは yofuda-src/（下の「夜札」の章） |
 | netdb.js | 共通部品：各自の端末で動かす方式のDB（`NetDB.open(game)`／`NetDB.mem()`）、全ゲーム共通の部屋一覧 `NetDB.lobby`（np/lobby/）、共通の名前 `NetDB.name` と音量 `NetDB.vol`。カート・ワナワナ・一覧ページ・netplay.js が使う |
 
 ## オンラインの仕組み
@@ -745,6 +746,18 @@
 - **町の人 8人（dan.js の `TOWN`、`x:1`＝帳面の 常連には 数えない）**：前は 店に 同時に いられる人が 13人しか 作られておらず、席を ふやしても 埋まらなかった。**席を ふやす時は、人の数（FOLK＋CREW＋TOWN）と kitchen.js の 湯のみ `cups`・伝票の数も 見る。** 服の色は crewtex.py。
 - 空の箱（gfx.js の `sky`）は 60：100 だと 角が 描ける距離 60m を こえ、その方向だけ 壁の上に 空が 出ていた（最初の版から）。絵の 一部だけ おかしい時は `ray`（その点の 先に 何が あるか）と、物を 半分ずつ 消して さがす。
 - 未確認：本物のGPUでの速さ（1440p・60コマは 目標で、測れていない）、実機、耳で聞いた音。ユーザーも まだ見ていない。
+
+## 夜札（yofuda.html、2026-12-26 新規）
+- ユーザーの依頼：Unreal Engine で 夜の地下カジノの ポーカーと チンチロ。**Unreal は この環境で使えない**ので、素材と間接光は Blender（bpy、Cycles）、遊ぶ部分は three.js。「Unreal製」とは 書かない。**人は リアルに、部屋の雰囲気に 合わせる（ユーザー指示。2Dアニメ調に もどさない）。** 賭けるのは ゲームの中の チップだけ。**次の希望：ヨット・麻雀など ほかの遊びを 足す。**
+- 作り方：`page.html`・`web/` を直したら `W=作業場所 bash yofuda-src/build.sh node_modulesの場所 [字の置き場]`（字の置き場＝Shippori Mincho と Zen Kaku Gothic New の ttf。**文字を 足したら 必ず 渡す**）→ `yofuda.html`・`yofuda/game.js`・`yofuda/f/`。素材は `blender/`（room・look・bake・lm・tex・chair・folk・folktex → pack.sh）、音は `sound/`。
+- web/：poker・chin（決まりだけ。乱数は 種）・ai（相手の考え）・dice（サイコロの物理）・host（進行。画面なし＝node で 試せる）・save（localStorage `yofuda1`）・show（出来事→演出）・stage（卓・人・カメラ）・folk と body（人・手の動き）・table（札・チップ・丼）・ui・net（部屋・声）・main。
+- 部屋3つ・卓4種が 試合ごとに かわる。試験用に 決めるのは `A.force={room,desk,back}`。座標は x右・y上・z手前、卓の中心が 原点。個室との 仕切りは x=−3.7（出入口 z −1.45〜−.65）。
+- オンライン：`np/yofuda/`。部屋主の `Host` だけが 計算し、ほかの人には `view(i)`＝その人に 見える物だけ 送る（**ほかの人の札を 送らない**）。抜けた人は コンピューターが 引きつぐ、部屋主が 抜けると 終わり（チップは 持ち帰り）。送る形を 変えたら net.js の `NETV` を 上げる。遊びの 出来事 `e_〜` は show.js。
+- 声：net.js の `path()`。同じ所なら 距離だけ、仕切りの むこうは 出入口を 通る 道のりで 弱く・こもる。場所は `PL`（卓・ソファ・個室。B キー。番が来ると 自動で 卓へ）。
+- 画面の 枚数は show.js の `sync`。チンチロは「チップ − 賭け」を 出す（`end` と `over` では 引かない。引いて「−4枚」と 出ていた）。
+- 試験（置き場の直下を 8791番で 配信、`NODE_PATH=$(npm root -g)`、`cd yofuda-src`）：`node test/rules.mjs`（役・配当・合計）・`dice.mjs`（出目の かたより）・`fuzz.mjs 秒`（変な値）・`ai.mjs poker 試合数`／`aichin.mjs 試合数`（強さ）／`node test/play.js 出力の頭 はば 高さ 手順.js`（full・pad・hud・life・menu・loc・level）／`net.js poker|chin 人数 [relay] [絵の頭]`（`LEAVE=1`・`HOSTGONE=1`、`LIVE=1`＝本番の Firebase。たまに）／`und.sh`（どこにも ない 名前）。**手で コマ送りする 試験は、間に setTimeout を はさまないと 投げる・送る が 実行されない。**
+- 強さ（2026-12-26、同じ卓に 弱2・普2・強2、もと 1000枚）：ポーカー300試合 弱−123・普+9・強+115、チンチロ4000試合 −30・+8・+23（運の 遊びなので 差は 小さい）。
+- 本番の Firebase で ページ2枚（同じ機械）で 1試合 通った。未確認：本物の GPU での 1440p・毎秒60コマ、実機、耳で 聞いた音、離れた 回線どうしの 声。ユーザーも まだ見ていない。
 
 ## 残っている課題・案（ユーザーの要望順）
 - 茜ノ翼は ユーザー未確認（2026-12-25 作成）。
