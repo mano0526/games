@@ -310,6 +310,7 @@ function hurt(p,pj){ // やられ判定 [x0,x1,y0,y1]
   if(p.st==='atk'){const m=CH[p.c].mv[p.mv];if(m.inv&&p.t>=m.inv[0]&&p.t<m.inv[1]&&(pj||!m.ct))return null;if(pj===1&&m.pinv&&p.t>=m.pinv[0]&&p.t<m.pinv[1])return null;
     if(m.low)top=850;else if(m.cr)top=1100}
   if(p.st==='crouch'||(p.st==='block'||p.st==='pg'||p.st==='hit'&&!pj)&&p.lo)top=1100;   // のけぞり中は 高い弾でも 当たる（つながりが 切れないように）
+  if(pj===1&&p.y>0)return[p.x-240,p.x+240,p.y+620,p.y+top];   // 弾は 体の芯だけ（足を ちぢめて とびこえる）。前は 足もとまで 当たり、見てから とんでも ほぼ 越えられなかった
   return[p.x-HB,p.x+HB,p.y+(p.y>0?350:0),p.y+top]}
 /* 練習の表示用：いまの当たり判定・やられ判定 */
 export function boxes(S){const o=[];for(let i=0;i<2;i++){const p=S.f[i],h=hurt(p);if(h)o.push([0,...h]);if(p.st==='atk'){const m=CH[p.c].mv[p.mv],b=m.box;if(b&&p.t>=m.su&&p.t<m.su+m.ac)o.push([1,p.f>0?p.x+b[0]:p.x-b[1],p.f>0?p.x+b[1]:p.x-b[0],p.y+b[2],p.y+b[3]])}if(p.st==='throw'&&p.t>=THROW.su&&p.t<THROW.su+THROW.ac)o.push([2,Math.min(p.x,p.x+p.f*(CH[p.c].thr||THROW.range)),Math.max(p.x,p.x+p.f*(CH[p.c].thr||THROW.range)),500,1400])}for(const q of S.pr)o.push([1,q.x-230,q.x+230,q.y-230,q.y+230]);return o}
