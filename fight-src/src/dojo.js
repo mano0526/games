@@ -23,7 +23,9 @@ export const LESSON=[
  {n:'インパクト',t:'相手の攻撃を 体で受けとめながら なぐりかえす',c:()=>'相手がなぐってきたら インパクト',b:[IM],need:2,gap:1150,foe:every(64,P3,1150),on:(e,G,T)=>{if(e.k==='armor'&&e.i===0)T.ar=G.fr;return hit(e,e=>e.base==='im'&&T.ar&&G.fr-T.ar<90)},demo:(G,md,T)=>G.f[1].st==='atk'&&G.f[1].t>=2&&G.f[1].t<9&&isFree(G.f[0])?IM:0},
  {n:'つなげる',t:'技が当たった瞬間に 必殺技を出すと、連続で入る',c:md=>md?'↓中 が当たったら すぐ 必殺':'↓中キック が当たったら すぐ ↓↘→ ＋ パンチ',b:md=>md?[P2,SP]:[S.K2,P2],need:2,gap:950,on:e=>hit(e,e=>e.sp&&e.cmb>=2),demo:dm(['dm','n'],['','c'])},
  {n:'超必殺技',t:'下のゲージが 1本たまったら 使える。ここでは いつも満タン',c:md=>md?'必殺 と 強 を 同時':'↓↘→↓↘→ ＋ パンチ',b:md=>md?[SP,P3]:[P2],need:1,gap:1700,on:e=>hit(e,e=>e.sa),demo:dm(['s1'],[''])},
- {n:'息切れを ねらう',t:'灰色の相手は 息切れ中。壁ぎわで インパクトを当てると 気絶する',c:()=>'相手を壁に追いこんで インパクト',b:[IM],need:1,gap:1050,wall:1,foe:G=>{const p=G.f[1];p.bo=1;p.dg=Math.min(p.dg,2500);return B|D},tick:G=>G.f[1].st==='break',demo:seq([0,20],IM)}
+ {n:'息切れを ねらう',t:'灰色の相手は 息切れ中。壁ぎわで インパクトを当てると 気絶する',c:()=>'相手を壁に追いこんで インパクト',b:[IM],need:1,gap:1050,wall:1,foe:G=>{const p=G.f[1];p.bo=1;p.dg=Math.min(p.dg,2500);return B|D},tick:G=>G.f[1].st==='break',demo:seq([0,20],IM)},
+ {n:'投げぬけ',t:'つかまれた瞬間に こちらも 投げを おすと ふりほどける',c:()=>'つかまれたら すぐ 投げ',b:[TH],need:2,gap:900,foe:every(80,TH,900),on:e=>e.k==='tech',demo:G=>G.f[0].st==='thrown'&&G.f[0].t===3?TH:0},
+ {n:'スキに反撃',t:'大きな技は ふせがれると スキだらけ。ガードしてから なぐりかえそう',c:()=>'← で ガード → 相手が 着地する前に 中',b:[P2],need:2,gap:850,foe:every(80,SP|D,900),on:e=>hit(e,e=>e.pc),demo:G=>{const p=G.f[0],o=G.f[1],m=o.st==='atk'&&S.CH[o.c].mv[o.mv];if(m&&o.t>=m.su+m.ac&&isFree(p))return Math.abs(p.x-o.x)>1250?F:G.fr%3?0:P2;return B}}
 ];
 export const dojo={on:0,i:0,k:0,clear:0,demo:0,T:{},get L(){return LESSON[dojo.i]},
  start(i){Object.assign(dojo,{on:1,i,clear:0,demo:0});dojo.reset()},reset(){dojo.T={k:0,ft:0,fq:0,w:0,g:0};dojo.k=0;dojo.clear=0},
