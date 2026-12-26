@@ -11,14 +11,14 @@ float h31(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);retur
 vec2 scl(vec3 p){vec3 i=floor(p),f=fract(p)-.5;vec3 s=step(vec3(0.),f)*2.-1.;float a=9.,b=9.,id=0.;for(int k=0;k<8;k++){vec3 o=vec3(k&1,(k>>1)&1,(k>>2)&1)*s;vec3 c=i+o;float r=h31(c+3.);vec3 q=o+(vec3(r,h31(c+11.),h31(c+23.))-.5)*.55-f;float d=dot(q,q);if(d<a){b=a;a=d;id=r;}else b=min(b,d);}return vec2(clamp((sqrt(b)-sqrt(a))*2.2,0.,1.),id);}
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 /* 共通の素材。shell>0 は 毛の層（0〜1） */
-function mat(shell,tint,skin){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,envMapIntensity:1});m.userData.sweat={value:0};m.userData.flex={value:0};m.userData.bo={value:0};m.userData.kg={value:0};if(shell)m.alphaToCoverage=true;if(tint)m.color.set(tint);if(!shell){m.side=T.DoubleSide;m.shadowSide=T.DoubleSide}
-  m.onBeforeCompile=s=>{s.uniforms.uSh={value:shell};s.uniforms.uFlex=m.userData.flex||(m.userData.flex={value:0});if(skin){s.uniforms.tSk={value:skin[0]};s.uniforms.tSh={value:skin[1]};s.uniforms.tHr={value:skin[2]}}const SK=skin?'#define SKIN\n':'';s.uniforms.uKg=m.userData.kg||(m.userData.kg={value:0});s.uniforms.uBo=m.userData.bo||(m.userData.bo={value:0});s.uniforms.uSweat=m.userData.sweat||(m.userData.sweat={value:0});
+function mat(shell,tint,skin){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,envMapIntensity:1});m.userData.sweat={value:0};m.userData.flex={value:0};m.userData.bo={value:0};m.userData.kg={value:0};m.userData.dm={value:0};if(shell)m.alphaToCoverage=true;if(tint)m.color.set(tint);if(!shell){m.side=T.DoubleSide;m.shadowSide=T.DoubleSide}
+  m.onBeforeCompile=s=>{s.uniforms.uSh={value:shell};s.uniforms.uDm=m.userData.dm;s.uniforms.uFlex=m.userData.flex||(m.userData.flex={value:0});if(skin){s.uniforms.tSk={value:skin[0]};s.uniforms.tSh={value:skin[1]};s.uniforms.tHr={value:skin[2]}}const SK=skin?'#define SKIN\n':'';s.uniforms.uKg=m.userData.kg||(m.userData.kg={value:0});s.uniforms.uBo=m.userData.bo||(m.userData.bo={value:0});s.uniforms.uSweat=m.userData.sweat||(m.userData.sweat={value:0});
     s.vertexShader=SK+'uniform float uFlex;\n#ifdef SKIN\nvarying vec2 vS;\n#endif\nattribute vec3 mt;varying vec3 vR;varying vec3 vMt;varying vec3 vRn;uniform float uSh;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position;vR=position;vMt=vec3(mt.x/255.,mt.y/255.*.06,mt.z);vRn=normal;
       #ifdef SKIN
       vS=uv;if(mt.z<.5&&position.y<1.5){float ax=abs(position.x);transformed+=normal*uFlex*(.0055*smoothstep(.20,.27,ax)*smoothstep(.44,.34,ax)+.0030*smoothstep(.21,.12,ax)*smoothstep(1.12,1.3,position.y));}
       #endif
       if(uSh>0.){float L=vMt.y*uSh;vec3 dir=vMt.z>3.5?normalize(vec3(0.,-.25,-.2)):vec3(0.,-.75,-.12);transformed+=normal*L*(1.-.35*uSh)+dir*L*uSh*.75;}`);
-    s.fragmentShader=SK+'uniform float uFlex;\n#ifdef SKIN\nuniform sampler2D tSk,tSh,tHr;varying vec2 vS;\n#endif\nvarying vec3 vR;varying vec3 vMt;varying vec3 vRn;uniform float uSh;uniform float uSweat,uBo,uKg;\n'+NOISE+'\n'+s.fragmentShader
+    s.fragmentShader=SK+'uniform float uFlex;\n#ifdef SKIN\nuniform sampler2D tSk,tSh,tHr;varying vec2 vS;\n#endif\nvarying vec3 vR;varying vec3 vMt;varying vec3 vRn;uniform float uSh;uniform float uSweat,uBo,uKg,uDm;\n'+NOISE+'\n'+s.fragmentShader
       .replace('#include <color_fragment>',`#include <color_fragment>
       float kd=floor(vMt.z+.5);float bump=0.;float rg=vMt.x;
       if(uSh>0.){if(vMt.y<.0008)discard;float den=kd>3.5?620.:460.,px=length(fwidth(vR));for(int i=0;i<3;i++)if(px*den>1.15)den*=.5;   // 1本が 画面の点より細くならないように（ざらつき防止）
@@ -43,12 +43,21 @@ function mat(shell,tint,skin){const m=new T.MeshStandardMaterial({vertexColors:t
         // 汗：しめった つや と、つぶ（上から下へ すじ）
         float wt=uSweat*smoothstep(.30,.62,vn(vR*vec3(17.,9.,17.))+.12*sh.r);rg=mix(rg,.33,wt*.7);
         vec3 dq=vR*vec3(150.,120.,150.);vec3 di=floor(dq);float dn=h31(di);vec3 dc=fract(dq)-.5-(vec3(h31(di+3.),h31(di+5.),h31(di+8.))-.5)*.5;float dr=smoothstep(.30,.05,length(dc))*step(1.-.30*uSweat,dn);bump+=dr*.0012;rg=mix(rg,.18,dr);
+        if(vR.y<1.012&&vR.y>.50){diffuseColor.rgb=vec3(.012,.013,.020);rg=.9;bump=0.;}   // ズボンの中は 黒い 下ばき（腰を ひねると すき間から 肌が 見えていた）
         #else
         bump=vn(vR*900.)*.00016+vn(vR*260.)*.00022;float v=vn(vR*34.);diffuseColor.rgb*=.94+.12*v;diffuseColor.r*=1.+.05*(vn(vR*90.)-.5);rg=mix(rg,rg*.55,uSweat*smoothstep(.35,.7,vn(vR*26.)));
         #endif
       }
       else if(kd<1.5){vec2 w=vec2(vR.x+vR.z*.8,vR.y)*1500.;bump=(sin(w.x+w.y)*.5+.5)*.00018+vn(vR*55.)*.0012;diffuseColor.rgb*=.86+.2*vn(vR*vec3(700.,240.,700.));}
-      else if(kd>4.5&&kd<5.5){float b=fract((vR.y*.8+abs(vR.x)*.9+vR.z*.5)*62.);bump=smoothstep(0.,.12,b)*smoothstep(1.,.9,b)*.0016+vn(vR*800.)*.0003;diffuseColor.rgb*=.72+.28*smoothstep(0.,.1,b);}`)
+      else if(kd>4.5&&kd<5.5){float b=fract((vR.y*.8+abs(vR.x)*.9+vR.z*.5)*62.);bump=smoothstep(0.,.12,b)*smoothstep(1.,.9,b)*.0016+vn(vR*800.)*.0003;diffuseColor.rgb*=.72+.28*smoothstep(0.,.1,b);}
+      // 戦った あと：体力が へるほど、肌に 赤み・あざ・すり傷、体じゅうに 土ぼこり（uDm 0〜1）
+      if(uDm>0.){
+        #ifdef SKIN
+        if(kd<.5&&(vR.y>1.012||vR.y<.5)){float fc=smoothstep(1.5,1.56,vR.y),nb=vn(vR*vec3(13.,10.,13.)+17.)*.62+vn(vR*34.+3.)*.38,br=smoothstep(.66-.10*fc-.14*uDm,.80-.12*uDm,nb)*uDm;
+          diffuseColor.rgb*=mix(vec3(1.),mix(vec3(1.02,.62,.58),vec3(.66,.46,.56),smoothstep(.70,.86,nb)),br*.85);
+          float su=dot(vR,vec3(.62,.76,.2)),sv=dot(vR,vec3(.76,-.62,.15)),sc=smoothstep(.66,.80,vn(vec3(su*26.,sv*340.,vR.z*14.))*.8+vn(vR*420.)*.2)*smoothstep(.62-.08*uDm,.70-.08*uDm,vn(vR*vec3(17.,14.,17.)+41.))*smoothstep(.25,.6,uDm);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.040,.030),sc*.75);rg=mix(rg,.42,sc*.6);}
+        #endif
+        if(kd<2.5||kd>3.5){float du=smoothstep(.46,.74,vn(vR*vec3(8.,7.,8.)+5.)*.40+vn(vR*27.)*.28+vn(vR*95.)*.18+vn(vR*330.)*.14+.08*smoothstep(1.,.2,vR.y))*uDm;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.19,.155),du*(kd>1.5&&kd<2.5?.62:.40));rg=mix(rg,.92,du*.5);}}`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(rg,.05,1.);')
       .replace('#include <normal_fragment_maps>',`if(bump!=0.){vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float bx=dFdx(bump),by=dFdy(bump);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);vec3 gr=sign(dt)*(bx*r1+by*r2);float fw=length(fwidth(vR))*600.;vec3 nn=normal*1.-gr/max(abs(dt),1e-12)*clamp(1.6-fw,0.,1.);float nl=dot(nn,nn);if(abs(dt)>1e-12&&nl>1e-6&&nl<1e6)normal=nn*inversesqrt(nl);}`)
       // 肌：うすい所が赤く光をとおす感じ（ふちの光）
