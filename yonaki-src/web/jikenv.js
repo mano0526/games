@@ -1,6 +1,10 @@
 // 思いがけない できごとの 画面：炎・煙・消火器・なると手裏剣・泥棒と 目利きの 動き（決まりは jiken.js）
-import {T} from './gfx.js';import {V,cl,mix,ss} from './kitchen.js';import {KB,GYP} from './geo.js';
+import {GIFT} from './jiken.js';import {T} from './gfx.js';import {V,cl,mix,ss} from './kitchen.js';import {KB,GYP} from './geo.js';
 const FP=at=>at==='pan'?V(GYP[0],GYP[1]+.01,GYP[2]):V(.22,.93,-1.94-KB);
+// 評判を 書く人の ことば（0 からい・1 まずまず・2 絶賛）
+const RV={hyo:[['「また 出直して 来る」','「わるくない」','「この一杯、人に 教えたい」'],['雑誌に からい 記事が のった','雑誌に 小さく のった','雑誌に のった。2日間、お客さんが ふえる']],
+ haya:[['「時間、切れました」','「まあまあの 早さ」','「早い！ いま 書きます」'],['速報に「おそい 店」と 出た','速報に ひとこと 出た','速報を 見た人が、すぐ 2人 来る']],
+ ooyama:[['「まだ 入るんだけどな」','「うん、腹 八分目」','「まいった！ 満腹だ」'],['替え玉が 出せずに 帰った','替え玉の 話が 広まった','見物していた みんなから ご祝儀 1,500円']]};
 export class Jiken{
  constructor(g,kit,hands,au,hud){Object.assign(this,{g,kit,hands,au,hud});this.fl=[];this.sh=[];this.ext=g.item('ext');this.ext.visible=false;g.dy.add(this.ext);this.acc=0;this.lv=0;this.pw=[];
   // 泥棒が つけ台の 上に ひっぱり出した 売上（札 9まい・小銭 5まい）
@@ -27,7 +31,7 @@ export class Jiken{
   case'hit':au.play('pon',V(c.x,1.3,c.z));for(let i=0;i<14;i++)this.kit.pf.drop(V(c.x,1.42,c.z),V((Math.random()-.5)*2.4,Math.random()*2,(Math.random()-.5)*2.4),i%3?[1.6,1.5,1.4]:[1.8,.5,.6],.005,.5);if(c.pv){c.pv.nod=.6;c.pv.say(.4)}ctx.shake(.5);break;
   case'caught':au.play('big');hud.jk(null);hud.flash('御用だ',1);setTimeout(()=>hud.toast(e.v?`${e.v.toLocaleString()}円を 取りもどした。お礼 1,000円`:'未然に ふせいだ。商店街から お礼 1,000円'),900);break;
   case'away':au.play('sad');hud.jk(null);hud.toast(`${e.v.toLocaleString()}円を 持って いかれた`);break;
-  case'review':setTimeout(()=>{hud.flash(['「また 出直して 来る」','「わるくない」','「この一杯、人に 教えたい」'][e.q],e.q===2?1:0);au.play(e.q===2?'big':e.q?'ok':'sad');setTimeout(()=>hud.toast(['雑誌に からい 記事が のった','雑誌に 小さく のった','雑誌に のった。2日間、お客さんが ふえる'][e.q]),1500)},700);break;
+  case'review':{const R=RV[e.w||'hyo'];setTimeout(()=>{hud.flash(R[0][e.q],e.q===2?1:0);au.play(e.q===2?'big':e.q?'ok':'sad');setTimeout(()=>hud.toast(R[1][e.q]),1500);if(e.w==='ooyama'&&e.q===2)hud.money(GIFT)},700);break}
   default:return false}return true}
  // 赤い札の 矢印：見る方を 教える
  point(S,cam){const k=this.hud.jkk;if(!k)return;let p=null;if(k==='fire'&&S.fire)p=FP(S.fire.at);else if(k==='doro'){const c=S.cs.find(c=>c.who==='doro'&&c.hp>0);if(c)p=V(c.x,1.3,c.z)}if(!p){this.hud.jk(null);return}const d=p.sub(cam.position),f=cam.getWorldDirection(V());let a=Math.atan2(d.x,d.z)-Math.atan2(f.x,f.z);while(a>Math.PI)a-=6.2832;while(a<-Math.PI)a+=6.2832;this.hud.jkdir(a)}

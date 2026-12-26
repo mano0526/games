@@ -20,7 +20,7 @@ export function taste(o){const L=o.b.map(k=>ING[k]),t=TARE_[o.t],i=OIL[o.o],sum=
  const fish=o.b.filter(k=>k==='nibo'||k==='katsuo').length,egu=fish===2&&!o.b.includes('kombu')?.18:0;   // 魚だけを 重ねると えぐみが 出る
  return {um:cl(sat(g*.6+n*.6+g*n*.75,.036)-egu),ka:cl(sat(ka,.17)),ko:cl(sat(ko,.17)),egu,c:Math.round(sum('c')+i.c)}}
 // 人ごとの 好きな こってり（0 あっさり〜1 こってり）
-export const LIKE={tadokoro:.36,mitsuko:.28,haruka:.44,saeki:.48,rin:.52,mori:.56,kuga:.60,hyo:.58,gouda:.76,kenta:.84};
+export const LIKE={tadokoro:.36,mitsuko:.28,haruka:.44,saeki:.48,rin:.52,mori:.56,kuga:.60,hyo:.58,haya:.36,ooyama:.80,gouda:.76,kenta:.84};
 export const fit=(o,who,T=taste(o))=>cl(1.12-Math.abs(T.ko-(LIKE[who]??.5))*1.7);
 // 注文の 出やすさ：評判と 値段と 好み
 export const pull=(o,who)=>{const T=taste(o);return cl((.35+o.fame*1.9)*(.45+.75*fit(o,who,T))*(1.2-(o.p-780)/400*(.62-.45*o.fame)),.08,2.6)};

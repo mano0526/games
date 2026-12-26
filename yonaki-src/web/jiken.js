@@ -3,13 +3,16 @@ import * as RL from './kimari.js';
 // どれも 先に 気づけて、手を打てば 取りもどせる。ほうっておいた時だけ 損をする。
 export const EXTRA={
  doro:{n:'？',k:'',x:1,pat:999,eat:1,w:[1,1,1,1],v:'無',tip:0},
- hyo:{n:'白洲さん',k:'目利きの客',x:1,pat:100,eat:30,w:[1.4,1.4,1.2,1.6],hard:1,v:'渋',tip:0,rep:1,pf:[1,3,4,2]}};
+ // 評判を 書く人 3人（求める物が ちがう。hy＝伝票に 出す めあて）
+ haya:{n:'早川さん',k:'食の 速報記者',x:1,hy:1,go:'早さと 熱さを 見る人',pat:75,eat:11,w:[1,1,.8,1],rush:1,v:'若',tip:0,rep:1,pf:[3,4,1,0]},
+ ooyama:{n:'大山さん',k:'大食いの 人',x:1,hy:1,go:'替え玉を 3つ 食べたい人',pat:120,eat:15,w:[1,1,1.2,.9],kae:1,km:3,v:'若',tip:0,rep:1,pf:[1,4,3,0]},
+ hyo:{n:'白洲さん',k:'目利きの客',x:1,hy:1,go:'出来ばえを 見る人',pat:100,eat:30,w:[1.4,1.4,1.2,1.6],hard:1,v:'渋',tip:0,rep:1,pf:[1,3,4,2]}};
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const ON=1;
 export const REG=[2.13,.94];                                  // 金庫の 前（客席がわ、つけ台の 右はし）
 const DOORX=1.62;
 export function plan(S,k,len){const s=S.s;S.jk={};if(!ON||k!=='night'||s.day<4)return;const r=S.R(),q=s.jd||0;   // 1晩に 多くて 1つ。3晩 なければ 必ず
- if(r<.30||s.day-q>=4){const L=['doro','hyo','fire'].filter(x=>x!==s.jl&&!(x==='doro'&&!RL.get(s,'d'))&&!(x==='fire'&&!RL.get(s,'h')));if(!L.length)return;const w=L[S.R()*L.length|0];S.jk={w,at:len*(w==='hyo'?.25+.3*S.R():.35+.35*S.R())};s.jd=s.day;s.jl=w}}
+ if(r<.30||s.day-q>=4){const L=['doro','hyo','fire'].filter(x=>x!==s.jl&&!(x==='doro'&&!RL.get(s,'d'))&&!(x==='fire'&&!RL.get(s,'h')));if(!L.length)return;const w=L[S.R()*L.length|0];let who=w;if(w==='hyo')/* 書く人は 3人が かわるがわる。はじめは かならず 白洲さん */{const Q=['hyo','haya','ooyama'],L=s.day<7||!s.hq?['hyo']:Q.filter(x=>x!==s.hq);who=L[S.R()*L.length|0];s.hq=who}S.jk={w:who,at:len*(w==='hyo'?.25+.3*S.R():.35+.35*S.R())};s.jd=s.day;s.jl=w}}
 export function jstep(S,dt,HD){const V=S.svc,J=S.jk;if(V&&J&&J.w&&!J.on&&V.t>=J.at){
   if(J.w==='fire'){J.on=1;if(!S.fire)ignite(S,'pot')}
   else if(!V.closed&&!S.cs.some(c=>c.who===J.w)){J.on=1;const c=S.spawn(J.w);if(J.w==='doro'){c.st='thin';c.sp=1.05;c.hp=2;c.loot=0;c.path=[[DOORX,4.55+HD],[DOORX,2.75+HD],[2.13,1.95],REG]}}}
@@ -28,5 +31,16 @@ export function tstep(S,c,dt,HD){if(c.stn>0){c.stn-=dt;c.v=0;return}const out=()
  case'thgrab':if(c.t>3){const v=Math.max(500,Math.min(6000,Math.round(S.s.money*.18/100)*100));c.loot=Math.min(v,Math.max(0,S.s.money));S.s.money-=c.loot;c.st='thrun';c.sp=2.5;c.path=out();S.e('stole',{c,v:c.loot})}break;
  case'thrun':if(c.z>4.2+HD){S.day.cost+=c.loot;S.e('away',{c,v:c.loot});c.st='gone';c.t=0;break}S.walk(c,dt);break;
  case'thout':if(c.t<1.6){c.v=0;break}if(!c.path.length&&!c.ru){c.ru=1;c.sp=1.7;c.path=out().slice(c.z<2.4?0:1)}if(c.path.length)S.walk(c,dt);else{c.st='gone';c.t=0}}}
-// 目利きの客が 帰る時：点で 評判が 動く。良ければ 2日 客が ふえる
-export function review(S,c,r){const s=S.s,q=r.s>=84?2:r.s>=66?1:0;if(q===2){S.rep(.28);s.buzz=2}else if(q===1)S.rep(.08);else S.rep(-.12);S.day.rv={q,s:Math.round(r.s)};S.e('review',{c,q})}
+// 評判を 書く人の 評。白洲さん＝出来ばえ（点）、早川さん＝早さと 熱さ、大山さん＝替え玉を いくつ 出せたか
+export const FAST=[30,46],HOT=.78,MORI=3,GIFT=1500;
+// 伝票に 出す めあて（[文字, いそぐ印]）
+export function aim(c){if(c.who==='hyo')return ['出来ばえを 見る',0];if(c.who==='ooyama')return [`替え玉 ${c.kq||0} / ${MORI}`,c.kaeo?1:0];if(c.st==='eat')return ['',0];const a=Math.ceil(FAST[0]-c.wait),b=Math.ceil(FAST[1]-c.wait);return a>0?[`熱々を あと${a}秒`,1]:b>0?[`あと${b}秒`,1]:['おそい',0]}
+export function review(S,c,r){const s=S.s,w=c.who,m=Math.round(r.s);let q,v=m;
+ if(w==='haya'){v=Math.round(c.wait);q=r.s<58?0:c.wait<=FAST[0]&&r.hot>=HOT?2:c.wait<=FAST[1]?1:0}
+ else if(w==='ooyama'){v=c.kq||0;q=v>=MORI?2:v>0?1:0}
+ else q=r.s>=84?2:r.s>=66?1:0;
+ if(q===2){if(w==='hyo'){S.rep(.28);s.buzz=2}else S.rep(.18);
+  if(w==='haya'){/* 速報：その夜の うちに 2人 ふえる */const V=S.svc;if(V&&!V.closed&&V.t<V.len-24){const P=['mori','haruka','kenta','gouda','rin','saeki'];for(let i=0;i<2;i++)V.list.push({who:P[S.R()*P.length|0],at:V.t+9+i*7});V.list.sort((a,b)=>a.at-b.at);V.n+=2}else s.buzz=Math.max(s.buzz||0,1)}
+  if(w==='ooyama'){s.money+=GIFT;S.day.tips+=GIFT}}
+ else if(q===1)S.rep(.08);else S.rep(-.12);
+ S.day.rv={q,s:v,w};S.e('review',{c,q,v,w})}
