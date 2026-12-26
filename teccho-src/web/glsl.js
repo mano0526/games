@@ -4,7 +4,7 @@ export const COMMON=/*glsl*/`precision highp float;precision highp int;precision
 #define NL 10
 uniform vec3 cameraPosition;uniform float uT,uWet,uFr;uniform vec3 uSunD,uSunC;uniform sampler2DShadow tSun,tSunD;uniform mat4 uSunM;uniform vec3 uSunT;
 uniform vec3 uLP[NL],uLD[NL],uLC[NL];uniform vec4 uLA[NL];uniform mat4 uLM[NL];uniform sampler2DShadow tLS;
-uniform vec4 uFP;uniform vec3 uFD;uniform vec4 uML[3];uniform vec3 uMC[3];uniform sampler3D tProbe;uniform samplerCube tEnv0,tEnv1;uniform sampler2D tRain;uniform vec4 uRainB;uniform float uSpecRef;uniform vec4 uPz,uShX,uPg;uniform vec2 uPn;uniform vec4 uBxA[6],uBxB[6];uniform float uLfA;uniform vec2 uShY;
+uniform vec4 uFP;uniform vec3 uFD;uniform vec4 uML[3];uniform vec3 uMC[3];uniform sampler3D tProbe;uniform samplerCube tEnv0,tEnv1;uniform sampler2D tRain;uniform vec4 uRainB;uniform float uSpecRef;uniform vec4 uPz,uShX,uSh2,uSh4,uPg;uniform vec2 uPn;uniform vec4 uBxA[6],uBxB[6];uniform float uLfA;uniform vec2 uShY,uSh3,uSh5;
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
@@ -39,7 +39,8 @@ float capAO(vec3 P,vec3 N){float o=1.;for(int i=0;i<8;i++){if(uCap[i].w<=0.)cont
 float capSh(vec3 P,vec3 L,float len){float o=1.;for(int i=0;i<8;i++){if(uCap[i].w<=0.)continue;vec3 a=uCap[i].xyz;vec2 q=a.xz-P.xz;float h=dot(L.xz,L.xz);float t=clamp(dot(q,L.xz)/max(h,1e-4),0.,len);float y=P.y+L.y*t;float d=length(P.xz+L.xz*t-a.xz);float v=smoothstep(a.y-.1,a.y+.1,y)*smoothstep(a.y+uCap[i].w+.1,a.y+uCap[i].w-.1,y);o*=1.-v*smoothstep(.34,.12,d)*smoothstep(.02,.3,t)*.9;}return o;}
 // 建物の中の 明るさの 底上げ（暗すぎて 人が 見えない所だけ。場所の表 lift）
 vec3 lift(vec3 P,vec3 c){for(int i=0;i<6;i++){vec4 a=uBxA[i],b=uBxB[i];if(b.z>0.&&P.x>a.x&&P.x<a.y&&P.z>a.z&&P.z<a.w&&P.y>b.x&&P.y<b.y)return c*b.z+(uLfA>1.?vec3(.62,.8,1.):vec3(1.,.9,.78))*b.w*uLfA;}return c;}
-float inShed(vec3 P){return smoothstep(uShX.x-.3,uShX.x+.3,P.x)*smoothstep(uShX.y+.3,uShX.y-.3,P.x)*smoothstep(uShX.z-.3,uShX.z+.3,P.z)*smoothstep(uShX.w+.3,uShX.w-.3,P.z)*smoothstep(uShY.x-.2,uShY.x+.1,P.y)*smoothstep(uShY.y+.3,uShY.y-.2,P.y);}
+float inBox(vec3 P,vec4 uX,vec2 uY){return smoothstep(uX.x-.3,uX.x+.3,P.x)*smoothstep(uX.y+.3,uX.y-.3,P.x)*smoothstep(uX.z-.3,uX.z+.3,P.z)*smoothstep(uX.w+.3,uX.w-.3,P.z)*smoothstep(uY.x-.2,uY.x+.1,P.y)*smoothstep(uY.y+.3,uY.y-.2,P.y);}
+float inShed(vec3 P){return max(max(inBox(P,uShX,uShY),inBox(P,uSh2,uSh3)),inBox(P,uSh4,uSh5));}
 vec4 sane(vec4 c){return c.r+c.g+c.b<1e4?vec4(max(c.rgb,0.),c.a):vec4(.02,.02,.02,c.a);}
 vec3 env(vec3 R,float r,vec3 P){float l=sqrt(r)*6.5;vec3 a=textureLod(tEnv0,vec3(R.x,R.y,R.z),l).rgb;float k=inShed(P);if(k>.0)a=mix(a,textureLod(tEnv1,R,l).rgb,k);a=mix(vec3(lum(a)),a,.62);return a/(1.+lum(a)*.32);}
 float rainOn(vec3 P){vec2 u=(P.xz-uRainB.xy)/uRainB.zw;if(any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.))))return 1.;float s=0.;for(int i=0;i<4;i++){vec2 o=vec2(float(i&1)-.5,float(i>>1)-.5)*.0045;float h=texture(tRain,u+o).r;s+=step(h-.12,P.y);}return s*.25;}
@@ -81,14 +82,21 @@ in vec2 vLm;uniform sampler2D tLM;uniform float uLmM;
 #else
 in vec3 vBk;
 #endif
+uniform float uFarW;
+// 港の 遠い建物の窓：まん中からの 位置（窓は 3mごと）と、ガラスか(1) 桟か(0)
+vec2 farW(vec3 p){float x0=p.x<38.?.7:p.z>-10.?1.7:2.7;return vec2(mod(p.x-x0+1.5,3.)-1.5,mod(p.y-1.1,3.)-1.5);}
+float farB(vec2 w){return smoothstep(.03,.05,abs(w.x))*smoothstep(.03,.05,abs(w.y-.25))*smoothstep(.73,.70,abs(w.x))*smoothstep(.83,.80,abs(w.y));}
 void main(){vec3 V=normalize(cameraPosition-vP);float dist=length(cameraPosition-vP);vec3 Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec2 uv=vUv;mat3 T=cot(Ng,vP,uv);vec3 alb=vec3(.5),n=vec3(0,0,1);float ro=uRo,me=uMe,hgt=.5,ao=1.,por=.6;vec3 tint=pow(vTint.rgb,vec3(2.2));float edge=vTint.a;
 #if KIND==7
- float lk=1.;for(int i=0;i<NL;i++)if(distance(vP,uLP[i])<.75)lk=1.-uLA[i].w;o0=sane(vec4(tint*uTintM*uEm*lk+tint*.02,1.));o1=vec4(oct(Ng)*.5+.5,1.,0.);return;
+ float lk=1.;for(int i=0;i<NL;i++)if(distance(vP,uLP[i])<.75)lk=1.-uLA[i].w;
+ // 港の 遠い建物の 明かりの ついた窓（色が この値の 物だけ）：白い板に 見えないように、桟・カーテン・濃淡
+ vec2 wq=abs(vTint.gb*255.-vec2(211.,156.));if(max(wq.x,wq.y)<1.&&abs(Ng.y)<.3){vec2 w=farW(vP);float id=h12(floor(vP.xy/3.)+7.);float cu=smoothstep(.36,.31+.05*sin(w.y*3.),abs(w.x)+(id-.5)*.25)*.75+.25;cu*=.82+.18*sin(w.x*46.);lk*=mix(.012,.17,farB(w))*cu*(.55+.45*smoothstep(-.9,.7,w.y))*(.6+.8*id);}
+ o0=sane(vec4(tint*uTintM*uEm*lk+tint*.02,1.));o1=vec4(oct(Ng)*.5+.5,1.,0.);return;
 #endif
 #if KIND==11
  {vec2 q=uv*8.;vec2 r=vec2(q.x+q.y,q.x-q.y);vec2 f=abs(fract(r)-.5);float w=max(fwidth(r.x),fwidth(r.y));float a=1.-smoothstep(.07,.07+w,.5-max(f.x,f.y));a=mix(a,.26,smoothstep(.25,.9,w));if(a<ign(gl_FragCoord.xy)*.9+.05)discard;alb=vec3(.22,.21,.2);ro=.5;me=.6;}
 #elif KIND==8
- alb=tint;ro=uRo;
+ alb=tint;ro=uRo;if(uFarW>.5&&uRo<.1&&abs(Ng.z)>.9&&vP.y>1.7&&(abs(vP.x)>32.||vP.z<-27.)){float b=farB(farW(vP));alb=mix(vec3(.16,.15,.13),alb*.6,b);ro=mix(.7,ro,b);}
 #else
  #ifdef POM
  if(dist<11.){vec3 vt=transpose(T)*V;float fade=smoothstep(11.,7.,dist);vec2 sc=vt.xy/max(vt.z,.22)*uHs*fade;float ns=mix(22.,9.,clamp(vt.z,0.,1.));float st=1./ns,h=1.;vec2 d=sc*st,q=uv,gx=dFdx(uv),gy=dFdy(uv);float jt=ign(gl_FragCoord.xy);h-=st*jt;q-=d*jt;float s=textureGrad(tH,q,gx,gy).r,ps=s,ph=h;for(int i=0;i<24;i++){if(s>=h)break;ps=s;ph=h;h-=st;q-=d;s=textureGrad(tH,q,gx,gy).r;}float a=s-h,b=ph-ps;float k=a/(a+b+1e-4);uv=q+d*k;hgt=mix(s,ps,k);

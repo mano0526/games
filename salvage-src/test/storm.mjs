@@ -1,0 +1,5 @@
+// ボムあらし：近く・遠くの 群れに 何ひき 当たるか（照準は 遠く）
+import fs from 'fs'; import { Sim } from './src/sim.js';
+const L = JSON.parse(fs.readFileSync('layout.json')); let sd = 1; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+for (const D of [3, 5, 8, 12]) for (const far of [0, 1]) { let kl = 0; for (let j = 0; j < 8; j++) { sd = 100 + j; const S = new Sim(L, { human: [0, 1, 2, 3], wpn: [0, 0, 0, 0], sq: 5 }); S.phase = 'play'; S.pt = 1e9; S.flow = () => {}; const s = S.P[0]; s.sk = 0; s.sp = 2; for (let i = 1; i < 4; i++) S.P[i].inv = 1e9; s.inv = 1e9; s.p.x = 0; s.p.z = 4; s.p.y = S.W.ground(0, 4, 9); const E = []; for (let i = 0; i < 6; i++) { const e = S.spawn(0, 0, 0); e.p.x = (i - 2.5) * .7; e.p.z = 4 - D; e.p.y = S.W.ground(e.p.x, e.p.z, 9); e.cd = 9; E.push(e); }
+  for (let i = 0; i < 480; i++) S.step(1 / 60, [{ mx: 0, mz: 0, sp: i > 1 && i < 4, at: far ? [0, s.p.y + 1, s.p.z - 40] : [0, s.p.y + .3, s.p.z - D] }, {}, {}, {}].map(q => ({ mx: 0, mz: 0, ...q }))); kl += E.filter(e => e.dead || e.hp <= 0).length; } console.log('きょり', D, far ? '照準は遠く' : '照準は敵', (kl / 8).toFixed(1) + '/6'); }

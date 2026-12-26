@@ -1,0 +1,4 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#3a2c26"><canvas id=c></canvas><script type=module>
+import {CAST,EX,Chara,CW,CH} from '../web/chara.js';const Q=new URLSearchParams(location.search);const who=(Q.get('w')||'0,1,2,3,4,5,6,7').split(',').map(Number),ex=(Q.get('e')||'n').split(','),s=+(Q.get('s')||.4),crop=Q.get('crop');
+const y0=crop?180:0,h=crop?540:CH,x0=crop?230:0,w=crop?540:CW;const cols=ex.length>1?ex.length:Math.min(4,who.length),rows=ex.length>1?who.length:Math.ceil(who.length/4);c.width=cols*w*s;c.height=rows*h*s;const g=c.getContext('2d');
+who.forEach((i,a)=>{const C=new Chara(i);ex.forEach((e,b)=>{const [cx,cy]=ex.length>1?[b,a]:[a%4,a>>2];g.drawImage(C.draw(e),x0,y0,w,h,cx*w*s,cy*h*s,w*s,h*s)})});document.title='ok'</script>

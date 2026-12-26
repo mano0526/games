@@ -24,6 +24,7 @@ export class Audio_{
   case'shake':this.noise({f:3400,d:.085,v:.63,p,q:.9,a:.008});this.noise({f:900,d:.07,v:.39,p});this.modes(p,2100,[[1,.2,.06],[2.7,.1,.04]],.10);break;
   case'noodle':this.noise({f:700,f2:300,d:.22,v:.58,p,ft:'lowpass'});break;
   case'scoop':this.noise({f:600,f2:1200,d:.3,v:.26,p,q:.8});break;
+  case'chop':this.modes(p,310*x,[[1,.6,.05],[2.3,.35,.035],[3.9,.15,.02]],.34);this.noise({f:1500*x,d:.028,v:.30,p,q:.8});break;
   case'top':this.noise({f:480+R()*200,d:.07,v:.54,p,ft:'lowpass'});this.tone({f:300+x*70,f2:210,d:.07,v:.15,p});break;
   case'ok':this.modes(null,880*x,[[1,.5,.35],[2,.2,.2]],.12);break;
   case'bell':this.modes(p,2350,[[1,.6,.9],[2.76,.35,.5],[5.4,.2,.25]],.16);break;
@@ -32,9 +33,17 @@ export class Audio_{
   case'coin':for(let i=0;i<4;i++)this.modes(p,3300+R()*1500,[[1,.4,.13],[1.53,.3,.1],[2.4,.2,.06]],.14,i*.055+R()*.02);break;
   case'kaching':this.play('coin',p);this.modes(p,1760,[[1,.5,.5],[2.7,.25,.3]],.14,.16);break;
   case'ticket':this.tone({f:1980,d:.09,v:.315,w:'square',p});this.tone({f:2640,d:.16,v:.273,w:'square',dl:.1,p});for(let i=0;i<9;i++)this.noise({f:3000+R()*600,d:.025,v:.483,dl:.32+i*.035,p,q:3});break;
+  case'fridge':this.noise({f:900,d:.07,v:.7,p,q:.6});this.noise({f:190,d:.12,v:1.3,p,ft:'lowpass'});this.modes(p,2100,[[1,.18,.16],[1.62,.12,.1],[2.7,.1,.08]],.05,.09);break;
   case'door':for(let i=0;i<7;i++){this.noise({f:420+R()*260,d:.10,v:.95,dl:i*.055,p,q:.5,pink:1});this.noise({f:2400+R()*900,d:.03,v:.20,dl:i*.055+.02,p,q:2})}this.noise({f:320,d:.14,v:2.2,dl:.40,p,ft:'lowpass',pink:1});this.modes(p,2900,[[1,.35,.35],[1.41,.25,.3]],.10,.05);break;
+  case'thud':this.noise({f:120,d:.22,v:1.5,p,ft:'lowpass'});this.modes(p,150,[[1,.5,.35],[2.3,.35,.25],[4.1,.18,.4]],.30);this.modes(p,900,[[1,.2,.3],[1.6,.12,.2]],.10,.03);break;
+  case'swd':this.noise({f:3200,d:.03,v:.4,p,q:3});this.modes(p,2100,[[1,.25,.05]],.08);break;
+  case'shut':this.noise({f:900+R()*500,d:.09,v:.55,p,q:1.2});this.modes(p,430+R()*90,[[1,.35,.10],[2.76,.3,.07],[5.4,.2,.05]],.10);break;
+  case'put':this.noise({f:240,d:.08,v:.7,p,ft:'lowpass'});this.modes(p,1300,[[1,.4,.12],[2.4,.2,.08]],.16);break;
   case'dish':this.play('bowl',p,1);this.modes(p,1700,[[1,.4,.2],[2.2,.2,.1]],.12,.07);break;
   case'wash':this.noise({f:2300,d:.28,v:.24,p,q:.5,a:.05});this.play('bowl',p,.5);break;
+  case'momi':this.noise({f:520*x,f2:260,d:.15,v:.34,p,a:.03,ft:'lowpass'});this.noise({f:2300*x,f2:1500,d:.10,v:.07,p,a:.03,q:.8});break;
+  case'scrub':this.noise({f:3400+R()*900,f2:2300,d:.11,v:.15,p,a:.03,q:.7});break;
+  case'dry':this.modes(p,1500+R()*160,[[1,.4,.16],[2.4,.2,.10],[4.1,.1,.06]],.17);if(x===2)this.modes(p,2100,[[1,.6,.5],[2.0,.25,.3]],.14);break;
   case'wipe':this.noise({f:1100,f2:1900,d:.2,v:.22,p,a:.05,q:.8});break;
   case'burn':this.noise({f:3800,d:.9,v:.22,p,a:.08,q:.6});break;
   case'sizz':this.noise({f:5200,f2:2600,d:1.1,v:.34,p,a:.01,q:.4});for(let i=0;i<10;i++)this.noise({f:3600+R()*3000,d:.014,v:.30,dl:.05+R()*.8,p});break;
@@ -44,10 +53,21 @@ export class Audio_{
   case'step':this.noise({f:210+R()*90,d:.06,v:.17*x,p,ft:'lowpass'});break;
   case'buy':this.noise({f:240,d:.12,v:.34,ft:'lowpass'});this.modes(null,1100,[[1,.3,.12]],.08,.05);break;
   case'big':for(const [i,f]of[392,523,659,784,1047].entries())this.modes(null,f,[[1,.5,1.1],[2,.2,.6],[3,.08,.3]],.13,i*.09);break;
+  case'fwoom':this.noise({f:140,f2:520,d:.7,v:2.4,p,a:.05,ft:'lowpass',pink:1});this.noise({f:900,f2:300,d:.5,v:.5,p,a:.03,q:.5});break;
+  case'kasa':for(let i=0;i<6;i++)this.noise({f:1700+R()*1600,d:.05,v:.34,dl:i*.09+R()*.03,p,q:1.4});this.modes(p,1500,[[1,.3,.2],[2.6,.2,.12]],.14,.5);break;
+  case'hyu':this.tone({f:950,f2:2300,d:.85,v:.014*x,a:.12,p});this.noise({f:1800,f2:3600,d:.8,v:.05*x,q:3,a:.15,p});break;
+  case'don':this.tone({f:92,f2:38,fd:.35,d:.95*x+.2,v:.085*x,a:.006,p,dl:.10});this.noise({f:210,f2:60,d:.9,v:.21*x,ft:'lowpass',pink:1,p,dl:.10});this.noise({f:1500,f2:420,d:.13,v:.10*x,q:.7,p,dl:.10});this.noise({f:110,d:1.9,v:.08*x,ft:'lowpass',pink:1,a:.25,p,dl:.32});break;
+  case'pachi':for(let i=0;i<26;i++)this.noise({f:3200+R()*3600,d:.018+R()*.02,v:(.10+R()*.14)*x,q:2,p,dl:1.0+R()*2.2});break;
+  case'fuu':this.noise({f:700,f2:2600,d:.16,v:.55,q:1.3,a:.04});break;
+  case'pon':this.tone({f:560,f2:190,fd:.07,d:.16,v:.42,p});this.noise({f:1300,d:.05,v:.7,p,q:.7});break;
+  case'dice':this.modes(p,2700+R()*900,[[1,.4,.05],[1.7,.25,.035],[2.9,.12,.02]],.26*x);this.noise({f:4200,d:.012,v:.22*x,p});break;
   case'sad':this.tone({f:330,f2:247,d:.5,v:.12,w:'triangle'});break}}
  // 続く音：k＝名前 v＝大きさ
- loop(k,v,p){if(!this.on)return;let l=this.loops[k];const c=this.c;if(!l){const s=c.createBufferSource(),D={boil:[this.pb,'bandpass',420,.7],pour:[this.nb,'bandpass',1150,.8],tare:[this.nb,'bandpass',1900,2.4],fan:[this.pb,'lowpass',230,.4],street:[this.pb,'bandpass',520,.3],rain:[this.nb,'bandpass',1500,.25],rush:[this.nb,'bandpass',2600,.6],gyo:[this.nb,'bandpass',3300,.35],tap:[this.nb,'bandpass',1500,1.3]}[k];s.buffer=D[0];s.loop=true;const f=c.createBiquadFilter();f.type=D[1];f.frequency.value=D[2];f.Q.value=D[3];const g=c.createGain();g.gain.value=0;const pn=c.createStereoPanner();s.connect(f);f.connect(g);g.connect(pn);pn.connect(this.sfx);s.start(0,Math.random()*2);l=this.loops[k]={g,f,pn,v:0}}let a=v;if(p&&this.p){const dx=p.x-this.p.x,dz=p.z-this.p.z,d=Math.hypot(dx,dz);a/=1+d*d*.25;l.pn.pan.setTargetAtTime(cl((-dx*Math.cos(this.y)+dz*Math.sin(this.y))/(d+.4),-1,1)*.7,c.currentTime,.08)}if(Math.abs(a-l.v)>.002){l.v=a;l.g.gain.setTargetAtTime(a,c.currentTime,.05)}}
+ loop(k,v,p){if(!this.on)return;let l=this.loops[k];const c=this.c;if(!l){const s=c.createBufferSource(),D={boil:[this.pb,'bandpass',420,.7],pour:[this.nb,'bandpass',1150,.8],tare:[this.nb,'bandpass',1900,2.4],fan:[this.pb,'lowpass',230,.4],street:[this.pb,'bandpass',520,.3],rain:[this.nb,'bandpass',1500,.25],rush:[this.nb,'bandpass',2600,.6],gyo:[this.nb,'bandpass',3300,.35],tap:[this.nb,'bandpass',1500,1.3],ext:[this.nb,'bandpass',2100,.35],fire:[this.pb,'lowpass',420,.5]}[k];s.buffer=D[0];s.loop=true;const f=c.createBiquadFilter();f.type=D[1];f.frequency.value=D[2];f.Q.value=D[3];const g=c.createGain();g.gain.value=0;const pn=c.createStereoPanner();s.connect(f);f.connect(g);g.connect(pn);pn.connect(this.sfx);s.start(0,Math.random()*2);l=this.loops[k]={g,f,pn,v:0}}let a=v;if(p&&this.p){const dx=p.x-this.p.x,dz=p.z-this.p.z,d=Math.hypot(dx,dz);a/=1+d*d*.25;l.pn.pan.setTargetAtTime(cl((-dx*Math.cos(this.y)+dz*Math.sin(this.y))/(d+.4),-1,1)*.7,c.currentTime,.08)}if(Math.abs(a-l.v)>.002){l.v=a;l.g.gain.setTargetAtTime(a,c.currentTime,.05)}}
+ // まつりの お囃子：通りの 奥から。戸が 閉まっていると こもる。v 0 で 止む
+ async fes(v,op){if(!this.on||!v&&!this.fs)return;if(!this.fs){this.fs={};const b=await fetch('yonaki/m/matsuri.mp3').then(r=>r.arrayBuffer()).then(b=>this.c.decodeAudioData(b)).catch(()=>null);if(!b){this.fs=null;return}const s=this.c.createBufferSource(),f=this.c.createBiquadFilter(),g=this.c.createGain(),pn=this.c.createStereoPanner();s.buffer=b;s.loop=true;s.loopStart=.2;s.loopEnd=.2+34.2857;f.type='lowpass';f.frequency.value=600;g.gain.value=0;pn.pan.value=.25;s.connect(f);f.connect(g);g.connect(pn);pn.connect(this.mus);s.start();this.fs={f,g}}const q=this.fsv??[v,op];if(!this.fs.g)return;const t=this.c.currentTime;this.fs.g.gain.setTargetAtTime(q[0]*(q[1]?1:.62),t,q[0]?.25:.9);this.fs.f.frequency.setTargetAtTime(q[1]?5200:760,t,.12)}
+ festa(v,op){this.fsv=[v,op];if(this.ms)this.ms.g.gain.setTargetAtTime(v?.25:1,this.c.currentTime,.6);this.fes(v,op)}
  amb(){this.loop('fan',.06);}
  async voice(n,p,v=1){if(!this.on)return;this.vb??={};const b=await(this.vb[n]??=fetch('yonaki/v/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&this.c.decodeAudioData(b)).catch(()=>null));if(!b)return 0;const s=this.c.createBufferSource();s.buffer=b;const g=this.c.createGain();g.gain.value=v*1.7;s.connect(g);g.connect(this.at(p));s.start();return b.duration}
- music(n){if(!this.on||this.cur===n)return;this.cur=n;const old=this.ms;if(old){old.g.gain.setTargetAtTime(0,this.c.currentTime,.8);setTimeout(()=>old.a.pause(),4000);this.ms=null}if(!n)return;const a=new Audio('yonaki/m/'+n+'.mp3');a.loop=true;const g=this.c.createGain();this.c.createMediaElementSource(a).connect(g);g.connect(this.mus);a.play().catch(()=>{});this.ms={a,g}}
+ music(n){if(!this.on||this.cur===n)return;this.cur=n;const old=this.ms;if(old){old.g.gain.setTargetAtTime(0,this.c.currentTime,.8);setTimeout(()=>old.a.pause(),4000);this.ms=null}if(!n)return;const a=new Audio('yonaki/m/'+n+'.mp3');a.loop=true;const g=this.c.createGain();this.c.createMediaElementSource(a).connect(g);g.connect(this.mus);a.play().catch(()=>{});this.ms={a,g};if(this.fsv?.[0])g.gain.value=.25}
 }

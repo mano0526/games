@@ -1,8 +1,8 @@
 # 組み立て：map.py の形＋写し取り模型 → 光の絵の わりつけ → scene.blend と geo.npz
-import os,sys,json,re; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); S=os.environ['TS']; os.environ['DECAL']=f'{S}/tp/decal.png'
+import os,sys,json,re; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); S=os.environ['TS']; os.environ['DECAL']=f'{S}/tp/decal.png'; os.environ['DECAL2']=f'{S}/tp/decal2.png'
 import bpy,numpy as np,math,cv2
 from mathutils import Matrix,Vector
-import lib; mp=__import__(os.environ.get('MAP','map')); CFG=getattr(mp,'CFG',{})   # MAP=dock … 潮門ドック
+import lib; mp=__import__(os.environ.get('MAP','map')); CFG=getattr(mp,'CFG',{}); GRID=getattr(mp,'GRID',None) if not CFG else [-24.,25,-15.,17,2.]   # MAP=dock … 潮門ドック
 mp.build(); J=json.load(open(f'{HERE}/mats.json')); D={k:np.array(v['dimensions'][:1])/1000 for k,v in json.load(open(f'{S}/ph/textures.json')).items()}
 LMR=int(os.environ.get('LMR',4096)); PAD=2
 # --- 光の絵の わりつけ（高さ順の 棚づめ）
@@ -27,7 +27,7 @@ P=pack(lo); print('光の絵 1mあたり',round(lo,1),'画素',len(C))
 for d,(x,y,w,h,r) in zip(C,P): q=d['Q'][:,::-1] if r else d['Q']; d['lm']=(np.array([x,y])+.5+q*(np.array([w,h])-1))/LMR
 # --- 写し取り模型
 BUD=dict(concrete_road_barrier=7000,concrete_road_barrier_02=6000,fire_hydrant=7000,flood_lights=9000,cardboard_box_01=1800,exterior_aircon_unit=7000,covered_car=12600,industrial_storage_cart=9000,portable_generator=16000,old_tyre=1500,hand_truck=7000)
-if CFG.get('map')=='yard': BUD.update(concrete_road_barrier=2600,concrete_road_barrier_02=2600,industrial_storage_cart=5000,painted_wooden_bench=2500)   # 広いので 数が 多い
+if CFG.get('map') in(None,'yard'): BUD.update(concrete_road_barrier=2600,concrete_road_barrier_02=2600,industrial_storage_cart=5000,painted_wooden_bench=2500)   # 広いので 数が 多い
 KEEP=dict(fire_hydrant=lambda n:'aged' in n,metal_trash_can=lambda n:1,exterior_aircon_unit=lambda n:1,flood_lights=lambda n:'standing_double_a' in n)
 CENT={'fire_hydrant','flood_lights'}
 LIB={}; PM={}
@@ -62,7 +62,7 @@ BR=[]
 for b in lib.BRK: BR.append(dict(b,parts=[q[0] for q in load(b['m'])]))
 brk={n:load(n) for n in {b['m'] for b in lib.BRK}}
 # --- 点ごとの光をはかる 小さな立方体（動く物のための 光の格子）
-GR=CFG.get('grid',[-24.,25,-15.,17,2.]); gx=GR[0]+np.arange(GR[1])*GR[4]; gy=GR[2]+np.arange(GR[3])*GR[4]; gz=np.array(CFG.get('pz',[.35,1.5,3.7,6.2])); gp=np.array([(x,y,z) for z in gz for y in gy for x in gx]); r=.03; V=[];F=[];Nn=[]
+GR=CFG.get('grid',GRID); gx=GR[0]+np.arange(GR[1])*GR[4]; gy=GR[2]+np.arange(GR[3])*GR[4]; gz=np.array(CFG.get('pz',mp.PZ if not CFG else [.35,1.5,3.7,6.2])); gp=np.array([(x,y,z) for z in gz for y in gy for x in gx]); r=.03; V=[];F=[];Nn=[]
 ax=[((1,0,0),(0,1,0),(0,0,1)),((-1,0,0),(0,-1,0),(0,0,1)),((0,1,0),(-1,0,0),(0,0,1)),((0,-1,0),(1,0,0),(0,0,1)),((0,0,1),(1,0,0),(0,1,0)),((0,0,-1),(-1,0,0),(0,1,0))]
 cube=np.array([[np.array(n)*r+np.array(u)*r*a+np.array(v)*r*b for a,b in((-1,-1),(1,-1),(1,1),(-1,1))] for n,u,v in ax]).reshape(-1,3); V=(gp[:,None]+cube[None]).reshape(-1,3); f=np.array([[k*4,k*4+1,k*4+2] for k in range(6)]+[[k*4,k*4+2,k*4+3] for k in range(6)]); F=(np.arange(len(gp))[:,None,None]*24+f[None]).reshape(-1,3); N=np.tile(np.repeat(np.array([a[0] for a in ax],float),4,0),(len(gp),1))
 G['probe','pv']=[dict(P=V,N=N,U=V[:,:2]*0,F=F,T=np.ones((len(V),3)),E=np.zeros(len(V)),far=False)]
@@ -92,7 +92,7 @@ def mat(n):
         if J[n][1]: y=nt.nodes.new('ShaderNodeMix'); y.data_type='RGBA'; ln(t.outputs[1],y.inputs[0]); ln(q,y.inputs[6]); ln(t.outputs[0],y.inputs[7]); q=y.outputs[2]
         ln(q,b.inputs['Base Color'])
     elif n in PM and PM[n]['c']: ln(im(PM[n]['c']).outputs[0],b.inputs['Base Color'])
-    elif n=='decal': t=im(f'{S}/tp/decal.png'); ln(t.outputs[0],b.inputs['Base Color']); ln(t.outputs[1],b.inputs['Alpha'])
+    elif n in('decal','decal2'): t=im(f'{S}/tp/{n}.png'); ln(t.outputs[0],b.inputs['Base Color']); ln(t.outputs[1],b.inputs['Alpha'])
     elif n in('lampw','lampc','lampr'): e=nt.nodes.new('ShaderNodeEmission'); ln(tn.outputs[0],e.inputs[0]); e.inputs[1].default_value=CFG.get('lampE',6.); ln(e.outputs[0],nt.nodes['Material Output'].inputs[0])
     elif n in('glass','glass2') or n in PM: b.inputs['Base Color'].default_value=(.05,.06,.06,1); b.inputs['Roughness'].default_value=.1
     else: ln(tn.outputs[0],b.inputs['Base Color'])
@@ -105,7 +105,7 @@ bpy.data.objects['probe__pv'].hide_render=False
 # --- 海（はね返り用）、空、太陽、灯り
 me=bpy.data.meshes.new('sea'); wx0,wy0,wx1,wy1,wz=CFG.get('water',[(-300,-300,300,-14.96,-1.55)])[0]; me.from_pydata([(wx0,wy0,wz),(wx1,wy0,wz),(wx1,wy1,wz),(wx0,wy1,wz)],[],[(0,1,2,3)]); m=bpy.data.materials.new('sea'); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(.02,.035,.04,1); b.inputs['Roughness'].default_value=.18; me.materials.append(m); bpy.context.collection.objects.link(bpy.data.objects.new('sea',me))
 SKYS=.35; SUNE=6.0; SUNC=(1.,.50,.22); el=math.radians(10.5); az=math.radians(231.5); sd=np.array([math.cos(az)*math.cos(el),math.sin(az)*math.cos(el),math.sin(el)]); SKYF='sky_b'
-if CFG: day=__import__(CFG.get('light','day')); SKYS,SUNE,SUNC,sd,SKYF=day.SKYS,day.SUNE,day.SUNC,day.sd,'sky_y' if CFG.get('light')=='noon' else 'sky_d'
+if CFG: day=__import__(CFG.get('light','day')); SKYS,SUNE,SUNC,sd,SKYF=day.SKYS,day.SUNE,day.SUNC,day.sd,{'noon':'sky_y','eve':'sky_b'}.get(CFG.get('light'),'sky_d')
 
 if not CFG: h=cv2.imread(f'{S}/hdr/the_sky_is_on_fire_4k.hdr',-1); H,W=h.shape[:2]; h=np.roll(h,int(round((.357-.6643)*W)),1); yy=np.arange(H)/H; k=np.clip((yy-.5)/.01,0,1)[:,None,None]; hz=h[int(H*.485):int(H*.495)].mean(0,keepdims=True); hz=cv2.GaussianBlur(np.tile(hz,(8,3,1)),(0,0),60)[:1,W:2*W]; h=h*(1-k)+hz*.35*k; cv2.imwrite(f'{S}/hdr/sky_b.hdr',h.astype(np.float32))
 w=bpy.data.worlds.new('w'); sc=bpy.context.scene; sc.world=w; w.use_nodes=True; nt=w.node_tree; e=nt.nodes.new('ShaderNodeTexEnvironment'); e.image=bpy.data.images.load(f'{S}/hdr/{SKYF}.hdr'); nt.links.new(e.outputs[0],nt.nodes['Background'].inputs[0]); nt.nodes['Background'].inputs[1].default_value=SKYS
@@ -113,6 +113,15 @@ L=bpy.data.lights.new('sun','SUN'); L.energy=SUNE; L.color=SUNC; L.angle=.012; o
 assert len(lib.LAMP)<=10,'灯りは 10個まで：%d'%len(lib.LAMP)   # ゲームの上限
 for i,l in enumerate(lib.LAMP): L=bpy.data.lights.new(f'lamp{i}','SPOT'); L.energy=l['e']; L.color=l['c']; L.spot_size=min(math.radians(l['a']*2),3.1); L.spot_blend=.6; L.shadow_soft_size=.06; o=bpy.data.objects.new(f'lamp{i}',L); o.location=l['p']; o.rotation_euler=Vector(l['d']).to_track_quat('-Z','Y').to_euler(); bpy.context.collection.objects.link(o)
 np.savez(f'{S}/geo.npz',**{f'{k}|{a}':v for k,d in out.items() for a,v in d.items()})
+mvz={}
+for nm,D_ in lib.MV.items():      # 動く物：焼かずに そのまま 書き出す
+    for m,L in D_.items():
+        n=0; F=[]
+        for d in L: F.append(d['F']+n); n+=len(d['P'])
+        U=np.concatenate([d['U'] for d in L]); U=U/D[J[m][0]][0] if m in J else U
+        for a,x in (('P',np.concatenate([d['P'] for d in L])),('N',np.concatenate([d['N'] for d in L])),('U',U),('T',np.concatenate([d['T'] for d in L])),('E',np.concatenate([np.broadcast_to(d['E'],(len(d['P']),)) for d in L]))): mvz[f'{nm}|{m}|{a}']=np.asarray(x,'f4')
+        mvz[f'{nm}|{m}|F']=np.concatenate(F).astype('u4')
+np.savez(f'{S}/mv.npz',**mvz)
 bz={}
 for n,L in brk.items():
     for i,(name,V,N,U,F) in enumerate(L): [bz.__setitem__(f'{n}|{i}|{name}|{a}',x) for a,x in zip('PNUF',(V.astype('f4'),N.astype('f4'),U.astype('f4'),F.astype('u4')))]

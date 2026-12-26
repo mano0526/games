@@ -2,7 +2,7 @@
 import glob, json, os
 from PIL import Image
 os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/../salvage'); L = {512: [], 1024: []}; n = 0; sz = {512: 0, 1024: 0, 0: 0}
-for f in sorted(sum((glob.glob(d + 'tex/*.*') for d in ('', 's2/', 's3/')), [])):
+for f in sorted(sum((glob.glob(d + 'tex/*.*') for d in ('', 's2/', 's3/', 's4/', 's5/', 's9/')), [])):
     im = Image.open(f); d, b = os.path.split(f); sz[0] += os.path.getsize(f)
     for m in L:
         if im.width <= m: sz[m] += os.path.getsize(f); continue

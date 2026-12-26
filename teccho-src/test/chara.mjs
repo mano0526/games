@@ -1,0 +1,5 @@
+// 性格ごとの 強さ：1対1で ふつうの考え（性格なし）と 戦わせる（使い方：node chara.mjs 試合数 強さ 戦場,…）
+import fs from 'fs';import {Game} from '../web/game.js';import {CH,NIL} from '../web/chara.js';const N=+process.argv[2]||6,lv=+(process.argv[3]||1);
+const T={};for(const mp of(process.argv[4]||'world,yard,slope').split(',')){const G=new Game(JSON.parse(fs.readFileSync((process.env.TC||"/home/user/games/teccho")+`/${mp}.json`)));
+for(const nm of(process.argv[5]||Object.keys(CH).join(',')).split(',')){let k=0,d=0,r=0,n=0,g=0;let th=0;G.ev=(q,e)=>{if(q==='throw'&&e.m===G.men[1])th++;if(q==='kill'&&e.by&&e.by!==e.e){if(e.by===G.men[1]){k++;if(e.boom)g++}else d++;r+=e.d||0;n++}};for(let i=0;i<N;i++){G.start({n:1,mode:'kill',lv,time:180,lim:0,demo:1});G.men[0].ch=NIL;G.men[1].ch=CH[nm];for(let j=0;j<181*60&&G.st!=='over';j++)G.step(1/60)}const t=T[nm]=T[nm]||[0,0,0,0,0,0];[k,d,r,n,g,th].forEach((v,i)=>t[i]+=v)}}
+let ng=0;for(const nm in T){const [k,d,r,n,g,th]=T[nm],q=k/Math.max(1,d);const ok=q>.6&&q<1.6;if(!ok)ng++;console.log(ok?'○':'×',nm,CH[nm].t,`倒${k} 倒され${d} 比${q.toFixed(2)} 平均${(r/n).toFixed(0)}m 爆発${g} 投げた${th}`)}process.exit(ng?1:0)

@@ -419,11 +419,11 @@ def bounds3():
             for q in np.linspace(-2.3,2.3,19): seg((x,y+q,.25),(x,y+q,2.55),.011,'steel',(.42,.44,.44),6)
             box((x-s*.05,y,1.42),(.03,1.3,.42),'paint',(.62,.09,.05),.006,lm=False)
         solid((s*(XB+.25),0,4),(.3,56,9))
-def house(x,y,w,d,h,yaw,t):
+def house(x,y,w,d,h,yaw,t,wm='plaster',rm=None):
     with at(T(x,y,0,yaw),lm=True,dens=.16,far=True):
-        box((0,0,h/2),(w,d,h),'plaster' if t%3 else 'siding',[(.85,.82,.75),(.78,.72,.62),(.66,.60,.52)][t%3],.02,skip='b',step=5); r=d*.30
-        for s in(-1,1): P=np.array([[(a,s*(d/2+.6)*b,h+r*(1-b)-.02) for a in(-w/2-.5,0,w/2+.5)] for b in(0,1)]); patch('corr' if t%2 else 'hull',P,P[...,:2],[(.09,.095,.105),(.15,.062,.042),(.10,.11,.12)][t%3],0,None,(w,d*.6),flip=s>0); patch('plank',P-[0,0,.06],P[...,:2],(.3,.28,.26),0,None,(w,d*.6),flip=s<0)
-        for s in(-1,1): P=np.array([[(s*w/2,b*d/2,h+v*r*(1-abs(b))) for b in(-1,0,1)] for v in(0,1)]); patch('plaster',P,P[...,1:],(.75,.70,.62),0,np.broadcast_to(np.array([s,0.,0]),P.shape),(d,r),flip=s<0)
+        box((0,0,h/2),(w,d,h),wm if t%3 else 'siding',[(.85,.82,.75),(.78,.72,.62),(.66,.60,.52)][t%3],.02,skip='b',step=5); r=d*.30
+        for s in(-1,1): P=np.array([[(a,s*(d/2+.6)*b,h+r*(1-b)-.02) for a in(-w/2-.5,0,w/2+.5)] for b in(0,1)]); patch(rm or('corr' if t%2 else 'hull'),P,P[...,:2],[(.95,.97,1.),(1.35,1.,.86),(.8,.84,.9)][t%3] if rm else [(.09,.095,.105),(.15,.062,.042),(.10,.11,.12)][t%3],0,None,(w,d*.6),flip=s>0); patch('plank',P-[0,0,.06],P[...,:2],(.3,.28,.26),0,None,(w,d*.6),flip=s<0)
+        for s in(-1,1): P=np.array([[(s*w/2,b*d/2,h+v*r*(1-abs(b))) for b in(-1,0,1)] for v in(0,1)]); patch(wm,P,P[...,1:],(.75,.70,.62),0,np.broadcast_to(np.array([s,0.,0]),P.shape),(d,r),flip=s<0)
         for s in(-1,1):
             for i in range(int(w/2.6)):
                 for j in range(int(h/2.7)): q=(-w/2+1.5+i*2.6,s*(d/2+.02),1.5+j*2.7); box(q,(1.4,.05,1.1),'glass2',(.06,.07,.08),.01,lm=False); box((q[0],q[1]+s*.03,q[2]-.6),(1.6,.10,.08),'plank',(.6,.56,.5),.01,lm=False)
@@ -440,6 +440,13 @@ def far3():
     for i,R in enumerate(Rr): u=i/(len(Rr)-1); z=hh*(np.sin(u*math.pi*.5)**1.3)*(1+.07*np.sin(TH*23+i*.7)+.05*np.sin(TH*41-i*.9))+r.normal(0,1.15,len(TH))*(u>0); z[-1]=z[0]; P.append(np.c_[R*np.cos(TH)*1.12,R*np.sin(TH),z-2])
     P=np.array(P); c=np.array([.105,.15,.075])*(r.uniform(.45,1.35,P.shape[:2])[...,None]); 
     with at(lm=False,far=True): patch('dirt',P[:, ::-1],P[:, ::-1,:2]*.05,c[:, ::-1].reshape(-1,3),0,None,None)
+def roofs():   # 貨車の 屋根と コンテナの 上へ：はしご 9本と、となりの 屋根へ 渡る 板
+    B=FL+2.18+.40; K=FL+.02+2.59
+    def lad(x,y,s,h,w): rungs((x,y+s*(w+.16)),(0,s),.25,h+.02,.75); climb((x,y+s*(w+.60),0),(x,y+s*(w-.95),h))
+    lad(-19.4,TR[1],1,K,1.25); lad(-9.65,TR[2],-1,B,1.28); lad(-21.65,TR[0],-1,B,1.28); lad(-28.35,TR[0],1,B,1.28)      # 西
+    lad(27.6,TR[2],-1,K,1.25); lad(11.25,TR[2],1,B,1.28); lad(15.25,TR[0],1,B,1.28); lad(18.55,TR[3],-1,B,1.28); lad(2.25,TR[3],1,B,1.28)   # 東
+    for q in(-.24,.24): c=rng.uniform(.75,1.); box((10.4,TR[3]+q,B+.03),(3.0,.44,.05),'plank',(c,c*.95,c*.88),.006,step=.8)
+    solid((10.4,TR[3],B+.03),(3.0,.95,.06))
 def build():
     ground(); platform(); stationh(); bridge(); shed(); signalbox(); coalstage(); watertower(-36.8,18.6); goods(); bounds3(); far3(); weeds()
     # 貨車の ならび
@@ -447,6 +454,7 @@ def build():
     flatcar(-21.4,TR[1],BLU,'KAIRYU','id1'); boxcar(-8.4,TR[1],OLD,True,1,0); plankway(-8.4,TR[1],1); plankway(-8.4,TR[1],-1); gondola(13.6,TR[1],BLKW,'log'); tanker(27.,TR[1],SIL)
     tanker(-28.4,TR[2],SIL); boxcar(-13.,TR[2],GRNW,False,0,0); boxcar(14.6,TR[2],BLKW,False,1,0); plankway(14.6,TR[2],1); plankway(14.6,TR[2],-1); flatcar(25.6,TR[2],ORG,'OSTMARE','id2')
     loco(-19.6,TR[3],VER,CRM); gondola(-6.6,TR[3],BLKW,'log'); boxcar(5.6,TR[3],OLD,True,0,0); boxcar(15.2,TR[3],OLD,False,0,0); gondola(26.6,TR[3],GRNW,'coal')
+    roofs()
     # 通路の 遮蔽物
     tie_pile(-15.4,-5.45,0,5); tie_pile(6.6,-5.5,.05,7,4); tie_pile(-21.6,4.5,0,7,4); tie_pile(19.8,-.5,.04,5); tie_pile(39.4,3.,1.571,7,5); tie_pile(-39.6,-3.2,1.571,7,5)
     for x in(-4.,-5.2,-6.4): wheels(x,TR[2]); solid((x,TR[2],.5),(.9,1.4,1.0))

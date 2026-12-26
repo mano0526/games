@@ -49,6 +49,7 @@ const SKILLS = {
   skate: { n: 'つるつる アタック', type: 'dash', pow: 2.7, cd: 7, el: 'ice' }, blizz: { n: 'ふぶきの 羽ばたき', type: 'breath', pow: 3, cd: 11, el: 'ice', slow: 3 }, stomp: { n: 'じひびき', type: 'pound', pow: 2.7, cd: 11, el: 'earth', r: 7 }, stove: { n: 'まんまる 火の玉', type: 'shot', pow: 3.4, cd: 10, el: 'fire', n2: 1, big: 1, burn: 1 },
   magma: { n: 'マグマ もぐり', type: 'rain', pow: 1.5, cd: 10, el: 'fire', n2: 4, burn: 1 }, claws: { n: 'はがねの つめ', type: 'melee', pow: 3.8, cd: 9, el: 'earth', arc: 1, r: 4.5 }, thunder: { n: '竜の いかずち', type: 'rain', pow: 1.7, cd: 11, el: 'bolt', n2: 5, stun: .6 }, steam: { n: 'ゆけむり', type: 'heal', pow: .45, cd: 26, el: 'water' }, soot: { n: 'すみの かぜ', type: 'shot', pow: 1, cd: 9, el: 'fire', n2: 5, fan: 1, burn: 1 },
   cloud: { n: 'おおなみ', type: 'breath', pow: 3.6, cd: 11, el: 'water' }, starfall: { n: 'ながれ星', type: 'rain', pow: 1.6, cd: 11, el: 'none', n2: 6 }, rainbow: { n: 'にじの はね', type: 'shot', pow: 1, cd: 9, el: 'leaf', n2: 9, fan: 1 }, quake: { n: 'おおつの ドーン', type: 'pound', pow: 3.2, cd: 12, el: 'earth', r: 8 }, grove: { n: '森の めぐみ', type: 'heal', pow: .5, cd: 22, el: 'leaf' }, pincer: { n: 'おおばさみ', type: 'melee', pow: 4.2, cd: 10, el: 'earth', arc: 1, r: 5 },
+  futon: { n: 'ふとん むし', type: 'pound', pow: .8, cd: 13, el: 'none', sleep: 3, r: 4.5 }, andon: { n: 'きつね火', type: 'shot', pow: 1.1, cd: 9, el: 'fire', n2: 5, fan: 1, burn: 1 }, aurora: { n: 'オーロラの 帯', type: 'breath', pow: 3, cd: 10, el: 'bolt', slow: 2 }, kagari: { n: 'かがり火', type: 'rain', pow: 1.7, cd: 11, el: 'fire', n2: 6, burn: 1 },
   avalanche: { n: 'なだれ', type: 'rain', pow: 2, cd: 12, el: 'ice', n2: 6, slow: 2 }, erupt: { n: '大ふんか', type: 'rain', pow: 2.1, cd: 12, el: 'fire', n2: 7, burn: 1 }, ropes: { n: '千本の綱', type: 'rain', pow: 2.2, cd: 11, el: 'none', n2: 8, stun: .8 }
 };
 
@@ -95,6 +96,11 @@ sp('oohasami', 'オオハサミ', 'earth', 2, { st: [240, 38, 36, 7], temper: 2,
 sp('yukioroshi', 'ユキオロシ', 'ice', 3, { st: [320, 36, 40, 6.4], temper: 2, w: { haul: 4, water: 3 }, boss: 3, sk: 'avalanche', rk: 1510, size: 2.1, ride: 'run', rideSpd: 15, drop: {}, d: 'シンシン島の ヌシ。くしゃみで 山の 雪が ぜんぶ 落ちる。' });
 sp('funkazan', 'フンカザン', 'fire', 4, { st: [310, 41, 38, 6.6], temper: 2, w: { fire: 4, mine: 4 }, boss: 4, sk: 'erupt', rk: 1540, size: 2.1, ride: 'run', rideSpd: 16, drop: {}, d: 'グラグラ島の ヌシ。頭の 火山は きげんの 目じるし。' });
 sp('tsunagami', 'ツナガミ', 'none', 5, { st: [340, 50, 42, 9], temper: 2, w: { hand: 4, bolt: 4, haul: 4 }, boss: 5, fly: 1, sk: 'ropes', rk: 1600, size: 2, ride: 'fly', rideSpd: 24, drop: {}, d: '島と 島を つないでいた 綱の 神さま。からまって 自分を わすれていた。' });
+// 夜にだけ 出る（番号は うしろに 足す。ならびを 変えない）
+sp('futomonga', 'フトモンガ', 'none', 0, { st: [68, 13, 15, 5.4], temper: 0, w: { hand: 1, haul: 1 }, night: 2, fly: 1, ranch: 'fur', sk: 'futon', rk: 100, size: .9, drop: { fur: 2, fiber: 2 }, d: 'おなかの 皮は、ほした ふとんの においが する。つつまれた 相手は 朝まで 起きない。' });
+sp('andongitsune', 'アンドンギツネ', 'fire', 2, { st: [94, 30, 17, 8.8], temper: 0, w: { fire: 2, haul: 1 }, night: 2, sk: 'andon', rk: 640, size: 1.05, drop: { g_fire: 2, fur: 2 }, d: 'しっぽの あんどんで 砂漠の 旅人を 送る。道を まちがえても 気にしない。' });
+sp('oorarakko', 'オーロラッコ', 'bolt', 3, { st: [126, 31, 27, 5.4], temper: 1, w: { bolt: 3, water: 2 }, night: 2, fly: 1, sk: 'aurora', rk: 990, size: 1.15, drop: { g_bolt: 3, crystal: 1 }, d: '空に うかんで 貝を わる。背中の 光が 空に うつると、オーロラに なると いう。' });
+sp('kagariga', 'カガリガ', 'fire', 5, { st: [120, 44, 26, 8.2], temper: 1, w: { fire: 4, bolt: 2 }, night: 2, fly: 1, sk: 'kagari', rk: 1390, size: 1.3, drop: { star: 2, g_fire: 4 }, d: '羽の もようは 消えない かがり火。灯りを 見ると、仲間だと 思って あいさつに 来る。' });
 const NWILD = SPL.filter(k => SP[k].boss === undefined);
 
 // 道具。lv = 作れる 自分のレベル

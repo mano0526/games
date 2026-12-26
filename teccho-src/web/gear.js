@@ -51,3 +51,45 @@ export class NadeView{constructor(g){this.g=g;this.m=new Map();this.free={f:[],s
  step(L,dt){for(const n of L){let o=this.m.get(n.id);if(!o){o=this.free[n.k].pop();if(!o){o=nadeGroup(this.g,n.k,false);o.pin.visible=false;this.g.st.add(o);o.tw.forEach(t=>this.g.shD.add(t))}o.visible=true;o.tw.forEach((t,i)=>t.visible=true);o.k=n.k;o.ax=new T.Vector3(rnd(-1,1),rnd(-.4,.4),rnd(-1,1)).normalize();this.m.set(n.id,o)}o.position.set(n.x,n.y,n.z);const v=Math.hypot(n.vx,n.vy,n.vz);if(!n.rest){if(n.nb&&Math.abs(n.vy)<.8){o.ax.set(n.vz,0,-n.vx).normalize();if(o.ax.lengthSq()>.5)o.rotateOnWorldAxis(o.ax,v/.034*dt)}else o.rotateOnWorldAxis(o.ax,dt*(6+v*.6))}o.used=1}
   for(const [i,o] of this.m){if(!o.used){o.visible=false;o.tw.forEach(t=>t.visible=false);this.free[o.k].push(o);this.m.delete(i)}else o.used=0}}
 }
+// 旗取り：竿と 風にゆれる 布。持っている人の 背中に つく（自分の時は 見せない）
+export class FlagView{constructor(g){this.g=g;this.o=null}
+ mk(){const g=this.g;this.o=[0,1].map(t=>{const o=new T.Group();const P={steel:pack([[new T.CylinderGeometry(.018,.022,2.35,14),tr(0,1.175,0)],[new T.SphereGeometry(.036,14,10),tr(0,2.37,0)]]),blk:pack([[new T.CylinderGeometry(.045,.05,.16,18),tr(0,.09,0)],[new T.CylinderGeometry(.24,.27,.03,28),tr(0,.015,0)]])};o.base=[];for(const m in P){g.bs(P[m]);const e=new T.Mesh(P[m],gunMat(g,'ar',m,false));o.add(e);if(m==='blk')o.base.push(e)}const c=pack([[new T.PlaneGeometry(.92,.58,16,8),tr(.47,2.02,0)]]);g.bs(c);c.boundingSphere.radius=1.5;const q=new T.Mesh(c,gunMat(g,'ar',t?'flr':'flb',false));q.p0=c.attributes.pos.array.slice();o.add(q);o.q=q;g.st.add(o);return o})}
+ rm(){if(this.o){for(const o of this.o){this.g.st.remove(o);o.q.geometry.dispose()}this.o=null}}
+ step(F,me,dt,t,hide){if(!F||!F.F.length){this.rm();return}if(!this.o)this.mk();F.F.forEach((f,i)=>{const o=this.o[i],m=f.by;o.visible=!(m&&m===me&&!hide);for(const b of o.base)b.visible=!m;if(m){const s=Math.sin(m.yaw),c=Math.cos(m.yaw);o.position.set(m.x+s*.24,m.y+.05-(m.cr||0)*.45,m.z+c*.24);o.rotation.set(0,m.yaw+Math.PI*.5,-.12)}else{o.position.set(f.x,f.y,f.z);o.rotation.set(f.st===2?.28:0,i*2+.6,f.st===2?.2:0)}
+   if(!o.visible)return;const v=m?Math.min(1.6,Math.hypot(m.vx,m.vz)*.3+.5):.8,a=o.q.geometry.attributes.pos,n=o.q.geometry.attributes.nor,p=o.q.p0;for(let k=0;k<a.count;k++){const x=p[k*3],y=p[k*3+1],u=x/.92,w=7.4*u-t*5.2*v+i*2+y*1.4,A=.085*u*v;a.setXYZ(k,x-.05*u*u,y-.05*u*u/v+Math.sin(w*.7)*.012*u,Math.sin(w)*A);const d=-Math.cos(w)*A*8,l=Math.hypot(d,1);n.setXYZ(k,d/l,.05,1/l)}a.needsUpdate=n.needsUpdate=true})}}
+// 人数で せまくした時の しきり：行けない所が ひと目で 分かる 本物の 壁（どこに 立てるかは fence.js の plan）
+// 絵は 場所と 同じ 材質。赤白の 板と 橙の 警告灯は どの戦場でも 同じ ＝「ここから先は 行けない」の しるし
+const HOA={dock:[.56,.63,.66],slope:[.80,.80,.76]},COT=[[.52,.20,.13],[.17,.29,.40],[.24,.37,.30],[.55,.40,.16],[.42,.42,.41]];
+class Mb{constructor(){this.P=[];this.N=[];this.U=[];this.C=[];this.I=[]}
+ // 4点（外から見て 左回り）。e＝かどの すれ
+ q(a,b,c,d,col,e=0,us=.5,uo=0,nn){const A=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],B=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];let n=[A[1]*B[2]-A[2]*B[1],A[2]*B[0]-A[0]*B[2],A[0]*B[1]-A[1]*B[0]];const l=Math.hypot(...n)||1;n=n.map(v=>v/l);const m=n.map(Math.abs),k=m[1]>m[0]&&m[1]>m[2]?1:m[0]>m[2]?0:2,o=this.P.length/3;for(const p of[a,b,c,d]){this.P.push(...p);this.N.push(...(nn||n));const u=k===1?[p[0],p[2]]:k===0?[p[2],p[1]]:[p[0],p[1]];this.U.push(u[0]*us+uo,u[1]*us+uo*.37);this.C.push(col[0]*255,col[1]*255,col[2]*255,e*255)}this.I.push(o,o+1,o+2,o,o+2,o+3)}
+ // F＝枠 {o 原点, t, n}：u 横・y 上・v 奥
+ box(F,u0,u1,y0,y1,v0,v1,col,c=.012,us=.5,uo=0){const w=(u,y,v)=>[F.o[0]+F.t[0]*u+F.n[0]*v,y,F.o[1]+F.t[1]*u+F.n[1]*v];const L=[[u0,u1],[y0,y1],[v0,v1]];const P=(s,ax)=>{const r=[0,1,2].map(i=>i===ax?L[i][s[i]]:L[i][s[i]]+(s[i]?-c:c));return w(...r)};
+  for(let ax=0;ax<3;ax++){const b=(ax+1)%3,d=(ax+2)%3;for(const s of[0,1]){const K=(p,q)=>{const r=[0,0,0];r[ax]=s;r[b]=p;r[d]=q;return P(r,ax)};s?this.q(K(0,0),K(1,0),K(1,1),K(0,1),col,0,us,uo):this.q(K(0,0),K(0,1),K(1,1),K(1,0),col,0,us,uo)}
+   // かどの 面とり（ax に そった 4本）
+   for(const s of[0,1])for(const r of[0,1]){const K=(e,f)=>{const v=[0,0,0];v[ax]=e;v[b]=s;v[d]=r;return P(v,f)};const e0=[0,0,0],V=(e,f)=>{const p=[0,0,0].map((_,i)=>0);p[ax]=e;p[b]=s;p[d]=r;const g=[0,1,2].map(i=>i===f?L[i][p[i]]:L[i][p[i]]+(p[i]?-c:c));return w(...g)};const a=V(0,b),a1=V(1,b),z1=V(1,d),z=V(0,d);(s^r)?this.q(a,z,z1,a1,col,.8,us,uo):this.q(a,a1,z1,z,col,.8,us,uo)}}}
+ geo(){const g=new T.BufferGeometry(),f=(n,a,k)=>g.setAttribute(n,new T.BufferAttribute(new Float32Array(a),k));f('pos',this.P,3);f('nor',this.N,3);f('uv',this.U,2);g.setAttribute('tint',new T.BufferAttribute(new Uint8Array(this.C),4,true));g.setIndex(this.I);return g}}
+export class FenceView{constructor(g){this.g=g;this.o=[];this.k=''}
+ set(fp){const k=(fp||[]).map(p=>[p.x,p.z,p.lo].map(v=>v.toFixed(1))).join('|');if(k===this.k)return;this.k=k;const g=this.g;for(const m of this.o){g.st.remove(m);if(m.userData.tw)g.shS.remove(m.userData.tw);m.geometry.dispose()}this.o=[];
+  const B={};const mb=(m,s)=>{const q=m+s;return B[q]||(B[q]=Object.assign(new Mb,{m}))};const R=[.66,.10,.07],W=[.86,.85,.80],lp=[];
+  for(const p of fp||[]){const F={o:[p.x,p.z],t:[p.tx,p.tz],n:[p.nx,p.nz]},s=p.nx*2+p.nz,h=p.w/2,rn=i=>{const x=Math.sin(p.n*12.9898+i*78.233)*43758.5453;return x-Math.floor(x)},lo=p.lo-.04,hi=p.hi;let bv=-.045;
+   if(p.k==='s'){const M=mb('marb',s),c=Math.max(1,Math.round((hi-lo)/.95)),H=(hi-lo)/c;for(let r=0;r<c;r++){const of=r&1?p.w*.5:0,t=.80+rn(r)*.20,col=[t,t*.985,t*.95],j=rn(r+9)*.05;M.box(F,-h+.012,h-.012,lo+r*H+.012,lo+(r+1)*H-.006,j,p.d-rn(r+5)*.05,col,.035,.42,rn(r+20)*7)}bv=-.05}
+   else if(p.k==='c'){const M=mb('paint',s),col=COT[Math.floor(rn(1)*COT.length)],dk=col.map(v=>v*.8),d=p.d;
+    for(const u of[-h+.01,h-.17])M.box(F,u,u+.16,lo,hi,0,.16,col);M.box(F,-h+.17,h-.17,lo+.03,lo+.19,.01,.11,dk);M.box(F,-h+.17,h-.17,hi-.13,hi-.02,.01,.11,dk);
+    const rib=(u0,u1,y0,y1,f,flip)=>{const n=Math.max(2,Math.round((u1-u0)/.278)),w=(u1-u0)/n;for(let i=0;i<n;i++){const a=u0+i*w,X=[[a,0],[a+w*.27,0],[a+w*.5,.036],[a+w*.77,.036],[a+w,0]];for(let j=0;j<4;j++){const A=f(X[j][0],X[j][1]),C=f(X[j+1][0],X[j+1][1]);const P=(q,y)=>[q[0],y,q[1]];flip?M.q(P(A,y0),P(C,y0),P(C,y1),P(A,y1),col):M.q(P(C,y0),P(A,y0),P(A,y1),P(C,y1),col)}}};
+    const at=(u,v)=>[F.o[0]+F.t[0]*u+F.n[0]*v,F.o[1]+F.t[1]*u+F.n[1]*v];rib(-h+.16,h-.16,lo+.15,hi-.1,(u,q)=>at(u,.03+q),0);
+    if(d>1){for(const u of[-h+.01,h-.17])M.box(F,u,u+.16,lo,hi,d-.16,d,col);rib(-h+.16,h-.16,lo+.05,hi-.05,(u,q)=>at(u,d-.03-q),1);for(const e of[-1,1])M.box(F,e<0?-h+.04:h-.09,e<0?-h+.09:h-.04,lo+.05,hi-.04,.14,d-.14,col)}
+    M.box(F,-h+.02,h-.02,hi-.05,hi-.012,.02,d-.02,dk,.006)}
+   else{const M=mb('paint',s),t=HOA[g.C.map]||HOA.dock,z=.94+rn(2)*.1,col=t.map(v=>Math.min(1,v*z)),st=[.34,.35,.35],n=6,w=(p.w-.08)/n;for(let i=0;i<n;i++){const a=-h+.04+i*w;M.box(F,a+.004,a+w*.78,lo+.05,hi-.05,.03,.06,col,.008,.5,rn(3)*7);M.box(F,a+w*.74,a+w,lo+.05,hi-.05,.05,.07,col.map(v=>v*.88),.004,.5,rn(3)*7)}
+    M.box(F,-h-.01,h+.01,lo+.03,hi-.03,.058,.075,col.map(v=>v*.8),.002);M.box(F,-h-.035,-h+.045,lo,hi+.04,.0,.13,st);M.box(F,-h,h,hi-.09,hi-.02,.01,.12,st);M.box(F,-h,h,lo+.02,lo+.12,.01,.12,st);M.box(F,-h,h,(lo+hi)/2,(lo+hi)/2+.06,.07,.13,st)}
+   // 赤白の 板：目の高さの 少し下
+   {const M=mb('paint',s),y=Math.min(p.lo+1.28,hi-.55),H=.30,L=p.w-(p.k==='c'?.36:.02),n=Math.max(2,Math.round(L/.34)),w=L/n,at=(u,Y)=>[F.o[0]+F.t[0]*u+F.n[0]*(bv-.014),Y,F.o[1]+F.t[1]*u+F.n[1]*(bv-.014)];M.box(F,-L/2,L/2,y-.015,y+H+.015,bv-.012,bv+.05,[.5,.5,.48],.004);
+    const cl_=u=>Math.max(-L/2,Math.min(L/2,u));for(let i=-1;i<n;i++){const a=-L/2+i*w,c=(i&1)?R:W;const u0=cl_(a),u1=cl_(a+w),u2=cl_(a+w*2),u3=cl_(a+w);if(u1<=u0&&u2<=u3)continue;/* 斜め：下 a〜a+w、上 a+w〜a+2w */M.q(at(u1,y),at(u0,y),at(Math.max(u0,cl_(a+w)),y+H),at(u2,y+H),c,0,.5,0,[-F.n[0],0,-F.n[1]])}}
+   if(p.k==='c'||p.n%2===0)lp.push([new T.CylinderGeometry(.045,.05,.09,14),tr(p.x+p.nx*(bv+.02),Math.min(p.lo+1.28,hi-.55)+.375,p.z+p.nz*(bv+.02))])}
+  for(const q in B){const e=B[q].geo();g.bs(e);this.o.push(g.add(e,g.wmat(B[q].m,'pv',true)))}
+  if(lp.length){const e=pack(lp);g.bs(e);const m=new T.Mesh(e,gunMat(g,'ar','dot',false));g.st.add(m);this.o.push(m)}
+  g.bakeLights();g.re=1}}
+
+// 通りぬける 電車（形は 場所の mv_train__〜）。前の 灯りも つれて 走る
+export class TrainView{constructor(g){this.g=g;this.o=null;const M=[];for(const n in g.geo){const k=n.replace(/~\d+$/,'');if(!k.startsWith('mv_train__'))continue;M.push([g.geo[n],k.slice(10)])}if(!M.length)return;const o=this.o=new T.Group();for(const [e,m] of M){const q=new T.Mesh(e,g.wmat(m,'pv',true));q.frustumCulled=false;o.add(q)}o.visible=false;g.st.add(o)}
+ step(G,ph,fx,dt){const o=this.o;if(!o)return;const q=ph.C.train,on=G.trX!=null&&G.tdP===2;o.visible=on;if(!on)return;const s=G.trK?-1:1;o.position.set(G.trX,0,-q.y[G.trK]);o.rotation.y=G.trK?Math.PI:0;const x=G.trX+s*2.5;if(dt>0&&Math.abs(G.trX)<q.x+14)fx.light(new T.Vector3(x,1.5,-q.y[G.trK]),new T.Vector3(5.5,5.0,4.2),13,.09)}}
