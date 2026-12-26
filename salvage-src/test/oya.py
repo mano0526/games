@@ -10,6 +10,7 @@ with sync_playwright() as p:
     g.evaluate("()=>{for(let i=0;i<75;i++)__sv.step(1/60)}"); shot('0in') if not os.environ.get('NOIN') else 0
     if os.environ.get('IN'): g.evaluate("()=>{for(let i=0;i<60;i++)__sv.step(1/60)}"); shot('0in2'); print(errs[:3]); b.close(); sys.exit()
     if v == 5: L = [('1line', 'b.st===1&&b.rd===0&&b.n>4'), ('2ring', 'b.st===1&&b.rd===1&&b.n>7&&b.t>2'), ('3tired', 'b.st===2&&b.t>1')]
+    elif v == 6: L = [('1up', 'b.st===1&&b.t>.7'), ('2slam', 'b.st===2&&b.t>.12'), ('3tired', 'b.st===3&&b.t>1')]
     else: L = [('1st1', 'b.st===1&&b.t>.6'), ('2st2', 'b.st===2&&b.t>.12' if v != 3 else "S.S.filter(q=>!q.dud).length>4"), ('3tired', ('b.st===3' if v != 3 else 'b.st===4') + '&&b.t>1.2')]
     for n, c in L:
         r = g.evaluate("c=>{const S=__sv.sim,f=new Function('b','S','return '+c);for(let i=0;i<2600;i++){__sv.step(1/60);const b=S.boss,s=S.P[S.me];if(!b)return 'いない';if(f(b,S)&&Math.hypot(b.p.x-s.p.x,b.p.z-s.p.z)<(b.k===7?22:14))return [b.st,+(b.hp/b.mx).toFixed(2),+S.t.toFixed(0)]}return 'こない '+[S.boss.st,S.boss.rd,S.boss.n,S.boss.t]}", c); print(n, r); shot(n)

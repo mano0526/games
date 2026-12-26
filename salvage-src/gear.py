@@ -384,6 +384,83 @@ for z in (1, -1): g.grid(72, 7, lambda u, v, z=z: (lambda a, r, y: (math.sin(a) 
 twist(g, .037, .005, .160, .0065, [NV, (.2, .3, .7)], k=6, n=50)
 for s in (-1, 1): g.tube([(0, .160, .044), (s * .028, .182, .056), (s * .046, .164, .058), (s * .026, .150, .054), (0, .158, .046)], .0055, 'cloth', NV, n=6); g.tube([(0, .158, .046), (s * .014, .13, .062), (s * .022, .10, .088)], .0052, 'cloth', NV, n=6); g.lathe([(0, -.002), (.0105, -.001), (.0095, .003), (0, .005)], 'enam', (.02, .02, .025), n=14, R=rotX(1.45), T=(s * .032, .258, .0835))
 g.tube([(math.sin(a_) * .026, .234 - .012 * math.cos(a_ * 1.2), .0885 - abs(math.sin(a_)) * .003) for a_ in np.linspace(-1.1, 1.1, 9)], .0032, 'enam', (.02, .02, .025), n=6)
+# --- 豪華な きがえ（2026-12-26）。o_〜＝かざり（座標は 体の 立ち姿そのまま。原点は 足もと）、h_〜＝かぶりもの
+GB = (1.7, 1.62, 1.45)
+def fan(g, pts, w, m, c, th=.004, up=(0, 0, 1), n=8):  # 平たい 刃・角（先細り）。pts＝まん中の線、w＝はばの 半分
+    P = np.array(pts, float); D = np.gradient(P, axis=0); D /= np.linalg.norm(D, axis=1)[:, None] + 1e-9; U = np.array(up, float); X = np.cross(U, D); X /= np.linalg.norm(X, axis=1)[:, None] + 1e-9; N = np.cross(D, X); k = len(P) - 1
+    g.grid(n, k, lambda u, v: (lambda i, a: P[i] + X[i] * math.cos(a) * w[i] + N[i] * math.sin(a) * min(th, w[i] * .8 + .0004))(int(round(v * k)), u * TW), m, c, uvs=(1, 1))
+def gem(g, b, d, r=.0125, m='gold'):  # 灯り玉を はめた 台
+    d = np.array(d, float); d /= np.linalg.norm(d); y = np.array([0, 1, 0]); x = np.cross(y, d) if abs(d[1]) < .95 else np.array([1., 0, 0]); x /= np.linalg.norm(x); R = np.stack([x, d, np.cross(x, d)], 1)
+    g.lathe([(r * 1.05, -.004), (r * 1.38, -.001), (r * 1.34, .003), (r * 1.02, .006)], m, GB, n=16, R=R, T=np.array(b, float)); g.lathe([(math.cos(t_) * r, math.sin(t_) * r) for t_ in np.linspace(-.4, 1.55, 8)], 'roe', GL, n=14, R=R, T=np.array(b, float) + d * .002)
+def curl(c, r, a0, a1, s=1, n=14, z=0): return [(c[0] + math.cos(a_) * r * (1 - .62 * u), c[1] + math.sin(a_) * r * (1 - .62 * u) * s, z) for u, a_ in zip(np.linspace(0, 1, n), np.linspace(a0, a1, n))]
+g = new('o_shime')  # しめ縄：腰の 太い縄と 紙の しで・ふさ
+twist(g, .172, .0125, .695, .0165, [NT, (.80, .62, .40), (1, .86, .64)], k=15, n=180, m='rope')
+for a, L_ in ((-.62, 4), (.62, 4), (-1.75, 3), (1.75, 3), (2.75, 4), (-2.75, 4)):
+    b = np.array([math.sin(a) * .190, .686, math.cos(a) * .190]); o = np.array([math.sin(a), 0, math.cos(a)]); t = np.array([math.cos(a), 0, -math.sin(a)])
+    for i in range(L_):  # 紙を 折った 稲妻の形
+        s_ = 1 if i % 2 else -1; q = lambda u, v, i=i, s_=s_, b=b, t=t, o=o: b + t * ((u - .5) * .034 + s_ * (v - .5) * .020 - s_ * .002) + o * (.005 + .006 * i + (.004 if i % 2 else 0) + .006 * v) + np.array([0, -.012 - (i + v) * .030, 0])
+        g.grid(2, 2, lambda u, v, q=q: q(1 - u, v), 'cloth', WH, uvs=(.1, .1)); g.grid(2, 2, lambda u, v, q=q, o=o: q(u, v) - o * .0012, 'cloth', WH, uvs=(.1, .1))
+for a in (0, 1.2, -1.2):
+    b = np.array([math.sin(a) * .190, .686, math.cos(a) * .190]); g.tube([b, b + [0, -.03, 0]], .010, 'rope', NT, n=8, scale=.1); ring(g, .011, 0, .003, 'cloth', RD, n=12) if 0 else None
+    for q in range(9): z = q * 2.4; e = np.array([math.cos(z), 0, math.sin(z)]) * .0045 * math.sqrt(q); g.tube([b + e * .6 + [0, -.028, 0], b + e * 1.6 + [0, -.065, 0], b + e * 2.4 + [math.sin(a) * .006, -.105 - .006 * math.sin(q * 5), math.cos(a) * .006]], [.0042, .0038, .0022], 'rope', (1, .88, .66), n=5, scale=.1)
+g = new('o_neck')  # 玉だすき：灯り玉と 金の玉を つないで、左の肩から 腰へ（首に かけると 口の足で 見えない）
+nk = lambda a: np.array([math.sin(a) * (.184 + .010 * math.sin(a)), .880 - .150 * math.sin(a), math.cos(a) * (.158 if math.cos(a) > 0 else .142)])
+for i in range(44):
+    a = i / 44 * TW; p = nk(a); d = np.array([math.sin(a), .1, math.cos(a)])
+    if i % 4 == 2: gem(g, p + d * .004, d, .0145)
+    else: r = .0100 if i % 2 else .0082; g.lathe([(0, -r), (r * .7, -r * .7), (r, 0), (r * .7, r * .7), (0, r)], 'gold', GB, n=10, T=p)
+for h_ in (.0125, -.0125): g.tube([nk(a) + [0, h_, 0] for a in np.linspace(0, TW, 73)], .0030, 'cloth', RD, n=6, cap=False, scale=.1)
+b = nk(1.15) + np.array([.016, -.012, .008]); g.lathe([(0, -.016), (.013, -.010), (.016, 0), (.013, .010), (0, .016)], 'gold', GB, n=14, T=b)
+for q in range(11): z = q * 2.4; e = np.array([math.cos(z), 0, math.sin(z)]) * .0046 * math.sqrt(q); g.tube([b + e * .5 + [0, -.012, 0], b + e * 1.5 + [0, -.05, 0], b + e * 2.3 + [-.004, -.100 - .006 * math.sin(q * 5), .003]], [.0042, .0038, .0022], 'cloth', RD, n=5, scale=.1)
+for nm, s in (('o_kataL', 1), ('o_kataR', -1)):  # 肩当て：三段の 板を 組ひもで つなぐ。腕の向きに そわせる
+    g = new(nm); A0 = np.array([.155 * s, 1.02, 0]); ax = np.array([.160 * s, -.175, -.01]); ax /= np.linalg.norm(ax); up = np.array([.70 * s, .70, 0]); up -= ax * up.dot(ax); up /= np.linalg.norm(up); sd = np.cross(ax, up) * s
+    P_ = lambda l, a, r, A0=A0, ax=ax, up=up, sd=sd: A0 + ax * l + (up * math.cos(a) + sd * math.sin(a)) * r
+    for k in range(3):
+        l0 = -.038 + k * .038; r0 = .073 + k * .0085; W_ = 1.35 - k * .12
+        f = lambda u, v, q=0, l0=l0, r0=r0, W_=W_: P_(l0 + v * .046, (u * 2 - 1) * W_, r0 + v * .012 - q)
+        for q in (0, .0035): g.grid(22, 3, (lambda u, v, q=q, f=f: f(1 - u if (q > 0) == (s > 0) else u, v, q)), 'enam', (.045, .06, .10), uvs=(1, .3))
+        for v in (0, 1): g.tube([f(u, v, .001) for u in np.linspace(0, 1, 25)], .0030, 'gold', GB, n=6, scale=.2)
+        for u in (0, 1): g.tube([f(u, v, .001) for v in np.linspace(0, 1, 4)], .0030, 'gold', GB, n=6, scale=.2)
+        for i in range(9):
+            u = (i + .5) / 9; g.tube([f(u - .018, .22, -.0016), f(u, .62, -.0016), f(u + .018, .22, -.0016)], .0016, 'cloth', RD if i % 2 else (.95, .55, .10), n=5)
+    for a in (-.75, 0, .75): gem(g, P_(-.030, a, .0755), up * math.cos(a) + sd * math.sin(a), .0085)
+g = new('o_hai')  # 光背：背中の 金の輪と うずまく 波。まん中は あけて うしろからでも 前が 見える
+HC = np.array([0, 1.10, -.262]); R0 = .205
+for r, w in ((R0, .0062), (R0 + .016, .0028), (R0 - .014, .0028)): g.tube([HC + [math.cos(t_) * r, math.sin(t_) * r, 0] for t_ in np.linspace(0, TW, 73)], w, 'gold', GB, n=7, cap=False, scale=.2)
+for i in range(12):
+    a = i / 12 * TW + TW / 24; e = np.array([math.cos(a), math.sin(a), 0]); t = np.array([-math.sin(a), math.cos(a), 0]); big = 1.22 if math.sin(a) > .3 else .9
+    for sc, sh in ((1.35 * big, 0), (.85 * big, .026)):  # 波がしら：根もとが 太く、先は とがって まく
+        n = 26; K = []; x_, y_, h_ = -.020 + sh, .004, 1.75
+        for u in np.linspace(0, 1, n): K.append(HC + e * (R0 + y_ * sc) + t * (x_ * sc) + [0, 0, .003 * (sh > 0)]); h_ -= .030 + .26 * u ** 2.2; x_ += math.cos(h_) * .0062; y_ += math.sin(h_) * .0062
+        fan(g, K, [sc * (.0128 * (1 - u) ** .75 + .0006) for u in np.linspace(0, 1, n)], 'gold', GB, th=.0036)
+    if i % 2: gem(g, HC + e * (R0 + .004) + [0, 0, -.006], (0, 0, -1), .0125); gem(g, HC + e * (R0 + .004) + [0, 0, .006], (0, 0, 1), .0095)
+for a in (3.95, 5.47): g.tube([HC + [math.cos(a) * R0, math.sin(a) * R0, .002], HC + [math.cos(a) * .10, math.sin(a) * .12, .03], [math.cos(a) * .05, .93, -.215]], .0048, 'gold', GB, n=7)
+g = new('h_kabu')  # 兜の 前立て：金の 三日月の 角・日輪・吹き返し・首の ひも
+for q, z in ((0, 1), (.009, -1)): g.grid(72, 4, lambda u, v, q=q, z=z: (lambda a: (math.sin(a) * (.166 + .006 * v - q), -.034 + v * (.052 + .020 * max(0, math.cos(a)) ** 2), math.cos(a) * (.166 + .006 * v - q)))(z * u * TW), 'enam', (.045, .06, .10), uvs=(4, .5))
+for y, r, w in ((-.034, .167, .0052), (-.012, .169, .0028)): ring(g, r, y, w, 'gold', GB, n=56)
+g.tube([(math.sin(a) * .1725, .018 + .020 * max(0, math.cos(a)) ** 2, math.cos(a) * .1725) for a in np.linspace(0, TW, 73)], .0050, 'gold', GB, n=7, cap=False, scale=.2)
+for s in (-1, 1):
+    n = 26; fan(g, [(s * (.014 + .150 * math.sin(u * 1.75) - .030 * max(0, u - .7) * 2), .022 + .275 * u ** 1.15, .186 + .020 * u - .035 * u * u) for u in np.linspace(0, 1, n)], [.0008 + .0225 * math.sin(math.pi * (.30 + .70 * u)) ** .75 for u in np.linspace(0, 1, n)], 'gold', GB, th=.0045)
+    fan(g, [(s * (.150 + .060 * u + .012 * math.sin(u * 3)), -.018 + .050 * u, .086 - .030 * u) for u in np.linspace(0, 1, 12)], [.030 * math.sin(math.pi * (.35 + .6 * u)) + .001 for u in np.linspace(0, 1, 12)], 'gold', GB, th=.005, up=(s * .5, .2, 1)); gem(g, (s * .192, .010, .083), (s * .4, .1, 1), .0095)
+g.lathe([(0, 0), (.036, 0), (.039, .004), (.036, .009), (.026, .011), (0, .011)], 'gold', GB, n=30, R=rotX(1.57), T=(0, .034, .186)); gem(g, (0, .034, .199), (0, 0, 1), .019)
+for i in range(16): a = i / 16 * TW; fan(g, [(math.cos(a) * r, .034 + math.sin(a) * r, .188) for r in np.linspace(.036, .062 if i % 2 else .052, 5)], [.0058, .0050, .0038, .0022, .0004], 'gold', GB, th=.003)
+g = new('h_umi')  # 海神の冠：高い 波・三つ又のほこ・珊瑚・灯り玉
+wh = lambda a: .075 + .075 * max(0, math.cos(a)) + .055 * (1 - abs(((a / TW * 8) % 1) - .5) * 2) ** 1.4
+for q, z in ((0, 1), (.008, -1)): g.grid(160, 6, lambda u, v, q=q, z=z: (lambda a: (math.sin(a) * (.161 + .024 * v * v - q), -.045 + v * wh(a), math.cos(a) * (.161 + .024 * v * v - q)))(z * u * TW), 'gold', GB, uvs=(6, .6))
+g.tube([(math.sin(a) * .186, -.045 + wh(a), math.cos(a) * .186) for a in np.linspace(0, TW, 161)], .0052, 'gold', GB, n=7, cap=False, scale=.2); twist(g, .165, .0055, -.044, .0066, [GL, (.75, .75, .75)], k=30, n=180, m='gold'); ring(g, .1668, -.020, .0036, 'gold', GB, n=56)
+for i in range(16):
+    a = i / 16 * TW; r_ = .0085 if i % 2 else .0125; gem(g, (math.sin(a) * .1665, .002, math.cos(a) * .1665), (math.sin(a), .1, math.cos(a)), r_)
+for i in range(8):
+    a = (i + .5) / 8 * TW; b = np.array([math.sin(a) * .181, -.045 + wh(a) * .74, math.cos(a) * .181]); t = np.array([math.cos(a), 0, -math.sin(a)]); y = np.array([0, 1., 0]); g.tube([b + t * x_ + y * y_ + np.array([math.sin(a), 0, math.cos(a)]) * .004 for x_, y_, _ in curl((0, 0), .020, -1.2, 5.2)], [.0034 * (1 - .5 * u) for u in np.linspace(0, 1, 14)], 'gold', GB, n=6, scale=.2)
+F = np.array([0, .105, .190]); g.tube([F + [0, -.11, 0], F + [0, .075, .010]], .0062, 'gold', GB, n=9)
+for s in (-1, 0, 1): fan(g, [F + [s * (.046 * math.sin(min(1, u * 2.2) * 1.57)), .060 + (.135 if s == 0 else .100) * u, .010] for u in np.linspace(0, 1, 12)], [.0055 + .0085 * math.exp(-((u - .72) / .13) ** 2) if u < .97 else .0004 for u in np.linspace(0, 1, 12)], 'gold', GB, th=.0045)
+gem(g, F + [0, .030, .013], (0, 0, 1), .021); CO = (.95, .16, .10)
+def coral(b, d, L_, w, k, sd):  # 珊瑚：枝分かれ
+    P = [b + d * L_ * u + np.array([math.sin(sd + u * 5), 0, math.cos(sd * 1.7 + u * 4)]) * .005 * u for u in np.linspace(0, 1, 6)]; g.tube(P, [w * (1 - .45 * u) for u in np.linspace(0, 1, 6)], 'enam', CO, n=7, scale=.3); g.lathe([(0, w * .4), (w * .56, 0), (0, -w * .4)], 'enam', (1, .45, .35), n=8, T=P[-1])
+    if k:
+        for j, s in enumerate((-1, 1)): v = d + np.cross(d, [math.sin(sd), .2, math.cos(sd)]) * s * .75; coral(P[2 + j * 2], v / np.linalg.norm(v), L_ * .62, w * .64, k - 1, sd + 1.3 + j)
+for s in (-1, 1):
+    for a, L_ in ((1.15, .125), (1.95, .100)): e = np.array([s * math.sin(a), 0, math.cos(a)]); v = e * .42 + [0, 1, 0]; coral(e * .176 + [0, .02, 0], v / np.linalg.norm(v), L_, .0095, 2, a * 3 + s)
 # --- 練習場の まと：流木の 柱に、魚の形の 板。まん中に 赤い輪（正面 +z、足もとが 原点）
 g = new('tgt_b'); g.lathe([(0, 0), (.30, 0), (.31, .015), (.30, .04), (.10, .06), (.085, .14), (0, .14)], 'steel', (.40, .34, .30), n=26, scale=.5)
 for k in range(6): a = k / 6 * TW; g.lathe([(0, .03), (.022, .03), (.022, .055), (0, .06)], 'steel', ST, n=8, T=(math.cos(a) * .24, .0, math.sin(a) * .24))
