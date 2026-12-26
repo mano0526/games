@@ -27,9 +27,10 @@ img(['far_hi.png','far_mid.png','far_lo.png'],'far.webp',90); img(['stage_hi.png
 img(['far2_hi.png','far2_mid.png','far2_lo.png'],'far2.webp',90); img(['stage2_hi.png','stage2_mid.png','stage2_lo.png'],'stage2.webp',90)
 img(['far3_hi.png','far3_mid.png','far3_lo.png'],'far3.webp',90); img(['stage3_hi.png','stage3_mid.png','stage3_lo.png'],'stage3.webp',90)
 img(['far5_hi.png','far5_mid.png','far5_lo.png'],'far5.webp',90); img(['stage5_hi.png','stage5_mid.png','stage5_lo.png'],'stage5.webp',90)
+img(['far7_hi.png','far7_mid.png','far7_lo.png'],'far7.webp',90); img(['stage7_hi.png','stage7_mid.png','stage7_lo.png'],'stage7.webp',90)
 img(['far6_hi.png','far6_mid.png','far6_lo.png'],'far6.webp',90); img(['stage6_hi.png','stage6_mid.png','stage6_lo.png'],'stage6.webp',90)
 img(['far4_hi.png','far4_mid.png','far4_lo.png'],'far4.webp',90); img(['stage4_hi.png','stage4_mid.png','stage4_lo.png'],'stage4.webp',90)
-for f in('stage6.glb','env6.hdr','stage5.glb','env5.hdr','stage4.glb','env4.hdr','stage.glb','env.hdr','stage2.glb','env2.hdr','stage3.glb','env3.hdr'):
+for f in('stage7.glb','env7.hdr','stage6.glb','env6.hdr','stage5.glb','env5.hdr','stage4.glb','env4.hdr','stage.glb','env.hdr','stage2.glb','env2.hdr','stage3.glb','env3.hdr'):
     if os.path.exists(S+'/'+f): shutil.copy(S+'/'+f,D)
 for k in('kurogane','shigure','hibana','nagi','misaki','amane','iwao','tsuzumi','touma','yosuga','lift','bell','flap','tray'):
     d=os.path.join(S,k)
