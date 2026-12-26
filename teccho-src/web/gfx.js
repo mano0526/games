@@ -10,7 +10,7 @@ export const QS=[ // 0軽い 1ふつう 2高い 3最高
  {n:'最高',tex:1,ptex:1,sh:8192,lsh:1024,ao:1,ssr:1,vol:28,volS:2,scale:1.25,sky:1,lm:1,env:512,low:0,pom:1}];
 const DIM={cobblestone_floor_08:2,broken_brick_wall:1.8,worn_brick_wall:2,concrete_floor_damaged_01:5,gravel_floor_02:2};
 // 形の データ：ちぢめた物（.gz）を 読む。ほどけない 古いブラウザーは 元のまま
-const FV='?v=28'; // 形の版：形を 作り直したら 上げる（古い 控えと まざらないように）
+const FV='?v=29'; // 形の版：形を 作り直したら 上げる（古い 控えと まざらないように）
 async function binf(p){if(window.DecompressionStream)try{const r=await fetch(p+'.bin.gz'+FV);if(r.ok){const u=new Uint8Array(await r.arrayBuffer());if(u[0]!==31||u[1]!==139)return u.buffer;return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}}catch(e){console.warn('gz',e)}const r=await fetch(p+'.bin'+FV);if(!r.ok)throw Error(p);return r.arrayBuffer()}
 export class Gfx{
  constructor(cv,q,base){this.cv=cv;this.qi=q;this.q=QS[q];this.base=base;const r=this.r=new T.WebGLRenderer({canvas:cv,antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'high-performance'});r.autoClear=false;r.outputColorSpace=T.LinearSRGBColorSpace;r.sortObjects=true;r.setPixelRatio(1);this.gl=r.getContext();this.gl.getExtension('EXT_color_buffer_float');this.gl.getExtension('OES_texture_float_linear');this.aniso=Math.min(8,r.capabilities.getMaxAnisotropy());
@@ -33,7 +33,7 @@ export class Gfx{
   const tx=this.tx={};const jobs=[];const add=(k,f,s,o={})=>{if(tx[k]!==undefined)return;tx[k]=null;jobs.push([k,f,s,o])};const q=this.q;
   for(const k in W.mats){const n=W.mats[k][0];add(n+'_c',n+'_c.avif',q.tex);add(n+'_n',n+'_n.avif',q.tex);if(DIM[n]&&q.pom)add(n+'_h',n+'_h.avif',q.tex,{r:1})}
   for(const k in W.pmetal){add(k+'_c',k+'_c.avif',q.ptex);add(k+'_n',k+'_n.avif',q.ptex)}for(const a of['acc','wood'])for(const c of'cnm')add(`sn_${a}_${c}`,`sn_${a}_${c}.avif`,Math.max(.5,q.ptex));
-  add('decal','decal.webp',1);for(const k of['cloth','knit','leather'])add(k,k+'_d.avif',1);add('lm',q.lm>1?'lm2.avif':'lm.avif',1,{raw:1});add('sky',q.sky>1?'sky2.avif':'sky.avif',1,{raw:1});
+  add('decal','decal.webp',1);add('brk','brk.webp',1);for(const k of['cloth','knit','leather'])add(k,k+'_d.avif',1);add('lm',q.lm>1?'lm2.avif':'lm.avif',1,{raw:1});add('sky',q.sky>1?'sky2.avif':'sky.avif',1,{raw:1});
   const P_=new URLSearchParams(location.search);this.lite=!P_.has('test')||P_.has('lite');await this.pics(jobs,on,.12,.68);
   this.world();on(.86)}
  // 絵を 読む：jobs=[名前, ファイル, 大きさ, 設定]

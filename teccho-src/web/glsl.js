@@ -227,7 +227,11 @@ vec4 v=viewMatrix*w;
 v.xy*=uVf.x;
 #endif
 gl_Position=projectionMatrix*v;}`;
-export const FS_GUN=COMMON+/*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vR;uniform vec3 uCo;uniform float uRo,uMe,uGm,uEm,uWr;
+export const FS_GUN=COMMON+/*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vR;uniform vec3 uCo;uniform float uRo,uMe,uGm,uEm,uWr,uPt;
+// 銃の 模様：1 潮縞・2 青海波・3 金継ぎ
+void pat(vec3 p,inout vec3 alb,inout float ro,inout float me){vec2 u=p.xz;if(uPt<1.5){float n=vn3(p*vec3(30.,22.,34.)),q=sin((u.x*.7+u.y*1.2)*190.+n*11.+vn3(p*85.)*1.6);float s=smoothstep(-.05,.22,q);alb=mix(alb*2.4+.030,alb*.42,s);ro=mix(ro*.9,min(ro+.18,.9),s);}
+ else if(uPt<2.5){vec2 q=u/.026;float v=1.;float r0=ceil((q.y-.5)/.25);for(int j=0;j<4;j++){float r=r0+float(j),o=mod(r,2.)*.5;vec2 c=vec2(floor(q.x+o)+.5-o,r*.25);float d=length(q-c);if(d<.5){v=d;break;}}float w=.022+fwidth(v)*.6;float l=0.;for(int i=0;i<4;i++)l=max(l,1.-smoothstep(w*.5,w,abs(v-(.475-float(i)*.13))));l*=1.-smoothstep(.16,.42,fwidth(q.x)+fwidth(q.y));alb=mix(alb,vec3(.46,.45,.42),l*.85);me=mix(me,1.,l);ro=mix(ro,.30,l);}
+ else{vec3 q=p*34.+(vec3(vn3(p*60.),vn3(p*60.+9.),vn3(p*60.+21.))-.5)*.75;vec3 b=floor(q);float a1=9.,a2=9.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){vec3 c=b+vec3(x,y,z);vec3 h=vec3(h12(c.xy+c.z*7.3),h12(c.yz+c.x*3.7+11.),h12(c.zx+c.y*5.1+23.));float d=length(c+.15+h*.7-q);if(d<a1){a2=a1;a1=d;}else a2=min(a2,d);}float e=a2-a1,m=smoothstep(.30,.44,vn3(p*19.+4.)),w=(.030+.050*vn3(p*70.+3.))*m;float g=1.-smoothstep(w,w+.018+fwidth(e),e);g*=step(.001,m);alb=mix(alb,vec3(1.,.66,.24),g);me=mix(me,1.,g);ro=mix(ro,.24,g);}}
 #ifdef TEX
 in vec2 vUv;uniform sampler2D tC,tN,tM;
 #else
@@ -236,6 +240,8 @@ in float vE;
 void main(){vec3 V=normalize(cameraPosition-vP),Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec3 alb=uCo,N=Ng;float ro=uRo,me=uMe,ao=1.;
 #ifdef TEX
  alb=pow(texture(tC,vUv).rgb,vec3(2.2))*uCo;vec3 t=texture(tN,vUv).rgb;N=normalize(cot(Ng,vP,vUv)*nm(t));ro=t.b;me=texture(tM,vUv).r;
+#elif defined(WOOD)
+ vec3 wq=vR*vec3(7.,60.,60.)+vn3(vR*vec3(9.,30.,30.))*vec3(0.,2.6,2.6);float rg=.5+.5*sin(length(wq.yz-vec2(1.7,9.))*7.+vn3(vR*vec3(16.,70.,70.))*3.),fi=vn3(vR*vec3(60.,900.,900.)),po=smoothstep(.72,.86,vn3(vR*vec3(85.,1300.,1300.)));alb*=mix(.42,1.45,rg*.75+fi*.25);alb=mix(alb,alb*.45,po*.35);ro=clamp(uRo+(fi-.5)*.12+po*.2,.1,1.);N=normalize(Ng+(vec3(0.,vn3(vR*vec3(60.,900.,900.)+5.),fi)-.5)*.05);
 #else
  float a=vn3(vR*vec3(90.,240.,240.)),b=vn3(vR*vec3(28.)),c=vn3(vR*vec3(700.));float w=smoothstep(.45,1.,vE)*uWr*smoothstep(.50,.85,b*.8+.35*a);alb=mix(alb*mix(.82,1.2,a),vec3(.26,.255,.25),w*.55);me=mix(me,1.,w*.7);ro=mix(clamp(ro+(b-.5)*.22+(c-.5)*.10,.1,1.),.34,w*.7);
  float sc=smoothstep(.93,.97,vn(vec2(vR.x*42.+vR.z*160.,vR.x*900.-vR.z*300.)))*uWr;alb=mix(alb,vec3(.12),sc*.18);ro=mix(ro,.45,sc*.3);float du=smoothstep(.5,.85,vn3(vR*vec3(60.,80.,60.)))*(1.-vE);alb=mix(alb,vec3(.10,.085,.065),du*.05);
@@ -243,6 +249,7 @@ void main(){vec3 V=normalize(cameraPosition-vP),Ng=normalize(vN);if(!gl_FrontFac
  // しずく
  vec2 q=vR.xz*230.+vR.y*170.;vec2 id=floor(q),f=fract(q)-.5;float h=h12(id);float d=length(f-(h22(id)-.5)*.5);float dw=smoothstep(.22*h,.0,d)*step(.62,h)*uWet;ro=mix(ro,.05,dw);N=normalize(N+vec3(f.x,0.,f.y)*dw*.5);
 #endif
+ if(uPt>.5)pat(vR,alb,ro,me);
  float up=max(N.y,0.);ro=mix(ro,ro*.72,uWet*(.3+.5*up));
  Sf s;s.P=vP;s.N=N;s.Ng=Ng;s.V=V;s.F0=mix(vec3(.045),alb,me);s.alb=alb*(1.-me);s.rough=clamp(ro,.05,1.);s.ao=ao;s.trans=0.;s.ind=lift(vP,probe(vP,N));vec3 es;vec3 lc=light(s,es);o0=sane(vec4(lc+uCo*uEm,1.-uGm));o1=vec4(oct(N)*.5+.5,s.rough,0.);}`;
 export const FS_SEA=COMMON+/*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP;uniform sampler2D tSky;vec2 wv(vec2 p,float t){vec2 g=vec2(0.);float a=1.,f=.35;vec2 w_=fwidth(p);float w=max(w_.x,w_.y);for(int i=0;i<7;i++){float an=float(i)*2.4+.6;vec2 d=vec2(cos(an),sin(an));float ph=dot(p,d)*f+t*sqrt(f)*1.9+vn(p*f*.31+float(i))*3.;g+=d*cos(ph)*a*f*smoothstep(1.9,.5,f*w);a*=.63;f*=1.72;}return g;}
