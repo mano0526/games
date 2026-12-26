@@ -41,6 +41,7 @@ export class Audio_{
   case'put':this.noise({f:240,d:.08,v:.7,p,ft:'lowpass'});this.modes(p,1300,[[1,.4,.12],[2.4,.2,.08]],.16);break;
   case'dish':this.play('bowl',p,1);this.modes(p,1700,[[1,.4,.2],[2.2,.2,.1]],.12,.07);break;
   case'wash':this.noise({f:2300,d:.28,v:.24,p,q:.5,a:.05});this.play('bowl',p,.5);break;
+  case'momi':this.noise({f:520*x,f2:260,d:.15,v:.34,p,a:.03,ft:'lowpass'});this.noise({f:2300*x,f2:1500,d:.10,v:.07,p,a:.03,q:.8});break;
   case'scrub':this.noise({f:3400+R()*900,f2:2300,d:.11,v:.15,p,a:.03,q:.7});break;
   case'dry':this.modes(p,1500+R()*160,[[1,.4,.16],[2.4,.2,.10],[4.1,.1,.06]],.17);if(x===2)this.modes(p,2100,[[1,.6,.5],[2.0,.25,.3]],.14);break;
   case'wipe':this.noise({f:1100,f2:1900,d:.2,v:.22,p,a:.05,q:.8});break;
