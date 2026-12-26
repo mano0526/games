@@ -40,7 +40,7 @@ function things(){const S=sim,s=S.s,L=[],Z=inHall(P.z)?'h':'k',ph=S.phase,svc=!!
  {const D=s.deco?.drf;if(Array.isArray(D)&&!H&&!(G.de?.pl))add('drf','h',V(D[0]+Math.sin(D[3])*.25,1.0,D[2]+Math.cos(D[3])*.25),.34,(s.dr||0)<DRN?{t:`飲み物を 足す　${s.dr||0}/${DRN}（1本${DRC}円）`,hold:1}:{t:'飲み物は いっぱい'})}
  {const D=s.deco?.term;if(Array.isArray(D)&&!H&&!G.de?.pl)add('term','b',V(D[0]+Math.sin(D[3])*.03,D[1],D[2]+Math.cos(D[3])*.03),.2,{t:'仕入れの 端末'})}
  if(S.dirty>0&&!H)add('wash','k',SINK.clone(),.26,{t:`どんぶりを 洗う（${S.dirty}）`,hold:1});if(!H)add('fridge','k',V(-2.47,1.2,-1.75-KB),.38,{t:'冷蔵庫（在庫と 仕入れ）'});
- if(svc&&!H){for(const x of S.seatsOn())if(AM.dirtyS(x))add('fuku',x.i<8?'b':'h',CB(x.i).add(V(0,.02,0)),.15,{x,t:'席を ふく'});for(const q of S.spots)add('spot','h',V(q.x,.02,q.z),q.r*1.4+.08,{q,t:'ゆかを ふく'});if(s.up.jar&&s.stock.chashu>0){const m=AM.KMAX(s),k=S.az.kz;add('kiza','k',V(2.13,.90,-.26),.15,k<m?{t:`チャーシューを 切る　${k}/${m}（おしつづける）`,hold:1}:{t:`切りたて　${k}/${m}`})}}
+ if(svc&&!H){for(const x of S.seatsOn())if(AM.dirtyS(x))add('fuku',x.i<8?'b':'h',CB(x.i).add(V(0,.02,0)),.15,{x,t:'席を ふく'});for(const q of S.spots)add('spot','h',V(q.x,.02,q.z),q.r*1.4+.08,{q,t:'ゆかを ふく'});if(S.clean()>0)add('nuku','k',V(-1.405,.93,-1.95-KB),.15,S.az.nk<AM.nmax(S)?{t:`丼を あたためる　${S.az.nk}/${AM.NMAX}（おしつづける）`,hold:1}:{t:`あたたかい 丼　${S.az.nk}`});if(s.up.jar&&s.stock.chashu>0){const m=AM.KMAX(s),k=S.az.kz;add('kiza','k',V(2.13,.90,-.26),.15,k<m?{t:`チャーシューを 切る　${k}/${m}（おしつづける）`,hold:1}:{t:`切りたて　${k}/${m}`})}}
  if(svc&&!H){const n=room(S);if(!S.svc.closed)add('yobu','h',V(1.62,1.35,3.25+HD),.34,{t:n>0?`呼びこみ（空き ${n}席・おしつづける）`:'いまは 満席',hold:1});for(const c of S.cs)if(c.seat&&canOcha(c))add('ocha','h',V(c.x,1.22,c.z),.17,{c,t:`${c.f.n}に お茶を つぐ`})}
  if(svc){add('in','h',V(-2.42,1.10,-.15),.26,{t:'厨房へ もどる'});add('out','k',V(-2.42,1.10,.62),.26,{t:'客席へ 出る'})}
  if(!svc){add('book','k',V(2.45,1.15,-.38),.24,{t:'帳面（店を よくする）'});if(ph==='prep'||ph==='break')add('open','b',V(1.2,1.75,3.1+HD),.62,{t:'のれんを 出して 店を開ける'});if(ph==='close'){for(const q of S.spots)add('spot','b',V(q.x,.02,q.z),q.r*1.6+.07,{q,t:'ゆかを ふく'});add('end','b',V(1.2,1.75,3.1+HD),.62,{t:S.spots.length?`掃除を のこして おわる（あと ${S.spots.length}か所）`:'のれんを しまって 今日を おわる'})}}
@@ -58,7 +58,7 @@ function face(p,k=9){const e=eye(),v=V().subVectors(p,e);P.ty=Math.atan2(v.x,v.z
 // ------------------------------------------------ 手の動き
 const say=(t,k)=>hud.toast(t,k);
 const DOWN=V(0,-1,0);
-const NG={kfull:'切りたては もう いっぱい',yfull:'いまは 満席。席が 空いてから 呼ぼう',yclose:'もう 今日は おしまい',ysoon:'すこし 間を おこう',nomen:'麺が 1玉も ない。冷蔵庫で 仕入れよう',gone:'ほかの人が 先に した',hand:'手が ふさがっている',max:'もう 持てない',full:'いっぱい',notyet:'まだ 出せない',nocust:'出す相手が いない',wrong:'品が ちがう',late:'もう スープが 入っている',poor:'お金が 足りない',no:'いまは できない',none:'もう ない',gear:'まだ 道具が そろっていない'};
+const NG={nfull:'あたたかい 丼は もう じゅうぶん',nobowl:'きれいな どんぶりが ない。洗おう',kfull:'切りたては もう いっぱい',yfull:'いまは 満席。席が 空いてから 呼ぼう',yclose:'もう 今日は おしまい',ysoon:'すこし 間を おこう',nomen:'麺が 1玉も ない。冷蔵庫で 仕入れよう',gone:'ほかの人が 先に した',hand:'手が ふさがっている',max:'もう 持てない',full:'いっぱい',notyet:'まだ 出せない',nocust:'出す相手が いない',wrong:'品が ちがう',late:'もう スープが 入っている',poor:'お金が 足りない',no:'いまは できない',none:'もう ない',gear:'まだ 道具が そろっていない'};
 const bad=r=>{if(typeof r==='string'){au.play('no');say(NG[r]||'いまは できない');return true}return false};
 let jv=null,tv=null;const jc={P,face,fire:()=>fire,say,get G(){return G},shake:v=>{shakeA=Math.max(shakeA,v)}};
 function go(t){if(t&&t.k==='toba'){const f=()=>{act=tv.start(G,jc)};P.then=null;if(inHall(P.z)){P.path=rt(P,{x:cl(t.p.x-.05,-1.5,1.5),z:-1.0});P.tx=null;P.then=f}else f();return}if(t&&t.k==='fire'){if(mine()){au.play('no');return say(t.t)}P.path=null;const p=inHall(P.z);if(p){P.path=rt(P,{x:cl(t.p.x,-1.5,1.5),z:-1.1});P.tx=null}else reach(t.p);P.then=null;if(p)P.then=()=>{act=jv.spray(G,jc)};else act=jv.spray(G,jc);return}if(t&&t.k==='doro'){act=jv.toss(G,jc,t.c);return}if(!t){au.play('click');return}if(t.k==='in'){au.play('step',null,1);goHome();P.then=()=>face(V(P.x,1.05,.5),6);return}if(t.k==='out'){au.play('step',null,1);P.path=rt(P,{x:-1.2,z:1.9});P.tx=null;P.then=()=>face(V(.6,1.1,1.6),6);return}const S=sim,s=S.s,hall=inHall(P.z);P.then=null;const sd=t.x?t.x.i:t.c&&t.c.seat?t.c.seat.i:-1;if(!(sd>=0&&hall)&&!['ret','give','bowl','grab','put'].includes(t.k))reach(t.p);
@@ -85,6 +85,7 @@ function go2(t){const S=sim,s=S.s;switch(t.k){
  case'wash':act=A_wash();break;case'fridge':case'term':hud.shop();break;case'drf':if((s.dr||0)<DRN)act=A_fill();else au.play('no');break;case'book':hud.book();break;
  case'gear':hud.gear(t.g);break;case'open':openShop();break;case'end':bad(G.do('end'));break;
  case'fuku':{const x=t.x,f=()=>{if(!bad(G.do('fuku',S.seats.indexOf(x))))act=A_fuku(x)};f();break}
+ case'nuku':if(S.az.nk>=AM.nmax(S)){say(NG.nfull);break}act=A_nuku();break;
  case'kiza':if(S.az.kz>=AM.KMAX(s)){say('切りたては もう いっぱい');break}act=A_kiza();break;
  case'yobu':walkTo({x:1.30,z:2.55+HD},()=>{act=A_yobu()});break;
  case'ocha':walkTo(atSeat(t.c.seat.i,1),()=>{if(!bad(G.do('ocha',t.c.id)))act=A_ocha(t.c)});break;
@@ -122,6 +123,8 @@ function A_fill(){let q=.35,h=0;G.de.fill=1;au.play('fridge');return {k:'fill',t
 function A_yobu(){const p=V(1.62,1.55,3.6+HD);let u=0,sh=0;face(p,8);return {k:'yobu',t:0,d:99,f(dt){if(!fire||!sim.svc||hud.busy()){this.t=99;return}if(!sh){sh=1;au.voice('me_yobi'+(Math.random()*3|0),null,.9);G.hud.me?.('呼びこみ')}u+=dt/1.3;const a=this.t*9,r=V(-Math.cos(P.yaw),0,Math.sin(P.yaw)),fw=V(Math.sin(P.yaw),0,Math.cos(P.yaw));hands.to('R',eye().addScaledVector(fw,.42).addScaledVector(r,.24+Math.sin(a)*.09).add(V(0,-.03+Math.cos(a*2)*.012,0)),{hold:.2,k:20,fd:V(0,1,0).addScaledVector(r,Math.sin(a)*.35).normalize(),pn:fw,c:[.1,.1,.08,.08,.1]});hud.gauge('yobu',Math.min(1,u));if(u>=1){const q=G.do('yobu');if(q&&q!=='ysoon'){bad(q);this.t=99;return}if(!q){u=0;sh=0}else u=.97}},end(){hud.gauge(null)}}}
 // 席を ふく：台の上を 手で ぬぐう
 function A_fuku(x){const p=CB(x.i);face(p,8);au.play('wipe',p);return {k:'fuku',t:0,d:.62,f(){const a=this.t*15;hands.to('R',p.clone().add(V(Math.cos(a)*.09,.035,Math.sin(a)*.05)),{hold:.15,k:24,fd:V(Math.sin(P.yaw)*.8,-.45,Math.cos(P.yaw)*.8).normalize(),pn:V(0,-1,0),c:[.2,.15,.15,.15,.2]})},end(){au.play('ok',null,1.3)}}}
+// 丼を あたためる：かごの 丼に 熱い湯を かけて まわす
+function A_nuku(){const p=V(-1.405,.95,-1.93-KB);let u=0;face(p,8);return {k:'nuku',t:0,d:99,f(dt){if((!fire&&this.t>.3)||!sim.svc||hud.busy()){this.t=99;return}u+=dt/.7;const a=u*7;kit.arai.wt=Math.max(kit.arai.wt,.15);hands.to('R',p.clone().add(V(-.08+Math.cos(a)*.035,.10,.05+Math.sin(a)*.035)),{hold:.15,k:22,fd:V(.35,-.55,-.75).normalize(),pn:V(0,-.8,.6).normalize(),c:[.4,.5,.55,.55,.55]});if(Math.random()<dt*12)kit.pf.steam(p.clone().add(V((Math.random()-.5)*.12,.03,(Math.random()-.5)*.2)),{w:.09,r:.04,gr:.16,a:.28,vy:.28});au.loop('rush',.28,p);if(u>=1){u=0;const r=G.do('nuku');if(r){bad(r);this.t=99;return}au.play('bowl',p,.8+sim.az.nk*.1);if(sim.az.nk>=AM.nmax(sim)){say('丼が あたたまった');this.t=99}}},end(){au.loop('rush',0)}}}
 // チャーシューを 切る：おしている間、トントンと 切って バットへ
 const KB_=V(2.13,.884,-.26);let sr=0;
 // チャーシュー 1枚を まん中に そろえた 物（元の形は どんぶりの中の 場所に 置いてある）
@@ -201,8 +204,10 @@ G.t={things,go:t=>go(t),guide,K,face,P,tgt:()=>tgt,act:()=>act,setAct:a=>act=a};
 function staff(dt){for(const id of sim.s.arb||[]){let b=bots.get(id);if(!b){const a=ARB.find(a=>a.id===id);b=new Bot(id,'hall',{do:(n,a)=>sim.op(id,n,a),sk:.75,sp:1.55,claim,npc:1});b.who=a.who;b.col=a.col;b.p.x=-2.0-bots.size*.45;b.p.z=1.75;bots.set(id,b)}if(sim.crew[id])b.step(sim,dt)}}
 // いまの 自分の 姿（仲間に 送る・三人称で うつす）
 const armW=k=>{const h=hands.h[k];return h.want&&h.tp?[h.tp.x,h.tp.y,h.tp.z]:null};
-const botPose=b=>({x:b.p.x,z:b.p.z,yaw:b.p.yaw,pitch:-.15,R:b.tgt&&!sim.hand[b.pid]?b.act==='wipe'?[b.tgt[0]+Math.sin(g.time*9)*.16*Math.cos(b.p.yaw),.02,b.tgt[2]-Math.sin(g.time*9)*.16*Math.sin(b.p.yaw)]:b.tgt.map((v,i)=>i===1?v+.05:v):null,L:null});
-G.auto=(role,sk=.9)=>{G.ab=role?new Bot(G.pid,role,{do:(n,a)=>G.do(n,...a),sk,claim:new Map()}):null;if(G.ab&&co.cli)G.ab.nid=G.nid};G.pose=()=>{const m=MP.t>0&&MP.on&&sim.phase==='close';return {x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch,R:m?[MP.p.x,.02,MP.p.z]:mine()?null:armW('R'),L:m||mine()?null:armW('L')}};G.botPose=botPose;
+// 仕事ごとの 手の動き（右 BM・左 BL）
+const ci=(t,s,rx,rz,y)=>(p,T)=>[p[0]+t+Math.cos(T*s)*rx,p[1]+y,p[2]+Math.sin(T*s)*rz],BM={wash:ci(-.03,14,.035,.03,.10),fuku:ci(0,12,.09,.05,.03),nuku:ci(-.06,8,.03,.03,.10),kiza:(p,T)=>[p[0],p[1]+.07+Math.abs(Math.sin(T*8))*.07,p[2]-.11]},BL={wash:p=>[p[0]+.11,p[1]+.05,p[2]],kiza:p=>[p[0]+.07,p[1]+.08,p[2]]};
+const botPose=b=>({x:b.p.x,z:b.p.z,yaw:b.p.yaw,pitch:-.15,R:b.tgt&&!sim.hand[b.pid]?b.act==='wipe'?[b.tgt[0]+Math.sin(g.time*9)*.16*Math.cos(b.p.yaw),.02,b.tgt[2]-Math.sin(g.time*9)*.16*Math.sin(b.p.yaw)]:BM[b.act]?BM[b.act](b.tgt,g.time):b.tgt.map((v,i)=>i===1?v+.05:v):null,L:b.tgt&&!sim.hand[b.pid]&&BL[b.act]?BL[b.act](b.tgt,g.time):null});
+G.auto=(role,sk=.9)=>{G.ab=role?new Bot(G.pid,role,{do:(n,a)=>G.do(n,...a),sk,claim:new Map()}):null;if(G.ab&&co.cli)G.ab.nid=G.nid};G.pose=()=>{const m=MP.t>0&&MP.on;return {x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch,R:m?[MP.p.x,.02,MP.p.z]:mine()?null:armW('R'),L:m||mine()?null:armW('L')}};G.botPose=botPose;
 function people(dt){const S=sim;if(P.view||P.vk>.02)crew.set(G.pid,co.my.who,co.my.col,{...G.pose(),me:1},mine());for(const [id,b]of bots)crew.set(id,b.who,b.col,botPose(b),S.hand[id]);co.each((id,o)=>crew.set(id,o.who,o.col,o.p,S.hand[id]))}
 const whereIs=G.whereIs=id=>{if(!id||id===G.pid)return V(P.x,1.1,P.z);const q=crew.L.get(id);return q?V(q.c.x,1.1,q.c.z):V(0,1,0)};
 // 持っている どんぶりの 場所（一人称は 目の前・ほかは 体の前）
