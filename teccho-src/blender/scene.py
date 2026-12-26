@@ -3,7 +3,7 @@ import os,sys,json,re; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path
 import bpy,numpy as np,math,cv2
 from mathutils import Matrix,Vector
 import lib; mp=__import__(os.environ.get('MAP','map')); CFG=getattr(mp,'CFG',{}); GRID=getattr(mp,'GRID',None) if not CFG else [-24.,25,-15.,17,2.]   # MAP=dock … 潮門ドック
-mp.build(); J=json.load(open(f'{HERE}/mats.json')); D={k:np.array(v['dimensions'][:1])/1000 for k,v in json.load(open(f'{S}/ph/textures.json')).items()}
+mp.build(); lib.fix(getattr(mp,'CFG',{}).get('map','world')); J=json.load(open(f'{HERE}/mats.json')); D={k:np.array(v['dimensions'][:1])/1000 for k,v in json.load(open(f'{S}/ph/textures.json')).items()}
 LMR=int(os.environ.get('LMR',4096)); PAD=2
 # --- 光の絵の わりつけ（高さ順の 棚づめ）
 C=[d for k,L in lib.MATS.items() for d in L if d['Q'] is not None]
