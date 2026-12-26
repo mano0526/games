@@ -50,4 +50,4 @@ const Game = {
   },
   draw(dt) { Art.wind.value += dt; if (this.on) { UI.hud(dt); UI.photoTick(dt); } if (W.seaU.eye) W.seaU.eye.value.copy(this.cam.position); Gfx.env(W.t); Gfx.render(dt); }
 };
-Object.assign(window, { __ts: { Tako, TK, Ato, AT, Tado, TD, Yama, YA, Yoru, YR, Tomo, TM, Okuri, OK, GLOWP, Lamp, LA, Furi, FU, Heave, HV, Blade, BL, Tie, TI, Day, Dive, DV, FISH, Wa, Kake, KK, Sos, Photo, Cave, Wx, Duel, DUEL_C, Bond, Folk, FOLK, Body, Fish, FISHL, Au, BLD, PROP, TIER_LV, TIER_MAT, CLOTH, BIGROPE, BM, CROPM, CHESTB, TOWERB, Land, End, Game, P, W, Cr, Catch, Base, Boss, UI, In, Quest, Gfx, Fx, Art, newMon, SPL, SP, T } });
+Object.assign(window, { __ts: { Tako, TK, Ato, AT, Tado, TD, Yama, YA, Yoru, YR, Tomo, TM, Okuri, OK, GLOWP, Lamp, LA, Furi, FU, Heave, HV, Blade, Ishi, BL, Tie, TI, Day, Dive, DV, FISH, Wa, Kake, KK, Sos, Photo, Cave, Wx, Duel, DUEL_C, Bond, Folk, FOLK, Body, Fish, FISHL, Au, BLD, PROP, TIER_LV, TIER_MAT, CLOTH, BIGROPE, BM, CROPM, CHESTB, TOWERB, Land, End, Game, P, W, Cr, Catch, Base, Boss, UI, In, Quest, Gfx, Fx, Art, newMon, SPL, SP, T } });
