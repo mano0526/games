@@ -142,6 +142,8 @@ function gameTick(dt){const m=S.meta;if(!m||!m.rd||G.seed==null)return;const db=
   if(t<0){const c=Math.ceil(-t);if(c!==G.cnt){G.cnt=c;if(c<=3)snd('count');if(c===2&&G.n===1)for(const pid of G.order)if(S.local[pid]||G.order.length===2)say(pid,'st',2,1.8);}}else if(G.cnt!==0){G.cnt=0;snd('go');}
   const T=C.RULE.time,over=G.mode==='score'&&t>=T,playing=t>=0&&m.rd.ph==='play'&&!over;
   if(playing&&G.mode==='swap'){const n=Math.floor(t/C.SWAP_T),l=(n+1)*C.SWAP_T-t;if(l<=3&&Math.ceil(l)!==G.swC){G.swC=Math.ceil(l);snd('count');}if(n>G.swN){G.swN=n;G.swC=0;for(const p in G.me)C.swap(G.me[p]);}}
+  // こうげきが 強くなり始める 知らせ（まるは 90秒＝margin、ブロックは 相手も ブロックの 時だけ 60秒＝ttm）
+  if(playing&&G.mode!=='score'&&t>=C.TUNE.tt[0]){if(G.mgS!==G.seed){G.mgS=G.seed;G.mg={};}const mdOf=p=>G.me[p]?G.me[p].f.md:S.boards[p]&&S.boards[p].md||G.mds[p],al=G.order.filter(p=>!G.dead[p]);let nw=false;for(const p of al)if(!G.mg[p]&&(mdOf(p)==='p'?t>=90:al.some(q=>q!==p&&mdOf(q)==='t'))){G.mg[p]=1;nw=true;V.ev(p,'margin');}if(nw)snd('fever');}
   if(playing&&G.mode==='score'){const l=T-t;if(!G.fv&&l<=C.FEVER_T){G.fv=true;snd('fever');AUD.hurry(true);}if(l<=10&&Math.ceil(l)!==G.swC){G.swC=Math.ceil(l);snd('tick');}}
   acc+=dt;const ST=1/120,n=Math.min(document.hidden?300:14,Math.floor(acc/ST));acc=Math.min(acc-n*ST,ST);const coms=Object.values(G.me).filter(o=>o.ai&&o.al).length,bud=coms?Math.max(.25,3.2/(Math.max(1,n)*coms)):0;
   // 押した印は 使うまで とっておく（1コマに 計算が 0回の 速い画面でも 消えないように）
@@ -299,7 +301,7 @@ function frame1(ts,dt){readDevs(dt);if(G.active&&S.meta&&S.meta.st==='game'){if(
   if(scr==='lobby')lobbyInput();if(OD.on)OD.tick(dt);else if(scr!=='game')navStep();V.draw(G.menu&&!S.online?0:dt,OD.on?OD.vg:VG);}
 function frame(ts){const dt=Math.min(.1,(ts-lastTs)/1000||0);lastTs=ts;if(!window.__manual)try{frame1(ts,dt);}catch(e){console.error(e);if(!frame.err){frame.err=1;setTimeout(()=>{throw e;});}}requestAnimationFrame(frame);}
 // 絵の中で 使う字の 書体を 先に 読む（読めたら 字を 作り直す）
-(()=>{const f=document.fonts;if(!f||!f.load)return;const big='0123456789+−-勝ち負けまけ引き分け本目さいごのスタートれんさコンボテトラダブルトリプルＴTスピンぜんけしはねかえし！つぶれたガードせいかい！ぜんぶとけた！おしい！もう1かい！'+Object.values(C.ITEMS).map(i=>i.n).join(''),all=[...new Set(big+LINES.t.flat().join('')+CHARS.map(c=>c.name+c.en).join('')+Object.values(MODES).map(m=>m.n+m.i).join('')+'つぎ最大数列連問お題に ちょうせん列いちどに回つづけてまわして入れよう番勝負型屋相手'+TABI.map(e=>e.n).join('')+'うけるじゃま%得点倍称号「」だったけしたライン弱い普通強オンラインあなたキーボード左右コントローラー先取')].join('');
+(()=>{const f=document.fonts;if(!f||!f.load)return;const big='0123456789+−-勝ち負けまけ引き分け本目さいごのスタートれんさコンボテトラダブルトリプルＴTスピンぜんけしはねかえし！つぶれたガードせいかい！ぜんぶとけた！おしい！もう1かい！'+Object.values(C.ITEMS).map(i=>i.n).join(''),all=[...new Set(big+LINES.t.flat().join('')+CHARS.map(c=>c.name+c.en).join('')+Object.values(MODES).map(m=>m.n+m.i).join('')+'つぎ最大こうげきアップだんだん強くなるよ数列連問お題に ちょうせん列いちどに回つづけてまわして入れよう番勝負型屋相手'+TABI.map(e=>e.n).join('')+'うけるじゃま%得点倍称号「」だったけしたライン弱い普通強オンラインあなたキーボード左右コントローラー先取')].join('');
   Promise.all([f.load('400 40px "Dela Gothic One"',big),f.load('800 40px "M PLUS Rounded 1c"',all)]).then(()=>{for(const v of V.R.txc.values())V.R.del(v.t);V.R.txc.clear();}).catch(()=>{});})();
 applySet();titleScreen();if(QS.get('room'))onlineScreen();else if(NetDB.hub.isHost&&NetDB.hub.code)setTimeout(()=>{onlineScreen();const b=ui.querySelector('[data-a=make]');if(b)b.click();},300);requestAnimationFrame(frame);
 window.__f={S,G,V,openRoom,hostStart,get scr(){return scr;},rp,elapsed,step:(dt,n)=>{for(let i=0;i<(n||1);i++)frame1(performance.now(),dt);},SET};

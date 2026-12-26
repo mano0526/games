@@ -13,7 +13,7 @@ const PW=6,PHH=13,POFF=[[0,-1],[1,0],[0,1],[-1,0]],OJ=9;
 const CHAIN_P=[0,8,16,32,64,96,128,160,192,224,256,288,320,352,384,416,448,480,512],COLOR_B=[0,0,3,6,12,24],GROUP_B=n=>n<=4?0:n>=11?10:n-3;
 const SWAP_T=25,FEVER_T=20;
 // うで前で 変わる数は ここだけ
-const TUNE={/* スコア方式の まるの 得点 */sc:[14.4,.55,8.4],das:.15,arrT:.033,arrP:.05,lock:.5,clear:.30,pop:.44,buf:.16,t2p:+(typeof process!=='undefined'&&process.env&&process.env.T2P)||.7};
+const TUNE={/* スコア方式の まるの 得点 */sc:[14.4,.55,8.4],tt:[60,20,.5],das:.15,arrT:.033,arrP:.05,lock:.5,clear:.30,pop:.44,buf:.16,t2p:+(typeof process!=='undefined'&&process.env&&process.env.T2P)||.7};
 // 画面側が さしかえる（t＝はじまってからの秒、ev＝できごと、send＝こうげき、die＝まけ）
 const H={t:()=>0,ev(){},send(){},die(){},item(){}};
 let RULE={mode:'vs',time:90};
@@ -36,7 +36,9 @@ function step(o,inp,dt){if(!o.al)return;
   // うらの盤面：れんさや 列消しの とちゅうなら さいごまで つづける（置きみやげ）
   const b=o.b;if(b&&o.al&&b.ph!=='play'){if(b.md==='t')tStep(b,{},dt);else pStep(b,{},dt);}}
 // ブロックは こまめに 速く うてるので、まるへ とどく時は 半分ほどに なる（COM同士 数百試合で そろえた値）
-function conv(n,from,to){return from==='t'&&to==='p'?Math.max(1,Math.round(n*TUNE.t2p)):n;}
+// ブロック同士は 長びくので、60秒から 20秒ごとに 強くなる（TUNE.tt＝[始まり,間,ふえる量]）
+function ttm(){const q=TUNE.tt;return Math.min(5,1+q[2]*Math.max(0,Math.floor((H.t()-q[0])/q[1])+1)*(H.t()>=q[0]));}
+function conv(n,from,to){if(from==='t'&&to==='t')return Math.floor(n*ttm());return from==='t'&&to==='p'?Math.max(1,Math.round(n*TUNE.t2p)):n;}
 function receive(o,n){if(o.eff.shield){delete o.eff.shield;H.ev(o,'guard',n);n=Math.max(0,n-24);if(!n)return;}o.pend+=n;H.ev(o,'warn',n);}
 // 自分に とどいた時に 1回だけ へらす。はしたは つぎに くりこす（小さい こうげきが いつも 消える・ふえるを ふせぐ）
 function cut(o,n){if(!o.hc)return n;const v=n*HC[o.hc]+o.hcr,r=Math.floor(v+1e-9);o.hcr=v-r;return r;}
