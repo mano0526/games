@@ -16,7 +16,7 @@ export function dec(t){const s=JSON.parse(t,(k,v)=>v&&v.$s?new Set(v.$s):v&&v.$i
 export const EVH=new Set(['ko','over','sudden','relay','avenge','comeback']);// たしかに なってから 出す 出来事
 export class Roll{
  // pl：席（cpu 0＝人）、me：自分の席、dl：操作を 何コマ 先に わりあてるか、mx：相手より 何コマ 先まで 予想で 進むか
- constructor(pl,opt,me,dl=2,mx=14){this.M=new Match(pl,opt);this.pl=pl;this.me=me;this.dl=dl;this.mx=mx;this.F=0;this.n=pl.length;this.I=pl.map(()=>[]);this.U=pl.map(()=>[]);this.S=new Map();this.E=new Map();this.X=new Map();
+ constructor(pl,opt,me,dl=2,mx=14){this.M=new Match(pl,opt);this.pl=pl;this.o0={...opt};this.lh={};this.lk=null;this.me=me;this.dl=dl;this.mx=mx;this.F=0;this.n=pl.length;this.I=pl.map(()=>[]);this.U=pl.map(()=>[]);this.S=new Map();this.E=new Map();this.X=new Map();
   this.ctl=pl.map(p=>[[0,p.cpu||0]]);this.c=pl.map((p,i)=>p.cpu?Infinity:dl-1);for(let i=0;i<this.n;i++)if(!pl[i].cpu)for(let f=0;f<dl;f++)this.I[i][f]=NO;this.bad=Infinity;this.H=new Map();this.hc=0;this.kc=0;this.rb=0;this.back=0;this.base=0;this.T=[];this.ko=[];this.end=0;}
  lv(i,f){const L=this.ctl[i];let v=L[0][1];for(const q of L)if(q[0]<=f)v=q[1];return v;}
  // 席 i の 操作が たしかに 分かっている さいごの コマ
@@ -28,8 +28,8 @@ export class Roll{
  put(i,a,L){if(!(i>=0&&i<this.n)||i===this.me||!Array.isArray(L)||!Number.isInteger(a))return;let c=this.conf(i);if(c===Infinity)return;for(let k=0;k<L.length&&k<400;k++){const f=a+k,v=L[k];if(f<=c)continue;if(f>c+1||!okI(v)||f>this.F+600)break;this.I[i][f]=v;c=f;if(f<this.F&&this.U[i][f]!==v)this.bad=Math.min(this.bad,f);}this.c[i]=Math.max(this.c[i],c);this.conf(i);}
  // 席を COM に（lv）／人に（0）。f コマ目から
  seat(i,f,lv){this.ctl[i]=[...this.ctl[i].filter(q=>q[0]<f),[f,lv]];if(!lv){for(let k=f;k<f+this.dl;k++)this.I[i][k]=NO;}if(f<this.F)this.bad=Math.min(this.bad,f);this.conf(i);}
- sim(f){this.S.set(f,this.M.snap());this.S.delete(f-this.mx-70);const M=this.M,inp=[];for(let i=0;i<this.n;i++){const lv=this.lv(i,f),q=M.f[i];q.cpu=lv;if(lv)inp[i]=cpuInput(M,q);else{let v=this.I[i][f];if(v==null){const a=this.I[i][this.c[i]]??NO;v=a;}this.U[i][f]=v;inp[i]=unpackI(v);}}
-  this.T[f]=inp;M.step(inp);const L=M.ev.map(e=>({...e}));this.E.set(f,L);this.E.delete(f-this.mx-70);return L;}
+ sim(f){this.S.set(f,this.M.snap());/* 決着の もう一度に 使うので、30コマごとの 控えだけ 長く 持つ */{const d=f-this.mx-70;if(d%30)this.S.delete(d);this.S.delete(d-300);}const M=this.M,inp=[];for(let i=0;i<this.n;i++){const lv=this.lv(i,f),q=M.f[i];q.cpu=lv;if(lv)inp[i]=cpuInput(M,q);else{let v=this.I[i][f];if(v==null){const a=this.I[i][this.c[i]]??NO;v=a;}this.U[i][f]=v;inp[i]=unpackI(v);}}
+  this.T[f]=inp;M.step(inp);const L=M.ev.map(e=>e.k==='hit'?{...e,by_:M.f[e.f].key}:{...e});this.E.set(f,L);this.E.delete(f-this.mx-70);return L;}
  key(e){return e.k+'|'+(e.f??'')+'|'+(e.o??'')+'|'+(e.m??e.name??e.it??e.side??'');}
  // 前に 出した 出来事と 同じ物は もう 出さない（3コマまでの ずれは 同じと 見る）
  fresh(f,L,out){for(const e of L){if(EVH.has(e.k))continue;const k=this.key(e),P=this.X.get(k)||[];if(P.some(g=>Math.abs(g[0]-f)<=3&&g[1]!==this.F0))continue;P.push([f,this.F0]);if(P.length>8)P.shift();this.X.set(k,P);out.push(e);}}
@@ -39,7 +39,7 @@ export class Roll{
  // 予想が 外れた所から やり直す
  fix(out){if(this.bad>=this.F){this.bad=Infinity;return null;}const a=Math.max(this.bad,this.F-this.mx-60),s=this.S.get(a);this.bad=Infinity;if(!s)return null;this.rb++;this.back=Math.max(this.back,this.F-a);this.F0=-this.rb;this.M.load(s);for(let f=a;f<this.F;f++){const L=this.sim(f);if(f>=this.F-12)this.fresh(f,L,out);}this.sure(out);return out.length?out:null;}
  // たしかに なった コマ：さいごに 出す 出来事と、ずれを 見つけるための 数
- sure(out){const c=this.C;while(this.kc<=c){for(const e of this.E.get(this.kc)||[]){if(EVH.has(e.k))out.push(e);if(e.k==='ko')this.ko.push([this.kc+1,e.f]);if(e.k==='over'&&!this.end)this.end=this.kc+1;}this.kc++;}while(this.hc+60<=c){this.hc+=60;const s=this.S.get(this.hc);if(s){this.H.set(this.hc,hashM(s));this.H.delete(this.hc-900);}}}
+ sure(out){const c=this.C;while(this.kc<=c){let q=0;for(const e of this.E.get(this.kc)||[]){if(EVH.has(e.k))out.push(e);if(e.k==='ko')this.ko.push([this.kc+1,e.f]);if(e.k==='over'&&!this.end)this.end=this.kc+1;if(this.lk?.fin)continue;if(e.k==='hit')this.lh[e.o]={n:this.kc,f:e.f,id:e.id,edge:e.edge,key:e.by_};else if(e.k==='ko'){this.lk={n:this.kc,o:e.f,by:e.by};q=1;}else if(e.k==='over'&&q)this.lk.fin=1;}this.kc++;}while(this.hc+60<=c){this.hc+=60;const s=this.S.get(this.hc);if(s){this.H.set(this.hc,hashM(s));this.H.delete(this.hc-900);}}}
  // 途中から 入る・ずれを 直す：たしかな 控えを 渡す
  give(){const c=this.C,f=Math.max(this.base,c);const s=this.S.get(f);return s&&{f,s:enc(s),ctl:this.ctl};}
  take(d,me=this.me){const own=this.I[this.me];this.S.clear();this.E.clear();{const s=dec(d.s);for(const f of s.f)f.c=this.M.cq(f);/* 変わり試合の 重さも 同じに */this.M.load(s);}this.F=this.base=d.f;this.kc=d.f;this.hc=Math.floor(d.f/60)*60;this.H.clear();this.ctl=d.ctl;this.bad=Infinity;this.me=me;this.c=this.pl.map((p,i)=>d.f-1);this.I=this.pl.map((p,i)=>i===me&&own?own:[]);/* 人に もどる席の はじめの dl コマは、部屋主（seat）と 同じく「操作なし」に そろえる */this.ctl.forEach((L,i)=>{for(const [a,lv]of L)if(!lv&&a+this.dl>d.f)for(let k=Math.max(a,d.f);k<a+this.dl;k++)if(a>0||this.I[i][k]==null)this.I[i][k]=NO;});if(me>=0){const I=this.I[me];let c=d.f-1;while(I[c+1]!=null)c++;this.c[me]=c;}for(let i=0;i<this.n;i++)this.conf(i);}

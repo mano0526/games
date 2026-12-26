@@ -6,6 +6,8 @@ export class Reel{
  // 試合を 1コマ 進める 直前と 直後に 呼ぶ
  before(M,inp){if(this.k?.fin)return;if(this.n%30===0){this.S.push({n:this.n,s:M.snap()});if(this.S.length>10)this.S.shift();}this.I.push(inp);if(this.I.length>330)this.I.shift();this.n++;}
  after(M){if(this.k?.fin)return;let q=0;for(const e of M.ev){if(e.k==='hit')this.h[e.o]={n:this.n-1,f:e.f,id:e.id,edge:e.edge,key:M.f[e.f].key};else if(e.k==='ko'){this.k={n:this.n-1,o:e.f,by:e.by};q=1;}else if(e.k==='over'&&q)this.k.fin=1;}}
+ // オンライン：たしかに なった 控えと 操作（roll.js）から 作る
+ static of(R){const q=new Reel({pl:R.pl,opt:R.o0}),a=Math.max(0,R.F-330);q.n=R.F;q.I=R.T.slice(a,R.F);q.S=[...R.S].filter(v=>v[0]%30===0&&v[0]<=R.kc).sort((x,y)=>x[0]-y[0]).map(([n,s])=>({n,s}));q.h=R.lh;q.k=R.lk;return q;}
  // 見せる物が なければ null（自分で 落ちた・当たってから 長く 粘った）
  cut(){const k=this.k,h=k?.fin&&this.h[k.o];if(!h||k.by!==h.f||k.n-h.n>120)return null;const from=h.n-34,s=[...this.S].reverse().find(q=>q.n<=from);if(!s)return null;return new Cut(this,s,h,k,from);}
 }
