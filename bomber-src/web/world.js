@@ -1,7 +1,7 @@
 // 盤の上の 物を 絵にする（gfx.js に つけ足す）
 import * as T from 'three';
 import {Gfx,U,Q,hex,now} from './gfx.js';import {Rig} from './rig.js';import {TU,propMats,shMat} from './toon.js';
-import {halted} from './sim.js';import {W,H,TICK,FUSE,FLAME,KSTEP,SD_STEP,SD_TK,T_HARD,T_SOFT,T_PRESS,T_BURN,DX,DY,IT,ITBG,SPIRAL,CHARS,BELT_TK,clamp,lerp} from './data.js';
+import {halted} from './sim.js';import {W,H,TICK,FUSE,FLAME,KSTEP,SD_STEP,SD_TK,T_HARD,T_SOFT,T_PRESS,T_BURN,DX,DY,IT,ITBG,SPIRAL,CHARS,BELT_TK,BELT_REV,beltDir,clamp,lerp} from './data.js';import {G} from './state.js';
 const P=Gfx.prototype;const R=Math.random,YAW=[0,Math.PI,Math.PI/2,0,-Math.PI/2];
 export const TILT=-.40,CS=1.36;
 const INAME={1:'i_fire',2:'i_bomb',3:'i_speed',4:'i_kick',5:'i_pierce',6:'i_max',7:'i_glove',8:'i_remote',9:'i_line',10:'i_skull',11:'i_wall'};
@@ -46,6 +46,9 @@ P.sync=function(v,dt,L){v.chars=L;const s=v.s,ft=v.ft,t=now()/1000,P_=this.parts
   // ブロック
   S.begin();PR.begin();let oc=0;for(let c=0;c<W*H;c++){const g=s.g[c];const o=g===T_SOFT?255:0;if(this.occ[c*4]!==o){this.occ[c*4]=o;oc=1}
     if(g===T_SOFT){const[a,r]=this.vari(c);S.put(a,vz(c),vy(c),r,0,0)}else if(g===T_PRESS){const[a,r]=this.vari(c);if(this.pr[c]==null)this.pr[c]=t;const u=t-this.pr[c];PR.put(a,vz(c),vy(c),r,0,u<.22?Math.sin(u/.22*Math.PI)*.8*(1-u/.22):0)}}if(oc)this.tOcc.needsUpdate=true;
+  // 仕掛け：ベルトの向き・ワープの輪
+  {const M=G.map;let q='';if(M){const rv=M.hasBelt?Math.floor(Math.max(0,ft)/BELT_REV)%2:0;q=G.seed+'|'+G.stage+'|'+rv+'|'+(M.hasBelt?1:0);if(q!==this.kq){this.kq=q;const K=this.kd;K.fill(0);if(M.hasBelt)for(let c=0;c<W*H;c++)if(M.belt[c])K[c*4]=beltDir(M.belt[c],Math.max(0,ft))*63.75;for(const w of M.warps)for(const c of[w[1]*W+w[0],w[3]*W+w[2]])K[c*4+2]=255;this.tKd.needsUpdate=true}
+   if(dt>0)for(const w of M.warps)for(const[x,y]of[[w[0],w[1]],[w[2],w[3]]])if(R()<dt*16){const a=R()*6.3;P_.add({x:x-7+Math.cos(a)*.36,y:.05,z:y-6+Math.sin(a)*.36,vx:-Math.sin(a)*.5,vy:.9+R()*.8,vz:Math.cos(a)*.5,l:.8+R()*.4,s:.022+R()*.02,k:0,add:1,c:[.35,1.5,3.6],a:1,dr:.3})}}}
   // 落ちてくる 石（着く前から 影と 本体が 見える）
   const k0=Math.floor((ft-SD_TK)/SD_STEP);if(!halted(s))for(let k=Math.max(0,k0);k<k0+6&&k<SPIRAL.length;k++){const c=SPIRAL[k];if(s.g[c]===T_PRESS||s.g[c]===T_HARD)continue;const u=(SD_TK+k*SD_STEP-ft)/46;if(u<0||u>1)continue;const[a,r]=this.vari(c);PR.put(a,vz(c),vy(c),r,u*u*9+u*1.5,0);this.dec(vz(c),vy(c),.62-.2*u,0,null,.75*(1-u*.8));this.dec(vz(c),vy(c),.66,1,[1.6,.25,.12],.8*(1-u)+.15)}
   S.end();PR.end();

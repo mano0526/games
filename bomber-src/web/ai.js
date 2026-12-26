@@ -3,7 +3,7 @@ import {W,H,FUSE,FLAME,T_HARD,T_SOFT,T_PRESS,T_BURN,DX,DY,IT,SPIRAL,SD_TK} from 
 import {S,G} from './state.js';import {charOf} from './room.js';
 import {dangerMap,bfs,pathTo,enemyCells,activeOf,bombAt,speedOf,cellOf,setWall} from './sim.js';
 // 強さ：考える間・当てに 行く・追う・追いつめる・品物・見わたす 広さ・B の 技・気まぐれ
-export const LVT=[{re:.44,hit:.35,hunt:.15,trap:0,item:.7,look:7,b:0,nz:2.2,sk:0},{re:.21,hit:.8,hunt:.55,trap:.5,item:1,look:13,b:.45,nz:.8,sk:.7},{re:.09,hit:1,hunt:1,trap:1,item:1.15,look:24,b:1,nz:.15,sk:1}];
+export const LVT=[{re:.44,hit:.35,hunt:.15,trap:0,item:.7,look:7,b:0,nz:2.2,sk:0},{re:.27,hit:.75,hunt:.5,trap:.3,item:1,look:11,b:.4,nz:1.2,sk:.6},{re:.09,hit:1,hunt:1,trap:1,item:1.15,look:24,b:1,nz:.15,sk:1}];
 // 人ごとの くせ：[追う, 品物, こわす]
 const STY=[[1.1,1.3,1],[.8,1.1,1.1],[1,.9,1.25],[.9,1,1],[.7,1.5,1.2],[1.25,1,.8],[1.6,.8,.7],[1.4,1.1,.8]];
 const IV={1:3,2:3,3:3.2,4:2,5:2.6,6:5,7:2.4,8:.3,9:1.2,10:-5,11:3};
@@ -29,7 +29,7 @@ export function cpuInput(pid,p,dt){const s=G.sim,ai=p.cpu,L=LVT[ai.lv]||LVT[1],s
    if(Math.random()<L.b){for(let d=1;d<=4;d++){// けって あてる・投げて とどける
      const n=(cc.y+DY[d])*W+cc.x+DX[d],b=bombAt(s,n);if(p.kick&&b&&!b.mv&&b.tk-s.tick>28&&lineTo(s,n,d,en,2,9)){ai.job={k:'push',d,t:.2};return inp}
      if(p.glove&&fr){const x=cc.x+DX[d]*4,y=cc.y+DY[d]*4;if(x>0&&y>0&&x<W-1&&y<H-1){const q=y*W+x;if(en.some(e=>Math.abs(e%W-x)+Math.abs((e/W|0)-y)<=1)&&free(s,q)&&Math.random()<.5){ai.job={k:'throw',d,s:0,t:1.1};return inp}}}}}
-   if(fr){const b=blast(s,c,p,en);let want=b.so>0&&Math.random()<.9-L.nz*.12||b.hit>0&&Math.random()<L.hit;const near=en.some(e=>Math.abs(e%W-cc.x)+Math.abs((e/W|0)-cc.y)<=5);let q=null;if(want||near&&L.trap){q=plant(s,c,p,tpc,en,near&&L.trap>0,[1,2,near?4:2][ai.lv]);if(q.t>.12&&Math.random()<L.trap*(.35+q.t))want=true;else if(want&&!b.hit&&b.burn&&ai.lv&&b.burn>=b.so)want=false}
+   if(fr){const b=blast(s,c,p,en);let want=b.so>0&&Math.random()<.9-L.nz*.12||b.hit>0&&Math.random()<L.hit;const near=en.some(e=>Math.abs(e%W-cc.x)+Math.abs((e/W|0)-cc.y)<=5);let q=null;if(want||near&&L.trap){q=plant(s,c,p,tpc,en,near&&L.trap>0,near?[1,2,3][ai.lv]:1);if(q.t>.12&&Math.random()<L.trap*(.35+q.t))want=true;else if(want&&!b.hit&&b.burn&&ai.lv&&b.burn>=b.so)want=false}
     if(want&&q.esc){ai.pl=s.tick;inp.bomb=true;ai.t=.04;return inp}}
    // 行き先：点数の 高い ます
    const C=[];const bf=bfs(s,c,D,tpc,(n,d)=>{if(d>L.look)return true;C.push([n,d]);return false},true);let nr=1e9,bs=-1e9,bn=-1;const top=[];
