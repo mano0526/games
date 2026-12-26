@@ -15,10 +15,10 @@ export class Holdem extends Poker{
  waiting(){return (this.ph==='bet1'||this.ph==='bet2')&&this.turn>=0?[this.turn]:[]}
  free(){return this.P.filter(p=>!p.fold&&!p.all)}
  step(){if(this.over)return;if(this.ph==='open1'){this.ph='bet1';return this.open()}if(this.ph==='next')return this.street();return super.step()}
- begin(){this.hand++;const n=this.P.length;do{this.dealer=(this.dealer+1)%n}while(!this.P[this.dealer].chips);this.deck=this.rnd.mix([...Array(52).keys()]);this.trash=[];this.bd=[];this.face=0;this.last=-1;for(const p of this.P){p.fold=p.out=p.chips<=0;p.cards=[];p.bet=p.put=0;p.all=false;p.drew=-1;p.act=0;p.say='';p.res=null;p.rs=0}
+ begin(){this.hand++;const n=this.P.length;do{this.dealer=(this.dealer+1)%n}while(!this.P[this.dealer].chips);this.deck=this.rnd.mix([...Array(52).keys()]);this.trash=[];this.bd=[];this.face=0;this.last=-1;this.extra=0;this.gift();for(const p of this.P){p.fold=p.out=p.chips<=0;p.cards=[];p.bet=p.put=0;p.all=false;p.drew=-1;p.act=0;p.say='';p.res=null;p.rs=0}
   this.emit('hand',this.hand,this.dealer,this.bb);const L=this.seq(this.dealer).filter(i=>!this.P[i].fold);
   // 2人の 時は 親が 小さい方
-  const a=L.length===2?[this.dealer,L[0]]:[L[0],L[1]];this.big=a[1];const B=a.map((i,k)=>{const p=this.P[i],v=Math.min(k?this.bb:this.ante,p.chips);p.chips-=v;p.bet=p.put=v;if(!p.chips)p.all=true;return [i,v]});this.emit('blind',B);
+  const a=L.length===2?[this.dealer,L[0]]:[L[0],L[1]];this.big=a[1];const B=a.map((i,k)=>{const p=this.P[i],v=Math.min(k?this.bb:this.ante,p.chips);p.chips-=v;p.bet=p.put=v;if(!p.chips)p.all=true;return [i,v]});this.emit('blind',B);this.give();
   for(let r=0;r<2;r++)for(const i of L)this.P[i].cards.push(this.deck.pop());for(const i of L)this.P[i].cards.sort((x,y)=>y-x);this.emit('hdeal',L);this.fl=this.free().length>1?this.bb:0;this.ph='open1'}
  open(){const f=this.ph==='bet1';if(!f)for(const p of this.P)p.bet=0;for(const p of this.P){p.act=0;if(p.say!=='fold')p.say=''}this.last=f?this.big:-1;this.min=this.bb;this.turn=f?this.big:this.dealer;this.emit('open','hold');this.pass()}
  pass(){const F=this.free(),h=this.high;if(!F.length||F.length===1&&F[0].bet>=Math.max(...this.P.map(p=>p.bet)))return this.close();super.pass()}

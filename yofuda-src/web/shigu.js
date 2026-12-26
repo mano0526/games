@@ -4,6 +4,11 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),O=[.05,.05,.05,.07,.10],F=[.75,1,1,1
 // f(t, 体の大きさ)→{R:{p 手首の場所, fd 指の向き, pn 手のひらの向き, c 指の曲げ, pole ひじの向き},L:…}。前=+z・本人の 左=+x
 const cl=x=>x<0?0:x>1?1:x;
 const two=f=>t=>({L:f(1,t),R:f(-1,t)});
+// なぐる：かまえ（引く）→ 当てる → 止める → もどす。g＝手（1 左・−1 右）、w 引いた所、h 当てる所、tw 腰の ひねり[引く,当てる]、k 長さの 倍率、t 0 まっすぐ 1 横から 2 下から
+const ez=x=>{x=cl(x);return x*x*(3-2*x)},m3=(a,b,k)=>V(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k);export const HIT=.19;
+const PU=(g,w,h,tw,k=1,t=0)=>{const wa=u=>ez(u/(.10*k)),st=u=>cl((u-.10*k)/(HIT-.10*k)),bk=u=>ez((u-.30*k)/(.30*k)),gd=[g*.15,1.05,.24],go=[-g*.13,1.10,.22];return {
+ tw:u=>(tw[0]*wa(u)*(1-st(u))+tw[1]*st(u)**.7)*(1-bk(u)),lu:u=>(-.25*wa(u)*(1-st(u))+st(u)**.7)*(1-bk(u)),
+ f:u=>{const a=wa(u),s=st(u)**.7,b=bk(u);let p=s>0?m3(w,h,s):m3(gd,w,a);if(t===1)p.x+=g*.20*Math.sin(s*Math.PI)*(1-b);if(t===2)p.z+=.12*Math.sin(s*Math.PI)*(1-b);if(b>0)p.lerp(V(...gd),b);const q=s*(1-b),fw=t===0?V(-g*.10,.02,1):t===1?V(-g*.85*q,.05,1-.55*q):V(-g*.05,.55+.45*q,.8-.35*q),pn=t===0?V(-g*(1-q),-q,.05):t===1?V(-g*.2,-.35,-1):V(-g*.3,.35,-1),A={p,fd:fw,pn,c:FI,pole:t===1?V(g,.15,-.25):V(g*.7,-1,-.35)},B={p:V(...go),fd:V(g*.25,1,.30),pn:V(g*.7,0,-.6),c:FI,pole:V(-g*.6,-1,0)};return g>0?{L:A,R:B}:{R:A,L:B}}}},FI=[.62,1,1,1,1];
 export const SG=[
  {k:'wave',n:'手をふる',s:2.2,ex:'glad',f:t=>({R:{p:V(-.31,1.17,.24),fd:V(Math.sin(t*9)*.42,1,.12),pn:V(0,0,1),c:O,pole:V(-.8,-1,-.1)}})},
  {k:'clap',n:'拍手',s:2.2,ex:'glad',f:two((g,t)=>({p:V(g*(.034+.075*Math.abs(Math.sin(t*10))),.985,.37),fd:V(g*-.10,.80,.62),pn:V(-g,0,0),c:O,pole:V(g*.8,-.8,-.2)}))},
@@ -19,7 +24,12 @@ export const SG=[
  {k:'peace',n:'ピース',s:2.6,ex:'win',sp:.17,f:()=>({R:{p:V(-.205,1.13,.27),fd:V(-.08,1,.10),pn:V(.12,0,1),c:[.95,0,0,1,1],pole:V(-.8,-1,-.1)}})},
  {k:'finger',n:'中指を 立てる',s:2.2,ex:'bold',f:()=>({R:{p:V(-.14,1.12,.36),fd:V(.02,1,.04),pn:V(.10,0,-1),c:[.9,1,0,1,1],pole:V(-.8,-1,0)}})},
  {k:'dance',n:'おどる',s:6,ex:'win',dn:1,f:two((g,t)=>{const a=Math.sin(t*6.6+(g>0?0:Math.PI));return {p:V(g*(.26+.05*a),1.12+.16*a,.24),fd:V(g*.2,1,.2),pn:V(-g*.4,0,.8),c:F.map(v=>v*.6),pole:V(g,-.8,0)}})},
- {k:'punch',n:'',s:.44,ex:'grit',hid:1,fast:1,tw:t=>Math.sin(cl(t/.15)*1.5708)*(1-cl((t-.2)/.2))*.55,f:t=>{const e=Math.sin(cl(t/.15)*1.5708)*(1-cl((t-.2)/.2));return {R:{p:V(-.15+.13*e,1.06+.08*e,.20+.46*e),fd:V(.12,.10,1),pn:V(.5*(1-e),-1,0),c:F,pole:V(-.9,-.5,-.3)},L:{p:V(.13,1.10,.25),fd:V(-.25,1,.25),pn:V(-.7,0,-.6),c:F,pole:V(.7,-1,0)}}}},
- {k:'drink',n:'',s:1.7,ex:'calm',hid:1,f:t=>{const e=Math.sin(cl(t/1.7)*Math.PI);return {R:{p:V(-.16+.06*e,.96+.245*e,.33-.08*e),fd:V(.55,.10+.25*e,.8),pn:V(.8,0,-.4),c:[.5,.55,.6,.65,.7],pole:V(-.8,-1,.2)}}}},
- {k:'throw',n:'',s:.55,ex:'grit',hid:1,fast:1,tw:t=>-.35+cl(t/.18)*.8,f:t=>{const e=cl(t/.18);return {R:{p:V(-.24+.12*e,1.22-.10*e,-.02+.52*e),fd:V(.1,.8-.9*e,.3+.7*e),pn:V(0,-.2,1),c:O,pole:V(-1,-.4,-.3)}}}}];
+ {k:'punch',n:'',s:.62,ex:'grit',hid:1,fast:1,pu:1,...PU(-1,[-.27,.98,.05],[.02,1.15,.58],[-.42,.62])},
+ {k:'drink',n:'',s:2.4,ex:'calm',hid:1},
+ {k:'throw',n:'',s:.55,ex:'grit',hid:1,fast:1,tw:t=>-.35+cl(t/.18)*.8,f:t=>{const e=cl(t/.18);return {R:{p:V(-.24+.12*e,1.22-.10*e,-.02+.52*e),fd:V(.1,.8-.9*e,.3+.7*e),pn:V(0,-.2,1),c:O,pole:V(-1,-.4,-.3)}}}},
+ {k:'jab',n:'',s:.50,ex:'grit',hid:1,fast:1,pu:1,...PU(1,[.20,1.06,.12],[-.01,1.13,.52],[.18,-.42],.85)},
+ {k:'hook',n:'',s:.64,ex:'grit',hid:1,fast:1,pu:1,...PU(1,[.40,1.02,.02],[-.04,1.12,.40],[.50,-.66],1,1)},
+ {k:'upper',n:'',s:.74,ex:'grit',hid:1,fast:1,pu:1,...PU(-1,[-.24,.74,.06],[.03,1.20,.38],[-.45,.60],1.15,2)}];
+// 連打の 順：左の 早い突き → 右の まっすぐ → 左の 横から → 右の 突き上げ（4回目で たおれる）
+export const COMBO=['jab','punch','hook','upper'];
 export const SI=Object.fromEntries(SG.map((g,i)=>[g.k,i]));

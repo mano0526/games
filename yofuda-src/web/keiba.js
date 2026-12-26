@@ -2,7 +2,7 @@
 // 流れ：賭ける → 1周目 → いちど 止まる（いまの 倍率で 買い足せる）→ 2周目 → 払いもどし
 // 賭ける所：w0〜w5 1着／p0〜p5 2着まで／q01〜q45 1着と2着の 組（順は 自由）
 // 倍率は 賭けた 時の まま かわらない。早く 賭けるほど 大きいが、見えている物が 少ない
-import {rng} from './rng.js';import {STYLE} from './ai.js';
+import {rng} from './rng.js';import {fee} from './lead.js';import {STYLE} from './ai.js';
 export const N=6,NAMES=['ゼンマイゴウ','ツキミザケ','カラクリオー','アトヒトイキ','ネボケマナコ','オマケツキ','イイワケムヨウ','ヒキワケ','コマワリ','ドロボウネコ','シブチン','タヌキネイリ','ヨミチ','サイフノヒモ','アサガエリ','ヒルアンドン','オチョウシモノ','ナナコロビ','イチカバチカ','ドンブリカンジョウ'];
 export const LEG=['先に 出る','ふつう','あとから 来る'];
 export const PAIR=[];for(let a=0;a<N;a++)for(let b=a+1;b<N;b++)PAIR.push([a,b]);
@@ -14,7 +14,7 @@ const S1=.62,S2=.95,DEEP=9000;
 export class Keiba{
  constructor(seats,o={}){this.o={min:10,hands:6,...o};this.rnd=rng(o.seed??1);this.k='kb';this.P=seats.map(s=>({...s,start:s.chips,bet:0,B:{},B1:{},done:false,out:s.chips<=0}));this.hand=0;this.ph='wait';this.turn=-1;this.ev=[];this.over=false;this.house=0;this.hist=[];this.H=[];this.od=null;this.A=null;this.F=null}
  emit(...a){this.ev.push(a)}
- lo(i){return Math.min(this.o.min,this.P[i].chips)}
+ lo(i){return Math.min(this.P[i].chips,Math.max(this.o.min,Math.min(40*this.o.min,fee(this,i,this.o.min))))}
  nor(){return Math.sqrt(-2*Math.log(1-this.rnd()))*Math.cos(6.283185307*this.rnd())}
  // 12時の 位置：たくさん 走らせてみて、倍率を きめる（もどる 平均 約97%）
  odds(A){const c={};for(const k of KEYS)c[k]=0;const f=[0,0,0,0,0,0];for(let t=0;t<DEEP;t++){let a=-1,b=-1;for(let i=0;i<N;i++){const h=this.H[i];f[i]=(A?A[i]:h.a+S1*this.nor())+h.b+S2*this.nor();if(a<0||f[i]>f[a]){b=a;a=i}else if(b<0||f[i]>f[b])b=i}c['w'+a]++;c['p'+a]++;c['p'+b]++;c['q'+Math.min(a,b)+Math.max(a,b)]++}const o={};for(const k of KEYS){const v=Math.floor(.985*DEEP/(c[k]+1)*10)/10;o[k]=v<1.1||v>150?0:v}return o}
@@ -28,7 +28,7 @@ export class Keiba{
  // 1枚あたり いくら もどるか：1周目の 分は はじめの 倍率
  back(p,o){let w=0;for(const k in p.B)if(hit(k,o)){const b1=Math.min(p.B1[k]||0,p.B[k]);w+=this.o.mid===0?p.B[k]*this.od1[k]:b1*this.od1[k]+(p.B[k]-b1)*this.od[k]}return Math.floor(w+1e-6)}
  pay(){const o=this.ord,W=this.P.map(p=>this.back(p,o)),net=this.P.map((p,i)=>W[i]-p.bet);this.P.forEach((p,i)=>{p.chips+=net[i];this.house-=net[i]});this.hist.unshift(o[0]);this.hist.length=Math.min(8,this.hist.length);const q='q'+Math.min(o[0],o[1])+Math.max(o[0],o[1]);this.res={ord:o,W,net,hit:this.P.map(p=>Object.keys(p.B).filter(k=>hit(k,o))),win:['w'+o[0],'p'+o[0],'p'+o[1],q]};this.emit('pay',this.res);this.ph='end'}
- view(i){return {k:'kb',ph:this.ph,hand:this.hand,hands:this.o.hands,turn:-1,over:this.over,min:this.o.min,mid:this.o.mid,H:this.H.map(h=>({n:h.n,l:h.l})),od:this.od,od1:this.od1,hist:this.hist.slice(),res:this.ph==='end'?this.res:null,wait:this.waiting(),P:this.P.map(p=>({id:p.id,name:p.name,ch:p.ch,cpu:p.cpu|0,chips:p.chips,start:p.start,bet:p.bet,B:p.B,B1:p.B1,b1:p.b1||0,done:p.done,out:p.out}))}}
+ view(i){return {k:'kb',ph:this.ph,hand:this.hand,hands:this.o.hands,turn:-1,over:this.over,min:this.o.min,lo:i>=0?this.lo(i):this.o.min,mid:this.o.mid,H:this.H.map(h=>({n:h.n,l:h.l})),od:this.od,od1:this.od1,hist:this.hist.slice(),res:this.ph==='end'?this.res:null,wait:this.waiting(),P:this.P.map(p=>({id:p.id,name:p.name,ch:p.ch,cpu:p.cpu|0,chips:p.chips,start:p.start,bet:p.bet,B:p.B,B1:p.B1,b1:p.b1||0,done:p.done,out:p.out}))}}
 }
 const r4=v=>Math.round(v*1e4)/1e4;
 // 強さの ちがい：弱い＝大きい倍率に ばらまく／普通＝人気の 馬／強い＝1周目は 小さく、見てから 大きく。順位も 見る
@@ -38,4 +38,4 @@ export function keibaAI(g,i,R){const p=g.P[i],S=STYLE[p.ch]||STYLE.towa,lv=p.lv?
  if(lv===0){if(!B2||R()<.4){const n=1+(R()*3|0);for(let k=0;k<n;k++)add(R()<.45?pick(Q):pick(KEYS.filter(k=>od[k])),p.chips*(.02+.05*R()))}}
  else if(B2){if(lv===2&&left===0&&lead<0){const need=-lead+min;const c=[...W,...Q,...L].filter(k=>bank*(od[k]-1)>=need&&kcap(od[k],min)*(od[k]-1)>=need).sort((a,b)=>od[a]-od[b])[0];if(c)add(c,need/(od[c]-1));else add(Q[0]||W[0],bank*.6)}else if(R()<[0,.45,.7][lv]*(lead>0&&left<2?.4:1)){add(R()<.6?W[0]:Q[0],p.chips*(.03+.08*S.ag*R()));if(R()<S.bl)add(pick(Q),p.chips*.02)}}
  else{const c=lv===2&&lead>0&&left<2?.4:1;add(R()<.5?W[R()*2|0]:L[R()*3|0],p.chips*(.04+.08*S.ag*R())*c);if(R()<.3+S.ag*.4)add(Q[R()*5|0],p.chips*.03*c)}
- if(!B2&&!Object.keys(B).length)add(W[0],min);if(!B2&&!Object.keys(B).length)B[KEYS.find(k=>od[k])]=min;return {t:'put',b:B}}
+ if(!B2)for(const k of W.concat(L))if(p.chips-bank<g.lo(i))add(k,g.lo(i)-(p.chips-bank)+min-1);if(!B2&&!Object.keys(B).length)add(W[0],min);if(!B2&&!Object.keys(B).length)B[KEYS.find(k=>od[k])]=min;return {t:'put',b:B}}
