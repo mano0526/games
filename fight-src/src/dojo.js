@@ -6,7 +6,7 @@ const fx=(v,p)=>{let r=v&~(F|B);if(v&F)r|=p.f>0?R:L;if(v&B)r|=p.f>0?L:R;return r
 /* n コマごとに v を出す相手（遠ければ 近づく） */
 const every=(n,v,far=1050,hold=2)=>(G,T)=>{const p=G.f[1],d=Math.abs(p.x-G.f[0].x);if(T.fq>0){T.fq--;return v}if(!isFree(p)){T.ft=0;return 0}if(d>far)return F;if(++T.ft>=n){T.ft=0;T.fq=hold-1;return v}return 0};
 const seq=(...a)=>(G,md,T)=>{if(T.dq===undefined){T.dq=[];T.dw=0}if(T.dq.length)return T.dq.shift();if(isFree(G.f[0])&&++T.dw>26){T.dw=0;T.dq=a.flatMap(z=>Array.isArray(z)?Array(z[1]).fill(z[0]):[z])}return 0};
-const dm=(mv,how)=>(G,md,T)=>{if(!T.dm||T.dm.done&&isFree(G.f[0])&&isFree(G.f[1]))T.dm=demoer({mv,how},md);return T.dm.next(G)};
+const dm=(mv,how)=>(G,md,T)=>{if(!T.dm||T.dm.done&&isFree(G.f[0])&&isFree(G.f[1])){if(mv[0]==='dm'&&Math.abs(G.f[0].x-G.f[1].x)>1250)return F;T.dm=demoer({mv,how},md)}return T.dm.next(G)};
 const hit=(e,f)=>e.k==='hit'&&e.i===1&&f(e);
 export const LESSON=[
  {n:'近づく・はなれる',t:'相手の目の前まで 近づいて、そのあと はなれよう',c:()=>'→ で前　← で後ろ　→→ で前ステップ',b:[],need:2,gap:3000,tick:(G,T)=>{const d=Math.abs(G.f[0].x-G.f[1].x);if(T.k===0&&d<1000)return 1;if(T.k===1&&d>2300)return 1},demo:(G,md,T)=>T.k?B:F},
@@ -25,7 +25,14 @@ export const LESSON=[
  {n:'超必殺技',t:'下のゲージが 1本たまったら 使える。ここでは いつも満タン',c:md=>md?'必殺 と 強 を 同時':'↓↘→↓↘→ ＋ パンチ',b:md=>md?[SP,P3]:[P2],need:1,gap:1700,on:e=>hit(e,e=>e.sa),demo:dm(['s1'],[''])},
  {n:'息切れを ねらう',t:'灰色の相手は 息切れ中。壁ぎわで インパクトを当てると 気絶する',c:()=>'相手を壁に追いこんで インパクト',b:[IM],need:1,gap:1050,wall:1,foe:G=>{const p=G.f[1];p.bo=1;p.dg=Math.min(p.dg,2500);return B|D},tick:G=>G.f[1].st==='break',demo:seq([0,20],IM)},
  {n:'投げぬけ',t:'つかまれた瞬間に こちらも 投げを おすと ふりほどける',c:()=>'つかまれたら すぐ 投げ',b:[TH],need:2,gap:900,foe:every(80,TH,900),on:e=>e.k==='tech',demo:G=>G.f[0].st==='thrown'&&G.f[0].t===3?TH:0},
- {n:'スキに反撃',t:'大きな技は ふせがれると スキだらけ。ガードしてから なぐりかえそう',c:()=>'← で ガード → 相手が 着地する前に 中',b:[P2],need:2,gap:850,foe:every(80,SP|D,900),on:e=>hit(e,e=>e.pc),demo:G=>{const p=G.f[0],o=G.f[1],m=o.st==='atk'&&S.CH[o.c].mv[o.mv];if(m&&o.t>=m.su+m.ac&&isFree(p))return Math.abs(p.x-o.x)>1250?F:G.fr%3?0:P2;return B}}
+ {n:'スキに反撃',t:'大きな技は ふせがれると スキだらけ。ガードしてから なぐりかえそう',c:()=>'← で ガード → 相手が 着地する前に 中',b:[P2],need:2,gap:850,foe:every(80,SP|D,900),on:e=>hit(e,e=>e.pc),demo:G=>{const p=G.f[0],o=G.f[1],m=o.st==='atk'&&S.CH[o.c].mv[o.mv];if(m&&o.t>=m.su+m.ac&&isFree(p))return Math.abs(p.x-o.x)>1250?F:G.fr%3?0:P2;return B}},
+ {n:'起き上がりを まもる',t:'たおされた後が いちばん ねらわれる。起きる前から ガードを おしておこう',c:()=>'たおれている間から ↙ を おしつづける',b:[],need:3,gap:1300,foe:(G,T)=>{const p=G.f[0],o=G.f[1],d=Math.abs(p.x-o.x);
+   if(!T.oz){if(isFree(p)&&isFree(o)&&p.y===0&&++T.w>50){T.w=0;T.oz=1;p.st='fly';p.t=0;p.mv='';p.y=60;p.vy=170;p.vx=-p.f*26}return 0}   // ころばされた ところから はじめる
+   if(p.st==='fly'||p.st==='down')return d>930?F:0;
+   if(p.st==='up'){const lo=T.k&1,m=S.CH[o.c].mv[lo?'dh':'m'];if(T.oz===1&&p.t>=22-m.su-1){T.oz=2;T.wk=G.fr;return lo?D|P3:P2}return 0}
+   if(G.fr-T.wk>40&&isFree(o)&&isFree(p))T.oz=0;return 0},on:(e,G,T)=>e.k==='block'&&e.i===0&&T.oz===2,demo:()=>B|D},
+ {n:'当て身を くずす',t:'待つ構えを なぐると 投げ返される。投げか 足ばらいで くずそう',c:()=>'構えが 見えたら 近づいて 投げ（または ↓中キック）',b:[TH],need:2,gap:900,who:5,foe:(G,T)=>{const p=G.f[1],o=G.f[0],d=Math.abs(p.x-o.x);if(p.st==='atk'&&p.mv==='b')T.b=G.fr;if(!isFree(p)||o.st!=='idle'&&!isFree(o)){T.ft=0;return 0}if(d>980)return F;return++T.ft>=70?(T.ft=0,SP|B):0},
+   on:(e,G,T)=>e.k==='hit'&&e.i===1&&G.fr-(T.b??-99)<30,demo:(G,md,T)=>{const p=G.f[0],o=G.f[1];return o.st==='atk'&&o.mv==='b'&&o.t>=8&&isFree(p)?Math.abs(p.x-o.x)>1000?F:G.fr&1?TH:0:0}}
 ];
 export const dojo={on:0,i:0,k:0,clear:0,demo:0,T:{},get L(){return LESSON[dojo.i]},
  start(i){Object.assign(dojo,{on:1,i,clear:0,demo:0});dojo.reset()},reset(){dojo.T={k:0,ft:0,fq:0,w:0,g:0};dojo.k=0;dojo.clear=0},

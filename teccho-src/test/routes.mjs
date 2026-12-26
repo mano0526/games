@@ -1,0 +1,14 @@
+// 道の数：両軍の 出る場所（四角 ぜんぶ）の あいだを、たがいに 離れた 別々の 道で 何本 行けるか（いちばん短い道の 1.7倍まで）
+// と、場所（四角）へ 入る口の 数。使い方：TC=置き場 R=はなす広さ PNG=絵の頭 node routes.mjs [戦場,…] [x0,x1,z0,z1,y0,y1]
+import fs from 'fs';import {Phys,Nav} from '../web/phys.js';
+const R=+(process.env.R||2.4);
+for(const mp of(process.argv[2]||'world,dock,yard,metro,quarry,slope').split(',')){const J=JSON.parse(fs.readFileSync((process.env.TC||'/home/user/games/teccho')+`/${mp}.json`)),ph=new Phys(J.col,J.ramp,J.cfg&&J.cfg.map?J.cfg:null),nav=new Nav(ph),N=nav.N,C=ph.C;
+ const inS=(n,L)=>L.some(r=>n.x>r[0]-1&&n.x<r[1]+1&&n.z>r[2]-1&&n.z<r[3]+1&&Math.abs(n.y-(r[4]||0))<1.2),ok=n=>n.ok&&!n.out,A=N.filter(n=>ok(n)&&inS(n,C.sp[0])),Bs=new Set(N.filter(n=>ok(n)&&inS(n,C.sp[1])).map(n=>n.i)),As=new Set(A.map(n=>n.i)),seen=new Set(),out=[],PT=[];let base=0;
+ for(let i=0;i<14;i++){const D=new Float64Array(N.length).fill(1e9),P=new Int32Array(N.length).fill(-1),bk=[[]];for(const a of A)if(!seen.has(a.i)){D[a.i]=0;bk[0].push(a.i)}let end=-1;
+  for(let b=0;b<bk.length&&end<0;b++)for(const u of bk[b]||[]){if((D[u]*4|0)!==b)continue;if(Bs.has(u)){end=u;break}for(const [e,d] of N[u].e){if(seen.has(e))continue;const w=D[u]+d;if(w<D[e]-1e-9){D[e]=w;P[e]=u;const k=w*4|0;(bk[k]=bk[k]||[]).push(e)}}}
+  if(end<0)break;const p=[];for(let k=end;k>=0;k=P[k])p.push(N[k]);const L=D[end];if(!base)base=L;if(L>base*1.7)break;PT.push(p);const h=p.map(q=>q.y);out.push(`${L.toFixed(0)}m(高さ${Math.min(...h).toFixed(0)}〜${Math.max(...h).toFixed(0)})`);
+  for(const q of p)for(const n of N)if(Math.hypot(n.x-q.x,n.z-q.z)<R&&Math.abs(n.y-q.y)<1.3&&!As.has(n.i)&&!Bs.has(n.i))seen.add(n.i)}
+ console.log(`${mp}：道 ${out.length}本`,out.join(' '));
+ if(process.env.PNG){const K=20,[x0,x1,z0,z1]=C.b||C.nb,W=Math.ceil((x1-x0)*K),H=Math.ceil((z1-z0)*K),I=Buffer.alloc(W*H*3,24),dot=(x,z,r,c)=>{for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){const a=Math.round((x-x0)*K)+i,b=Math.round((z-z0)*K)+j;if(a>=0&&b>=0&&a<W&&b<H)I.set(c,(b*W+a)*3)}},hc=y=>y<.3?[70,74,80]:y<1.2?[86,100,112]:y<2.6?[90,120,90]:y<4?[130,120,80]:y<6?[150,100,80]:[160,80,110],CL=[[255,220,60],[80,200,255],[255,110,90],[140,255,120],[230,140,255],[255,255,255],[255,160,40],[60,255,220]];
+  for(const n of [...N].sort((a,b)=>a.y-b.y))dot(n.x,n.z,4,!n.ok?[44,28,28]:As.has(n.i)||Bs.has(n.i)?[110,110,140]:hc(n.y));PT.forEach((p,i)=>p.forEach(q=>dot(q.x,q.z,3,CL[i%8])));fs.writeFileSync(`${process.env.PNG}${mp}.ppm`,Buffer.concat([Buffer.from(`P6\n${W} ${H}\n255\n`),I]))}
+ if(process.argv[3]){const [a,b,c,d,e,f]=process.argv[3].split(',').map(Number),I=n=>n.x>a&&n.x<b&&n.z>c&&n.z<d&&n.y>e&&n.y<f,g=[];for(const n of N)if(n.ok&&I(n))for(const [k] of n.e)if(!I(N[k])){const q=N[k];if(!g.some(r=>Math.hypot(r.x-q.x,r.z-q.z,r.y-q.y)<1.6))g.push(q)}console.log('  入る口',g.length,g.map(q=>[q.x,q.y,q.z].map(v=>v.toFixed(1)).join(',')).join(' / '),'広さ',(N.filter(n=>n.ok&&I(n)).length*.25).toFixed(0)+'m2')}}

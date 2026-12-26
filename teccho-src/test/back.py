@@ -10,7 +10,7 @@ for o in bpy.data.objects:
     m=o.data; n=len(m.vertices)
     if not n: continue
     a=np.empty(n*3,'f4'); m.vertices.foreach_get('co',a); w=np.array(o.matrix_world); a=a.reshape(-1,3)@w[:3,:3].T+w[:3,3]; m.calc_loop_triangles(); t=np.empty(len(m.loop_triangles)*3,'i4'); m.loop_triangles.foreach_get('vertices',t); b=len(V) and sum(len(q) for q in V); V.append(a); F.append(t.reshape(-1,3)+b); M+=[o.name]*(len(t)//3)
-V=np.concatenate(V); F=np.concatenate(F); T=BVHTree.FromPolygons(V.tolist(),F.tolist()); r=np.random.default_rng(1); B=C['b']; hit=collections.defaultdict(list); n=0; tot=0; tr=0
+V=np.concatenate(V); F=np.concatenate(F); T=BVHTree.FromPolygons(V.tolist(),F.tolist()); r=np.random.default_rng(1); B=C.get('b') or [-37.8,37.6,-16.6,27.2]; hit=collections.defaultdict(list); n=0; tot=0; tr=0
 while n<N and tr<N*30:
     tr+=1; x=r.uniform(B[0],B[1]); y=-r.uniform(B[2],B[3]); p=T.ray_cast(Vector((x,y,C.get('nh',10)+2)),Vector((0,0,-1)))
     if p[0] is None: continue

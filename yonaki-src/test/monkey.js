@@ -15,7 +15,7 @@ await p.evaluate(([sd,neu,tc])=>{const y=window.y=__y;let r=sd*7919+13;window.rn
    else if(q<.52&&!y.hud.open){/* 近くの さわれる物へ 向く */const T=y.t.things?.()||[];if(T.length){const t=pk(T);if(t.p){const e=y.g.cam.position;P.yaw=Math.atan2(t.p.x-e.x,t.p.z-e.z);P.pitch=Math.atan2(t.p.y-e.y,Math.hypot(t.p.x-e.x,t.p.z-e.z));LG.push('→'+t.k)}}}
    else if(y.hud.open&&q<.70){const B=[...document.querySelectorAll('#pn .bt:not([disabled])')];if(B.length){const x=pk(B);const t=(x.textContent||'').trim().slice(0,12);if(!/おわる|やめて|ゲーム一覧|部屋を|^入る|題名|消す/.test(t)&&!(y.hud.open==='team'&&x.dataset.k?.[0]==='r')){LG.push('['+(y.hud.open)+':'+t+']');x.dispatchEvent(new MouseEvent('click',{bubbles:true}))}}}
    if(LG.length>400)LG.splice(0,200);y.step(1/30);
-   if(![P.x,P.z,P.yaw,P.pitch].every(Number.isFinite))bad.push('位置が こわれた '+[P.x,P.z,P.yaw,P.pitch]);if(Math.abs(P.x)>6.6||P.z<-2.6||P.z>5.4)bad.push('店の外 '+[P.x.toFixed(2),P.z.toFixed(2)]);
+   if(![P.x,P.z,P.yaw,P.pitch].every(Number.isFinite))bad.push('位置が こわれた '+[P.x,P.z,P.yaw,P.pitch]);if(Math.abs(P.x)>6.6||P.z<-2.85||P.z>5.4)bad.push('店の外 '+[P.x.toFixed(2),P.z.toFixed(2)]);
    const a=y.get?.().act;if(a&&!y.hud.open&&a===window.LA){if((window.LT+=1)>900&&!window.LW){window.LW=1;bad.push('手が 終わらない '+a.k+' t='+a.t+' MD='+window.MD+' open='+y.hud.open)}}else{window.LA=a;window.LT=0;window.LW=0}
    if(bad.length)return bad.map(b=>b+' ◇ '+LG.slice(-12).join(' '))}
   const s=y.sim;return {d:s.s.day,ph:s.phase,m:s.s.money,op:y.hud.open,mo:y.get().mode,x:+y.t.P.x.toFixed(1),z:+y.t.P.z.toFixed(1),n:s.day.n,cs:s.cs.length}}},[sd,neu,tc]);

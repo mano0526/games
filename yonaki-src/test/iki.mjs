@@ -1,0 +1,4 @@
+// 息ぴったり：汁の すぐ あとに べつの 人が 麺を 入れた時だけ つくか。esbuild で まとめて node
+import {Sim,fresh} from '../web/sim.js';let bad=0;const ok=(n,c,x)=>{console.log(c?'○':'×',n,c?'':JSON.stringify(x));if(!c)bad++};
+const run=(p1,p2,wait)=>{const S=new Sim({...fresh(),day:3});S.crew.yo={n:'友',npc:0};S.open('night');S.flow=()=>{};const c=S.spawn('tadokoro');c.seat=S.seats[2];S.seats[2].c=c;c.st='wait';c.o.t='shoyu';const b=S.op('me','bowl',['shoyu','me_1']);S.op('me','amt',['me_1',.5]);S.holes[0]={t:14};S.ev.length=0;S.op(p1,'pour',['me_1',0,1]);S.t+=wait;const r=S.op(p2,'lift',[0,1,'me_1']);return {k:S.ev.some(e=>e.k==='iki'),r:typeof r==='object'?1:r,s:S.bowls.find(Boolean)?.soup}};
+let q=run('me','yo',1);ok('2人で すぐ',q.k,q);q=run('me','me',1);ok('1人では つかない',!q.k&&q.r===1,q);q=run('me','yo',4);ok('おそいと つかない',!q.k&&q.r===1,q);q=run('yo','me',2);ok('ぎゃくでも つく',q.k,q);console.log(bad?'× '+bad:'○ すべて よい');

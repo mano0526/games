@@ -1,3 +1,4 @@
+import os
 # 空の絵：太陽が SUND の方向に来るように 横にずらし、地平線の下を 海の色でつなぐ
 import cv2, numpy as np, math, sys
 sys.path.insert(0, '.'); from bl import S, WK, SUND, STG
@@ -20,7 +21,7 @@ else:  # 朝：雲のこまかさを 強めて、空の青を 残す。太陽の
     lum = (a @ np.array([.0722, .7152, .2126], 'f4'))[..., None]; b = cv2.GaussianBlur(lum, (0, 0), 90)[..., None]; a = a * np.clip(lum / b, .3, 3) ** .55; g2 = np.exp(-np.degrees(np.arccos(c)) / 26.)[..., None]; a = lum + (a - lum) * 1.35; a = np.maximum(a, 0) * (1 - g2 + g2 * np.array([.55, .88, 1.25], 'f4')) * (1 + g2 * 1.6)
 a = np.minimum(a, 60); k = {1: .32, 2: .42, 3: .46, 9: .42, 4: .26, 5: .55}[STG] / np.median((a @ np.array([.0722, .7152, .2126]))[:H // 2]); a = (a * k).astype('f4')
 if STG == 5:  # ほら穴：口（手前）と 天井の 穴 いがいは 岩の 暗さ。海の うつりこみと 体の 明るさが 中の ように なる（背景は 岩に かくれて 見えない）
-    sys.path.insert(0, '.'); from bl import noise3; q = cv2.resize(noise3(d[::16, ::16].reshape(-1, 3), 3.2, 9, 4).reshape(H // 16, W // 16).astype('f4'), (W, H), interpolation=cv2.INTER_CUBIC); fw = np.degrees(np.arctan2(d[..., 0], d[..., 2])); op = np.clip((62 + q * 9 - np.abs(fw)) / 9, 0, 1) * np.clip((40 + q * 8 - el) / 8, 0, 1); hl = np.clip((24 + q * 7 - np.degrees(np.arccos(c))) / 6, 0, 1); m = np.maximum(op, hl)[..., None]; rk = np.array([.085, .085, .080], 'f4') * (1 + .9 * q[..., None]) * (1 + .8 * np.clip(d[..., 2:3], 0, 1)); a = (a * m + np.maximum(rk, .02) * (1 - m)).astype('f4')
+    sys.path.insert(0, '.'); from bl import noise3; q = cv2.resize(noise3(d[::16, ::16].reshape(-1, 3), 3.2, 9, 4).reshape(H // 16, W // 16).astype('f4'), (W, H), interpolation=cv2.INTER_CUBIC); fw = np.degrees(np.arctan2(d[..., 0], d[..., 2])); MW = float(os.environ.get('MW', '62')); op = np.clip((MW + q * 9 - np.abs(fw)) / 9, 0, 1) * np.clip((40 + q * 8 - el) / 8, 0, 1); hl = np.clip((24 + q * 7 - np.degrees(np.arccos(c))) / 6, 0, 1); m = np.maximum(op, hl)[..., None]; rk = np.array([.085, .085, .080], 'f4') * (1 + .9 * q[..., None]) * (1 + .8 * np.clip(d[..., 2:3], 0, 1)); a = (a * m + np.maximum(rk, .02) * (1 - m)).astype('f4')
 # Blender は 左右（ゲームの 前後）が 逆に うつる。5つ目から 直した（1〜4つ目は 逆のまま 焼いてある。太陽は べつの灯りなので 正しい）
-cv2.imwrite(WK + '/sky.hdr', cv2.resize(a[:, ::-1] if STG == 5 else a, (2048, 1024), interpolation=cv2.INTER_AREA)); cv2.imwrite(WK + '/sky4k.hdr', a)
+cv2.imwrite(WK + '/sky.hdr', cv2.resize(a[:, ::-1] if STG == 5 else a, (2048, 1024), interpolation=cv2.INTER_AREA)); cv2.imwrite(WK + '/sky4k.hdr', a * (.5 if STG == 5 else 1))  # 5つ目は 洞の 暗さに 明るさを 合わせるので、外の 海と空は 半分に（体の 映りこみは PLACE の ei で もどす）
 p = a / (a + .8); cv2.imwrite(WK + '/sky.jpg', cv2.resize((np.clip(p, 0, 1) ** (1 / 2.2) * 255).astype('u1'), (1400, 700)))

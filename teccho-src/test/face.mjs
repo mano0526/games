@@ -1,4 +1,4 @@
 // 出た時に 目の前が 壁に なっていないか（使い方：node face.mjs 戦場,…）
 import fs from 'fs';import {Game} from '../web/game.js';let ng=0;
-for(const mp of(process.argv[2]||'world,dock,yard,metro,quarry,slope').split(',')){const G=new Game(JSON.parse(fs.readFileSync(`/home/user/games/teccho/${mp}.json`)));
+for(const mp of(process.argv[2]||'world,dock,yard,metro,quarry,slope').split(',')){const G=new Game(JSON.parse(fs.readFileSync((process.env.TC||"/home/user/games/teccho")+`/${mp}.json`)));
 for(const [mode,n] of[['kill',1],['kill',3],['flag',3],['bomb',3],['ffa',3]]){let c=0,b=0,ex='',M=0;const B=[];for(let i=0;i<60;i++){G.start({n,mode,lv:1,time:60,demo:0});for(const m of G.men){const y=m.yaw,o=[m.x,m.y+m.eye,m.z],ray=(a,h)=>16*G.ph.ray(o[0],o[1]+h,o[2],o[0]-Math.sin(a)*16,o[1]+h,o[2]-Math.cos(a)*16);let d=0;for(const a of[-.25,0,.25])d+=Math.min(14,ray(y+a,0));d/=3;c++;if(d<4){b++;let q=0;for(let k=0;k<24;k++)q=Math.max(q,Math.min(14,ray(k*Math.PI/12,0)));M=Math.max(M,q);ex=`(${m.x.toFixed(1)},${m.y.toFixed(1)},${m.z.toFixed(1)}) 前${d.toFixed(1)} ほかの向き${q.toFixed(1)}`}}}const p=b/c*100;if(p>3)ng++;console.log(p>3?'×':'○',mp,mode,n,`壁の前 ${p.toFixed(1)}%`,ex)}}process.exit(ng?1:0)

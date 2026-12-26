@@ -3,25 +3,26 @@
    前は f・後ろは b で書いた「台本」を q に入れて 1コマずつ出す。 */
 import{CH,L,R,U,D,P1,P2,P3,SP,TH,IM,PA,AS,SLV,SMAX,isFree}from'./sim.js';
 const HBR=600,F=1<<20,B=1<<21; // 前・後ろ（向きが決まってから 左右にする）
-export const newCpu=lv=>({lv,q:[],t:20,keep:0,seen:0,hot:0,air:0,mood:0,moodT:0,last:'',h:{jp:0,lo:0,hi:0,wa:0,wb:0,wj:0,thr:0,st:'',up:-1,sd:0}});
+export const newCpu=lv=>({lv:Math.floor(lv),lf:lv%1?lv:null,rr:0,q:[],t:20,keep:0,seen:0,hot:0,air:0,mood:0,moodT:0,last:'',h:{jp:0,lo:0,hi:0,wa:0,wb:0,wj:0,thr:0,st:'',up:-1,sd:0}});
 /* 達人だけ：相手の くせを おぼえる（古い くせは だんだん 忘れる）。
    jp とぶ・lo/hi しゃがみ/立ちで守る・起きあがりに wa なぐる/wb 守る/wj とぶ */
 const add=(h,k,ks)=>{for(const q of ks)h[q]*=.86;h[k]+=1},W3=['wa','wb','wj'],rate=(h,k,ks)=>{let n=0;for(const q of ks)n+=h[q];return n<1.5?1/ks.length:h[k]/n};
 function habit(h,o){const st=o.st;if(h.up>=0&&++h.up>0){const k=st==='atk'?'wa':st==='jump'?'wj':h.up>16?'wb':'';if(k){add(h,k,W3);h.up=-1}else if(st==='hit'||st==='air'||st==='thrown'){add(h,'wb',W3);h.up=-1}}
   if(st!==h.st){if((h.st==='up'||h.st==='down')&&st!=='up'&&st!=='down')h.up=0;if(st==='jump')h.jp=Math.min(6,h.jp+1);if(st==='block')add(h,o.lo?'lo':'hi',['lo','hi']);h.st=st}h.jp*=.9985}
-export function cpu(S,i,m,rnd=Math.random){const p=S.f[i],o=S.f[1-i];if(S.ph!=='fight'){m.q=[];return 0}
+export function cpu(S,i,m,rnd=Math.random){if(m.lf!=null&&--m.rr<0){m.rr=45;m.lv=Math.min(3,Math.floor(m.lf)+(rnd()<m.lf%1?1:0))}   // 段の 間の 強さ：0.75秒ごとに どちらかの段で 考える
+  const p=S.f[i],o=S.f[1-i];if(S.ph!=='fight'){m.q=[];return 0}
   const fx=v=>{let r=v&~(F|B);if(v&F)r|=p.f>0?R:L;if(v&B)r|=p.f>0?L:R;return r},lv=m.lv,hit=x=>rnd()<x;
   if(S.stop>0&&!m.q.length)return fx(m.keep&(B|D));
   const run=(...a)=>{m.q=a.flatMap(z=>Array.isArray(z)?Array(z[1]).fill(z[0]):[z]);return fx(m.q.shift())};
   const h=m.h;if(lv===3)habit(h,o,p);
-  const mv=CH[p.c].mv,d=Math.abs(p.x-o.x),free=isFree(p),om=o.st==='atk'?CH[o.c].mv[o.mv]:null,z=!!mv.n.proj,gr=mv.f.gr,bars=p.bo?0:p.dg/1000;
+  const mv=CH[p.c].mv,d=Math.abs(p.x-o.x),free=isFree(p),om=o.st==='atk'?CH[o.c].mv[o.mv]:null,z=!!mv.n.proj,gr=mv.f.gr,ct=mv.b.ct,bars=p.bo?0:p.dg/1000;
   // 投げぬけ
   if(p.st==='thrown'&&p.t===4&&hit([.12,.35,.6,0.75][lv]))return TH;
   // 当たったのを見てから つなぐ
   if(p.st==='atk'&&p.conn===2&&p.t>=mv[p.mv].su&&!m.q.length){const id=p.aid;if(m.hot!==id){m.hot=id;const c=mv[p.mv];if(hit([.2,.6,.93,0.97][lv])){
       if((c.c||c.sp)&&!c.sa&&S.sg[i]>=SMAX&&(lv===3||hit(.7)))return run(SP|P3|D);
       if(c.c){if(bars>=4.5&&lv&&hit(.35)&&p.mv!=='l')return run([PA|F,3],[0,9],0,P2,[0,10],P2);if(c.ch&&d<1150&&hit(.55))return run([0,3],P1);
-        if(S.sg[i]>=SLV&&S.sg[i]<2*SLV&&hit(.3))return run(SP|P3);const k=gr||hit(.4)?0:F;return run(bars>3.5&&hit(.35)?AS|SP|k:SP|k)}}}}
+        if(S.sg[i]>=SLV&&S.sg[i]<2*SLV&&hit(.3))return run(SP|P3);const k=gr||ct||hit(.4)?0:F;return run(bars>3.5&&hit(.35)?AS|SP|k:SP|k)}}}}
   if(p.st==='atk'&&p.conn===1&&mv[p.mv].c&&m.hot!==p.aid){m.hot=p.aid;if(z&&hit(.25*Math.min(lv,2)))return run(SP)}
   if(p.st==='rush'){if(p.t>7&&(d<1700||p.t>20)&&!m.q.length)return run(hit(.55)?P2:hit(.5)?D|P2:hit(.5)?TH:P3);if(m.q.length)return fx(m.q.shift());return 0}
   if(p.st==='jump'){if(CH[p.c].air&&!m.air&&p.y>500&&d>700&&d<2300&&hit([.02,.05,.08,0.1][lv])){m.air=1;m.q=[];return SP}if(!m.air&&p.vy<-40&&d<1500){m.air=1;m.q=[];return P3}return m.q.length?fx(m.q.shift()):0}m.air=0;
@@ -30,8 +31,11 @@ export function cpu(S,i,m,rnd=Math.random){const p=S.f[i],o=S.f[1-i];if(S.ph!=='
   const near=om&&om.box&&o.t<om.su+om.ac&&d<Math.min(om.box[1],3000)+(om.mv?om.mv[2]*12:0)+500,id=near?o.aid:shot?-shot.aid:0;
   if(id&&(free||p.st==='block')&&m.seen!==id&&(shot||o.t>=Math.min(delay,om.su-2))){m.seen=id;m.q=[];
     if(near&&o.mv==='im'&&bars>=1&&hit([.15,.5,.85,0.9][lv]))return run(IM);
+    // 当て身：立ちの攻撃が とどく直前に 取る（強いほど よく取る。ただし 弱い段でも たまに 見せ場を つくる）
+    if(ct&&near&&om&&!om.sa&&om.lv!=='l'&&om.su-o.t>1&&hit([.10,.22,.34,.40][lv]))return run(bars>3.5&&hit(.3)?AS|SP|B:SP|B);
+    if(shot&&ct&&lv&&d<2300&&hit([0,.2,.4,.5][lv]))return run(SP);   // 弾は 寸勁の ふみこみで くぐる
     if(shot&&gr&&lv&&hit([0,.3,.5,0.6][lv]))return run(SP);   // つっぱりで 弾を はじきながら 前へ
-    if(shot&&lv&&hit(.3))return z?run([U|F,4]):hit(.5)?run(SP|B):run([U|F,4]);
+    if(shot&&lv&&hit(.3))return z||ct?run([U|F,4]):hit(.5)?run(SP|B):run([U|F,4]);
     if(hit([.4,.72,.92,0.94][lv])){const low=om&&om.lv==='l',ov=om&&om.lv==='o';let g=B;if(low){if(hit([.45,.75,.95,0.95][lv]))g|=D}else if(!ov||!hit([.4,.6,.85,0.9][lv]))g|=hit(.75)?D:0;
       if(lv&&bars>2.5&&hit(.14*Math.min(lv,2)))return run([PA,16]);m.keep=g;m.t=14+rnd()*10|0;return run([g,(om?Math.max(4,om.su+om.ac-o.t):18)+6])}}
   if(p.st==='block'){if(!m.q.length&&lv>=2&&bars>3.5&&hit(.01))return IM|fx(F);return m.q.length?fx(m.q.shift()):fx(m.keep&(B|D)||(hit([.5,.8,.95,0.96][lv])?B|D:0))}
