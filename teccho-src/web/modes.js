@@ -1,11 +1,11 @@
 // 遊び方ごとの きまり：渡り銃（arms）・十波の守り（wave）・練習場（range）。画面なしでも動く
 import {rnd} from './phys.js';
-export const LAD=[['sm',2],['ar',2],['mg',2],['dm',1],['sg',1],['sn',1],['pi',1],['x',1]];export const LADN=LAD.reduce((a,b)=>a+b[1],0);
+export const LAD=['sm','ar','br','mg','dm','sg','db','sn','pi','rv','x'].map(w=>[w,1]);export const LADN=LAD.reduce((a,b)=>a+b[1],0);
 export const ladAt=n=>{let i=0;for(const [,k] of LAD){if(n<k)return i;n-=k;i++}return LAD.length-1};
 export const WAVES=10;
 export const PERK={
  hp:['ぶあつい胸当て','体力の上限 +35'],dmg:['徹甲弾','与えるダメージ +20%'],rel:['早込め','リロードが 30% 速い'],vamp:['奪う','倒すと 体力が 30 もどる'],mag:['大きな弾倉','1度に撃てる弾 +50%'],run:['軽い靴','足の速さ +12%'],nade:['投げ物袋','手榴弾を 毎波 4つ持つ'],head:['鷹の目','頭への ダメージ +60%'],rain:['雨男','時雨の間 ダメージ 1.7倍'],edge:['背水','体力40以下の間 ダメージ 1.8倍'],mate:['号令','味方の ダメージと 体力 +50%'],mel:['銃床','なぐると 必ず1撃。体力が 全部もどる']};
-const MIX=[['sm','ar'],['ar','sm','sg'],['sg','sg','sm'],['ar','sn','dm'],['mg','ar','sg'],['sm','sg','sm','sn']];
+const MIX=[['sm','ar'],['ar','sm','sg'],['sg','sg','sm'],['ar','sn','dm'],['mg','br','sg'],['sm','db','sm','sn']];
 export class Wave{ // 波：敵は 人数の決まった席を 使い回して 出てくる
  constructor(G){this.G=G;this.n=G.o.wv||0;this.up=1;this.from=[];this.left=0;this.ph='rest';this.t=5;this.offer=null;this.took=[]}
  init(){for(const k of this.G.o.took||[]){this.offer=[k];this.pick(0)}this.from=[...this.took]}
@@ -38,7 +38,7 @@ export class Flags{
  // 陣：出る場所の まん中に いちばん 近い、広い 所
  init(){const G=this.G,nav=G.nav,mid=L=>{let x=0,y=0,z=0;for(const n of L){x+=n.x;y+=n.y;z+=n.z}return [x/L.length,y/L.length,z/L.length]},C=[mid(G.S0[0]),mid(G.S0[1])],pit=G.C.blast?G.C.blast.p:[];
   // 復活する 所の まん中に 置くと、取っても すぐ 囲まれて 点が 入らない。相手の方へ FLK だけ 前に 出す
-  this.F=[0,1].map(t=>{const c=C[t],e=C[1-t],x=c[0]+(e[0]-c[0])*FLK,z=c[2]+(e[2]-c[2])*FLK;const Q=[];for(const n of nav.N){if(n.out||n.lad||Math.hypot(n.x-x,n.z-z)>8||Math.abs(n.y-c[1])>1.2||G.C.train&&n.y<.5||pit.some(q=>Math.hypot(n.x-q[0],n.z-q[1])<G.C.blast.r+1))continue;let s=Math.hypot(n.x-x,n.z-z);for(let k=0;k<8;k++){const a=k*Math.PI/4;s+=(1-G.ph.ray(n.x,n.y+.7,n.z,n.x+Math.cos(a)*1.6,n.y+.7,n.z+Math.sin(a)*1.6))*3}Q.push([s,n])}
+  this.F=[0,1].map(t=>{const c=C[t],e=C[1-t],fk=globalThis.FLK_??G.C.flk??FLK,x=c[0]+(e[0]-c[0])*fk,z=c[2]+(e[2]-c[2])*fk;const Q=[];for(const n of nav.N){if(n.out||n.lad||Math.hypot(n.x-x,n.z-z)>8||Math.abs(n.y-c[1])>1.2||G.C.train&&n.y<.5||pit.some(q=>Math.hypot(n.x-q[0],n.z-q[1])<G.C.blast.r+1))continue;let s=Math.hypot(n.x-x,n.z-z);for(let k=0;k<8;k++){const a=k*Math.PI/4;s+=(1-G.ph.ray(n.x,n.y+.7,n.z,n.x+Math.cos(a)*1.6,n.y+.7,n.z+Math.sin(a)*1.6))*3}Q.push([s,n])}
    Q.sort((a,b)=>a[0]-b[0]);const b=(Q.find(q=>nav.path(G.S0[t][0],q[1]))||[0,G.S0[t][0]])[1];return {i:t,team:t,hx:b.x,hy:b.y,hz:b.z,x:b.x,y:b.y,z:b.z,by:null,st:0,t:0}})}
  home(f){f.st=0;f.by=null;f.t=0;f.x=f.hx;f.y=f.hy;f.z=f.hz}
  has(m){return this.F.find(f=>f.by===m)}
@@ -67,7 +67,7 @@ const WPR=(G,w)=>G.WP[w].res;
 // 爆破（bomb）：1人1命。攻めは 2か所の どちらかに 爆薬を しかけ、守りは ふせぐか 止める。
 // そばで 立ち止まっている間だけ 進む（動く・撃つ と 止まる）＝ しかけている間は 無防備
 // 決闘で くばる 銃（2回ごとに かわる。全員 同じ）
-export const DK=[['ar','pi'],['sm','pi'],['sn','pi'],['sg','pi'],['mg','pi'],['dm','pi'],['pi'],['sn','sg'],['ar','sg']],DT={time:55,open:25,hold:3};
+export const DK=[['ar','pi'],['sm','pi'],['sn','pi'],['sg','pi'],['mg','pi'],['dm','pi'],['br','pi'],['db','rv'],['rv'],['pi'],['sn','sg'],['ar','sg']],DT={time:55,open:25,hold:3};
 export const SG={time:60,plant:2.6,fuse:26,defuse:4.2,r:1.9};
 export class Siege{
  constructor(G,win){this.G=G;this.win=win||4;this.r=0;this.S=G.C.site.map(([n,x,y,z])=>({n,x,y,z,r:SG.r,p:0,d:0,w:null}));this.hist=[];this.pick=this.S[0];this.sw=30;this.ph='end';this.t=0;this.fuse=0;this.on=null}

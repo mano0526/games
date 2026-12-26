@@ -1,5 +1,5 @@
 # 焼く前の 形だけで 当たりの表を作る（10秒）：python shape.py map|dock|yard 出力先 → 出力先/world.json など。TC=出力先 で bots・field・fuzz が使える
 import sys,os,json; sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../blender')); mp,out=sys.argv[1:3]; os.makedirs(out,exist_ok=True); os.environ['DECAL']=out+'/decal.png'; os.environ['DECAL2']=out+'/decal2.png'
-import lib; m=__import__(mp); m.build(); L3=lambda p:[round(float(p[0]),4),round(float(p[2]),4),round(-float(p[1]),4)]
+import lib; m=__import__(mp); m.build(); lib.fix(getattr(m,'CFG',{}).get('map','world')); L3=lambda p:[round(float(p[0]),4),round(float(p[2]),4),round(-float(p[1]),4)]
 C=getattr(m,'CFG',{}); n=C.get('map','world'); json.dump(dict(cfg=C,night=dict(sun=[.394,.6157,.6824]),col=[[*L3(c[:3]),round(c[3],3),round(c[5],3),round(c[4],3),round(c[6],4),c[7]] for c in lib.COL],ramp=[[*L3(r[:3]),*L3(r[3:6]),*r[6:]] for r in lib.RAMP],brk=[dict(m=b['m'],p=L3(b['p']),a=b['a']) for b in lib.BRK],lamp=[dict(p=L3(l['p']),d=L3(l['d']),c=l['c'],e=l['e'],a=l['a'],k=l['k']) for l in lib.LAMP]),open(f'{out}/{n}.json','w'))
 print(n,'当たり',len(lib.COL),'坂とはしご',len(lib.RAMP),'灯り',len(lib.LAMP),'面(m2)',round(sum(d['wh'][0]*d['wh'][1] for k,L in lib.MATS.items() for d in L if d['Q'] is not None)))

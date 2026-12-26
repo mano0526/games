@@ -1,0 +1,51 @@
+// ===== 大あしあと：やわらかい 島（砂・雪・灰）に 1日1つ、大物の 足あとが のこっている。たどると、もぐって ねむる 大物に 着く =====
+// 近づく ほど 足あとは ふかく 新しい。走ると 地面の ふるえで 起きて とび出す。そっと 行けば ねこみを おそえる（めを まわして いる 間は 綱が よく きく）
+const TD = { isle: { 2: '#f7d9a0', 3: '#eef3f9', 4: '#6d635f' }, step: 1.35, min: 40, max: 86, see: 25, hear: 12, run: 1.15, walk: .3, stun: 4, far: 70 };
+const Tado = {
+  o: null, cd: 0,
+  key: id => 'td' + id, done(id) { return Game.s.alpha[this.key(id)] === W.day; },
+  who(I, day) { const c = NWILD.filter(k => SP[k].isle === I.id && !SP[k].fly && SP[k].night !== 2 && SP[k].el !== 'water' && !['sunazame'].includes(k)), R = mulberry(I.d.seed * 41 + day * 23 + 9), g = ['strong', 'tough', 'big', 'worker', 'swift'], a = Math.floor(R() * 5), f = () => +(.7 + R() * .3).toFixed(2); return newMon(c[Math.floor(R() * c.length)], clamp(I.d.lv[1] + 2, 1, Game.s.lv + 6), { alpha: 1, tr: [g[a], g[(a + 1 + Math.floor(R() * 4)) % 5]], iv: [f(), f(), f()] }); },
+  ok(I, x, z, y0) { const lx = x - I.cx, lz = z - I.cz, y = W.lh(I, lx, lz); if (y < 1.1 || y0 !== undefined && Math.abs(y - y0) > .75) return null; if (dist2(lx, lz, I.d.boss[0], I.d.boss[1]) < 22 || Base.inside(x, z, 6)) return null; for (const n of I.nodes) { const r = PROP[n.k].r * n.s; if (r && dist2(n.lx, n.lz, lx, lz) < r + .75) return null; } return y; },
+  // ねどこから 主人公の いる ほうへ さかのぼる。ふらふら 曲がり、じゃまな 物は よける
+  path(I, day) {
+    let best = null; for (let k = 0; k < 12; k++) { const e = Sos.spot(I, day * 7 + 5003 + k * 131); if (!e) continue; const R = mulberry(day * 77 + k * 9 + I.id), L = []; let x = e[0], z = e[1], y = W.h(x, z), h = Math.atan2(P.pos.x - x, P.pos.z - z), w = R() * 6; const D = dist2(x, z, P.pos.x, P.pos.z); if (D < 42) h += Math.PI * (.6 + R() * .8);
+      for (let i = 0; i < TD.max; i++) { L.push([x, z, h + Math.PI]); const q = dist2(x, z, P.pos.x, P.pos.z); if (i > TD.min && q < 13) break; w += .16; const to = D < 42 && i < TD.min ? h : Math.atan2(P.pos.x - x, P.pos.z - z); let go = 0; for (const o of [0, .3, -.3, .6, -.6, 1, -1, 1.5, -1.5]) { const a = h + clamp(angDiff(h, to), -.12, .12) + Math.sin(w) * .16 + o, X = x + Math.sin(a) * TD.step, Z = z + Math.cos(a) * TD.step, Y = this.ok(I, X, Z, y); if (Y === null) continue; x = X; z = Z; y = Y; h = a; go = 1; break; } if (!go) break; }
+      if (L.length < TD.min) continue; const l = L[L.length - 1], v = -dist2(l[0], l[1], P.pos.x, P.pos.z) - Math.abs(L.length - 58) * .6; if (!best || v > best.v) best = { v, L: L.reverse(), e }; }
+    return best;
+  },
+  make(I) {
+    const b = this.path(I, W.day); this.cd = 6; if (!b) return; const m = this.who(I, W.day), a = Art.creature(m.sp), q = Ato.size({ a, sc: SP[m.sp].size * 1.45 }); a.free && a.free(); const R = Math.max(.3, q.R * 1.35), y = W.h(b.e[0], b.e[1]), side = SP[m.sp].size * .3 + .12;
+    this.o = { I, day: W.day, L: b.L, T: new Float32Array(b.L.length).fill(-1e9), f: Ato.paw(R, q.n === 4 ? 4 : 3, q.n === 2), R, side, m, x: b.e[0], z: b.e[1], y, n: 0, at: -1, md: null, e: null, br: 0 }; Blade.reset();
+  },
+  // 大物の 通った 草は ふみ分けられている（草むらの 濃さに かける）
+  tram(x, z) { const o = this.o; if (!o) return 1; let d = 9; for (const l of o.L) { const a = Math.abs(l[0] - x), b = Math.abs(l[1] - z); if (a < 2 && b < 2) d = Math.min(d, Math.hypot(a, b)); } return smooth(.75, 1.5, d); },
+  clear() { const o = this.o; this.o = null; if (o) Blade.reset(); if (o && o.md) W.scene.remove(o.md); if (o && o.e && !o.e.gone && !(Catch.on === o.e)) o.e.free(); },
+  // もぐっている 所の もり上がり。息を する
+  mound(o) {
+    const I = o.I, n = COARSE ? 26 : 44, S = SP[o.m.sp].size, w = 2.5 * S, cx = o.x - I.cx, cz = o.z - I.cz, P_ = [], A = [], ix = [], q = I.mesh.geometry.attributes, N1 = I.N + 1, cl = 2 * I.S / I.N;
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1, v = j / n * 2 - 1, x = cx + u * w, z = cz + v * w, r = Math.hypot(u, v), a = Math.atan2(u, v), h = Math.pow(Math.max(0, 1 - r * r * (1 + .16 * Math.sin(a * 3 + o.day))), 2) * .86 * S * (1 + (hash2(i, j, 5) - .5) * .05); P_.push(x, W.lh(I, x, z) + h - (r > .97 ? .05 : -.004), z); const gi = Math.round((x + I.S) / cl), gj = Math.round((z + I.S) / cl), k = clamp(gj, 0, I.N) * N1 + clamp(gi, 0, I.N); A.push(q.aW.getX(k), q.aW.getY(k), q.aW.getZ(k) * .3, q.aW.getW(k)); if (i < n && j < n) { const b = j * (n + 1) + i; ix.push(b, b + n + 1, b + 1, b + 1, b + n + 1, b + n + 2); } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P_, 3)); g.setAttribute('aW', new T.Float32BufferAttribute(A, 4)); g.setIndex(ix); g.computeVertexNormals(); const m = o.md = new T.Mesh(g, I.mesh.material); m.castShadow = m.receiveShadow = true; m.position.set(I.cx, I.y, I.cz); o.cy = W.lh(I, cx, cz); W.scene.add(m);
+  },
+  // 出てくる。hit＝ねこみを おそった
+  out(hit) {
+    const o = this.o, e = o.e = Cr.add(o.m, o.x, o.z, 'wild'), c = [TD.isle[o.I.id], '#fff', '#b9a68c'], S = e.sc; W.scene.remove(o.md); o.md = null; e.akey = this.key(o.I.id); e.yaw = Math.atan2(P.pos.x - o.x, P.pos.z - o.z); e.pop = .6; let t = 0; Game.tasks.push(dt => { t += dt; const k = Math.min(1, t / .34); e.pop = k < 1 ? .6 + .4 * k + Math.sin(k * Math.PI) * .28 : 1; if (k >= 1) e.pop = undefined; return k < 1 && !e.gone; });
+    e.pos.y = o.y; e.vy = hit ? 4 : 6.5; for (let i = 0; i < 64; i++) { const a = rand(TAU), r = rand(.3, 1.6) * S, v = rand(1.5, 6); Fx.p(o.x + Math.sin(a) * r, o.y + .2, o.z + Math.cos(a) * r, { c: pick(c), vx: Math.sin(a) * v, vz: Math.cos(a) * v, vy: rand(3, 9), s: rand(.06, .2), l: rand(.7, 1.3), floor: o.y }); if (i < 22 && Math.cos(angDiff(a, e.yaw)) < .1) Fx.p(o.x + Math.sin(a) * r, o.y + rand(.2, .9), o.z + Math.cos(a) * r, { c: c[0], vx: Math.sin(a) * v * .5, vz: Math.cos(a) * v * .5, vy: rand(.6, 2.2), s: rand(.4, .8), l: rand(.8, 1.5), gr: 2.2, g: -.2 }); } Fx.wave(o.x, o.y, o.z, 4.5 * S, c[0], .55); Fx.hitStop(.13); Fx.quake(hit ? .35 : .55); Game.vib(.8, 220); Au.play('hit'); Au.cry(e.mon.sp, 1);
+    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, r = 1.3 * S + hash2(i, o.day, 3) * .5; Ato.stamp(o.x + Math.sin(a) * r, o.z + Math.cos(a) * r, a, .5, Ato.dot(.24), .9); }
+    if (hit) { e.fx.stun = TD.stun; e.play('stun'); e.hp = Math.round(e.max * .7); Fx.num(e.pos, 'ねこみを おそった！', '#ffd23d', 1.7, e.hh + .5); Au.play('yoi'); UI.banner(`大きい ${SP[o.m.sp].n}`, 'めを まわしている。いまなら 綱が よく きく'); } else { Fx.num(e.pos, '！', '#ff5a3c', 2, e.hh + .5); Au.play('warn'); UI.banner(`大きい ${SP[o.m.sp].n}`, '足音で 目を さました'); }
+    e.state = 'fight'; e.target = P; e.t = 12; Game.fight(10);
+  },
+  // ねどこを たたいた：これも ねこみ
+  knock(x, z) { const o = this.o; if (!o || !o.md || o.e || dist2(o.x, o.z, x, z) > 1.9 * SP[o.m.sp].size + .5) return false; this.out(1); return true; },
+  near() { const o = this.o; return o && o.md && !o.e && dist2(o.x, o.z, P.pos.x, P.pos.z) < 1.9 * SP[o.m.sp].size + 1.1 ? { t: 'ねこみを おそう', f: () => { P.yaw = Math.atan2(o.x - P.pos.x, o.z - P.pos.z); this.out(1); } } : null; },
+  tick(dt) {
+    if (Cave.on || End.on || P.pos.x > 1100) return; const I = W.isleAt(P.pos.x, P.pos.z); let o = this.o;
+    if (o && (o.day !== W.day && !o.e || I !== o.I && dist2(P.pos.x, P.pos.z, o.x, o.z) > TD.far)) { this.clear(); o = null; }
+    if (!o) { if ((this.cd -= dt) > 0 || !I || !TD.isle[I.id] || !I.joined || this.done(I.id) || !P.ground || P.swim || Boss.cur || Catch.on || Game.cine) return; this.make(I); return; }
+    if (o.e) { if (o.e.gone || o.e.state === 'caught' || o.e.state === 'faint') { if (o.e.state === 'caught' || o.e.state === 'faint') Game.s.alpha[this.key(o.I.id)] = W.day; const w = o.e.state; if (w === 'faint' && !o.pd) { o.pd = 1; Game.drops([['knot', 2, 4], [Object.keys(o.e.sp.drop)[0], 3, 5]], o.e.pos.x, o.e.pos.y + .6, o.e.pos.z); } this.o = null; this.cd = 20; } else if (dist2(o.e.pos.x, o.e.pos.z, P.pos.x, P.pos.z) > TD.far && Catch.on !== o.e) this.clear(); return; }
+    // 足あとを つける：近くに 来た 所だけ。うすれる 前に つけ直す
+    const L = o.L, N = L.length; if ((o.sc = (o.sc || 0) - dt) < 0) { o.sc = .12; let c = 0, b = -1, bd = 3.4; for (let i = 0; i < N && c < 5; i++) { const d = dist2(L[i][0], L[i][1], P.pos.x, P.pos.z); if (d < bd) { bd = d; b = i; } if (d > 29) o.T[i] = -1e9; else if (d < TD.see && Ato.T - o.T[i] > AT.life * .4) { c++; o.T[i] = Ato.T; const s = i & 1 ? 1 : -1, a = L[i][2], k = .62 + .38 * i / N; Ato.stamp(L[i][0] + Math.cos(a) * s * o.side, L[i][1] - Math.sin(a) * s * o.side, a, o.R * 1.75, o.f, k * 1.15); } }
+      if (b >= 0) { if (o.at < 0) { Au.cry(o.m.sp, 1); UI.toast('大きな 足あとが ある。どこへ つづいて いるんだろう', 'g'); } if (b > o.at) { if (o.at >= 0 && Math.floor(b / 8) > Math.floor(o.at / 8)) Au.play('star', Math.min(5, Math.floor(b / N * 6))); o.at = b; } } }
+    const q = dist2(o.x, o.z, P.pos.x, P.pos.z); if (q < 34) { if (!o.md) this.mound(o); o.br += dt; const sz = SP[o.m.sp].size; if (Ato.T - (o.rt === undefined ? -1e9 : o.rt) > AT.life * .4 && q < 25) { o.rt = Ato.T; for (let i = 0; i < 26; i++) { const a = i / 26 * TAU, r = (2.05 + hash2(i, o.day, 1) * .35) * sz, g = .1 + hash2(i, 4, 4) * .13; Ato.stamp(o.x + Math.sin(a) * r, o.z + Math.cos(a) * r, a + 1.57, g * 2.4, (u, v) => Ato.el(u, v, 0, 0, g, g * 1.6), .8); } } const u = Math.sin(o.br * 1.5), S = o.n, m = o.md; const sy = 1 + u * .09 + S * .15 * (1 + Math.sin(o.br * 47)); m.scale.y = sy; m.position.y = o.I.y + o.cy * (1 - sy); if (Math.sin(o.br * 1.5) < -.98 && !o.zz && !S) { o.zz = 1; Fx.num({ x: o.x, y: o.y, z: o.z }, 'ぐう…', '#cfe0ff', 1.2, 1); } if (u > .9 && !o.pf) { o.pf = 1; const a = o.L[o.L.length - 1][2]; for (let i = 0; i < 4; i++) Fx.p(o.x + Math.sin(a) * .5, o.y + .95 * sz, o.z + Math.cos(a) * .5, { c: '#e9eef2', vx: Math.sin(a) * .5, vz: Math.cos(a) * .5, vy: rand(.5, 1), l: rand(.8, 1.4), s: rand(.1, .2), g: -.2, gr: 2 }); } if (u < 0) o.pf = 0; if (u > 0) o.zz = 0; } else if (o.md) { W.scene.remove(o.md); o.md.geometry.dispose(); o.md = null; }
+    if (q < TD.hear && !P.dead) { const v = P.spd > 5.6 || !P.ground ? TD.run : P.spd > 2.6 ? TD.walk * clamp((7 - q) / 4, 0, 1) : 0; if (v > .3 && (o.pu = (o.pu || 0) - dt) < 0) { o.pu = .3; Fx.p(o.x + rand(-1, 1), o.y + .5, o.z + rand(-1, 1), { c: TD.isle[o.I.id], vy: 1.4, l: .6, s: .07 }); Au.play('step'); } o.n = clamp(o.n + (v ? v : -.35) * dt, 0, 1); if (o.n >= 1) this.out(0); }
+  }
+};

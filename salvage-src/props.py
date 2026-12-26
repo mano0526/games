@@ -3,7 +3,7 @@ import sys, math, numpy as np, bpy, os
 sys.path.insert(0, '.'); from bl import *; import layout as LA
 from mathutils import Matrix, Vector
 rng = np.random.default_rng(5); BY = {b['n']: b for b in LA.B}
-TRI = dict(overhead_crane=22000, ocean_buoy=6000, lateral_sea_marker=6000, lifebuoy=1500, Barrel_01=900, Barrel_02=900, barrel_03=800, old_tyre=700, portable_generator=6000, flood_lights=9000, small_lpg_tank=1600, security_light=1500, plastic_crate_01=1500, wooden_crate_01=500, propane_tank=1200, power_box_01=2500, utility_box_01=2000, old_military_compressor=8000, industrial_storage_cart=6000, hand_truck=3000, caged_hanging_light=3500)
+TRI = dict(coast_rocks_05=5000, boulder_01=1800, namaqualand_boulder_02=1600, overhead_crane=22000, ocean_buoy=6000, lateral_sea_marker=6000, lifebuoy=1500, Barrel_01=900, Barrel_02=900, barrel_03=800, old_tyre=700, portable_generator=6000, flood_lights=9000, small_lpg_tank=1600, security_light=1500, plastic_crate_01=1500, wooden_crate_01=500, propane_tank=1200, power_box_01=2500, utility_box_01=2000, old_military_compressor=8000, industrial_storage_cart=6000, hand_truck=3000, caged_hanging_light=3500)
 src = {}
 def load(n):
     if n in src: return src[n]
@@ -47,6 +47,11 @@ if LA.ID == 1:
     put('old_tyre', -12.4, 1.41, 12.2, 0, 1, pitch=0); put('old_tyre', -1.4, .1, -15.9, 30, 1.1, pitch=90); put('old_tyre', -1.36, .28, -15.85, 80, 1.1, pitch=88)
     for x, y, z, yaw in ((-12, 7.9, -8.2, 180), (-20.5, 6.2, 8.4, 160), (20.7, 6.2, 8.6, 200), (0, 5.2, 15.1, 180)): put('security_light', x, y, z, yaw)
 else: exec(compile(open('props%d.py' % LA.ID).read(), 'props%d.py' % LA.ID, 'exec'))
+for i, b in enumerate(q for q in LA.B if q.get('rock')):  # 干潟の 岩
+    x, z = b['c']; big = b['r'] > 1.5; n = 'coast_rocks_05' if big else ('boulder_01', 'namaqualand_boulder_02')[i % 2]
+    if big: put(n, x, b['y'][0] + 1.35, z, i * 77, 1.05)
+    elif n == 'boulder_01': put(n, x, b['y'][0] - .12, z, i * 61, b['r'] * 1.5)
+    else: put(n, x, b['y'][0] - .15, z, i * 61 + 20, b['r'] * 1.12); put(n, x + .1, b['y'][0] - .2, z - .15, i * 61 + 115, b['r'] * 1.0)
 for n in list(src): bpy.data.objects.remove(src[n])
 for n, L in inst.items():
     bpy.ops.object.select_all(action='DESELECT')

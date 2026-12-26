@@ -1,0 +1,6 @@
+// ボムも 端末ごとに 計算する：コマの速さが ちがっても 同じ所で はじけるか（60か所。1秒 60コマと くらべる）
+import fs from 'fs'; import { Sim } from './src/sim.js';
+const L = JSON.parse(fs.readFileSync('layout.json')), R = Math.random; let sd = 1; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, S = new Sim(L, { human: [0, 1, 2, 3], wpn: [0, 0, 0, 0], sq: 5 }); S.E.length = 0; let at; S.blast = (x, y, z) => { at = [x, y, z]; };
+for (const [n, f] of [['30コマ', () => 1 / 30], ['144コマ', () => 1 / 144], ['ばらばら', () => .008 + R() * .04]]) { const D = []; for (let j = 0; j < 60; j++) { sd = 500 + j * 7; let x, z, y, a, t = 0; do { x = (rnd() - .5) * 30; z = (rnd() - .5) * 24; y = S.W.ground(x, z, 9); a = rnd() * 6.283; } while (t++ < 400 && !(y > S.water + .2 && y < 4));
+    const run = f => { at = null; S.O = [{ p: [x, y + 1.4, z], v: [Math.sin(a) * 11, 5.5, Math.cos(a) * 11], t: 0, h: 0, o: 0, r: 2.5, dm: 0, vis: 1 }]; for (let i = 0; i < 2000 && !at; i++) S.stepO(f()); return at; }, A = run(() => 1 / 60), B = run(f); D.push(Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2])); }
+  D.sort((a, b) => a - b); console.log(n, 'ずれの まん中', D[30].toFixed(2) + 'm', '1mより 大きい', D.filter(v => v > 1).length + '/60', '最大', D[59].toFixed(1) + 'm'); }

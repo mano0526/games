@@ -3,7 +3,7 @@ import sys, json; from shot import *
 o = sys.argv[1]; W, H = (int(sys.argv[2]), int(sys.argv[3])) if len(sys.argv) > 3 else (1280, 720)
 R = dict(best={}, clear={}, light=48250, e=48250, f={k: 1234 for k in range(16) if k != 10}, m={i: 345 for i in range(12)}, t={k: 97 for k in ('大物しとめ', '炉の番人', '命の恩人', '群れつぶし', 'たおれ知らず')}, k=99999, op=[], l={k: 1 for k in range(1, 16)}, nb=0, dy=dict(n=120, c='', b=0), al=1, u={i: 1 for i in range(13)})
 for s in range(3):
-    R['best'][f'N{s}'] = 28
+    R['best'][f'N{s}'] = 28; R['best'][f'MN{s}'] = 24; R['best'][f'ML4_{s}'] = 172
     for l in range(1, 12): R['best'][f'L{l}_{s}'] = 188; R['clear'][f'L{l}_{s}'] = 124
 JS = """()=>{const o=[];for(const e of document.querySelectorAll('.tl *,.bx *')){if(!e.checkVisibility()||e.closest('svg'))continue;const r=e.getBoundingClientRect(),n=(e.innerText||'').slice(0,14).replace(/\\n/g,' ');if(!r.width)continue;if(r.left<-1||r.right>innerWidth+1)o.push('外 '+n);if(e.scrollWidth>e.clientWidth+2&&e.clientWidth>0&&getComputedStyle(e).display!=='inline'&&getComputedStyle(e).overflowX!=='auto')o.push('横あふれ '+e.tagName+'.'+e.className+' '+n+' '+e.scrollWidth+'>'+e.clientWidth);const s=e.children.length?'':e.textContent;if(/NaN|undefined|null|Infinity/.test(s))o.push('値 '+s.slice(0,40))}for(const e of document.querySelectorAll('.bx,.bkm'))if(e.scrollHeight>e.clientHeight+2)o.push('縦に送る '+e.className+' '+e.scrollHeight+'>'+e.clientHeight);return [...new Set(o)]}"""
 with sync_playwright() as p:
@@ -16,7 +16,7 @@ with sync_playwright() as p:
     g.evaluate("()=>{for(let i=0;i<4;i++)__sv.step(1/60)}"); look('0title'); g.click('#pr')
     for i in range(4): g.evaluate("i=>{const q=document.querySelectorAll('.tb button')[i];q&&q.click()}", i); look(f'1prep{i}')
     esc(); g.click('#ot'); look('2other'); esc()
-    for q, n in (('dy', '2day'), ('les1', '2les')):
+    for q, n in (('les1', '2les'),):
         g.click('#ot'); g.click('#' + q); look(n); esc(); esc()
     g.click('#pr'); g.click('#wr'); look('1wear'); esc(); esc(); g.click('#bk')
     for i in range(4): g.evaluate("i=>document.querySelectorAll('.tb button')[i].click()", i); look(f'3book{i}')

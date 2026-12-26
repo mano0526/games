@@ -1,0 +1,5 @@
+// 関数の中で「どこにも ない 名前」を さがす（行の とちゅうの // で 後ろが 消えた時も 見つかる）。node undef.mjs typescriptのある node_modules
+import { createRequire } from 'module'; import path from 'path'; import fs from 'fs'; const T = process.argv[2], ts = createRequire(path.resolve(T) + '/x.js')('typescript'), D = new URL('../../salvage/src/', import.meta.url).pathname;
+const F = fs.readdirSync(D).filter(f => f.endsWith('.js') && !f.startsWith('three')).map(f => D + f), P = ts.createProgram(F, { allowJs: true, checkJs: true, noEmit: true, target: 99, module: 99, lib: ['lib.esnext.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'], types: [], skipLibCheck: true }); let n = 0;
+for (const d of ts.getPreEmitDiagnostics(P)) if ([2304, 2552, 18004].includes(d.code) && d.file && F.includes(d.file.fileName)) { const m = ts.flattenDiagnosticMessageText(d.messageText, ' '); if (/NetDB|firebase/.test(m)) continue; const q = d.file.getLineAndCharacterOfPosition(d.start); n++; console.log(path.basename(d.file.fileName) + ':' + (q.line + 1) + ':' + q.character, m); }
+console.log(n ? 'ない名前 ×' : 'ない名前 ○');

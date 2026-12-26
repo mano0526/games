@@ -51,7 +51,7 @@ def hall():
         for a,b in zip(y[:-1],y[1:]):
             if abs(a)>11.49 or abs(b)>11.49: continue
             A=np.array([x,a,vz(a)-.13]); B=np.array([x,b,vz(b)-.13]); bar(A,B,.34,.26,'conw',(.86,.85,.82))
-        for s in(-1,1): box((x,s*(YH-.14),(Q+CR+.35)/2),(.36,.28,CR+.35-Q),'conw',(.80,.80,.77),.02,step=1.2); solid((x,s*(YH-.14),3),(.36,.28,4))
+        for s in(-1,1): box((x,s*(YH-.14),(Q+CR+.35)/2),(.36,.28,CR+.35-Q),'conw',(.80,.80,.77),.02,step=1.2); solid((x,s*(YH-.14),5),(.36,.28,8))
     for yy in(-8.2,-4.2,0,4.2,8.2): seg((-XE,yy,vz(yy)-.10),(XE,yy,vz(yy)-.10),.055,'conw',(.80,.80,.77),8,1.5)
 def ends():
     for d in(-1,1):
@@ -86,7 +86,7 @@ def bridge():      # 跨線橋：高くて よく見えるが、四方から ね
     for s in(-1,1):
         for x in(-2.9,-1.7,-.5,.7,1.9,3.1): box((x-.1,s*3.4,BZ+.5),(.28,1.5,1.),'steel',(.50,.52,.52),.03,step=.8,skip='b',col=True); box((x-.1,s*3.4,BZ+1.02),(.30,1.52,.04),'black',(.02,.02,.022),.01,lm=False)
 def corridor(s):
-    y0,y1=(YH+.3,YC) if s>0 else (-YC,-YH-.3); flat(-XE,XE,y0,y1,'conc',Q,(.95,.95,.92)); solid((0,s*(YH+YC+.3)/2,Q/2),(2*XE,YC-YH,Q)); flat(-XE,XE,y0,y1,'conw',CZ,(.74,.74,.72),up=-1); solid((0,s*(YH+YC+.3)/2,CZ+.25),(2*XE,YC-YH+.6,.5))
+    y0,y1=(YH+.3,YC) if s>0 else (-YC,-YH-.3); flat(-XE,XE,y0,y1,'conc',Q,(.95,.95,.92)); solid((0,s*(YH+YC+.3)/2,Q/2),(2*XE,YC-YH,Q)); flat(-XE,XE,y0,y1,'conw',CZ,(.74,.74,.72),up=-1); solid((0,s*(YH+YC+.3)/2,CZ+2.25),(2*XE,YC-YH+.6,4.5))
     p,q=((-XE,s*(YC+.12)),(XE,s*(YC+.12))) if s<0 else ((XE,s*(YC+.12)),(-XE,s*(YC+.12))); wall(p,q,Q,CZ,.24,'conw','plaster',[],tin=(.80,.84,.80),top=False,step=1.6)
     for d in(-1,1): wall(*(((d*(XE+.1),y1),(d*(XE+.1),y0)) if d<0 else ((d*(XE+.1),y0),(d*(XE+.1),y1))),Q,CZ,.24,'conw','plaster',[],tin=(.8,.84,.8),top=False)
     for x,k in((-20.5,0),(-8.,1),(6.5,0),(18.8,1)):      # しきり：口を 互いちがいに
@@ -194,6 +194,6 @@ def train():
         if i: box((-i*(CARL+.5)+.25,0,2.3),(.52,1.3,2.),'black',(.02,.02,.02),.01,lm=False)
 def build():
     lib.STATE['dens']=1.; trackbed(); platform(1); platform(-1); hall(); ends(); bridge(); corridor(1); corridor(-1); lights(); dress(); lib.moving('train',train)
-CFG=dict(map='metro',light='noon',b=[-29.7,29.7,-YC+.05,YC-.05],nb=[-29.6,29.6,-15.3,15.3],bx=[-30.4,30.4,-15.8,15.8],sb=[-30.5,30.5,-15.8,15.8],sea=[300,300,301,301,-30],pz=[.5,1.9,3.6,6.2],grid=[-30.,31,-15.,16,2.],nh=6.,q=Q,top=9.,rain=0,wet=.16,fog=.0045,sq=0,shed=[-60,60,-30,30,-3,12],env=[[-15,3.4,7],[13,3.4,-7]],lampE=44,
+CFG=dict(map='metro',vm=5.9,flk=.36,light='noon',b=[-29.7,29.7,-YC+.05,YC-.05],nb=[-29.6,29.6,-15.3,15.3],bx=[-30.4,30.4,-15.8,15.8],sb=[-30.5,30.5,-15.8,15.8],sea=[300,300,301,301,-30],pz=[.5,1.9,3.6,6.2],grid=[-30.,31,-15.,16,2.],nh=6.,q=Q,top=9.,rain=0,wet=.16,fog=.0045,sq=0,shed=[-60,60,-30,30,-3,12],env=[[-15,3.4,7],[13,3.4,-7]],lampE=44,
  sp=[[[-29.3,-22,-11.,-4.8,Q],[-29.3,-22,4.8,11.,Q],[-29.3,-22,12,15,Q],[-29.3,-22,-15,-12,Q]],[[22,29.3,-11.,-4.8,Q],[22,29.3,4.8,11.,Q],[22,29.3,12,15,Q],[22,29.3,-15,-12,Q]]],spm=[[-20,-8,12,15,Q],[8,20,-15,-12,Q],[-20,-8,-15,-12,Q],[8,20,12,15,Q]],
  zone=[['A',-13.,Q,8.2,3.2],['B',0,BZ,0,3.6],['C',13.,Q,-8.2,3.2]],site=[['A',6.,Q,9.6],['B',6.,Q,-9.6]],flag=[],water=[(300,300,301,301,-30)],train=dict(y=[1.9,-1.9],w=1.4,L=TL,h=3.8,v=15.,x=XE,every=46.,warn=6.))

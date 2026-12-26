@@ -6,7 +6,7 @@ with sync_playwright() as p:
     # 画面の中の どれを えらんでいる時も、そこから 上下左右で 動いてみて、はじめの所から たどれる物を 数える
     R = """()=>{const I=[...document.querySelectorAll('#ui button')],nm=q=>(q.innerText||q.id).replace(/\\s+/g,' ').slice(0,14),V=I.filter(q=>q.offsetParent&&!q.disabled);if(!V.length)return ['ボタンなし'];
       const k=c=>dispatchEvent(new KeyboardEvent('keydown',{code:c,key:c,bubbles:true})),st=I.find(q=>q.classList.contains('go')||q.dataset.def)||I[0],S=new Set([st]),Q=[st];
-      while(Q.length){const a=Q.pop();for(const c of ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']){if(a.dataset.adj&&(c==='ArrowLeft'||c==='ArrowRight'))continue;if(!a.isConnected)return ['画面が かわった '+nm(a)];a.onmouseenter&&a.onmouseenter();k(c);const n=document.querySelector('#ui button.f');if(n&&!S.has(n)){S.add(n);Q.push(n)}}}
+      while(Q.length){const a=Q.pop();for(const c of ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight']){if(a.dataset.adj&&(c==='ArrowLeft'||c==='ArrowRight'))continue;if(!a.isConnected)return ['画面が かわった '+nm(a)];a.onmousemove&&a.onmousemove({movementX:9});const G=a.closest('.tb,.hmd,.hlm,#hs');if(G&&(c==='ArrowLeft'||c==='ArrowRight')){[...G.querySelectorAll('button')].forEach(q=>{if(!q.disabled&&!S.has(q)){S.add(q);Q.push(q)}});continue}k(c);const n=document.querySelector('#ui button.f');if(n&&!S.has(n)){S.add(n);Q.push(n)}}}
       return [V.length,...V.filter(q=>!S.has(q)).map(nm)]}"""
     def look(n):
         global bad; g.wait_for_timeout(120); r = g.evaluate(R); bad += len(r) > 1 or isinstance(r[0], str); print('○' if len(r) == 1 and not isinstance(r[0], str) else '×', n, *r, flush=True)
@@ -20,9 +20,9 @@ with sync_playwright() as p:
         for i in range(g.evaluate("document.querySelectorAll('.tb button').length")): g.evaluate("i=>document.querySelectorAll('.tb button')[i].click()", i); look(f'{n} 札{i}')
         if q == 'pr':
             g.evaluate("()=>document.querySelectorAll('.tb button')[0].click()"); g.click('#wr'); look('きがえ'); esc('きがえ')
-            g.evaluate("()=>document.querySelectorAll('.tb button')[3].click()"); g.click('#dm'); look('こまかく'); esc('こまかく')
+            g.evaluate("()=>document.querySelectorAll('.tb button')[3].click()"); g.click('#df'); look('難しさ 自由'); g.click('#dm'); look('こまかく'); esc('こまかく')
         if q == 'ot':
-            for k in ('dy', 'les1'): g.click('#' + k); look(k); esc(k)
+            for k in ('les1',): g.click('#' + k); look(k); esc(k)
         esc(n)
     ids = g.evaluate("[...document.querySelectorAll('#ui button')].map(b=>[b.id,b.innerText.slice(0,8)])"); print(ids)
     for i, n in ids:

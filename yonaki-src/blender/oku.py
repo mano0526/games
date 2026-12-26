@@ -56,7 +56,7 @@ def prep(day):
         if K(o)[0] == 'probe' or g == 'dyn' or g.startswith(('stool', 'up')): o.hide_render = True
     if day:
         bg = sc.world.node_tree.nodes['Background']; bg.inputs[0].default_value = (.55, .72, 1, 1); bg.inputs[1].default_value = 5.; L = bpy.data.lights.new('sun', 'SUN'); L.energy = 26; L.color = (1, .92, .80); L.angle = .01; o = bpy.data.objects.new('sun', L); o.rotation_euler = Vector((-.45, .52, -.72)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o)
-        for l in [o for o in bpy.data.objects if o.type == 'LIGHT' and o.name != 'sun' and o.location.y < -4.55]: l.hide_render = True
+        for l in [o for o in bpy.data.objects if o.type == 'LIGHT' and o.name != 'sun' and o.location.y < -5.05]: l.hide_render = True
         for n in ('glob', 'neon', 'neong'): m = bpy.data.materials.get(n); m and m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].__setattr__('default_value', .15)
     return sc, ME, K
 def sel(L): bpy.ops.object.select_all(action='DESELECT'); [(o.hide_set(False), o.select_set(True)) for o in L]; bpy.context.view_layer.objects.active = L[0]

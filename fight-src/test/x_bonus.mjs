@@ -1,0 +1,4 @@
+/* 花火あげ：5人×うまさ3段で 最後まで 進むか・ごほうびが うまさどおりに 差が つくか */
+import*as S from'../src/sim.js';import{newBonus,step,bot,gauge,N}from'../src/bonus.js';let ng=0;const ok=(c,m)=>{if(!c){ng++;console.log('NG ',m)}};
+for(let c=0;c<S.CH.length;c++){const row=[];for(const sk of[1,.6,.25,0]){let s=0,t=0,pt=0;for(let k=0;k<8;k++){const B=newBonus(c,(c+1)%S.CH.length,[k&1,1],k*77+3),m={s:k+1,w:0};let i=0;for(;i<6000&&B.end<60;i++){step(B,sk?bot(B,m,sk):0);const p=B.G.f[0];if(Math.abs(p.x)>S.WALL||!Number.isInteger(p.x)||p.y<0)ok(0,'位置 '+p.x)}ok(B.end>=60,'終わる');ok(B.done===N,'数が合う '+B.done);s+=B.up;t+=i;pt+=B.pts}row.push((s/8).toFixed(1));if(!sk){ok(s===0,'何もしないと 0発');row.push((t/480).toFixed(0)+'秒')}}console.log(' ',S.CH[c].name,row.join(' / '));ok(+row[0]>=18,'うまい人は 18発以上');ok(+row[0]>=+row[2],'うまさの順')}
+console.log('花火あげ 失敗',ng);process.exit(ng?1:0)

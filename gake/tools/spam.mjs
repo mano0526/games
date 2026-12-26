@@ -1,0 +1,11 @@
+// 破綻さがし：1つの事だけを くり返す人が、COMに どれだけ 勝つか： node spam.mjs COMの強さ 1組の試合数 [闘士,…] [くり返し,…]
+import {Match,NOIN,KEYS,cpuInput,STAGES} from '../js/sim.js';
+const [,,lv='3',N='6',ks,ps]=process.argv;const sg=Math.sign;
+const W={roll:(f,e,k)=>({g:1,x:k%30<3?sg(e.x-f.x):0}),spot:(f,e,k)=>({g:1,y:k%26<3?-1:0}),jab:(f,e,k)=>({a:k%4<2,x:Math.abs(e.x-f.x)>1.3?sg(e.x-f.x):0}),strong:(f,e,k)=>({s:k%6<2,x:Math.abs(e.x-f.x)>1.8?sg(e.x-f.x):0}),
+ neutral:(f,e,k)=>({b:k%6<2,x:f.dir!==sg(e.x-f.x)?sg(e.x-f.x)*.5:0}),side:(f,e,k)=>({b:k%6<2,x:sg(e.x-f.x)}),down:(f,e,k)=>({b:k%6<2,y:Math.abs(e.x-f.x)<2.4?-1:0,x:Math.abs(e.x-f.x)<2.4?0:sg(e.x-f.x)}),up:(f,e,k)=>({b:Math.abs(e.x-f.x)<1.6&&k%6<2,y:Math.abs(e.x-f.x)<1.6?1:0,x:Math.abs(e.x-f.x)<1.6?0:sg(e.x-f.x)}),
+ grab:(f,e,k)=>f.st==='hold'?{x:-f.dir}:{g:Math.abs(e.x-f.x)<1.5,a:Math.abs(e.x-f.x)<1.5&&k%8<2,x:Math.abs(e.x-f.x)>1.3?sg(e.x-f.x):0},airs:(f,e,k)=>({j:f.ground!==null&&k%6<2,a:f.ground===null&&k%5<2,x:sg(e.x-f.x)}),edge:(f,e,k,M)=>{const h=(M.H(sg(f.x)||1)-1)*(sg(f.x)||1);return Math.abs(f.x-h)>.5?{x:sg(h-f.x)}:Math.abs(e.x-f.x)<2.2?{s:k%6<2,x:f.dir!==sg(e.x-f.x)?sg(e.x-f.x)*.5:0}:{g:1};}};
+const P=ps?ps.split(','):Object.keys(W);const A={};console.log('強さ'+lv+'に 勝った割合');console.log('　　　　　'+P.map(p=>p.padStart(8)).join(''));
+for(const key of ks?ks.split(','):KEYS){let line=key.padEnd(10);for(const p of P){let w=0,t=0;for(let s=1;s<=+N;s++){const o=KEYS.filter(k=>k!==key)[s%(KEYS.length-1)],M=new Match([{key,cpu:0},{key:o,cpu:+lv}],{stocks:2,items:0,seed:s*7+1,stage:(s+(s/9|0))%STAGES.length});let k=0;
+ while(!M.over&&k<9000){M.ev.length=0;k++;const f=M.f[0],e=M.f[1];let q={...NOIN};if(f.st==='ledge')q.y=f.t>12?1:0;else if(f.ground===null&&(Math.abs(f.x)>M.H(sg(f.x)||1)-.2||f.y<-.4)){q.x=-sg(f.x);if(f.y<0&&f.vy<0){if(f.jumps<2)q.j=k%4<2;else{q.y=1;q.b=k%8<4;}}}else if(e.st==='out'||e.st==='respawn')q.x=Math.abs(f.x)>2?-sg(f.x)*.6:0;else q={...NOIN,...W[p](f,e,k,M)};for(const z of'abjgs')q[z]=q[z]?1:0;M.step([q,cpuInput(M,e)]);}
+ if(M.over&&M.over.win===0||M.win===0||(M.f[1].stocks<M.f[0].stocks))w++;}A[p]=(A[p]||0)+w/N;line+=(Math.round(w/N*100)+'%').padStart(8);}console.log(line);}
+console.log('平均      '+P.map(p=>(Math.round(A[p]/(ks?ks.split(',').length:KEYS.length)*100)+'%').padStart(8)).join(''));

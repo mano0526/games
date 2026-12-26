@@ -1,0 +1,5 @@
+const O=async(a,n)=>{await T.ev(a=>{const A=__y;if(A.ui.scr[1])A.ui.close(A.ui.scr[1]);A.act(a)},a);await T.shot(n)};
+// はみ出し・小さい ボタン
+const fit=n=>T.ev(n=>{const L=[];document.querySelectorAll('#ui button,#ui input,#ui .pn').forEach(e=>{if(!e.offsetParent)return;const sc=e.closest('.sc');if(sc&&sc!==__y.ui.cur?.e)return;const r=e.getBoundingClientRect(),scr=sc&&sc.scrollHeight>sc.clientHeight+1;if(r.left<-1||r.right>innerWidth+1||(r.bottom>innerHeight+1||r.top<-1)&&!scr)L.push('はみ出し '+(e.textContent||e.id).slice(0,12));if(e.scrollWidth>e.clientWidth+2&&e.tagName==='BUTTON')L.push('字が あふれる '+e.textContent.slice(0,12))});const c=__y.ui.cur?.e;if(c&&c.scrollHeight>c.clientHeight+1)L.push('スクロール '+(c.scrollHeight/c.clientHeight).toFixed(2)+'倍');return n+' '+(L.join('、')||'よい')},n).then(console.log);
+await T.shot('title');await fit('題名');
+for(const [a,n]of[['poker','prep'],['rec','rec'],['set','set'],['how','how']]){await O(a,n);await fit(n)}await T.click('[data-r=hp][data-v="1"]');await T.shot('how2');await fit('how2');await T.ev(()=>{__y.ui.close();__y.act('net')});await new Promise(r=>setTimeout(r,2500));await T.shot('net');await fit('net');

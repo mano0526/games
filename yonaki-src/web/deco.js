@@ -1,5 +1,5 @@
 // 模様がえ：飾りを 床・台・壁に 自由に 置く。形は yonaki/d/（Poly Haven・CC0）を、使う時に はじめて 読む
-import {T} from './gfx.js';import {TON,DECO,DRN,drSlot,drType} from './sim.js';import {Moni,Term} from './moni.js';import {V,CB} from './kitchen.js';import {HD} from './geo.js';
+import {T} from './gfx.js';import {TON,DECO,DRN,drSlot,drType} from './sim.js';import {Moni,Term} from './moni.js';import {V,CB} from './kitchen.js';import {HD,KB} from './geo.js';
 const D2=Math.PI/180,Y=V(0,1,0);
 export class Deco{
  constructor(g){this.g=g;this.L={};this.on=new Map();this.pl=null;this.ray=new T.Raycaster();this.ray.near=.05;this.moni=new Moni(g);this.term=new Term(g);this.dop=0;this.dn=-1}
@@ -24,6 +24,6 @@ export class Deco{
    for(const i of[-1,1])for(const j of[-1,1]){const o=V(i*z.x*.42*(c.r||1),0,j*z.z*.42*(c.r||1)).applyAxisAngle(Y,r).add(q);const T_=o.y+Math.min(z.y,1.2)+.02;o.y=T_;const w=this.cast(o,V(0,-1,0),T_-q.y+.2);if(!w||Math.abs(w.point.y-q.y)>.02)bad=1}p.why=fl?'すき間が たりない':'はみ出している';
    if(fl&&!bad&&q.x<-2.95){const rm=q.x+fx<-3.95?q.z-fz<4.2:q.z-fz<3.45&&q.z+fz>1.40;if(rm){bad=1;p.why='卓の まわりと 通り道は 空けておく'}}else if(fl&&!bad&&TON.oku&&q.x-fx<-2.2&&q.z+fz>1.5&&q.z-fz<3.35){bad=1;p.why='奥の間の 口は 空けておく'}else if(fl&&!bad){const x=q.x,zz=q.z,R=Math.max(fx,fz);if(zz-fz<1.7)bad=1;else if(s.up.tbl&&x-fx<.35&&zz-fz<3.4){bad=1;p.why='大きな卓の まわりは 空けておく'}else if(x-fx<2.0&&x+fx>.40&&zz+fz>1.75){bad=1;p.why='入口の 前は 空けておく'}else if(!(Math.abs(x)+fx>2.6||zz+fz>3.0+HD)){bad=1;p.why='通り道は 空けておく'}else if(s.up.win&&zz+fz>2.25+HD&&x<.4&&x>-2.5){bad=1;p.why='窓ぎわの 席が ある'}}
    p.ok=!bad}
-  if(p.ok&&c.k==='t'&&p.q[1]<1.2){const R=Math.max(z.x,z.z)/2;if(p.q[2]<.2&&p.q[2]>-3){p.ok=0;p.why='調理する 所は 空けておく'}else for(let i=0;i<24;i++){const q=CB(i);if(Math.abs(q.y-p.q[1])<.25&&Math.hypot(q.x-p.q[0],q.z-p.q[2])<.13+R*.8){p.ok=0;p.why='どんぶりを 置く 所は 空けておく'}}}
+  if(p.ok&&c.k==='t'&&p.q[1]<1.2){const R=Math.max(z.x,z.z)/2;if(p.q[2]<.2&&p.q[2]>-2.55-KB){p.ok=0;p.why='調理する 所は 空けておく'}else for(let i=0;i<24;i++){const q=CB(i);if(Math.abs(q.y-p.q[1])<.25&&Math.hypot(q.x-p.q[0],q.z-p.q[2])<.13+R*.8){p.ok=0;p.why='どんぶりを 置く 所は 空けておく'}}}
   if(p.ok)for(const [k,o]of this.on){const b=o.sz.clone().multiplyScalar(DECO[k].r||1),dx=o.position.distanceTo(V(...p.q.slice(0,3)));if(dx<(Math.min(b.x,Math.max(b.z,.1))+Math.min(z.x,Math.max(z.z,.1)))*.5){p.ok=0;p.why='ほかの 飾りと 重なる'}}}
 }

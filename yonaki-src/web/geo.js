@@ -23,3 +23,7 @@ export const len=(a,L)=>{let d=0,x=a.x,z=a.z;for(const p of L){d+=Math.hypot(p[0
 export const atSeat=(i,hall)=>{const x=SX(i);if(i>15)return {x:TBO[0][0]+(i%2?.36:-.36),z:OKZ};if(i>11)return {x:TB[0]+(i%2?.27:-.36),z:i<14?1.62:3.32};return i>=8?{x:x+.31,z:2.12+HD}:hall?{x:cl(x+.31,-2.3,2.3),z:1.48}:{x:standX(x),z:-1.0}};
 export const BEER=[-1.90,1.02,-.30],GYP=[1.50,.79,-1.93-KB],RICE=[2.68,1.08,-1.98-KB];                 // 生ビールの塔・焼き台・炊飯器
 export const AT={beer:hall=>hall?{x:-2.44,z:-.10}:{x:-2.02,z:-1.0},gy:{x:1.50,z:-1.28-KB},rice:{x:1.95,z:-1.28-KB},pass:hall=>hall?{x:-2.44,z:.30}:{x:-1.75,z:-1.0},sink:{x:-1.60,z:-1.28-KB},boil:{x:-.72,z:-1.24-KB},board:x=>({x:standX(x),z:-1.0}),pot:i=>({x:[.22,.86][i],z:-1.28-KB})};
+
+// ゆずりあい：厨房で 立っている人どうしが 重なったら、横へ すこし よける 速さ。L＝ほかの人 [{x,z}]、sg＝ちょうど 同じ所の時の 向き
+export const SIDEW=.46;
+export function yuzu(x,z,L,sg=1){if(z>-.45)return 0;let v=0;for(const q of L){const dx=x-q.x;if(q.z>-.45||Math.abs(q.z-z)>.36||Math.abs(dx)>=SIDEW)continue;v+=(Math.abs(dx)<.01?sg:Math.sign(dx))*(SIDEW-Math.abs(dx))*5}return cl(v,-1.2,1.2)}

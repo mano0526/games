@@ -35,7 +35,7 @@ if not os.environ.get('GEO'):  # GEO=1：形と 重みだけ 作り直す（絵�
         t=M['t']; e=t.add('ShaderNodeEmission'); t.set(e,0,M['c']); M['e']=e; t.l.new(e.outputs[0],M['o'].inputs[0])
     col=bakepass('c','EMIT',6,False); Image.fromarray(col).save(D+'/c.webp',quality=90,method=5); print('color',round(time.time()-t0,1),flush=True)
     for k,M in MAT.items():
-        t=M['t']; c=t.add('ShaderNodeCombineColor'); t.set(c,0,1.0 if k in('ember','lens') else 0.0); t.set(c,1,M['r']); t.set(c,2,M['me']); t.set(M['e'],0,c)
+        t=M['t']; c=t.add('ShaderNodeCombineColor'); t.set(c,0,1.0 if k in('ember','lens','akari') else 0.0); t.set(c,1,M['r']); t.set(c,2,M['me']); t.set(M['e'],0,c)
     orm=bakepass('o','EMIT',4,True); Image.fromarray(orm).save(D+'/o.webp',quality=88,method=5); print('orm',round(time.time()-t0,1),flush=True)
 # 骨と 重み
 ad=bpy.data.armatures.new('rig'); ao=bpy.data.objects.new('rig',ad); s.collection.objects.link(ao); bpy.context.view_layer.objects.active=ao; bpy.ops.object.select_all(action='DESELECT'); ao.select_set(True); bpy.ops.object.mode_set(mode='EDIT')

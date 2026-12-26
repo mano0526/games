@@ -1,6 +1,14 @@
 # ブキ・背負いタンク・納品炉・盾・機雷・脚・カモメなど：python gear.py [-s]
 import sys; sys.path.insert(0, '.'); from bl import *; import bpy, bl
 bl.rng = rng = np.random.default_rng(21); G = {}
+class Geo(Geo):  # 丸い 平らな面（ふた・筒先など）は 絵を 正面から 貼る。ぐるりと 巻くと 真ん中へ 模様が 集まって 放射状の すじに なる（調べるのは test/uvst.py）
+    def lathe(s, prof, mat, tint=(1, 1, 1), n=24, scale=1., **k):
+        a = len(s.uv); super().lathe(prof, mat, tint, n=n, scale=scale, **k)
+        for i in range(len(prof) - 1):
+            (r0, y0), (r1, y1) = prof[i], prof[i + 1]
+            if abs(r1 - r0) > 1.5 * abs(y1 - y0) and min(r0, r1) < .7 * max(r0, r1):
+                for j in range(n):
+                    for c, (kk, r) in enumerate(((j, r0), (j + 1, r0), (j + 1, r1), (j, r1))): w = 2 * math.pi * kk / n; s.uv[a + (i * n + j) * 4 + c] = [r * math.cos(w) / scale + .31, r * math.sin(w) / scale + .17]
 def new(n): G[n] = Geo(); return G[n]
 def circ(r, n=24, y=0, ax='y', c=(0, 0, 0)):
     t = np.linspace(0, 2 * math.pi, n + 1); a, b = np.cos(t) * r, np.sin(t) * r; z = np.full(n + 1, y); P = np.stack([a, z, b] if ax == 'y' else [a, b, z] if ax == 'z' else [z, a, b], 1); return P + np.array(c, float)
@@ -18,13 +26,14 @@ g.lathe([(0, 0), (.02, 0), (.022, .01), (.022, .085), (.02, .095), (0, .095)], '
 g.tube([(0, .05, -.13), (0, .02, -.17), (.01, -.03, -.19), (.03, -.07, -.18)], .011, 'rubber', RB, n=10); g.box((0, .145, .24), (.006, .022, .02), 'steel', DK, b=.002)
 for a in np.linspace(0, 2 * math.pi, 8, endpoint=False): g.tube([(math.cos(a) * .038, .085 + math.sin(a) * .038, .108), (math.cos(a) * .038, .085 + math.sin(a) * .038, .131)], .0045, 'steel', ST, n=6)
 # --- ローラー（柄が +z へ のび、先に 横向きのドラム）
-g = new('roller'); g.tube([(0, .0, -.30), (0, .02, .1), (0, -.0, .42)], .015, 'steel', DK, n=12, scale=.4); g.tube([(0, .0, -.31), (0, .004, -.12)], .021, 'rubber', RB, n=12); g.tube([(0, .013, .02), (0, .016, .15)], .021, 'rope', (.6, .5, .4), n=12, scale=.12)
-g.tube([(-.50, -.10, .62), (-.50, -.02, .52), (-.47, .0, .46), (0, .0, .42), (.47, .0, .46), (.50, -.02, .52), (.50, -.10, .62)], .014, 'steel', DK, n=10, scale=.4); g.box((0, .0, .42), (.09, .045, .05), 'brass', BR, b=.008, scale=.3)
-g.tube([(0, .03, .0), (.04, .035, .2), (.02, .03, .4), (.12, .02, .44)], .009, 'rubber', RB, n=8); g.lathe([(0, 0), (.026, 0), (.028, .01), (.028, .10), (.02, .12), (0, .12)], 'glow', (1, 1, 1), n=16, R=Zr, T=(0, .045, .24))
-g = new('drum')  # 回転する部分（中心が原点、軸 x）
-Rx = rotZ(-math.pi / 2); g.lathe([(0, -.46), (.10, -.46), (.105, -.45), (.105, .45), (.10, .46), (0, .46)], 'steel', (.5, .3, .2), n=28, scale=.5, R=Rx)
-for i in range(17): x = -.424 + i * .053; g.tube([np.array([x + .0265 * math.sin(t * .5) * .3, math.cos(t) * .125, math.sin(t) * .125]) for t in np.linspace(0, 2 * math.pi, 27)], .0265 * rng.uniform(.95, 1.06), 'rope', (.7 * rng.uniform(.8, 1.1), .62, .5), n=8, scale=.16, cap=False)
-for s in (-1, 1): g.lathe([(.0, .0), (.14, 0), (.146, .006), (.146, .018), (.14, .024), (0, .024)], 'steel', ST, n=28, scale=.4, R=Rx, T=(s * .465 - .012, 0, 0)); g.lathe([(0, -.02), (.024, -.02), (.024, .02), (0, .02)], 'brass', BR, n=12, R=Rx, T=(s * .49, 0, 0))
+g = new('roller'); g.tube([(0, .0, -.34), (0, .02, .1), (0, -.0, .66)], .020, 'steel', DK, n=14, scale=.4); g.tube([(0, .0, -.36), (0, .004, -.12)], .028, 'rubber', RB, n=14); g.tube([(0, .013, .02), (0, .018, .17)], .028, 'rope', (.6, .5, .4), n=14, scale=.12)
+g.tube([(-.92, -.10, .92), (-.92, .03, .84), (-.88, .055, .74), (-.80, .04, .69), (0, .0, .66), (.80, .04, .69), (.88, .055, .74), (.92, .03, .84), (.92, -.10, .92)], .021, 'steel', DK, n=12, scale=.4); g.box((0, .0, .65), (.15, .07, .085), 'brass', BR, b=.012, scale=.3)
+for sx in (-1, 1): g.tube([(0, .0, .48), (sx * .42, .02, .675)], .012, 'steel', DK, n=10, scale=.4); g.box((sx * .42, .02, .675), (.06, .055, .055), 'brass', BR, b=.008, scale=.3)
+g.tube([(0, .04, .0), (.05, .045, .25), (.03, .04, .55), (.16, .035, .67)], .011, 'rubber', RB, n=8); g.lathe([(0, 0), (.034, 0), (.037, .01), (.037, .15), (.028, .17), (0, .17)], 'glow', (1, 1, 1), n=18, R=Zr, T=(0, .058, .28))
+g = new('drum')  # 回転する部分（中心が原点、軸 x）。はば 1.75m・太さ .4m。sim.js の RW（塗りと 当たりの はば）と そろえる
+Rx = rotZ(-math.pi / 2); g.lathe([(0, -.86), (.165, -.86), (.17, -.85), (.17, .85), (.165, .86), (0, .86)], 'steel', (.5, .3, .2), n=32, scale=.5, R=Rx); [rng.uniform() for _ in range(34)]; r_ = np.random.default_rng(5)
+for i in range(29): x = -.812 + i * .058; g.tube([np.array([x + .029 * math.sin(t * .5) * .3, math.cos(t) * .188, math.sin(t) * .188]) for t in np.linspace(0, 2 * math.pi, 31)], .029 * r_.uniform(.95, 1.06), 'rope', (.7 * r_.uniform(.8, 1.1), .62, .5), n=8, scale=.16, cap=False)
+for s in (-1, 1): g.lathe([(.0, .0), (.205, 0), (.213, .007), (.213, .024), (.205, .032), (0, .032)], 'steel', ST, n=32, scale=.4, R=Rx, T=(s * .866 - .016, 0, 0)); g.lathe([(0, -.03), (.034, -.03), (.034, .03), (0, .03)], 'brass', BR, n=12, R=Rx, T=(s * .905, 0, 0))
 # --- モリ撃ち（ためて撃つ長い筒）
 g = new('harpoon')
 g.tube([(0, .055, -.02), (0, .055, .98)], .0145, 'steel', DK, n=14, scale=.4); g.tube([(0, .086, .05), (0, .086, .80)], .008, 'brass', BR, n=10, scale=.3); g.box((0, .038, .10), (.045, .06, .36), 'wood', WD, b=.014, scale=.4); g.box((0, .01, -.22), (.036, .085, .26), 'wood', WD, R=rotX(-.12), b=.016, scale=.4); g.box((0, .002, -.355), (.04, .11, .022), 'rubber', RB, b=.008); g.box((0, -.04, -.02), (.03, .11, .042), 'wood', WD, R=rotX(.3), b=.012, scale=.3)
@@ -149,6 +158,7 @@ g.tube(circ(.05, 14, 0, 'z', (0, .385, 0)), .014, 'rope', (.55, .45, .35), n=6, 
 g = new('shield'); hw, hh, rr = .56, .78, .2
 def rr2(s, t): a = t * 2 * math.pi; c, d = math.cos(a), math.sin(a); k = 5; q = (abs(c) ** k + abs(d) ** k) ** (-1 / k); return np.array([c * q * hw * s, d * q * hh * s])
 g.grid(56, 6, lambda u, v: (lambda p: (p[0], p[1], .02 + noise3(np.array([[p[0], p[1], 0]]), 2.6, 3)[0] * .035 * v))(rr2(1 - v * .999, u)), 'hull', (1.85, 1.65, 1.4), uvs=(3, .6)); g.grid(56, 6, lambda u, v: (lambda p: (p[0], p[1], -.02))(rr2(1 - v * .999, 1 - u)), 'hull', (.7, .6, .55), uvs=(3, .6))
+_V = np.vstack(g.v); g.uv = [[_V[i][0] / .9 + (.37 if k < len(g.f) // 2 else .81), _V[i][1] / .9 + .13] for k, f in enumerate(g.f) for i in f]  # 絵は 正面から まっすぐ 貼る（円形に 並べた面に 巻くと、サビが 放射状に のびた）
 g.tube([np.r_[rr2(1, t), 0] for t in np.linspace(0, 1, 57)], .034, 'beam', (.9, .9, .9), n=10, scale=.6, cap=False); g.tube([np.r_[rr2(.8, t), .035] for t in np.linspace(0, 1, 57)], .016, 'beam', (.8, .8, .8), n=8, scale=.6, cap=False)
 g.lathe([(.0, 0), (.155, 0), (.165, .01), (.165, .035), (.135, .045), (.13, .03)], 'brass', (.6, .42, .2), n=26, scale=.5, R=Zr, T=(0, .33, .03)); g.lathe([(.13, .031), (0, .031)], 'glass', n=26, R=Zr, T=(0, .33, .03)); g.tube([p + np.array([0, -.16, .12]) for p in circ(.15, 26, 0, 'z')], .014, 'mast', (1, .4, .3), n=8, scale=.4, cap=False)
 for a in (0, 2.09, 4.19): g.tube([(0, -.16, .11), (math.cos(a) * .15, -.16 + math.sin(a) * .15, .12)], .011, 'mast', (1, .4, .3), n=6)
@@ -163,10 +173,10 @@ for i in range(13):
     y = 1 - 2 * (i + .5) / 13; a = i * 2.39996; q = math.sqrt(1 - y * y); d = np.array([q * math.cos(a), y, q * math.sin(a)]); g.tube([d * .34, d * .375, d * .38, d * .46, d * .475], [.05, .05, .024, .02, .006], 'beam', (1, .9, .8), n=10, scale=.4)
 for i in range(20): a = i / 20 * 2 * math.pi; g.lathe([(.016, 0), (.012, .012), (0, .014)], 'steel', ST, n=6, R=rotZ(-math.pi / 2) if 0 else np.array([[0, math.cos(a), -math.sin(a)], [0, 0, 1], [0, math.sin(a), math.cos(a)]]) @ np.eye(3) if 0 else None, T=(math.cos(a) * .37, .017, math.sin(a) * .37))
 # --- カニの脚（もも +z へ長さ1、すね +z へ長さ1。太さは長さ比）
-g = new('femur'); q = np.linspace(0, 1, 12); g.tube([(0, .10 * math.sin(t * math.pi) * .6, t) for t in q], np.interp(q, [0, .08, .3, .7, .93, 1], [.055, .085, .10, .078, .088, .05]), 'chitin', (.62, .22, .13), n=10, scale=.5)
+g = new('femur'); q = np.linspace(0, 1, 12); g.tube([(0, .10 * math.sin(t * math.pi) * .6, t) for t in q], np.interp(q, [0, .08, .3, .7, .93, 1], [.055, .085, .10, .078, .088, .05]), 'chitin', (.62, .22, .13), n=18, scale=.5)
 for i in range(9): t = .12 + i * .09; g.tube([(0, .055 + .06 * math.sin(t * math.pi) + .03, t), (rng.uniform(-.02, .02), .055 + .06 * math.sin(t * math.pi) + .09, t + .03)], [.018, .002], 'chitin', (.4, .14, .09), n=5)
 for i in range(7): a = rng.uniform(0, 6.28); t = rng.uniform(.1, .9); g.lathe([(.022, 0), (.012, .02), (.007, .016)], 'barn', (1, .95, .85), n=7, scale=.1, R=rotZ(a), T=(-math.sin(a) * .08, .06 * math.sin(t * math.pi) + math.cos(a) * .08, t))
-g = new('tibia'); g.tube([(0, -.05 * math.sin(t * math.pi), t) for t in q], np.interp(q, [0, .06, .25, .6, .9, 1], [.045, .072, .066, .045, .02, .003]), 'chitin', (.52, .17, .10), n=9, scale=.5)
+g = new('tibia'); g.tube([(0, -.05 * math.sin(t * math.pi), t) for t in q], np.interp(q, [0, .06, .25, .6, .9, 1], [.045, .072, .066, .045, .02, .003]), 'chitin', (.52, .17, .10), n=16, scale=.5)
 for i in range(6): t = .15 + i * .12; g.tube([(0, .04 - .05 * math.sin(t * math.pi), t), (0, .085 - .05 * math.sin(t * math.pi), t + .03)], [.012, .002], 'chitin', (.3, .1, .07), n=5)
 # --- 灯り玉（ともしイクラ）の房：ゲームでは 中身が光る
 g = new('roe')
@@ -197,6 +207,11 @@ g.tube([(math.cos(t) * .062, .178, math.sin(t) * .06) for t in np.linspace(0, 2 
 g = new('bell'); g.lathe([(0, 0), (.03, 0), (.050, -.008), (.066, -.03), (.080, -.075), (.088, -.13), (.100, -.18), (.112, -.205), (.140, -.25), (.142, -.262), (.128, -.262), (.096, -.20), (.080, -.14), (.066, -.05), (0, -.03)][::-1], 'brass', BR, n=30, scale=.5)
 for y, r in ((-.035, .071), (-.17, .100), (-.215, .120)): g.tube(circ(r, 26, y), .006, 'brass', BR, n=6, cap=False)
 g.tube([(0, -.05, 0), (.01, -.24, 0)], .009, 'steel', DK, n=8); g.lathe([(0, -.035), (.026, -.026), (.036, 0), (.026, .026), (0, .035)], 'steel', DK, n=14, T=(.01, -.262, 0)); g.tube([(.032 * math.cos(t), .018 + .032 * math.sin(t), 0) for t in np.linspace(-.5, 3.64, 13)], .010, 'steel', DK, n=8)
+g = new('klid')  # カマドの 炉の ふた：原点＝うしろの ちょうつがい。とじた時 まん中は z +.175
+_c = (0, 0, .175); g.lathe([(.196, -.004), (.200, .012), (.190, .030), (.150, .062), (.09, .086), (.03, .094), (0, .095)], 'steel', (.62, .30, .20), n=28, scale=.6, T=_c); g.lathe([(0, .080), (.10, .068), (.170, .020), (.186, -.004), (.196, -.004)], 'beam', (.35, .20, .16), n=28, scale=.4, T=_c)
+g.tube(circ(.196, 30, .006) + np.array(_c), .013, 'beam', (.9, .8, .7), n=7, cap=False); g.tube([(.055 * math.cos(t), .092 + .075 * math.sin(t), .175) for t in np.linspace(0, math.pi, 13)], .013, 'steel', (.95, .90, .82), n=8)
+for i in range(8): a = i / 8 * 2 * math.pi + .2; g.lathe([(.016, 0), (.013, .012), (0, .016)], 'steel', ST, n=7, T=(math.cos(a) * .165, .046, .175 + math.sin(a) * .165))
+g.tube([(-.07, 0, 0), (.07, 0, 0)], .020, 'steel', DK, n=10); g.box((0, .012, .03), (.07, .02, .07), 'steel', DK, b=.005)
 g = new('pail')
 for i in range(14):  # 板を ならべて たがで しめる
     a = i / 14 * 2 * math.pi; w = 2 * math.pi / 14; c = rng.uniform(.75, 1.1); g.grid(3, 4, lambda u, v, a=a, w=w: ((.107 + .044 * v) * math.cos(a - (u - .5) * w * .97), -.13 + .26 * v, (.107 + .044 * v) * math.sin(a - (u - .5) * w * .97)), 'wood', tuple(np.array(WD) * c), uvs=(.12, .5)); g.grid(3, 4, lambda u, v, a=a, w=w: ((.094 + .044 * v) * math.cos(a + (u - .5) * w), -.12 + .25 * v, (.094 + .044 * v) * math.sin(a + (u - .5) * w)), 'wood', tuple(np.array(WD) * c * .7), uvs=(.12, .5))
@@ -205,6 +220,57 @@ g.lathe([(0, -.13), (.107, -.13)][::-1], 'wood', WD, n=28); g.lathe([(0, .085), 
 for y, r in ((-.075, .118), (.055, .140)): g.lathe([(r - .002, y - .014), (r + .004, y - .014), (r + .009, y + .014), (r + .001, y + .014)], 'brass', BR, n=32, scale=.3)
 for s in (-1, 1): g.box((s * .152, .105, 0), (.014, .07, .045), 'steel', DK, b=.004, scale=.2)
 g.tube([(math.cos(t) * .155, .115 + math.sin(t) * .10, math.sin(t) * .06) for t in np.linspace(0, math.pi, 17)], .011, 'rope', (.75, .62, .46), n=8, scale=.1)
+# --- 特注品（4つ）：塗りを はがした 鉄・寄せ集めの 太い管・むき出しの 線と ばね。どれも もとの道具より 大きく 重そうに
+IR_ = (.24, .24, .25); RU = (.52, .27, .16); CU = (.80, .34, .17); WR = (.80, .09, .05); BK_ = (.09, .09, .095)
+def bolts_(g, r, z, n, y=.085, x=0, s=.006, m='steel', c=ST):
+    for i in range(n): a = i / n * 2 * math.pi + .2; g.box((0, 0, 0), (s * 2, s * 2, s * 1.6), m, c, R=rotZ(a), b=s * .4, T=(x + math.cos(a) * r, y + math.sin(a) * r, z))
+def spring_(g, a, b, r, k, w, m='steel', c=ST):  # ばね（a→b）
+    a, b = np.array(a, float), np.array(b, float); d = b - a; L = np.linalg.norm(d); d /= L; u = np.cross(d, (0, 1, 0) if abs(d[1]) < .9 else (1, 0, 0)); u /= np.linalg.norm(u); v = np.cross(d, u); g.tube([a + d * L * t + (u * math.cos(t * k * 6.283) + v * math.sin(t * k * 6.283)) * r for t in np.linspace(0, 1, int(k * 11))], w, m, c, n=6, scale=.1)
+def gauge_(g, p, R, r=.03):
+    g.lathe([(0, 0), (r, 0), (r + .003, .005), (r + .003, .018), (r - .002, .023), (0, .023)], 'brass', BR, n=22, scale=.3, R=R, T=p); q = R @ np.array([0, .0245, 0.]) + np.array(p); g.lathe([(0, 0), (r - .004, 0)], 'dial', (1, 1, 1), n=22, scale=.3, R=R, T=tuple(q))
+def grip_(g, z=-.012, y=-.045): g.box((0, y, z), (.036, .135, .05), 'steel', BK_, R=rotX(.26), b=.012, scale=.3); g.tube([(0, y + .03 - i * .02, z + .001 * i) for i in (0, 1)], .029, 'strap', (.30, .17, .10), n=8, scale=.1); g.tube([(0, .018, .035), (0, -.022, .06), (0, -.034, .10), (0, .01, .125)], .0065, 'steel', IR_, n=8); g.box((0, -.004, .066), (.010, .042, .011), 'cloth', WR, b=.002, scale=.2)
+g = new('x_rai')  # 雷筒：口の ひらいた 太い 鉄の筒、まわりに 冷やす輪、横に でかい 弾倉、うしろへ ふき出す 管 3本
+g.lathe([(0, -.15), (.050, -.15), (.066, -.135), (.066, .02), (.058, .03), (.058, .20), (.066, .21), (.078, .30), (.098, .375), (.104, .40), (.096, .41), (.086, .395), (.062, .30), (.050, .20), (0, .20)], 'steel', IR_, n=34, scale=.4, R=Zr, T=(0, .10, 0)); g.lathe([(0, .285), (.056, .285)], 'glow', (1, 1, 1), n=26, R=Zr, T=(0, .10, 0))
+for i in range(8): g.lathe([(.057, -.0045), (.080 - .001 * i, -.004), (.080 - .001 * i, .004), (.057, .0045)], 'steel' if i % 3 else 'copper', RU if i % 3 else CU, n=28, scale=.3, R=Zr, T=(0, .10, .045 + i * .0195))
+for i in range(9): a = i / 9 * 2 * math.pi; g.box((0, 0, 0), (.018, .032, .056), 'steel', ST, R=rotZ(a), b=.004, scale=.2, T=(math.cos(a) * .100, .10 + math.sin(a) * .100, .405))
+bolts_(g, .067, -.10, 8, .10); bolts_(g, .067, -.01, 8, .10)
+g.lathe([(0, -.045), (.092, -.045), (.100, -.036), (.100, .036), (.092, .045), (0, .045)], 'steel', RU, n=30, scale=.3, R=rotZ(-1.57), T=(-.115, .055, .10)); g.lathe([(0, 0), (.040, 0), (.044, .006), (.036, .016), (0, .016)], 'brass', BR, n=20, R=rotZ(1.57), T=(-.160, .055, .10))
+for i in range(6): a = i / 6 * 2 * math.pi; g.lathe([(0, 0), (.019, 0), (.021, .004), (.018, .012), (0, .012)], 'glow' if i % 2 else 'copper', (1, 1, 1) if i % 2 else CU, n=14, R=rotZ(1.57), T=(-.160, .055 + math.sin(a) * .067, .10 + math.cos(a) * .067))
+for x, y, r, c, m, L in ((.082, .150, .021, CU, 'copper', .30), (.108, .108, .017, IR_, 'steel', .36), (.092, .064, .025, RU, 'steel', .26)): g.tube([(.045, y * .6 + .04, .02), (x, y, .0), (x, y + .004, -.08), (x + .012, y + .03, -.08 - L * .4), (x + .02, y + .075, -.08 - L * .72)], [r, r, r, r * 1.05, r * 1.25], m, c, n=12, scale=.3); g.tube([(x, y, -.03), (x, y, -.045)], r * 1.3, 'brass', BR, n=12)
+spring_(g, (0, .182, -.12), (0, .182, .02), .014, 9, .0042); g.tube([(0, .182, -.135), (0, .182, .04)], .005, 'steel', ST, n=6); g.box((0, .176, -.135), (.05, .036, .014), 'steel', IR_, b=.004); g.box((0, .176, .035), (.05, .036, .014), 'steel', IR_, b=.004); gauge_(g, (.030, .172, .085), rotZ(-.7), .030)
+for c, k in ((WR, 0), (BK_, 1), ((.75, .55, .1), 2)): g.tube([(-.03, .16, -.12), (-.075 - k * .012, .165 + k * .01, -.05), (-.095 - k * .008, .15, .05), (-.07, .12, .09)], .0048, 'cloth' if c is WR else 'rubber', c, n=6, scale=.1)
+g.box((0, .025, .02), (.05, .05, .20), 'steel', BK_, b=.008, scale=.3); grip_(g); g.box((0, .085, -.19), (.055, .085, .09), 'steel', IR_, b=.012, scale=.3); g.box((0, .075, -.245), (.062, .13, .022), 'rubber', RB, b=.008); g.box((0, .0, .22), (.05, .03, .10), 'strap', (.30, .17, .10), b=.012, scale=.2)
+g = new('x_kama')  # 大釜：黒い 鉄の釜を 枠に くくり、横に ふぞろいの 管 4本
+g.lathe([(0, -.19), (.07, -.19), (.135, -.165), (.180, -.10), (.196, -.02), (.190, .06), (.176, .115), (.186, .125), (.214, .130), (.216, .150), (.186, .156), (.168, .148), (.166, .10), (.178, .02), (.165, -.08), (0, -.12)], 'steel', IR_, n=40, scale=.4); g.lathe([(0, .098), (.166, .098)][::-1], 'glow', (1, 1, 1), n=34)
+for i in range(16): a = i / 16 * 2 * math.pi; g.lathe([(0, 0), (.011, 0), (.009, .007), (0, .010)], 'steel', ST, n=8, T=(math.cos(a) * .201, .152, math.sin(a) * .201))
+for y, r in ((-.055, .197), (.035, .200)): g.lathe([(r - .010, y - .014), (r + .004, y - .014), (r + .006, y + .014), (r - .010, y + .014)], 'steel', RU, n=40, scale=.3)
+for i, (a, r, c, m, h) in enumerate(((.55, .030, CU, 'copper', .20), (1.0, .023, ST, 'steel', .26), (2.15, .034, RU, 'steel', .17), (2.6, .021, BR, 'brass', .24))):
+    x, z = math.cos(a) * .232, math.sin(a) * -.232; g.lathe([(0, -.14), (r, -.14), (r, h * .6), (r * 1.25, h * .6 + .01), (r * 1.25, h * .6 + .035), (r * .8, h * .6 + .035), (r * .8, h * .6 - .03), (0, h * .6 - .03)], m, c, n=18, scale=.3, T=(x, 0, z)); g.tube([(x, -.13, z), (x * .95, -.19, z * .95), (x * .6, -.215, z * .6), (x * .3, -.19, z * .3)], r * .62, m, c, n=10, scale=.2)
+for s in (-1, 1): g.box((s * .216, .02, .02), (.022, .10, .11), 'steel', BK_, b=.006, scale=.3); g.tube([(s * .222, .06, .03), (s * .262, .09, .05), (s * .262, .09, -.03), (s * .222, .06, -.03)], .012, 'steel', ST, n=8, scale=.2)
+g.tube([(math.cos(t) * .238, .10 + math.sin(t) * .15, math.sin(t) * .05) for t in np.linspace(0, math.pi, 21)], .015, 'steel', RU, n=10, scale=.2); g.tube([(math.cos(t) * .238, .10 + math.sin(t) * .15, math.sin(t) * .05) for t in np.linspace(1.1, math.pi - 1.1, 9)], .022, 'strap', (.30, .17, .10), n=10, scale=.1); gauge_(g, (.0, -.01, .186), rotX(1.45), .036)
+for k, c in enumerate((WR, BK_, (.75, .55, .1))): g.tube([(-.20, .09 - k * .02, -.10), (-.12, .03 - k * .03, -.195), (.02, .06 - k * .035, -.225), (.14, .02 - k * .02, -.19), (.21, .06, -.09)], .006, 'cloth' if c is WR else 'rubber', c, n=6, scale=.1)
+g = new('x_kyu')  # 九連弓：板ばねを 3枚 重ねた 鉄の弓、9本の ふぞろいな 筒を 扇に
+g.box((0, .035, .12), (.066, .062, .56), 'steel', IR_, b=.010, scale=.4); g.box((0, .012, -.24), (.046, .10, .22), 'steel', BK_, R=rotX(-.12), b=.014, scale=.4); g.box((0, .004, -.36), (.052, .14, .024), 'rubber', RB, b=.006, scale=.3); grip_(g, -.03)
+for j, (q, c) in enumerate(((1, ST), (.76, RU), (.5, IR_))):
+    for s in (-1, 1): g.tube([(s * .02, .052 - j * .020, .40 + j * .012), (s * .15 * q, .054 - j * .020, .425 + j * .012), (s * .30 * q, .056 - j * .018, .385 + j * .012), (s * .42 * q, .060 - j * .016, .28 + j * .02)], [.017, .015, .013, .009], 'steel', c, n=8, scale=.3)
+for s in (-1, 1): g.tube([(s * .42, .062, .28), (s * .03, .075, .02)], .0045, 'cable', n=5); g.lathe([(0, -.018), (.024, -.016), (.026, 0), (.024, .016), (0, .018)], 'brass', BR, n=16, T=(s * .42, .062, .28)); g.box((s * .052, .045, .405), (.03, .07, .06), 'steel', BK_, b=.006); bolts_(g, .012, .437, 3, .045, s * .052, .004)
+for k in range(9):
+    a = (k - 4) * .115; r, m, c = ((.0165, 'copper', CU), (.013, 'steel', ST), (.0185, 'steel', RU), (.0145, 'brass', BR))[k % 4]; L = .24 + .03 * (k * 5 % 3); o = np.array([math.sin(a) * .10, .098 + .014 * (k % 2), .16 + math.cos(a) * .08]); d = np.array([math.sin(a), 0, math.cos(a)]); g.tube([o, o + d * L], r, m, c, n=12, scale=.3); g.tube([o + d * (L - .02), o + d * L], r * 1.3, 'steel', BK_, n=12); g.lathe([(0, 0), (r * .8, 0), (r * .9, .016), (r * .4, .045), (0, .062)], 'glow', (1, 1, 1), n=10, R=rotY(a) @ Zr, T=tuple(o + d * L))
+g.box((0, .088, .20), (.17, .018, .035), 'steel', IR_, b=.004); g.box((0, .088, .31), (.27, .014, .026), 'steel', RU, b=.004); g.lathe([(0, -.014), (.056, -.014), (.056, .014), (0, .014)], 'steel', RU, n=24, R=rotZ(1.57), T=(.058, .06, -.06))
+for i in range(12): a = i / 12 * 2 * math.pi; g.box((0, 0, 0), (.026, .014, .014), 'steel', RU, R=rotX(-a), b=.003, T=(.058, .06 + math.sin(a) * .058, -.06 + math.cos(a) * .058))
+g.tube([(.07, .06, -.06), (.095, .06, -.06), (.098, .13, -.08)], .009, 'steel', ST, n=8); g.tube([(.085, .13, -.08), (.135, .13, -.08)], .014, 'wood', WD, n=10); gauge_(g, (-.034, .075, -.09), rotZ(.5), .030); spring_(g, (-.05, .045, .05), (-.05, .045, .30), .014, 13, .004); [g.tube([(-.02, .08, -.16), (-.07, .07 - k * .012, -.02), (-.075, .06 - k * .01, .12), (-.05, .05, .33)], .0048, 'cloth' if c is WR else 'rubber', c, n=6, scale=.1) for k, c in enumerate((WR, BK_))]
+g = new('x_haya')  # 早打ちモリ：2本の 太い 鉄の柱の間を モリが 走る。銅の巻き線・電池の びん・大きな はずみ車
+for s in (-1, 1): g.box((s * .034, .075, .50), (.026, .075, .92), 'steel', IR_, b=.006, scale=.4); g.box((s * .034, .115, .50), (.030, .010, .92), 'steel', RU, b=.003, scale=.3)
+for i, z in enumerate((.16, .36, .56, .76)):
+    g.box((0, .075, z), (.112, .125, .030), 'steel', BK_, b=.008, scale=.3); [g.tube([(-.052, .02, z + .022 + j * .0125), (.052, .02, z + .022 + j * .0125), (.056, .075, z + .022 + j * .0125), (.052, .132, z + .022 + j * .0125), (-.052, .132, z + .022 + j * .0125), (-.056, .075, z + .022 + j * .0125), (-.052, .02, z + .022 + j * .0125)], .0066, 'copper', CU, n=6, scale=.1, cap=False) for j in range(8)]
+    for s in (-1, 1): g.lathe([(0, 0), (.010, 0), (.008, .008), (0, .010)], 'brass', BR, n=8, R=rotZ(-1.57 * s), T=(s * .056, .115, z))
+g.lathe([(.052, .93), (.074, .93), (.080, .94), (.080, 1.0), (.070, 1.01), (.052, 1.01)], 'steel', ST, n=24, scale=.3, R=Zr, T=(0, .075, 0)); [g.box((0, 0, 0), (.034, .016, .055), 'steel', RU, R=rotZ(a), b=.004, T=(math.cos(a) * .086, .075 + math.sin(a) * .086, .97)) for a in np.linspace(0, 2 * math.pi, 7)[:-1]]
+g.tube([(0, .075, .05), (0, .075, 1.06)], .013, 'steel', ST, n=12, scale=.3); g.tube([(0, .075, 1.04), (0, .075, 1.10), (0, .075, 1.24)], [.018, .034, .001], 'steel', ST, n=4, scale=.2)
+for z in (1.07, 1.02): [g.tube([(0, .075, z + .03), (math.cos(a) * .046, .075 + math.sin(a) * .046, z - .025)], [.011, .001], 'steel', ST, n=5) for a in (.3, 1.87, 3.44, 5.01)]
+g.box((0, .068, -.05), (.10, .13, .26), 'steel', IR_, b=.014, scale=.4); g.box((0, .045, -.26), (.05, .10, .18), 'steel', BK_, R=rotX(-.10), b=.016, scale=.3); g.box((0, .035, -.36), (.060, .15, .030), 'rubber', RB, b=.010); grip_(g, -.05)
+g.lathe([(0, -.018), (.030, -.018), (.030, -.010), (.066, -.010), (.066, -.018), (.086, -.018), (.088, 0), (.086, .018), (.066, .018), (.066, .010), (.030, .010), (.030, .018), (0, .018)], 'steel', RU, n=32, scale=.3, R=rotZ(1.57), T=(.078, .075, -.04)); g.lathe([(0, 0), (.018, 0), (.016, .012), (0, .014)], 'brass', BR, n=12, R=rotZ(-1.57), T=(.094, .075, -.04))
+for i, (h, r) in enumerate(((.10, .026), (.13, .022), (.085, .029))): z = -.135 + i * .068; g.lathe([(0, 0), (r, 0), (r, h), (r * .7, h + .012), (0, h + .012)], 'glow', (1, 1, 1), n=16, T=(-.0, .137, z)); g.lathe([(r - .001, 0), (r + .005, 0), (r + .005, .018), (r - .001, .018)], 'brass', BR, n=16, T=(0, .137, z)); g.lathe([(0, h), (r + .004, h), (r + .004, h + .014), (r * .4, h + .02), (0, h + .02)], 'copper', CU, n=16, T=(0, .137, z)); g.tube([(0, .155 + h, z), (-.03, .18 + h, z + .03), (-.062, .15, z + .09), (-.058, .11, .10 + i * .05)], .0058, 'cloth' if i == 1 else 'rubber', WR if i == 1 else BK_, n=6, scale=.1)
+gauge_(g, (-.050, .085, -.05), rotZ(1.57), .034)
 # --- かぶりもの（頭の わっか＝半径 .16、または とんがりの先が 原点。前は +z）
 WH = (1, .97, .9); NV = (.10, .16, .42); RD = (.85, .10, .06); GL = (1, 1, 1); NT = (.95, .78, .55); TW = 2 * math.pi
 def ring(g, r, y, w, m, c, n=40, scale=.15, sz=1.): g.tube(circ(r, n, y) * np.array([1, 1, sz]), w, m, c, n=7, cap=False, scale=scale)
@@ -236,8 +302,16 @@ def cr_(th, ph, k=1.):  # 甲羅の 面。th=まわりの角度（0 が 前）�
     b = .018 * math.sin(th * 7 + ph * 5) * math.sin(ph * 9) + .022 * (abs(math.sin(th * 5.5)) ** 6) * e
     return np.array([w * s * e * k, (y + b) * k, d * c * e * k])
 SH = (.70, .20, .11); BL = (2.6, 2.3, 1.9)
+DT_ = (.13, .045, .035)  # はさみと 脚の 先の 黒ずみ
+def sm_(xs, ys):  # 折れ目の 出ない つなぎ方
+    q = np.linspace(-.12, 1.12, 249); y = np.interp(q, xs, ys); k = np.hanning(25); k /= k.sum(); y2 = np.convolve(np.pad(y, 12, 'edge'), k, 'valid'); return lambda z: np.interp(z, q, np.where((q < .03) | (q > .97), y, y2))
+def limb(g, yc, rf, L_, w, hq, tint, z0=0., z1=1., nu=34, nv=22, lump=.05, sd=0., tn=None):  # 甲殻の 節：平たい 断面・上に 稜線・でこぼこ。yc 中心の 高さ、rf 半径、w 横、hq たて
+    def fn(u, v):
+        a = u * TW; z = z0 + (z1 - z0) * (.5 - .5 * math.cos(v * math.pi)); R_ = float(rf(z)); c, s = math.cos(a), math.sin(a); n_ = 1 + lump * (math.sin(a * 3 + z * 9 + sd) * math.sin(z * 17 + a * 2 + sd) + .6 * math.sin(a * 5 - z * 23 + sd * 2)); rg = 1 + .10 * max(0, s) ** 10 + .05 * max(0, -s) ** 12
+        return (c * R_ * w * n_, float(yc(z)) + s * R_ * hq * n_ * rg, z * L_)
+    g.grid(nu, nv, fn, 'chitin', tint, uvs=(3, 2))
 g = new('c_body')
-g.grid(40, 9, lambda u, v: tuple(cr_(u * 6.2832, v, .90) * [1, .72, 1]), 'chitin', (.86, .42, .30), uvs=(5, 1.4))  # 身（甲羅の下）
+g.grid(72, 14, lambda u, v: tuple(cr_(u * 6.2832, v, .90) * [1, .72, 1]), 'chitin', (.86, .42, .30), uvs=(5, 1.4))  # 身（甲羅の下）
 g.grid(40, 9, lambda u, v: (lambda q: (q[0], -.26 * math.sin(v * math.pi / 2) ** .8 - .012 * math.sin(v * 30), q[2]))(cr_(-u * 6.2832, v, .93)), 'chitin', BL, uvs=(3, 1))  # 腹
 for i in range(5): z = -.34 + i * .115; w = .17 + .045 * i; g.tube([(-w, -.225 - .012 * i, z), (-w * .5, -.262 - .008 * i, z + .02), (0, -.272 - .006 * i, z + .028), (w * .5, -.262 - .008 * i, z + .02), (w, -.225 - .012 * i, z)], [.018, .034, .038, .034, .018], 'chitin', (2.2, 1.75, 1.35), n=8, scale=.5)
 for s in (-1, 1):
@@ -246,22 +320,25 @@ for s in (-1, 1):
     for j in range(3): g.tube([(s * (.03 + .045 * j), -.02, .43), (s * (.035 + .05 * j), -.08, .50), (s * (.02 + .04 * j), -.15, .47)], [.024, .020, .006], 'chitin', (.80, .38, .22), n=7, scale=.4)
     g.tube([(s * .06, .03, .44), (s * .20, .10, .72), (s * .34, .02, .95)], [.010, .006, .002], 'chitin', SH, n=6)
 for k, (a, b_) in enumerate(((-1.02, 1.02), (1.06, 3.1016), (3.1816, 5.223))):  # 甲羅：前・左うしろ・右うしろ。ふちは 厚みで とじる
-    g = new('c_pl%d' % k); N_ = 18
-    g.grid(N_, 9, lambda u, v, a=a, b_=b_: tuple(cr_(a + (b_ - a) * u, v * .985, 1.0)), 'chitin', SH, uvs=(2.4, 1.2))
-    g.grid(N_, 9, lambda u, v, a=a, b_=b_: tuple(cr_(b_ + (a - b_) * u, v * .985, .925)), 'chitin', (.62, .40, .30), uvs=(2.4, 1.2))
+    g = new('c_pl%d' % k); N_ = 34
+    g.grid(N_, 18, lambda u, v, a=a, b_=b_: tuple(cr_(a + (b_ - a) * u, v * .985, 1.0)), 'chitin', SH, uvs=(2.4, 1.2))
+    g.grid(N_, 18, lambda u, v, a=a, b_=b_: tuple(cr_(b_ + (a - b_) * u, v * .985, .925)), 'chitin', (.62, .40, .30), uvs=(2.4, 1.2))
     g.grid(N_, 1, lambda u, v, a=a, b_=b_: tuple(cr_(a + (b_ - a) * u, 0, .925 + .075 * v)), 'chitin', (.9, .66, .46), uvs=(2, .1))
     for th, f in ((a, 1), (b_, 0)): g.grid(9, 1, lambda u, v, th=th, f=f: tuple(cr_(th, (1 - u if f else u) * .985, .925 + .075 * v)), 'chitin', (.9, .66, .46), uvs=(1, .1))
     r2 = np.random.default_rng(40 + k)
     for i in range(6): th = a + (b_ - a) * (i + .5) / 6; p0 = cr_(th, .02); d_ = np.array([p0[0], .10, p0[2]]); d_ /= np.linalg.norm(d_); g.tube([p0 - d_ * .03, p0 + d_ * .05, p0 + d_ * (.13 + .03 * (i % 2))], [.050, .034, .004], 'chitin', (.80, .30, .16), n=8, scale=.4)
     for i in range(12): th = a + (b_ - a) * r2.uniform(.08, .92); ph = r2.uniform(.18, .85); p0 = cr_(th, ph); d_ = np.array([p0[0] * .8, .45, p0[2] * .8]); d_ /= np.linalg.norm(d_); h = r2.uniform(.03, .065); g.tube([p0 - d_ * .02, p0 + d_ * h * .5, p0 + d_ * h], [.034, .022, .003], 'chitin', (.84, .34, .18), n=7, scale=.3)
     for i in range(9): th = a + (b_ - a) * r2.uniform(.1, .9); ph = r2.uniform(.25, .9); p0 = cr_(th, ph); q_ = r2.uniform(.7, 1.5); g.lathe([(.034 * q_, -.012), (.026 * q_, .018 * q_), (.014 * q_, .030 * q_), (.010 * q_, .018 * q_)], 'barn', (1, .95, .85), n=9, scale=.1, T=tuple(p0))
-g = new('c_arm'); t_ = np.linspace(0, 1, 9); g.tube([(0, .04 * math.sin(t * math.pi), t) for t in t_], np.interp(t_, [0, .1, .5, .9, 1], [.085, .12, .105, .13, .09]), 'chitin', SH, n=12, scale=.5)
+dm_ = lambda f, a, b: (lambda z: float(f(z)) * math.sqrt(max(.0009, 1 - max(0, (a - z) / a, (z - b) / (1 - b)) ** 2)))  # 節の はしを 丸く とじる
+g = new('c_arm'); limb(g, lambda z: .04 * math.sin(max(0, min(1, z)) * math.pi), dm_(sm_([0, .1, .3, .5, .84, 1], [.125, .125, .104, .112, .140, .140]), .11, .89), 1., 1.0, 1.06, SH, nv=28, lump=.045, sd=1.)
 for i in range(4): g.tube([(0, .10, .2 + i * .2), (0, .22, .24 + i * .2)], [.034, .003], 'chitin', (.84, .34, .18), n=7)
 def cl_(z): return np.interp(z, [0, .08, .25, .45, .62, .80, .95, 1.0], [.09, .15, .215, .225, .125, .092, .05, .012])
-g = new('c_claw'); zs = np.linspace(0, 1, 15); g.tube([(0, -.05 * math.sin(min(1, z * 1.1) * math.pi) - .09 * max(0, z - .5), z * .82) for z in zs], cl_(zs), 'chitin', SH, n=14, scale=.6)  # てのひらと 下の指
+g = new('c_claw'); cy_ = lambda z: -.05 * math.sin(min(1, max(0, z) * 1.1) * math.pi) - .09 * max(0, z - .5); cs_ = sm_([0, .012, .028, .10, .26, .45, .62, .80, .93, 1.0], [.004, .060, .098, .150, .222, .222, .130, .088, .050, .008])
+limb(g, cy_, cs_, .82, .74, 1.10, SH, 0, .80, 40, 30, .040, 2.); limb(g, cy_, cs_, .82, .74, 1.10, DT_, .795, 1.0, 40, 10, .02, 2.)
+g.tube(circ(.118, 26, .035, 'z') * np.array([.86, 1.05, 1]), .024, 'chitin', (.95, .55, .36), n=8, cap=False)
 for i in range(7): z = .46 + i * .052; g.lathe([(.030 - .002 * i, -.01), (.020, .035), (.004, .052)], 'chitin', (2.6, 2.3, 1.9), n=8, T=(0, -.05 * math.sin(z / .82 * 3.4) - .02 + float(cl_(z / .82)) * .72 - .06, z))
-for i in range(8): a_ = -2.4 + i * .7; z = .12 + .05 * (i % 4); R_ = float(cl_(z / .82)); g.tube([(math.sin(a_) * R_ * .9, -.05 + math.cos(a_) * R_ * .9, z), (math.sin(a_) * (R_ + .075), -.05 + math.cos(a_) * (R_ + .075), z + .03)], [.034, .003], 'chitin', (.84, .34, .18), n=7)
-g = new('c_fing'); zs = np.linspace(0, 1, 11); g.tube([(0, .075 * math.sin(z * math.pi) - .05 * z, z * .46) for z in zs], np.interp(zs, [0, .15, .5, .85, 1], [.075, .098, .080, .045, .006]), 'chitin', (.52, .15, .09), n=12, scale=.5)  # 動く指（根もとが 原点）
+for i in range(8): a_ = -2.4 + i * .7; z = .12 + .05 * (i % 4); R_ = float(cl_(z / .82)); g.tube([(math.sin(a_) * R_ * .66, -.05 + math.cos(a_) * R_ * .95, z), (math.sin(a_) * (R_ * .74 + .070), -.05 + math.cos(a_) * (R_ * 1.08 + .070), z + .03)], [.034, .003], 'chitin', (.84, .34, .18), n=7)
+g = new('c_fing'); fy_ = lambda z: .075 * math.sin(max(0, min(1, z)) * math.pi) - .05 * z; fs_ = sm_([0, .012, .028, .18, .5, .82, .94, 1], [.004, .050, .080, .098, .080, .048, .028, .005]); limb(g, fy_, fs_, .46, .80, 1.05, (.58, .16, .09), 0, .66, 30, 18, .035, 4.); limb(g, fy_, fs_, .46, .80, 1.05, DT_, .655, 1., 30, 10, .02, 4.)
 for i in range(5): z = .10 + i * .07; g.lathe([(.004, -.050), (.018, -.034), (.026, .012)], 'chitin', (2.6, 2.3, 1.9), n=8, T=(0, .075 * math.sin(z / .46 * math.pi) - .05 * z / .46 - .066, z))
 g = new('h_float')  # ガラスの浮き玉：結び目のある あみ
 g.lathe([(0, -.030)] + [(math.cos(a_) * .130, .10 + math.sin(a_) * .130) for a_ in np.linspace(-1.5, 1.5, 22)] + [(0, .230)], 'gglass', (1, 1, 1), n=40)
@@ -327,6 +404,83 @@ for z in (1, -1): g.grid(72, 7, lambda u, v, z=z: (lambda a, r, y: (math.sin(a) 
 twist(g, .037, .005, .160, .0065, [NV, (.2, .3, .7)], k=6, n=50)
 for s in (-1, 1): g.tube([(0, .160, .044), (s * .028, .182, .056), (s * .046, .164, .058), (s * .026, .150, .054), (0, .158, .046)], .0055, 'cloth', NV, n=6); g.tube([(0, .158, .046), (s * .014, .13, .062), (s * .022, .10, .088)], .0052, 'cloth', NV, n=6); g.lathe([(0, -.002), (.0105, -.001), (.0095, .003), (0, .005)], 'enam', (.02, .02, .025), n=14, R=rotX(1.45), T=(s * .032, .258, .0835))
 g.tube([(math.sin(a_) * .026, .234 - .012 * math.cos(a_ * 1.2), .0885 - abs(math.sin(a_)) * .003) for a_ in np.linspace(-1.1, 1.1, 9)], .0032, 'enam', (.02, .02, .025), n=6)
+# --- 豪華な きがえ（2026-12-26）。o_〜＝かざり（座標は 体の 立ち姿そのまま。原点は 足もと）、h_〜＝かぶりもの
+GB = (1.7, 1.62, 1.45)
+def fan(g, pts, w, m, c, th=.004, up=(0, 0, 1), n=8):  # 平たい 刃・角（先細り）。pts＝まん中の線、w＝はばの 半分
+    P = np.array(pts, float); D = np.gradient(P, axis=0); D /= np.linalg.norm(D, axis=1)[:, None] + 1e-9; U = np.array(up, float); X = np.cross(U, D); X /= np.linalg.norm(X, axis=1)[:, None] + 1e-9; N = np.cross(D, X); k = len(P) - 1
+    g.grid(n, k, lambda u, v: (lambda i, a: P[i] + X[i] * math.cos(a) * w[i] + N[i] * math.sin(a) * min(th, w[i] * .8 + .0004))(int(round(v * k)), u * TW), m, c, uvs=(1, 1))
+def gem(g, b, d, r=.0125, m='gold'):  # 灯り玉を はめた 台
+    d = np.array(d, float); d /= np.linalg.norm(d); y = np.array([0, 1, 0]); x = np.cross(y, d) if abs(d[1]) < .95 else np.array([1., 0, 0]); x /= np.linalg.norm(x); R = np.stack([x, d, np.cross(x, d)], 1)
+    g.lathe([(r * 1.05, -.004), (r * 1.38, -.001), (r * 1.34, .003), (r * 1.02, .006)], m, GB, n=16, R=R, T=np.array(b, float)); g.lathe([(math.cos(t_) * r, math.sin(t_) * r) for t_ in np.linspace(-.4, 1.55, 8)], 'roe', GL, n=14, R=R, T=np.array(b, float) + d * .002)
+def curl(c, r, a0, a1, s=1, n=14, z=0): return [(c[0] + math.cos(a_) * r * (1 - .62 * u), c[1] + math.sin(a_) * r * (1 - .62 * u) * s, z) for u, a_ in zip(np.linspace(0, 1, n), np.linspace(a0, a1, n))]
+g = new('o_shime')  # しめ縄：腰の 太い縄と 紙の しで・ふさ
+twist(g, .172, .0125, .695, .0165, [NT, (.80, .62, .40), (1, .86, .64)], k=15, n=180, m='rope')
+for a, L_ in ((-.62, 4), (.62, 4), (-1.75, 3), (1.75, 3), (2.75, 4), (-2.75, 4)):
+    b = np.array([math.sin(a) * .190, .686, math.cos(a) * .190]); o = np.array([math.sin(a), 0, math.cos(a)]); t = np.array([math.cos(a), 0, -math.sin(a)])
+    for i in range(L_):  # 紙を 折った 稲妻の形
+        s_ = 1 if i % 2 else -1; q = lambda u, v, i=i, s_=s_, b=b, t=t, o=o: b + t * ((u - .5) * .034 + s_ * (v - .5) * .020 - s_ * .002) + o * (.005 + .006 * i + (.004 if i % 2 else 0) + .006 * v) + np.array([0, -.012 - (i + v) * .030, 0])
+        g.grid(2, 2, lambda u, v, q=q: q(1 - u, v), 'cloth', WH, uvs=(.1, .1)); g.grid(2, 2, lambda u, v, q=q, o=o: q(u, v) - o * .0012, 'cloth', WH, uvs=(.1, .1))
+for a in (0, 1.2, -1.2):
+    b = np.array([math.sin(a) * .190, .686, math.cos(a) * .190]); g.tube([b, b + [0, -.03, 0]], .010, 'rope', NT, n=8, scale=.1); ring(g, .011, 0, .003, 'cloth', RD, n=12) if 0 else None
+    for q in range(9): z = q * 2.4; e = np.array([math.cos(z), 0, math.sin(z)]) * .0045 * math.sqrt(q); g.tube([b + e * .6 + [0, -.028, 0], b + e * 1.6 + [0, -.065, 0], b + e * 2.4 + [math.sin(a) * .006, -.105 - .006 * math.sin(q * 5), math.cos(a) * .006]], [.0042, .0038, .0022], 'rope', (1, .88, .66), n=5, scale=.1)
+g = new('o_neck')  # 玉だすき：灯り玉と 金の玉を つないで、左の肩から 腰へ（首に かけると 口の足で 見えない）
+nk = lambda a: np.array([math.sin(a) * (.184 + .010 * math.sin(a)), .880 - .150 * math.sin(a), math.cos(a) * (.158 if math.cos(a) > 0 else .142)])
+for i in range(44):
+    a = i / 44 * TW; p = nk(a); d = np.array([math.sin(a), .1, math.cos(a)])
+    if i % 4 == 2: gem(g, p + d * .004, d, .0145)
+    else: r = .0100 if i % 2 else .0082; g.lathe([(0, -r), (r * .7, -r * .7), (r, 0), (r * .7, r * .7), (0, r)], 'gold', GB, n=10, T=p)
+for h_ in (.0125, -.0125): g.tube([nk(a) + [0, h_, 0] for a in np.linspace(0, TW, 73)], .0030, 'cloth', RD, n=6, cap=False, scale=.1)
+b = nk(1.15) + np.array([.016, -.012, .008]); g.lathe([(0, -.016), (.013, -.010), (.016, 0), (.013, .010), (0, .016)], 'gold', GB, n=14, T=b)
+for q in range(11): z = q * 2.4; e = np.array([math.cos(z), 0, math.sin(z)]) * .0046 * math.sqrt(q); g.tube([b + e * .5 + [0, -.012, 0], b + e * 1.5 + [0, -.05, 0], b + e * 2.3 + [-.004, -.100 - .006 * math.sin(q * 5), .003]], [.0042, .0038, .0022], 'cloth', RD, n=5, scale=.1)
+for nm, s in (('o_kataL', 1), ('o_kataR', -1)):  # 肩当て：三段の 板を 組ひもで つなぐ。腕の向きに そわせる
+    g = new(nm); A0 = np.array([.155 * s, 1.02, 0]); ax = np.array([.160 * s, -.175, -.01]); ax /= np.linalg.norm(ax); up = np.array([.70 * s, .70, 0]); up -= ax * up.dot(ax); up /= np.linalg.norm(up); sd = np.cross(ax, up) * s
+    P_ = lambda l, a, r, A0=A0, ax=ax, up=up, sd=sd: A0 + ax * l + (up * math.cos(a) + sd * math.sin(a)) * r
+    for k in range(3):
+        l0 = -.038 + k * .038; r0 = .073 + k * .0085; W_ = 1.35 - k * .12
+        f = lambda u, v, q=0, l0=l0, r0=r0, W_=W_: P_(l0 + v * .046, (u * 2 - 1) * W_, r0 + v * .012 - q)
+        for q in (0, .0035): g.grid(22, 3, (lambda u, v, q=q, f=f: f(1 - u if (q > 0) == (s > 0) else u, v, q)), 'enam', (.045, .06, .10), uvs=(1, .3))
+        for v in (0, 1): g.tube([f(u, v, .001) for u in np.linspace(0, 1, 25)], .0030, 'gold', GB, n=6, scale=.2)
+        for u in (0, 1): g.tube([f(u, v, .001) for v in np.linspace(0, 1, 4)], .0030, 'gold', GB, n=6, scale=.2)
+        for i in range(9):
+            u = (i + .5) / 9; g.tube([f(u - .018, .22, -.0016), f(u, .62, -.0016), f(u + .018, .22, -.0016)], .0016, 'cloth', RD if i % 2 else (.95, .55, .10), n=5)
+    for a in (-.75, 0, .75): gem(g, P_(-.030, a, .0755), up * math.cos(a) + sd * math.sin(a), .0085)
+g = new('o_hai')  # 光背：背中の 金の輪と うずまく 波。まん中は あけて うしろからでも 前が 見える
+HC = np.array([0, 1.10, -.262]); R0 = .205
+for r, w in ((R0, .0062), (R0 + .016, .0028), (R0 - .014, .0028)): g.tube([HC + [math.cos(t_) * r, math.sin(t_) * r, 0] for t_ in np.linspace(0, TW, 73)], w, 'gold', GB, n=7, cap=False, scale=.2)
+for i in range(12):
+    a = i / 12 * TW + TW / 24; e = np.array([math.cos(a), math.sin(a), 0]); t = np.array([-math.sin(a), math.cos(a), 0]); big = 1.22 if math.sin(a) > .3 else .9
+    for sc, sh in ((1.35 * big, 0), (.85 * big, .026)):  # 波がしら：根もとが 太く、先は とがって まく
+        n = 26; K = []; x_, y_, h_ = -.020 + sh, .004, 1.75
+        for u in np.linspace(0, 1, n): K.append(HC + e * (R0 + y_ * sc) + t * (x_ * sc) + [0, 0, .003 * (sh > 0)]); h_ -= .030 + .26 * u ** 2.2; x_ += math.cos(h_) * .0062; y_ += math.sin(h_) * .0062
+        fan(g, K, [sc * (.0128 * (1 - u) ** .75 + .0006) for u in np.linspace(0, 1, n)], 'gold', GB, th=.0036)
+    if i % 2: gem(g, HC + e * (R0 + .004) + [0, 0, -.006], (0, 0, -1), .0125); gem(g, HC + e * (R0 + .004) + [0, 0, .006], (0, 0, 1), .0095)
+for a in (3.95, 5.47): g.tube([HC + [math.cos(a) * R0, math.sin(a) * R0, .002], HC + [math.cos(a) * .10, math.sin(a) * .12, .03], [math.cos(a) * .05, .93, -.215]], .0048, 'gold', GB, n=7)
+g = new('h_kabu')  # 兜の 前立て：金の 三日月の 角・日輪・吹き返し・首の ひも
+for q, z in ((0, 1), (.009, -1)): g.grid(72, 4, lambda u, v, q=q, z=z: (lambda a: (math.sin(a) * (.166 + .006 * v - q), -.034 + v * (.052 + .020 * max(0, math.cos(a)) ** 2), math.cos(a) * (.166 + .006 * v - q)))(z * u * TW), 'enam', (.045, .06, .10), uvs=(4, .5))
+for y, r, w in ((-.034, .167, .0052), (-.012, .169, .0028)): ring(g, r, y, w, 'gold', GB, n=56)
+g.tube([(math.sin(a) * .1725, .018 + .020 * max(0, math.cos(a)) ** 2, math.cos(a) * .1725) for a in np.linspace(0, TW, 73)], .0050, 'gold', GB, n=7, cap=False, scale=.2)
+for s in (-1, 1):
+    n = 26; fan(g, [(s * (.014 + .150 * math.sin(u * 1.75) - .030 * max(0, u - .7) * 2), .022 + .275 * u ** 1.15, .186 + .020 * u - .035 * u * u) for u in np.linspace(0, 1, n)], [.0008 + .0225 * math.sin(math.pi * (.30 + .70 * u)) ** .75 for u in np.linspace(0, 1, n)], 'gold', GB, th=.0045)
+    fan(g, [(s * (.150 + .060 * u + .012 * math.sin(u * 3)), -.018 + .050 * u, .086 - .030 * u) for u in np.linspace(0, 1, 12)], [.030 * math.sin(math.pi * (.35 + .6 * u)) + .001 for u in np.linspace(0, 1, 12)], 'gold', GB, th=.005, up=(s * .5, .2, 1)); gem(g, (s * .192, .010, .083), (s * .4, .1, 1), .0095)
+g.lathe([(0, 0), (.036, 0), (.039, .004), (.036, .009), (.026, .011), (0, .011)], 'gold', GB, n=30, R=rotX(1.57), T=(0, .034, .186)); gem(g, (0, .034, .199), (0, 0, 1), .019)
+for i in range(16): a = i / 16 * TW; fan(g, [(math.cos(a) * r, .034 + math.sin(a) * r, .188) for r in np.linspace(.036, .062 if i % 2 else .052, 5)], [.0058, .0050, .0038, .0022, .0004], 'gold', GB, th=.003)
+g = new('h_umi')  # 海神の冠：高い 波・三つ又のほこ・珊瑚・灯り玉
+wh = lambda a: .075 + .075 * max(0, math.cos(a)) + .055 * (1 - abs(((a / TW * 8) % 1) - .5) * 2) ** 1.4
+for q, z in ((0, 1), (.008, -1)): g.grid(160, 6, lambda u, v, q=q, z=z: (lambda a: (math.sin(a) * (.161 + .024 * v * v - q), -.045 + v * wh(a), math.cos(a) * (.161 + .024 * v * v - q)))(z * u * TW), 'gold', GB, uvs=(6, .6))
+g.tube([(math.sin(a) * .186, -.045 + wh(a), math.cos(a) * .186) for a in np.linspace(0, TW, 161)], .0052, 'gold', GB, n=7, cap=False, scale=.2); twist(g, .165, .0055, -.044, .0066, [GL, (.75, .75, .75)], k=30, n=180, m='gold'); ring(g, .1668, -.020, .0036, 'gold', GB, n=56)
+for i in range(16):
+    a = i / 16 * TW; r_ = .0085 if i % 2 else .0125; gem(g, (math.sin(a) * .1665, .002, math.cos(a) * .1665), (math.sin(a), .1, math.cos(a)), r_)
+for i in range(8):
+    a = (i + .5) / 8 * TW; b = np.array([math.sin(a) * .181, -.045 + wh(a) * .74, math.cos(a) * .181]); t = np.array([math.cos(a), 0, -math.sin(a)]); y = np.array([0, 1., 0]); g.tube([b + t * x_ + y * y_ + np.array([math.sin(a), 0, math.cos(a)]) * .004 for x_, y_, _ in curl((0, 0), .020, -1.2, 5.2)], [.0034 * (1 - .5 * u) for u in np.linspace(0, 1, 14)], 'gold', GB, n=6, scale=.2)
+F = np.array([0, .105, .190]); g.tube([F + [0, -.11, 0], F + [0, .075, .010]], .0062, 'gold', GB, n=9)
+for s in (-1, 0, 1): fan(g, [F + [s * (.046 * math.sin(min(1, u * 2.2) * 1.57)), .060 + (.135 if s == 0 else .100) * u, .010] for u in np.linspace(0, 1, 12)], [.0055 + .0085 * math.exp(-((u - .72) / .13) ** 2) if u < .97 else .0004 for u in np.linspace(0, 1, 12)], 'gold', GB, th=.0045)
+gem(g, F + [0, .030, .013], (0, 0, 1), .021); CO = (.95, .16, .10)
+def coral(b, d, L_, w, k, sd):  # 珊瑚：枝分かれ
+    P = [b + d * L_ * u + np.array([math.sin(sd + u * 5), 0, math.cos(sd * 1.7 + u * 4)]) * .005 * u for u in np.linspace(0, 1, 6)]; g.tube(P, [w * (1 - .45 * u) for u in np.linspace(0, 1, 6)], 'enam', CO, n=7, scale=.3); g.lathe([(0, w * .4), (w * .56, 0), (0, -w * .4)], 'enam', (1, .45, .35), n=8, T=P[-1])
+    if k:
+        for j, s in enumerate((-1, 1)): v = d + np.cross(d, [math.sin(sd), .2, math.cos(sd)]) * s * .75; coral(P[2 + j * 2], v / np.linalg.norm(v), L_ * .62, w * .64, k - 1, sd + 1.3 + j)
+for s in (-1, 1):
+    for a, L_ in ((1.15, .125), (1.95, .100)): e = np.array([s * math.sin(a), 0, math.cos(a)]); v = e * .42 + [0, 1, 0]; coral(e * .176 + [0, .02, 0], v / np.linalg.norm(v), L_, .0095, 2, a * 3 + s)
 # --- 練習場の まと：流木の 柱に、魚の形の 板。まん中に 赤い輪（正面 +z、足もとが 原点）
 g = new('tgt_b'); g.lathe([(0, 0), (.30, 0), (.31, .015), (.30, .04), (.10, .06), (.085, .14), (0, .14)], 'steel', (.40, .34, .30), n=26, scale=.5)
 for k in range(6): a = k / 6 * TW; g.lathe([(0, .03), (.022, .03), (.022, .055), (0, .06)], 'steel', ST, n=8, T=(math.cos(a) * .24, .0, math.sin(a) * .24))
@@ -346,6 +500,63 @@ for s_ in (1, -1):  # 尾びれ
     P_ = [(-.54, .07), (-.92, .30), (-.84, 0), (-.92, -.30), (-.54, -.07)]; g.add(np.array([(x, TZ + y, s_ * .025) for x, y in P_]), [[0, 1, 2, 3, 4]] if s_ < 0 else [[4, 3, 2, 1, 0]][::1], 'wood', (.95, .42, .26), scale=.6)
 g.tube([(x, TZ + y, 0) for x, y in [(-.54, .07), (-.92, .30), (-.84, 0), (-.92, -.30), (-.54, -.07)]], .026, 'wood', (.8, .36, .22), n=6)
 g.lathe([(0, 0), (.036, 0), (.034, .01), (0, .012)], 'enam', (.03, .03, .035), n=16, R=Zr, T=(.47, TZ + .10, .035))
+# --- 据え砲：捕鯨船の 舳先の 砲を 流木と 真ちゅうで 組んだ物。gn_b＝三本脚と 柱（足もとが 原点）、gn_t＝砲身（回る軸が 原点、砲口 +z）
+g = new('gn_b')
+for k in range(3):
+    a = k / 3 * TW + math.pi / 6; c_, s_ = math.cos(a), math.sin(a); g.tube([(c_ * .10, .74, s_ * .10), (c_ * .34, .32, s_ * .34), (c_ * .56, .05, s_ * .56)], [.058, .066, .074], 'wood', (.70, .50, .34), n=10, scale=.4)
+    g.lathe([(0, 0), (.13, 0), (.135, .012), (.125, .034), (.085, .046), (.08, .10), (0, .10)], 'steel', (.36, .30, .27), n=20, scale=.4, T=(c_ * .57, 0, s_ * .57)); g.tube([(c_ * .30 + x * -s_, .39, s_ * .30 + x * c_) for x in np.linspace(-.075, .075, 3)], .018, 'steel', DK, n=8)
+    b_ = a + TW / 3; g.tube([(c_ * .43, .20, s_ * .43), (math.cos(a + TW / 6) * .17, .185, math.sin(a + TW / 6) * .17), (math.cos(b_) * .43, .20, math.sin(b_) * .43)], .014, 'rope', (.62, .5, .38), n=8, scale=.1)
+g.lathe([(0, .55), (.15, .55), (.165, .57), (.165, .66), (.15, .68), (.115, .70), (.105, .86), (.14, .88), (.15, .90), (.15, .945), (.14, .955), (0, .955)], 'steel', (.42, .38, .35), n=30, scale=.5)
+for y in (.60, .63): g.lathe([(.160, y - .012), (.176, y - .008), (.176, y + .008), (.160, y + .012)], 'brass', BR, n=30, scale=.3)
+for k in range(8): a = k / 8 * TW; g.lathe([(0, 0), (.014, 0), (.012, .010), (0, .012)], 'steel', ST, n=7, T=(math.cos(a) * .125, .955, math.sin(a) * .125))
+g = new('gn_t')
+for s in (-1, 1): g.box((s * .165, -.075, 0), (.034, .26, .17), 'steel', (.40, .36, .33), b=.012, scale=.4); g.lathe([(0, 0), (.052, 0), (.056, .008), (.056, .028), (.04, .036), (0, .036)], 'brass', BR, n=20, scale=.3, R=rotZ(-1.57 * s), T=(s * .18, 0, 0))
+g.lathe([(0, -.44), (.045, -.44), (.052, -.425), (.045, -.41), (.05, -.39), (.105, -.36), (.142, -.31), (.150, -.24), (.150, .10), (.140, .12), (.126, .16), (.112, .62), (.108, .80), (.118, .805), (.118, .835), (.110, .84), (.114, .98), (.146, 1.10), (.152, 1.13), (.146, 1.145), (.122, 1.13), (.092, 1.02), (.086, .7), (0, .7)], 'brass', BR, n=40, scale=.5, R=Zr)
+for z in (-.24, -.06, .08): g.lathe([(.147, -.016), (.164, -.012), (.164, .012), (.147, .016)], 'steel', DK, n=36, scale=.4, R=Zr, T=(0, 0, z))
+for i in range(13): r_ = .121 - i * .0008; g.tube(circ(r_ + .006, 26, .24 + i * .0225, 'z'), .0125, 'rope', tuple(np.array([.66, .53, .38]) * rng.uniform(.85, 1.08)), n=7, scale=.1, cap=False)
+g.lathe([(0, 0), (.040, 0), (.044, .010), (.044, .26), (.036, .275), (0, .275)], 'glow', (1, 1, 1), n=18, R=Zr, T=(0, .195, -.16))
+for z in (-.15, .0, .10): g.lathe([(.043, -.010), (.053, -.007), (.053, .007), (.043, .010)], 'brass', BR, n=20, R=Zr, T=(0, .195, z)); g.box((0, .150, z), (.030, .05, .020), 'steel', DK, b=.004)
+g.tube([(0, .195, .12), (0, .200, .19), (0, .165, .24), (0, .12, .25)], .013, 'copper', (.75, .32, .16), n=10, scale=.2); g.tube([(-.21, .0, -.20), (-.24, -.10, -.10), (-.17, -.24, .02), (-.06, -.17, .06)], .016, 'rubber', RB, n=9)
+g.tube([(0, 0, -.41), (0, 0, -.56)], .024, 'steel', DK, n=12, scale=.3); g.tube([(-.28, 0, -.60), (-.15, 0, -.575), (0, 0, -.565), (.15, 0, -.575), (.28, 0, -.60)], .017, 'steel', DK, n=10, scale=.3)
+for s in (-1, 1): g.tube([(s * .13, 0, -.574), (s * .21, 0, -.587), (s * .29, 0, -.602)], [.022, .028, .024], 'wood', (.72, .42, .24), n=12, scale=.2); g.lathe([(0, -.012), (.026, -.009), (.028, 0), (.026, .009), (0, .012)], 'brass', BR, n=14, R=rotZ(1.57), T=(s * .298, 0, -.603))
+g.tube([(0, .150, .90), (0, .205, .90)], .008, 'steel', DK, n=8); g.tube(circ(.030, 20, .90, 'z', (0, .232, 0)), .0055, 'enam', (.02, .02, .025), n=6, cap=False); g.tube([(0, .232, .90), (0, .216, .90)], .004, 'enam', (.02, .02, .025), n=5)
+# --- 大出刃：両手で 持つ 魚河岸の 出刃。刃は +z、はの 向きは -y。峰に 墨の管
+g = new('deba')
+g.tube([(0, 0, -.30), (0, .003, -.10), (0, 0, .07)], [.024, .022, .025], 'wood', (.86, .70, .48), n=14, scale=.4); g.lathe([(0, .0), (.031, .0), (.034, .008), (.034, .045), (.030, .055), (0, .055)], 'rubber', (.05, .045, .045), n=18, R=Zr, T=(0, 0, .05)); g.lathe([(0, 0), (.027, 0), (.029, .006), (.027, .022), (0, .024)], 'brass', BR, n=16, R=Zr, T=(0, 0, -.318))
+for i in range(9): g.tube(circ(.0245, 14, -.20 + i * .012, 'z'), .0062, 'rope', (.70, .16, .10) if i % 3 else (.9, .8, .6), n=6, scale=.1, cap=False)
+def dbl(u, v):  # u 0..1 根もと→先、v 0..1 峰→は
+    z = .10 + u * .80; top = .052 - .10 * max(0, u - .62) ** 1.7 * 2.2; bot = -.135 * (1 - u ** 3.2) * min(1, .55 + u * 6) - .012 * (1 - u) + (top) * u ** 7; y = top + (bot - top) * v; return z, y
+for sg in (1, -1):
+    def fn(u, v, sg=sg): z, y = dbl(u, v); th = (.0105 * (1 - .55 * u)) * (1 if v < .55 else (1 - v) / .45); return (sg * th, y, z)
+    g.grid(34, 10, fn if sg > 0 else (lambda u, v: fn(1 - u, v)), 'steel', (.62, .64, .66), uvs=(1.6, .4))
+g.tube([(0, *dbl(u, 0)[::-1]) for u in np.linspace(0, .97, 22)], [.0105 * (1 - .55 * u) for u in np.linspace(0, .97, 22)], 'steel', (.24, .24, .25), n=8, scale=.3)
+g.tube([(0, .072, .10), (0, .076, .34), (0, .060, .60), (0, .030, .74)], .0125, 'glow', (1, 1, 1), n=10)
+for z, y in ((.12, .070), (.30, .074), (.48, .069), (.64, .053)): g.box((0, y - .006, z), (.030, .036, .020), 'brass', BR, b=.004, scale=.2)
+g.tube([(0, .072, .10), (0, .066, .06), (-.012, .034, .02), (-.02, .01, -.06), (-.03, -.05, -.16)], .009, 'rubber', RB, n=8)
+g.box((0, -.052, .125), (.030, .085, .030), 'brass', BR, b=.006, scale=.3)
+# --- とぶ 墨の刃（三日月。+z へ とぶ）
+g = new('p_wave')
+def wv_(u, v): a = (u - .5) * 2.3; w_ = .30 * math.cos(a * 1.32) ** 1.0 if abs(a) < 1.18 else 0; ph_ = v * TW; r_ = .62 - (.5 - .5 * math.cos(ph_)) * max(.004, w_); return (math.sin(a) * r_, math.sin(ph_) * .045 * max(.05, math.cos(a * 1.3)), math.cos(a) * r_ - .5)
+g.grid(30, 12, wv_, 'glow', (1, 1, 1), uvs=(1, .3))
+# --- 番傘：柄（つつを 兼ねる）と 傘の 部分（kasa_c。てっぺんが 原点、+z が 前）
+g = new('kasa')
+g.lathe([(0, -.10), (.018, -.10), (.020, -.09), (.020, .62), (.024, .63), (.024, .70), (.019, .71), (.019, .985), (.024, .99), (.024, 1.02), (.017, 1.025), (.012, 1.02), (.011, .95), (0, .95)], 'wood', (.60, .34, .20), n=20, scale=.4, R=Zr, T=(0, .045, 0))
+for z in (-.03, .10, .30, .50): g.lathe([(.019, -.008), (.026, -.006), (.026, .006), (.019, .008)], 'brass', BR, n=20, R=Zr, T=(0, .045, z))
+for i in range(11): g.tube(circ(.0215, 14, .155 + i * .0105, 'z', (0, .045, 0)), .0056, 'rope', (.85, .74, .55) if i % 4 else (.75, .14, .09), n=6, scale=.1, cap=False)
+g.box((0, -.045, -.012), (.032, .125, .046), 'wood', WD, R=rotX(.24), b=.012, scale=.3); g.box((0, .012, .035), (.026, .040, .12), 'steel', DK, b=.006, scale=.3); g.tube([(0, .008, .03), (0, -.022, .052), (0, -.030, .080), (0, .008, .098)], .005, 'steel', DK, n=8)
+g.lathe([(0, 0), (.021, 0), (.024, .006), (.024, .125), (.018, .135), (0, .135)], 'glow', (1, 1, 1), n=16, R=Zr, T=(0, .098, -.06)); [g.lathe([(.023, -.006), (.029, -.004), (.029, .006), (.023, .008)], 'brass', BR, n=16, R=Zr, T=(0, .098, z)) for z in (-.05, .06)]
+g.tube([(0, .045, -.10), (0, .02, -.16), (.012, -.04, -.18), (.03, -.08, -.17)], .010, 'rubber', RB, n=9); g.lathe([(.019, -.012), (.034, -.010), (.036, .0), (.034, .016), (.019, .020)], 'brass', BR, n=20, R=Zr, T=(0, .045, .66))
+g = new('kasa_c'); KR = .60; KN = 24
+def kz(r): return -.30 * (r / KR) ** 1.55
+def kr(a, r): return r * (1 - .030 * (abs(math.sin(a * KN / 2)) if r > .1 else 0))
+for r0, r1, tn in ((.045, .21, RD), (.21, .36, (1.05, .98, .86)), (.36, .55, RD), (.55, KR, (.20, .06, .05))):
+    for sg in (1, -1):
+        fk = lambda u, v, sg=sg, r0=r0, r1=r1: (lambda a, r: (math.cos(a) * kr(a, r), math.sin(a) * kr(a, r), kz(r) + sg * .003 - .012 * abs(math.sin(a * KN / 2)) * r / KR))(-u * TW * sg, r0 + (r1 - r0) * v)
+        g.grid(96, 4, fk, 'cloth', tn if sg > 0 else tuple(np.array(tn) * np.array([.75, .70, .62])), uvs=(6, 1))
+for i in range(KN): a = i / KN * TW; g.tube([(math.cos(a) * r, math.sin(a) * r, kz(r) - .010) for r in np.linspace(.03, KR + .012, 7)], .0052, 'wood', (.85, .62, .36), n=5, scale=.3)
+for i in range(KN): a = i / KN * TW; g.tube([(math.cos(a) * .03, math.sin(a) * .03, -.34), (math.cos(a) * .34, math.sin(a) * .34, kz(.34) - .012)], .0035, 'wood', (.80, .56, .32), n=4, scale=.3)
+g.lathe([(.017, -.37), (.036, -.365), (.036, -.32), (.017, -.315)], 'steel', DK, n=20, R=Zr); g.lathe([(.017, -.05), (.040, -.045), (.052, -.010), (.050, .006), (.034, .026), (.019, .034)], 'steel', (.12, .10, .10), n=24, R=Zr)
+g.tube(circ(.55, 96, kz(.55) + .004, 'z'), .0045, 'rope', (.10, .08, .08), n=5, cap=False)
 if __name__ == '__main__':
     from export import geom, packgeo; s = reset(); w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND').inputs[0].default_value = (1, 1, 1, 1)
     M = {}
