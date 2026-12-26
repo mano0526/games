@@ -1,0 +1,5 @@
+// 回の合間の 大とび：5つの場所×潮で、4人とも 新しい炉のそばの 足場に 着くか（水の中・宙・遠い が 0 が 正しい） node sjump.mjs [試合数]
+import { Sim } from './src/sim.js'; import fs from 'fs'; const n=+process.argv[2]||2; let bad=0;
+for(let pl=0;pl<5;pl++){const L=JSON.parse(fs.readFileSync((process.env.SV||'../../salvage/')+(pl?'s'+(pl+1)+'/':'')+'layout.json'));const o=[];for(let g=0;g<n;g++){const S=new Sim(L,{diff:3,human:[],wpn:[0,1,2,3],end:1});for(let w=0;w<5;w++){S.phase='play';S.got=S.need;S.pt=.5;S.P.forEach(s=>{s.hp=100});let t=0,a=0,b=0,lw=0;while(S.phase!=='ready'&&t<20&&!S.over){S.step(1/60,[]);t+=1/60;if(S.phase==='rest'){if(S.P.some(s=>s.tb&&s.tb.sj)&&!a)a=t;if(a&&!b&&S.P.every(s=>!s.tb)){b=t;lw=S.water;S.q0=S.P.map(s=>[Math.hypot(s.p.x-S.goal.x,s.p.z-S.goal.z),s.p.y-S.goal.y,s.down?1:0])}}}
+ const q=S.q0||[],x=!a||!b||lw>S.goal.y+.05||q.some(v=>v[0]>5.5||Math.abs(v[1])>.8||v[2]);bad+=x?1:0;o.push((x?'×':'○')+S.wi.tide+' '+a.toFixed(1)+'→'+b.toFixed(1)+'→'+t.toFixed(1)+(x?JSON.stringify(q.map(v=>v.map(c=>+c.toFixed(1))))+lw.toFixed(1)+'/'+S.goal.y:''));let k=0;while(S.phase==='ready'&&k++<400)S.step(1/60,[]);}}console.log('場所',pl,o.join('  '))}
+console.log(bad?'× '+bad:'○ ぜんぶ 着いた');
