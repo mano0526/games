@@ -11,10 +11,10 @@ export const MOOD={
  kut:{n:'もう くたくた',T:['shoyu','tonkotsu'],f:3,s:1,k:[x=>x.S.s.tops.includes('egg')?x.n.egg>=1:x.n.chashu>=2,x=>x.f===3],no:['いつもの ほっとする 品が よかったな','元気の 出る 具が ほしかったな','麺は やわめが 楽なんだ'],ok:'しみるなあ。生き返った'}};
 const first={iso:x=>x.f<=1,iwa:x=>x.kd>=Math.min(5,x.S.s.tops.length)};
 // 注文を おまかせに する（ならなければ そのまま）
-export function make(S,who,f,o){const s=S.s;if(s.day<DAY||(s.met[who]||0)<MET||f.fix||f.hard||who==='hyo'||S.E.nm||S.R()>=RATE*(S.E.nm?0:1))return o;const K=Object.keys(MOOD).filter(k=>(!MOOD[k].T||MOOD[k].T.some(t=>s.menu.includes(t)))&&(k!=='iwa'||COL.some(c=>s.tops.includes(c)))),k=K[S.R()*K.length|0],q=MOOD[k];if(!q)return o;const T=q.T?q.T.filter(t=>s.menu.includes(t)):[o.t];return {t:T[S.R()*T.length|0],f:q.f,s:q.s,m:{},ex:{},om:k}}
+export function make(S,who,f,o){const s=S.s;if(s.day<DAY||(s.met[who]||0)<MET||f.fix||f.hard||f.hy||S.E.nm||S.R()>=RATE*(S.E.nm?0:1))return o;const K=Object.keys(MOOD).filter(k=>(!MOOD[k].T||MOOD[k].T.some(t=>s.menu.includes(t)))&&(k!=='iwa'||COL.some(c=>s.tops.includes(c)))),k=K[S.R()*K.length|0],q=MOOD[k];if(!q)return o;const T=q.T?q.T.filter(t=>s.menu.includes(t)):[o.t];return {t:T[S.R()*T.length|0],f:q.f,s:q.s,m:{},ex:{},om:k}}
 // 出された 一杯を 読む：当たりを 数え、注文を「その一杯」に 書きかえる（硬さ・濃さ・具は おまかせ なので、作った 通りが 正しい）
 export function read(S,c,b,base,nf,sf){const q=MOOD[c.o.om],n={...b.tops};for(const k of['chashu','negi','egg'])n[k]??=0;const V=Object.values(n),x={S,n,tot:V.reduce((a,v)=>a+v,0),kd:V.filter(v=>v>0).length,f:nf,s:sf,hot:b.temp,w:c.wait/c.pat};
- const oh=[(q.T?b.type==='jika'||q.T.includes(b.type):first[c.o.om](x))?1:0,...q.k.map(f=>f(x)?1:0)];const m={},ex={};if(x.tot>1){for(const k of base){const v=(b.tops[k]||0)-1;if(v)m[k]=v}for(const k in b.tops)if(b.tops[k]&&!base.includes(k))ex[k]=b.tops[k]}
+ const oh=[(q.T?/^jika/.test(b.type)||q.T.includes(b.type):first[c.o.om](x))?1:0,...q.k.map(f=>f(x)?1:0)];const m={},ex={};if(x.tot>1){for(const k of base){const v=(b.tops[k]||0)-1;if(v)m[k]=v}for(const k in b.tops)if(b.tops[k]&&!base.includes(k))ex[k]=b.tops[k]}
  c.o={...c.o,t:b.type,f:cl(nf,0,3),s:cl(sf,0,2),m,ex,usual:0,oh};return oh}
 export const hits=o=>o.oh?o.oh[0]+o.oh[1]+o.oh[2]:0;
 export const line=o=>{const q=MOOD[o.om],i=o.oh.indexOf(0);return i<0?q.ok:q.no[i]};

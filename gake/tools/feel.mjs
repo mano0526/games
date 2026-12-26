@@ -13,4 +13,5 @@ console.log('NG',ng);
 {const M=mk('nagi',{gauge:100});let k='';run(M,[[0,{x:1}],[12,{x:1,g:1,b:1}],[18,{}]],24,(t,f)=>{if(f.move)k=f.move.id;});ok('走りながら 奥義',k==='X',k);}
 {const M=mk('nagi');M.f[1].x=3.6;let k='';run(M,[[0,{x:1}],[12,{x:1,g:1,a:1}],[18,{}]],24,(t,f)=>{if(f.move)k=f.move.id;});ok('走りながら つかみ',k==='kz',k);}
 {const M=mk('nagi',{y:4,ground:null,st:'air'});let k='';run(M,[[0,{}],[2,{g:1,b:1}],[8,{}]],12,(t,f)=>{if(f.move)k=f.move.id;else if(!k)k=f.st;});ok('空中で 覚悟なしの 奥義ボタン',true,k);}
+{const go=late=>{const M=mk('nagi');M.f[1].x=1.5;M.f[1].dir=-1;let k='';for(let t=0;t<44;t++){const h=M.f[0].gstun>0&&t>12;M.step([I(t<14||!late&&t<30?{g:1,x:!late&&t>20?-1:0}:{x:-1}),I({a:t>=4&&t<7?1:0})]);if(M.f[0].st==='roll')k='roll';}return k;};ok('守りを はなして 歩く＝転がらない',go(1)==='',go(1));ok('守ったまま 方向＝転がる',go(0)==='roll',go(0));}
 console.log('NG',ng);
