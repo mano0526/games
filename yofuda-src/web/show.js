@@ -7,7 +7,7 @@ const GS={win:['fist','good','peace','clap'],glad:['good'],cheer:['clap'],lose:[
 export class Show{
  constructor(S,au,H){this.S=S;this.au=au;this.H=H;this.Q=[];this.on=0;this.id=0}
  get busy(){return !!this.on||this.Q.length>0}
- begin(kind,who,me){this.id++;this.Q=[];this.on=0;this.v=null;const S=this.S;S.tw=[];S.hd_=null;S.oya.visible=false;S.setSeats(who,me);S.mode(kind);S.setChips(who.map(w=>w.chips));this.who=who;this.me=me;this.kind=kind;S.look('table');this.said=0}
+ begin(kind,who,me){this.id++;this.Q=[];this.on=0;this.v=null;const S=this.S;S.tw=[];S.hd_=null;S.oya.visible=false;S.setSeats(who,me);S.mode(kind);S.setChips(who.map(w=>w.chips));this.who=who;this.me=me;this.kind=kind;S.look(kind==='dt'?'dtw':'table');this.said=0}
  stop(){this.id++;this.Q=[];this.on=0;this.S.tw=[];this.S.hd_=null}
  push(p){this.Q.push(p);this.run()}
  async run(){if(this.on)return;this.on=1;const id=this.id;while(this.Q.length){const p=this.Q.shift();this.v=p.v;this.p=p;for(const e of p.e){try{await this['e_'+e[0]]?.(...e.slice(1))}catch(x){console.error('演出',e[0],x.stack)}if(id!==this.id)return}this.sync(p.v)}this.on=0;this.H.ready(this.v,this.p)}
