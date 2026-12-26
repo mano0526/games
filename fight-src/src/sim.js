@@ -443,6 +443,8 @@ function read(S,i,inp){const p=S.f[i],e=inp&~p.prev,fw=p.f>0?R:L;p.dt=e;p.prev=i
       else{const q=m==='S2'?'f':m;bk=P?q:({n:'k',f:'b'})[q]||'';if(bk&&two(P?inp&(P1|P2|P3):inp&(K1|K2|K3)))b='od'}}}
   if(b){p.buf=b;p.bd=inp&15;p.bt=b==='th'?5:8;p.bas=S.md[i]&&inp&AS?1:0;p.bk=bk;p.sl=sl}}
 
+// 壁の外へは どんな時も 出さない（決着の後・押しあいの あとしまつ。2026-12-26 でたらめ入力で 見つけた）
+const wall=S=>{for(const p of S.f)p.x=Math.max(-WALL,Math.min(WALL,p.x))};
 export function step(S,in0,in1){S.fr++;S.ev=[];const I=[in0|0,in1|0];for(let i=0;i<2;i++)if(!S.md[i]&&(I[i]&P2)&&(I[i]&K2))I[i]|=PA;read(S,0,I[0]);read(S,1,I[1]);
   if(S.stop>0){S.stop--;return S}
   S.pt++;
@@ -454,7 +456,8 @@ export function step(S,in0,in1){S.fr++;S.ev=[];const I=[in0|0,in1|0];for(let i=0
     if(S.pt<66&&S.pt%3)return S}
   else if(S.ph==='over')return S;
   const x0=[S.f[0].x,S.f[1].x];advance(S,0,I[0]);if(S.stop>0&&S.f[0].st==='atk'&&CH[S.f[0].c].mv[S.f[0].mv].sa)return S;advance(S,1,I[1]);
-  if(S.ph==='fight'){if(!S.stop)collide(S,x0);if(S.rule)fes(S,I);
+  if(S.ph!=='fight'){const[a,b]=S.f;if(isFree(a)&&isFree(b)&&Math.abs(a.x-b.x)<BODY*2){const s=a.x>b.x||a.x===b.x&&a.f<0?1:-1;a.x+=s*30;b.x-=s*30}wall(S)}   // 時間切れで 重なったまま 立たせない
+  if(S.ph==='fight'){if(!S.stop)collide(S,x0);if(S.rule)fes(S,I);wall(S);
     if(S.tr){if(S.tc.sg)S.sg=[SMAX,SMAX];for(const p of S.f)if(S.tc.hp&&S.fr-p.lh>60&&FREE[p.st]||p.hp<=0&&(p.st==='down'||FREE[p.st]))p.hp=CH[p.c].hp}
     else{const[a,b]=S.f,k=a.hp<=0||b.hp<=0;
      if(k||S.time<=0){const ra=a.hp*CH[b.c].hp,rb=b.hp*CH[a.c].hp;S.last=ra===rb?-1:ra>rb?0:1;
