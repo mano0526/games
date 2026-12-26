@@ -76,7 +76,7 @@ export class Cards{constructor(G,par){this.G=G;this.par=par;this.tx={};const mk=
    const e=g.clone(),p=e.attributes.position,I2=[];for(let i=0;i<p.count;i++){p.setY(i,p.getY(i)-.00034);e.attributes.uv.setX(i,1-e.attributes.uv.getX(i))}for(let i=0;i<I.length;i+=3)I2.push(I[i],I[i+2],I[i+1]);e.setIndex(I2);e.computeVertexNormals();return [g,e]};
   this.geo=[[.0012,.0009,.0003],[-.0009,.0011,-.0004],[.0006,-.0010,.0006],[.0015,.0004,-.0003]].map(mk);this.pn=G.tex('paper_n').clone();this.pn.needsUpdate=true;this.pn.repeat.set(3,4.2);this.setBack(0)}
  mat(map){return new T.MeshPhysicalMaterial({map,normalMap:this.pn,normalScale:new T.Vector2(.22,.22),roughness:.46,clearcoat:.18,clearcoatRoughness:.42,envMapIntensity:.8})}
- setBack(k){const t=ctex(backs(k),1,this.G.q.an);if(this.bm)this.bm.map=t;else this.bm=this.mat(t)}
+ setBack(k){const t=(this.bks??={})[k%4]??=ctex(backs(k),1,this.G.q.an);if(this.bm)this.bm.map=t;else this.bm=this.mat(t)}
  fm(c){return this.tx[c]??=this.mat(ctex(face(c),1,this.G.q.an))}
  make(c=-1){const g=new T.Group(),[a,b]=this.geo[Math.random()*4|0];const f=new T.Mesh(a,c<0?this.bm:this.fm(c)),k=new T.Mesh(b,this.bm);for(const m of[f,k]){m.castShadow=m.receiveShadow=true;g.add(m)}g.userData={f,c};this.par.add(g);return g}
  set(g,c){if(g.userData.c===c)return;g.userData.c=c;g.userData.f.material=c<0?this.bm:this.fm(c)}
