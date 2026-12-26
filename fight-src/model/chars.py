@@ -168,7 +168,7 @@ def beard_(M,V,T,w,ey,ez,lip,H):
     def grow(den,num,L,r,dirf,curl):   # den＝面ごとの 生えやすさ
         nonlocal off
         p=den*ar;p/=p.sum();f=rg.choice(len(T),num,p=p);u=rg.random((num,2));u[u.sum(1)>1]=1-u[u.sum(1)>1];q=V[T[f]];nn=N[T[f]].mean(1);nn/=np.linalg.norm(nn,axis=1,keepdims=True)
-        o=q[:,0]+(q[:,1]-q[:,0])*u[:,:1]+(q[:,2]-q[:,0])*u[:,1:];ln=L(o)*(.45+.65*rg.random(num));d0=dirf(o,nn);d0/=np.linalg.norm(d0,axis=1,keepdims=True);S_=5;pt=[o-nn*.0008];d=d0*.5+nn*.5
+        o=q[:,0]+(q[:,1]-q[:,0])*u[:,:1]+(q[:,2]-q[:,0])*u[:,1:];ln=L(o)*(.45+.65*rg.random(num));d0=dirf(o,nn);d0/=np.linalg.norm(d0,axis=1,keepdims=True);S_=3;pt=[o-nn*.0008];d=d0*.5+nn*.5
         for i in range(1,S_+1):k=i/S_;d=d+d0*.45+curl(o,k)+rg.normal(0,.05,(num,3));d/=np.linalg.norm(d,axis=1,keepdims=True);pt.append(pt[-1]+d*(ln/S_)[:,None])
         pt=np.array(pt);sd=np.cross(d0,nn);sd/=np.linalg.norm(sd,axis=1,keepdims=True)+1e-9;ot=np.cross(sd,d0)
         for i in range(S_+1):

@@ -192,6 +192,8 @@ export function poseOf(p,clock,w=0,hk='h',fit){const tiger=BEAST[p.c],G1=tiger?.
        return t<9?mix(g,b,io(cl((t-4)/5))):t<18?mix(b,a,io((t-9)/9)):t<24?a:t<29?mix(a,d,((t-23)/5)**2):t<42?up(d,-.05):mix(up(d,-.05),id,io(cl((t-42)/14)))}if(p.conn)return t<14?mix(g,up(join(tilt(C('thr',30),-.2),L(50)),-.04,-.06),io(t/14)):t<30?join(tilt(C('swing',10+16*io(cl((t-12)/9))),.15),L(50+8*cl((t-14)/10))):mix(join(tilt(C('swing',26),.15),L(58)),id,io(cl((t-30)/15)));
      return t<THROW.su?mix(id,g,out((t+1)/THROW.su)):t<11?g:mix(g,id,io(cl((t-11)/18)))}
    // 登場（1回戦の はじめの 1.1秒）：キャラごとの 見せ場。最後は 必ず 構えに もどる
+   case'talk':{   // 力をぬいて 立つ（結末の 場面）
+     const q=tilt(id,-.12),g=p.c===5,f=(v,z)=>[v[0]*.34,v[1]*.3,v[2]*.55+z];return br({...q,h:[q.h[0]*.3,Math.max(q.h[1],-.02),q.h[2]],a:f(q.a,0),b:f(q.b,0),l:g?[-.28,-.46,.10]:[.06,-.72,p.c===3||p.c===4?.42:.16],r:g?[-.30,-.50,-.04]:[.02,-.74,p.c===3||p.c===4?-.42:-.16],el:g?[-.8,-.2,.9]:[-.95,-.1,.2],er:g?[-.8,-.2,-.9]:[-.95,-.1,-.2],cl:.35,hd:qm(e2q([.05*Math.sin(clock*1.3),0,0]),id.hd)},1.1)}
    case'enter':{const k0=io(cl(t/8)),k1=io(cl((62-t)/12)),k=k0*k1;
      if(p.c===0){const f=t<26?9+29*cl((t-4)/20):t<44?5+37*cl((t-26)/16):42;return mix(id,C(t<26?'jabA':'crossC',f),k)}
      if(p.c===1)return br(mix(id,join((r=>({...r,l:[r.l[0]+.7,r.l[1]-.4,r.l[2]],r:[r.r[0]-.7,r.r[1]-.4,r.r[2]]}))(tilt(C('roar',14+50*io(cl(t/34))+s*2),0,-.95)),clip('shuf',0)),k),1.3);
@@ -199,7 +201,7 @@ export function poseOf(p,clock,w=0,hk='h',fit){const tiger=BEAST[p.c],G1=tiger?.
      if(p.c===4){const d=io(cl((t-8)/12)),z=up(tilt(id,.10-.42*d),.02*d);return br(mix(id,{...z,l:[.10,-.50,.62],r:[.05,-.50,-.62],cl:.2,hd:qm(e2q([-.30*d,0,0]),z.hd)},k),1.2)}
      if(p.c===5){const u=ph(t,8,46),a=Math.sin(u*Math.PI),q=tilt(id,.14*a);return br(mix(id,{...q,l:[.20,-.34+.30*a,.10],r:[.20,-.34+.30*a,-.08],cl:.05,hd:qm(e2q([.30*a,0,0]),id.hd)},k),1)}
      const d=t<26?io(cl(t/22)):1-out(cl((t-26)/5)),o=join(tilt(id,t<26?-.15*d:.14),C('lun',30)),a=.55+.75*d;return mix(id,up({...o,l:[.35,a-.35,.70-.15*d],r:[.35,a-.35,-.70+.15*d],cl:.1},t>=26?-.07*cl((44-t)/14):0),k)}
-   case'win':if(p.c===5){const d=io(cl((t-4)/20)),q=tilt(id,-.03*d);return br(mix(id,{...q,h:[id.h[0],id.h[1]+.02*d,id.h[2]],r:[.16,.02+.05*Math.sin(t*.09),.02],er:[0,-1,-.6],l:[-.16,-.42,.02],el:[-1,-.2,.6],cl:.3,hd:qm(e2q([-.06*d,0,0]),id.hd)},d),1.2)}
+   case'win':if(p.c===5){const d=io(cl((t-4)/20)),q=tilt(id,-.03*d);return br(mix(id,{...q,h:[id.h[0],id.h[1]+.02*d,id.h[2]],r:[.16,.02+.05*Math.sin(t*.09),.02],er:[0,-1,-.6],l:[-.27,-.47,.10],el:[-.8,-.2,.9],cl:.3,hd:qm(e2q([-.06*d,0,0]),id.hd)},d),1.2)}
      if(p.c===4){const d=io(cl((t-4)/16)),z=tilt(id,-.34*d);return br(mix(id,{...z,l:[-.05,-.30,.86],r:[-.05,-.30,-.86],cl:.15,hd:qm(e2q([-.34*d,0,0]),z.hd)},d),1.4)}
      if(p.c===3){const d=io(cl((t-4)/20)),q=tilt(id,-.12*d),y=.10*Math.abs(Math.sin(t*.16));return br(mix(id,{...q,l:[.10,1.0+y,.46],r:[.10,1.0+y,-.46]},d),1.3)}
      if(p.c===2){const h=CL.yoko.hit[0]||36,f=t<16?10+(h-10)*io(cl(t/16)):t<46?h+(t-16)*.04:h+1.2+(68-h-1.2)*io(cl((t-46)/24)),q=C('yoko',f),e=io(cl((t-62)/16)),z=tilt(id,-.10);return br(mix(mix(id,q,io(cl(t/8))),{...z,l:[.10,-.32,.34],r:[.10,-.32,-.34]},e),.6)}
