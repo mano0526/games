@@ -114,6 +114,33 @@ def shrine():
         for i in range(16):h.add(ins('vn').note(rt+24+(7 if i%4 in(1,2) else 12 if i%4==3 else 0),.10,.07),(b*4+i*.25)*B,.22 if i%4 else .34,-.35)
     out('m_shrine',a.d,.24,.17,96,.4);out('m_shrine_h',h.d,.18,.12,64,.3)
 
+# ───── 武道場：陽旋法（レ・ミ・ソ・ラ・ド）。組太鼓が 主役、8小節ごとに「間」。ふしは ラッパと 笛、低い弦の きざみ
+DJ=[(69,1.5),(72,.5),(74,2), (76,1),(74,1),(72,1),(69,1), (67,1.5),(69,.5),(72,2), (69,4), (69,1.5),(72,.5),(74,2), (76,1),(79,1),(81,2), (79,1),(76,1),(74,1),(72,1), (74,3),(0,1)]
+DM=[(62,4),(67,3),(69,1),(72,2),(69,2),(67,4),(64,3),(67,1),(69,4),(72,2),(74,2),(74,4)]
+def dojo():
+    BPM=132;B=60/BPM;BARS=24;N=int(round(BARS*4*B*SR));a,h=Tr(N),Tr(N);al=range(BARS);ma=(7,15,23);go=[b for b in al if b not in ma]
+    big=P(GI+'mallet/EthnicLargeMallet_hit_ff_1.wav',GI+'mallet/EthnicLargeMallet_hit_ff_2.wav',L=1.7,r=.561);st=P(*[GI+f'sticks/EthnicLargeSticks_hit_{k}.wav' for k in('f_1','mf_1','mf_2')],L=.7,r=.985);rim=P(*[GI+f'EthnicLargeStick_rimshot_{i}.wav' for i in(1,2,3)],L=.25,r=.917)
+    cl=P('Percussion/Claves1_Hit_v3_rr1_Sum.wav',L=.4,r=.713);kn=P('Percussion/Triangle6-Hit_v2_rr1_Sum.wav','Percussion/Triangle6-Hit_v2_rr2_Sum.wav',L=.16,r=.8)
+    pat(a,'x.....x.x...x...',B,go,big,.72);pat(a,'x.xxo.x.x.xxo.xo',B,[b for b in go if not 8<=b<16],st,.40,-.2);pat(a,'x.....o.x...o.o.',B,range(8,15),st,.34,-.2);pat(a,'....x.......x..o',B,go,rim,.30,.3);pat(a,'..x...x...x...x.',B,go,kn,.055,.6)
+    for b in ma:   # 間：大太鼓 1つ → 静けさ → 乱れ打ちで もどる
+        a.add(big[0],b*4*B,.95);a.add(cl[0],(b*4+1.5)*B,.32,.2);a.add(cl[0],(b*4+2)*B,.22,.2);pat(a,'..........xoxxxx',B,[b],st,.55,-.1);pat(a,'............x.x.',B,[b],big,.6)
+    RT=[38,38,36,45,38,45,36,38, 38,43,45,43,36,45,36,38]+[38,38,36,45,38,45,36,38]
+    for b in al:
+        rt=RT[b]
+        for i,n,g in((0,0,1),(3,0,.6),(4,12,.7),(6,7,.8),(8,0,.95),(11,0,.6),(12,7,.75),(14,12,.7)):
+            if b in ma and 2<i<12:continue
+            a.add(ins('bass').note(rt+n,.36,.12),(b*4+i*.25)*B,.50*g);a.add(ins('vc').note(rt+n+12,.18,.1),(b*4+i*.25)*B,.30*g,-.25)
+        if b not in ma:
+            for i in(2,5,10,13):a.add(ins('vp').note(rt+24+(7 if i%4==2 else 12),.3,.15),(b*4+i*.25)*B,.20,.4)
+    tp=hold('tps',.10,'tp');fu=hold('fl',.12,'fs');mel(a,DJ,B,0,tp,.40,.05);mel(a,[(n and n-12,d) for n,d in DJ],B,0,hold('vcs',.15),.24,-.3)
+    mel(a,DM,B,32,hold('vcs',.2),.62,-.2);mel(a,[(n+12,d) for n,d in DM],B,32,hold('vns',.2),.70,.2)
+    mel(a,DJ,B,64,tp,.36,.05);mel(a,[(n and n+12,d) for n,d in DJ],B,64,fu,.26,-.15);mel(a,DJ,B,64,hold('vns',.12,'vn'),.24,.3)
+    pat(h,'xxoxxxoxxxoxxoxx',B,al,st,.55,.2);pat(h,'....x..x....x.xx',B,al,rim,.40,-.3);pat(h,'x...x...x...x...',B,al,big,.6)
+    for b in al:
+        rt=RT[b]
+        for i in range(16):h.add(ins('vn').note(rt+24+(7 if i%4 in(1,2) else 12 if i%4==3 else 0),.10,.07),(b*4+i*.25)*B,.22 if i%4 else .34,-.35)
+    out('m_dojo',a.d,.24,.17,96,.4);out('m_dojo_h',h.d,.18,.12,64,.3)
+
 # ───── 題名・結末：神社の ふしを ゆっくり。ハープと 笛と 低い弦
 def title():
     BPM=84;B=60/BPM;BARS=16;N=int(round(BARS*4*B*SR));a=Tr(N);H=Harp();RT=[38,39,43,45,38,43,39,38];big=P(GI+'mallet/EthnicLargeMallet_hit_mf_1.wav',L=2.4,r=1.108);kn=P('Percussion/Triangle6-Hit_v2_rr1_Sum.wav',L=1.2)
@@ -125,4 +152,4 @@ def title():
     mel(a,FUE,B,0,hold('fl',.3),.58,-.1);mel(a,[(n and n-12,d) for n,d in FUE],B,32,hold('vns',.35),.26,.15);mel(a,FUE,B,32,hold('fl',.3),.42,-.2)
     out('m_title',a.d,.42,.13,80,.3)
 if __name__=='__main__':
-    for k in sys.argv[1:] or['m_alley','m_shrine','m_title']:dict(m_alley=alley,m_shrine=shrine,m_title=title)[k]()
+    for k in sys.argv[1:] or['m_alley','m_shrine','m_dojo','m_title']:dict(m_alley=alley,m_shrine=shrine,m_dojo=dojo,m_title=title)[k]()

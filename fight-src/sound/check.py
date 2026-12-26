@@ -20,3 +20,5 @@ sys_=[(m.FUE,0),(m.FUE,64)]
 test('m_shrine',146,sys_,{2,3,7,9,10,0});test('m_title',84,[(m.FUE,0),(m.FUE,32)],{2,3,7,9,10,0})
 import inspect;src=inspect.getsource(m.alley);ns={};exec('A='+src.split('    A=')[1].split('\n    M=')[0].replace('\n',''),ns);exec('M='+src.split('\n    M=')[1].split('\n')[0],ns)
 test('m_alley',138,[(ns['A'],0),(ns['A'],64)],{2,4,5,7,8,9,10,0,1});test('m_alley',138,[(ns['M'],32)],{2,4,5,7,8,9,10,0,1})
+
+test('m_dojo',132,[(m.DJ,0),(m.DJ,64)],{2,4,7,9,0});test('m_dojo',132,[([(n+12,d) for n,d in m.DM],32)],{2,4,7,9,0})

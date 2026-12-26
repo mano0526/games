@@ -2,7 +2,7 @@
    長さは 1/1000 m の整数、時間は 1/60 秒のコマ。状態 S は JSON にできる物だけで持つ。 */
 export const L=1,R=2,U=4,D=8,P1=16,P2=32,P3=64,SP=128,TH=256,IM=512,PA=1024,AS=2048,K1=4096,K2=8192,K3=16384; // クラシック：P1〜3＝弱中強パンチ、K1〜3＝弱中強キック／モダン：P1〜3＝弱中強
 export const OPEN=3800; // 開幕の間合い(mm)。2500→3000→3800（ユーザー指摘「もっと離していい」）。前ステップ1回では どの技も とどかず、ラッシュか とびこみで はじめて とどく
-export const STAGES=5; // 舞台の数（stage.js の LK）
+export const STAGES=7; // 舞台の数（stage.js の LK）
 export const WALL=4600,ROUND=99*60,BAR=1000,DMAX=6000,SLV=10000,SMAX=30000;
 const BODY=430,GRAV=12,HB=330; // からだの半分のはば／重力／やられ判定の半分のはば
 
