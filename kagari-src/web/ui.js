@@ -12,7 +12,7 @@ export const pt=e=>[(e.clientX-VW.x)/VW.s,(e.clientY-VW.y)/VW.s];
 export const at=e=>{const r=e.getBoundingClientRect();return[(r.left+r.width/2-VW.x)/VW.s,(r.top+r.height/2-VW.y)/VW.s,r.width/VW.s,r.height/VW.s]};
 // ---- カード ----
 const TN={a:'攻撃',s:'技',p:'型',x:'状態異常',c:'呪い'};
-const fr=d=>d.ch==='x'?(d.t==='c'?'c_s':'x_s'):d.ch+'_'+d.t;
+const fr=d=>d.ch==='x'?(d.t==='c'?'c_s':'x_s'):(d.ch==='vi'?'shikimi':d.ch)+'_'+d.t;
 export const costOf=(id,up,n)=>{const c=n??cost(C[id],up);return c==='X'?'X':c<0?'':c};
 export function cardHTML(c,o={}){const d=C[c.id],up=c.up||0;const n=o.cost,base=cost(d,up);const cs=costOf(c.id,up,n);const cc=n!=null&&base!=='X'&&n<base?'lo':n!=null&&n>base?'hi':'';const tx=text(c.id,up,o.tx||{});const len=tx.replace(/<[^>]+>/g,'').length;const r=d.r;
  return`<div class="cd t${d.t} r${r} ${up?'up':''}" data-id="${c.id}"><i class="ar" style="background-image:url(kagari/a/c/${d.art||c.id}.webp)"></i><i class="fr" style="background-image:url(kagari/a/u/f_${fr(d)}.webp)"></i><i class="bn" style="background-image:url(kagari/a/u/b_${r}.webp)"></i><b class="nm ${d.n.length>6?'l':''}">${d.n}${up?'<em>+</em>':''}</b><span class="ty" style="background-image:url(kagari/a/u/l_${r}.webp)">${TN[d.t]}</span><div class="tx ${len>62?'xs':len>40?'sm':''}"><p>${tx}</p></div>${cs===''?'':`<span class="co ${cc}" style="background-image:url(kagari/a/u/o_${d.ch==='x'?'mu':d.ch}.webp)">${cs}</span>`}</div>`}
