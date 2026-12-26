@@ -22,8 +22,10 @@ export const own = (L, i, w) => { if (!(w >= 0) || L[i] === w) return L; L = [..
 export const deal4 = (s, w, i, hw) => own(dealt(s, w), i, hw ? hw[w & 3] ?? -1 : -1);
 // 必殺 4つ。hs[0]＝自分、[1..3]＝となりの 仲間から 順に
 export function sp4(s, i, hs) { let q = spOf(s); const h = Array.isArray(hs) ? hs : [hs ?? -1]; for (const k of [1, 2, 3, 0]) if (h[k] >= 0) q = own(q, (i + k) % 4, h[k]); return q; }
-export function dealt(s, w) {
+const DM = new Map(); // 前の2回も 見るので おぼえておく（夜通しで 計算が ふくらまないように）
+export function dealt(s, w) { const k = s + ',' + w; let v = DM.get(k); if (!v) { if (DM.size > 4000) DM.clear(); DM.set(k, v = deal_(s, w)); } return [...v]; }
+function deal_(s, w) {
   if (mystery(s)) { const z = spec(s, w), zr = rng(mix(s, 1500 + w)), q = rng(mix(s, 700)); let L = [-1, -1, -1, -1]; for (let u = 0; u <= w; u++) L = L.map(b => { let v = q(NW - 1); if (b >= 0 && v >= b) v++; return v; }); return L.map((v, i) => { const u = zr(SPB.length); return z[i] ? SPB[u] : v; }); }
-  const pv = w > 0 ? dealt(s, w - 1) : []; if (qw(s, w)) { const z = spec(s, w), q = rng(mix(s, 1900 + w)); return [0, 1, 2, 3].map(i => { if (z[i]) return SPB[q(SPB.length)]; let v; do v = q(NW); while (v === pv[i]); return v; }); }
-  const r = rng(mix(s, 500 + w)); for (let t = 0; ; t++) { const S = sh([...Array(NW).keys()], r).slice(0, 4); if (!(t < 300 ? S.some(x => pv.includes(x)) : S.some((x, i) => x === pv[i])) && S.some(x => NEAR.includes(x)) && S.some(x => FAR.includes(x))) return S; }
+  const pv = w > 0 ? dealt(s, w - 1) : [], p2 = w > 1 ? dealt(s, w - 2) : []; if (qw(s, w)) { const z = spec(s, w), q = rng(mix(s, 1900 + w)); return [0, 1, 2, 3].map(i => { if (z[i]) return SPB[q(SPB.length)]; let v; do v = q(NW); while (v === pv[i]); return v; }); }
+  const r = rng(mix(s, 500 + w)); for (let t = 0; ; t++) { const S = sh([...Array(NW).keys()], r).slice(0, 4); if (!(t < 300 ? S.some((x, i) => pv.includes(x) || x === p2[i]) : S.some((x, i) => x === pv[i])) && S.some(x => NEAR.includes(x)) && S.some(x => FAR.includes(x))) return S; }
 }

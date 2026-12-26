@@ -3,14 +3,14 @@
 const IS = {
   low: { s: .5, r: 7 }, mid: { s: .27, r: 10.5 }, high: { s: .235, r: 13 },
   // 島ごと：[草地, 土, 岩, 砂] の こさ、大きさ、色（地面の 層 a・b の あいだ）、明るさ、sn 雪を かぶる
-  t: [{ w: [.1, .5, .7, .16], k: .8, a: 1, b: 2, m: 1.15 }, { w: [.12, .5, .8, .2], k: .9, a: 1, b: 2, m: 1.2 }, { w: [.3, .42, .8, .3], k: .95, a: 1, b: 2, m: .95 }, { w: [.05, .1, .5, .1], k: 1.5, a: 2, b: 2, m: .62, sn: 1 }, { w: [.62, .85, .95, .7], k: 1.15, a: 1, b: 2, m: 1.5 }, { w: [.08, .5, .7, .1], k: .8, a: 1, b: 2, m: 1.1 }]
+  t: [{ w: [.1, .5, .7, .16], k: .8, a: 1, b: 2, m: 1.15 }, { w: [.12, .5, .8, .2], k: .9, a: 1, b: 2, m: 1.2 }, { w: [.3, .42, .8, .3], k: .95, a: 1, b: 2, m: .95 }, { w: [.05, .1, .3, .1], k: 1.5, a: 2, b: 2, m: .62, sn: 1 }, { w: [.62, .85, .95, .7], k: 1.15, a: 1, b: 2, m: 1.5 }, { w: [.08, .5, .7, .1], k: .8, a: 1, b: 2, m: 1.1 }]
 };
 const Ishi = {
   m: null, q: '', u: { uS: { value: new T.Vector2(1, 1) }, uA: { value: new T.Color() }, uB: { value: new T.Color() }, uK: { value: new T.Vector4(1, 0, 1, 0) } },
   // 地図の 1ます：草が ない 所の こさ 0〜1
   w(I, lx, lz, y, f) {
     if (y < .35) return 0; const S = I.S, N = I.N, c = 2 * S / N, i = Math.round((lx + S) / c), j = Math.round((lz + S) / c); if (i < 0 || j < 0 || i > N || j > N) return 0; const k = (j * (N + 1) + i) * 4, A = I.wt, w = IS.t[I.id].w; let s = 0, t = .001; for (let n = 0; n < 4; n++) { s += A[k + n] * w[n]; t += A[k + n]; }
-    return s / Math.max(t, 1) * (.35 + 1.1 * smooth(.32, .62, fbm(lx * .21, lz * .21, 31, 2))) * (.6 + .6 * f) * smooth(.35, 1, y);
+    /* 急な 坂には 石は 止まらない */ const sl = Math.hypot(W.lh(I, lx + .7, lz) - W.lh(I, lx - .7, lz), W.lh(I, lx, lz + .7) - W.lh(I, lx, lz - .7)) / 1.4, fl = smooth(.62, .34, sl); return fl * s / Math.max(t, 1) * (.35 + 1.1 * smooth(.32, .62, fbm(lx * .21, lz * .21, 31, 2))) * (.6 + .6 * f) * smooth(.35, 1, y);
   },
   geo() { // 点は 共有する（ばらばらの ままだと 6倍 重い）
     const o = new T.IcosahedronGeometry(1, 1).attributes.position, at = {}, V = [], X = []; for (let i = 0; i < o.count; i++) { const q = [o.getX(i), o.getY(i), o.getZ(i)], k = q.map(v => Math.round(v * 1e3)).join(); if (at[k] === undefined) { at[k] = V.length / 3; V.push(...q); } X.push(at[k]); }
