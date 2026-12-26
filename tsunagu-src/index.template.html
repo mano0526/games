@@ -45,6 +45,6 @@ body.touch #vit{left:12px;top:max(15px,env(safe-area-inset-top));bottom:auto;tra
 <script src="tsunagu-three.min.js"></script><script>
 (() => { 'use strict';
 /*SRC*/
-setTimeout(() => (async () => { const l = document.getElementById('load'); l.innerHTML = '島を つくっています…<i></i>'; let n = 0; const go = async () => { try { await Land.load(() => { l.lastChild.style.width = (++n / 5 * 100) + '%'; }); Game.init(); } catch (e) { console.error(e); if (!document.createElement('canvas').getContext('webgl2')) { l.innerHTML = '<div style="max-width:32em;padding:24px;line-height:1.8;text-align:center">この ブラウザでは 3Dの 絵を 描けません。<br><small>ほかの ブラウザで 開くか、ブラウザの 設定で「グラフィック アクセラレーション」を オンに してください。</small></div>'; return; } l.innerHTML = 'うまく 読みこめませんでした。<b>もういちど</b>'; l.onclick = () => location.reload(); } }; await go(); })(), 30);
+setTimeout(() => (async () => { const l = document.getElementById('load'); l.innerHTML = '島を つくっています…<i></i>'; let n = 0; const go = async () => { try { await Land.load(() => { l.lastChild.style.width = (++n / 5 * 100) + '%'; }); Game.init(); Body.rest().catch(e => console.warn(e)); } catch (e) { console.error(e); if (!document.createElement('canvas').getContext('webgl2')) { l.innerHTML = '<div style="max-width:32em;padding:24px;line-height:1.8;text-align:center">この ブラウザでは 3Dの 絵を 描けません。<br><small>ほかの ブラウザで 開くか、ブラウザの 設定で「グラフィック アクセラレーション」を オンに してください。</small></div>'; return; } l.innerHTML = 'うまく 読みこめませんでした。<b>もういちど</b>'; l.onclick = () => location.reload(); } }; await go(); })(), 30);
 })();
 </script></body></html>
