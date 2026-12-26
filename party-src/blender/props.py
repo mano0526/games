@@ -12,7 +12,7 @@ def dark(n='iron2',c='#2b2f3c'):return mat(n,lambda t:{'Base Color':t.mix(t.ramp
 def star2d(r1,r2,h,m,c=(0,0,0),rot=(0,0,0),n=5,b=.05):
     p=[(math.sin(k/n*math.pi)*(r2 if k%2 else r1),math.cos(k/n*math.pi)*(r2 if k%2 else r1)) for k in range(2*n)];v=[(x,y,-h/2) for x,y in p]+[(x,y,h/2) for x,y in p];N=2*n;f=[tuple(range(N)),tuple(range(N,2*N))[::-1]]+[(i,N+i,N+(i+1)%N,(i+1)%N) for i in range(N)];return bev(obj('st',mesh('st',v,f,None,False),'T',m,V(c),rot),b,3)
 def coin(k,n,star=0):
-    a=k/n*math.pi*2;g=gold();g2=gold('gold2','#f0a012');M=Matrix.Rotation(a,4,'Z')@Matrix.Rotation(math.pi/2,4,'X');P=[cyl(1,.26,m=g,b=.09),*[cyl(.80,.02,(0,0,e*.127),m=g2,b=.005) for e in(-1,1)],*[star2d(.60,.27,.10,g,(0,0,e*.15),(0,0,0),b=.03) for e in(-1,1)]]
+    a=k/n*math.pi*2;G=lambda n_,c_:mat(n_,lambda t:{'Base Color':srgb(c_),'Metallic':.15,'Roughness':.22,'Coat Weight':.5,'Emission Color':srgb(c_),'Emission Strength':.28});g=G('cg','#ffd23a');g2=G('cg2','#ffa81f');M=Matrix.Rotation(a,4,'Z')@Matrix.Rotation(math.pi/2,4,'X');P=[cyl(1,.26,m=g,b=.09),*[cyl(.80,.02,(0,0,e*.127),m=g2,b=.005) for e in(-1,1)],*[star2d(.60,.27,.10,g,(0,0,e*.15),(0,0,0),b=.03) for e in(-1,1)]]
     for o in P:o.matrix_world=M@o.matrix_basis
 def rock(s,col='#9a8b86'):o=obj('u',crag(col,s),'T',None,(0,0,0),(s*.7,.3,s),(1,1,1))
 def fuse(z,r,on=1):
@@ -77,9 +77,9 @@ def cannon(k,n):
         o=bx(2.3,.24,1.0,(.0,e*.98,.95),m=w);o.matrix_world=M@o.matrix_basis
         o=obj('wh',lathe([(.35,-.14),(.95,-.16),(1.0,-.1),(1.0,.1),(.95,.16),(.35,.14)],36),'T',w,(.2,e*1.24,.95),(math.pi/2,0,0));o.matrix_world=M@o.matrix_basis;o=obj('wg',lathe([(.99,-.13),(1.07,-.1),(1.07,.1),(.99,.13)],36),'T',g,(.2,e*1.24,.95),(math.pi/2,0,0));o.matrix_world=M@o.matrix_basis;o=sph(.30,(.2,e*1.3,.95),(1,.6,1),g);o.matrix_world=M@o.matrix_basis@Matrix.Diagonal((1,.6,1,1))
 def dosun(mad=0):
-    st=tinted('dst2','rock_face_03',.22,'#a9a2b4',.78,dirt=.35);bk=flat('eye','#1c1424',.08);wh=flat('wht','#ffffff',.4);bx(6,4.4,5,(0,0,2.5),m=st,b=.42);d2=tinted('dst3','rock_face_03',.22,'#817a92',.8,dirt=.4);bx(6.3,4.7,.8,(0,0,.45),m=d2,b=.2);bx(6.3,4.7,.8,(0,0,4.6),m=d2,b=.2);ir=dark()
+    st=tinted('dst2','rock_face_03',.22,'#a9a2b4',.78,dirt=.35);bk=flat('eye','#1c1424',.08);wh=flat('wht','#ffffff',.4);bx(6,4.4,4.7,(0,0,2.45),m=st,b=.42);d2=tinted('dst3','rock_face_03',.22,'#817a92',.8,dirt=.4);bx(6.3,4.7,.8,(0,0,.45),m=d2,b=.2);bx(6.3,4.7,.8,(0,0,4.6),m=d2,b=.2);ir=dark()
     for e in(-1,1):
-        sph(.72,(e*1.25,-2.2,2.7),(1,.35,.95),wh);sph(.34,(e*1.1,-2.45,2.6),(1,.35,1.1),bk);sph(.1,(e*1.1-.12,-2.62,2.78),(1,.5,1),wh);bx(1.8,.35,.42,(e*1.3,-2.42,3.52),(0,e*.32,0),d2,.12)
+        sph(.72,(e*1.25,-2.2,2.7),(1,.35,.95),wh);sph(.34,(e*1.1,-2.45,2.6),(1,.35,1.1),bk);sph(.1,(e*1.1-.12,-2.62,2.78),(1,.5,1),wh);bx(1.8,.35,.42,(e*1.3,-2.42,3.52),(0,-e*.32,0),d2,.12)
         for q in(-1,1):sph(.24,(e*2.6,-2.35,2.5+q*1.45),(1,.5,1),ir)
     if mad:
         bx(2.6,.25,.95,(0,-2.2,1.35),m=bk,b=.2)
@@ -96,9 +96,9 @@ def balloon():
     for k in range(6):
         a=k/6*6.283;p=V((math.cos(a)*.9,math.sin(a)*.9,-1.55));q=V((math.cos(a)*.95,math.sin(a)*.95,-.35));o=obj('r',lathe([(.04,0),(.04,(q-p).length)],6),'T',rp,p);o.rotation_euler=(q-p).to_track_quat('Z','Y').to_euler()
 def snow():s=snowm();o=sph(1,m=s);bev(o,0.001)
-def starp(k,n):o=star2d(1.15,.55,.55,gold('gst','#ffce36'),b=.16);o.matrix_world=Matrix.Rotation(k/n*math.pi*2/1,4,'Z')@Matrix.Rotation(math.pi/2,4,'X');e=flat('eye','#1c1424',.08);[setattr(q,'matrix_world',o.matrix_world@Matrix.Translation((x,.12,s*.29))@Matrix.Diagonal((.09,.19,.05,1))) for x in(-.2,.2) for s in(-1,1) for q in[sph(1,m=e)]]
+def starp(k,n):o=star2d(1.15,.55,.55,gold('gst','#ffce36'),b=.16);o.matrix_world=Matrix.Rotation(k/n*math.pi*2/1,4,'Z')@Matrix.Rotation(math.pi/2,4,'X')
 # 名前:(形, 何枚, 絵の点, 写す広さ[1BU＝20点], まん中の高さ)
-P_=dict(coin=(lambda k:coin(k,12),12,128,2.5,0),bomb=(lambda k:bomb(k),2,256,4.2,.55),rock=(lambda k:rock(k),3,256,2.9,0),mole=(lambda k:mole(k%3,k//3),6,256,4.4,.1),hole=(lambda k:hole(),1,320,6.6,0),heap=(lambda k:heap(),1,224,4.4,.3),dug=(lambda k:dug(),1,224,4.6,0),stump=(lambda k:stump(),1,224,3.4,.3),chest=(lambda k:chest(k),2,256,4.4,1.),cannon=(lambda k:cannon(k,17),17,256,8.4,.7),ball=(lambda k:sph(1,m=dark()),1,128,2.4,0),dosun=(lambda k:dosun(k),2,448,9.4,2.4),hammer=(lambda k:hammer(),1,224,5.2,2.),balloon=(lambda k:balloon(),1,448,8.4,1.4),snowb=(lambda k:snow(),1,128,2.5,0),star=(lambda k:starp(k,12),12,160,3.,0),crate=(lambda k:crate(0,0,.35,1.,0),1,224,3.6,.8))
+P_=dict(coin=(lambda k:coin(k,12),12,128,2.5,0),bomb=(lambda k:bomb(k),2,256,4.2,.55),rock=(lambda k:rock(k),3,256,2.9,0),mole=(lambda k:mole(k%3,k//3),6,256,4.4,.1),hole=(lambda k:hole(),1,320,6.6,0),heap=(lambda k:heap(),1,224,4.4,.3),dug=(lambda k:dug(),1,224,4.6,0),stump=(lambda k:stump(),1,224,3.4,.3),chest=(lambda k:chest(k),2,256,5.6,1.5),cannon=(lambda k:cannon(k,17),17,256,8.4,.7),ball=(lambda k:sph(1,m=dark()),1,128,2.4,0),dosun=(lambda k:dosun(k),2,448,9.4,2.4),hammer=(lambda k:hammer(),1,224,5.2,2.),balloon=(lambda k:balloon(),1,448,8.4,1.4),snowb=(lambda k:snow(),1,128,2.5,0),star=(lambda k:starp(k,12),12,160,3.,0),crate=(lambda k:crate(0,0,.35,1.,0),1,224,3.6,.8))
 def go1(n,k):
     fn,N,px,bu,cz=P_[n];reset();COL.clear();lib._as.clear();lib._im.clear();lib._mn.clear();_rk.clear();fn(k);sun(e=3.6);world(k=1.);s=bpy.context.scene;c=bpy.data.cameras.new('c');c.type='ORTHO';c.ortho_scale=bu;o=bpy.data.objects.new('c',c);s.collection.objects.link(o);s.camera=o;d=V((0,CE,-SE));o.location=V((0,0,cz))-d*50;o.rotation_euler=(math.pi/2-ELEV,0,0)
     s.render.threads_mode='FIXED';s.render.threads=int(os.environ.get('TH','1'));s.render.resolution_x=s.render.resolution_y=px;s.render.resolution_percentage=100;s.cycles.samples=24 if Q=='lo' else 90;s.render.film_transparent=True;s.render.image_settings.file_format='OPEN_EXR';s.render.image_settings.color_depth='16';s.render.image_settings.color_mode='RGBA';os.makedirs(f'{S}/w/pr',exist_ok=True);f=f'{S}/w/pr/{n}_{k}.exr';s.render.filepath=f;bpy.ops.render.render(write_still=True)
