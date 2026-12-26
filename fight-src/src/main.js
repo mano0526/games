@@ -93,7 +93,8 @@ let dim=0;
 /* ───── 入力 ───── */
 const{L,R,U:UP,D,P1,P2,P3,SP,TH,IM,PA,AS}=S,SA=SP|P3;
 let touch=0;
-function inputs(){const P=pads(),m=cfg.md,two=cfg.mode===1||cfg.mode===2&&TR.tr.act===5;if(!two)return[kb(m[0],0)|kb(m[0],1)|touch|P.reduce((v,p)=>v|padBits(p,m[0]),0),0];
+const padU=new Set;   // この試合で 使った コントローラー（外れたら 止める）
+function inputs(){const P=pads();for(const p of P)if(p.buttons.some(b=>b.pressed))padU.add(p.index);const m=cfg.md,two=cfg.mode===1||cfg.mode===2&&TR.tr.act===5;if(!two)return[kb(m[0],0)|kb(m[0],1)|touch|P.reduce((v,p)=>v|padBits(p,m[0]),0),0];
   const a=kb(m[0],0),b=kb(m[1],1);return P.length>=2?[a|touch|padBits(P[0],m[0]),b|padBits(P[1],m[1])]:P.length?[a|touch,b|padBits(P[0],m[1])]:[a|touch,b]}
 /* ───── 進行 ───── */
 const cfg=Object.assign({c:[0,1],mode:0,lv:0,md:[1,1],st:7,col:[0,0]},JSON.parse(LS.get('fg_cfg')||'{}'));if(cfg.sn!==7){if(cfg.st===(cfg.sn===5?5:3))cfg.st=7;cfg.sn=7}/* 舞台が増えて「おまかせ」の番号が 3→5→7 に */const save=()=>LS.set('fg_cfg',JSON.stringify(cfg));
@@ -135,7 +136,7 @@ function drawBon(w,H2,mid,dt){const B=bon,nar=w<700,s=usedTouch||nar?1.15:1;h.sa
   const m=call[0];if(m){m.a+=dt;if(m.a<1)tag(m.t,0,46,usedTouch?262:384,34,'#5dffa0');else call[0]=null}
   if(big){big.a+=dt;if(big.a>big.s||uiN)big=null;else{const k=big.a<.11?1.9-big.a*8.2:1,z=Math.min(84,w/9);h.globalAlpha=Math.min(1,(big.s-big.a)*6);const q=wid(big.t,z,'b');ink(h,mid-q*.5-z*.9,H2*.36-z*1.05,q+z*1.8,z*1.6,'#0c080b');txt(big.t,mid,H2*.36,z*k,big.c,'center',0,'b');h.globalAlpha=1}}h.restore()}
 let djc=-1;   // 道場：相手が きまっている課題の あと、もとの相手に もどす
-function startGame(o={}){if(cfg.mode===5){const w=LESSON[cfg.dk|0]?.who;if(w!=null){if(djc<0)djc=cfg.c[1];if(cfg.c[1]!==w){cfg.c[1]=w;looks()}}else if(djc>=0){cfg.c[1]=djc;djc=-1;looks()}}else djc=-1;save();bon=null;bfx.hide();rv=cfg.mode===0||cfg.mode===3||cfg.mode===8?newReview(0):null;if(cfg.mode===3){if(!arc)arc={n:0,t:0,c:0,s:cfg.as=(cfg.as|0)+1};const[c,l]=ARC(cfg.c[0],arc.s)[arc.n];cfg.c[1]=c;cfg.alv=Math.max(0,l-(o.easy||0));look[1].key!==''&&looks()}else arc=null;let so=null;if(cfg.mode===6){if(!sv){sv=SO.newRun(cfg.c[0])}if(!sv.on){cfg.c[1]=SO.foe(sv);sv.on=1}cfg.alv=SO.lvOf(sv);sv.lastSa=0;so=SO.opt(sv);looks()}else sv=null;if(cfg.mode===8){const q=bz.cd[bz.at]||bz.cd[0];bz.on=q[1];cfg.c[1]=q[0];bz.col=q[2];cfg.alv=BZ.lvOf(bz,bz.on);so=BZ.opt(bz,bz.on);looks()}else bz=null;if(arc?.sg&&arc.n===3)so={atk:[100,100],df:[100,100],sg:[arc.sg,0],n:2};const st=o.st??pickSt();setSt(st);
+function startGame(o={}){if(cfg.mode===5){const w=LESSON[cfg.dk|0]?.who;if(w!=null){if(djc<0)djc=cfg.c[1];if(cfg.c[1]!==w){cfg.c[1]=w;looks()}}else if(djc>=0){cfg.c[1]=djc;djc=-1;looks()}}else djc=-1;save();bon=null;bfx.hide();rv=cfg.mode===0||cfg.mode===3||cfg.mode===8?newReview(0):null;if(cfg.mode===3){if(!arc)arc={n:0,t:0,c:0,s:cfg.as=(cfg.as|0)+1};const[c,l]=ARC(cfg.c[0],arc.s)[arc.n];cfg.c[1]=c;if(arc.en!==arc.n){arc.en=arc.n;arc.ez=0}arc.ez+=o.easy||0;/* その相手の 間は「もう一度」でも 弱いまま。次の相手で もどる */cfg.alv=Math.max(0,l-arc.ez);look[1].key!==''&&looks()}else arc=null;let so=null;if(cfg.mode===6){if(!sv){sv=SO.newRun(cfg.c[0])}if(!sv.on){cfg.c[1]=SO.foe(sv);sv.on=1}cfg.alv=SO.lvOf(sv);sv.lastSa=0;so=SO.opt(sv);looks()}else sv=null;if(cfg.mode===8){const q=bz.cd[bz.at]||bz.cd[0];bz.on=q[1];cfg.c[1]=q[0];bz.col=q[2];cfg.alv=BZ.lvOf(bz,bz.on);so=BZ.opt(bz,bz.on);looks()}else bz=null;if(arc?.sg&&arc.n===3)so={atk:[100,100],df:[100,100],sg:[arc.sg,0],n:2};const st=o.st??pickSt();setSt(st);
   const com=cfg.mode===0||cfg.mode===3||cfg.mode===6||cfg.mode===8;TR.meter.reset();if(cfg.mode!==4&&cfg.mode!==2)TR.trial.stop();
   if(!so&&(cfg.mode===0||cfg.mode===1)&&cfg.fs)so={fes:1+(Math.random()*9999|0)};if(cfg.mode===1&&(hdc[0]||hdc[1]))so={...so,n:2,atk:[100,100],df:hdc.map(k=>HDV[k]),sg:[0,0]};G=S.newMatch(cfg.c[0],cfg.c[1],so&&!so.fes&&!so.n?1:2,cfg.mode===2||cfg.mode===4||cfg.mode===5,[cfg.md[0],cfg.mode===2&&TR.tr.act===6?0:com||cfg.mode===2&&TR.tr.act!==5||cfg.mode>=4?1:cfg.md[1]],so);if(cfg.mode===5)dojo.start(cfg.dk||0);if(cfg.mode===2)TR.applyTr(G);if(cfg.mode===4){TR.trial.start(cfg.c[0],cfg.tk||0)}
   if(rp){rp=null;repBar()}if(!G.tr)RP.recd.start(G,{st,m:cfg.mode,lv:cfg.mode===3||cfg.mode===6||cfg.mode===8?cfg.alv:cfg.lv,at:Date.now(),col:cols(),...(so?{o:so}:{})});else RP.recd.stop();
@@ -490,7 +491,10 @@ addEventListener('keydown',e=>{if(e.target?.tagName==='INPUT')return;unlock();if
   if(e.code==='Escape'){if(uiN&&uiN!=='pause'&&uiN!=='over'&&uiN!=='clear'&&uiN!=='fixed'&&uiN!=='bon'&&!/^sv/.test(uiN)||uiN==='opause')goBack();else pause();e.preventDefault();return}
   if(e.target?.tagName==='INPUT')return;if(scene==='game'&&!uiN){if(/^Digit[1-5]$/.test(e.code)&&!e.repeat)trKey(+e.code[5]);else if(rp&&!rp.take){const q={Space:'pause',Enter:'pause',ArrowLeft:'back',KeyA:'back',ArrowRight:'fwd',KeyD:'fwd',Period:'one'}[e.code];if(q)repAct(q)}if(e.code==='Space'||/^(Arrow|Numpad|Slash|Quote|Tab)/.test(e.code))e.preventDefault();return}
   const m={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]}[e.code];if(m&&uiN){move(...m);e.preventDefault()}});
-addEventListener('keyup',e=>{keys[e.code]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;touch=0;if(scene==='game'&&!window.__manual&&!on)pause()});addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keyup',e=>{keys[e.code]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;touch=0;if(scene==='game'&&!window.__manual&&!on)pause()});
+// 画面を かくした（スマホは blur が 来ない ことが ある）・使っている コントローラーが 外れた：止めて 待つ。オンラインは 止められないので 知らせるだけ
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&scene==='game'&&!on&&!window.__manual)pause()});
+addEventListener('gamepaddisconnected',e=>{if(!padU.delete(e.gamepad?.index)||scene!=='game'||rp&&!rp.take)return;msg('コントローラーの 接続が 切れました。つなぎ直してください',6);if(!on)pause()});addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f&&uiN==='sel')setFile(cfg.c[e.clientX<W/2?0:1],f)});
 /* さわる操作 */
 let buildTouch=()=>{};

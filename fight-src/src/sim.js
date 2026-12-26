@@ -384,7 +384,8 @@ function advance(S,i,inp){const p=S.f[i],o=S.f[1-i],c=CH[p.c],fwd=p.f>0?R:L;p.t+
   switch(p.st){
    case'pre':if(p.t>=4){p.vy=JV;p.vx=(p.jd>0?c.jx:p.jd<0?-Math.floor(c.jx*.8):0)*p.f;p.y=1;p.used=0;set(p,'jump');ev(S,'jump',{i,x:p.x})}break;
    case'jump':if(c.mv.a&&!p.used&&p.y>380&&(p.buf==='sp'||p.buf==='od'||/[nk]/.test(p.bk)&&p.buf)){const o=p.buf==='od'&&can(p,1),s=o?'o':p.bk&&/^[lmh]/.test(p.buf)?p.buf[0]:'';if(o)pay(S,i,2*BAR);p.used=1;start(S,i,s&&s!=='m'?'a_'+s:'a',{pw:p.bk?100:80});break}
-     if(!p.used&&AIR[p.buf]){p.used=1;start(S,i,AIR[p.buf])}else if(p.buf&&!AIR[p.buf]&&p.y>300)p.buf='';break;
+     // 着地の 直前に 押した物は すてない：当たる前に 着地して しまう 空中攻撃は 出さず、着地してから 地上の技で 出す（test/x_drop.mjs）
+     if(!p.used&&AIR[p.buf]&&!(p.vy<0&&p.y+p.vy*c.mv[AIR[p.buf]].su<=0)){p.used=1;start(S,i,AIR[p.buf])}break;
    case'dashF':{const v=c.dash/15|0;p.vx=(p.t<=3?v>>1:p.t<=14?v+(v>>3):p.t<=17?v>>1:0)*p.f;if(p.t>=19){p.vx=0;set(p,'idle')}break}
    case'dashB':{const v=c.bdash/15|0;p.vx=-(p.t<=14?v+(v>>4):p.t<=17?v>>2:0)*p.f;if(p.t>=23){p.vx=0;set(p,'idle')}break}
    case'parry':p.vx=Math.trunc(p.vx*.8);if(p.t%2===0&&!p.ps)pay(S,i,10);
