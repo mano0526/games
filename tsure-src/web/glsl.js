@@ -31,9 +31,6 @@ export const WV=`
 in vec4 aI;in vec4 aM0,aM1,aM2;
 #endif
 uniform mat4 uM;out vec3 vP,vN;out vec2 vU;out vec4 vI;uniform float uWind;uniform float uT;
-#ifdef LEAF
-in float aW;
-#endif
 void main(){vU=uv;
 #ifdef INST
  mat4 M=transpose(mat4(aM0,aM1,aM2,vec4(0.,0.,0.,1.)));vI=aI;
@@ -41,17 +38,22 @@ void main(){vU=uv;
  mat4 M=modelMatrix;vI=vec4(1.,1.,.5,0.);
 #endif
  vec4 w=M*vec4(position,1.);vN=normalize(mat3(M)*normal);
-#ifdef LEAF
- float a=aW;vec3 q=w.xyz;float g=sin(q.x*.7+q.z*.5+uT*1.7)+.5*sin(q.x*1.9-q.z*1.3+uT*3.1);w.xz+=vec2(.8,.5)*g*.05*a*(1.+uWind*2.);w.y-=abs(g)*.015*a;
+#if defined(LEAF)||defined(SWAY)
+#ifdef SWAY
+ float a=clamp(-position.y*.9,0.,3.);
+#else
+ float a=clamp(abs(position.y)*1.1,.0,1.6);
+#endif
+ vec3 q=w.xyz;float g=sin(q.x*.7+q.z*.5+uT*1.7)+.5*sin(q.x*1.9-q.z*1.3+uT*3.1);w.xz+=vec2(.8,.5)*g*.05*a*(1.+uWind*2.);w.y-=abs(g)*.015*a;
 #endif
  vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 export const WF=`
-uniform sampler2D tD,tN,tMoss,tSnow;uniform float uMe,uTile,uMossK,uSnowK,uRk,uNk,uKeep;uniform vec3 uTint;uniform vec4 uGlow;
+uniform sampler2D tD,tN,tMoss,tSnow;uniform float uMe,uTile,uMossK,uSnowK,uCv,uRk,uNk,uKeep;uniform vec3 uTint;uniform vec4 uGlow;
 in vec3 vP,vN;in vec2 vU;in vec4 vI;out vec4 o;
 vec3 pn(vec3 p,vec3 n,vec2 uv,vec2 t){vec3 a=dFdx(p),b=dFdy(p);vec2 c=dFdx(uv),d=dFdy(uv);vec3 e=cross(b,n),f=cross(n,a);vec3 T=e*c.x+f*d.x,B=e*c.y+f*d.y;float k=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));return normalize(n+(T*t.x+B*t.y)*k);}
 void main(){vec3 V=uCam-vP;float D=length(V);V/=D;
 #ifdef LEAF
- vec4 al=texture(tD,vU);if(al.a<.42)discard;vec3 N0=normalize(vN)*(gl_FrontFacing?1.:-1.);
+ vec4 al=texture(tD,vU);{vec2 sz=vec2(textureSize(tD,0));vec2 dx=dFdx(vU)*sz,dy=dFdy(vU)*sz;float lv=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))));al.a*=1.+lv*.28;}if(al.a<.45)discard;vec3 N0=normalize(vN)*(gl_FrontFacing?1.:-1.);
 #else
  vec4 al=texture(tD,vU*uTile);vec3 N0=normalize(vN)*(gl_FrontFacing?1.:-1.);
 #endif
@@ -62,17 +64,22 @@ void main(){vec3 V=uCam-vP;float D=length(V);V/=D;
 #endif
  c*=uTint*vI.r;
  vec3 F0=mix(vec3(.04),c,me);
+float ks_=0.;
 #ifdef COVER
  // 上を むいた 面に つもる 物：こけ・雪
  float nz=n3(vP*.55)*.55+n3(vP*2.1)*.3+n3(vP*6.3)*.15;float up=N.y*.55+N0.y*.45;
- float km=uMossK*vI.g*smoothstep(.50,.62,up*.62+nz*.55-.12+(m0-.5)*.55);
+ float km=uMossK*uCv*vI.g*smoothstep(.50,.62,up*.62+nz*.55-.12+(m0-.5)*.55);
  if(km>.002){vec2 mu=vP.xz*.55;vec3 mc=pow(texture(tMoss,mu).rgb,vec3(2.2));mc=mix(mc,mc.yxz*vec3(1.6,.9,.6),.0)*mix(vec3(.75,.85,.5),vec3(1.15,1.05,.62),n3(vP*.3));c=mix(c,mc,km*.85);ro=mix(ro,.95,km);N=normalize(mix(N,N0+(vec3(n3(vP*9.),.5,n3(vP*9.+3.))-.5)*.7,km*.6));}
  float ks=uSnowK*vI.g*smoothstep(.44,.60,up*.75+nz*.34-.05);
- if(ks>.002){vec3 sc=vec3(.86,.89,.94)*(.86+.2*nz);c=mix(c,sc,ks);ro=mix(ro,.55+.3*nz,ks);N=normalize(mix(N,N0+(vec3(n3(vP*1.3),.5,n3(vP*1.3+5.))-.5)*.5,ks*.85));}
+ ks_=ks;if(ks>.002){vec3 sc=vec3(.86,.89,.94)*(.86+.2*nz);c=mix(c,sc,ks);ro=mix(ro,.55+.3*nz,ks);N=normalize(mix(N,N0+(vec3(n3(vP*1.3),.5,n3(vP*1.3+5.))-.5)*.5,ks*.85));}
 #endif
  float a=ro*ro;vec3 L=uSun;float nl=sat(dot(N,L)),nv=max(dot(N,V),1e-3);vec3 H=normalize(L+V);float nh=sat(dot(N,H)),vh=sat(dot(V,H));float s=nl>0.||dot(N0,L)>0.?shw(vP,N0,sat(dot(N0,L)))*csh(vP):0.;s*=smoothstep(-.08,.06,dot(N0,L)+.02);
  vec3 F=F0+(1.-F0)*pow(1.-vh,5.);float vs;vec3 A=amb(vP,N,vs);
  vec3 df=c*(1.-me);vec3 r=df*(uSunC/PI*nl*s+A);r+=uSunC*F*min(ggx(nh,max(a,.02)),40.)*vis_(nl,nv,a)*nl*s;
+#ifdef ICE
+ {// 氷：中へ 入った 光。ふかい所は 青く、うすい ふちは 明るい
+  float th=.5+.5*n3(vP*.9+3.);vec3 rv=refract(-V,N,.76);float dp=1.-sat(nv);vec3 q2=vP+rv*.35;float in1=n3(q2*1.7)*.6+n3(q2*5.1)*.4;vec3 ab=exp(-vec3(1.9,.62,.30)*(.35+.9*th)*(.6+.9*in1));float bl=pow(sat(dot(-V,L)*.5+.5),3.);float sh2=mix(.35,1.,s);r=mix(r,(uSunC/PI*(.22+1.1*bl+.35*sat(dot(N,L)))*sh2+A*1.15)*ab*vec3(.92,.98,1.),.62*(1.-ks_));r+=uSunC*.05*pow(dp,3.)*sh2;}
+#endif
 #ifdef LEAF
  float tr=pow(sat(dot(-V,L)),3.)*.8+.35;r+=df*uSunC/PI*sat(dot(-N,L))*s*tr*vec3(1.25,1.2,.6);
 #endif
@@ -85,7 +92,7 @@ export const SV=`
 in vec4 aM0,aM1,aM2;
 #endif
 #ifdef LEAF
-out vec2 vU;
+out vec2 vU;uniform float uT,uWind;
 #endif
 void main(){
 #ifdef INST

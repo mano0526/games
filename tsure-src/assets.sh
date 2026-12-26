@@ -2,7 +2,7 @@
 # 作業場所 S の 部品・絵・空・遠い山を tsure/ へ： S=作業場所 bash assets.sh
 H=$(cd "$(dirname "$0")"&&pwd);O=$H/../tsure;mkdir -p $O/t $O/k $O/sky
 cp $S/tx/*.webp $O/t/;cp $S/out/sky/* $O/sky/;cp $S/out/far_n.webp $S/out/far.json $O/;gzip -9nc $S/out/far.bin > $O/far.bin.gz
-for f in $S/kit/*.glb;do n=$(basename $f .glb);$S/nm/node_modules/.bin/gltf-transform meshopt $f $O/k/$n.glb --level medium >/dev/null&&echo $n $(stat -c%s $O/k/$n.glb);done
+for f in $S/kit/*.glb;do n=$(basename $f .glb);[ $O/k/$n.glb -nt $f ]&&continue;($S/nm/node_modules/.bin/gltf-transform meshopt $f $O/k/$n.glb --level medium >/dev/null&&echo $n $(stat -c%s $O/k/$n.glb))& done;wait
 python3 - <<P
 import cv2,numpy as np
 a=cv2.imread('$S/ph/t/aerial_grass_rock/diff.jpg').astype('f4')/255;g=a.mean(2,keepdims=True)

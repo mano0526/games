@@ -23,7 +23,7 @@ export class Sim{
  emit(k,i,o){if(this.quiet)return;this.ev.push({k,i,...o})}
  get chained(){return this.o.chain&&this.P.length>1}
  spawn(si){const s=this.W.shelf[si]||{p:[0,1,0],d:[1,0]};const n=this.P.length;this.P.forEach((p,i)=>{const k=(i-(n-1)/2)*1.15;p.x=s.p[0]+s.d[0]*k;p.z=s.p[2]+s.d[1]*k;p.y=s.p[1]+.05;p.vx=p.vy=p.vz=0;p.st='air';p.pk=p.y;p.hy=p.y;p.stam=K.stam;p.stun=0;p.dn=0;p.gm=-1;p.yaw=s.yaw??0;p.lm=-1;p.fall=0});this.links()}
- links(){this.C=[];this.rl=[];if(!this.chained)return;for(let k=0;k<this.P.length-1;k++)this.C.push(this.mk(k)),this.rl.push(1)}
+ links(){this.C=[];this.rl=[];this.sg=[0,0,0,0];if(!this.chained)return;for(let k=0;k<this.P.length-1;k++)this.C.push(this.mk(k)),this.rl.push(1)}
  mk(k){const a=this.P[k],b=this.P[k+1],n=K.cn,c={x:new Float64Array(n*3),v:new Float64Array(n*3),g:new Uint8Array(n)};for(let i=0;i<n;i++){const t=(i+1)/(n+1),s=(1-(2*t-1)**2)*.75;c.x[i*3]=a.x+(b.x-a.x)*t;c.x[i*3+1]=a.y+K.hip+(b.y-a.y)*t-s;c.x[i*3+2]=a.z+(b.z-a.z)*t}return c}
  // ---- 動く物：時刻だけで きまる物と、のった人で かわる物
  movers(dt){const T=this.t/HZ;this.W.M.forEach((m,j)=>{const s=this.ms[j],ox=s.x,oy=s.y,oz=s.z,p=m.p;let x=p[0],y=p[1],z=p[2],q=m.q||ID;s.av=0;
@@ -56,9 +56,11 @@ export class Sim{
   const n=this.P.length;for(const p of this.P){const e=.5+len(p.vx**2+p.vy**2+p.vz**2)*dt*1.5;p.near=this.gather(p.x-e,p.y-e,p.z-e,p.x+e,p.y+1.6+e,p.z+e);p.ng=0;p.wc=0}
   for(const c of this.C){c.near=[];const x=c.x,v=c.v;for(let i=0;i<K.cn;i+=3){let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9,c0=1e9,c1=-1e9;for(let k=i;k<Math.min(K.cn,i+3);k++){const o=k*3,e=.16+len(v[o]**2+v[o+1]**2+v[o+2]**2)*dt*1.3;a0=Math.min(a0,x[o]-e);a1=Math.max(a1,x[o]+e);b0=Math.min(b0,x[o+1]-e);b1=Math.max(b1,x[o+1]+e);c0=Math.min(c0,x[o+2]-e);c1=Math.max(c1,x[o+2]+e)}c.near.push(this.gather(a0,b0,c0,a1,b1,c1))}c.g.fill(0)}
   const h=dt/SUB;for(let s=0;s<SUB;s++)this.sub(h,s);
-  for(const p of this.P)this.after(p,dt);this.pairs();
+  for(const p of this.P)this.after(p,dt);this.pairs();this.snag();
   this.goals()}
- // ---- 入力 → やりたい事
+ // ---- 鎖が 何かに からまって、すぐ そばの 2人が 動けない時は ほどける
+snag(){for(let k=0;k<this.C.length;k++){const a=this.P[k],b=this.P[k+1],c=this.C[k];const d=len((a.x-b.x)**2+(a.y-b.y)**2+(a.z-b.z)**2);const t=Math.max(a.ten,b.ten);let n=this.sg[k];if(t>.45&&d<this.o.len*this.rl[k]*.55&&a.gr&&b.gr)n++;else n=Math.max(0,n-2);if(n>70&&this.ray(a.x,a.y+.9,a.z,b.x,b.y+.9,b.z)>1){n=0;for(let i=0;i<K.cn;i++){const u=(i+1)/(K.cn+1),o=i*3;c.x[o]=a.x+(b.x-a.x)*u;c.x[o+1]=a.y+K.hip+(b.y-a.y)*u-.12*4*u*(1-u);c.x[o+2]=a.z+(b.z-a.z)*u;c.v[o]=c.v[o+1]=c.v[o+2]=0;if(c.p){c.p[o]=c.x[o];c.p[o+1]=c.x[o+1];c.p[o+2]=c.x[o+2]}}this.emit('free',a.i,{x:(a.x+b.x)/2,y:(a.y+b.y)/2+.8,z:(a.z+b.z)/2})}this.sg[k]=n}}
+// ---- 入力 → やりたい事
  intent(p,I,dt){let mx=I.x||0,mz=I.z||0;const l=len(mx*mx+mz*mz);if(l>1){mx/=l;mz/=l}const b=I.b|0,dn=b&~p.lb;p.lb=b;p.mxi=mx;p.mzi=mz;if(p.cd>0)p.cd--;if(p.stun>0){p.stun--;mx=mz=0;p.mxi=p.mzi=0;if(p.stun===0&&p.dn){p.dn=0;this.emit('up',p.i)}}
   const ok=!p.stun;if(dn&B.jump&&ok)p.buf=K.buf;else if(p.buf>0)p.buf--;if(p.coy>0)p.coy--;p.bg=b&B.grab&&ok?1:0;p.pull=(b&B.pull&&ok)?1:0;p.brace=p.bg&&p.gr?1:0;p.run=(b&B.run)?1:0;if(dn&B.call)this.emit('call',p.i);p.hm=b&B.home?(p.hm||0)+1:0;if(p.hm===80)this.fly();
   const ml=len(mx*mx+mz*mz);if(ml>.1&&p.st!=='hang'&&p.st!=='climb'&&p.st!=='mant'){const c=turn(p.yaw,mx/ml,mz/ml,p.gr?.24:.11);p.yaw=c}
@@ -100,8 +102,8 @@ export class Sim{
   else if(p.st==='hook'){if(!(b&B.grab))return drop(0);if(dn&B.jump){p.st='air';p.cd=20;p.lm=-1;p.vy=K.jump*.86;p.vx+=mx*3;p.vz+=mz*3;this.emit('jump',p.i,{x:p.x,y:p.y,z:p.z,mat:7})}}}
  mantle(p){p.mt+=1/20;const u=cl(p.mt),h=p.lm>=0?this.ms[p.lm]:0;if(h){const a=rotV(h.q,p.ll[0],p.ll[1],p.ll[2],[0,0,0]);p.lx=a[0]+h.x;p.ly=a[1]+h.y;p.lz=a[2]+h.z}const a=cl(u*1.45),b=cl((u-.45)/.55);p.tx=p.sx+(p.lx-p.wx*.36-p.sx)*b*b*(3-2*b);p.tz=p.sz+(p.lz-p.wz*.36-p.sz)*b*b*(3-2*b);p.ty=p.sy+(p.ly+.03-p.sy)*(1-(1-a)*(1-a));if(u>=1){p.st='air';p.cd=8;p.lm=-1;p.vx=-p.wx*1.2;p.vz=-p.wz*1.2;p.vy=0;p.x=p.tx;p.z=p.tz;p.y=p.ty}}
  // ---- 鎖を たぐる：引く人の となりで、いちばん 助けが いる方（ぶら下がっている・遠い）
- reel(dt){for(const p of this.P)p.pk2=-1;for(const p of this.P){if(!p.pull||!this.C.length)continue;let b=-1,s=-1e9;for(const k of[p.i-1,p.i]){if(k<0||k>=this.C.length)continue;const q=this.P[k===p.i?p.i+1:p.i-1];const f=dir(p.yaw),d=len((q.x-p.x)**2+(q.y-p.y)**2+(q.z-p.z)**2)||1;const v=(q.gr?0:3)+(p.y-q.y)*.5+d*.3+((q.x-p.x)*f[0]+(q.z-p.z)*f[1])/d*.6;if(v>s){s=v;b=k}}p.pk2=b}
-  for(let k=0;k<this.C.length;k++){const a=this.P[k],b=this.P[k+1];let n=0;for(const p of[a,b])if(p.pk2===k&&(p.gr||p.st==='hang'||p.st==='hook'))n+=p.brace?1.15:1;let r=this.rl[k];const lo=cl(Math.max(a.ten,b.ten),0,1.6);if(n){r-=dt*.50*n/(1+lo*.55);if((this.t&15)===0)this.emit('reel',a.pk2===k?a.i:b.i)}else r+=dt*.75;this.rl[k]=cl(r,K.reel,1)}}
+ reel(dt){for(const p of this.P){p.pk3=p.pull?(p.pk2>=0?p.pk2:p.pk3??-1):-1;p.pk2=-1}for(const p of this.P){if(!p.pull||!this.C.length)continue;let b=-1,s=-1e9;for(const k of[p.i-1,p.i]){if(k<0||k>=this.C.length)continue;const q=this.P[k===p.i?p.i+1:p.i-1];const f=dir(p.yaw),d=len((q.x-p.x)**2+(q.y-p.y)**2+(q.z-p.z)**2)||1;const v=(q.gr?0:3)+(p.y-q.y)*.5+d*.3+((q.x-p.x)*f[0]+(q.z-p.z)*f[1])/d*.6+(k===p.pk3?1.6:0);if(v>s){s=v;b=k}}p.pk2=b}
+  for(let k=0;k<this.C.length;k++){const a=this.P[k],b=this.P[k+1];let n=0;for(const p of[a,b])if(p.pk2===k&&(p.gr||p.st==='hang'||p.st==='hook'))n+=p.brace?1.15:1;let r=this.rl[k];const lo=cl(Math.max(a.ten,b.ten),0,1.6);if(n){if(Math.max(a.ten,b.ten)>3.2)r+=dt*.5;else r-=dt*.50*n/(1+lo*.55);if((this.t&15)===0)this.emit('reel',a.pk2===k?a.i:b.i)}else r+=dt*(a.pull&&a.gr||b.pull&&b.gr?.08:.75);this.rl[k]=cl(r,K.reel,1)}}
  // ---------------------------------------------------------------- 細かい 1歩
  sub(h,si){const P=this.P,C=this.C;
   for(const p of P){if(!p.on)continue;p.px=p.x;p.py=p.y;p.pz=p.z;
@@ -140,7 +142,7 @@ export class Sim{
       // すべりを へらす（床の上で とまる）
       const f=ny>.5?.22:.06;let tx=x[a]-o[a],ty=x[a+1]-o[a+1],tz=x[a+2]-o[a+2];if(j>=0){this.mvel(j,x[a],x[a+1],x[a+2],V2_);tx-=V2_[0]*h;ty-=V2_[1]*h;tz-=V2_[2]*h}const tn=tx*nx+ty*ny+tz*nz;x[a]-=(tx-nx*tn)*f;x[a+1]-=(ty-ny*tn)*f;x[a+2]-=(tz-nz*tn)*f}}}}
  // ---- こまの おわり：地面・段・力・知らせ
- after(p,dt){if(!p.on)return;p.near=null;p.ten=p.tn||0;if(!this.chained)p.ten=0;const was=p.gr;
+ after(p,dt){if(!p.on)return;if(p.sy_)p.sy_*=.8;p.near=null;p.ten=p.tn||0;if(!this.chained)p.ten=0;const was=p.gr;
   if(p.ng&&p.st==='air'){if(!was){const f=p.pk-p.y,v=p.lvy||0;this.emit('land',p.i,{f,v:-v,x:p.x,y:p.y,z:p.z,mat:p.mat});if(f>4.2){this.falls++;p.fall++;this.emit('fell',p.i,{f});if(f>6.5&&!p.stun){p.stun=52;p.dn=1}}else if(f>2.9)p.stun=Math.max(p.stun,9)}p.gr=1;p.gm=p.gmn;p.coy=K.coy;p.air=0;p.pk=p.y;p.hy=p.y;p.nn=0}
   else if(p.st==='air'){if(was&&p.vy<3&&!(p.njump>0)){// 小さな でこぼこ：床に すいつく
      const t=this.ray(p.x,p.y+.3,p.z,p.x,p.y-.26,p.z,N_);if(t<=1&&N_[1]>.62&&p.ten<.5){p.y=p.y+.3-.56*t;p.gr=1;p.nx=N_[0];p.ny=N_[1];p.nz=N_[2];p.mat=N_[3];p.gm=N_[4];p.vy=Math.min(p.vy,0);p.pk=p.y;p.coy=K.coy}else{p.gr=0;p.gm=-1}}else{p.gr=0;p.gm=-1}
@@ -148,7 +150,7 @@ export class Sim{
   else{p.gr=0;p.gm=-1;p.air=0;p.pk=p.y}
   if(p.gr&&p.gm>=0){const s=this.ms[p.gm];s.on=1;s.l+=1+cl(p.ten,0,2)*(p.brace?1:1)}
   // 低い 段は 足を 上げて こえる
-  if(p.gr&&p.wc&&(p.mxi||p.mzi)){const l=len(p.mxi**2+p.mzi**2)||1,dx=p.mxi/l,dz=p.mzi/l;if(-(p.wnx*dx+p.wnz*dz)>.25){const x=p.x+dx*.40,z=p.z+dz*.40,t=this.ray(x,p.y+.62,z,x,p.y+.02,z,N_);if(t<=1&&N_[1]>.62){const y=p.y+.62-.6*t;if(y-p.y>.03&&y-p.y<.44&&this.ray(p.x,p.y+1.3,p.z,p.x,y+1.6,p.z)>1){p.y+=Math.min(y-p.y,.075);p.vy=Math.max(p.vy,0)}}}}
+  if(p.gr&&p.wc&&(p.mxi||p.mzi)){const l=len(p.mxi**2+p.mzi**2)||1,dx=p.mxi/l,dz=p.mzi/l;if(-(p.wnx*dx+p.wnz*dz)>.25){const x=p.x+dx*.40,z=p.z+dz*.40,t=this.ray(x,p.y+.62,z,x,p.y+.02,z,N_);if(t<=1&&N_[1]>.62){const y=p.y+.62-.6*t;if(y-p.y>.03&&y-p.y<.44&&this.ray(p.x,p.y+1.3,p.z,p.x,y+1.6,p.z)>1){const u=y-p.y+.004;p.y+=u;p.py+=u;p.x+=dx*.06;p.z+=dz*.06;p.px+=dx*.06;p.pz+=dz*.06;p.vy=Math.max(p.vy,0);p.sy_=(p.sy_||0)-u}}}}
   if(p.gr)p.stam=Math.min(K.stam,p.stam+(p.ten>.4?14:42)*dt);
   p.sp=len(p.vx**2+p.vz**2);
   if(p.y>this.best)this.best=p.y;
@@ -171,8 +173,8 @@ export class Sim{
  fly(){if(this.car||this.done)return;this.car=1;this.cy=Math.max(...this.P.map(p=>p.hy));this.emit('carry',-1,{y:this.cy,by:1})}
  carry(){this.car++;if(this.car<44)for(const p of this.P){p.vy=Math.max(p.vy-G/HZ,-16);p.y+=p.vy/HZ}if(this.car<44)for(const c of this.C)for(let i=0;i<K.cn;i++)c.x[i*3+1]+=this.P[0].vy/HZ;if(this.car===44){let b=0;this.W.shelf.forEach((s,i)=>{if(s.p[1]<=this.cy+.6&&s.p[1]>=this.W.shelf[b].p[1])b=i});this.falls++;const f=this.P.map(p=>p.fall+1);this.spawn(b);this.P.forEach((p,i)=>{p.fall=f[i];p.stun=30;p.dn=1});this.emit('carried',-1,{b})}if(this.car>=60)this.car=0}
  // ---------------------------------------------------------------- 控え（オンラインの 直しに 使う）
- snap(){return {t:this.t,P:this.P.map(p=>({...p,near:null,ll:p.ll&&p.ll.slice()})),C:this.C.map(c=>({x:c.x.slice(),v:c.v.slice(),g:c.g.slice()})),rl:this.rl.slice(),ms:this.ms.map(s=>({...s,q:s.q.slice(),oq:s.oq&&s.oq.slice()})),pl:this.pl&&this.pl.slice(),got:this.got.slice(),falls:this.falls,best:this.best,done:this.done,car:this.car,cy:this.cy,tm:this.tm,go:this.go,cw:this.cw}}
- load(s){this.t=s.t;this.P=s.P.map(p=>({...p,ll:p.ll&&p.ll.slice()}));this.C=s.C.map(c=>({x:c.x.slice(),v:c.v.slice(),g:c.g.slice()}));this.rl=s.rl.slice();this.ms=s.ms.map(m=>({...m,q:m.q.slice()}));this.pl=s.pl&&s.pl.slice();this.got=s.got.slice();this.falls=s.falls;this.best=s.best;this.done=s.done;this.car=s.car;this.cy=s.cy;this.tm=s.tm;this.go=s.go;this.cw=s.cw;this.mw=null}
+ snap(){return {t:this.t,P:this.P.map(p=>({...p,near:null,ll:p.ll&&p.ll.slice()})),C:this.C.map(c=>({x:c.x.slice(),v:c.v.slice(),g:c.g.slice()})),rl:this.rl.slice(),sg:this.sg.slice(),ms:this.ms.map(s=>({...s,q:s.q.slice(),oq:s.oq&&s.oq.slice()})),pl:this.pl&&this.pl.slice(),got:this.got.slice(),falls:this.falls,best:this.best,done:this.done,car:this.car,cy:this.cy,tm:this.tm,go:this.go,cw:this.cw}}
+ load(s){this.t=s.t;this.P=s.P.map(p=>({...p,ll:p.ll&&p.ll.slice()}));this.C=s.C.map(c=>({x:c.x.slice(),v:c.v.slice(),g:c.g.slice()}));this.rl=s.rl.slice();this.sg=s.sg.slice();this.ms=s.ms.map(m=>({...m,q:m.q.slice()}));this.pl=s.pl&&s.pl.slice();this.got=s.got.slice();this.falls=s.falls;this.best=s.best;this.done=s.done;this.car=s.car;this.cy=s.cy;this.tm=s.tm;this.go=s.go;this.cw=s.cw;this.mw=null}
 }
 // 風の 強さ 0〜1（時刻だけで きまる）。w.T＝1まわり、w.on＝ふいている 割合。はじめの 0.8秒は だんだん
 export function windF(w,t){if(w.up)return 1;let u=t/w.T+(w.ph||0);u=(u-Math.floor(u))*w.T;const on=w.on*w.T;if(u>on)return 0;return Math.min(1,u/.8,(on-u)/.5)}

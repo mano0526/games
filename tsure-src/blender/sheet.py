@@ -6,11 +6,14 @@ for m in bpy.data.materials:
     m.use_nodes=True;b=m.node_tree.nodes['Principled BSDF'];e=TX.get(m.name)
     if e and os.path.exists(f'{S}/tx/{m.name}_d.webp'):
         for s,i,cs in(('d','Base Color','sRGB'),('n','Normal','Non-Color')):
+            if s=='n' and m.name in('ice','snow'):continue
             x=m.node_tree.nodes.new('ShaderNodeTexImage');x.image=bpy.data.images.load(f'{S}/tx/{m.name}_{s}.webp');x.image.colorspace_settings.name=cs
             if s=='n':
                 q=m.node_tree.nodes.new('ShaderNodeNormalMap');m.node_tree.links.new(x.outputs[0],q.inputs['Color']);m.node_tree.links.new(q.outputs[0],b.inputs['Normal'])
-            else:m.node_tree.links.new(x.outputs[0],b.inputs[i])
-        b.inputs['Metallic'].default_value=e.get('me',0);b.inputs['Roughness'].default_value=.4 if e.get('me') else .85
+            else:
+                m.node_tree.links.new(x.outputs[0],b.inputs[i])
+                if e.get('leaf'):m.node_tree.links.new(x.outputs[1],b.inputs['Alpha'])
+        b.inputs['Alpha'].default_value=1;b.inputs['Metallic'].default_value=e.get('me',0);b.inputs['Roughness'].default_value=.4 if e.get('me') else .85
 for i,o in enumerate(O):
     a=bb(o);d=(a.max(0)-a.min(0)).max();k=1.7/d;c=(a.max(0)+a.min(0))/2;o.parent=None;o.matrix_world=Matrix.Translation(((i%n)*2.1,-(i//n)*2.3,0))@Matrix.Scale(k,4)@Matrix.Translation(-V(c))
     bpy.ops.object.text_add(location=((i%n)*2.1-.9,-(i//n)*2.3-.95,-.6));q=bpy.context.object;q.data.body=f'{o.name} {d:.1f}m';q.data.size=.2;q.rotation_euler=(.5,0,0)
