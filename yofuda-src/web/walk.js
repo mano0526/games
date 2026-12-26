@@ -18,7 +18,7 @@ export class Hall{
  // ---------------------------------------------------------------- 出入り
  async go(k,o={}){const A=this.A,S=A.S,id=this.gen=(this.gen||0)+1;A.fd=0;await Promise.all([this.load(),A.R[k]?0:A.room_(k),S.fk.load(A.set.ch)]);if(id!==this.gen)return;A.S.sq=0;S.setRoom(A.R[k],o.dk||0,0);S.setSeats([{ch:null}],0);S.mode('poker');S.deck.visible=true;S.setChips([1450]);S.pot.n=900;this.k=k;this.sq=0;A.mode='hall';A.fd=1;this.begin();this.chairs();const c=o.at||[[-.2,2.0,Math.PI],[.9,1.95,Math.PI],[-1.6,1.7,2.4],[2.3,1.3,-2.2],[-2.4,.2,1.6],[2.5,-.6,-1.6]][o.i|0]||[-.2,2,Math.PI];this.mine(c);this.yaw=c[2];S.G.cut=1;A.au.music(MUS[this.mus]);return 1}
  begin(){this.off();const A=this.A,S=A.S;this.on=1;S.free=1;this.vy=0;this.ch=[];S.G.sc.environmentIntensity=1.0;this.dof=S.G.dofK;S.G.dofK=0;this.lit();this.dom()}
- chairs(){const S=this.A.S;this.ch=CH.map(c=>[c[0],c[1]]);if(!S.ch)return;this.cg=new T.Group();for(const c of CH){const m=S.ch[S.rm.k].clone();m.position.set(c[0]*1.02,0,c[1]*1.02);if(S.rm.k===1)m.scale.y=.86;m.rotation.y=c[2];this.cg.add(m)}S.G.dy.add(this.cg);this.things()}
+ chairs(){const S=this.A.S;this.ch=CH.map(c=>[c[0],c[1]]);if(!S.ch)return;this.cg=new T.Group();for(const c of CH){const m=S.ch[S.rm.k].clone();m.position.set(c[0]*1.02,0,c[1]*1.02);if(S.rm.k%2)m.scale.y=.86;m.rotation.y=c[2];this.cg.add(m)}S.G.dy.add(this.cg);this.things()}
  // 試合の 途中で 席を 立つ
  stand(){const A=this.A,S=A.S;if(this.on||!GD)return;this.k=S.rm.k;this.sq=S.sq;this.begin();this.mt=1;this.ch=S.seat.filter(s=>s.k&&s.man).map(s=>[s.p.x,s.p.z]);S.place=[[0,1.4,1.5],[0,.9,-.2],50];this.mine([0,2.05,Math.PI]);this.yaw=Math.PI;S.G.cut=1;this.hide(1)}
  hide(v){document.body.classList.toggle('stand',!!v)}
