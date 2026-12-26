@@ -150,4 +150,5 @@
 - 神社と 武道場の絵は `use(v)` で あとから ほどく（始まった後に 裏で 用意。build.mjs の lazy＝`sh_`・`dj_`）。足した場所は `LZ`・`TS`・`PG`・`PM`・envOf・crash.js（画面はしの 積み荷。k＝場所）・main.js の `STN`／`pickSt`／`sgOf`・sim.js の `STAGES`・`cfg.sn`（「おまかせ」の番号）に。
 - 曲 `m_dojo`（music.py の `dojo`。陽旋法、8小節ごとに「間」）。打楽器の 高さは 調に 合わせてある（リムと 拍子木を 合わせる前は 調の外 37% → 23%）。
 - 舞台えらびの絵 `st.webp`：見た目を 変えたら `model/thumbs.cjs` → `model/thumbs.py` で 撮り直す。画面は `ui("stg")`、試験 x_stg.cjs。月夜は はじめ 暗すぎて 右端の ゴウザンが 見えなかった → **夜の舞台は 必ず ゴウザン（こげ茶）を 右端に 立たせて 見る**。
+- アーケードの 試合前の一言：ending.js の `PRE`（21組）。main.js の `arcGo`（はじめて 会う組だけ。見た組は localStorage `fg_pre`）。対面の表示は 1秒しか なく 読めないので 別の場面に した。キャラを 足したら ここにも。試験 x_pre.cjs。
 - 練習場は とめた画面で「相手」「あなた」を かえられる（`tc`、試験 x_tcha.cjs）。
