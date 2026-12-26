@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:linear-gradient(#4a4570,#2a2748)"><canvas id=c></canvas><script type=module>
+import{FOE}from'../web/foes.js';const g=c.getContext('2d');c.width=1800;c.height=1240;let x=130;
+const t=.6,S=[{hurt:0,mood:0,atk:0},{hurt:0,mood:1,atk:0}];try{['hazure','hokori','kyufu','gabyo','hebi'].forEach((k,i)=>S.forEach((s,j)=>{g.save();g.translate(110+i*250,300+j*300);FOE[k](g,t,s);g.restore()}));
+g.save();g.translate(1500,470);FOE.harigane(g,t,S[0]);g.restore();for(let i=0;i<3;i++){g.save();g.translate(310+i*470,1220);g.scale(.74,.74);FOE.kurofuta(g,t,{hurt:0,mood:0,atk:0,ph:i});g.restore()}g.save();g.translate(1640,1190);FOE.ban(g,t,S[0]);g.restore();document.title='ok'}catch(e){document.title=e.stack}
+</script>
