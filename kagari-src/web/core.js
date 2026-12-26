@@ -10,7 +10,7 @@ export class Game{
  static make(o){ // o={seed,asc,ps:[{ch,name,un:[解放ずみ]}]}
   const s=o.seed>>>0;const S={v:VER,seed:s,asc:o.asc||0,act:0,floor:0,uid:1,r:{m:s^0x51f1,f:s^0xa7c3,c:s^0x3b29,x:s^0x9d17},ph:'map',ps:[],vote:{},seen:[],stat:{kill:0,elite:0,boss:0},pool:o.pool||null};
   const G=new Game(S);
-  S.ps=o.ps.map((p,i)=>{const c=CH[p.ch];const q={i,ch:p.ch,name:p.name||c.n,hp:c.hp,mhp:c.hp,gold:99,deck:[],rl:[],po:[],pm:3,emb:3,en:3,rare:-3,rm:0,ask:[],st:{dmg:0,cards:0,kube:0,taken:0}};if(S.asc>=2)q.hp=Math.floor(q.hp*.9);if(S.asc>=6)q.pm=2;for(const id of c.deck)q.deck.push({u:S.uid++,id,up:0});if(S.asc>=9)q.deck.push({u:S.uid++,id:'kizu',up:0});q.rl.push({id:c.relic,n:0});return q});
+  S.ps=o.ps.map((p,i)=>{const c=CH[p.ch];const q={i,ch:p.ch,name:p.name||c.n,hp:c.hp,mhp:c.hp,gold:99,deck:[],rl:[],po:[],pm:3,emb:3,en:3,rare:-3,rm:0,ask:[],st:{dmg:0,cards:0,kube:0,taken:0}};if(S.asc>=2)q.hp=Math.floor(q.hp*.9);if(S.asc>=6)q.pm=2;for(const id of c.deck)q.deck.push({u:S.uid++,id,up:0});if(S.asc>=9)q.deck.push({u:S.uid++,id:'kizu',up:0});q.rl.push({id:c.relic,n:0});if(p.lk&&p.lk.length)q.lk=p.lk;return q});
   G.mkmap();return G}
  // ---- くじ ----
  rnd(s){let t=S_add(this.S.r,s);t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
@@ -40,7 +40,7 @@ export class Game{
  voted(){const S=this.S;const L=S.ps.filter(p=>!p.gone);if(L.some(p=>S.vote[p.i]==null))return;const v=L.map(p=>S.vote[p.i]);const k=v.every(x=>x===v[0])?v[0]:this.pick('m',v);S.vote={};this.enter(k)}
  enter(k){const S=this.S,M=S.map,n=M.N[k];M.at=k;M.path.push(k);S.floor++;let kind=n.k;this.e('enter',{n:k,kind});
   for(const q of S.ps)q.rdy=0;
-  if(kind==='q'){const w={m:.1+.06*(S.qm||0),s:.03,t:.02,q:0};w.q=1-w.m-w.s-w.t;kind=this.wpick('m',w);if(kind==='m')S.qm=0;else S.qm=(S.qm||0)+1;if(kind==='q')return this.event();n.was=kind}
+  if(kind==='q'){for(const q of S.ps)if(!q.gone)this.trig('unk',q);const w={m:.1+.06*(S.qm||0),s:.03,t:.02,q:0};w.q=1-w.m-w.s-w.t;kind=this.wpick('m',w);if(kind==='m')S.qm=0;else S.qm=(S.qm||0)+1;if(kind==='q')return this.event();n.was=kind}
   if(kind==='m'){const enc=ENC[S.act],easy=M.nm<(S.act?2:3);const L=(easy?enc.e:enc.h);let o;for(let i=0;i<9;i++){o=this.ri('m',0,L.length-1);if(!M.le.includes((easy?'e':'h')+o))break}M.le.push((easy?'e':'h')+o);if(M.le.length>3)M.le.shift();M.nm++;this.fight(L[o],'m')}
   else if(kind==='e'){const L=ENC[S.act].k;let o=this.ri('m',0,L.length-1);if(M.lk.includes(o))o=(o+1)%L.length;M.lk=[o];this.fight(L[o],'e')}
   else if(kind==='b')this.fight(ENC[S.act].b.find(b=>b[0]===M.boss),'b');
@@ -68,18 +68,19 @@ export class Game{
  trig(k,q,p,o){for(const r of q.rl.slice()){const f=R[r.id]&&R[r.id].on&&R[r.id].on[k];if(!f)continue;const n=this.ev.length,c=r.n;f(this,p,q,o||{},r);if(this.ev.length>n)this.ev.splice(n,0,{k:'relic',i:q.i,id:r.id});else if(r.n!==c)this.e('rct',{i:q.i,id:r.id,n:r.n})}}
  // ---- 基本の動き ----
  st(t,k,n,src){if(!n)return;if(t.E&&t.hp<=0)return;if(!t.E&&this.q(t).down)return;const bad=ST[k].d?n>0:n<0;if(bad&&t.st.art&&src!==t){t.st.art--;if(!t.st.art)delete t.st.art;this.e('nega',{t:tr(t)});return}
+  if(k==='poi'&&n>0&&t.E&&src&&!src.E&&this.q(src).rl.some(r=>r.id==='kumo'))n++;
   t.st[k]=(t.st[k]||0)+n;if(ST[k].t&&this.F.side==='e'&&!t.E&&n>0){t.nw=t.nw||{};if(t.st[k]===n)t.nw[k]=1}if(!t.st[k])delete t.st[k];else if(t.st[k]<0&&k!=='str'&&k!=='dex')delete t.st[k];this.e('st',{t:tr(t),s:k,n,v:t.st[k]||0});
-  if(k==='poi'&&t.E&&src&&!src.E&&src.st.pPoiB)this.block(src,src.st.pPoiB,1);if(k==='heat'&&n>0&&t.st.pHeatB)this.block(t,t.st.pHeatB,1)}
+  if(t.E&&bad&&src&&!src.E&&t.hp>0)this.trig('deb',this.q(src),src,{e:t});if(k==='poi'&&t.E&&src&&!src.E&&src.st.pPoiB)this.block(src,src.st.pPoiB,1);if(k==='heat'&&n>0&&t.st.pHeatB)this.block(t,t.st.pHeatB,1)}
  block(t,n,raw){if(!raw){n+=t.st.dex||0;if(t.st.frail)n=n*.75}n=Math.max(0,Math.floor(n));if(!n)return;t.block=Math.min(999,t.block+n);this.e('blk',{t:tr(t),n});if(!t.E&&t.st.pBlkA){const f=this.foes();if(f.length)this.hurt(this.pick('f',f),t.st.pBlkA,t,{th:1})}}
  atk(src,n){n+=(src.st.str||0)+(src.st.heat||0);if(src.st.weak)n*=.75;return n}
  calc(src,t,n){n=this.atk(src,n);if(t&&t.st.vuln)n*=1.5;if(t&&t.st.ghost)n=Math.min(n,1);return Math.max(0,Math.floor(n))}
  strike(src,t,n,o={}){const d=this.calc(src,t,n);this.hurt(t,d,src,{at:1,...o});}
  hurt(t,d,src,o={}){if(t.E){if(t.hp<=0)return 0}else if(this.q(t).down)return 0;const q=t.E?t:this.q(t);if(t.st.ghost)d=Math.min(d,1);if(!t.E&&d>0&&q.rl.some(r=>r.id==='kabuto'))d=Math.max(0,d-1);
-  const b=Math.min(t.block,d);t.block-=b;const h=d-b;this.e('hit',{t:tr(t),n:h,b,s:src?tr(src):null,at:o.at?1:0,th:o.th?1:0,big:d>=20?1:0});
+  const b=Math.min(t.block,d);t.block-=b;const h=d-b;if(!t.E&&o.at&&d>0&&!h)o.full=1;this.e('hit',{t:tr(t),n:h,b,s:src?tr(src):null,at:o.at?1:0,th:o.th?1:0,big:d>=20?1:0});
   if(h>0)this.lose(t,h,{src,quiet:1});if(src&&!src.E)this.q(src).st.dmg+=d;
   if(o.at){const alive=t.E?t.hp>0:!q.down;if(alive){if(t.st.intan){delete t.st.intan;const D=E[t.id];t.nx=null;if(D.wake){t.mv=D.wake;this.e('wake',{t:tr(t)})}}if(t.st.curl){const c=t.st.curl;delete t.st.curl;this.block(t,c,1)}if(t.st.angry&&src)this.st(t,'str',t.st.angry)}
    const th=(t.st.thorn||0)+(t.st.thornT||0);if(th&&src&&(src.E?src.hp>0:!this.q(src).down))this.hurt(src,th,t,{th:1});
-   if(!t.E&&b>0&&h===0&&t.st.pGrd)this.st(t,'str',t.st.pGrd)}return h}
+   if(!t.E&&b>0&&h===0&&t.st.pGrd)this.st(t,'str',t.st.pGrd);if(o.full)this.trig('full',q,t)}return h}
  lose(t,n,o={}){const q=t.E?t:this.q(t);if(q.hp<=0)return;q.hp-=n;if(!o.quiet)this.e('lose',{t:tr(t),n,poi:o.poi?1:0});if(!t.E){t.lost+=n;q.st.taken+=n;if(t.st.plate){t.st.plate--;if(!t.st.plate)delete t.st.plate}if(this.F.side==='p'&&t.st.pSelf)this.st(t,'str',t.st.pSelf);this.trig('hurt',q,t,{n});
    if(q.hp<=0){const f=q.rl.find(r=>r.id==='fushi'&&!r.n);if(f){f.n=1;q.hp=Math.ceil(q.mhp*.4);this.e('relic',{i:q.i,id:'fushi'});this.e('heal',{t:tr(t),n:q.hp});return}q.hp=0;this.fall(t)}}
   else{if(t.st.plate&&o.src){t.st.plate--;if(!t.st.plate)delete t.st.plate}if(q.hp<=0){q.hp=0;this.die(t,o.src)}else{const D=E[t.id];if(t.st.split&&q.hp<=q.mhp/2&&D.split){delete t.st.split;t.nx=t.mv='split';this.e('plan',{i:t.i})}if(D.form&&!t.fm&&t.cg!=null){t.cg-=n;if(t.cg<=0){const f=D.form;t.fm=1;t.ph=(t.ph||0)+1;t.lp=0;const L=f.mv.slice(5).split(',');t.mv=L[t.lp++];this.e('form',{i:t.i,on:1});this.e('plan',{i:t.i})}}
@@ -93,9 +94,12 @@ export class Game{
  heal(q,n){if(q.hp<=0)return;const h=Math.min(q.mhp-q.hp,Math.max(0,Math.floor(n)));if(h<=0)return;q.hp+=h;this.e('heal',{t:'p'+q.i,n:h})}
  maxhp(q,n){q.mhp=Math.max(1,q.mhp+n);if(n>0)q.hp+=n;q.hp=Math.min(q.hp,q.mhp);this.e('mhp',{i:q.i,n})}
  gold(q,n){q.gold=Math.max(0,q.gold+n);this.e('gold',{i:q.i,n})}
- ember(q,n){const b=q.emb;q.emb=Math.max(0,Math.min(EMBMAX,q.emb+n));if(q.emb!==b)this.e('emb',{i:q.i,n:q.emb-b})}
+ ember(q,n){const b=q.emb;q.emb=Math.max(0,Math.min(this.embmax(q),q.emb+n));if(q.emb!==b)this.e('emb',{i:q.i,n:q.emb-b})}
+ embmax(q){return EMBMAX+this.sum(q,'emx')}
+ base(id){return Object.values(CH).some(c=>c.deck.includes(id))}
+ resale(q){const w=this.S.sh&&this.S.sh[q.i];if(w){for(const x of w.L)x.g=Math.round(x.g*.8);w.rm=Math.round(w.rm*.8)}}
  energy(p,n){p.e+=n;this.e('en',{i:p.i,n})}
- draw(p,n){if(p.st.nodraw)return;let g=0;for(;n>0;n--){if(p.hand.length>=HANDMAX)break;if(!p.draw.length){if(!p.disc.length)break;p.draw=this.mix('f',p.disc.splice(0));this.e('shuf',{i:p.i});this.trig('shuf',this.q(p),p)}const c=p.draw.pop();p.hand.push(c);g++;this.e('draw',{i:p.i,u:c.u})}return g}
+ draw(p,n){if(p.st.nodraw)return;let g=0;for(;n>0;n--){if(p.hand.length>=HANDMAX)break;if(!p.draw.length){if(!p.disc.length)break;p.draw=this.mix('f',p.disc.splice(0));this.e('shuf',{i:p.i});this.trig('shuf',this.q(p),p)}const c=p.draw.pop();p.hand.push(c);g++;this.e('draw',{i:p.i,u:c.u});if(C[c.id].r===9)this.trig('drw',this.q(p),p,{c,bad:1})}return g}
  addCard(p,id,n,w){for(let i=0;i<n;i++){const c={u:this.S.uid++,id,up:0,tmp:1};let to=w;if(to==='h'&&p.hand.length>=HANDMAX)to='c';if(to==='h')p.hand.push(c);else if(to==='p')p.draw.splice(this.ri('f',0,p.draw.length),0,c);else p.disc.push(c);this.e('add',{i:p.i,u:c.u,id,w:to})}}
  exh(p,c){p.exh.push(c);this.e('exh',{i:p.i,u:c.u,id:c.id});if(p.st.pExB)this.block(p,p.st.pExB,1);if(p.st.pExA)this.foes().forEach(e=>this.hurt(e,p.st.pExA,p,{th:1}));this.trig('ex',this.q(p),p,{c})}
  vial(p,n){for(let i=0;i<n;i++)this.addCard(p,this.pick('f',['vi_doku','vi_kemu','vi_kitsu']),1,'h')}
@@ -120,7 +124,7 @@ export class Game{
    case'd':this.draw(p,nm(a));break;case'da':for(const x of mates())this.draw(x,nm(a));break;case'df':this.draw(al(),nm(a));break;case'e':this.energy(p,nm(a));break;case'ef':this.energy(al(),nm(a));break;
    case'h':this.heal(q,nm(a));break;case'hp':this.heal(q,q.mhp*a/100);break;case'ha':for(const x of mates())this.heal(this.q(x),nm(a));break;case'lose':this.lose(p,nm(a));break;
    case'zero':delete p.st[a];this.e('st',{t:tr(p),s:a,n:0,v:0});break;case'dbl':{const x=b==='t'?t0:p;if(x&&x.hp!==0&&x.st[a])this.st(x,a,x.st[a]*(V(c||2,up)-1),x.E?p:x);break}
-   case'add':this.addCard(p,a,nm(b),c);break;case'emb':this.ember(q,nm(a));break;case'gold':this.gold(q,nm(a));break;case'vial':this.vial(p,nm(a));break;
+   case'add':this.addCard(p,a,nm(b),c);break;case'emb':this.ember(q,nm(a));break;case'mhp':this.maxhp(q,nm(a));break;case'gold':this.gold(q,nm(a));break;case'vial':this.vial(p,nm(a));break;
    case'boil':for(const t of this.tgs(p,L))for(let i=0;i<nm(a);i++)if(t.hp>0&&t.st.poi)this.lose(t,t.st.poi,{poi:1,src:null});break;
    case'cure':for(const x of BAD)if(p.st[x])delete p.st[x];for(const x of['str','dex'])if(p.st[x]<0)delete p.st[x];this.e('st',{t:tr(p),s:'art',n:0,v:p.st.art||0});break;
    case'xall':{const h=p.hand.splice(0);p.xn=h.length;for(const x of h)this.exh(p,x);break}
@@ -136,18 +140,18 @@ export class Game{
  want(p,k,n,from,flt){const L=p[from].filter(flt||(()=>true));if(!L.length)return;if(L.length<=n&&k!=='free'){for(const c of L.slice())this.give(p,k,c,from);return}p.ask={k,n,from,ok:L.map(c=>c.u)};this.e('ask',{i:p.i,k,n})}
  give(p,k,c,from){const L=p[from];const ix=L.indexOf(c);if(ix<0)return;if(k==='upr'){c.up=1;this.e('upd',{i:p.i});return}if(k==='free'){(p.free=p.free||[]).push(c.u);return}if(k==='cp'){this.addCard(p,c.id,1,'h');const h=p.hand[p.hand.length-1];if(h.id===c.id)h.up=c.up;return}L.splice(ix,1);if(k==='x'||k==='xr'){p.xn=(p.xn||0)+1;this.exh(p,c)}else if(k==='dis'){p.disc.push(c);this.e('disc',{i:p.i,u:c.u});if(p.st.pDisB)this.block(p,p.st.pDisB,1)}else if(k==='back'){if(p.hand.length<HANDMAX){p.hand.push(c);this.e('draw',{i:p.i,u:c.u,b:1})}else p.disc.push(c)}else if(k==='top')p.draw.push(c)}
  a_pick(q,us){const F=this.F;if(this.S.ph!=='fight'||!F)return false;const p=F.pl[q.i],A=p.ask;if(!A||!Array.isArray(us))return false;us=[...new Set(us)];const need=Math.min(A.n,A.ok.length);if(us.length!==need||us.some(u=>!A.ok.includes(u)))return false;p.ask=null;for(const u of us){const c=p[A.from].find(x=>x.u===u);if(c)this.give(p,A.k,c,A.from)}this.e('picked',{i:q.i});if(p.lim)this.run(p);this.over()}
- done(p){const {c,X}=p.lim,d=C[c.id];p.lim=null;const q=this.q(p);if(d.po)return;if(d.t==='p'){p.pw.push(c.id);this.e('gonep',{i:p.i,u:c.u})}else if(has(d,c.up,'ex'))this.exh(p,c);else{p.disc.push(c);this.e('todisc',{i:p.i,u:c.u})}
+ done(p){const {c,X}=p.lim,d=C[c.id];p.lim=null;const q=this.q(p);if(d.po)return;if(d.t==='p'){p.pw.push(c.id);this.e('gonep',{i:p.i,u:c.u})}else if(has(d,c.up,'ex')||c.xx)this.exh(p,c);else{p.disc.push(c);this.e('todisc',{i:p.i,u:c.u})}
   if(q.down||this.S.ph!=='fight')return;if(d.vial){p.vial++;if(p.st.pVialA)this.foes().forEach(e=>this.hurt(e,p.st.pVialA,p,{th:1}))}
-  if(d.t==='a'){if(q.ch==='igusa')this.st(p,'heat',1,p);this.trig('atk',q,p,{c})}this.trig('card',q,p,{c});
+  if(d.t==='a'){if(q.ch==='igusa')this.st(p,'heat',1,p);this.trig('atk',q,p,{c})}else if(d.t==='s')this.trig('skl',q,p,{c});else if(d.t==='p')this.trig('pwr',q,p,{c});this.trig('card',q,p,{c});
   if(p.st.pCardB)this.block(p,p.st.pCardB,1);if(p.st.pCardA){const f=this.foes();if(f.length)this.hurt(this.pick('f',f),p.st.pCardA,p,{th:1})}
   if(q.ch==='shikimi'&&d.t==='s'&&!d.vial){p.mix=(p.mix||0)+1;if(p.mix>=3){p.mix=0;this.vial(p,1)}this.e('mix',{i:p.i,n:p.mix})}
-  if(q.ch==='tobari'&&p.cnt%4===0){this.e('ren',{i:p.i,n:p.cnt});this.draw(p,1);if(p.st.pRenE)this.energy(p,p.st.pRenE)}
+  if(q.ch==='tobari'&&p.cnt%4===0){this.e('ren',{i:p.i,n:p.cnt});this.draw(p,1);this.trig('ren',q,p);if(p.st.pRenE)this.energy(p,p.st.pRenE)}
   this.over()}
  a_kube(q,u){const F=this.F;if(this.S.ph!=='fight'||F.side!=='p'||q.down)return false;const p=F.pl[q.i];if(p.end||p.ask||p.kub>=(1+(p.st.pKube||0))||q.emb<1)return false;const ix=p.hand.findIndex(c=>c.u===u);if(ix<0)return false;const c=p.hand.splice(ix,1)[0];p.kub++;p.nk++;q.st.kube++;q.emb--;this.e('kube',{i:q.i,u,id:c.id});this.energy(p,1);const bad=C[c.id].r===9;if(bad)this.draw(p,1);this.exh(p,c);this.trig('kube',q,p,{c});this.over()}
- a_aid(q,j){const F=this.F;if(this.S.ph!=='fight'||F.side!=='p'||q.down)return false;const p=F.pl[q.i],o=this.S.ps[j];if(p.end||p.ask||!o||!o.down||o.gone||p.e<1||q.emb<1)return false;p.e--;q.emb--;this.up(o,.3);this.e('aid',{i:q.i,j})}
+ a_aid(q,j){const F=this.F;if(this.S.ph!=='fight'||F.side!=='p'||q.down)return false;const p=F.pl[q.i],o=this.S.ps[j];const sk=q.rl.some(r=>r.id==='sakazuki');if(p.end||p.ask||!o||!o.down||o.gone||p.e<1||(!sk&&q.emb<1))return false;p.e--;if(!sk)q.emb--;this.up(o,sk?.55:.3);this.e('aid',{i:q.i,j})}
  up(o,r){o.down=0;o.hp=Math.max(1,Math.ceil(o.mhp*r));const p=this.F.pl[o.i];p.st={};if(CH[o.ch].st0)Object.assign(p.st,CH[o.ch].st0);p.end=1;p.block=0;this.e('heal',{t:'p'+o.i,n:o.hp})}
- a_pot(q,s,ti,ai){const S=this.S,x=q.po[s];if(!x)return false;const d=PO[x];if(S.ph!=='fight'){if(!d.any||['over','win'].includes(S.ph))return false;q.po.splice(s,1);this.e('pot',{i:q.i,id:x});for(const o of d.fx){if(o[0]==='hp')this.heal(q,q.mhp*o[1]/100);if(o[0]==='emb')this.ember(q,o[1])}return}
-  const F=S.F,p=F.pl[q.i];if(F.side!=='p'||q.down||p.end||p.ask)return false;let t=null;if(d.tg==='e'){t=F.es.find(e=>e.i===ti&&e.hp>0);if(!t)return false}q.po.splice(s,1);this.e('pot',{i:q.i,id:x,t:t?t.i:null});p.lim={c:{u:0,id:'_po',up:0},t:t?t.i:null,a:null,X:0,ops:J(d.fx)};this.run(p);this.over()}
+ a_pot(q,s,ti,ai){const S=this.S,x=q.po[s];if(!x)return false;const d=PO[x];if(S.ph!=='fight'){if(!d.any||['over','win'].includes(S.ph))return false;q.po.splice(s,1);this.e('pot',{i:q.i,id:x});for(const o of d.fx){if(o[0]==='hp')this.heal(q,q.mhp*o[1]/100);if(o[0]==='emb')this.ember(q,o[1]);if(o[0]==='mhp')this.maxhp(q,o[1])}this.trig('pot',q,null);return}
+  const F=S.F,p=F.pl[q.i];if(F.side!=='p'||q.down||p.end||p.ask)return false;let t=null;if(d.tg==='e'){t=F.es.find(e=>e.i===ti&&e.hp>0);if(!t)return false}q.po.splice(s,1);this.e('pot',{i:q.i,id:x,t:t?t.i:null});p.lim={c:{u:0,id:'_po',up:0},t:t?t.i:null,a:null,X:0,ops:J(d.fx)};this.run(p);if(S.ph==='fight')this.trig('pot',q,p);this.over()}
  a_toss(q,s){if(!q.po[s])return false;q.po.splice(s,1)}
  a_end(q){const F=this.F;if(this.S.ph!=='fight'||F.side!=='p'||q.down)return false;const p=F.pl[q.i];if(p.ask||p.end)return false;p.end=1;this.e('end',{i:q.i});this.tryEnd()}
  a_unend(q){const F=this.F;if(this.S.ph!=='fight'||F.side!=='p'||q.down)return false;const p=F.pl[q.i];if(!p.end)return false;p.end=0;this.e('unend',{i:q.i})}
@@ -188,10 +192,10 @@ export class Game{
  pool(ch,r,q){const lk=q&&q.lk||this.S.lk||[];return Object.values(C).filter(c=>c.ch===ch&&c.r===r&&!lk.includes(c.id)&&(!c.co||this.n()>1)).map(c=>c.id)}
  cards(q,n,kind){const out=[];for(let t=0;out.length<n&&t<60;t++){let r;if(kind==='b')r=3;else{const x=this.rnd('c')*100,ra=(kind==='e'?10:3)+q.rare;r=x<ra?3:x<ra+(kind==='e'?40:37)?2:1;if(r===3)q.rare=-3;else if(r===1)q.rare=Math.min(35,q.rare+1)}const L=this.pool(q.ch,r,q).filter(id=>!out.some(o=>o.id===id));if(!L.length)continue;const id=this.pick('c',L);out.push({id,up:r<3&&this.rnd('c')<[0,.2,.4][this.S.act]?1:0})}return out}
  relic(q,r){const S=this.S;for(let t=0;t<60;t++){const x=r||(()=>{const y=this.rnd('c');return y<.5?1:y<.83?2:3})();const L=Object.keys(R).filter(id=>R[id].r===x&&(!R[id].ch||R[id].ch===q.ch)&&!q.rl.some(o=>o.id===id)&&!(q.sn||[]).includes(id)&&!(q.lk||[]).includes(id)&&(!R[id].co||this.n()>1));if(L.length){const id=this.pick('c',L);(q.sn=q.sn||[]).push(id);return id}if(r)return null}return 'mame'}
- potion(){const y=this.rnd('c'),r=y<.65?1:y<.9?2:3;return this.pick('c',Object.keys(PO).filter(k=>PO[k].r===r))}
+ potion(){const y=this.rnd('c'),r=y<.65?1:y<.9?2:3;return this.pick('c',Object.keys(PO).filter(k=>PO[k].r===r&&(!PO[k].co||this.n()>1)))}
  addRelic(q,id){if(!id)return;const r={id,n:0};q.rl.push(r);this.e('getr',{i:q.i,id});const f=R[id].on&&R[id].on.get;if(f)f(this,null,q,{},r)}
- addDeck(q,id,up){q.deck.push({u:this.S.uid++,id,up:up||0});this.e('getc',{i:q.i,id})}
- reward(kind){const S=this.S;S.ph='reward';S.rw={};const ran=S.F.es.every(e=>e.ran);for(const q of S.ps){if(q.gone)continue;const g=kind==='b'?this.ri('c',90,105):kind==='e'?this.ri('c',26,36):this.ri('c',11,20);let stolen=0;const w={g:ran||q.rl.some(r=>r.id==='hyakki')?0:Math.round(g*(S.asc>=3?.8:1)),c:[this.cards(q,q.rl.some(r=>r.id==='ou')?2:3,kind)]};if(kind==='e')w.r=[this.relic(q)];if(kind==='b'&&S.act<ENC.length-1){w.br=[];for(let i=0;i<3;i++){const x=this.relic(q,4);if(x)w.br.push(x)}}q.pc=(q.pc==null?40:q.pc);if(this.rnd('c')*100<q.pc){w.p=this.potion();q.pc-=10}else q.pc+=10;S.rw[q.i]=w;this.ember(q,kind==='m'?1:2)}
+ addDeck(q,id,up){q.deck.push({u:this.S.uid++,id,up:up||0});this.e('getc',{i:q.i,id});this.trig('getc',q)}
+ reward(kind){const S=this.S;S.ph='reward';S.rw={};const ran=S.F.es.every(e=>e.ran);for(const q of S.ps){if(q.gone)continue;const g=kind==='b'?this.ri('c',90,105):kind==='e'?this.ri('c',26,36):this.ri('c',11,20);let stolen=0;const w={g:ran||q.rl.some(r=>r.id==='hyakki')?0:Math.round(g*(S.asc>=3?.8:1)*(q.rl.some(r=>r.id==='kozuchi')?2:1)),c:[this.cards(q,3+(q.rl.some(r=>r.id==='kashi')?1:0)-(q.rl.some(r=>r.id==='ou')?1:0),kind)]};if(kind==='e')w.r=[this.relic(q)];if(kind==='b'&&S.act<ENC.length-1){w.br=[];for(let i=0;i<3;i++){const x=this.relic(q,4);if(x)w.br.push(x)}}q.pc=(q.pc==null?40:q.pc);if(this.rnd('c')*100<q.pc){w.p=this.potion();q.pc-=10}else q.pc+=10;S.rw[q.i]=w;this.ember(q,kind==='m'?1:2)}
   for(const q of S.ps){const w=S.rw[q.i];if(w&&w.g){this.gold(q,w.g)}}}
  a_rw(q,k,n){const S=this.S,w=S.rw&&S.rw[q.i];if(S.ph!=='reward'||!w||q.rdy)return false;
   if(k==='c'){const L=w.c[0];if(!L)return false;if(n===-1){w.c.shift();return}if(!L[n])return false;this.addDeck(q,L[n].id,L[n].up);w.c.shift();return}
@@ -204,13 +208,13 @@ export class Game{
  a_rest(q,k,x){const S=this.S;if(S.ph!=='rest')return false;if(k==='ok'){if(!S.rs[q.i]&&!q.rl.every(()=>false)&&0)return false;this.ready(q);return}if(S.rs[q.i])return false;
   if(k==='heal'){if(q.rl.some(r=>r.id==='juuji'))return false;this.heal(q,q.mhp*.3)}
   else if(k==='up'){const c=q.deck.find(c=>c.u===x);if(!c||c.up||C[c.id].r===9)return false;c.up=1;this.e('upg',{i:q.i,id:c.id})}
-  else if(k==='fire'){if(q.emb>=EMBMAX)return false;this.ember(q,3)}
+  else if(k==='fire'){if(q.emb>=this.embmax(q))return false;this.ember(q,3)}
   else if(k==='care'){const o=S.ps[x];if(!o||o===q||o.gone)return false;this.heal(o,o.mhp*.25);this.heal(q,q.mhp*.1);this.e('care',{i:q.i,j:x})}
   else return false;S.rs[q.i]=k}
  shop(){const S=this.S;S.ph='shop';S.sh={};for(const q of S.ps){const k=S.asc>=8?1.15:1,pr=(b)=>Math.round(b*k*(.9+this.rnd('c')*.2));const L=[];const got=[];const cd=(ch,r)=>{const p=this.pool(ch,r,q).filter(id=>!got.includes(id));if(!p.length)return;const id=this.pick('c',p);got.push(id);L.push({k:'c',id,g:pr([0,50,75,150][r])})};
    for(let i=0;i<5;i++){const x=this.rnd('c');cd(q.ch,x<.09?3:x<.46?2:1)}cd('mu',2);cd('mu',3);if(L.length){const s=this.ri('c',0,Math.min(4,L.length-1));L[s].g=Math.round(L[s].g/2);L[s].sale=1}
    for(let i=0;i<3;i++){const id=i===2?this.relic(q,5)||this.relic(q):this.relic(q);L.push({k:'r',id,g:pr([0,150,230,290,300,160][R[id].r]||150)})}
-   for(let i=0;i<3;i++){const id=this.potion();L.push({k:'p',id,g:pr([0,50,75,100][PO[id].r])})}S.sh[q.i]={L,rm:75+25*q.rm,rmd:0}}}
+   for(let i=0;i<3;i++){const id=this.potion();L.push({k:'p',id,g:pr([0,50,75,100][PO[id].r])})}S.sh[q.i]={L,rm:75+25*q.rm,rmd:0};if(q.rl.some(r=>r.id==='tegata'))this.resale(q)}}
  a_buy(q,n){const S=this.S,w=S.sh&&S.sh[q.i];if(S.ph!=='shop'||!w)return false;const x=w.L[n];if(!x||x.sold||q.gold<x.g)return false;if(x.k==='p'&&q.po.length>=q.pm)return false;x.sold=1;this.gold(q,-x.g);this.e('buy',{i:q.i});if(x.k==='c')this.addDeck(q,x.id,0);else if(x.k==='r')this.addRelic(q,x.id);else q.po.push(x.id)}
  a_rm(q,u){const S=this.S,w=S.sh&&S.sh[q.i];if(S.ph!=='shop'||!w||w.rmd||q.gold<w.rm)return false;const ix=q.deck.findIndex(c=>c.u===u);if(ix<0)return false;this.gold(q,-w.rm);w.rmd=1;q.rm++;const c=q.deck.splice(ix,1)[0];this.e('rmc',{i:q.i,id:c.id})}
  a_ok(q){if(this.S.ph!=='shop')return false;this.ready(q)}

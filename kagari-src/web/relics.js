@@ -38,4 +38,49 @@ export const R={
  ou:{n:'欠けた王冠',r:4,tx:'番ごとの エネルギー +1。カードの報酬が 2枚から1枚になる。',en:1},
  kan_:{n:'空の棺',r:4,tx:'手に入れた時 デッキのカードを 3枚まで 消し、2枚まで 強化する。',on:{get:(G,p,q)=>{G.ask(q,'rm',3);G.ask(q,'up',2)}}},
  hyakki:{n:'百鬼の面',r:4,tx:'戦闘の始めに 力 2・堅さ 2。報酬の金が 出なくなる。',on:{fs:(G,p)=>{G.st(p,'str',2);G.st(p,'dex',2)}}},
+ // ---- 2人目からの 初期の遺物 ----
+ yagen:{n:'古い薬研',r:0,ch:'shikimi',tx:'戦闘の始めに ランダムな小瓶を 1本 手札に加える。',on:{fs:(G,p)=>{p.vq=(p.vq||0)+1},ts:(G,p)=>{if(p.vq){G.vial(p,p.vq);p.vq=0}}}},
+ kagefuda:{n:'影の札',r:0,ch:'tobari',tx:'「連」のたびに（このターン 4枚使うごとに）防御 4。',on:{ren:(G,p)=>G.block(p,4,1)}},
+ monkake:{n:'門のかけら',r:0,ch:'iwane',tx:'番の終わりに 防御が 12以上あると 敵全体に 4 ダメージ。',on:{te:(G,p)=>{if(p.block>=12)G.foes().forEach(e=>G.hurt(e,4,p,{th:1}))}}},
+ // ---- その人だけの遺物 ----
+ hizara:{n:'消えずの火皿',r:2,ch:'igusa',tx:'戦闘の始めに 熱 4。',on:{fs:(G,p)=>G.st(p,'heat',4)}},
+ kumo:{n:'毒蜘蛛の糸',r:2,ch:'shikimi',tx:'カードで毒を付けるたびに 毒 +1。'},
+ kagami_f:{n:'写し札',r:2,ch:'tobari',tx:'番ごとに 最初に使った 0コストのカードの 写しを 1枚 手札に加える（写しは 廃棄がつく）。',on:{ts:(G,p,q,o,r)=>{r.n=0},card:(G,p,q,o,r)=>{if(!r.n&&!o.c.tmp&&G.cst(p,o.c)===0){r.n=1;G.addCard(p,o.c.id,1,'h');const h=p.hand[p.hand.length-1];if(h&&h.id===o.c.id){h.up=o.c.up;h.xx=1}}}}},
+ byou:{n:'大盾の鋲',r:2,ch:'iwane',tx:'防御で 攻撃を 完全に受けとめるたびに 返し 1。',on:{full:(G,p)=>G.st(p,'thorn',1)}},
+ // ---- 並 ----
+ sumi:{n:'炭団',r:1,tx:'種火を 1つ多く 持てる。手に入れた時 種火 +2。',emx:1,on:{get:(G,p,q)=>G.ember(q,2)}},
+ kemuri:{n:'煙玉',r:1,tx:'戦闘の始めに 敵全体に 萎え 1。',on:{fs:(G,p)=>G.foes().forEach(e=>G.st(e,'weak',1,p))}},
+ okina:{n:'翁の面',r:1,tx:'強敵・主との戦いの始めに 力 2 と 防御 8。',on:{fs:(G,p)=>{if(G.F.kind!=='m'){G.st(p,'str',2);G.block(p,8,1)}}}},
+ geta:{n:'高下駄',r:1,tx:'「未知」のマスに入るたびに 体力 5 回復、金 15。',on:{unk:(G,p,q)=>{G.heal(q,5);G.gold(q,15)}}},
+ tabi:{n:'早足袋',r:1,ct:10,tx:'カードを 10枚 使うたびに 1枚引く。',on:{card:(G,p,q,o,r)=>{if(++r.n>=10){r.n=0;G.draw(p,1)}}}},
+ soroban:{n:'算盤',r:1,tx:'敵を倒すたびに 金 6。',on:{kill:(G,p,q)=>G.gold(q,6)}},
+ onigiri:{n:'塩むすび',r:1,tx:'デッキに カードを加えるたびに 体力を 4 回復する。',on:{getc:(G,p,q)=>G.heal(q,4)}},
+ // ---- 上 ----
+ nuno:{n:'封じ布',r:2,tx:'状態異常・呪いのカードを 引くたびに もう1枚引く。',on:{drw:(G,p,q,o)=>{if(o.bad)G.draw(p,1)}}},
+ mari:{n:'手毬',r:2,ct:3,tx:'1番に 技カードを 3回 使うと 敵全体に 6 ダメージ。',on:{ts:(G,p,q,o,r)=>{r.n=0},skl:(G,p,q,o,r)=>{if(++r.n>=3){r.n=0;G.foes().forEach(e=>G.hurt(e,6,p,{th:1}))}}}},
+ shakujou:{n:'錫杖',r:2,tx:'型カードを使うたびに 1枚引き、防御 4。',on:{pwr:(G,p)=>{G.draw(p,1);G.block(p,4,1)}}},
+ hishaku:{n:'柄杓',r:2,tx:'薬を使うたびに 体力を 6 回復する。',on:{pot:(G,p,q)=>G.heal(q,6)}},
+ nata:{n:'大鉈',r:2,tx:'戦闘の始めに 重ね 1（最初の攻撃カードが 2回 発動）。',on:{fs:(G,p)=>G.st(p,'twice',1)}},
+ hotaru:{n:'蛍籠',r:2,tx:'種火が 0のまま 番を始めると エネルギー +1。',on:{ts:(G,p,q)=>{if(!q.emb)G.energy(p,1)}}},
+ kanzashi:{n:'銀のかんざし',r:2,tx:'敵に わるい状態を 付けるたびに その敵に 3 ダメージ。',on:{deb:(G,p,q,o)=>G.hurt(o.e,3,p,{th:1})}},
+ // ---- 秘宝 ----
+ nami:{n:'凪の珠',r:3,tx:'戦闘の始めに おぼろ 1（最初の番は ほとんど ダメージを受けない）。',on:{fs:(G,p)=>G.st(p,'ghost',1)}},
+ kagemusha:{n:'影武者の札',r:3,tx:'番ごとに 最初の技カードが もう1回 発動する。',on:{ts:(G,p)=>{if(!p.st.twiceS)G.st(p,'twiceS',1)}}},
+ kozuchi:{n:'七福の小槌',r:3,tx:'戦闘でもらう 金が 2倍になる。手に入れた時 金 80。',on:{get:(G,p,q)=>G.gold(q,80)}},
+ // ---- 主 ----
+ hinotama:{n:'人魂の籠',r:4,tx:'番ごとの エネルギー +1。番の終わりに 体力を 1 失う。',en:1,on:{te:(G,p)=>G.lose(p,1)}},
+ jaku:{n:'蛇の輪',r:4,tx:'番ごとの エネルギー +1。1ターンに カードを 6枚までしか 使えない。',en:1,on:{ts:(G,p)=>{delete p.st.slow;G.st(p,'slow',6)}}},
+ tensei:{n:'転生の輪',r:4,tx:'手に入れた時 初めから持っていた種類のカードを すべて 強化する。',on:{get:(G,p,q)=>{for(const c of q.deck)if(!c.up&&G.base(c.id))c.up=1}}},
+ // ---- 店 ----
+ tegata:{n:'通行手形',r:5,tx:'店の値段が 2割引きになる。',on:{get:(G,p,q)=>G.resale(q)}},
+ koshi:{n:'腰袋',r:5,tx:'薬を 2つ多く 持てる。',on:{get:(G,p,q)=>{q.pm+=2}}},
+ kashi:{n:'古い貸本',r:5,tx:'カードの報酬の えらべる枚数が 1枚 ふえる。'},
+ neko:{n:'招き猫',r:5,tx:'戦闘に勝つたびに 金 12。',on:{fe:(G,p,q)=>G.gold(q,12)}},
+ // ---- 出来事だけ ----
+ onibi:{n:'鬼火',r:6,tx:'戦闘の始めに 敵全体に 10 ダメージ、自分は 体力を 2 失う。',on:{fs:(G,p)=>{G.foes().forEach(e=>G.hurt(e,10,p,{th:1}));G.lose(p,2)}}},
+ men:{n:'笑い面',r:6,tx:'番の始めに 力 1。番の始めに 体力を 1 失う。',on:{ts:(G,p)=>{G.st(p,'str',1);G.lose(p,1)}}},
+ // ---- 2人から ----
+ ito:{n:'赤い糸',r:1,co:1,tx:'戦闘の始めに 味方全員に 防御 6。',on:{fs:(G,p)=>G.live().forEach(x=>G.block(x,6,1))}},
+ suitou:{n:'分け水筒',r:2,co:1,tx:'戦闘に勝つと ほかの味方の体力を 4 回復する。',on:{fe:(G,p,q)=>G.S.ps.forEach(x=>x!==q&&!x.gone&&G.heal(x,4))}},
+ sakazuki:{n:'義兄弟の盃',r:2,co:1,tx:'倒れた味方を起こす時 種火が いらず、体力 55% で 起きる。'},
 };

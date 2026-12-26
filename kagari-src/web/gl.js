@@ -35,7 +35,7 @@ void main(){vec2 mv=vec2(0.);float m=max(exp(-pow((u.x-uMb.x)/uMb.y,2.))*step(.0
  float a=c.a;float rl=0.,rr=0.,ed=0.;for(int i=1;i<=3;i++){float r=float(i)*2.3;rl+=1.-A(u+vec2(-r*1.2,r*.8)*px);rr+=1.-A(u+vec2(r*1.2,r*.8)*px);ed+=1.-A(u+vec2(0.,-r*2.4)*px);}
  vec3 col=c.rgb;float hy=clamp((u.y-(1.-uFeet.x/1440.))/.36,0.,1.);
  col*=mix(uAmb*.80,vec3(1.03,1.,.98),smoothstep(-.12,.75,hy));col*=mix(vec3(1.),uTC*.5+.72,.55*min(1.,fl));
- col+=uRimC*(rl*min(1.2,wl)+rr*min(1.2,wr))*.17*a;col+=uCool*(max(0.,.5-wl)*rl+max(0.,.5-wr)*rr)*.16*a;col*=1.-ed*.10;
+ col+=uRimC*(rl*min(1.2,wl)+rr*min(1.2,wr))*.11*a;col+=uCool*(max(0.,.5-wl)*rl+max(0.,.5-wr)*rr)*.16*a;col*=1.-ed*.10;
  o=vec4(col*uDim,a);}`;
 const V_P=`#version 300 es
 in vec2 p;in vec4 i0;in vec4 i1;in vec4 i2;out vec2 u;out vec4 c;out vec2 e;void main(){vec2 q=p*i0.zw;float s=sin(i1.x),k=cos(i1.x);q=vec2(q.x*k-q.y*s,q.x*s+q.y*k)+i0.xy;float n=i1.y;u=(vec2(mod(n,4.),floor(n/4.))+(p*.98+.5))/4.;c=i2;e=i1.zw;gl_Position=vec4(q.x/1280.-1.,1.-q.y/720.,0,1);}`;
