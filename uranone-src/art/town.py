@@ -78,6 +78,7 @@ def street():
     # 2 細い 家と 路地
     x=246; b.brick(x-20,120,26,G-120,'stone',14,7,2.2,.6,1.2,77); b.cobble(x-20,G-22,24,24,'stone',9,2.6); 
     w=108; b.roof(x-6,58,w+12,38,'rred',8,6,4.2,3,12); b.rect(x,96,w,G-96,'white',4.4,-.8,.6,4); eave(b,x,96,w,12); b.plank(x,G-50,w,50,'dwood',9,3.6,True,.7,4); window(b,x+14,112,30,30,'white',0,'teal',1,7); window(b,x+64,112,30,30,'white',1,'teal',0,8); door(b,x+12,178,28,G-178,'dwood',1,1); window(b,x+58,176,36,28,'dwood',1,None,0,9); b.rect(x+50,G-54,50,2,'dwood',5.4); base(x,w)
+    b.brick(352,110,38,G-110,'stone',14,7,2.2,.6,1.2,81)
     # 3 パンのミナト
     x=386; w=214; b.roof(x-8,48,w+16,42,'rred',9,7,4.6,5,14); b.brick(x,90,w,G-90,'red',13,7,4.4,1,1.5,6); eave(b,x,90,w,12); window(b,x+20,106,36,32,'white',1,'cream',1,11); window(b,x+88,106,36,32,'white',1,'cream',1,12); window(b,x+156,106,36,32,'white',0,'cream',1,13)
     b.rect(x+10,150,w-20,20,'dwood',2.6); b.rect(x+10,150,w-20,1,'gold',6); b.rect(x+10,169,w-20,1,'gold',4); b.text(x+58,151,'パンのミナト','gold',6.6,16)
