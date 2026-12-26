@@ -23,6 +23,7 @@ export class Folk{
 }
 export class Person{
  constructor(st,ch,m){this.st=st;this.ch=ch;let tt=null;const o=this.o=SK.clone(m.scene);this.ms=[];o.traverse(x=>{if(x.isMesh){const n=x.material.name;x.material=m.M[n];x.frustumCulled=false;x.castShadow=!/brow|card|lash|eye|teeth/.test(n);x.receiveShadow=n!=='lash';if(x.morphTargetDictionary)this.ms.push(x);if(n==='teeth')tt=x}});if(tt){/* 歯の すき間の うしろ */const g=tt.clone();g.material=TB;g.renderOrder=-1;tt.parent.add(g);if(g.isSkinnedMesh)g.bind(tt.skeleton,tt.bindMatrix);g.castShadow=false;this.ms.push(g)}this.r=new Rig(o);const r=this.r;this.sc=(r.R.head.y+.18)/1.7;this.mo={};this.ex='n';this.exT=1e9;this.tk=0;this.bl=1+Math.random()*3;this.t=Math.random()*20;this.yw=0;this.pt=0;this.ln=.06;this.lit=this.litT=1;this.q=null;this.gz=null;this.gw=0;this.sit=1;this.hb=HAB[ch]||0;this.hd={L:null,R:null};this.head=V()}
+ /* 席を 立ったら 骨の表を 片づける（しないと 1試合で 約46枚 たまる） */free(){this.o.traverse(x=>{if(x.isSkinnedMesh)x.skeleton.dispose()})}
  face(e,sec=0){this.ex=e;this.exT=sec||1e9}
  say(s){this.tk=s}
  look(p,sec=1.2){this.gz=p?.clone();this.gw=sec}
