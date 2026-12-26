@@ -22,13 +22,13 @@ export const TRIALS=[
    else if((T.p=(T.p??1)-1)<=0){const s=T.s=-(T.s||-1);T.g=1;Object.assign(f,{x:s*(M.S.half+3.4+T.n*.55),y:2.4,vx:s*3,vy:3,kx:0,ky:0,ground:null,st:'air',t:0,jumps:1,free:false,airdodge:false,inv:0,ledgeCd:0,move:null,dir:-s,charging:false,buf:{}});M.ev.push({k:'launch',f:0,x:f.x,y:f.y});}},ev(){}},
  {k:'bell',n:'大鐘を鳴らせ',d:'灯った鐘を たたいて、相手を 合わせて 5人 おし出す',unit:'人',need:5,lim:60,star:[15,26],st:1,foes:[{cpu:1},{cpu:1},{cpu:1}],team:1,
   tick(T){const M=T.M;for(const f of M.f)if(f.i)quick(f);if(M.bell.cd>150)M.bell.cd=150;},ev(e,T){if(e.k==='bell')T.by=e.f;if(e.k==='bellhit'&&e.f&&T.by===0)T.add();}},
- {k:'dare',n:'崖ぎわの挑発',d:'守り中に 上で 挑発。左の崖と 右の崖で かわりばんこに 4回 やりきる',tip:'反対の 崖ぎわで！',unit:'回',need:4,lim:60,star:[17,28],st:2,foes:[{cpu:2}],
+ {k:'dare',n:'崖ぎわの挑発',d:'守り中に 上で 挑発。左右の 崖で かわるがわる 4回',tip:'反対の 崖ぎわで！',unit:'回',need:4,lim:60,star:[17,28],st:2,foes:[{cpu:2}],
   tick(T){quick(T.M.f[1]);},ev(e,T){if(e.k==='taunt'&&e.f===0&&e.ok){const s=Math.sign(e.x);if(e.edge>.25&&s!==T.sd){T.sd=s;T.add();}else T.say();}}},
- {k:'wind',n:'谷風のり',d:'赤い布が はためく側の 崖の外で 風に のり、台へ もどる。左右 かわるがわる 5回',tip:'赤い布が はためく側へ！',unit:'回',need:5,lim:60,star:[20,32],st:3,foes:[],
+ {k:'wind',n:'谷風のり',d:'赤い布が はためく側の 崖の外で 風に のり、台へ もどる。左右で 5回',tip:'赤い布が はためく側へ！',unit:'回',need:5,lim:60,star:[20,32],st:3,foes:[],
   tick(T){const M=T.M,f=me(T),h=M.S.wind.per/2;if(f.st==='respawn'||f.st==='out')T.r=0;if(T.r&&f.ground!==null){T.r=0;T.add();M.t+=Math.max(0,h-1-M.t%h);}},ev(e,T){if(e.k==='ride'&&!e.f)T.r=1;}},
  {k:'crowd',n:'3人がかり',d:'手を組んだ3人を 合わせて 5回 場外へ',unit:'人',need:5,lim:120,star:[45,75],st:0,foes:[{cpu:1},{cpu:1},{cpu:1}],team:1,items:1,
   tick(T){for(const f of T.M.f)if(f.i){quick(f);if(f.st!=='respawn')f.hibi=Math.max(f.hibi,55);}},ev(e,T){if(e.k==='ko'&&e.f&&e.by===0)T.add();}},
- {k:'nori',n:'三つのり',own:'tsuzumi',d:'輪が とじる瞬間に 攻撃して のりを 3つ ため、必殺で 放って 当てる。3回',tip:'輪が とじる瞬間に！',unit:'回',need:3,lim:60,star:[14,26],st:2,foes:[{cpu:0}],
+ {k:'nori',n:'三つのり',own:'tsuzumi',d:'輪が とじる瞬間に 攻撃して のりを 3つ ため、必殺を 当てる。3回',tip:'輪が とじる瞬間に！',unit:'回',need:3,lim:60,star:[14,26],st:2,foes:[{cpu:0}],
   tick(T){const f=T.M.f[1];quick(f);f.hibi=Math.min(f.hibi,20);},ev(e,T){if(e.k==='hit'&&e.f===0&&e.id==='N'){if(me(T).move?.bt===3)T.add();else T.say('のりを 3つ ためてから！');}if(e.k==='beatx'&&!e.f)T.say();}},
  {k:'dohyo',n:'土俵で 押し出し',own:'iwao',d:'下＋必殺で 土俵を つくり、その中から 4回 場外へ',tip:'土俵の中から！',unit:'回',need:4,lim:60,star:[20,34],st:0,foes:[{cpu:0}],
   tick(T){const M=T.M,f=M.f[1];quick(f);if(f.st==='respawn')T.w=1;if(T.w&&f.st==='air'){T.w=0;const a=me(T);edgeSpot(M,f,(a.dzt>0?a.dzx:a.x)>0?-3:3);}if(f.st!=='respawn')f.hibi=Math.max(f.hibi,120);},
@@ -38,8 +38,8 @@ export const TRIALS=[
   tick(T){const M=T.M,f=M.f[1];if(f.st==='respawn')T.w=1;quick(f);if(!T.w0||T.w&&f.st==='air'){T.w0=1;T.w=T.dr=0;T.s=-(T.s||-1);edgeSpot(M,f,T.s*(M.S.flap+1.4));f.dir=-T.s;}f.hibi=Math.min(f.hibi,4);/* 合図の間は ふんばる（押し出してしまわない） */if(M.fl[T.s>0?1:0].t>0&&f.ground==='main'&&f.x*T.s>M.S.flap-.4&&f.x*T.s<M.S.flap+.5)f.x=T.s*(M.S.flap+.5);for(const q of M.fl)if(q.t>FL.warn+50&&q.t<FL.warn+FL.dn&&f.ground!==null)q.t=FL.warn+FL.dn-1;/* 落とせなかったら すぐ もどす */},
   foe(T,f){const x=(T.s||1)*(T.M.S.flap+1.4)-f.x;return{...NOIN,x:f.ground!==null&&f.st!=='hit'&&Math.abs(x)>.5?Math.sign(x)*.6:0};},
   ev(e,T){const f=T.M.f[1];if(e.k==='flset'&&f.ground!==null&&f.x*T.s<T.M.S.flap+.3)edgeSpot(T.M,f,T.s*(T.M.S.flap+1.4));if(e.k==='fldrop'&&f.x*(e.s?1:-1)>T.M.S.flap&&f.y>-1)T.dr=1;if(e.k==='ko'&&e.f===1){if(T.dr)T.add();else T.say();}}},
- {k:'watari',n:'灯わたり',own:'touma',d:'灯籠を 置いて はなれ、相手が そばへ 来たら 入れかわって 打つ。4回',tip:'灯籠の そばへ 来た時に！',unit:'回',need:4,lim:60,star:[20,34],st:0,foes:[{cpu:0}],
-  tick(T){const f=T.M.f[1];quick(f);f.hibi=Math.min(f.hibi,20);},foe(T,f){const a=me(T),x=(a.tn>0?a.tx:a.x)-f.x;return{...NOIN,x:f.st!=='hit'&&Math.abs(x)>.9?Math.sign(x)*.6:0};},
+ {k:'watari',n:'灯わたり',own:'touma',d:'灯籠の そばへ 来た 相手へ 入れかわって 打つ。4回',tip:'灯籠の そばへ 来た時に！',unit:'回',need:4,lim:60,star:[16,30],st:0,foes:[{cpu:0}],
+  tick(T){const f=T.M.f[1];quick(f);f.hibi=Math.min(f.hibi,20);},foe(T,f){const a=me(T),x=(a.tn>0?a.tx:a.x)-f.x;const w=f.st!=='hit'&&Math.abs(x)>.9?Math.sign(x):0,bl=a.tn>0&&w&&Math.abs(a.x-f.x)<1.5&&(a.x-f.x)*w>0;/* 間に 立たれたら とびこえる */if(bl&&f.ground!==null&&T.t%24===0)T.hp=10;if(T.hp>0)T.hp--;return{...NOIN,x:w*(bl||f.ground===null?1:.6),j:T.hp>0?1:0};},
   ev(e,T){if(e.k==='hit'&&e.f===0){if(e.id==='B2')T.add();else T.say();}}}];
 export class Trial{
  constructor(i,M,say){this.d=TRIALS[i];this.i=i;this.M=M;this.n=0;this.t=0;this.end=0;this.say_=say||(()=>{});}

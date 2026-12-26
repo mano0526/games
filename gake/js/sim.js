@@ -70,7 +70,7 @@ export const FIGHTERS={
    N:M('clap',9,3,30,5,78,3,1,[[1.05,1.35,.7]],{hs:25,hr:13,once:1/* すくむのは 1つの つながりで 1回だけ */,name:'猫だまし',fx:'clap'}),F:M('buchi',17,18,30,1,45,1,0,[[.75,1.15,.55],[.3,1.1,.45]],{mv:[13,13.5,0],grab:1,armor:1,keep:1,name:'ぶちかまし'}),Up:M('tenno',9,20,22,12,80,9.5,9,[[.35,1.8,1.0]],{mv:[8,4.2,18.4],free:1,air:1,name:'天つき'}),B:M('shiko',24,4,20,9,72,8.5,5,[[.9,.35,.85],[-.9,.35,.85]],{quake:1,dz:1,name:'四股・土俵きざみ'})}},
  // 拍子の獅子舞：足もとの輪が 閉じる「拍」に 合わせて 打つと のり（blv 0〜3）が 上がり、重く・すきが 小さく なる。はずすと 1つ 下がる
  tsuzumi:{name:'ツヅミ',kana:'拍子の獅子舞',col:'#e6cf9a',weight:98,run:7.4,acc:60,air:6.0,airAcc:28,jump:14.0,djump:12.9,jumps:2,grav:36,fall:14.6,fast:23,h:1.86,w:.40,diff:'むずかしさ ★★★',
-  good:'拍に のり続けると すきが 消えて 重くなる',bad:'拍を はずすと 軽く、来る時も 読まれる',desc:'足もとの輪が 閉じる瞬間に 打つと「のり」が 上がる（3つまで）。はずすと 下がる。「打ち鳴らし」で のりを 一気に はなつ。',beat:1,
+  good:'拍に のり続けると すきが 消えて 重くなる',bad:'拍を はずすと 軽く、来る時も 読まれる',desc:'足もとの輪が 閉じる瞬間に 打つと「のり」が 上がる。「打ち鳴らし」で 一気に はなつ。',beat:1,
   m:{n1:M('dR',5,3,12,4,52,4,3,[1.15,1.15,.5],{next:'n2'}),n2:M('dL',5,3,13,4,52,4,3,[1.2,1.15,.5],{next:'n3'}),n3:M('dW',8,4,20,8,42,7.5,10,[1.2,1.05,.7]),
    s:M('dsw',9,4,18,9,40,7,11,[[1.45,1.1,.5],[.9,1.1,.45]]),u:M('dup',8,5,18,8,86,8.5,8,[[.35,2.05,.75],[.7,1.3,.5]]),dn:M('dlow',7,4,16,7,70,6.5,6,[1.25,.3,.5]),
    na:M('dspin',7,14,13,8,50,6,8,[[.75,1.1,.6],[-.75,1.1,.6]],{air:1}),fa:M('dover',12,4,18,12,-56,7,11,[1.15,1.0,.7],{air:1,ang2:48}),ba:M('dback',9,4,17,10,140,8,12,[-1.2,1.15,.65],{air:1}),ua:M('dup',7,6,16,9,87,7.5,9,[.1,2.3,.8],{air:1}),da:M('dplunge',11,14,20,11,-86,7,10,[0,-.1,.6],{air:1,ang2:72,drop:-13}),
@@ -78,7 +78,7 @@ export const FIGHTERS={
    N:M('doon',13,5,25,8,58,7.5,9,[[.7,1.1,.95],[-.7,1.1,.85]],{name:'打ち鳴らし',fx:'drum'}),F:M('kamu',14,12,27,11,46,8.5,11,[[.95,1.3,.6],[.4,1.1,.45]],{mv:[11,14.5,0],keep:1,name:'獅子がみ'}),Up:M('dmai',7,18,19,9,84,8.5,9,[[0,1.8,1.0]],{mv:[6,4.2,18.2],free:1,air:1,name:'獅子の舞い'}),B:M('dtap',4,1,11,0,0,0,0,[0,0,0],{tp:1,name:'合いの手'})}},
  // 灯籠守：灯籠を 1つ 置き、自分と 場所を 入れかえる（f.tn のこり・tx,ty 場所・tc 入れかえの 待ち・td 割られた後の 待ち）
  touma:{name:'トウマ',kana:'狐面の灯籠守',col:'#7fd0ff',weight:92,run:7.6,acc:58,air:6.3,airAcc:29,jump:14.2,djump:12.8,jumps:2,grav:35,fall:14.2,fast:23,h:1.84,w:.40,diff:'むずかしさ ★★★',tou:1,
-  good:'置いた灯籠と 一瞬で 入れかわり、はさみうち',bad:'灯籠を 割られると しばらく 丸腰',desc:'下＋必殺で 灯籠を 置き、もう一度で 自分と 入れかわる。灯籠が 崖に 近いほど 火が 強い。相手は 灯籠を たたいて 割れる。',
+  good:'置いた灯籠と 一瞬で 入れかわり、はさみうち',bad:'灯籠を 割られると しばらく 丸腰',desc:'下＋必殺で 灯籠を 置き、もう一度で 入れかわる。灯籠が 崖に 近いほど 火が 強い。',
   m:{n1:M('tjab',6,3,12,4,50,4,3,[1.25,1.15,.5],{next:'n2'}),n2:M('tswing',6,3,14,4.5,52,4.2,3,[1.3,1.1,.55],{next:'n3'}),n3:M('tthrust',8,4,20,8,42,7.5,10,[[1.6,1.1,.55],[.9,1.1,.45]]),
    s:M('tswing2',10,4,20,9.5,40,7.5,11,[[1.6,1.1,.55],[.95,1.1,.5]]),u:M('tup',9,5,19,8,86,8.5,8,[[.35,2.2,.75],[.8,1.4,.5]]),dn:M('tlow',8,4,17,7,70,6.5,6,[1.45,.3,.5]),
    na:M('tspin',7,13,14,8,50,6,8,[[.85,1.1,.6],[-.85,1.1,.6]],{air:1}),fa:M('tover',12,4,19,11.5,-58,7,11,[1.3,1.0,.7],{air:1,ang2:46}),ba:M('tback',10,4,18,11,140,8.5,12,[-1.4,1.15,.65],{air:1}),ua:M('tup',8,6,17,9,87,7.5,9,[.15,2.45,.8],{air:1}),da:M('tplunge',12,13,21,11,-86,7,10,[0,-.25,.6],{air:1,ang2:72,drop:-13}),
@@ -148,7 +148,7 @@ export class Match{
  // はね床を 痛める（x の所に v）
  tap(x,v){const S=this.S;if(!this.fl||this.show||Math.abs(x)<S.flap-.1||Math.abs(x)>S.half+.4)return;const s=x>=0?1:0,q=this.fl[s];if(q.t>0)return;const a=Math.floor(q.w/FL.hp*3);q.w+=v;if(q.w>=FL.hp){q.w=FL.hp;q.t=1;this.emit('flwarn',{x:(s?1:-1)*(S.flap+1.5),y:0,s});}else if(Math.floor(q.w/FL.hp*3)>a)this.emit('flcreak',{x:(s?1:-1)*S.flap,y:0,s,n:a+1});}
  stepFl(){const S=this.S;this.fl.forEach((q,s)=>{if(!q.t)return;q.t++;const d=s?1:-1,x=d*(S.flap+1.5);if(q.t===FL.warn){this.emit('fldrop',{x,y:0,s});for(const f of this.f){if(f.dzt>0&&f.dzx*d>S.flap-1)f.dzt=0;if(f.st==='ledge'&&f.ldir===d){f.jumps=1;f.ledgeCd=12;this.set(f,'air');}}for(const i of this.items)if(i.on&&i.p==null&&i.x*d>S.flap){i.on=false;i.vy=0;i.y-=.05;}}
-  else if(q.t===FL.warn+FL.dn)this.emit('flrise',{x,y:0,s});else if(q.t>=FL.warn+FL.dn+FL.up){q.t=0;q.w=0;this.emit('flset',{x,y:0,s});for(const f of this.f)if(f.st==='ledge'&&f.ldir===d){f.x=d*(S.flap-.1);f.y=0;f.ground='main';f.dir=-d;this.set(f,'idle');}}});}
+  else if(q.t===FL.warn+FL.dn)this.emit('flrise',{x,y:0,s});else if(q.t>=FL.warn+FL.dn+FL.up){q.t=0;q.w=0;this.emit('flset',{x,y:0,s});for(const f of this.f)if(f.st==='ledge'&&f.ldir===d){f.x=d*(S.flap-.1);f.y=0;f.ground='main';f.dir=-d;this.set(f,'idle');}else if(f.ground===null&&f.st!=='ledge'&&f.st!=='climb'&&f.x*d>S.flap&&f.x*d<S.half&&f.y<=0&&f.y>-1.1&&f.vy<=0)f.y=.02;/* 閉まる時に 沈みかけの人は 床の上へ */}});}
  inDz(x){for(const o of this.f)if(o.dzt>0&&Math.abs(x-o.dzx)<DZ.r)return true;return false;}
  alive(){return this.f.filter(f=>f.st!=='out');}
  foe(a,b){return a!==b&&(a.team!==b.team||!!this.opt.ff);}

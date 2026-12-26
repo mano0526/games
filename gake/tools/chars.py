@@ -541,14 +541,18 @@ if WHO=='tsuzumi':
     part('grip2',lambda P:np.maximum(bachi(bq(P))-.0022,np.maximum(-.062-bq(P)[...,2],bq(P)[...,2]-.070)),GL-.09,GL+.09,'crimson',['handL'],300,.0028)
 if WHO=='touma':
     # 狐面の灯籠守：白い狐面、生なりの 袖なし羽織、藍の 小袖、短い袴、毛の えり巻き、腰に しめ縄と 小さな提灯
-    part('shirt',lambda P:smax(U(.05,torso(P,.012),*[U(.04,arm(Q,.014),cone(Q,sL+dr*.12,eL+dr*.03,.066,.078)) for Q in(P,mir(P))]),np.maximum(Zc(P,.92,1.535),np.maximum(along(P,eL,wL)-.24,along(mir(P),eL,wL)-.24)*.25),.01),(-.5,-.2,.86),(.5,.22,1.6),'ai',['hips','spine','chest','armL','armR','foreL','foreR'],4000,.006,sim=.08)
+    def tcov(P):   # 羽織の 下に かくれる所（前の あき と 袖ぐりの まわりだけ のこす）
+        q=np.stack([np.abs(P[:,0]),P[:,1],P[:,2]],-1); c=(q-sL)@dr; ad=ln(q-sL-dr*c[:,None])
+        side=(q[:,0]>.050+.13*np.clip(1.42-P[:,2],0,.45)+.014)|(P[:,1]>.0)
+        return side&(P[:,2]<1.50)&~((c>.058)&(ad<.120))&(q[:,0]<.27)
+    part('shirt',lambda P:smax(U(.05,torso(P,.012),*[U(.04,arm(Q,.014),cone(Q,sL+dr*.12,eL+dr*.03,.066,.078)) for Q in(P,mir(P))]),np.maximum(Zc(P,.92,1.535),np.maximum(along(P,eL,wL)-.24,along(mir(P),eL,wL)-.24)*.25),.01),(-.5,-.2,.86),(.5,.22,1.6),'ai',['hips','spine','chest','armL','armR','foreL','foreR'],4000,.006,sim=.08,cull=tcov)
     part('kote',lambda P:np.maximum(arm(P,.011)+.0017*np.sin(along(P,eL,wL)*165),np.maximum(.16-along(P,eL,wL),along(P,eL,wL)-1.05)*.255),(.32,-.12,.96),(.68,.12,1.28),'wrap',['fore'],1000,.0038,both=True)
     part('pants',lambda P:smax(U(.05,torso(P,.014),*[U(.04,leg(Q,.018),cone(Q,hL+A(.016,0,-.05),kL+A(.026,.008,-.10),.102,.128)) for Q in(P,mir(P))]),Zc(P,.36,1.06),.012),(-.34,-.26,.30),(.34,.28,1.1),'tetsu',['hips','thighL','thighR','shinL','shinR'],4200,.006,sim=.13,lr=.6,sm=8)
     part('shinwrap',lambda P:smax(leg(P,.013),Zc(P,.12,.47),.006)+.0016*np.sin(P[...,2]*150+P[...,0]*30),(.0,-.12,.08),(.24,.14,.50),'wrap',['shin'],900,both=True,cull=lambda P:P[:,2]>.40)
-    HB=['hips','spine','chest','thighL','thighR']
+    HB=['hips','spine','chest','armL','armR','foreL','foreR','thighL','thighR']   # 下の着物と 同じ 骨
     def hbody(P):
         a=P.copy(); a[...,0]=np.abs(a[...,0]); fo=.011*np.sin(np.arctan2(P[...,1],P[...,0])*11)*np.clip(1.06-P[...,2],0,.4)*2.6
-        return U(.06,torso(P,.032),cone(a,(.080,.02,1.06),(.112,.03,.80),.150,.190),cone(a,(.10,.02,1.44),(.212,.014,1.446),.070,.093))+fo
+        return U(.06,torso(P,.036),cone(a,(.080,.02,1.06),(.112,.03,.80),.150,.190),cone(a,(.10,.02,1.44),(.212,.014,1.446),.070,.093))+fo
     hedge=lambda P:.050+.13*np.clip(1.42-P[...,2],0,.45)
     def vest(P):
         d=hbody(P); a=np.abs(P[...,0]); z=P[...,2]; q=np.stack([a,P[...,1],z],-1); hem=.775+.055*np.clip(-P[...,1]*4,-1,1)
@@ -559,9 +563,9 @@ if WHO=='touma':
     def heri(P):
         x,y,z=P[...,0],P[...,1],P[...,2]; d=hbody(P)-.002; e=np.abs(x)-hedge(P)-.013; inn=.081-np.hypot(x,(y-.015)*1.1)
         fr=np.maximum(smax(np.abs(d)-.0098,np.abs(e)-.0200,.006),np.maximum(.800-z,np.maximum(z-1.530,y-.03))); return np.maximum(fr,inn)
-    part('heri',heri,(-.28,-.34,.77),(.28,.20,1.60),'ai',HB,1900,.0042)
+    part('heri',heri,(-.28,-.34,.77),(.28,.20,1.60),'ai',HB,1900,.0042,sm=6,twin=hbody)
     # 腰：しめ縄の 帯・紙垂（しで）・小さな 提灯（灯）
-    part('tsuna',lambda P:(lambda d,z,an:np.hypot(d,z)-.0215*(.80+.20*np.abs(np.cos(1.5*np.arctan2(z,d)+an*13))))(hbody(P)-.016,P[...,2]-1.040-.03*P[...,1],np.arctan2(P[...,1],P[...,0])),(-.30,-.28,.96),(.30,.28,1.12),'asa',['hips','spine'],2600,.0040)
+    part('tsuna',lambda P:(lambda d,z,an:np.hypot(d,z)-.0215*(.80+.20*np.abs(np.cos(1.5*np.arctan2(z,d)+an*13))))(hbody(P)-.016+.030*np.clip((-P[...,1]-.05)*12,0,1)*np.clip((.17-np.abs(P[...,0]))*14,0,1),P[...,2]-1.040-.03*P[...,1],np.arctan2(P[...,1],P[...,0])),(-.30,-.28,.96),(.30,.28,1.12),'asa',['hips','spine'],2600,.0040)
     def shide(P):
         d=1e9
         for x0 in(-.085,.0,.085):
