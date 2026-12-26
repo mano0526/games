@@ -1,5 +1,5 @@
 # 描いた EXR → ゲーム用の絵。 python plate.py 入力の頭 出力の頭 [はば,はば…]
-#  _f 全部の光 _s 太陽の直接の光 _b 物の色 _d 床からの 高さ（-.4〜2.72 を 0〜255、可逆。奥行きは 視線から 計算できる）。明るさは v=(x/2.5)^(1/2.4)
+#  _f 全部の光 _s 太陽の直接の光が 全体の 何割か（そのままの値） _b 物の色 _d 床からの 高さ（-.4〜2.72 を 0〜255、可逆。奥行きは 視線から 計算できる）。明るさは v=(x/2.5)^(1/2.4)
 import sys,json,cv2,numpy as np
 from exr import rd
 from PIL import Image
@@ -17,11 +17,12 @@ def dof(x):
     return o_
 F,Sn,al=[dof(np.asarray(q,np.float32)) for q in(F,Sn,np.minimum(al,1))]
 enc=lambda x:np.clip((np.maximum(x,0)/2.5)**(1/2.4)*255+np.random.default_rng(1).random(x.shape)-.5+.5,0,255).astype(np.uint8)
+rt=cv2.GaussianBlur(np.clip(Sn/np.maximum(F,2e-3),0,1),(0,0),w/2560*.8) # 太陽の光は「全体の 何割か」で 持つ（引き算だと 圧縮の 粗が 影の中に 出る）
 q=np.clip((W[...,1]+.4)/3.12*255+.5,0,255).astype(np.uint8)
 for k in WS:
     H=int(round(k*h/w));rs=lambda x:cv2.resize(x,(k,H),interpolation=cv2.INTER_AREA) if k<w else x
     n='' if k==WS[0] else f'_{k}'
-    Image.fromarray(enc(rs(F))).save(f'{O}_f{n}.webp',quality=90,method=6);Image.fromarray(enc(rs(Sn))).save(f'{O}_s{n}.webp',quality=82,method=6);H2=H//2;Image.fromarray(enc(cv2.resize(al,(k//2,H2),interpolation=cv2.INTER_AREA))).save(f'{O}_b{n}.webp',quality=84,method=6)
+    Image.fromarray(enc(rs(F))).save(f'{O}_f{n}.webp',quality=90,method=6);Image.fromarray(np.clip(rs(rt)*255+.5,0,255).astype(np.uint8)).save(f'{O}_s{n}.webp',quality=88,method=6);H2=H//2;Image.fromarray(enc(cv2.resize(al,(k//2,H2),interpolation=cv2.INTER_AREA))).save(f'{O}_b{n}.webp',quality=84,method=6)
     d=cv2.resize(q,(min(k,2048),int(round(min(k,2048)*h/w))),interpolation=cv2.INTER_NEAREST);Image.fromarray(d).convert('RGB').save(f'{O}_d{n}.webp',lossless=True,quality=100,method=6)
     import os;print(k,H,[os.path.getsize(f'{O}_{s}{n}.webp')//1024 for s in 'fsbd'])
 # 床に 当たる 光の量（動く物の 明るさを そろえる）

@@ -24,7 +24,7 @@ ${FIRE_GLSL}
 ${CELL}
 vec3 dec(vec3 v){return pow(v,vec3(2.4))*2.5;}
 void main(){vec2 n=plateNdc(vU);vec2 q=n*.5+.5;vec2 oo=max(-q,q-1.);float ou=max(max(oo.x,oo.y),0.);vec2 qm=1.-abs(1.-mod(q,2.));vec2 qc=clamp(qm,vec2(.002),vec2(.998));float h=texture2D(tH,qc).r*3.12-.4;vec3 d=rayOf(n);float l=(h-uP.y)/d.y;vec3 w=uP+d*l;
- vec3 F=dec(texture2D(tF,qc).rgb),S=min(dec(texture2D(tS,qc).rgb),F),B=dec(texture2D(tB,qc).rgb);
+ vec3 F=dec(texture2D(tF,qc).rgb),S=F*texture2D(tS,qc).rgb,B=dec(texture2D(tB,qc).rgb);
  float sh=sunSh(w+vec3(0.,.07,0.),.0022);
  float cl=texture(uNs,vec3(w.xz*.028+uT*vec2(.0045,.002),.3)).r;cl=1.-uCl*smoothstep(.50,.72,cl);
  vec3 amb=F-S;
