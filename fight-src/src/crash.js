@@ -1,4 +1,4 @@
-/* 画面の はしの 積み荷：路地＝木箱、神社＝酒だる（こもだる）。壁に たたきつけられると ゆれ、壁ぎわの とどめで こわれて とび散る。
+/* 画面の はしの 積み荷：路地＝木箱、神社＝酒だる（こもだる）、武道場＝試し割りの 板の束。壁に たたきつけられると ゆれ、壁ぎわの とどめで こわれて とび散る。
    見た目だけ（勝ち負けの計算には 入れない）。ラウンドの はじめに 元どおり */
 import*as T from'three';
 const cvs=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t},R=Math.random;
@@ -10,16 +10,17 @@ const taruT=()=>cvs(512,256,(x,w,h)=>{x.fillStyle='#d9cba4';x.fillRect(0,0,w,h);
   x.strokeStyle='#8d6f3a';for(const y of[26,38,218,230]){x.lineWidth=6;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();x.strokeStyle='rgba(60,40,15,.5)';x.lineWidth=2;for(let i=0;i<w;i+=9){x.beginPath();x.moveTo(i,y+3);x.lineTo(i+5,y-3);x.stroke()}x.strokeStyle='#8d6f3a'}
   for(const X of[128,384]){x.fillStyle='#a81f18';x.beginPath();x.arc(X,128,56,0,7);x.fill();x.strokeStyle='#d8c79a';x.lineWidth=5;x.beginPath();x.arc(X,128,46,0,7);x.stroke();x.fillStyle='#f2e8cc';for(let k=0;k<3;k++){const a=k*2.094-1.57;x.save();x.translate(X+Math.cos(a)*19,128+Math.sin(a)*19);x.rotate(a+1.57);x.beginPath();x.moveTo(0,-17);x.quadraticCurveTo(17,2,0,17);x.quadraticCurveTo(-17,2,0,-17);x.fill();x.restore()}}});   // 紋は 三つ葉（字は 使わない）
 const lidT=()=>cvs(128,128,(x,w,h)=>{for(let i=0;i<5;i++)grain(x,0,i*26,w,26,'#c9a873');x.strokeStyle='#7a5a2c';x.lineWidth=8;x.beginPath();x.arc(64,64,58,0,7);x.stroke()});
+const itaT=()=>cvs(256,192,(x,w,h)=>{for(let i=0;i<8;i++)grain(x,0,i*24,w,24,['#d9b27c','#cfa56c','#e0bd8a','#c99c62'][i*3%4]);x.fillStyle='rgba(30,16,6,.8)';for(let i=0;i<8;i++)x.fillRect(0,i*24+21,w,3);x.strokeStyle='#b59458';x.lineWidth=9;for(const X of[62,194]){x.beginPath();x.moveTo(X,0);x.lineTo(X,h);x.stroke();x.strokeStyle='rgba(70,48,18,.7)';x.lineWidth=2;for(let y=0;y<h;y+=9){x.beginPath();x.moveTo(X-4,y+4);x.lineTo(X+4,y);x.stroke()}x.strokeStyle='#b59458';x.lineWidth=9}});   // 試し割りの 板の 束
 const NP=11;
 export class Crash{
  constructor(sc){const g=this.g=new T.Group();sc.add(g);const M=(map,o={})=>new T.MeshStandardMaterial({map,roughness:.86,...o});this.set=[];
-  const cr=M(crateT()),ta=M(taruT(),{roughness:.95}),li=M(lidT()),bx=new T.BoxGeometry(.56,.50,.56),cy=new T.CylinderGeometry(.27,.25,.50,28,1),pl=M(plankT());
+  const cr=M(crateT()),ta=M(taruT(),{roughness:.95}),li=M(lidT()),bx=new T.BoxGeometry(.56,.50,.56),cy=new T.CylinderGeometry(.27,.25,.50,28,1),pl=M(plankT()),it=M(itaT()),ib=new T.BoxGeometry(.70,.50,.44);
   const sh=cvs(64,64,(x)=>{const q=x.createRadialGradient(32,32,4,32,32,32);q.addColorStop(0,'rgba(0,0,0,.8)');q.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=q;x.fillRect(0,0,64,64)}),sm=new T.MeshBasicMaterial({map:sh,transparent:true,depthWrite:false});
-  for(const k of[0,1]){const S={g:new T.Group(),side:[[],[]],sh:[]};g.add(S.g);for(const s of[-1,1]){const L=k?[[5.42,0,-.32],[6.00,0,-.10],[5.40,0,-.92],[5.98,0,-.72],[5.72,1,-.20],[5.70,1,-.80],[5.72,2,-.48]]:[[5.46,0,-.35],[6.08,0,-.15],[5.50,0,-1.0],[6.10,0,-.85],[5.74,1,-.30],[5.80,1,-.92]];
-     for(const[x,l,z]of L){const m=k?new T.Mesh(cy,[ta,li,li]):new T.Mesh(bx,cr);m.castShadow=m.receiveShadow=true;const h={m,x:x*s,y:l*(k?.50:.505)+.25,z,r:(R()-.5)*(k?6:.35),l};S.g.add(m);S.side[(s+1)/2].push(h)}
+  for(const k of[0,1,2]){const S={g:new T.Group(),side:[[],[]],sh:[]};g.add(S.g);for(const s of[-1,1]){const L=k===1?[[5.42,0,-.32],[6.00,0,-.10],[5.40,0,-.92],[5.98,0,-.72],[5.72,1,-.20],[5.70,1,-.80],[5.72,2,-.48]]:[[5.46,0,-.35],[6.08,0,-.15],[5.50,0,-1.0],[6.10,0,-.85],[5.74,1,-.30],[5.80,1,-.92]];
+     for(const[x,l,z]of L){const m=k===2?new T.Mesh(ib,[it,it,pl,pl,it,it]):k?new T.Mesh(cy,[ta,li,li]):new T.Mesh(bx,cr);m.castShadow=m.receiveShadow=true;const h={m,x:x*s,y:l*(k===1?.50:.505)+.25,z,r:(R()-.5)*(k===1?6:.35),l};S.g.add(m);S.side[(s+1)/2].push(h)}
      const q=new T.Mesh(new T.PlaneGeometry(2.1,2.0),sm);q.rotation.x=-Math.PI/2;q.position.set(5.76*s,.008,-.5);S.g.add(q);S.sh.push(q)}this.set.push(S)}
-  this.n=7*NP;this.im=new T.InstancedMesh(new T.BoxGeometry(.52,.085,.022),pl,this.n);this.im.castShadow=true;this.im.frustumCulled=false;this.im.count=0;g.add(this.im);this.col=[[0xc89a66,0xa87a48,0xe0b684],[0xf0e2bc,0xd8c390,0xb98a55]];this.P=[];this.D=new T.Object3D();this.sw=[0,0];this.br=[0,0];this.k=0;this.reset()}
- look(shrine){this.k=shrine?1:0;this.set.forEach((s,i)=>s.g.visible=i===this.k)}
+  this.n=7*NP;this.im=new T.InstancedMesh(new T.BoxGeometry(.52,.085,.022),pl,this.n);this.im.castShadow=true;this.im.frustumCulled=false;this.im.count=0;g.add(this.im);this.col=[[0xc89a66,0xa87a48,0xe0b684],[0xf0e2bc,0xd8c390,0xb98a55],[0xe6c08a,0xd2a66c,0xf0d2a2]];this.P=[];this.D=new T.Object3D();this.sw=[0,0];this.br=[0,0];this.k=0;this.reset()}
+ look(k){this.k=k|0;this.set.forEach((s,i)=>s.g.visible=i===this.k)}
  reset(){this.br=[0,0];this.sw=[0,0];this.P.length=0;this.im.count=0;for(const S of this.set){S.side.forEach(a=>a.forEach(h=>{h.m.visible=true;h.m.position.set(h.x,h.y,h.z);h.m.rotation.set(0,h.r,0)}));S.sh.forEach(q=>q.visible=true)}}
  shake(x){this.sw[x>0?1:0]=1}
  /* こわす：dir＝とんで来た向き。返り値 true＝いま こわれた */

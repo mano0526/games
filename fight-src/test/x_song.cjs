@@ -13,6 +13,7 @@ const G=()=>g.evaluate(()=>window.__L.map(q=>+q.s.__g.gain.value.toFixed(2)).joi
 await g.evaluate(()=>{const f=__fg;f.G.f[1].hp=500;f.draw(.03)});await g.waitForTimeout(2500);a=await G();ok(+a.split(',')[2]>.8,'体力が 少ないと 上のせ '+a);const l2=await lv(3);
 await g.evaluate(()=>{const f=__fg;f.G.f[1].hp=9000;f.draw(.03)});await go(3);ok(await wait(5),'神社の曲 2枚');chk(await info(3),'神社');chk(await info(4),'神社の 上のせ');await g.waitForTimeout(900);const l3=await lv(5);
 await go(4);await g.waitForTimeout(600);ok(await g.evaluate(()=>window.__L.length)===5,'同じ曲の 場所では 鳴らし直さない');
+await go(5);ok(await wait(7),'道場の曲 2枚');chk(await info(5),'道場');chk(await info(6),'道場の 上のせ');await g.waitForTimeout(900);const l4=await lv(5);ok(Math.abs(l1-l4)<4,'道場の 大きさも そろう '+l4.toFixed(1));
 console.log('大きさ 路地',l1.toFixed(1),'上のせ',l2.toFixed(1),'神社',l3.toFixed(1));ok(Math.abs(l1-l3)<4,'2つの場所で 大きさが そろう');
 // 効果音：録音の物が 鳴り、弱＜強＜とどめ の 順に 大きい。守りは 当たりより 小さい。歩くと 足音が 鳴る
 await g.evaluate(()=>__fg.setVol('mus',0));await g.waitForTimeout(800);const pk=async k=>{await g.evaluate(k=>{setTimeout(()=>__fg.play(k),30)},k);const r=await g.evaluate(async()=>{await new Promise(r=>setTimeout(r,600));const m=window.__m,x=new Float32Array(m.fftSize);m.getFloatTimeDomainData(x);let e=0;for(const v of x)e+=v*v;return 10*Math.log10(e/x.length+1e-9)});await g.waitForTimeout(400);return r};
