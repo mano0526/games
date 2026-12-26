@@ -1,3 +1,3 @@
 # 絵を ならべる： python3 sheet.py 置き場 出力 列 名…
 import sys;from PIL import Image
-S,o,c=sys.argv[1],sys.argv[2],int(sys.argv[3]);a=[Image.open(f'{S}/{n}.png').convert('RGB') for n in sys.argv[4:]];w=1500//c;h=w*a[0].height//a[0].width;im=Image.new('RGB',(w*c,h*(-(-len(a)//c))));[im.paste(x.resize((w,h)),(i%c*w,i//c*h)) for i,x in enumerate(a)];im.save(f'{S}/{o}.png')
+S,o,c=sys.argv[1],sys.argv[2],int(sys.argv[3]);import os;os.path.exists(f"{S}/{o}.png") and os.remove(f"{S}/{o}.png");a=[Image.open(f'{S}/{n}.png').convert('RGB') for n in sys.argv[4:]];w=1500//c;h=w*a[0].height//a[0].width;im=Image.new('RGB',(w*c,h*(-(-len(a)//c))));[im.paste(x.resize((w,h)),(i%c*w,i//c*h)) for i,x in enumerate(a)];im.save(f'{S}/{o}.png')
