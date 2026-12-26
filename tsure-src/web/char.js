@@ -31,7 +31,7 @@ void main(){vec3 V=uCam-vP;float D=length(V);V/=D;vec3 N=normalize(vN);if(!gl_Fr
  float vs;vec3 A=amb(vP,N,vs);vec3 Au=shE(normalize(vec3(N.x*.4,1.,N.z*.4)))*vs;
  // 光：顔は 首より 上だけの やわらかい 向きで（鼻や ほほの でこぼこに 影を 落とさない）
  vec3 L=uSun;vec3 Nl=N;if(vC==1)Nl=normalize(mix(N,uFwd*dot(N,uFwd)+N*.5,.55));float nl=dot(Nl,L);float s=shw(vP,N,sat(nl))*csh(vP);float k=smoothstep(.02,.15,nl)*s;
- vec3 lit=uSunC/PI*.80+A*.95+Au*.25,shd=A*.70+Au*.55;
+ vec3 lit=uSunC/PI*.80+A*.95+Au*.25,shd=A*.70+Au*.55;{vec3 lm=lampL(vP,normalize(mix(N,uFwd,float(vC==1)*.5)))*.8;lit+=lm;shd+=lm;}
  // 明るさを 人用に そろえる：どの空でも 顔が 読める
  float lm=dot(lit,vec3(.33)),t=.62;float g=mix(1.,t/max(lm,.02),.55);
  vec3 sc=mix(vec3(1.),vec3(.80,.70,.86),.55);c=mix(vec3(dot(c,vec3(.30,.55,.15))),c,vC<2?.92:.80);vec3 r=c*mix(shd*sc,lit,k)*g;

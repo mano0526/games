@@ -1,7 +1,7 @@
 // 材質と 空の 式
 export const COM=`
 #define PI 3.14159265
-uniform vec3 uCam,uSun,uSunC,uHs,uHo,uIrr,uTL;uniform vec4 uShA[4];uniform float uT,uCl,uAmb;uniform vec4 uFog;/* こさ, 低い霧, 低い霧の高さ, 太陽の まわりの 光 */
+uniform vec3 uCam,uSun,uSunC,uHs,uHo,uIrr,uTL;uniform vec4 uLp[6];uniform vec3 uLc;uniform vec4 uShA[4];uniform float uT,uCl,uAmb;uniform vec4 uFog;/* こさ, 低い霧, 低い霧の高さ, 太陽の まわりの 光 */
 uniform sampler2D tSkA,tSkB;uniform vec4 uSk;/* まぜ, 向きA, 向きB, 星 */
 uniform highp sampler3D tV0,tV1,tN3;uniform vec3 uV0,uV1;
 float sat(float x){return clamp(x,0.,1.);}
@@ -9,6 +9,7 @@ vec3 skyTex(sampler2D t,vec3 d,float rot,float l){float a=atan(d.x,d.z)-rot;vec2
 vec3 skyC(vec3 d,float l){d.y=max(d.y,.004);return (mix(skyTex(tSkA,d,uSk.y,l),skyTex(tSkB,d,uSk.z,l),uSk.x))*uAmb;}
 vec3 shE(vec3 n){return max((uShA[0].rgb*.886227+1.023328*(uShA[1].rgb*n.y+uShA[2].rgb*n.z+uShA[3].rgb*n.x)),vec3(0.))/PI*uAmb;}
 vec3 hazeC(vec3 d){float s=dot(normalize(d.xz+1e-5),normalize(uSun.xz));vec3 c=mix(uHo,uHs,smoothstep(-.6,1.,s));float g=pow(sat(dot(d,uSun)),8.);return c*uAmb*.80+uSunC*uFog.w*(g*.018+pow(sat(dot(d,uSun)),64.)*.06);}
+vec3 lampL(vec3 p,vec3 n){vec3 s=vec3(0.);for(int i=0;i<6;i++){if(uLp[i].w<=0.)continue;vec3 d=uLp[i].xyz-p;float r2=dot(d,d);if(r2>200.)continue;float k=1.-r2/200.;s+=uLc*uLp[i].w*(sat(dot(n,d)/sqrt(r2+1e-4))*.8+.2)*k*k/(r2+.9);}return s;}
 vec4 fogA(vec3 p){vec3 v=p-uCam;float l=length(v);vec3 d=v/max(l,1e-3);float h=max(uFog.z,1.);float k0=exp(-max(uCam.y-uCl-6.,0.)/h),k1=exp(-max(p.y-uCl-6.,0.)/h);float dy=(p.y-uCam.y)/h;float m=abs(dy)>.01?(k0-k1)/dy:k0;float o=l*uFog.x+l*uFog.y*m*.1;float f=1.-exp(-o);return vec4(hazeC(d),f);}
 float n3(vec3 p){return texture(tN3,p).r;}
 `;
@@ -75,10 +76,10 @@ float ks_=0.;
 #endif
  float a=ro*ro;vec3 L=uSun;float nl=sat(dot(N,L)),nv=max(dot(N,V),1e-3);vec3 H=normalize(L+V);float nh=sat(dot(N,H)),vh=sat(dot(V,H));float s=nl>0.||dot(N0,L)>0.?shw(vP,N0,sat(dot(N0,L)))*csh(vP):0.;s*=smoothstep(-.08,.06,dot(N0,L)+.02);
  vec3 F=F0+(1.-F0)*pow(1.-vh,5.);float vs;vec3 A=amb(vP,N,vs);
- vec3 df=c*(1.-me);vec3 r=df*(uSunC/PI*nl*s+A);r+=uSunC*F*min(ggx(nh,max(a,.02)),40.)*vis_(nl,nv,a)*nl*s;
+ vec3 df=c*(1.-me);vec3 r=df*(uSunC/PI*nl*s+A+lampL(vP,N))+c*me*lampL(vP,N)*.5;r+=uSunC*F*min(ggx(nh,max(a,.02)),40.)*vis_(nl,nv,a)*nl*s;
 #ifdef ICE
  {// 氷：中へ 入った 光。ふかい所は 青く、うすい ふちは 明るい
-  float th=.5+.5*n3(vP*.9+3.);vec3 rv=refract(-V,N,.76);float dp=1.-sat(nv);vec3 q2=vP+rv*.35;float in1=n3(q2*1.7)*.6+n3(q2*5.1)*.4;vec3 ab=exp(-vec3(1.9,.62,.30)*(.35+.9*th)*(.6+.9*in1));float bl=pow(sat(dot(-V,L)*.5+.5),3.);float sh2=mix(.35,1.,s);r=mix(r,(uSunC/PI*(.22+1.1*bl+.35*sat(dot(N,L)))*sh2+A*1.15)*ab*vec3(.92,.98,1.),.62*(1.-ks_));r+=uSunC*.05*pow(dp,3.)*sh2;}
+  float th=.5+.5*n3(vP*.9+3.);vec3 rv=refract(-V,N,.76);float dp=1.-sat(nv);vec3 q2=vP+rv*.35;float in1=n3(q2*1.7)*.6+n3(q2*5.1)*.4;vec3 ab=exp(-vec3(1.25,.46,.24)*(.25+.95*th)*(.35+1.3*in1));float bl=pow(sat(dot(-V,L)*.5+.5),3.);float sh2=mix(.35,1.,s);r=mix(r,(uSunC/PI*(.22+1.1*bl+.35*sat(dot(N,L)))*sh2+A*1.05)*ab*mix(vec3(.80,.86,.90),c*1.15,.55),.42*(1.-ks_));r+=uSunC*.05*pow(dp,3.)*sh2;}
 #endif
 #ifdef LEAF
  float tr=pow(sat(dot(-V,L)),3.)*.8+.35;r+=df*uSunC/PI*sat(dot(-N,L))*s*tr*vec3(1.25,1.2,.6);
