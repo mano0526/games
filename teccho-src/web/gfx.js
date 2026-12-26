@@ -33,7 +33,7 @@ export class Gfx{
   const tx=this.tx={};const jobs=[];const add=(k,f,s,o={})=>{if(tx[k]!==undefined)return;tx[k]=null;jobs.push([k,f,s,o])};const q=this.q;
   for(const k in W.mats){const n=W.mats[k][0];add(n+'_c',n+'_c.avif',q.tex);add(n+'_n',n+'_n.avif',q.tex);if(DIM[n]&&q.pom)add(n+'_h',n+'_h.avif',q.tex,{r:1})}
   for(const k in W.pmetal){add(k+'_c',k+'_c.avif',q.ptex);add(k+'_n',k+'_n.avif',q.ptex)}for(const a of['acc','wood'])for(const c of'cnm')add(`sn_${a}_${c}`,`sn_${a}_${c}.avif`,Math.max(.5,q.ptex));
-  add('decal','decal.webp',1);for(const k of['cloth','knit','leather'])add(k,k+'_d.avif',1);add('lm',q.lm>1?'lm2.avif':'lm.avif',1,{raw:1});add('sky',q.sky>1?'sky2.avif':'sky.avif',1,{raw:1});
+  add('decal','decal.webp',1);add('brk','brk.webp',1);for(const k of['cloth','knit','leather'])add(k,k+'_d.avif',1);add('lm',q.lm>1?'lm2.avif':'lm.avif',1,{raw:1});add('sky',q.sky>1?'sky2.avif':'sky.avif',1,{raw:1});
   const P_=new URLSearchParams(location.search);this.lite=!P_.has('test')||P_.has('lite');await this.pics(jobs,on,.12,.68);
   this.world();on(.86)}
  // 絵を 読む：jobs=[名前, ファイル, 大きさ, 設定]
