@@ -11,7 +11,7 @@ if W=='lm':
     for o in ob:
         nt=o.data.materials[0].node_tree; n=nt.nodes.new('ShaderNodeTexImage'); n.image=im; nt.nodes.active=n; o.data.uv_layers.active=o.data.uv_layers['LM']; [setattr(l,'active_render',l.name=='UVMap') for l in o.data.uv_layers]
     def go(f): sel(); im.pixels.foreach_set(np.zeros(R*R*4,np.float32)); bpy.ops.object.bake(type='DIFFUSE',pass_filter=f,uv_layer='LM',margin=2,use_clear=False); a=np.zeros(R*R*4,np.float32); im.pixels.foreach_get(a); return a.reshape(R,R,4)[...,:3]
-    fa=f'{S}/lmA{X}.npy'; A=np.load(fa) if os.path.exists(fa) else go({'INDIRECT'}); np.save(fa,A); print('間接',time.time()-t0,flush=True)   # 途中で止まっても 半分は残す
+    fa=f'{S}/lmA{X}.npy'; A=np.load(fa) if os.path.exists(fa) and os.path.getmtime(fa)>os.path.getmtime(f'{S}/scene.blend') else go({'INDIRECT'}); np.save(fa,A); print('間接',time.time()-t0,flush=True)   # 途中で止まっても 半分は残す。形（scene.blend）より 古い物は 使わない（第37版：前の形の光が 混ざった）
     [setattr(o,'hide_render',True) for o in ls]; B=go({'DIRECT'}); np.save(f'{S}/lm{X}.npy',(A+B).astype(np.float32)); print('終わり',time.time()-t0,A.mean(),B.mean(),flush=True)
 else:
     for o in ob: a=o.data.color_attributes.new('bk','FLOAT_COLOR','POINT'); o.data.color_attributes.active_color=a

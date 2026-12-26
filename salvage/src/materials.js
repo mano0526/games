@@ -40,7 +40,7 @@ varying vec4 vIA; varying vec4 vIB;
 ${NOISE}
 mat3 tfr(vec3 p,vec3 n,vec2 uv){vec3 a=dFdx(p),b=dFdy(p);vec2 c=dFdx(uv),d=dFdy(uv);vec3 q1=cross(b,n),q0=cross(n,a);vec3 t=q1*c.x+q0*d.x,s=q1*c.y+q0*d.y;float m=max(dot(t,t),dot(s,s));float k=m==0.?0.:inversesqrt(m);return mat3(t*k,s*k,n);}
 vec3 bumpN(vec3 n,float h,float s){vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition);vec3 r1=cross(b,n),r2=cross(n,a);float d=dot(a,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2)*s;return normalize(abs(d)*n-g);}
-float gR,gMt,gAO=1.,gCav=1.; vec3 gEm=vec3(0.),gLM=vec3(0.),gNm=vec3(0,0,1); float gH=0.,gHs=0.,gSkin=0.;`;
+vec3 gTD=vec3(0.); float gR,gMt,gAO=1.,gCav=1.; vec3 gEm=vec3(0.),gLM=vec3(0.),gNm=vec3(0,0,1); float gH=0.,gHs=0.,gSkin=0.;`;
 const LIGHT = /* glsl */`
 #if defined( RE_IndirectDiffuse )
 #if defined(STAGE)||(defined(LIT)&&!defined(DYN))
@@ -72,7 +72,12 @@ const SURF = /* glsl */`
  { float cd=length(vViewPosition); if(cd<uNear){ float k=smoothstep(uNear,uNear*.88,cd)*1.02; vec2 bq=mod(floor(gl_FragCoord.xy),4.); float bx=mod(bq.x*2.+bq.y*3.,4.)*4.+mod(bq.x+bq.y*2.,4.); if((bx+.5)/16.<k) discard; } }
 #endif
  vec3 wn=normalize(vWN); vec2 ua=vUA; vec3 alb; vec3 nr; float big=vn(vW*.42+3.);
-#ifdef TEX
+#if defined(TEX)&&defined(TRI)
+ { // 岩：3つの向きから 貼って まぜる（どの向きの 面でも 絵が のびない）。遠くでは 大きい絵も まぜて くり返しを かくす
+  vec3 tw=pow(abs(wn),vec3(5.)); tw/=tw.x+tw.y+tw.z; vec3 q=vW*.21; q.xz+=.35*vec2(vn(vW*.13),vn(vW*.13+5.)); vec3 a0=texture2D(uN,q.zy).rgb,a1=texture2D(uN,q.xz).rgb,a2=texture2D(uN,q.xy).rgb;
+  nr=a0*tw.x+a1*tw.y+a2*tw.z; alb=texture2D(uC,q.zy).rgb*tw.x+texture2D(uC,q.xz).rgb*tw.y+texture2D(uC,q.xy).rgb*tw.z; vec3 e=q*.23+.4; vec3 al2=texture2D(uC,e.zy).rgb*tw.x+texture2D(uC,e.xz).rgb*tw.y+texture2D(uC,e.xy).rgb*tw.z; alb=mix(alb,al2,.45);
+  gTD=vec3(0.,a0.y*2.-1.,a0.x*2.-1.)*tw.x+vec3(a1.x*2.-1.,0.,a1.y*2.-1.)*tw.y+vec3(a2.xy*2.-1.,0.)*tw.z; }
+#elif defined(TEX)
  nr=texture2D(uN,ua).rgb; alb=texture2D(uC,ua).rgb;
  #ifdef ROT
  { vec2 ub=mat2(.8,.6,-.6,.8)*ua*.71+.37; float k=smoothstep(.38,.62,big+(nr.b-.5)*.25); alb=mix(alb,texture2D(uC,ub).rgb,k); vec3 n2=texture2D(uN,ub).rgb; n2.xy=(n2.xy*2.-1.)*mat2(.8,-.6,.6,.8)*.5+.5; nr=mix(nr,n2,k); }
@@ -183,7 +188,12 @@ export function mk(o) {
  vW=(modelMatrix*wp).xyz; vWN=normalize(mat3(modelMatrix)*wq); }`);
     if (o.skin) s.vertexShader = s.vertexShader.replace('#include <skinning_vertex>', (o.v || '') + '\n#include <skinning_vertex>').replace((o.v || '\u0000') + '\n#include <project_vertex>', '#include <project_vertex>');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>').replace('#include <normal_pars_fragment>', '#include <normal_pars_fragment>\n' + FP + ex).replace('#include <map_fragment>', code ? 'vec3 alb,nr;' + code + ' diffuseColor.rgb=alb;' : SURF.replace('#if defined(XT)\n XT\n#endif', o.xt || '') + (o.al ? ' diffuseColor.a=texture2D(uAl,vUA).r;' : '')).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(gR,.03,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=clamp(gMt,0.,1.);')
-      .replace('#include <normal_fragment_maps>', `normal=normalize(tfr(-vViewPosition,normal,vUA)*vec3(gNm.xy,1.));
+      .replace('#include <normal_fragment_maps>', `
+#ifdef TRI
+ normal=normalize((viewMatrix*vec4(normalize(vWN)+gTD*uP.w,0.)).xyz);
+#else
+ normal=normalize(tfr(-vViewPosition,normal,vUA)*vec3(gNm.xy,1.));
+#endif
 #ifdef STAGE
  if(gHs>.001) normal=normalize(mix(normal,bumpN(normalize(mix(normal,normalize(vNormal),gHs*.6)),gH,1.),gHs));
 #endif`).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=gEm;').replace('#include <lights_fragment_maps>', LIGHT)
