@@ -1,0 +1,98 @@
+{
+"b03": {
+"m": "namaqualand_boulder_03",
+"sat": 0.45
+},
+"b04": {
+"m": "namaqualand_boulder_04",
+"sat": 0.5
+},
+"b05": {
+"m": "namaqualand_boulder_05"
+},
+"b02": {
+"m": "namaqualand_boulder_02"
+},
+"clr3": {
+"m": "coast_land_rocks_03"
+},
+"clr2": {
+"m": "coast_land_rocks_02"
+},
+"moss1": {
+"m": "rock_moss_set_01"
+},
+"moss2": {
+"m": "rock_moss_set_02"
+},
+"cl1": {
+"m": "namaqualand_cliff_01"
+},
+"cl2": {
+"m": "namaqualand_cliff_02"
+},
+"msd": {
+"m": "mountainside"
+},
+"rf1": {
+"m": "rock_face_01"
+},
+"rf2": {
+"m": "rock_face_02"
+},
+"plank": {
+"t": "rough_wood",
+"k": [
+1.15,
+1.0,
+0.84
+]
+},
+"log": {
+"t": "rough_wood",
+"k": [
+0.92,
+0.78,
+0.62
+]
+},
+"rope": {
+"g": "rope"
+},
+"redrope": {
+"g": "redrope"
+},
+"iron": {
+"t": "rust_coarse_01",
+"gray": 0.22,
+"me": 0.85,
+"k": [
+1.0,
+0.95,
+0.92
+]
+},
+"bronze": {
+"t": "rust_coarse_01",
+"gray": 0.42,
+"me": 0.9,
+"k": [
+1.0,
+0.7,
+0.38
+]
+},
+"gold": {
+"t": "rust_coarse_01",
+"gray": 0.75,
+"me": 1.0,
+"k": [
+1.0,
+0.74,
+0.33
+]
+},
+"slab": {
+"t": "seaworn_stone_tiles"
+}
+}
