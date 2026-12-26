@@ -1,4 +1,4 @@
-import{G,I,$,VW,VH,W,E,L,initGL,size,present,readInput,tickQ,touchUI,img,json,c2 as _c}from'./core.js';import*as K from'./core.js';import*as S from'./snd.js';import*as WO from'./world.js';import{R}from'./world.js';import*as BT from'./battle.js';import*as UI from'./ui.js';import*as FL from'./flow.js';import'./ch1.js';
+import{G,I,$,VW,VH,W,E,L,initGL,size,present,readInput,tickQ,touchUI,img,json,c2 as _c}from'./core.js';import*as K from'./core.js';import*as S from'./snd.js';import*as WO from'./world.js';import{R}from'./world.js';import*as BT from'./battle.js';import*as UI from'./ui.js';import*as FL from'./flow.js';import{FOE_D}from'./data.js';import{KUROFUTA,BAN}from'./boss.js';import'./ch1.js';
 G.set.off??=0;let last=0,acc=0,slow=0;
 export function step(dt){G.dt=dt;G.t+=dt;readInput();
   const dlg=UI.dlgOpen();G.dlgOn=dlg&&!!(UI.D?.raw);if(G.modal&&!dlg){const m=G.modal;m.t+=dt;if(m.t>.08)m.tick()}else if(dlg)UI.tickDlg(dt);
@@ -17,5 +17,5 @@ const T1={x:0,y:0};
 function loop(t){requestAnimationFrame(loop);let d=Math.min(.1,(t-last)/1000);last=t;if(G.man)return;if(d>.03)slow++;else slow=Math.max(0,slow-1);const n=d>.034?Math.min(4,Math.ceil(d/.02)):1;for(let i=0;i<n;i++)step(d/n);G.dt=d;draw()}
 async function start(){if(!initGL()){$('ld').textContent='この ブラウザーでは 動かせません（WebGL2 が 必要です）';return}size();addEventListener('resize',size);const F=[document.fonts.load('28px DotGothic16','あア漢A')];await Promise.all([json('r/folk.json'),img('r/folk.png'),...F]);G.onkey=()=>S.unlock();addEventListener('pointerdown',()=>S.unlock());touchUI(document.body);$('ld').remove();
   $('ui').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)K.press('a')});
-  window.__u={G,I,R,WO,BT,UI,FL,S,K,step,draw,get B(){return BT.B},get D(){return UI.D}};requestAnimationFrame(loop);const q=new URLSearchParams(location.search);if(q.get('test')){G.man=1;return}FL.scene(()=>FL.title())}
+  window.__u={DATA:{...FOE_D,KURO:KUROFUTA,BAN},G,I,R,WO,BT,UI,FL,S,K,step,draw,get B(){return BT.B},get D(){return UI.D}};requestAnimationFrame(loop);const q=new URLSearchParams(location.search);if(q.get('test')){G.man=1;return}FL.scene(()=>FL.title())}
 start().catch(e=>{console.error(e);const l=$('ld');if(l)l.textContent='読みこみに 失敗しました。 ページを 読みなおして ください。'});

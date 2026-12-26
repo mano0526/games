@@ -1,3 +1,4 @@
+import town
 # 家と 学校の 中
 from town import *
 def shell(n,W,H,wy,wall,fl,skirt='dwood',pw=11,lv=4.2):   # wy＝かべの 下の y
@@ -6,8 +7,8 @@ def shell(n,W,H,wy,wall,fl,skirt='dwood',pw=11,lv=4.2):   # wy＝かべの 下�
 def box(l,x,by,w,h,d,rp,lv=4,pl=0):   # 箱（上の 面の 奥行き d、前の 面の 高さ h）
     (l.plank(x,by-h-d,w,d,rp,6,lv+1,True,.4,int(x)) if pl else l.rect(x,by-h-d,w,d,rp,lv+1.2,.5,.3)); l.rect(x,by-h,w,h,rp,lv-.6,-.8,.3); l.rect(x,by-h,w,1,rp,lv+2.4); l.rect(x,by-h+1,w,1,rp,lv-1.8); l.rect(x,by-1,w,1,rp,lv-2.4); l.rect(x,by-h-d,1,h+d,rp,lv+1.4); l.rect(x+w-1,by-h-d,1,h+d,rp,lv-1.6)
 def win(b,x,y,w,h,fr='dwood',cur=None,view=1):
-    b.rect(x-4,y-4,w+8,h+8,fr,3.2); b.rect(x-4,y-4,w+8,1,fr,5.4); sky=Lay(w,h); sunset(sky,w,h,x+3); b.put(x,y,np.ones((h,w),bool),'sky',np.minimum(7,sky.l+1.2)); b.put(x,y,sky.r==RAMP['blue'],'blue',sky.l+1); b.put(x,y,sky.r==RAMP['rgreen'],'rgreen',sky.l+.6)
-    b.glow(x,y,w,h,'#ffd09a',.9); 
+    b.rect(x-4,y-4,w+8,h+8,fr,3.2); b.rect(x-4,y-4,w+8,1,fr,5.4); sky=Lay(w,h); sunset(sky,w,h,x+3); b.put(x,y,np.ones((h,w),bool),'blue' if town.NIGHT else 'sky',sky.l if town.NIGHT else np.minimum(7,sky.l+1.2)); b.put(x,y,sky.r==RAMP['blue'],'blue',sky.l+(0 if town.NIGHT else 1)); b.put(x,y,sky.r==RAMP['rgreen'],'rgreen',sky.l+.6); town.NIGHT and b.put(x,y,sky.r==RAMP['white'],'white',sky.l)
+    b.glow(x,y,w,h,'#8fa8ff' if town.NIGHT else '#ffd09a',.16 if town.NIGHT else .9); 
     for i in range(1,max(2,round(w/30))): b.rect(x+i*w/max(2,round(w/30))-1,y,3,h,fr,4)
     b.rect(x,y+h/2-1,w,2,fr,3.6); b.rect(x-6,y+h+3,w+12,4,fr,5.2); b.rect(x-6,y+h+7,w+12,2,fr,2)
     if cur:
