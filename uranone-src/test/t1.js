@@ -1,0 +1,16 @@
+module.exports=async({p,U,shot})=>{await U(()=>{__u.FL.scene(()=>__u.FL.title())});await U(()=>T.raw(3));await shot('01title');
+ await U(async()=>{T.ch=o=>0;T.mod=m=>{if(m.t>.3&&!T.md){T.md=1;__u.K.press('a')}};await T.run(1);T.md=0;await T.run(1);T.mod=null;await T.until(()=>__u.B&&__u.B.b.length>3,20,'夢')});await shot('02dream');
+ await U(async()=>{T.def=0;await T.until(()=>__u.R.id==='naru'&&T.idle(),90,'部屋')});await shot('03naru');
+ await U(async()=>{await T.use(480,186,'u');await T.walk(318,345,20);await T.until(()=>__u.R.id==='home'&&T.idle(),10)});await shot('04home');
+ await U(async()=>{const r=T.walk(150,212);await r;await T.face('u');__u.K.press('a');await T.raw(.6)});await shot('05mom');await U(async()=>{await T.until(T.idle,120)});
+ await U(async()=>{await T.walk(366,364);await T.until(()=>__u.R.id==='street'&&T.idle(),10)});await shot('06street');
+ await U(async()=>{await T.use(500,266,'u');T.mod=m=>{if(m.t>.5)__u.K.press('b')};await T.use(762,268,'u');await T.walk(990,300)});await shot('07street');
+ await U(async()=>{await T.walk(1020,300);await T.until(T.idle,30);await T.walk(1400,290)});await shot('08street');
+ await U(async()=>{await T.walk(1582,190);await T.until(()=>__u.R.id==='gate'&&T.idle(),10)});await shot('09gate');
+ await U(async()=>{await T.walk(500,420);await T.until(()=>__u.G.s.party.length===2&&T.idle(),60);await T.walk(500,300);});await shot('10gate');
+ await U(async()=>{await T.use(500,296,'u');await T.until(()=>__u.R.id==='hall'&&T.idle(),10);await T.use(370,172,'u');await T.walk(545,230)});await shot('11hall');
+ await U(async()=>{await T.walk(600,230);await T.until(T.idle,60);await T.walk(1118,170);await T.face('u');__u.K.press('a');await T.until(()=>__u.R.id==='music'&&T.idle(),20)});await shot('12music');
+ await U(async()=>{await T.walk(300,340);await T.face('u');__u.K.press('a');await T.until(()=>__u.R.id==='d1'&&__u.G.fade<.05,60);await T.raw(2.5)});await shot('13d1');
+ await U(async()=>{await T.until(T.idle,90)});await shot('14d1');
+ await U(async()=>{await T.walk(500,276);await T.face('r');__u.K.press('a');await T.until(()=>__u.BT.RH.r,60);await T.raw(1)});await shot('15wind');await U(async()=>{__u.G.autoR=.8;await T.until(()=>__u.G.s.party.length===3&&T.idle(),90)});
+ console.log((await U(()=>T.log.length)),'行');console.log(await U(()=>JSON.stringify(T.where())))};

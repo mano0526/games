@@ -106,11 +106,15 @@ class Room:
     def obj(s,by,f,out=True,sh=None,wall=None,tag=None):   # by＝足もとの y（前後の ならび）
         l=Lay(s.w,s.h); f(l)
         if out: l.outline()
-        ys,xs=np.nonzero(l.r>=0); s.o.append((by,l,(xs.min(),ys.min(),xs.max()+1,ys.max()+1),tag))
+        ys,xs=np.nonzero(l.r>=0); s.o.append((by,l,(int(xs.min()),int(ys.min()),int(xs.max())+1,int(ys.max())+1),tag))
         if sh: s.b.eshadow(*sh)
         if wall: s.wall.append([int(v) for v in wall])
     def w_(s,*r): s.wall.append([int(v) for v in r])
     def light(s,x,y,r,c,i=1.,f=0): s.li.append([int(x),int(y),int(r),c,i,f])
+    def night(s,out):   # 夜の 床と 光だけ（物は 昼と 同じ）
+        Image.fromarray(s.b.rgba()).save(f'{out}/{s.n}_n.png',optimize=True); G=s.b.g.copy()
+        for by,l,bb,t in s.o: m=l.r>=0; G[m]=0; G+=l.g*m[...,None]
+        Image.fromarray(np.clip(G,0,255).astype(np.uint8)).save(f'{out}/{s.n}_n_g.png',optimize=True)
     def save(s,out,**ex):
         import json,os
         os.makedirs(out,exist_ok=True); Image.fromarray(s.b.rgba()).save(f'{out}/{s.n}.png',optimize=True); J=dict(w=s.w,h=s.h,wall=s.wall,light=s.li,obj=[],**ex)
@@ -126,7 +130,7 @@ class Room:
                 A[ay:ay+y1-y0,ax:ax+x1-x0]=l.rgba()[y0:y1,x0:x1]; J['obj'].append([int(x0),int(y0),int(x1-x0),int(y1-y0),ax,ay,int(by)]+([tag] if tag else [])); m=l.r>=0; G[m]=0; G+=l.g*m[...,None]
             Image.fromarray(A).save(f'{out}/{s.n}_o.png',optimize=True)
         if G.any(): J['glow']=1; Image.fromarray(np.clip(G,0,255).astype(np.uint8)).save(f'{out}/{s.n}_g.png',optimize=True)
-        json.dump(J,open(f'{out}/{s.n}.json','w')); return J
+        json.dump(J,open(f'{out}/{s.n}.json','w'),default=float); return J
     def view(s,path,k=2,x=0,y=0,w=None,h=None):
         im=Image.fromarray(s.b.rgba()).convert('RGBA')
         for by,l,bb,t in sorted(s.o,key=lambda q:q[0]): im.alpha_composite(Image.fromarray(l.rgba()))
