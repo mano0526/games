@@ -245,3 +245,4 @@ body.cine #mk{opacity:0!important}.wsd .zsum i{font-size:calc(1.5*var(--s))!impo
 #les.tu small{top:calc(100% + 1.5*var(--s))}
 #trl button[hidden]{display:none}#trl button{width:calc(7*var(--s));padding:calc(.4*var(--s)) calc(.3*var(--s));opacity:0;transition:opacity .25s;pointer-events:none}#trl.on button{opacity:1;pointer-events:auto}#trl p{top:0;transition:top .2s}#trl.on p{top:calc(100% + .7*var(--s))}#trl p kbd{margin-left:.9em}
 #les.tu .tud{align-items:center}#les.tu .tud svg{width:calc(3.6*var(--s));margin:calc(-.6*var(--s)) .3em calc(-.6*var(--s)) 0}#les.tu h3.sm_{font-size:calc(2.2*var(--s))}
+.pp #ps{gap:calc(.7*var(--s))}.pp #ps .o{display:flex;align-items:baseline;justify-content:space-between;gap:1em;flex:none;padding:calc(1.05*var(--s)) calc(1.6*var(--s))}.pp #ps small{margin:0;text-align:right}
