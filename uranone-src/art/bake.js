@@ -1,0 +1,2 @@
+// 人と 敵の ドット絵を 1まいに：NODE_PATH=$(npm root -g) node art/bake.js 出力先（配信 8795 が いる）
+const{chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.log(e.message));await p.goto('http://127.0.0.1:8795/uranone-src/art/bake.html');await p.waitForFunction(()=>window.OUT,0,{timeout:60000});const[a,j]=await p.evaluate(()=>OUT);fs.writeFileSync(process.argv[2]+'/folk.png',Buffer.from(a.split(',')[1],'base64'));fs.writeFileSync(process.argv[2]+'/folk.json',j);console.log(j.length);await b.close()})()
