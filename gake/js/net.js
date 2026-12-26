@@ -1,7 +1,7 @@
 // オンラインの 通信：部屋・部屋の一覧・端末どうしを つなぐ（WebRTC）。直接 つながらない時は 中継（Firebase）に 切りかえる
 // 中身（試合）は roll.js、部屋は room.js。中継サーバーの 置き場は np/gake/r/{コード}/ の下だけ
 // 通信の版：試合の計算（sim.js・dmath.js・roll.js）か 送る形を 変えたら 必ず 上げる（ちがう版どうしは つながない）
-export const NETV=1;
+export const NETV=35;
 export const clean=(s,n=10)=>String(s??'').replace(/[<>&"'`\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g,'').trim().slice(0,n);
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};const Q=new URLSearchParams(location.search);const AB='ABCDEFGHJKLMNPQRSTUVWXYZ';const rid=n=>{const a=crypto.getRandomValues(new Uint8Array(n));return [...a].map(v=>AB[v%AB.length]).join('')};
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('読みこめない'));document.head.append(s)});

@@ -559,6 +559,11 @@
 - **第31版（5つ目の場所 `momiji`・変わり試合）**：はね床は sim.js の `FL`（留め具の量・合図・下がっている間・巻き上げ）と `this.fl`（0 左・1 右）。**床の はしは `S.half` でなく `this.H(x)`、COMの考えは `this.Hc(x)`** を見る（足す仕掛けも これに合わせる）。絵は gfx.js の `flapObj`／`updFlap`（鎖は リフトと 同じ `chain`）、形は chars.py の WHO=flap。舞台と 遠景は `autumn.py`（紅葉の色 `maple`・夕方の光）・`stage5.py`・`far5.py`。見るのは `gake/tools/flapv.js 出力.jpg [ゆるみ:コマ,…]`。**足場の柱は 闘士より 奥に 置く**（手前だと 闘士を かくす）。
   - 変わり試合は sim.js の `MODS`・`opt.mod`（番号は 部屋と 記録で 使うので ならびを かえない）。足したら 7人・5か所で COM同士を 最後まで 回す。
 - **第32版（関所やぶり）**：`trek.js`（決まりだけ。札は たねと 関所の番号で 決まる・力の表 `POW`）、main.js の `K`（いまの旅）・画面 solo／trek／kres。力は sim.js の 参加者 `px`（atk・gain・leech・edge は `f.px`、spd・jmp・wt は `f.c` に 入る）。保存 `gk_trekrun`（途中）・`gk_trek`（記録）。釣り合いは `tools/trek.mjs 強さ 回数 0|1|2|r`（いつも ゆるい札＝主まで 行けるが 勝てない、いつも きつい札＝途中で 倒れやすいが 主に 勝てる、が 目安）、画面は `tools/trekv.js はば 高さ 出力の頭 勝つ数`。
+- **第35版（結び・勝ち台詞・点検で 出た12件）**：ことばは `words.js`（`w` 勝ち台詞・`c` ぎりぎり・`r` とくべつな相手・`e` 結び4つ・`st` 場所）、場面は main.js の `finStart`／`finNext`／`finEnd`（画面 `fin`、見た印は `gk_end`）。闘士を 足したら words.js にも。
+  - **記録（Tape）は 種 `run.opt.seed` と「始めの コマ数 0」が そろわないと 別の試合に なる**：`start()` が 種を 決める。始まる前の 待ち時間に `M.t` を 進めない。試合中に 強さなどを 変える 物を 足したら `tape=null`。確かめは `node gake/tools/again.js`（関所やぶりの 続きからも 見る）。
+  - **`G.size()` は 描いた後に 呼ばない**（1コマ まっ黒に なる）。`loop.rs=1` に して 次の 描く直前に。
+  - 復活で もどす物は sim.js の `blast` の 1行に まとめてある。空中の状態を 足したら ここにも。控えを 文字にして もどす時（roll.js `dec`）、同じ物かを `===` で くらべている値（`ai.cm`・`ai.it`・`move`）は つなぎ直しが いる。
+  - 通信の版 `NETV` は 版の番号に そろえた（35）。計算を 変えたら 上げる。
 - **第34版（三人衆 `opt.san`）**：参加者に `sq:[3人]`（main.js の `san()`・`pickOK`・`sqRow`）。落ちると sim.js の `relay(f,by)` が `f.key`・`f.c` を かえる（かたき討ちは `f.kt` 相手・`f.ktt` 残りコマ）。**闘士だけの 状態を 足したら relay でも もどす。** 絵は gfx.js の `reAct`（作った時の `rig.key` と `f.key` が ちがえば その人だけ 作り直す。巻きもどしにも 効く）。途中から もどる人の `f.c` は roll.js の `take` が `M.cp` で 作る。
   - **クラスに 関数を 足す時は 先に grep**：gfx.js に `build` を 足したら 前からある `build` と 同じ名前で、読みこみが 止まった。**別の関数の 中の 変数は 使えない**：試合中に 知らせが 出ると `HB is not defined` で 毎コマ 止まっていた（第33版で 入れた間違い）。どちらも ESLint（`no-undef`・`no-dupe-class-members`）で 見つかるので、js を 直したら 走らせる（three.js は のぞく）。
   - オンラインの 三人衆の試験は `SAN=1 node gake/tools/online.js 2`、計算だけは `SQ=1 node gake/tools/net.mjs …`。

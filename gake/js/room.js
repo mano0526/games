@@ -3,7 +3,7 @@ import {Net,clean,NETV} from './net.js';
 import {Play} from './roll.js';
 import {KEYS,STAGES,MODS} from './sim.js';
 const TK=(()=>{try{return sessionStorage.gk_tk||(sessionStorage.gk_tk=Math.random().toString(36).slice(2,12));}catch(e){return Math.random().toString(36).slice(2,12);}})();
-const RL=['type','stocks','mins','hp','sup','gim','edge','items','kb','team','ff','stage'];
+const RL=['type','stocks','mins','hp','sup','gim','edge','items','kb','mod','handi','team','ff','stage'];
 const int=(v,a,b,d=a)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
 const sqOf=v=>Array.isArray(v)?v.filter(k=>KEYS.includes(k)||k==='random').slice(0,2):[];
 export class Room{
@@ -46,7 +46,7 @@ export class Room{
   if(k==='s'&&this.P&&this.resume){this.P.got('H',m);const f=this.resume;this.resume=null;f();return;}
   if(this.P)this.P.got('H',m,this.rtt('H'));}
  rtt(p){return this.net.L.get(p)?.rtt||0;}
- rule(r){r=r||{};return{type:['stock','san','time','hp'].includes(r.type)?r.type:'stock',stocks:int(r.stocks,1,9,3),mins:int(r.mins,1,9,3),hp:int(r.hp,50,300,150),sup:r.sup?1:0,gim:r.gim?1:0,edge:r.edge?1:0,items:int(r.items,0,2),kb:int(r.kb,0,2,1),mod:int(r.mod,0,MODS.length-1),team:r.team?1:0,ff:r.ff?1:0,stage:int(r.stage,-1,STAGES.length-1,-1)};}
+ rule(r){r=r||{};return{type:['stock','san','time','hp'].includes(r.type)?r.type:'stock',stocks:int(r.stocks,1,9,3),mins:int(r.mins,1,9,3),hp:int(r.hp,50,300,150),sup:r.sup?1:0,gim:r.gim?1:0,edge:r.edge?1:0,items:int(r.items,0,2),kb:int(r.kb,0,2,1),handi:int(r.handi,0,3),mod:int(r.mod,0,MODS.length-1),team:r.team?1:0,ff:r.ff?1:0,stage:int(r.stage,-1,STAGES.length-1,-1)};}
  fixCol(i){const s=this.seats[i];let n=0;while(n++<5&&this.seats.some((q,j)=>q&&j!==i&&q.key===s.key&&q.col===s.col))s.col=(s.col+1)%4;}
  back(p){this.P.join(p);this.P.got(p,['r']);}
  // 部屋主：始める。pl は 席の順

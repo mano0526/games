@@ -14,6 +14,6 @@ export class Feats{
   else if(e.k==='ko'&&e.by===me&&e.f!==me){b.ko++;const q=this.last[e.f];if(q){if(q.edge>.25)b.edge++;if(q.id==='X')b.sup++;}const F=this.f(M.f[me].key);F.k++;}
   else if(e.k==='parry'&&e.f===me)b.parry++;else if(e.k==='evade'&&e.f===me)b.evade++;else if(e.k==='swing'&&e.f===me&&/^t[fbud]$/.test(e.m))b.thr++;else if(e.k==='bell'&&e.f===me)b.bell++;else if(e.k==='taunt'&&e.f===me&&e.ok)b.taunt++;else return[];return this.check();}
  f(k){return this.b.f[k]||(this.b.f[k]={p:0,w:0,k:0});}
- end(M,me,arc){const p=M.f[me],F=this.f(p.key);F.p++;const w=M.f.find(f=>f.rank===1),win=w&&(w===p||M.opt.team&&w.team===p.team);if(win){F.w++;if(!p.falls)this.b.clean++;}if(arc>this.b.arc)this.b.arc=arc;return this.check();}
+ end(M,me,arc){const p=M.f[me],L=p.sq||[p.key];/* 三人衆は 3人とも 数える */for(const k of L)this.f(k).p++;const w=M.f.find(f=>f.rank===1),win=w&&(w===p||M.opt.team&&w.team===p.team);if(win){for(const k of L)this.f(k).w++;if(!p.falls)this.b.clean++;}if(arc>this.b.arc)this.b.arc=arc;return this.check();}
  check(){const L=[];for(const [k,n,d,t] of FEATS)if(!this.b.got[k]){const [a,z]=t(this.b);if(a>=z){this.b.got[k]=1;L.push(n);}}return L;}
 }

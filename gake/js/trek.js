@@ -18,7 +18,7 @@ export const TIER=['ゆるい','ふつう','きつい'];
 const LV=[1,2,2,3,3,4,4];
 export class Trek{
  // d：続きから（save() の形）
- constructor(me,seed,d){Object.assign(this,{me,seed:seed>>>0||1,n:0,stocks:3,hibi:0,px:{},t:0,help:0,over:0,won:0},d||{});this.deal();}
+ constructor(me,seed,d){Object.assign(this,{me,seed:seed>>>0||1,n:0,stocks:3,hibi:0,px:{},t:0,help:0,over:0,won:0},d||{});this.me={...(d&&d.me),...me};/* 続きから：使っている 操作の種類（dev）を 控えで 消さない */this.deal();}
  save(){return{me:{key:this.me.key,col:this.me.col||0},seed:this.seed,n:this.n,stocks:this.stocks,hibi:this.hibi,px:this.px,t:this.t,help:this.help,handi:this.handi|0};}
  // いまの 関所の 札（たねと 関所の番号だけで 決まる。読みこみ直しても 同じ）
  deal(){const r=new Rng(this.seed*31+this.n*7919+17),R=n=>r.n()*n|0,pick=a=>a.splice(R(a.length),1)[0],n=this.n;this.cards=[];if(n>=GATES)return;
