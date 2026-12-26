@@ -305,3 +305,4 @@ body:has(#boss:not([hidden])):has(#les.tu:not([hidden])){& #les.tu{top:calc(6.2*
 @media (orientation:landscape){.bkx .bd em{display:grid!important;grid-template-columns:10em auto;align-items:center}.bkx .bd em small{line-height:1.22}.bkx .bd{padding-top:calc(.3*var(--s))!important;padding-bottom:calc(.3*var(--s))!important}.bkx .bk{gap:calc(.4*var(--s))!important}.bkx .bt{margin-top:calc(.6*var(--s))}
 .kcg.c5{grid-template-columns:repeat(6,minmax(0,1fr))}.kcg.c5 svg{width:calc(3.4*var(--s));height:calc(3.4*var(--s))}.kcg.c5 figure{padding:calc(.4*var(--s));gap:calc(.5*var(--s))}.kcg.c5 strong{font-size:calc(1.5*var(--s))}}
 @media (orientation:landscape){.kcg.c5 span b,.kcg.c5 span i{font-size:calc(1.2*var(--s))!important;margin-left:.2em!important}.kcg.c5 span{font-size:calc(1.2*var(--s))!important;white-space:nowrap}.kcg.c5 svg{width:calc(3*var(--s));height:calc(3*var(--s))}}
+#mk .atk{z-index:5}
