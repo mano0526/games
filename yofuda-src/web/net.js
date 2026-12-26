@@ -1,7 +1,7 @@
 // オンライン：部屋・つなぐ仕組み（WebRTC。だめなら Firebase で 中継）・声。決まりは 部屋主の Host だけが 動かし、ほかの人には その人に 見える物だけ 送る
 // 中継サーバーの 置き場は np/yofuda/r/{コード}/ の下だけ
 import {T} from './gfx.js';import {CAST} from './folk.js';import {RATE,KINDS} from './save.js';import {el,esc,$} from './ui.js';import {num} from './show.js';import {rfix,rchg,LIM} from './rule.js';import {SG,SI} from './shigu.js';
-export const NETV=8,MAXN=6,LIMIT=35;
+export const NETV=9,MAXN=6,LIMIT=35;
 export const clean=(s,n=10)=>String(s??'').replace(/[<>&"'`\\\u0000-\u001f]/g,'').trim().slice(0,n);
 const wash=x=>typeof x==='string'?x.replace(/[<>&"'`]/g,'').slice(0,80):Array.isArray(x)?x.slice(0,400).map(wash):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).slice(0,60).map(([k,v])=>[wash(k),wash(v)])):typeof x==='number'||typeof x==='boolean'?x:null;
 // 個室の 仕切り x=−3.7。出入口は z −1.55〜−0.55
