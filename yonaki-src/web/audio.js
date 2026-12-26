@@ -24,6 +24,7 @@ export class Audio_{
   case'shake':this.noise({f:3400,d:.085,v:.63,p,q:.9,a:.008});this.noise({f:900,d:.07,v:.39,p});this.modes(p,2100,[[1,.2,.06],[2.7,.1,.04]],.10);break;
   case'noodle':this.noise({f:700,f2:300,d:.22,v:.58,p,ft:'lowpass'});break;
   case'scoop':this.noise({f:600,f2:1200,d:.3,v:.26,p,q:.8});break;
+  case'chop':this.modes(p,310*x,[[1,.6,.05],[2.3,.35,.035],[3.9,.15,.02]],.34);this.noise({f:1500*x,d:.028,v:.30,p,q:.8});break;
   case'top':this.noise({f:480+R()*200,d:.07,v:.54,p,ft:'lowpass'});this.tone({f:300+x*70,f2:210,d:.07,v:.15,p});break;
   case'ok':this.modes(null,880*x,[[1,.5,.35],[2,.2,.2]],.12);break;
   case'bell':this.modes(p,2350,[[1,.6,.9],[2.76,.35,.5],[5.4,.2,.25]],.16);break;
