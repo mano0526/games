@@ -37,7 +37,10 @@ export const TRIALS=[
  {k:'yuka',n:'床ぬけ',d:'はしの床に 立つ相手へ 技を当てて 床を外し、3回 落とす',tip:'とばさずに、床を 外して！',unit:'回',need:3,lim:90,star:[30,48],st:4,foes:[{cpu:0,key:'kurogane'}],
   tick(T){const M=T.M,f=M.f[1];if(f.st==='respawn')T.w=1;quick(f);if(!T.w0||T.w&&f.st==='air'){T.w0=1;T.w=T.dr=0;T.s=-(T.s||-1);edgeSpot(M,f,T.s*(M.S.flap+1.4));f.dir=-T.s;}f.hibi=Math.min(f.hibi,4);/* 合図の間は ふんばる（押し出してしまわない） */if(M.fl[T.s>0?1:0].t>0&&f.ground==='main'&&f.x*T.s>M.S.flap-.4&&f.x*T.s<M.S.flap+.5)f.x=T.s*(M.S.flap+.5);for(const q of M.fl)if(q.t>FL.warn+50&&q.t<FL.warn+FL.dn&&f.ground!==null)q.t=FL.warn+FL.dn-1;/* 落とせなかったら すぐ もどす */},
   foe(T,f){const x=(T.s||1)*(T.M.S.flap+1.4)-f.x;return{...NOIN,x:f.ground!==null&&f.st!=='hit'&&Math.abs(x)>.5?Math.sign(x)*.6:0};},
-  ev(e,T){const f=T.M.f[1];if(e.k==='flset'&&f.ground!==null&&f.x*T.s<T.M.S.flap+.3)edgeSpot(T.M,f,T.s*(T.M.S.flap+1.4));if(e.k==='fldrop'&&f.x*(e.s?1:-1)>T.M.S.flap&&f.y>-1)T.dr=1;if(e.k==='ko'&&e.f===1){if(T.dr)T.add();else T.say();}}}];
+  ev(e,T){const f=T.M.f[1];if(e.k==='flset'&&f.ground!==null&&f.x*T.s<T.M.S.flap+.3)edgeSpot(T.M,f,T.s*(T.M.S.flap+1.4));if(e.k==='fldrop'&&f.x*(e.s?1:-1)>T.M.S.flap&&f.y>-1)T.dr=1;if(e.k==='ko'&&e.f===1){if(T.dr)T.add();else T.say();}}},
+ {k:'watari',n:'灯わたり',own:'touma',d:'灯籠を 置いて はなれ、相手が そばへ 来たら 入れかわって 打つ。4回',tip:'灯籠の そばへ 来た時に！',unit:'回',need:4,lim:60,star:[20,34],st:0,foes:[{cpu:0}],
+  tick(T){const f=T.M.f[1];quick(f);f.hibi=Math.min(f.hibi,20);},foe(T,f){const a=me(T),x=(a.tn>0?a.tx:a.x)-f.x;return{...NOIN,x:f.st!=='hit'&&Math.abs(x)>.9?Math.sign(x)*.6:0};},
+  ev(e,T){if(e.k==='hit'&&e.f===0){if(e.id==='B2')T.add();else T.say();}}}];
 export class Trial{
  constructor(i,M,say){this.d=TRIALS[i];this.i=i;this.M=M;this.n=0;this.t=0;this.end=0;this.say_=say||(()=>{});}
  add(){if(!this.end){this.n++;this.pop=1;}}
