@@ -76,3 +76,21 @@ export class Rush{
  get sec(){return this.t/60;}
 }
 export const rushRun=(key,o={})=>{const q=KEYS.filter(k=>k!==key);return{pl:[{key,team:0,...o},...[0,1,2].map(j=>({key:q[(j+(Date.now()/1000|0))%q.length],cpu:1,team:1}))],opt:{train:true,items:0,gim:0,team:0}};};
+
+// 沖とばし：15秒 たたいて ひびを ため、さいごの 一撃で どこまで とばせるか。崖ぎわほど 強いが、早まると あまり とばず、自分が 落ちると 時間が へる
+export const FAR={k:'far',n:'沖とばし',d:'15秒のうちに 1回だけ、沖へ ふっとばす。ひびを ためて、崖ぎわから！',unit:'m',lim:15,fall:3};
+export const FARS=[[0,'岸の すぐ そば'],[80,'岸の 沖'],[200,'水道橋の あたり'],[350,'入り江の 口'],[600,'外海'],[900,'水平線の むこう']];
+// とんだ 強さと 角度（ラジアン）から メートルへ。45度が いちばん とぶ。真上や 真下は あまり とばない
+export const farM=(pow,ang)=>{const s=Math.abs(Math.cos(ang)),q=Math.sin(ang);return Math.round(pow*pow*.42*Math.max(.12,Math.min(1,.35+1.3*s*Math.max(0,q)))*10)/10;};
+export class Far{
+ constructor(M){this.d=FAR;this.M=M;this.n=0;this.t=0;this.end=0;this.h=null;M.f[0].x=-2.4;M.f[1].x=1.6;}
+ input(){return{...NOIN};}
+ step(){if(this.end)return;const M=this.M,o=M.f[1];for(const e of M.ev){if(e.k==='hit'&&e.o===1)this.h={pow:e.pow,ang:e.ang,edge:e.edge,id:e.id,hibi:Math.floor(o.hibi)};
+   else if(e.k==='ko'&&e.f===1){this.n=this.h?farM(this.h.pow,this.h.ang):0;this.side=e.x<0?-1:1;this.end=1;return;}
+   else if(e.k==='ko'&&!e.f){this.t+=FAR.fall*60;this.pop=1;}}
+  const f=M.f[0];if(f.st==='respawn'&&f.t>20)f.t=171;if(M.stop<=0)this.t++;
+  // 時間切れでも、とんでいる 間は 見とどける
+  if(this.t>=FAR.lim*60&&!(o.st==='hit'||M.stop>0||o.y<-1.5&&o.st!=='ledge'))this.end=-1;}
+ get sec(){return Math.min(FAR.lim,this.t/60);}
+}
+export const farRun=(key,o={})=>({pl:[{key,team:0,...o},{key:'kurogane',col:key==='kurogane'?1:0,cpu:0,team:1}],opt:{train:true,items:0,gim:0,team:0}});
