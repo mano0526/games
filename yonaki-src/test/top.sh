@@ -1,0 +1,3 @@
+# 客を 上から 撮る： OUT=… top.sh 番号 名前8人（帽子から 髪が 出ていないか など）
+cd "$(dirname "$0")/.."; n=$1; shift; W=$(printf "'%s'," "$@")
+timeout 118 node test/play.js 1200 560 2 "_x=await FULL(1);y.hud.shut();document.querySelector('#h').style.display='none';y.openShop();S(2);const m=y.sim;m.cs.length=0;m.step=()=>{};window.Q=[$W].map((w,i)=>{m.spawn(w);const c=m.cs[m.cs.length-1];c.x=-1.6+(i%4)*1.05;c.z=1.5+(i>3?1.5:0);c.h=Math.PI;c.path=[];c.v=0;c.st='stand';return c});for(let i=0;i<70;i++){S(1);await new Promise(r=>setTimeout(r,90))}window.CAM=[[0,2.6,.75],[0,1.2,2.2],62]" "k$n=S(2);R(9)" | grep -i "error" | cut -c1-200
