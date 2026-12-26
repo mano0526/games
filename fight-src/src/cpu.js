@@ -32,7 +32,7 @@ export function cpu(S,i,m,rnd=Math.random){if(m.lf!=null&&--m.rr<0){m.rr=45;m.lv
   if(id&&(free||p.st==='block')&&m.seen!==id&&(shot||o.t>=Math.min(delay,om.su-2))){m.seen=id;m.q=[];
     if(near&&o.mv==='im'&&bars>=1&&hit([.15,.5,.85,0.9][lv]))return run(IM);
     // 当て身：立ちの攻撃が とどく直前に 取る（強いほど よく取る。ただし 弱い段でも たまに 見せ場を つくる）
-    if(ct&&near&&om&&!om.sa&&om.lv!=='l'&&om.su-o.t>1&&hit([.10,.22,.34,.40][lv]))return run(bars>3.5&&hit(.3)?AS|SP|B:SP|B);
+    if(ct&&near&&om&&!om.sa&&om.lv!=='l'&&om.su-o.t>1&&hit([.16,.32,.48,.60][lv]))return run(bars>3.5&&hit(.3)?AS|SP|B:SP|B);
     if(shot&&ct&&lv&&d<2300&&hit([0,.2,.4,.5][lv]))return run(SP);   // 弾は 寸勁の ふみこみで くぐる
     if(shot&&gr&&lv&&hit([0,.3,.5,0.6][lv]))return run(SP);   // つっぱりで 弾を はじきながら 前へ
     if(shot&&lv&&hit(.3))return z||ct?run([U|F,4]):hit(.5)?run(SP|B):run([U|F,4]);
