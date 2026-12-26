@@ -58,7 +58,7 @@ const FB='"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif
 const C={ink:'#2b2140',paper:'#fff8ec',cream:'#fbefd5',sand:'#f2d593',sandD:'#d9b46b',grass:'#7cc65a',grassD:'#5ca449',road:'#f0dfb2',roadD:'#b99659',
  blue:'#3a7fdc',blueD:'#22559f',red:'#e5473c',redD:'#9f2a22',green:'#2fb36b',greenD:'#1b7a47',gold:'#ffc531',goldD:'#c98a06',purple:'#6a3fae',purpleD:'#3f2470',
  orange:'#f39322',orangeD:'#ad5f0b',teal:'#17b3ae',tealD:'#0b7773',night:'#1b2440',dim:'rgba(20,14,38,.62)'};
-const SPC={blue:[C.blue,C.blueD],start:[C.blue,C.blueD],red:[C.red,C.redD],happening:[C.green,C.greenD],chance:[C.orange,C.orangeD],item:[C.teal,C.tealD],pinch:[C.purple,C.purpleD],volcano:['#e8572a','#9c2f12'],battle:['#c2255c','#7d1239'],duel:['#5a5f73','#33374a'],coaster:['#ff7ab6','#b83f79'],avalanche:['#7fb3e6','#3f6f9e'],quicksand:['#c9944a','#8a5a22'],wind:['#7fd3e8','#3a93ad'],lucky:['#8bd13c','#4f8a1c']};
+const SPC={blue:[C.blue,C.blueD],start:[C.blue,C.blueD],red:[C.red,C.redD],happening:[C.green,C.greenD],chance:[C.orange,C.orangeD],item:[C.teal,C.tealD],pinch:[C.purple,C.purpleD],volcano:['#e8572a','#9c2f12'],battle:['#c2255c','#7d1239'],duel:['#5a5f73','#33374a'],coaster:['#ff7ab6','#b83f79'],avalanche:['#7fb3e6','#3f6f9e'],quicksand:['#c9944a','#8a5a22'],wind:['#7fd3e8','#3a93ad'],cannon:['#5b6478','#2f3547'],lucky:['#8bd13c','#4f8a1c']};
 const rand=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 const randi=(a,b)=>Math.floor(rand(a,b+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -357,6 +357,11 @@ const BOARD={nodes:[],loopPts:[],N:0,starCands:[],J:0,M:0,bids:[],spec:[],base:0
 const WW=1840,WH=1180,SEA='#2b8ac4';
 /* ボードの定義：形・分かれ道・マスの並び・しかけ */
 const BOARDS=[
+ {id:'castle',name:'そよかぜ草原の お城',sub:'たいほうで 空を とんで スターを ねらう 草原と お城の 島',bg:'#7fc4dc',gate:'お城の はね橋',gateShort:'はね橋',v3:1,
+  wp:[[270,330],[560,215],[900,190],[1240,205],[1560,310],[1660,580],[1560,860],[1230,1000],[860,985],[500,1010],[240,880],[185,600]],
+  J:[1130,195],M:[860,985],bc:[[1120,400],[1040,610],[900,790]],
+  LP:'BBBRBBHBBIBBBXBBRBBHBCBBBIBBBRBBHBBDBBPBBIBBBRBBHBCBB',BP:'HBRBBCBHBRB',
+  sc:[.10,.28,.47,.66,.88],shops:[.20,.76],spec:'cannon',specPts:[[1655,600],[300,930]],specBranch:[]},
  {id:'island',name:'コロコロ島',sub:'火山の ふんかで 青マスと 赤マスが 入れかわる島',bg:SEA,gate:'近道ゲート',gateShort:'近道',
   wp:[[330,330],[620,190],[960,170],[1290,230],[1540,380],[1610,640],[1470,880],[1150,980],[800,990],[480,900],[260,700],[230,480]],
   J:[960,175],M:[810,985],bc:[[950,330],[905,520],[880,740]],
@@ -399,7 +404,7 @@ function buildBoard(){const def=BD,wp=def.wp;
  for(let k=1;k<=m;k++){const[x,y]=polyAt(bi,k*bi.L/(m+1));const id=nodes.length;nodes.push({id,x,y,type:'blue',next:[],branch:true});bids.push(id)}
  for(let k=0;k<bids.length;k++)nodes[bids[k]].next=[k<bids.length-1?bids[k+1]:M];
  nodes[J].next=[(J+1)%N,bids[0]];
- const map={B:'blue',R:'red',H:'happening',I:'item',P:'pinch',C:'chance',X:'battle',D:'duel',K:'coaster',A:'avalanche',Q:'quicksand',W:'wind'};
+ const map={B:'blue',R:'red',H:'happening',I:'item',P:'pinch',C:'chance',X:'battle',D:'duel',K:'coaster',A:'avalanche',Q:'quicksand',W:'wind',N:'cannon'};
  for(let i=1;i<N;i++)nodes[i].type=map[def.LP[i%def.LP.length]]||'blue';nodes[0].type='start';
  bids.forEach((id,k)=>nodes[id].type=map[def.BP[k%def.BP.length]]||'blue');
  const base=def.id==='snow'?near(290,930):0;
@@ -408,10 +413,10 @@ function buildBoard(){const def=BD,wp=def.wp;
  const sc=def.sc.map(claim);const shops=def.shops.map(claim);
  shops.forEach(i=>nodes[i].type='shop');sc.forEach(i=>nodes[i].type='blue');
  const bm=bids[Math.floor(bids.length/2)];nodes[bm].type='blue';
- for(const id of[J,M,base,bids[0]])if(['shop','battle','duel','coaster','avalanche','volcano','quicksand','wind'].includes(nodes[id].type))nodes[id].type='blue';
+ for(const id of[J,M,base,bids[0]])if(['shop','battle','duel','coaster','avalanche','volcano','quicksand','wind','cannon'].includes(nodes[id].type))nodes[id].type='blue';
  for(const nd of nodes){nd.west=def.id==='island'&&nd.x<540;nd.slope=def.id==='snow'&&nd.y<520}
  const ex=new Set([0,J,M,(J+1)%N,base,bids[0],...sc,bm,...shops]);
- for(const nd of nodes)if(['volcano','coaster','avalanche','quicksand','wind'].includes(nd.type)&&nd.type!==def.spec)nd.type='blue';
+ for(const nd of nodes)if(['volcano','coaster','avalanche','quicksand','wind','cannon'].includes(nd.type)&&nd.type!==def.spec)nd.type='blue';
  const spec=[];
  for(const[px,py]of def.specPts){let vi=near(px,py),gg=0;while(ex.has(vi)&&gg++<N)vi=(vi+1)%N;nodes[vi].type=def.spec;ex.add(vi);spec.push(vi)}
  for(const k of def.specBranch){let vb=bids[Math.min(k,bids.length-1)];if(ex.has(vb))vb=bids[Math.min(k+1,bids.length-1)];if(!ex.has(vb)){nodes[vb].type=def.spec;ex.add(vb);spec.push(vb)}}
@@ -698,7 +703,7 @@ function drawOverlay(c){const ov=G.overlay;if(!ov)return;
 
 /* ================= HUD ================= */
 // マップ表示中の「マスの いみ」（このボードに ある マスだけ）
-const SP_LEG={blue:'コイン +3',red:'コイン −3',happening:'ハプニング（ボードの 仕掛け）',chance:'チャンスタイム（入れかえ）',item:'アイテムが もらえる',pinch:'ドンガラ登場！',lucky:'ラッキールーレット（いいこと）',battle:'バトル（全員で コイン勝負）',duel:'けっとう（1対1）',shop:'ショップ',volcano:'ふんか（西の 青と赤が 入れかわる）',coaster:'コースターで 一気に すすむ',avalanche:'なだれ（山の上の人が 流される）',quicksand:'りゅうさ（4マス もどる）',wind:'風（ほかの全員 3マス もどる）'};
+const SP_LEG={blue:'コイン +3',red:'コイン −3',happening:'ハプニング（ボードの 仕掛け）',chance:'チャンスタイム（入れかえ）',item:'アイテムが もらえる',pinch:'ドンガラ登場！',lucky:'ラッキールーレット（いいこと）',battle:'バトル（全員で コイン勝負）',duel:'けっとう（1対1）',shop:'ショップ',volcano:'ふんか（西の 青と赤が 入れかわる）',coaster:'コースターで 一気に すすむ',avalanche:'なだれ（山の上の人が 流される）',quicksand:'りゅうさ（4マス もどる）',wind:'風（ほかの全員 3マス もどる）',cannon:'たいほう（ねらった マスへ とぶ）'};
 function drawLegend(c){const have=[...new Set(BOARD.nodes.map(n=>n.type==='start'?'blue':n.type))].filter(k=>SP_LEG[k]);const rh=34,w=360,h=have.length*rh+50,x=24,y=Math.max(110,(H-h)/2-20);
  rr(c,x,y,w,h,16);c.fillStyle='rgba(255,248,236,.95)';c.fill();c.lineWidth=4;c.strokeStyle=C.ink;c.stroke();txt(c,'マスの いみ',x+w/2,y+22,{s:20,f:FD,w:400,col:C.red});
  have.forEach((k,i)=>{const yy=y+50+i*rh;c.save();c.translate(x+34,yy+4);c.scale(.62,.62);if(k==='shop'){c.fillStyle='#e2cfa6';ell(c,0,0,25,17);c.fill();c.lineWidth=3;c.strokeStyle=C.ink;c.stroke();txt(c,'店',0,1,{s:20,f:FD,w:400})}else drawSpace(c,{x:0,y:0,type:k,id:-9});c.restore();txt(c,SP_LEG[k],x+62,yy+2,{s:16,a:'left'})})}
