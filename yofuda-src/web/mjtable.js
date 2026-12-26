@@ -47,7 +47,7 @@ export function art(x,n){const cx=CW/2,cy=CH/2,red=n>33,t=red?[4,13,22][n-34]:n;
  if(v===1)return bird(x,cx+2,cy-6);const g=GRN,b=BLU,r=RD;const L={2:[[0,-74,130,g],[0,74,130,b]],3:[[0,-74,130,g],[-50,74,130,b],[50,74,130,g]],4:[[-50,-74,130,b],[50,-74,130,g],[-50,74,130,g],[50,74,130,b]],5:[[-72,-74,130,g],[72,-74,130,b],[0,0,130,r],[-72,74,130,b],[72,74,130,g]],6:[-1,0,1].flatMap(a=>[[a*66,-74,130,g],[a*66,74,130,b]]),7:[[0,-104,88,r],...[-1,0,1].flatMap(a=>[[a*66,0,88,a?g:b],[a*66,102,88,a?g:b]])],9:[-1,0,1].flatMap(a=>[-104,0,104].map(q=>[a*68,q,90,a===0?r:a<0?g:b]))}[v];
  if(v===8){const s=(X,Y,h,a,c)=>{x.save();x.translate(cx+X,cy+Y);x.rotate(a);rod(x,0,0,h,c,24);x.restore()};for(const q of[-1,1]){const c=q<0?g:b;s(-82,q*76,132,0,c);s(82,q*76,132,0,c);s(-31,q*76,124,q*.42,c);s(31,q*76,124,-q*.42,c)}return}
  for(const [X,Y,h,c]of L)rod(x,cx+X,cy+Y,h,red?RD:c,v===9||v===7?27:29)}
-export const fi=id=>id===16?34:id===52?35:id===88?36:id>>2;
+let AK=1;export const setAka=v=>AK=v;export const fi=id=>!AK?id>>2:id===16?34:id===52?35:id===88?36:id>>2;
 let AT=null;const COLS=8,CX=256,CY=400;
 export function atlas(){if(AT)return AT;const [c,x]=cv(2048,2048),[h,y]=cv(2048,2048);y.fillStyle='#fff';y.fillRect(0,0,2048,2048);x.fillStyle='#f3e9d2';x.fillRect(0,0,2048,2048);for(let n=0;n<37;n++){const [a,q]=cv(CW,CH);art(q,n);const ox=n%COLS*CX,oy=(n/COLS|0)*CY+28;x.drawImage(a,ox,oy);const [m,z]=cv(CW,CH);z.drawImage(a,0,0);z.globalCompositeOperation='source-in';z.fillStyle='#000';z.fillRect(0,0,CW,CH);y.filter='blur(1.6px)';y.drawImage(m,ox,oy);y.filter='none'}AT={c,h};return AT}
 // HTML で 見せる 牌（役の 表・ドラ・結果）

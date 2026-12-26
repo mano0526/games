@@ -14,10 +14,10 @@ export class Host{
   // くせ：はったりの 時、弱い 相手ほど 顔に 出る
   this.tell=a.b&&this.R()<[.55,.30,.12][lv]?i:-1;if(g.act(i,a))g.act(i,this.safe(i));this.flush()}
  safe(i){const g=this.g;if(this.kind==='mahjong'){if(g.ph==='call')return {t:'pass'};const p=g.P[i];return {t:'cut',id:p.d>=0?p.d:p.h.filter(x=>!p.ban.includes(x>>2)).pop()}}if(this.kind==='yacht')return g.ph==='roll'?{t:'roll'}:yachtAI({...g,P:g.P.map((p,j)=>j===i?{...p,n:3}:p),canPush:()=>false,ph:'pick',hands:g.hands},i,this.R);if(this.kind==='roul')return {t:'put',b:{red:g.lo(i)}};if(this.kind==='bj')return g.ph==='bet'?{t:'bet',v:Math.min(g.o.min,g.P[i].chips)}:{t:'stand'};return this.kind==='chin'?(g.ph==='bet'?{t:'bet',v:Math.min(g.o.min,g.P[i].chips)}:g.ph==='push'?{t:'ride'}:{t:'roll'}):g.ph==='draw'?{t:'draw',x:[]}:g.can(i).check?{t:'call'}:{t:'fold'}}
- dflt(i){this.g.act(i,this.safe(i));this.flush()}
+ dflt(i){const p=this.g.P[i];this.g.act(i,this.kind==='roul'&&p.bet>=this.g.lo(i)?{t:'put',b:{...p.B}}:this.safe(i));this.flush()}
  // 人の 操作。できなければ 理由の文
- input(i,a){if(this.g.over)return 'もう 終わっている';if(!this.waiting.includes(i))return 'あなたの番では ない';const e=this.g.act(i,a);if(!e)this.flush();return e}
+ input(i,a){if(this.g.over)return 'もう 終わっている';if(a?.t==='undo'&&this.kind==='roul'){const e=this.g.act(i,a);if(!e)this.flush();return e}if(a?.t==='tmp'&&!this.waiting.includes(i))return '';if(!this.waiting.includes(i))return 'あなたの番では ない';const e=this.g.act(i,a);if(!e)this.flush();return e}
  // できごとを 席ごとの 見え方で 配る
- flush(){const g=this.g,e=g.ev.splice(0);this.left=this.limit;this.gap={wait:.1,end:.7,show:.35,open1:.15,open2:.2,judge:.05,pay:.3,deal:.15,go:.3,next:.15,fin:.4,...(this.kind==='mahjong'?{draw:.04,auto:.28,end:.2,fin:.2}:{})}[g.ph]??.2;const t=this.tell;this.tell=-1;this.n++;g.P.forEach((p,i)=>{if(!p.cpu)this.out(i,{n:this.n,e,v:g.view(i),tell:t,away:[...this.away],lim:this.limit})})}
+ flush(){const g=this.g,e=g.ev.splice(0);if(!(this.kind==='roul'&&e.length&&e.every(q=>['rtmp','rput','rundo'].includes(q[0]))))this.left=this.limit;this.gap={wait:.1,end:.7,show:.35,open1:.15,open2:.2,judge:.05,pay:.3,deal:.15,go:.3,next:.15,fin:.4,...(this.kind==='mahjong'?{draw:.04,auto:.28,end:.2,fin:.2}:{})}[g.ph]??.2;const t=this.tell;this.tell=-1;this.n++;g.P.forEach((p,i)=>{if(!p.cpu)this.out(i,{n:this.n,e,v:g.view(i),tell:t,away:[...this.away],lim:this.limit})})}
  leave(i){this.away.add(i);if(this.waiting.includes(i))this.th[i]=.6}
 }

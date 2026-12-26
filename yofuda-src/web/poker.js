@@ -19,7 +19,7 @@ export function split(P,ord,score){const n=P.length,put=P.map(p=>p.put),gain=Arr
  for(const q of pots){const b=Math.max(...q.elig.map(score));q.win=ord.filter(i=>q.elig.includes(i)&&score(i)===b);const e=Math.floor(q.amt/q.win.length);let r=q.amt-e*q.win.length;for(const i of q.win){gain[i]+=e+(r>0?1:0);if(r>0)r--}}
  return {pots,gain,back}}
 export class Poker{
- constructor(seats,o={}){this.o={ante:10,hands:8,up:3,...o};this.rnd=rng(o.seed??1);this.P=seats.map(s=>({...s,start:s.chips,cards:[],bet:0,put:0,fold:true,all:false,drew:-1,act:0}));this.k='poker';this.hand=0;this.dealer=this.rnd.int(this.P.length);this.ph='wait';this.turn=-1;this.ev=[];this.over=false}
+ constructor(seats,o={}){this.o={ante:10,hands:8,up:3,x:1,...o};this.rd=0;this.rnd=rng(o.seed??1);this.P=seats.map(s=>({...s,start:s.chips,cards:[],bet:0,put:0,fold:true,all:false,drew:-1,act:0}));this.k='poker';this.hand=0;this.dealer=this.rnd.int(this.P.length);this.ph='wait';this.turn=-1;this.ev=[];this.over=false}
  get ante(){return this.o.ante*(1+Math.floor((this.hand-1)/this.o.up))}
  get pot(){return this.P.reduce((s,p)=>s+p.put,0)}
  get high(){return Math.max(...this.P.map(p=>p.bet))}
@@ -28,11 +28,11 @@ export class Poker{
  emit(t,...a){this.ev.push([t,...a])}
  // 次へ：人の返事が いらない時だけ 進む
  step(){if(this.over)return;switch(this.ph){case 'wait':return this.begin();case 'open1':this.ph='bet1';return this.open();case 'open2':this.ph='bet2';return this.open();case 'show':return this.showdown();case 'end':{this.ph='wait';const L=this.P.filter(p=>p.chips>0);if(this.hand>=this.o.hands||L.length<2){this.over=true;this.ph='over';this.emit('over')}}}}
- begin(){this.hand++;const n=this.P.length;do{this.dealer=(this.dealer+1)%n}while(!this.P[this.dealer].chips);this.deck=this.rnd.mix([...Array(52).keys()]);this.trash=[];this.last=-1;for(const p of this.P){p.fold=p.chips<=0;p.out=p.fold;p.cards=[];p.bet=p.put=0;p.all=false;p.drew=-1;p.act=0;p.say='';p.res=null}
+ begin(){this.hand++;const n=this.P.length;do{this.dealer=(this.dealer+1)%n}while(!this.P[this.dealer].chips);this.deck=this.rnd.mix([...Array(52).keys()]);this.trash=[];this.rd=0;this.last=-1;for(const p of this.P){p.fold=p.chips<=0;p.out=p.fold;p.cards=[];p.bet=p.put=0;p.all=false;p.drew=-1;p.act=0;p.say='';p.res=null}
   this.emit('hand',this.hand,this.dealer,this.ante);for(const p of this.P)if(!p.fold){const a=Math.min(this.ante,p.chips);p.chips-=a;p.put=a;if(!p.chips)p.all=true}this.emit('ante',this.P.map(p=>p.put));const L=this.seq(this.dealer).filter(i=>!this.P[i].fold);for(let r=0;r<5;r++)for(const i of L)this.P[i].cards.push(this.deck.pop());for(const i of L)this.P[i].cards.sort((a,b)=>b-a);this.emit('deal',L);this.ph='open1'}
  open(){for(const p of this.P){p.bet=0;p.act=0}this.last=-1;this.min=this.ante;const c=this.P.filter(p=>!p.fold&&!p.all).length;this.emit('open',this.ph);if(c<2)return this.close();this.turn=this.dealer;this.pass()}
  pass(){const h=this.high;for(const i of this.seq(this.turn)){const p=this.P[i];if(p.fold||p.all)continue;if(!p.act||p.bet<h){this.turn=i;this.emit('turn',i);return}}this.close()}
- close(){this.turn=-1;if(this.live()<2)return this.finish(false);if(this.ph==='bet1'){this.ph='draw';this.turn=this.dealer;return this.nextDraw()}this.ph='show'}
+ close(){this.turn=-1;if(this.live()<2)return this.finish(false);if((this.ph==='bet1'||this.ph==='bet2')&&this.rd<this.o.x){this.rd++;for(const p of this.P)p.drew=-1;this.ph='draw';this.turn=this.dealer;return this.nextDraw()}this.ph='show'}
  nextDraw(){for(const i of this.seq(this.turn)){const p=this.P[i];if(!p.fold&&p.drew<0){this.turn=i;this.emit('turn',i);return}}this.turn=-1;this.ph='open2'}
  can(i){const p=this.P[i],h=this.high,call=Math.min(h-p.bet,p.chips),lo=Math.min(p.chips+p.bet,h+this.min),hi=p.chips+p.bet;return {call,check:h===p.bet,lo,hi,raise:hi>h&&this.P.some((q,j)=>j!==i&&!q.fold&&!q.all)}}
  // a：{t:'fold'|'call'|'raise',to}|{t:'draw',x:[場所]}。できなければ 理由の文
@@ -46,5 +46,5 @@ export class Poker{
  showdown(){for(const p of this.P)if(!p.fold)p.res=judge(p.cards);this.emit('show',this.P.map((p,i)=>p.fold?null:[i,p.cards,p.res]).filter(Boolean));this.finish(true)}
  finish(sh){const r=split(this.P,this.seq(this.dealer),i=>this.P[i].res?this.P[i].res.s:0);this.P.forEach((p,i)=>{p.chips+=r.gain[i];p.won=r.gain[i]-(r.back&&r.back[0]===i?r.back[1]:0);p.net=r.gain[i]-p.put});this.res={sh,pots:r.pots,gain:r.gain,net:this.P.map(p=>p.net),back:r.back,win:[...new Set(r.pots.flatMap(q=>q.win))]};for(const p of this.P){p.put=0;p.bet=0}this.turn=-1;this.emit('pay',this.res);this.ph='end'}
  // i から 見える形（ほかの人の 札は 数だけ）
- view(i){const open=this.ph==='end'&&this.res?.sh;return {k:'poker',ph:this.ph,hand:this.hand,hands:this.o.hands,ante:this.hand?this.ante:this.o.ante,dealer:this.dealer,turn:this.turn,pot:this.pot,min:this.min|0,over:this.over,res:this.ph==='end'?this.res:null,P:this.P.map((p,j)=>({id:p.id,name:p.name,ch:p.ch,cpu:p.cpu|0,chips:p.chips,start:p.start,bet:p.bet,put:p.put,fold:p.fold,out:!!p.out,all:p.all,drew:p.drew,say:p.say||'',n:p.cards.length,cards:j===i||open&&!p.fold?p.cards:null,res:open&&!p.fold?p.res:null}))}}
+ view(i){const open=this.ph==='end'&&this.res?.sh;return {k:'poker',ph:this.ph,hand:this.hand,hands:this.o.hands,ante:this.hand?this.ante:this.o.ante,dealer:this.dealer,turn:this.turn,pot:this.pot,min:this.min|0,over:this.over,rd:this.rd,dr:this.o.x,res:this.ph==='end'?this.res:null,P:this.P.map((p,j)=>({id:p.id,name:p.name,ch:p.ch,cpu:p.cpu|0,chips:p.chips,start:p.start,bet:p.bet,put:p.put,fold:p.fold,out:!!p.out,all:p.all,drew:p.drew,say:p.say||'',n:p.cards.length,cards:j===i||open&&!p.fold?p.cards:null,res:open&&!p.fold?p.res:null}))}}
 }

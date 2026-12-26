@@ -15,7 +15,7 @@ export class Mahjong{
  draw(rin){const i=this.turn,p=this.P[i];if(!p.ri)p.fz=0;if(rin)p.d=this.W[135-this.kn+1];else p.d=this.W[this.wp++];this.left--;this.rin=rin?1:0;p.ban=[];this.emit('mdraw',i,rin?1:0);this.ph='act';const o=this.opt(i);if(p.ri&&!o.tsumo&&!o.kan.length)this.ph='auto'}
  // 和了の 点（できなければ null）
  calc(i,id,x={}){const p=this.P[i],ts=x.ts?1:0,c=cnt(p.h);c[id>>2]++;if(sh(c,p.m.length)>=0)return null;const all=[...p.h,id,...p.m.flatMap(m=>m.ids)];const D=L=>L.reduce((s,d)=>s+all.filter(q=>q>>2===nextT(d>>2)).length,0);
-  return agari({c,m:p.m.map(m=>({k:m.k,b:m.b})),w:id>>2,ts,ri:p.ri,ip:p.ip,rin:ts&&this.rin,chk:x.chk,last:this.left===0,fst:this.fst&&ts&&!p.r.length&&!p.m.length,sw:this.wd(i),rw:this.rw,dora:D(this.dora),aka:all.filter(RED).length,ura:x.end&&p.ri?D(this.ura()):0})}
+  return agari({c,m:p.m.map(m=>({k:m.k,b:m.b})),w:id>>2,ts,ri:p.ri,ip:p.ip,rin:ts&&this.rin,chk:x.chk,last:this.left===0,fst:this.fst&&ts&&!p.r.length&&!p.m.length,sw:this.wd(i),rw:this.rw,dora:D(this.dora),aka:this.o.aka===0?0:all.filter(RED).length,kui:this.o.kui,ura:x.end&&p.ri?D(this.ura()):0})}
  ura(){return Array.from({length:this.kn+1},(_,k)=>this.W[131-k*2])}
  furi(i){const p=this.P[i];return !!(p.fz||p.fr||p.wt.some(t=>p.r.some(q=>q.id>>2===t)))}
  // いま できること
