@@ -1,5 +1,5 @@
 // オンラインの 部屋：人の出入り・組分け・きまり・開始。通信は net.js、試合の中は netgame.js
-import {FLD} from './fields.js';import {Net} from './net.js';import {ORD} from './game.js';import {NetGame,clean} from './netgame.js';
+import {FLD} from './fields.js';import {Net} from './net.js';import {ORD,ALL,kit3} from './game.js';import {atts} from './feat.js';import {NetGame,clean} from './netgame.js';
 export const MAXN=6,RGN='みんなで 訓練場',OM=['kill','zone','hill','flag','bomb','duel','tag','ffa','arms'];const BOTN=['クロダ','ミナト','セト','ヴォルク','シュタール','ガイスト'];
 export class Room{
  // c：{S,place(場所,空),begin(o,men,pid,NetGame),ng(),paint,to(画面),msg,end(わけ),kit(),pick(rule)}
@@ -22,7 +22,7 @@ export class Room{
  why(){if(this.st!=='lobby')return '試合中';const n=this.pl.filter(p=>!p.ok).length;if(n)return `準備待ち：あと${n}人`;if(!this.rl.bot&&this.rl.mode==='ffa'&&this.pl.length<2)return '2人は いる';if(!this.rl.bot&&this.rl.mode!=='ffa'&&(!this.cnt(0)||!this.cnt(1)))return '両方の組に 1人は いる';return ''}
  got(pid,m){const g=this.c.ng();const k=m[0];
   if(this.host){const p=this.pl.find(p=>p.id===pid);if(!p)return;
-   if(k==='I'){p.n=clean(m[1])||p.n;const q=m[2]||{};const w=ORD;const L=(Array.isArray(q.kit)?q.kit:[]).filter((x,i,a)=>w.includes(x)&&a.indexOf(x)===i).slice(0,2);if(L.length===2)p.kit=L;p.sp=q.sp==='b'?'b':'s';p.sup=['u','h','m'].includes(q.sup)?q.sup:'m';p.att={};if(q.att&&typeof q.att==='object')for(const x of [...w,'pi'])if(['su','ex','he','lt'].includes(q.att[x])&&!(x==='sm'&&q.att[x]==='su'))p.att[x]=q.att[x];this.share()}
+   if(k==='I'){p.n=clean(m[1])||p.n;const q=m[2]||{};if(Array.isArray(q.kit))p.kit=kit3(q.kit);p.sp=q.sp==='b'?'b':'s';p.sup=['u','h','m'].includes(q.sup)?q.sup:'m';p.att={};if(q.att&&typeof q.att==='object')for(const x of ALL)if(atts(x).includes(q.att[x]))p.att[x]=q.att[x];this.share()}
    else if(k==='T'){if(this.st==='lobby'){if(this.cnt(1-p.t)<3){p.t=1-p.t;p.ok=0}this.share()}}else if(k==='R'&&this.st==='play'&&this.rl.rg){if(m[1]===2)this.add(pid)}else if(k==='B'){if(this.st==='play'&&this.rl.rg&&g){g.left(pid,0);p.in=0;this.share()}}else if(k==='R'){p.ok=m[1]?1:0;this.share()}else if(k==='N'){const q=this.late.get(pid);if(q){this.late.delete(pid);if(g&&this.st==='play'&&g.G.range&&!g.pm.has(pid)){g.add(q);p.in=1;this.c.msg(p.n+' が 訓練場に 来た');this.share()}}else if(this.wait){this.wait.delete(pid);this.chk()}}
    else if(g&&this.st==='play'&&/^[a-z]$/.test(k))g.got(pid,m);return}
   if(k==='L'){const s=m[1]||{},was=this.st;this.st=s.st;this.rl=s.rl||{};this.pl=(Array.isArray(s.pl)?s.pl:[]).slice(0,MAXN).map(p=>({id:String(p.id),n:clean(p.n)||'？',t:p.t?1:0,ok:p.ok?1:0,rt:p.rt|0,in:p.in?1:0,md:p.md==='relay'?'relay':'p2p',w:ORD.includes(p.w)?p.w:'ar'}));if(was==='play'&&this.st==='lobby'){if(this.load)this.stop=1;if(g&&g.G.range)this.c.toRoom()}this.c.paint();return}

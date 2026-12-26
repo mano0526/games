@@ -146,9 +146,22 @@ const SURF = /* glsl */`
  XT
 #endif
  diffuseColor.rgb=alb;`;
+// 上着の 織り模様（きがえ）。uPat＝(種類, 大きさm, すその 模様の高さ, 地紋の こさ)、uTr＝糸の色、uTg＝糸が 光る強さ
+// 1 青海波 2 亀甲 3 うろこ 4 立涌（波の たて線） 5 波しぶき（うず）
+export const PATF = /* glsl */`
+float ln(float d,float w){ float a=fwidth(d)*.9+.0001; return (1.-smoothstep(w-a,w+a,abs(d)))*min(1.,w*2./(w+a)); /* 遠くでは 細い線の 分だけ（全部 金色に つぶれない） */ }
+float patK(vec2 p,float t){
+ if(t<1.5){ for(int i=0;i<4;i++){ float r=floor((p.y-1.)*2.)+1.+float(i), o=mod(r,2.); vec2 c=vec2(2.*floor((p.x-o)/2.+.5)+o,r*.5); float d=length(p-c); if(d<1.) return max(max(ln(d-.94,.034),ln(d-.64,.030)),max(ln(d-.34,.030),1.-smoothstep(.07,.10,d))); } return 0.; }
+ if(t<2.5){ vec2 q=abs(mod(p,vec2(1.,1.732))-vec2(.5,.866)), s=abs(mod(p+vec2(.5,.866),vec2(1.,1.732))-vec2(.5,.866)); float a=max(dot(q,vec2(.5,.866)),q.x), b=max(dot(s,vec2(.5,.866)),s.x), d=min(a,b); return max(ln(d-.485,.03),max(ln(d-.33,.022),1.-smoothstep(.10,.13,d))); }
+ if(t<3.5){ vec2 g=vec2(p.x+p.y*.58,p.y*1.16), c=fract(g); float u=c.x+c.y; return u<1.?.95:ln(u-1.,.04); }
+ if(t<4.5){ float w=.5+.36*sin(p.y*1.9), x=abs(fract(p.x*.5)*2.-1.); return max(ln(x-w,.05),ln(x-w*.45,.03)); }
+ vec2 c=floor(p*.55), f=fract(p*.55)-.5; float a=atan(f.y,f.x)*(mod(c.x+c.y,2.)<.5?1.:-1.), d=length(f); return ln(fract(d*5.2-a/6.2832)-.5,.13)*(1.-smoothstep(.40,.46,d)); }
+void patA(vec3 o,vec2 q,float hem,float edge,vec4 P,vec3 tr,float tg,float mk,inout vec3 a,inout float r,inout float mt,inout vec3 em){ if(P.x<.5||mk<.05) return; float g=patK(q/P.y,P.x), k=max(g*hem,edge)*mk; a=mix(a,a*mix(.62,1.75,g),P.w*(1.-hem)*mk); a=mix(a,a*.6,hem*mk*.5); a=mix(a,tr,k); r=mix(r,.30,k); mt=mix(mt,.92,k); em+=tr*tg*k; }
+`;
 const SQUID = /* glsl */`
  ${GHOST}
  alb=texture2D(uC,vUA).rgb; nr=texture2D(uN,vUA).rgb; vec3 mm=texture2D(uM,vUA).rgb; gNm=vec3(nr.xy*2.-1.,1.); gR=nr.b; gMt=mm.b*0.; alb=mix(alb,alb*uCoat,mm.g); gSkin=vX.g;
+ { float an=atan(vOP.x,vOP.z), ax=abs(vOP.x), arm=smoothstep(.165,.185,ax)*step(.62,vOP.y); vec2 q=arm>.5?vec2(atan(vOP.z,vOP.y-1.16+ax*.93)*.07,ax*1.35):vec2(an*.15,vOP.y); float hem=arm>.5?smoothstep(.372,.376,ax):1.-smoothstep(uPat.z-.002,uPat.z+.002,vOP.y); float ed=arm>.5?max(ln(ax-.372,.0045),ln(ax-.360,.002)):max(max(ln(vOP.y-uPat.z,.005),ln(vOP.y-uPat.z-.013,.002)),max(ln(vOP.y-1.045,.006),max(ln(abs(an)-.20,.030)*step(0.,vOP.z)*step(uPat.z,vOP.y),0.))); patA(vOP,q,hem,ed,uPat,uTr,uTg,mm.g,alb,gR,gMt,gEm); }
  float gw=mm.g*0.; { float bl=.55+.45*sin(uT*2.1+vW.y*9.); float ph=smoothstep(.18,.5,alb.b-alb.r)*vX.g; gEm+=uGlowA*ph*(1.1+1.6*uPow)*bl; } gNm.xy*=mix(1.,.38,gSkin); gR=mix(gR,gR*.55,gSkin); gAO=mix(.55,1.,smoothstep(-.6,.6,normalize(vWN).y));
  { float k=1.-smoothstep(uSoak-.12,uSoak+.12,vOP.y+(vn(vW*14.)-.5)*.3); alb=mix(alb,uInkA*1.1,k*.85); gR=mix(gR,.07,k); gEm+=uGlowA*k*.10; }
  alb=mix(alb,uInkB*1.4,uHurt*smoothstep(.62-uHurt*.35,.72-uHurt*.35,vn(vOP*9.+3.))); `;
@@ -163,7 +176,7 @@ const SALMON = /* glsl */`
 export function mk(o) {
   const m = new T.MeshStandardMaterial({ side: o.double ? T.DoubleSide : T.FrontSide, transparent: !!o.transparent, alphaTest: o.alphaTest || 0 }); m.name = o.name || ''; if (o.offset) { m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = o.offset; }
   const D = { ...(o.def || {}) }; if (o.c) D.TEX = 1; const code = o.kind === 'squid' ? SQUID : o.kind === 'salmon' ? SALMON : null; m.defines = { STANDARD: '', ...D };
-  const u = { uC: { value: o.c || null }, uN: { value: o.n || null }, uM: { value: o.m || null }, uMul: { value: new T.Color(...(o.mul || [1, 1, 1])) }, uP: { value: new T.Vector4(...(o.p || [0, 1, 0, 1])) }, uPud: { value: o.pud ?? 1 }, uGl: { value: 1 }, uCoat: { value: new T.Color(1, 1, 1) }, uPow: { value: 0 }, uSoak: { value: -1 }, ...(o.kind === 'salmon' ? { uKC: { value: new T.Vector4(...(o.kc || [1, 1, 1, 0])) } } : {}), uHurt: { value: 0 }, uEye: { value: new T.Vector4(.09, .034, .555, .024) }, uSc: { value: o.sc ?? .8 }, uAl: { value: o.al || null }, ...(o.u || {}) };
+  const u = { uC: { value: o.c || null }, uN: { value: o.n || null }, uM: { value: o.m || null }, uMul: { value: new T.Color(...(o.mul || [1, 1, 1])) }, uP: { value: new T.Vector4(...(o.p || [0, 1, 0, 1])) }, uPud: { value: o.pud ?? 1 }, uGl: { value: 1 }, uCoat: { value: new T.Color(1, 1, 1) }, uPow: { value: 0 }, uSoak: { value: -1 }, ...(o.kind === 'salmon' ? { uKC: { value: new T.Vector4(...(o.kc || [1, 1, 1, 0])) } } : {}), uHurt: { value: 0 }, ...(o.kind === 'squid' || o.pat ? { uPat: { value: new T.Vector4(0, .03, .78, 0) }, uTr: { value: new T.Color(1, 1, 1) }, uTg: { value: 0 } } : {}), uEye: { value: new T.Vector4(.09, .034, .555, .024) }, uSc: { value: o.sc ?? .8 }, uAl: { value: o.al || null }, ...(o.u || {}) };
   m.userData.u = u; const ex = Object.keys(u).filter(k => !['uC', 'uN', 'uM', 'uMul', 'uP'].includes(k)).map(k => { const v = u[k].value; return `uniform ${v && v.isColor ? 'vec3' : v && v.isVector4 ? 'vec4' : v && v.isVector3 ? 'vec3' : typeof v === 'number' ? 'float' : 'sampler2D'} ${k};`; }).join('\n');
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VP + (o.vp || '')).replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -191,7 +204,7 @@ export function mk(o) {
 #endif
  vW=(modelMatrix*wp).xyz; vWN=normalize(mat3(modelMatrix)*wq); }`);
     if (o.skin) s.vertexShader = s.vertexShader.replace('#include <skinning_vertex>', (o.v || '') + '\n#include <skinning_vertex>').replace((o.v || '\u0000') + '\n#include <project_vertex>', '#include <project_vertex>');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>').replace('#include <normal_pars_fragment>', '#include <normal_pars_fragment>\n' + FP + ex).replace('#include <map_fragment>', code ? 'vec3 alb,nr;' + code + ' diffuseColor.rgb=alb;' : SURF.replace('#if defined(XT)\n XT\n#endif', o.xt || '') + (o.al ? ' diffuseColor.a=texture2D(uAl,vUA).r;' : '')).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(gR,.03,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=clamp(gMt,0.,1.);')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>').replace('#include <normal_pars_fragment>', '#include <normal_pars_fragment>\n' + FP + ex + (o.kind === 'squid' || o.pat ? '\n' + PATF : '')).replace('#include <map_fragment>', code ? 'vec3 alb,nr;' + code + ' diffuseColor.rgb=alb;' : SURF.replace('#if defined(XT)\n XT\n#endif', o.xt || '') + (o.al ? ' diffuseColor.a=texture2D(uAl,vUA).r;' : '')).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(gR,.03,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=clamp(gMt,0.,1.);')
       .replace('#include <normal_fragment_maps>', `
 #ifdef TRI
  normal=normalize((viewMatrix*vec4(normalize(vWN)+gTD*uP.w,0.)).xyz);

@@ -22,42 +22,48 @@ const shuf=(id,d,k)=>{const L=loop('shuf',6,29,d/(1.62*k)),m=(v)=>[v[0]*k,v[1]*(
    組みかえ：low 下半身だけ別の記録 [場面,はじめ,当たり,おわり]（full なら 背中も）／pre 前ぶれに別の記録 [場面,はじめ,おわり,割合]／dn 前かがみ・手を下へ／w 構えから入るコマ数／cr しゃがんでから もどる／sp まわる */
 const AIR=['jmpf',22,33,46];
 export const CM=[{l:['jabB',8,40],m:['gyaku',5,31],hp:['crossA',2,42],h:['mawashi',6,62],lk:['lowk',6,46],mk:['mae',6,50],clp:['crj',7,31],cmp:['crp',5,31],chp:['upper',5,34],
-  dl:['lk1',10,34],dm:['lk3',4,30],dh:['lk2',4,44],fm:['axe',4,44,,{w:8}],
+  dl:['lk1',10,34],dm:['lk3',4,30],dh:['lk2',4,44],fh:['oi',6,50],bh:['yoko',14,68],tc:['crossB',14,42],td:['upper',12,34,,{top:1}],fm:['axe',4,44,,{w:8}],
   jp:['jabB',10,36,,{low:AIR,dn:.55}],jmp:['gyaku',6,28,,{low:AIR,dn:.6}],jhp:['crossB',4,36,,{low:AIR,dn:.85}],jl:['kneeU',14,40],
   jh:['jkick',4,30],jmk:['jkick',6,30],f:['oi',6,50],k:['yoko',10,68],im:['swing',4,47],rv:['swing',12,47],s2:['ren',2,182,[0,1,2,3,4,5,6]],
   n:['push',8,46,,{low:['oi',4,29,50]}],s1:['push',8,46,,{low:['oi',4,29,50],hold:1}],d:['upper',5,30,,{rise:1,top:1}],s3:['gyaku',5,31],b:['yoko',26,48,,{whirl:1}]},
  {l:['jabA',9,38],m:['crossC',5,42],hp:['swing',9,47],lk:['lowk',6,46],mk:['maeL',5,50],clp:['crj',7,31],cmp:['crp',5,31],chp:['upper',5,34],
   h:['chop1',8,32,,{low:['oi',4,29,50],rch:[.4,.12]}],dl:['lk1',10,34],dm:['swing',9,47,,{low:['low1',10,41,49],dn:.55,cr:1}],dh:['slid',0,34,,{cr:1}],fm:['chop',2,40,,{low:['lun',12,52,68],rch:[.35,-.1]}],
   jp:['jabA',10,36,,{low:AIR,dn:.6}],jl:['jabA',10,36,,{low:AIR,dn:.75}],jmp:['crossC',6,38,,{low:AIR,dn:.7}],jh:['chop',8,34,,{low:AIR,dn:.2,rch:[.4,0]}],jhp:['chop',8,34,,{low:AIR,dn:.35,rch:[.4,0]}],
+  fh:['crossA',4,40,,{low:['dive',10,31,37],rch:[.25,.2]}],bh:['swing',16,47,,{low:['low1',10,41,49],dn:.95,cr:1}],tc:['swing',20,47],td:['chop',12,40,,{low:['lun',12,52,68],rch:[.35,-.1]}],
   jmk:['jkick',6,30],k:['capo2',9,58],im:['crossB',2,42],rv:['crossB',4,42],n:['ren2',4,60,[0,1,2]],s1:['ren2',4,60,[0,1,2]],
   f:['chop',10,36,,{low:['dive',10,31,37],full:1,cr:1,rch:[.55,.55]}],d:['roar',28,100,,{low:['shuf',0,0,0],yaw:-.95,rch:[.75,-.45,-.75]}],b:['swing',14,47,,{pre:['under',4,34,.72],low:['under',34,49,62],dn:.35,cr:1}],
   s2:['ren2',4,60,[0,1,2],{pre:['dive',12,33,.8]}],s3:['chop',10,36,,{low:['dive',10,31,37],full:1,cr:1,rch:[.55,.55]}]},
  /* ツバキ */
  {l:['jabA',9,38],m:['maeL',5,50],h:['yoko',10,68],hp:['crossC',5,42],lk:['lowk',6,46],mk:['mae',6,50],clp:['crj',7,31],cmp:['crp',5,31],chp:['upper',5,34],
   dl:['lk1',10,34],dm:['lk3',4,30],dh:['lk2',4,44],fm:['axe',4,44,,{w:8}],jp:['jabA',10,36,,{low:AIR,dn:.55}],jmp:['crossC',6,38,,{low:AIR,dn:.6}],jhp:['crossA',4,40,,{low:AIR,dn:.85}],jl:['kneeU',14,40],
+  fh:['mae',6,50],bh:['kneeU',14,40],tc:['mawashi',24,62],
   jh:['jkick',4,30],jmk:['jkick',6,30],a:['jkick',6,30,,{hold:1,fold:1}],n:['yoko',10,68,[0,0,0,0,0,0,0]],f:['kneeU',10,44],d:['jkick',2,30,,{top2:1}],b:['slid',0,34,,{cr:1}],k:['capo2',9,58],
   im:['swing',4,47],rv:['swing',12,47],s1:['mae',6,50,[0,0,0,0,0,0,0]],s2:['capo2',9,58,[0,0,0,0,0,0],{whirl:1}],s3:['yoko',10,68]},
  /* ゴウザン */
  {l:['jabB',8,40],m:['crossC',5,42],h:['swing',4,47],hp:['push',8,46,,{low:['oi',4,29,50]}],lk:['lowk',6,46],mk:['maeL',5,50],clp:['crj',7,31],cmp:['crp',5,31],chp:['upper',5,34],
   dl:['lk1',10,34],dm:['swing',9,47,,{low:['low1',10,41,49],dn:.55,cr:1}],dh:['lk2',4,44],fm:['chop',2,40,,{low:['lun',12,52,68],rch:[.35,-.1]}],
   jp:['jabB',10,36,,{low:AIR,dn:.6}],jl:['jabB',10,36,,{low:AIR,dn:.75}],jmp:['crossC',6,38,,{low:AIR,dn:.7}],jhp:['chop',8,34,,{low:AIR,dn:.35,rch:[.4,0]}],jh:['chop',8,34,,{press:1}],jmk:['jkick',6,30],
+  fh:['push',8,46,,{bite:1}],bh:['push',8,46,,{low:['axe',14,64,84]}],tc:['chop1',14,44],
   n:['push',8,46,[0,0,0,0,0,0],{low:['oi',4,29,50]}],f:['push',8,46],d:['upper',5,34,,{top:1}],b:['chop',2,40,,{low:['axe',4,30,44],rch:[.1,-.35],cr:1}],k:['swing',4,47,,{lar:1,hold:1}],im:['crossB',2,42],rv:['crossB',4,42],
   s1:['swing',4,47,,{lar:1,hold:1}],s2:['chop',2,40,,{low:['axe',4,30,44],rch:[.1,-.35],cr:1,hold:1}],s3:['push',8,46]},
  /* ワダツ：tail＝体を1回まわして しっぽで打つ [腰の沈み, しっぽの上げ下げ, ふみこみ]／bite＝口で かむ・水をはく */
  {l:['jabB',8,40],m:['crossC',5,42],h:['swing',4,47,,{tail:[.35,.10,.55,.40]}],hp:['push',8,46,,{bite:1}],lk:['lowk',6,46],mk:['maeL',5,50],clp:['crj',7,31],cmp:['crp',5,31],chp:['upper',5,34],
   dl:['lk1',10,34],dm:['swing',9,47,,{low:['low1',10,41,49],dn:.55,cr:1}],dh:['swing',4,47,,{tail:[1,-.34,.52,-.42],cr:1}],fm:['chop',2,40,,{low:['lun',12,52,68],rch:[.35,-.1]}],
   jp:['jabB',10,36,,{low:AIR,dn:.6}],jl:['jabB',10,36,,{low:AIR,dn:.75}],jmp:['crossC',6,38,,{low:AIR,dn:.7}],jh:['chop',8,34,,{low:AIR,dn:.2,rch:[.4,0]}],jhp:['chop',8,34,,{low:AIR,dn:.35,rch:[.4,0]}],jmk:['jkick',6,30],
+  fh:['push',8,46,,{bite:1}],bh:['swing',4,47,,{tail:[.45,.80,.36,.31]}],tc:['swing',4,47,,{tail:[.40,.05,.35,.20]}],
   n:['push',8,46,,{spit:1}],f:['push',8,46,,{spit:2,cr:1}],s1:['push',8,46,,{spit:2,hold:1}],d:['swing',4,47,,{tail:[.55,.85,.36,.31]}],b:['swing',4,47,,{tail:[1,-.34,.66,-.42],cr:1}],k:['swing',4,47,,{tail:[.45,.05,.28,.34]}],
   im:['crossB',2,42],rv:['crossB',4,42],s2:['swing',4,47,,{tail:[.55,.0,.42,.20]}],s3:['push',8,46]},
  /* ゲンサイ：手のひらと 手刀。大ぶりは しない */
  {l:['jabA',8,40],m:['push',8,46],h:['chop1',8,44],hp:['oi',4,50],lk:['lowk',6,46],mk:['mae',6,50],clp:['crj',7,31],cmp:['crp',5,31],chp:['upper',5,34],
   dl:['lk1',10,34],dm:['lk3',4,40],dh:['lk2',4,44],fm:['chop',8,44],jp:['jabB',10,36,,{low:AIR,dn:.6}],jl:['under',10,34,,{low:AIR}],jmp:['crossC',6,38,,{low:AIR,dn:.7}],jhp:['chop',8,34,,{low:AIR,dn:.35,rch:[.4,0]}],jh:['jkick',6,30],jmk:['jkick',6,30],
+  fh:['push',8,46,,{low:['lun',12,52,68]}],bh:['oi',10,50,,{pre:['par',10,40,.6]}],tc:['gyaku',14,31],
   n:['gyaku',5,50],d:['upper',5,34,,{top:1}],f:['chop',8,44],k:['mae',6,50],im:['crossB',2,42],rv:['crossB',4,42],
   s1:['ren',6,48,[0,1,0,1,0]],s2:['push',8,46],s3:['push',8,46]},
  /* コハク：som＝体ごとの 宙返り（1 前まわり・-1 後ろまわり）、slip＝低く すりぬけてから 打つ */
  {l:['jabA',9,38],m:['crossC',5,42],h:['swing',4,47,,{tail:[.35,.10,.30,.40]}],hp:['swing',9,47],lk:['lowk',6,46],mk:['mae',6,50],clp:['crj',7,31],cmp:['crp',5,31],chp:['upper',5,34],
   dl:['lk1',10,34],dm:['swing',9,47,,{low:['low1',10,41,49],dn:.55,cr:1}],dh:['swing',4,47,,{tail:[1,-.34,.30,-.42],cr:1}],fm:['axe',4,44,,{w:8}],
   jp:['jabA',10,36,,{low:AIR,dn:.6}],jl:['jabA',10,36,,{low:AIR,dn:.75}],jmp:['crossC',6,38,,{low:AIR,dn:.7}],jh:['chop',8,34,,{low:AIR,dn:.2,rch:[.4,0]}],jhp:['chop',8,34,,{low:AIR,dn:.35,rch:[.4,0]}],jmk:['jkick',6,30],
+  fh:['swing',4,47,[0,0],{tail:[.35,.10,.30,.40]}],bh:['crossA',4,42,,{low:['hop',10,40,60]}],tc:['swing',20,47],td:['jkick',8,30,,{top2:1}],
   n:['push',8,46],f:['swing',9,47,,{slip:1}],d:['jkick',2,30,,{som:-1}],b:['swing',4,47,,{tail:[1,-.34,.45,-.42],cr:1}],k:['axe',4,44,,{som:1}],im:['crossB',2,42],rv:['crossB',4,42],
   s1:['ren2',4,60,[0,1,2]],s2:['push',8,46,,{low:['oi',4,29,50]}],s3:['chop',10,36,,{low:['dive',10,31,37],full:1,cr:1,rch:[.55,.55]}]}];
 /* しっぽ技：[回る角度, しっぽを ぴんと のばす強さ0〜1, 上げ下げ, ふみこみ]。当たる瞬間に 半回転＝しっぽが 相手を向く */
