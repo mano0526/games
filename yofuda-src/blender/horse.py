@@ -100,7 +100,7 @@ g+=[(-.077,.0033),(-.082,.0024),(-.083,.0021)];D.append(lathe(g,'brass'))
 D.append(lathe([(-.083,.0021),(-.088,.0023),(-.120,.0019),(-.128,.0016)],'black'))
 for i in range(4):
     a=i*math.pi/2;u=V((0,math.cos(a),math.sin(a)));pts=[(-.113,.0012),(-.121,.0170),(-.141,.0190),(-.149,.0150),(-.147,.0008)]
-    me=bpy.data.meshes.new('f');me.from_pydata([(x,*(u*r).yz) for x,r in pts],[],[tuple(range(5))]);o=bpy.data.objects.new('f',me);bpy.context.collection.objects.link(o);bpy.context.view_layer.objects.active=o;q=o.modifiers.new('s','SOLIDIFY');q.thickness=.0004;q.offset=0;D.append(fin(o,'flight'))
+    me=bpy.data.meshes.new('f');me.from_pydata([(x,*(u*r).yz) for x,r in pts],[],[tuple(range(5))]);o=bpy.data.objects.new('f',me);bpy.context.collection.objects.link(o);bpy.context.view_layer.objects.active=o;q=o.modifiers.new('s','SOLIDIFY');q.thickness=.0011;q.offset=0;D.append(fin(o,'flight'))
 dd=join(D,'dart')
 for o in(hh,dd):print(o.name,sum(len(p.vertices)-2 for p in o.data.polygons))
 if pv:
