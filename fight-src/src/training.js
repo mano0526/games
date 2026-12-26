@@ -15,8 +15,9 @@ function repeat(G){const p=G.f[1],o=G.f[0],L_=amList(p.c),k=L_[tr.am%L_.length],
   if(dr.q.length)return fx(dr.q.shift());
   if(dr.j&&(p.st==='jump'||p.st==='pre')){if(p.st==='jump'&&p.vy<-69){dr.j=0;return K3}return p.st==='pre'?fx(U|F):0}dr.j=0;
   // 自分も 相手も 落ち着いてから 次を 出す。遠ければ その技が とどく所まで 歩いて くる
-  if(!isFree(p)||!isFree(o)&&o.st!=='jump'){dr.w=0;dr.n=0;return 0}if(dr.w<18){dr.w++;return 0}
-  const M=CH[p.c].mv[k],far=k==='th'?720:k==='jh'?jumpGap(p.c)+60:M.proj||M.beam?2600:M.gr?Math.max(700,M.gr[0]-250):Math.max(850,(M.box?M.box[1]:900)+(M.mv?M.mv[2]*(M.mv[1]-M.mv[0])*.6:0)-150);
+  if(!isFree(p)||!isFree(o)&&o.st!=='jump'){dr.w=0;dr.n=0;return 0}if(dr.w<18){dr.w++;return 0}if(CH[p.c].mv[k]?.proj&&G.pr.some(q=>q.o===1))return 0;   // 前の 弾が 消えるまで まつ
+ 
+  const M=CH[p.c].mv[k],far=k==='th'?720:k==='jh'?jumpGap(p.c)+60:M.proj?.stop?M.proj.v*M.proj.stop+500:M.proj||M.beam?2600:M.gr?Math.max(700,M.gr[0]-250):Math.max(850,(M.box?M.box[1]:900)+(M.mv?M.mv[2]*(M.mv[1]-M.mv[0])*.6:0)-150);
   // 近づいても へらない（体が ふれた・壁ぎわ）なら そこから 出す。歩いた 向きが 技の入力に まざらないよう、少し 手を はなしてから
   dr.s=Math.abs(d-dr.ld)<3?dr.s+1:0;dr.ld=d;if(!dr.n){if(d>far&&dr.s<4)return fw;if(k==='jh'&&d<far-260&&dr.s<4)return fw===L?R:L}if(dr.n++<15)return 0;dr.w=0;dr.n=0;dr.s=0;
   if(k==='jh'){dr.j=1;return fx(U|F)}

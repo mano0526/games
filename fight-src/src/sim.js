@@ -258,7 +258,7 @@ const SCALE=[100,100,80,70,60,50,40,30,20,10];
 const ROUTE={l:['l','l','f_l'],m:['m','dm','f'],h:['h','f','s1']};      // アシスト（おしながら連打）の れんぞく技
 
 const nf=(c,x,f)=>({c,x,y:0,vx:0,vy:0,f,hp:CH[c].hp,dg:DMAX,bo:0,st:'idle',t:0,mv:'',n:0,hitn:0,conn:0,stun:0,jd:0,cmb:0,jug:0,
-  buf:'',bk:0,kp5:-99,bd:0,bt:0,bas:0,prev:0,used:0,dealt:0,lh:-999,pw:100,arm:0,rb:0,cv:0,rt:'',ri:0,rq:0,h:[],dt:0,dd:0,ps:0,pt:0,lo:0,aid:0,la:0,an:0,ex:100,ti:0,sl:1,lr:0,gk:'',cd:0,cu:0});
+  buf:'',bk:0,mz:-99,kp5:-99,bd:0,bt:0,bas:0,prev:0,used:0,dealt:0,lh:-999,pw:100,arm:0,rb:0,cv:0,rt:'',ri:0,rq:0,h:[],dt:0,dd:0,ps:0,pt:0,lo:0,aid:0,la:0,an:0,ex:100,ti:0,sl:1,lr:0,gk:'',cd:0,cu:0});
 export const TC={hp:1,dg:1,sg:1,ct:0}; // 練習の設定：体力を もどす／気力へらない／超必殺ゲージ満タン／ct 0ふつう 1カウンター 2スキに命中
 export function newMatch(c0,c1,need=2,training=0,md=[1,1],o=null){const S={fr:0,need,tr:training?1:0,tc:{...TC},md:[...md],win:[0,0],rd:0,ev:[],f:[],sg:[0,0],id:1};S.cs=[c0,c1];S.atk=[100,100];S.df=[100,100];if(o?.fes)S.fes=o.fes;if(o?.atk){S.atk=[...o.atk];S.df=[...o.df];S.sg=[...o.sg]}if(o?.bn)S.bn=o.bn.map(q=>{const r={};for(const k of q)r[k]=1;return r});round(S);if(o?.hp)S.f.forEach((p,i)=>p.hp=Math.max(1,Math.floor(CH[p.c].hp*o.hp[i]/100)));return S}
 /* ───── お祭りルール：ラウンドごとに お題が変わる（種 S.fes と 何ラウンド目かで 決まる。同じ お題は つづかない） ───── */
@@ -294,11 +294,12 @@ export const tot=p=>{const m=CH[p.c].mv[p.mv];return m.su+m.ac+m.re};
 
 /* 向きの入力を 前=6 後=4 下=2 のテンキーで おぼえ、コマンドを読む */
 const pad=(i,f)=>{const x=(i&R?1:0)-(i&L?1:0),y=(i&U?1:0)-(i&D?1:0);return 5+x*f+y*3};
-function motion(h,fr,sa){const has=(seq,win)=>{let k=seq.length-1;for(let i=h.length-1;i>=0&&k>=0;i--){if(fr-h[i][1]>win&&i<h.length-1)break;if(seq[k]===h[i][0])k--}return k<0};
-  if(sa&&has([2,3,6,2,3,6],34))return'S1';if(sa&&has([2,1,4,2,1,4],34))return'S2';
-  const q=has([2,3,6],16);if(has([6,2,3],20)){/* 前へ 歩いて、手を はなして、2 3 6 → 昇竜でなく 波動。最後が 6 で、2の前に 7コマ いじょう 手を はなしていたら */
+/* 時間は「その向きに 入れた 時」から 数える。ただし hold なら、はじめの 1つだけは「はなした 時」から（歩きながらの 昇竜・しゃがみからの 波動） */
+function motion(h,fr,sa){/* sa＝クラシック。モダンでは 甘く しない（しゃがみから 歩いて なぐるだけで 波動が 出てしまう） */const has=(seq,win,hold)=>{let k=seq.length-1;for(let i=h.length-1;i>=0&&k>=0;i--){const t=hold&&!k&&i<h.length-1?h[i+1][1]:h[i][1];if(fr-t>win&&i<h.length-1)break;if(seq[k]===h[i][0])k--}return k<0};
+  if(sa&&has([2,3,6,2,3,6],34,1))return'S1';if(sa&&has([2,1,4,2,1,4],34,1))return'S2';
+  const q=has([2,3,6],16,sa);if(has([6,2,3],20)){/* 前へ 歩いて、手を はなして、2 3 6 → 昇竜でなく 波動。最後が 6 で、2の前に 7コマ いじょう 手を はなしていたら */
     let i=h.length-1;while(i>0&&h[i][0]!==2)i--;if(!(q&&h[h.length-1][0]===6&&i>0&&h[i-1][0]===5&&h[i][1]-h[i-1][1]>=7))return'd'}
-  if(q)return'n';if(has([2,1,4],16))return'f';return''}
+  if(h.length&&h[h.length-1][0]===3&&has([6,2,3],20,sa))return'd';if(q)return'n';if(has([2,1,4],16,sa))return'f';return''}
 // クラシックの ボタン→技
 const STD={lp:'l',mp:'m',hp:'hp',lk:'lk',mk:'mk',hk:'h'},CRO={lp:'clp',mp:'cmp',hp:'chp',lk:'dl',mk:'dm',hk:'dh'},AIR={lp:'jp',mp:'jmp',hp:'jhp',lk:'jl',mk:'jmk',hk:'jh',l:'jl',m:'jh',h:'jh',sk:'jh'};
 
@@ -315,11 +316,12 @@ function act(S,i,cancel){const p=S.f[i],b=p.buf,dir=p.bd,fwd=p.f>0?R:L,bk=p.f>0?
   if(b==='sa'){const lv=p.sl;if(S.sg[i]>=lv*SLV||S.tr&&S.tc.sg){start(S,i,'s'+lv);return true}if(!S.md[i])p.bk={1:'n',2:'f',3:'k'}[lv];p.buf=S.md[i]?'sp':'h'}
   const sk=b==='sk';if(sk){p.buf=p.bas?'od':'sp';p.bk='k'}
   if(p.buf==='sp'||p.buf==='od'||p.bk){let k=p.bk||(dir&D?'d':dir&fwd?'f':dir&bk?'b':'n'),s=p.bk&&!sk?(p.buf[0]==='m'?'':p.buf[0]==='o'?'':p.buf[0]):'';
-    const c=CH[p.c].mv[k];if(c.proj&&S.pr.some(q=>q.o===i)){p.buf='';return false}
+    const c=CH[p.c].mv[k];if(c.proj&&S.pr.some(q=>q.o===i)){   // 自分の 弾が まだ ある：コマンドなら ふつうの 攻撃が 出る（本家と 同じ）。ワンボタンなら「まだ」の 合図。だまって 消さない
+      p.bk='';if(cancel){p.buf='';return false}const nb=S.md[i]?/^[lmh]$/.test(b)?(dir&D?'d':'')+b:'':(dir&D?CRO:STD)[STD[b]?b:'mp'];if(nb){start(S,i,nb);return true}p.buf='';ev(S,'no',{i,x:p.x+p.f*300,y:1150,w:0});return false}
     if(p.buf==='od'&&can(p,1)){pay(S,i,2*BAR);s='o'}else if(s==='od'||s==='sp')s='';
     start(S,i,s?k+'_'+s:k,{pw:p.bk&&!sk?100:80});return true}
   if(cancel)return false;
-  if(b==='im'){if(can(p,BAR)){pay(S,i,BAR);start(S,i,'im');return true}p.buf='';return false}
+  if(b==='im'){if(can(p,BAR)){pay(S,i,BAR);start(S,i,'im');return true}p.buf='';if(!cancel)ev(S,'no',{i,x:p.x+p.f*300,y:1150,w:1});return false}
   if(b==='th'){p.buf='';p.conn=0;p.vx=0;set(p,'throw');ev(S,'sw',{i,mv:'th'});return true}
   if(STD[b]){start(S,i,b==='mp'&&dir&fwd&&!(dir&D)&&p.st!=='rush'?'fm':(dir&D?CRO:STD)[b]);return true}
   if(b==='l'||b==='m'||b==='h'){if(p.bas){p.rt=b;p.ri=0;start(S,i,b,{keep:1})}else start(S,i,b==='m'&&dir&fwd&&!(dir&D)&&p.st!=='rush'?'fm':(dir&D?'d':'')+b);return true}
@@ -528,9 +530,10 @@ function read(S,i,inp){const p=S.f[i],e=inp&~p.prev,fw=p.f>0?R:L;p.dt=e;p.prev=i
   }else{const P=e&(P1|P2|P3),K=e&(K1|K2|K3),two=v=>(v&-v)!==v;
     if(e&IM||(e&(P3|K3))&&(inp&P3)&&(inp&K3))b='im';
     else if(e&TH||(e&(P1|K1))&&(inp&P1)&&(inp&K1))b='th';
-    else if(P||K){const m=motion(h,S.fr,1);b=P?(P&P3?'hp':P&P2?'mp':'lp'):K&K3?'hk':K&K2?'mk':'lk';
+    else if(P||K){let m=motion(h,S.fr,1);if(m[0]==='S'&&!(p.st==='atk'&&p.conn)){const g=h.filter(q=>q[1]>p.mz);m=motion(g,S.fr,1)}   // 前の 必殺技で 使った 入力は、超必殺に 数えない（波動を 2回 つづけただけで 出ていた）。必殺→超必殺の つなぎは そのまま
+      b=P?(P&P3?'hp':P&P2?'mp':'lp'):K&K3?'hk':K&K2?'mk':'lk';
       if(m==='S1'){b='sa';sl=P?1:3}else if(m==='S2'&&P){b='sa';sl=2}
-      else{const q=m==='S2'?'f':m;bk=P?q:({n:'k',f:'b'})[q]||'';if(bk&&two(P?inp&(P1|P2|P3):inp&(K1|K2|K3)))b='od'}}}
+      else{const q=m==='S2'?'f':m;bk=P?q:({n:'k',f:'b'})[q]||'';if(bk&&two(P?inp&(P1|P2|P3):inp&(K1|K2|K3)))b='od'}if(b==='sa'||bk)p.mz=S.fr}}
   if(S.md[i]&&e&(P1|P3))p.kp5=S.fr;
   if(b){p.buf=b;p.bd=inp&15;p.bt=b==='th'?5:8;p.bas=S.md[i]&&inp&AS?1:0;p.bk=bk;p.sl=sl}}
 
