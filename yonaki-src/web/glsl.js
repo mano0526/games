@@ -185,7 +185,7 @@ void main(){
  alb*=mix(1.,wv.b*2.,uWv.z);{float k=clamp(cav,.0,1.6);ao=mix(1.,mix(.42,1.,smoothstep(.35,1.05,k)),clamp(uM.w,0.,1.));alb*=1.+.10*(k-1.);}
 #endif
 #ifdef LMAP
- vec3 mk=texture(tMk,vLm).rgb;alb=mix(alb,uWc,mk.g*uK.y);alb=mix(alb,uDc,min(mk.r*uK.x*1.3,1.));alb=mix(alb,uDc,mk.b*uK.x*.34);ro=clamp(ro+mk.r*uK.x*.18-mk.g*uK.y*.10,.03,1.);
+ vec3 mk=texture(tMk,vLm).rgb;/* ご飯の台の うら：台が ある つもりで 計算した 汚れが、買う前は 茶色い 四角に 見えた */if(vP.x<-2.40&&vP.y<1.06&&vP.z>-1.25&&vP.z<-.10)mk*=.12;alb=mix(alb,uWc,mk.g*uK.y);alb=mix(alb,uDc,min(mk.r*uK.x*1.3,1.));alb=mix(alb,uDc,mk.b*uK.x*.34);ro=clamp(ro+mk.r*uK.x*.18-mk.g*uK.y*.10,.03,1.);
 #endif
 #if defined(VCOL)&&!defined(PV)
  alb*=vCol;
