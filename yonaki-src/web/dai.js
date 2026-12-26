@@ -20,7 +20,7 @@ export const NM=n=>['初代','二代目','三代目','四代目','五代目','�
 export function eras(s){const L=Object.keys(ERA).filter(k=>k!==s.dai?.er);let h=((s.st0||1)*7919+gen(s)*104729+(s.seed0||1))>>>0;while(L.length>3){h=Math.imul(h^h>>>15,0x2c1b3c6d)>>>0;L.splice(h%L.length,1)}return L}
 export const kdLeft=s=>Object.keys(KD).filter(k=>!(s.dai?.kd||[]).includes(k));
 // 新しい 代の 記録を つくる。f＝空の店（fresh0）
-export function make(s,f,er,k){if(!can(s)||!has(ERA,er)||k&&!has(KD,k))return null;const kd=[...(s.dai?.kd||[]),...(k?[k]:[])],o={...f,dai:{n:gen(s)+1,er,kd,d:(s.dai?.d||0)+s.day-1}};for(const q of kd){if(KD[q].m)o.money*=KD[q].m;if(KD[q].rep)o.rep=KD[q].rep;if(KD[q].arb)o.arb=[KD[q].arb]}
+export function make(s,f,er,k){if(!can(s)||!has(ERA,er)||k&&!has(KD,k))return null;const kd=[...(s.dai?.kd||[]),...(k?[k]:[])],o={...f,rl:s.rl,dai:{n:gen(s)+1,er,kd,d:(s.dai?.d||0)+s.day-1}};for(const q of kd){if(KD[q].m)o.money*=KD[q].m;if(KD[q].rep)o.rep=KD[q].rep;if(KD[q].arb)o.arb=[KD[q].arb]}
  // 筆の のれん・自家の 一杯・器は ゆずりうける
  for(const q of['art','own','uw','dg'])if(s[q])o[q]=JSON.parse(JSON.stringify(s[q]));return o}
 export function env(s,E){const D=s.dai;if(!D)return E;const o={...E},m=a=>{for(const q in a||{}){if(q==='t'){o.t={...o.t};for(const x in a.t)o.t[x]=(o.t[x]||1)*a.t[x]}else if(q==='strict'||q==='sc')o[q]=(o[q]||0)+a[q];else o[q]=(o[q]??1)*a[q]}};m(ERA[D.er]?.E);for(const k of D.kd||[])m(KD[k]?.E);o.strict=(o.strict||0)+Math.min(.25,.05*(D.n-2));o.f*=1+Math.min(.3,.06*(D.n-1));return o}

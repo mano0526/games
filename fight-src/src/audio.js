@@ -30,7 +30,7 @@ const smp=(k,t,g,r=1,to=musG)=>{const s=ac.createBufferSource(),a=ac.createGain(
 const SONG={},dcd={};let fxD=null,voD=null,voB=null,voO=0;
 // 中身（mp3）は 画面側の snddata.js から わたす。ここで 直接 読みこむと、画面なしの 試験（node）が 動かなくなる
 export const sndData=d=>{Object.assign(SONG,d.song);fxD=d.fx;voD=d.vo};
-const load=(k,i)=>dcd[k+i]||(dcd[k+i]=ac.decodeAudioData(SONG[k][i]().slice().buffer).then(b=>({b,o:cue(b)})));
+const load=(k,i)=>dcd[k+i]||(dcd[k+i]=SONG[k][i]().then(u=>ac.decodeAudioData(u.slice().buffer)).then(b=>({b,o:cue(b)})));
 let now_=null,heat=0;const stopS=(p,f)=>{const t=ac.currentTime;for(const[s,g]of p.n){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+f);s.stop(t+f+.05)}};
 export function song(k){if(mus.cur===k)return;mus.cur=k;kick_()}
 // 音が 出せるように なった後（最初の ひと押し）にも 呼ばれる。ほどき終わった時に もう ちがう曲なら 鳴らさない
@@ -82,7 +82,7 @@ let last={};
 // 録音の 効果音（sound/sfx.py が 1本に まとめた物）を 切り出して 鳴らす。同じ物は 続けて 選ばず、高さも 少し ゆらす。ほどき終わる前と 表に ない音は F（計算の音）
 let fxB=null,fxO=0;const NM={fall:.04,step:.08,hit1:.05,hit2:.04,block:.05,sw0:.07,sw1:.06},was={};
 const cue=b=>{const d=b.getChannelData(0),n=b.sampleRate*.095|0;let m=0,j=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));while(j<n&&Math.abs(d[j])<m*.6)j++;return(j+2)/b.sampleRate+.05};
-const loadFx=()=>{voD&&ac.decodeAudioData(voD().slice().buffer).then(b=>{voO=cue(b)-.05;voB=b}).catch(()=>{});return fxD&&ac.decodeAudioData(fxD().slice().buffer).then(b=>{fxO=cue(b)-.05;fxB=b}).catch(()=>{})};
+const loadFx=()=>{voD&&voD().then(u=>ac.decodeAudioData(u.slice().buffer)).then(b=>{voO=cue(b)-.05;voB=b}).catch(()=>{});return fxD&&ac.decodeAudioData(fxD().slice().buffer).then(b=>{fxO=cue(b)-.05;fxB=b}).catch(()=>{})};
 const rec=(k,t,g=1,r=1)=>{const L=FXM[k],n=L.length;let i=Math.random()*n|0;if(n>1&&i===was[k])i=(i+1)%n;was[k]=i;const s=ac.createBufferSource(),a=ac.createGain();s.buffer=fxB;s.playbackRate.value=r*(1+(Math.random()*2-1)*(NM[k]||0));a.gain.value=g*FXG;s.connect(a);a.connect(master);s.start(t,fxO+L[i][0],L[i][1])},FXG=1.0;
 export function play(k,...a){if(!ac||!snd.on||ac.state!=='running')return;const t=ac.currentTime;if(t-(last[k]||0)<.03)return;last[k]=t;const q=k==='sw'?'sw'+(a[0]?1:0):k;fxB&&FXM[q]?rec(q,t+.001,k==='step'?.4:1):F[k]?.(t+.001,...a)}
 

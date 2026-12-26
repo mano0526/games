@@ -17,6 +17,6 @@ with sync_playwright() as p:
             if g.query_selector('#ui .rz'): break
         g.wait_for_timeout(2300)
     g.evaluate("__sv.start(0)"); ok('88%で 出港', D().endswith(',88'), D()); end(2, 'clear', True); ok('成功で 上がる', J()['hz'] == 98, J()['hz']); shot('2')
-    g.evaluate("__sv.start(0)"); ok('つぎは 98%', D().endswith(',98'), D()); end(0, 'time', False); ok('1回目の 失敗は −6', J()['hz'] == 92, J()['hz']); shot('3'); g.evaluate("()=>document.querySelector('#e').click()"); ok('おだやかに して 続ける', J()['hz'] == 70 and D().endswith(',70'), (J()['hz'], D())); end(0, 'time', False); ok('1回目から やり直して 失敗は −6', J()['hz'] == 64)
+    g.evaluate("__sv.start(0)"); ok('つぎは 98%', D().endswith(',98'), D()); end(0, 'time', False); ok('1回目の 失敗は −6', J()['hz'] == 92, J()['hz']); shot('3'); g.evaluate("()=>document.querySelector('#e').click()"); ok('おだやかに して 出港の 用意へ', J()['hz'] == 70, (J()['hz'], D())); end(0, 'time', False); ok('1回目から やり直して 失敗は −6', J()['hz'] == 64)
     g.evaluate("()=>{__sv.title();document.querySelector('#pr').click();[...document.querySelectorAll('.tb button')][3].click();document.querySelector('#d2').click()}"); g.evaluate("__sv.start(0)"); ok('自分で えらべる', D() == '3,3,3,3', D()); end(2, 'clear', True); ok('その時は 数字が 動かない', J()['hz'] == 64 and not g.query_selector('#hzn'), J()['hz'])
     g.evaluate("()=>{__sv.title();document.querySelector('#pr').click();[...document.querySelectorAll('.tb button')][3].click();document.querySelector('#dh').click()}"); ok('数字に もどせる', J('sv_pick')['lv'] == [3, 3, 3, 3, 64], J('sv_pick')['lv']); print(errs[:4]); b.close()

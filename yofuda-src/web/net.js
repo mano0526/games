@@ -1,7 +1,7 @@
 // オンライン：部屋・つなぐ仕組み（WebRTC。だめなら Firebase で 中継）・声。決まりは 部屋主の Host だけが 動かし、ほかの人には その人に 見える物だけ 送る
 // 中継サーバーの 置き場は np/yofuda/r/{コード}/ の下だけ
 import {T} from './gfx.js';import {CAST} from './folk.js';import {RATE} from './save.js';import {el,esc,$} from './ui.js';import {num} from './show.js';
-export const NETV=4,MAXN=6,LIMIT=35;
+export const NETV=5,MAXN=6,LIMIT=35;
 export const clean=(s,n=10)=>String(s??'').replace(/[<>&"'`\\\u0000-\u001f]/g,'').trim().slice(0,n);
 const wash=x=>typeof x==='string'?x.replace(/[<>&"'`]/g,'').slice(0,80):Array.isArray(x)?x.slice(0,400).map(wash):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).slice(0,60).map(([k,v])=>[wash(k),wash(v)])):typeof x==='number'||typeof x==='boolean'?x:null;
 // 個室の 仕切り x=−3.7。出入口は z −1.55〜−0.55
@@ -121,4 +121,4 @@ export class Room{
   if(A.mode==='play'&&A.ui.key&&A.left>0){A.left-=dt;const p=A.ui.pan;if(p){let t=$('.tl',p);if(!t){t=el('<div class="gu tl"></div>');p.prepend(t)}const s='のこり '+Math.ceil(A.left)+'秒';if(t.textContent!==s){t.textContent=s;t.style.color=A.left<8?'#ff8f7d':'';if(A.left<6)A.au.play('tick')}}}
   if((this.vt=(this.vt||0)-dt)<0){this.vt=1;const ids=this.net.host?[...this.M.keys()]:(this.rl||[]).map(p=>p.id).filter(i=>i!==this.net.me);for(const id of ids)this.vo.peer(id);for(const id of[...this.vo.P.keys()])if(!ids.includes(id))this.vo.drop(id)}this.vo.tick()}
 }
-function o_(o,k,x){if(k==='kind')o.kind=['poker','chin','yacht','mahjong','bj'][x]||'poker';else o[k]=x}
+function o_(o,k,x){if(k==='kind')o.kind=['poker','chin','yacht','mahjong','bj','ind','roul'][x]||'poker';else o[k]=x}
