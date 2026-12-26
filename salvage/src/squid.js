@@ -43,7 +43,7 @@ function inkShade(m, lv) {
  float sw=.5+.5*sin(an*2.+y*9.+uT*.5+sin(y*17.-uT*.7)*1.3); float k=mix(1.25,.30,smoothstep(.25,1.,fc))*mix(.62,1.12,y)*mix(.80,1.18,sw); k+=.95*smoothstep(.035,.0,top);
  float b=0.; for(int i=0;i<2;i++){ float n=i==0?9.:15.; vec2 g=vec2((an/6.2832+.5)*n, y*n*.55-uT*(i==0?.30:.18)*n*.25); vec2 c=floor(g),f=fract(g)-.5; c.x=mod(c.x,n); float h=th(c+float(i)*7.); vec2 o=vec2(h-.5,fract(h*7.7)-.5)*.5; float r=.10+.13*fract(h*3.3),d=length(f-o); b+=step(.55,h)*(smoothstep(r,r*.75,d)-.65*smoothstep(r*.75,r*.4,d)); } k+=b*.75; totalEmissiveRadiance*=k; diffuseColor.rgb*=.6+.5*k; }`); };
 }
-const HO_ = { gglass: 1, paper: 1, glow: 1, lamp: 1, dial: 1, tankglass: 1, fglass: 1 };
+const HO_ = { ember: 1, gglass: 1, paper: 1, glow: 1, lamp: 1, dial: 1, tankglass: 1, fglass: 1 };
 export function gearG(n, sh = true, lv = 0, ho = 0) { const g = new T.Group(); for (const q of A.gear[n]) { const m = new T.Mesh(q, gmat(q.userData.mat, lv, ho && !HO_[q.userData.mat])); m.castShadow = sh && !['glow', 'tankglass', 'fglass', 'lamp', 'roe'].includes(q.userData.mat); m.receiveShadow = true; m.name = q.userData.mat; m.frustumCulled = false; g.add(m); } return g; }
 export const CREW = [{ n: 'ナギ', c: [1.25, .80, .10], s: [1, 1], acc: 'lamp' }, { n: 'イサリ', c: [1.15, .22, .07], s: [1.10, 1.07], acc: 'goggle' }, { n: 'ミオ', c: [.22, .52, .62], s: [.92, .94], acc: 'band' }, { n: 'トモ', c: [.40, .48, .16], s: [1.03, .98], acc: 'both' }];
 const RP = .86; // ローラーを 床に つけた かたむき
