@@ -21,13 +21,14 @@ def emit(P,N,U,C,A,F):
     lo=P.min(0);hi=P.max(0);I=F.astype('<u4').ravel()
     return dict(p=wr(P.ravel()),n=wr(n.ravel()),u=wr(U.astype('<f4').ravel()),c=wr(c.ravel()),a=wr(a.ravel()),i=wr(I),lo=lo.round(2).tolist(),hi=hi.round(2).tolist())
 tot=0
-for gl,L in ((0,W.st),(1,W.gl),(2,W.gr)):
+for gl,L in ((0,W.st),(1,W.gl),(2,W.gr),(3,W.fo)):
     D={}
     for m in L:
         P=m.fin()[0];c=(P.min(0)+P.max(0))/2;D.setdefault((int(c[0]//CELL),int(c[2]//CELL)),[]).append(m)
     for k,ms in sorted(D.items()): x=pack(ms);e=emit(*x);e['g']=gl;J['cell'].append(e);tot+=len(x[5])
-for n,m in W.pr.items(): J['proto'][n]=[emit(*m.fin()),emit(*W.pg[n].fin()) if n in W.pg else None];print(' ',n,m.tris,'x',len(W.ins.get(n,[])))
+for n,m in W.pr.items(): J['proto'][n]=[emit(*m.fin()) if m.n else None,emit(*W.pg[n].fin()) if n in W.pg else None,emit(*W.pf[n].fin()) if n in W.pf else None,W.flag.get(n,{})];print(' ',n,m.tris,'x',len(W.ins.get(n,[])))
 for n,l in W.ins.items():
     if l: J['inst'][n]=wr(np.array(l,'<f4').ravel())
+for n,a in W.bufs.items(): J[n]=wr(a)
 J['bulbs']=wr(np.array(W.bulbs or [[0]*7],'<f4').ravel())
-open(O+'/w.bin','wb').write(b''.join(buf));json.dump(J,open(O+'/w.json','w'),separators=(',',':'));print('動かない物',tot,'三角',off/1e6,'MB 電球',len(W.bulbs),'灯り',len(W.lights),round(time.time()-t0,1),'秒')
+open(O+'/w.bin','wb').write(b''.join(buf));json.dump(J,open(O+'/w.json','w'),separators=(',',':'),default=lambda o:o.tolist());print('動かない物',tot,'三角',off/1e6,'MB 電球',len(W.bulbs),'灯り',len(W.lights),round(time.time()-t0,1),'秒')

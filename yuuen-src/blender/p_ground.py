@@ -66,6 +66,9 @@ def make(W):
     split(W,g);W.cbox(-104.1,32,.15,68.5,-3,1.3,k=1);W.cbox(-99,-36.2,5.2,.12,-3,1.1,k=1)
     # 高さの表（1m）
     xs=np.arange(-112,121);zs=np.arange(-112,113);X,Z=np.meshgrid(xs,zs);h=H(X.ravel(),Z.ravel()).reshape(X.shape);W.meta['hm']=dict(x0=-112,z0=-112,nx=len(xs),nz=len(zs),h=np.round(h*50).astype(int).ravel().tolist())
+    # 足もとの 種類（.5m）：0 舗装 1 草 2 砂 3 板 4 アスファルト 9 園の外
+    xs=np.arange(-112,121,.5);zs=np.arange(-112,113,.5);X,Z=[a.ravel() for a in np.meshgrid(xs,zs)];k=np.full(len(X),9,'u1');k[contains_xy(LAND,X,Z)]=1;k[(Z<-33)&(X<shore(Z)+4.5+1.5*np.sin(Z*.5))&(k==1)]=2;k[contains_xy(PAVE,X,Z)]=0;k[contains_xy(DECK,X,Z)]=3;k[contains_xy(KART,X,Z)]=4;k[H(X,Z)<-2.6]=9
+    W.bufs['mask']=k;W.meta['mask']=dict(x0=-112,z0=-112,nx=len(xs),nz=len(zs),d=.5)
 def split(W,g): # 大きい物を 三角の 場所で ますに 分ける
     P,N,U,C,A,F=g.fin();c=P[F].mean(1);k=np.floor(c[:,0]/40).astype(int)*1000+np.floor(c[:,2]/40).astype(int)
     for q in np.unique(k):
@@ -78,6 +81,6 @@ def terrain(W,P,T_,dy,far=0):
     for kd,mt,col in (('sand',Mt('sand'),'#ffffff'),('grass',Mt('grass'),'#ffffff')):
         for q in np.unique(ps[kind==kd]):
             f=T_[(kind==kd)&(ps==q)];u,iv=np.unique(f,return_inverse=True);tint=np.ones((len(u),3))*(1. if not far else 1.);
-            if kd=='grass': t=np.clip(.5+.5*nz(x[u]*2,z[u]*2,5),0,1)[:,None];tint=np.array([.80,.92,.60])*(1-t)+np.array([1.02,1.0,.72])*t
-            if far and kd=='grass': tint=tint*np.array([.62,.80,.62])
+            if kd=='grass': t=np.clip(.5+.5*nz(x[u]*2,z[u]*2,5),0,1)[:,None];tint=np.array([.60,.90,.52])*(1-t)+np.array([.80,1.0,.58])*t
+            if far and kd=='grass': tint=tint*np.array([.50,.66,.52])
             m=M();m.raw(V[u],N[u],np.c_[x[u],z[u]]*mt.u,iv.reshape(-1,3),mt,col=tint);W.put(m,glass=2)

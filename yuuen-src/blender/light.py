@@ -10,11 +10,11 @@ def ad(P,I):
     global o
     V.append(P);F.append(I+o);o+=len(P)
 for c in J['cell']:
-    if c['g']!=1: ad(g(c['p'],'<f4',3),g(c['i'],'<u4',3).astype('i4'))
+    if c['g'] not in(1,3): ad(g(c['p'],'<f4',3),g(c['i'],'<u4',3).astype('i4'))
 SK={'gondola','rim','car','car0','bar'}|set(J.get('nolight',[]))
 for n,e in J['inst'].items():
     p=J['proto'][n][0]
-    if n in SK or p.get('sw'): continue
+    if n in SK or not p: continue
     P=g(p['p'],'<f4',3);I=g(p['i'],'<u4',3).astype('i4')
     if len(I)>6000: I=I[np.linalg.norm(np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]),axis=1)>2e-4]
     if not len(I): continue

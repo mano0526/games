@@ -65,7 +65,7 @@ void main(){vec3 p=position;vec3 n=aN.xyz;vC=aC;if(aC.r+aC.g+aC.b>2.98)vC.rgb*=u
 const tab=(n,a,t='float')=>`const ${t} ${n}[${a.length}]=${t}[${a.length}](${a.map(v=>Number(v).toFixed(3)).join(',')});`;
 export const SURF=`
 ${tab('UN',UND)}${tab('HG',HGT)}${tab('TI',TINT)}
-in vec3 vP,vN,vL;in vec2 vU;in vec4 vC;flat in vec4 vM;in float vE;layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;uniform float uDy;
+in vec3 vP,vN,vL;in vec2 vU;in vec4 vC;flat in vec4 vM;in float vE;layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;uniform float uDy;uniform sampler2D tSg;
 vec4 em_(int k){ // 光る 物の 組ごとの 光り方
  if(k==1)return vec4(vC.rgb*mix(.35,5.,uNi),1.);
  if(k==2){ // 観覧車の 帯：u＝角度、v＝半径
@@ -82,6 +82,7 @@ void main(){vec3 V=normalize(uCam-vP);float dist=length(uCam-vP);vec3 Ng=normali
  // 絵の 向き（接線）を その場で
  vec3 c1=cross(py,Ng),c2=cross(Ng,px);vec3 T=c1*dx.x+c2*dy.x,B=c1*dx.y+c2*dy.y;float iv=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));T*=iv;B*=iv;
  int ek=vM.z>=199.?int((vM.z-200.)/4.+.5):0;
+ vec4 sg=vec4(0.);if(ek==5){sg=texture(tSg,vU);if(sg.a<.35)discard;ek=0;L=9;ly=9.;}
  if(ek>0){vec4 e=em_(ek);o0=vec4(e.rgb,uDy);o1=vec4(oct(Ng),.5,(1.-uDy)*.5);
 #ifdef GLASS
   o0.a=1.;
@@ -104,6 +105,7 @@ void main(){vec3 V=normalize(uCam-vP);float dist=length(uCam-vP);vec3 Ng=normali
   du=0.;
 #endif
   al=mix(al,al*vec3(.62,.55,.46)+vec3(.012,.010,.007),du);ro=mix(ro,.92,du*.7);}
+ if(sg.a>0.){vec3 q=sg.rgb*sg.rgb;al=mix(q*mix(.85,1.08,mac),al*vec3(.8,.75,.65),smoothstep(.62,.78,m3.b*.5+m3.g*.5+a.g*.1)*.55*vC.a);nt.xy*=.35;ro=.5;me=0.;}
  float nz=sqrt(max(1.-dot(nt.xy,nt.xy),.02));vec3 N=normalize(T*nt.x+B*nt.y+Ng*nz);if(dot(N,V)<0.)N=normalize(N-V*dot(N,V)*1.02);
  // 遠くの 細かい でこぼこは ざらつきに かえる
  {vec3 q=dFdx(N),r=dFdy(N);ro=sqrt(clamp(ro*ro+min(dot(q,q)+dot(r,r),.4)*.45,0.,1.));}
@@ -111,7 +113,7 @@ void main(){vec3 V=normalize(uCam-vP);float dist=length(uCam-vP);vec3 Ng=normali
 #ifdef GROUND
  s.gl=1.;{float w=uWet*smoothstep(.46,.66,texture(tNz,vP.xz*.045+.2).r+(.35-a.a)*.25);s.al*=1.-.45*w;s.ro=mix(s.ro,.07,w);s.N=normalize(mix(N,Ng,w*.9));}
 #endif
- float sh=shadow(vP,Ng);vec3 c=light(s,V,sh);
+ float sh=shadow(vP,Ng);if(sg.a>0.)s.em=s.al*uNi*vC.r*2.2;vec3 c=light(s,V,sh);
 #ifdef GLASS
  float f=.04+.96*pow(1.-clamp(dot(s.N,V),0.,1.),5.);vec3 R=reflect(-V,Ng);vec4 va;vec3 vd;vol(vP,va,vd);vec3 e=env(R,.03)*mix(1.,va.a,.6);if(R.y<0.)e=mix(e,uBou*.3,smoothstep(0.,-.2,R.y));e+=spec(Ng,V,uSun,vec3(.04),.06)*uSunC*sh*.3+va.rgb*uLa*.05;float dirt=.03+.08*m3.g;o0=vec4(e*f+irr(Ng)*.02*dirt*va.a,clamp(f+dirt,0.,1.));return;
 #endif
@@ -119,6 +121,15 @@ void main(){vec3 V=normalize(uCam-vP);float dist=length(uCam-vP);vec3 Ng=normali
 export const FS=`${CONST}#define SHN 6
 #define POM 10
 ${LIB}${SURF}`;
+// 葉：板の絵（4×4ます）。N は 木の かたまりの 丸い向き、aC.a＝外がわほど 1
+export const FSL=`${CONST}#define SHN 4
+${LIB}
+in vec3 vP,vN,vL;in vec2 vU;in vec4 vC;flat in vec4 vM;in float vE;uniform sampler2D tLc,tLn;layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;
+void main(){float k=vM.x;vec2 g=(vec2(mod(k,4.),floor(k/4.+.01))+clamp(vU,.004,.996))*.25;vec4 c=texture(tLc,g);float a=(c.a-.42)/max(fwidth(c.a),.0001)+.5;if(a<.15+.7*ign(gl_FragCoord.xy))discard;
+ vec3 V=normalize(uCam-vP),n0=normalize(vN);vec3 px=dFdx(vP),py=dFdy(vP);vec3 Fg=normalize(cross(px,py));if(abs(dot(Fg,V))<.06+.16*ign(gl_FragCoord.xy+7.))discard;if(dot(Fg,V)<0.)Fg=-Fg;vec3 q=texture(tLn,g).xyz*2.-1.;vec2 dx=dFdx(vU),dy=dFdy(vU);vec3 T=normalize(px*dy.y-py*dx.y+1e-6),B=normalize(py*dx.x-px*dy.x+1e-6);vec3 N=normalize(mix(Fg,n0,.72)+(T*q.z+B*q.y)*.55);if(dot(N,V)<.02)N=normalize(N+V*(.04-dot(N,V)));
+ vec3 al=c.rgb*c.rgb*vC.rgb*vC.rgb*1.35;float m=texture(tNz,vP.xz*.05+vP.y*.03).r;al*=mix(vec3(.72,.80,.8),vec3(1.22,1.1,.95),m);float in_=vC.a;Sf s;s.P=vP;s.N=N;s.Ng=n0;s.al=clamp(al,0.,.9);s.ro=.52;s.me=0.;s.ao=mix(.28,1.,in_);s.em=vec3(0.);s.gl=0.;float sh=shadow(vP,n0);vec3 o=light(s,V,sh);
+ float tr=.30*clamp(-dot(N,uSun)*.8+.35,0.,1.)+.55*pow(clamp(dot(-V,uSun),0.,1.),4.);o+=al*vec3(1.5,1.6,.55)*uSunC*sh*tr*mix(.3,1.,in_)*.55;vec4 va;vec3 vd;vol(vP,va,vd);o+=al*vec3(1.2,1.2,.6)*va.rgb*uLa*.10;o0=vec4(o,uDy_);o1=vec4(oct(N),.6,sF*.49);}`.replace('uDy_','1.');
+export const FSLD=`${CONST}in vec2 vU;flat in vec4 vM;in vec4 vC;uniform sampler2D tLc;out vec4 o;void main(){float k=vM.x;vec2 g=(vec2(mod(k,4.),floor(k/4.+.01))+clamp(vU,.004,.996))*.25;if(texture(tLc,g).a<.4)discard;o=vec4(1.);}`;
 // 影だけ
 export const VSD=VS.replace('gl_Position=projectionMatrix*viewMatrix*w;','gl_Position=projectionMatrix*viewMatrix*w;');
 export const FSD=`${CONST}in vec4 vC;out vec4 o;void main(){o=vec4(1.);}`;

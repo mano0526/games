@@ -11,6 +11,7 @@ def basis(t,up=(0,1,0)): # t＝向き → 列が (右,上,前)
     if abs(t@up)>.999: up=np.array([1.,0,0])
     r=nrm(np.cross(up,t));return np.stack([r,np.cross(t,r),t],1)
 def hexc(c):
+    if isinstance(c,str) and len(c)==4: c='#'+''.join(k*2 for k in c[1:])
     if isinstance(c,str): c=[int(c[i:i+2],16)/255 for i in (1,3,5)]
     return np.asarray(c,float)
 class Mt: # 塗り方
