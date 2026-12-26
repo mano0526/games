@@ -7,7 +7,7 @@ import { mix, pctOf } from './diff.js'; import { kd, bo, bmu, GIA, kb, trail, Si
 const RING = 24, GAP = .1, LATE = .24, r3 = v => typeof v === 'number' ? Math.round(v * 1000) / 1000 : v, now = () => performance.now() / 1000;
 const Z = { mx: 0, mz: 0, fire: false, swim: false, jump: false, at: null };
 // 自分のキャラの できごと（どの端末からも 送る）／世界の できごと（部屋主だけ 送る）
-const OWN = new Set(['ink', 'fire', 'wind', 'dive', 'rise', 'plop', 'jump', 'land', 'roll', 'down', 'splash', 'revive', 'toss', 'blast', 'sp', 'spw', 'ray', 'whirl', 'slop', 'sig', 'tumb', 'gun', 'cleave', 'kas', 'gd', 'lob']);
+const OWN = new Set(['ink', 'fire', 'wind', 'dive', 'rise', 'plop', 'jump', 'land', 'roll', 'down', 'splash', 'revive', 'toss', 'blast', 'sp', 'spw', 'ray', 'whirl', 'slop', 'sig', 'tumb', 'gun', 'cleave', 'kas', 'gd', 'lob', 'mash', 'bonk', 'anc']);
 const WLD = new Set(['hit', 'clang', 'break', 'kill', 'boom', 'rope', 'pick', 'egg', 'throw', 'deliver', 'quota', 'snarl', 'bite', 'bell', 'rear', 'dash', 'thud', 'gurgle', 'fuse', 'spit', 'bash', 'slam', 'roar', 'tire', 'horde', 'big', 'boss', 'start', 'clear', 'tide', 'gone', 'foam', 'gunB', 'crk', 'puff', 'dig', 'leap', 'flop', 'ldc', 'ldf', 'jam', 'load', 'surge', 'thief', 'steal', 'stolen', 'shl', 'tgt', 'lamp', 'daz', 'vnt', 'spout', 'fly', 'futa']);
 const enc = a => a.map(v => Array.isArray(v) ? v.map(r3) : v && typeof v === 'object' ? '@' + v.id : r3(v));
 class Track { // 届いた記録を 少しおくれて なめらかに読む
@@ -39,7 +39,7 @@ class NetSim extends Sim {
   take() { // たまった知らせを 順に あてはめる
     for (const [seat, k] of this.inq) { if (k.n <= (this.seen[seat] ?? -1)) continue; this.seen[seat] = k.n; this.heard(seat); for (const r of k.s || []) if (r[0] !== this.mine) (this.tr[r[0]] ||= new Track()).push(k.t, r); for (const e of k.e || []) try { this.on(seat, e); } catch (q) { this.rx = 0; this.bad = String(q.stack); } if (k.w) this.world(k); } this.inq.length = 0; }
   heard() { }
-  show(e) { this.rx = 1; const s = this.P[e[1]], k = e[0]; if (k === 'ink') this.ink(...e.slice(1)); else { if (k === 'fire') this.shots(e); else if (k === 'toss') this.O.push({ p: [...e[2]], v: [...e[3]], t: 0, h: 0, o: e[1], r: e[4], dm: 0, vis: 1, g: e[4] > 3 ? 1 : 0 }), e[4] > 3 && this.gn && this.gn[s.gn] && (this.gn[s.gn].rc = 1); else if (k === 'whirl') { const f = clamp(e[5] | 0, 0, 6); super.whirl(e[1], e[2], e[3], e[4], f, +e[6] || 0, +e[7] || 0); this.ev.pop(); } else if (k === 'wind') s.sw = .001; else if (k === 'land') s.land = e[2]; super.e(...e); } this.rx = 0; }
+  show(e) { this.rx = 1; const s = this.P[e[1]], k = e[0]; if (k === 'ink') this.ink(...e.slice(1)); else { if (k === 'fire') this.shots(e); else if (k === 'toss') this.O.push({ p: [...e[2]], v: [...e[3]], t: 0, h: 0, o: e[1], r: e[4], dm: 0, vis: 1, g: e[4] > 3 ? 1 : 0 }), e[4] > 3 && this.gn && this.gn[s.gn] && (this.gn[s.gn].rc = 1); else if (k === 'whirl') { const f = clamp(e[5] | 0, 0, 6); super.whirl(e[1], e[2], e[3], e[4], f, +e[6] || 0, +e[7] || 0); this.ev.pop(); } else if (k === 'wind') s.sw = .001; else if (k === 'anc') { const b = this.B.find(q => q.vis && q.k === 4 && q.o === e[1]); if (b) { b.p = [+e[2] || 0, +e[3] || 0, +e[4] || 0]; b.pl = 1; b.bk = b.t = b.h = 0; b.hs = []; b.l = 2.4; } } else if (k === 'land') s.land = e[2]; super.e(...e); } this.rx = 0; }
   pack() { const k = { n: this.sn++, t: r3(now()), e: this.out }; this.out = []; return k; }
   tick(send) { const t = now(); if (t - this.st < GAP) return; this.st = t; send(this.pack()); }
 }
