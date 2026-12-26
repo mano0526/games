@@ -93,6 +93,14 @@ const SURF = /* glsl */`
 #ifdef TINT
  alb*=vTint*2.;
 #endif
+#ifdef CHIT
+ { // 甲殻：粒の でこぼこ・色むら・下がわは 白っぽい・ぬれた つや（前は 一色で 粘土に 見えた）
+  vec3 p=vOP, g=p*17.+vn(p*6.)*1.2, c=floor(g), f=fract(g); float a=9.; vec3 ci=vec3(0.); for(int i=0;i<8;i++){ vec3 o=vec3(i&1,(i>>1)&1,(i>>2)&1), q=o+step(.5,f)-1.; vec3 h=vec3(h31(c+q),h31(c+q+17.),h31(c+q+31.)), e=q+.2+.6*h-f; float d=dot(e,e); if(d<a){ a=d; ci=h; } }
+  float far=smoothstep(16.,7.,length(vViewPosition)), kn=smoothstep(.40,.08,sqrt(a))*step(.35,ci.x), m1=vn(p*4.2+3.), m2=vn(p*11.+9.), m3=vn(p*31.), pale=step(.9,vTint.r);
+  vec3 hot=alb*vec3(1.75,1.45,1.0), dk=alb*vec3(.50,.34,.38); alb=mix(dk,hot,smoothstep(.30,.68,m1*.62+m2*.38)); alb*=mix(.72,1.15,m3); 
+  alb=mix(alb,alb*1.5+vec3(.10,.05,.028),kn*.75*(1.-pale)); alb=mix(alb,vec3(.50,.36,.25)*(.6+.6*m2),smoothstep(-.25,-.85,wn.y)*.62*(1.-pale)); alb=mix(alb,vec3(.10,.075,.045),smoothstep(.60,.76,m2*.6+m3*.4)*.55*pale);
+  gH=(kn*.0105+m3*.0035+m2*.006)*far; nr.b=mix(.25,.8,m3)*(1.-kn*.5); }
+#endif
  float mac=vn(vW*.55)*.6+vn(vW*1.3+9.)*.4; alb*=mix(.62,1.16,mac);
  gR=mix(uP.x,uP.y,nr.b); gMt=uP.z; gNm=vec3((nr.xy*2.-1.)*uP.w,1.);
 #ifdef RUST
@@ -210,6 +218,9 @@ export function mk(o) {
  normal=normalize((viewMatrix*vec4(normalize(vWN)+gTD*uP.w,0.)).xyz);
 #else
  normal=normalize(tfr(-vViewPosition,normal,vUA)*vec3(gNm.xy,1.));
+#endif
+#ifdef CHIT
+ normal=bumpN(normal,gH,1.);
 #endif
 #ifdef STAGE
  if(gHs>.001) normal=normalize(mix(normal,bumpN(normalize(mix(normal,normalize(vNormal),gHs*.6)),gH,1.),gHs));

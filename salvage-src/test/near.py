@@ -3,7 +3,7 @@ import sys; from shot import *
 o, L, st = sys.argv[1], [int(x) for x in sys.argv[2].split(',')], sys.argv[3] if len(sys.argv) > 3 else '0'
 with sync_playwright() as p:
     b, g, errs = open_page(p, f'salvage.html?manual=1&q=mid&st={st}', 960, 600); g.wait_for_function('window.__sv&&(__sv.ready||__sv.err)', timeout=90000)
-    g.evaluate("()=>{const V=__sv.V;window.R0=V.render.bind(V);V.render=()=>{};__sv.start(0,3);const S=__sv.sim;for(let i=0;i<230;i++)__sv.step(1/60);S.spawn0=S.spawn.bind(S);S.spawn=()=>({p:{},hp:1,mx:1});S.P.forEach(s=>s.inv=1e9);window.U=__sv.U}")
+    g.evaluate("()=>{const V=__sv.V;window.R0=V.render.bind(V);V.render=()=>{};__sv.start(0,3);const S=__sv.sim;for(let i=0;i<420;i++)__sv.step(1/60);S.spawn0=S.spawn.bind(S);S.spawn=()=>({p:{},hp:1,mx:1});S.P.forEach(s=>s.inv=1e9);window.U=__sv.U}")
     for k in L:
         r = g.evaluate("""k=>{const S=__sv.sim;for(const e of S.E)e.dead=1;for(let i=0;i<40;i++)__sv.step(1/60);const G=S.goal,q=S.dry(G.x+4,G.z+2),e=S.spawn0(k,q.x,q.z);e.p.y=q.y;window.EE=e;S.P.forEach((s,i)=>{s.p.x=q.x-9+i;s.p.z=q.z-6});for(let i=0;i<26;i++)__sv.step(1/60);return[e.k,e.st,e.p.x,e.p.y,e.p.z].map(v=>+v.toFixed(1))}""", k)
         for n, a in dict(a=(3.4, 2.6, 2.0), b=(-3.2, 2.8, 2.6)).items():

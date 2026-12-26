@@ -20,7 +20,7 @@ const enc=(S,e)=>{const q={};for(const k in e){const v=e[k];if(k==='c')q.c={c$:v
 const LOCAL={spawn:1,despawn:1,door:1};                        // 参加者が 自分で 作る できごと
 export class Host{
  constructor(S,send){this.S=S;this.send=send;this.P=new Map();this.last=new Map();this.t=0;this.n=0;this.evq=[]}
- join(pid,o){this.S.crew[pid]={n:o.n,npc:0,col:o.col|0,who:o.who};this.P.set(pid,{seq:0,bad:[],all:1,k:60,name:o.n})}
+ join(pid,o){const U=new Set(Object.values(this.S.crew).map(c=>c.col|0));let col=o.col|0;for(let i=0;i<6&&U.has(col);i++)col=(col+1)%6;/* 色が 同じだと 名札も 伝票の 印も 見分けられない → あいている 色に */this.S.crew[pid]={n:o.n,npc:0,col,who:o.who};this.P.set(pid,{seq:0,bad:[],all:1,k:60,name:o.n})}
  leave(pid){if(!this.P.has(pid))return;this.P.delete(pid);this.S.leaveCrew(pid)}
  // 新しい 日：全員に 全部 送り直す
  reset(S){for(const [k,p]of this.P){const c=this.S.crew[k];if(c)S.crew[k]=c;p.all=1}this.S=S;this.last.clear();this.evq=[];this.n++}
