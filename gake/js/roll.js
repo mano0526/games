@@ -12,7 +12,7 @@ const F64=new Float64Array(1),U32=new Uint32Array(F64.buffer);
 export function hashM(s){let h=2166136261;const u=v=>{h=Math.imul(h^v,16777619)>>>0;},n=v=>{F64[0]=+v||0;u(U32[0]);u(U32[1]);};n(s.t);n(s.rs);n(s.cs);n(s.stop);for(const f of s.f){for(const k of FN)n(f[k]);for(let i=0;i<f.st.length;i++)u(f.st.charCodeAt(i));}for(const q of s.shots){n(q.x);n(q.y);}for(const q of s.items){n(q.x);n(q.y);}return h;}
 // 控えを 文字にする・もどす（技の表は 送らず、番号で つなぎ直す）
 export const enc=s=>JSON.stringify(s,(k,v)=>v instanceof Set?{$s:[...v]}:k==='c'&&v&&v.m?undefined:v===Infinity?{$i:1}:v===undefined?undefined:v);
-export function dec(t){const s=JSON.parse(t,(k,v)=>v&&v.$s?new Set(v.$s):v&&v.$i?Infinity:v);for(const f of s.f){f.c=f.boss?bossC(f):FIGHTERS[f.key];const o=f.move&&f.c.m[f.move.id];if(o&&JSON.stringify(o)===JSON.stringify(f.move))f.move=o;if(f.ai?.cm){const c=f.ai.cm,J=JSON.stringify(c);f.ai.cm=f.move&&JSON.stringify(f.move)===J?f.move:f.c.m[c.id]&&JSON.stringify(f.c.m[c.id])===J?f.c.m[c.id]:c;}if(f.ai?.it&&s.items)f.ai.it=s.items.find(q=>JSON.stringify(q)===JSON.stringify(f.ai.it))||f.ai.it;}return s;}
+export function dec(t){const s=JSON.parse(t,(k,v)=>v&&v.$s?new Set(v.$s):v&&v.$i?Infinity:v);for(const f of s.f){f.c=f.boss?bossC(f):FIGHTERS[f.key];const o=f.move&&f.c.m[f.move.id];if(o&&JSON.stringify(o)===JSON.stringify(f.move))f.move=o;if(f.ai?.it&&s.items)f.ai.it=s.items.find(q=>JSON.stringify(q)===JSON.stringify(f.ai.it))||f.ai.it;}return s;}
 export const EVH=new Set(['ko','over','sudden','relay','avenge','comeback']);// たしかに なってから 出す 出来事
 export class Roll{
  // pl：席（cpu 0＝人）、me：自分の席、dl：操作を 何コマ 先に わりあてるか、mx：相手より 何コマ 先まで 予想で 進むか
