@@ -16,7 +16,7 @@ const good=m=>{const c=m.cs.find(c=>c.st==='ask');if(c)m.op('me','take',[c.id]);
 let stop=0;
 for(let d=0;d<days;d++){let m=new Sim(s);const crew=()=>{for(const p of P)m.crew[p]={n:p,npc:0,col:0}};crew();
  for(let i=0;i<60;i++)one(m);
- for(const kind of [1,2]){const o=m.op('me','open');if(typeof o==='string'&&!m.svc){if(!(kind===2&&m.phase==='close'))bad('開店 できない '+o+' '+m.phase,s.day);break}
+ for(const kind of [1,2]){let o=m.op('me','open');if(o==='nomen'){/* 麺が 0なら 断られる。買えば 必ず 開けられる はず */m.op('me','buy',['noodle',10]);o=m.op('me','open')}if(typeof o==='string'&&!m.svc){if(!(kind===2&&m.phase==='close'))bad('開店 できない '+o+' '+m.phase,s.day);break}
   let T=0;const lazy=rn()<.3;while(m.svc&&T<1500){try{m.step(.1)}catch(e){bad('進めて 落ちた '+String(e.message).slice(0,70)+' '+(e.stack.split('\n')[1]||'').trim().slice(0,60),s.day);break}T+=.1;m.ev.length=0;if(T<700&&rn()<(lazy?.1:.75))one(m);if(!lazy&&rn()<.04)good(m);if(T>700)for(let i=0;i<m.seats.length;i++)if(m.seats[i].money)m.op('me','collect',[i]);if(rn()<.0008){const p=pk(['a','b']);m.leaveCrew(p);m.crew[p]={n:p,npc:0,col:0}}if((T*10|0)%50===0)chk(m,'営業')}
   if(m.svc){stop++;bad('終わらない',JSON.stringify([s.day,m.svc.list.length,m.cs.map(c=>[c.who,c.st,c.t|0]),m.fire,m.seats.map(x=>x.money)]));break}
   for(let i=0;i<40;i++)one(m);

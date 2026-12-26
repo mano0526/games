@@ -33,8 +33,8 @@ RAILS = [  # 手すり [x0,z0,x1,z1,y]
 SPAWN = [[-10, 26], [6, 26], [-29, 2], [-28, -10], [-8, -22], [6, -21], [21, -13], [30, 4], [21, 17]]
 GOAL = dict(low=[-2, 12.2, 1.4], mid=[1.2, 1.6, 3.4], high=[-1, -1.4, 3.4])
 START = [[-0.9, 0.6], [-2.2, -0.6], [3.4, 0.2], [-3.6, 0.8]]
-LOAD = BELT = None; BZ = 0  # BZ：ぬしが 顔を出す z（0=11.6）
+LOAD = BELT = TGT = None; BZ = 0  # BZ：ぬしが 顔を出す z（0=11.6）
 SUN = dict(az=-108, el=11, col=[1, .55, .26], i=5.2)
 if ID > 1: B.clear(); exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'layout%d.py' % ID)).read())
-def dump(p): json.dump(dict(tide=TIDE, solids=B, pont=PONT, rails=RAILS, spawn=SPAWN, goal=GOAL, start=START, sun=SUN, **({'belt': BELT} if BELT else {}), **({'bz': BZ} if BZ else {}), **({'load': LOAD, 'crane': BY['CR']['c'] if 0 else [b['c'] for b in B if b['n'] == 'CR'][0]} if LOAD else {})), open(p, 'w'), separators=(',', ':'))
+def dump(p): json.dump(dict(tide=TIDE, solids=B, pont=PONT, rails=RAILS, spawn=SPAWN, goal=GOAL, start=START, sun=SUN, **({'belt': BELT} if BELT else {}), **({'bz': BZ} if BZ else {}), **({'tgt': TGT} if TGT else {}), **({'load': LOAD, 'crane': BY['CR']['c'] if 0 else [b['c'] for b in B if b['n'] == 'CR'][0]} if LOAD else {})), open(p, 'w'), separators=(',', ':'))
 if __name__ == '__main__': dump(os.path.join(os.path.dirname(__file__), '../salvage/' + ('s%d/' % ID if ID > 1 else '') + 'layout.json'))
