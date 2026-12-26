@@ -232,6 +232,36 @@ export const CH=[
    s3:{n:'奥義・狐の嫁入り',su:9,ac:10,re:60,oh:0,ob:-46,dmg:3900,sp:1,sa:3,kb:80,box:[0,1350,0,2000],inv:[0,20],mv:[2,14,105],kd:[70,170],big:1,
     cs:{len:158,far:1300,vic:[[0,900,0],[5,900,0],[12,-900,0],[17,-900,0],[24,900,0],[29,900,0],[36,-900,0],[41,-900,0],[48,900,0],[60,1200,1150],[118,1200,1300],[126,1200,1250]],me:[[0,0,0],[5,0,0],[12,1800,0],[17,1800,0],[24,0,0],[29,0,0],[36,1800,0],[41,1800,0],[48,0,0],[60,0,0],[126,0,0]],hit:[[0,10,1000,12],[9,8,1100,7],[21,8,1000,7],[33,8,1200,7],[45,12,1000,14],[126,0,2000,30]]}}}}
 ];
+/* 特殊技：fh 前＋強・bh 後ろ＋強（どちらも 中段では ない。中段は 前＋中 の fm）。つなげ技：tc＝中が 当たるか 守られた時の もう一度 中、td＝そのあとの 強（いる キャラだけ）。
+   前は 特殊技が fm の 1つずつしか なく、だれを 使っても 同じだった（2026-12-26 ユーザー指摘）。1人ずつ 役目を かえる：
+   ハヤト＝ふみこんで つながる 突き／下がって かわす けり、ガオウ＝遠くから とびつく爪／弾を くぐる 低い爪、ツバキ＝いちばん 長い けり／真上を おとす ひざ、
+   ゴウザン＝守らせて 有利な 頭つき（1発 がまん）／両手で 遠くへ つきとばす、ワダツ＝かみついて ふみこむ／しっぽで 上を はらう、ゲンサイ＝弾を くぐる すり足／打たれても 返す 掌、コハク＝2回 回る 尾／とびのいて 切る */
+const UNQ=[
+ {fh:{n:'踏みこみ突き',su:15,ac:4,re:18,oh:3,ob:-4,dmg:750,kb:50,box:[100,1420,850,1600],mv:[3,15,48],c:1,big:1},
+  bh:{n:'引き足げり',su:17,ac:4,re:20,oh:3,ob:-4,dmg:900,kb:95,box:[100,1550,800,1700],mv:[2,11,-46],big:1},
+  tc:{n:'逆突き',su:6,ac:3,re:19,oh:1,ob:-7,dmg:450,kb:34,box:[100,1380,850,1600],mv:[0,5,44]},
+  td:{n:'突き上げ',su:8,ac:5,re:26,oh:0,ob:-13,dmg:650,kb:45,box:[0,1180,700,2100],mv:[0,7,52],kd:[60,230],big:1}},
+ {fh:{n:'とびつき爪',su:19,ac:5,re:18,oh:3,ob:-5,dmg:850,kb:50,box:[100,1380,500,1800],mv:[4,18,86],c:1,big:1},
+  bh:{n:'ふせ爪',su:12,ac:5,re:20,oh:1,ob:-7,dmg:650,kb:42,box:[100,1450,0,700],lv:'l',low:1,pinv:[4,17],mv:[4,12,36],c:1},
+  tc:{n:'返し爪',su:6,ac:4,re:18,oh:1,ob:-7,dmg:380,kb:34,box:[100,1340,800,1700],mv:[0,5,48]},
+  td:{n:'引きさき',su:9,ac:4,re:25,oh:0,ob:-12,dmg:600,kb:60,box:[100,1420,500,1900],mv:[0,8,60],kd:[120,140],big:1}},
+ {fh:{n:'槍げり',su:16,ac:4,re:23,oh:2,ob:-6,dmg:800,kb:80,box:[100,1480,750,1500],mv:[4,15,58],big:1},
+  bh:{n:'立ちひざ',su:7,ac:6,re:22,oh:1,ob:-9,dmg:650,kb:40,box:[-100,840,700,2300],kd:[45,200],big:1},
+  tc:{n:'まわしげり',su:9,ac:4,re:19,oh:2,ob:-6,dmg:550,kb:60,box:[100,1470,800,1800],mv:[0,8,44],c:1,big:1}},
+ {fh:{n:'頭つき',su:21,ac:4,re:17,oh:6,ob:2,dmg:900,kb:60,box:[0,1180,900,1900],mv:[4,20,40],ar:[5,20],big:1},
+  bh:{n:'もろ手突き',su:18,ac:4,re:24,oh:0,ob:-8,dmg:800,kb:130,box:[100,1310,700,1650],kd:[175,120],big:1},
+  tc:{n:'ひじ落とし',su:10,ac:4,re:25,oh:0,ob:-11,dmg:700,kb:50,box:[0,1300,400,1900],mv:[0,9,44],kd:[40,130],big:1}},
+ {fh:{n:'とびこみ噛み',su:17,ac:4,re:20,oh:4,ob:-4,dmg:950,kb:50,box:[0,1500,700,1700],mv:[4,17,62],c:1,big:1},
+  bh:{n:'はらい尾',su:11,ac:6,re:23,oh:0,ob:-10,dmg:950,kb:70,box:[-100,1450,900,2300],kd:[90,190],big:1},
+  tc:{n:'押し尾',su:11,ac:4,re:18,oh:3,ob:-3,dmg:750,kb:150,box:[100,1620,500,1500],big:1}},
+ {fh:{n:'すり足掌',su:18,ac:4,re:17,oh:4,ob:-3,dmg:750,kb:55,box:[100,1300,800,1600],mv:[3,17,58],pinv:[4,18],c:1,big:1},
+  bh:{n:'受け掌',su:19,ac:4,re:21,oh:2,ob:-6,dmg:900,kb:90,box:[100,1380,800,1700],ar:[2,18],big:1},
+  tc:{n:'重ね掌',su:7,ac:3,re:19,oh:2,ob:-6,dmg:500,kb:48,box:[100,1290,850,1600],mv:[0,6,40],c:1}},
+ {fh:{n:'二まわり尾',su:14,ac:12,re:19,oh:0,ob:-6,dmg:420,kb:34,box:[100,1600,500,1500],mv:[4,22,36],multi:[2,6],big:1},
+  bh:{n:'とびのき爪',su:14,ac:4,re:17,oh:2,ob:-3,dmg:600,kb:60,box:[100,1420,700,1700],mv:[1,11,-60]},
+  tc:{n:'返し爪',su:5,ac:3,re:18,oh:1,ob:-6,dmg:350,kb:30,box:[100,1340,800,1700],mv:[0,4,50]},
+  td:{n:'けり上げ',su:8,ac:5,re:25,oh:0,ob:-13,dmg:550,kb:40,box:[0,980,600,2200],mv:[0,7,58],kd:[70,220],big:1}}];
+CH.forEach((c,i)=>Object.assign(c.mv,UNQ[i]));
 // 弱・強・強化の必殺を べつの技として ならべる（n_l・n_h・n_o など。「d＋l」と「dl」が ぶつからないように _ をはさむ）。base は 絵をえらぶ用
 for(const c of CH)for(const k of Object.keys(c.mv)){const m=c.mv[k]={...c.mv[k],base:k};if(/^(d[lmh]|c[lmh]p)$/.test(k))m.cr=1;if(m.sp&&!m.sa)for(const s of['l','h','o']){if(c.mv[k+'_'+s])throw Error('技の名前が重なっています '+k+s);c.mv[k+'_'+s]={...m,...(m.v?.[s]||(s==='o'?{dmg:Math.floor(m.dmg*1.25)}:{}))};if(s==='o')c.mv[k+'_'+s].od=1}}
 /* 奥義の連続演出（cs）：当たったら 2人とも この台本で動く。len＝終わり、vic/me＝[コマ, 前へ, 高さ]（相手は 自分からの きょり）、
@@ -323,6 +353,7 @@ function act(S,i,cancel){const p=S.f[i],b=p.buf,dir=p.bd,fwd=p.f>0?R:L,bk=p.f>0?
   if(cancel)return false;
   if(b==='im'){if(can(p,BAR)){pay(S,i,BAR);start(S,i,'im');return true}p.buf='';if(!cancel)ev(S,'no',{i,x:p.x+p.f*300,y:1150,w:1});return false}
   if(b==='th'){p.buf='';p.conn=0;p.vx=0;set(p,'throw');ev(S,'sw',{i,mv:'th'});return true}
+  if((b==='h'||b==='hp')&&!p.bas&&!(dir&D)&&p.st!=='rush'&&dir&(fwd|bk)){start(S,i,dir&fwd?'fh':'bh');return true}
   if(STD[b]){start(S,i,b==='mp'&&dir&fwd&&!(dir&D)&&p.st!=='rush'?'fm':(dir&D?CRO:STD)[b]);return true}
   if(b==='l'||b==='m'||b==='h'){if(p.bas){p.rt=b;p.ri=0;start(S,i,b,{keep:1})}else start(S,i,b==='m'&&dir&fwd&&!(dir&D)&&p.st!=='rush'?'fm':(dir&D?'d':'')+b);return true}
   return false}
@@ -447,6 +478,7 @@ function advance(S,i,inp){const p=S.f[i],o=S.f[1-i],c=CH[p.c],fwd=p.f>0?R:L;p.t+
        if(p.buf==='sa'&&(m.c||m.sp&&p.sl===3)&&act(S,i,true))break;       // 必殺からは 最大の超必殺だけ
        if(m.c&&(p.rq>0||p.dd>0)&&can(p,1)){p.rq=0;p.dd=0;rushStart(S,i,1);break}
        if(m.c&&(p.buf==='sp'||p.buf==='od'||p.buf==='sk'||p.bk&&p.buf)&&act(S,i,true))break;
+       {const nx=!p.bas&&!p.bk&&p.t>=m.su+2&&(p.mv==='m'?(p.buf==='m'||p.buf==='mp')&&'tc':p.mv==='tc'&&c.mv.td&&(p.buf==='h'||p.buf==='hp')&&'td');if(nx){start(S,i,nx);break}}   // つなげ技：前や 後ろを 入れたままでも つづきが 先
        if(m.ch&&!p.bk&&p.t>=m.su+3&&(p.buf==='l'&&!p.bas||p.buf==='lp'||p.buf==='lk')){start(S,i,p.buf==='l'?(p.bd&D?'dl':'l'):(p.bd&D?CRO:STD)[p.buf]);break}}
      if(p.t>=T&&p.y<=0){p.vx=0;p.rb=0;p.cv=0;set(p,'idle')}break}
    case'throw':if(csOf(p)){csStep(S,i);break}

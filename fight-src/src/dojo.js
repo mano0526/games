@@ -10,7 +10,7 @@ const dm=(mv,how)=>(G,md,T)=>{if(!T.dm||T.dm.done&&isFree(G.f[0])&&isFree(G.f[1]
 const hit=(e,f)=>e.k==='hit'&&e.i===1&&f(e);
 export const LESSON=[
  {n:'近づく・はなれる',t:'相手の目の前まで 近づいて、そのあと はなれよう',c:()=>'→ で前　← で後ろ　→→ で前ステップ',b:[],need:2,gap:3000,tick:(G,T)=>{const d=Math.abs(G.f[0].x-G.f[1].x);if(T.k===0&&d<1000)return 1;if(T.k===1&&d>2300)return 1},demo:(G,md,T)=>T.k?B:F},
- {n:'3つの強さ',t:'弱は速い、強は痛い。3つとも 当てよう',c:()=>'弱・中・強',b:[P1,P2,P3],need:3,gap:950,on:(e,G,T)=>hit(e,e=>{const g=/^(l|lk|dl|clp)$/.test(e.base)?1:/^(m|mk|dm|cmp|fm)$/.test(e.base)?2:/^(h|hp|dh|chp)$/.test(e.base)?4:0;if(!g||T.g&g)return 0;T.g|=g;return 1}),demo:(G,md,T)=>isFree(G.f[0])&&isFree(G.f[1])&&++T.w>14?(T.w=0,[P1,P2,P3][T.k]):0},
+ {n:'3つの強さ',t:'弱は速い、強は痛い。3つとも 当てよう',c:()=>'弱・中・強',b:[P1,P2,P3],need:3,gap:950,on:(e,G,T)=>hit(e,e=>{const g=/^(l|lk|dl|clp)$/.test(e.base)?1:/^(m|mk|dm|cmp|fm|tc)$/.test(e.base)?2:/^(h|hp|dh|chp|fh|bh|td)$/.test(e.base)?4:0;if(!g||T.g&g)return 0;T.g|=g;return 1}),demo:(G,md,T)=>isFree(G.f[0])&&isFree(G.f[1])&&++T.w>14?(T.w=0,[P1,P2,P3][T.k]):0},
  {n:'ガード',t:'後ろを おしっぱなしで 攻撃を ふせげる',c:()=>'← を おしつづける',b:[],need:3,gap:950,foe:every(46,P2),on:e=>e.k==='block'&&e.i===0,demo:()=>B},
  {n:'しゃがみガード',t:'足ばらいは 立ったままでは ふせげない',c:()=>'↙ を おしつづける',b:[],need:3,gap:950,foe:every(56,D|P3),on:e=>e.k==='block'&&e.i===0,demo:()=>B|D},
  {n:'とびこみ',t:'前にとんで、落ちぎわに 強を当てよう',c:()=>'↗ で前ジャンプ　落ちながら 強',b:[P3],need:2,gap:2150,on:e=>hit(e,e=>/^j/.test(e.base)),demo:(G,md,T)=>{const p=G.f[0],d=Math.abs(p.x-G.f[1].x);if(p.st==='jump')return p.vy<-60&&!T.j?(T.j=1,P3):0;if(!isFree(p))return p.st==='pre'?U|F:0;T.j=0;return d<2050?B:d>2350?F:isFree(G.f[1])?U|F:0}},

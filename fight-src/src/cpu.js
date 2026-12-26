@@ -31,6 +31,8 @@ export function cpu(S,i,m,rnd=Math.random){if(m.lf!=null&&--m.rr<0){m.rr=45;m.lv
   if(p.st==='atk'&&p.conn===2&&p.t>=mv[p.mv].su&&!m.q.length){const id=p.aid;if(m.hot!==id){m.hot=id;const c=mv[p.mv];if(hit([.2,.46,.625,0.97][lv])){
       if(!m.pl){const a=rnd();m.pl=a<.42?1:a<.68?2:3}   // 超必殺：何本まで ためるかを 毎回 きめる（いつも 1本で 使うと 奥義も 2本めも 見られない）
       if((c.c||c.sp)&&!c.sa&&S.sg[i]>=SMAX&&(lv===3||hit(.7))){m.pl=0;return run(SP|P3|D)}
+      // つなげ技：中が 当たったら 中（→強）。強いほど よく つなぐ
+      if(p.mv==='m'&&hit(.38))return run(P2,0,0,0,0,0,0,mv.td?P3:0,0,0,mv.td?P3:0);
       if(c.c){if(bars>=4.5&&lv&&hit(.35)&&p.mv!=='l')return run([PA|F,3],[0,9],0,P2,[0,10],P2);if(c.ch&&d<1150&&hit(.55))return run([0,3],P1);
         if(m.pl<3&&S.sg[i]>=m.pl*SLV&&hit(.45)){const b=S.sg[i]>=2*SLV?B:0;m.pl=0;return run(SP|P3|b)}const od=bars>3.5&&hit(.35),k=gr||ct||hit(.4)?0:mv.f.thru&&!od?(d<1050?D:B):F;return run(od?AS|SP|k:SP|k)}}}}
   if(p.st==='atk'&&p.conn===1&&mv[p.mv].c&&m.hot!==p.aid){m.hot=p.aid;if(z&&hit(.25*Math.min(lv,2)))return run(SP)}
@@ -83,5 +85,5 @@ export function cpu(S,i,m,rnd=Math.random){if(m.lf!=null&&--m.rr<0){m.rr=45;m.lv
   if(down&&d>1000)return go(F,8);
   if(d>2400){if(z&&r<(m.mood?.25:.5)){m.keep=0;wait(26);return mv.f.proj&&hit(.5)?sp('f'):sp('n')}if(lv&&bars>4&&r>.93)return run([PA,3],PA|F,0);if(!z&&r>.88&&d<3400)return run(SP|F);if(r>.8)return run([U|F,4]);if(r>.72)return run([F,2],0,0,[F,2]);return m.mood||r<.45?go(F,16):go(r<.6?B:0,14)}
   if(d>1500){if(r<.36)return go(F,10);if(r<.52)return go(B,9);if(r<.62)return mv.f.proj?(r<.55?run(SP|F):r<.59?run(P3):run(SP|B)):z||ct&&hit(.7)?sp('n'):sp(lv===3&&mv.f.thru?hit(.5)?'n':'b':!ct&&hit(.15)?'b':'f');if(r<.72)return run([U|F,4]);if(lv&&bars>3&&r<.8)return run([PA,3],PA|F,0);if(r>.97&&bars>2)return run(IM);return go(0,8)}
-  if(d>1150){if(r<.28)return go(F,6);if(r<.42)return go(B|(hit(.5)?D:0),12);if(r<.62)return run(D|P2);if(r<.68)return run(K2);if(r<.76)return run(P3);if(r<.82)return run(F|P2);if(r<.88)return mv.f.proj||!ct&&hit(.35)?sp('b'):sp(ct&&hit(.7)||lv===3&&mv.f.thru&&hit(.75)?'n':'f');if(r<.94&&d<(mv.k.box?.[1]||1200)+HBR-250)return kk();return go(0,6)}
-  m.keep=0;wait(12);if(o.st==='parry'||r<.14)return run([F,3],TH);if(r<.33)return run(P1);if(r<.4)return run(K1);if(r<.55)return run(D|P1);if(r<.66)return run(P2);if(r<.72)return run(K2);if(r<.78)return run(F|P2);if(r<.83)return run(D|P3);return go(B|D,14)}
+  if(d>1150){if(r<.28)return go(F,6);if(r<.42)return go(B|(hit(.5)?D:0),12);if(r<.56)return run(D|P2);if(r<.60)return run(K2);if(r<.66)return run(P3);if(r<.72)return run(F|P3);if(r<.77)return run(B|P3);if(r<.82)return run(F|P2);if(r<.88)return mv.f.proj||!ct&&hit(.35)?sp('b'):sp(ct&&hit(.7)||lv===3&&mv.f.thru&&hit(.75)?'n':'f');if(r<.94&&d<(mv.k.box?.[1]||1200)+HBR-250)return kk();return go(0,6)}
+  m.keep=0;wait(12);if(o.st==='parry'||r<.14)return run([F,3],TH);if(r<.33)return run(P1);if(r<.4)return run(K1);if(r<.55)return run(D|P1);if(r<.66)return run(P2);if(r<.70)return run(K2);if(r<.73)return run(hit(.5)?F|P3:B|P3);if(r<.78)return run(F|P2);if(r<.83)return run(D|P3);return go(B|D,14)}
