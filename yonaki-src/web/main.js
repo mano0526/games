@@ -34,7 +34,7 @@ function things(){const S=sim,s=S.s,L=[],Z=inHall(P.z)?'h':'k',ph=S.phase,svc=!!
  if(hd_)add('ret','b',SINK.clone(),.30,{t:`流しに 置く（${hd_}）`});
  if(!H&&(svc||ph==='close')){for(let i=0;i<S.nhole();i++){const h=S.holes[i];if(h)add('lift','k',HOLE(i),.11,{i,h,t:'おしつづけて 湯切り → はなす',hold:1});else add('drop','k',HOLE(i),.11,{i,t:s.stock.noodle>0?'麺を ゆでる':'麺が ない'})}
   s.menu.forEach(k=>{const i=TYPES.indexOf(k);add('tare','k',TARE(i).add(V(0,-.03,0)),.09,{type:k,t:`${MENU[k].n}だれ（おしつづける）`,hold:1})});
-  for(const b of S.bowls)if(b){const rd=S.ready(b);const c=rd&&S.target(b),w=c&&c.seat.i>=8;add('bowl','k',SLOT(b.i).add(V(0,.05,0)),.12,{b,t:rd?(c?w&&G.mate()?`配膳台へ（${c.f.n}の分）`:w?`${c.f.n}へ はこぶ`:`${c.f.n}に 出す`:'出す相手が いない'):b.soup<=0?'スープを 待っている':'麺を 待っている'})}
+  for(const b of S.bowls)if(b){const rd=S.ready(b);const c=rd&&S.target(b),w=c&&c.seat.i>=8;add('bowl','k',SLOT(b.i).add(V(0,.05,0)),.12,{b,nf:!rd,t:rd?(c?w&&G.mate()?`配膳台へ（${c.f.n}の分）`:w?`${c.f.n}へ はこぶ`:`${c.f.n}に 出す`:'出す相手が いない'):b.soup<=0?'スープを 待っている':'麺を 待っている'})}
   s.tops.forEach(k=>{const q=g.J.pan[PAN.indexOf(k)];add('top','k',V(q[0],.88,-q[1]),.115,{top:k,t:`${TOP[k].n}　のこり${s.stock[k]}`})})}
  if(!H)for(let i=0;i<2;i++){if(i&&!s.menu.includes('tonkotsu'))continue;const p=POT(i);const b=S.nextSoup(i);add(b&&svc&&!carry?'scoop':'pot','k',p,.20,{i,b,t:b&&svc?'スープを すくう':'寸胴を みる'})}
  {const D=s.deco?.drf;if(Array.isArray(D)&&!H&&!(G.de?.pl))add('drf','h',V(D[0]+Math.sin(D[3])*.25,1.0,D[2]+Math.cos(D[3])*.25),.34,(s.dr||0)<DRN?{t:`飲み物を 足す　${s.dr||0}/${DRN}（1本${DRC}円）`,hold:1}:{t:'飲み物は いっぱい'})}
