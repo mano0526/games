@@ -53,7 +53,7 @@ export class Host extends NetSim {
   stepS(dt) { this.fx = this.skip = 1; super.stepS(dt); this.fx = this.skip = 0; } // 落ちてくる物と 波は 全端末が 同じ計算をする
   stepR(dt) { this.skip = 1; super.stepR(dt); this.skip = 0; }
   hurt(s, d, x, z, kb = 0) { if (!s.net) return super.hurt(s, d, x, z, kb); if (this.skip || s.down || this.phase === 'end' || this.phase === 'rest') return false; this.out.push(['hu', s.i, r3(d), r3(x), r3(z), kb, this.wk ?? -1]); return true; }
-  revive(s, by) { if (!s.net) return super.revive(s, by); if (!s.down || this.vis) return; s.down = false; s.hold = 1.8; if (by >= 0) this.score[by].r++; this.e('revive', s.i, by); }
+  revive(s, by) { if (!s.net) return super.revive(s, by); if (!s.down || this.vis) return; s.down = false; s.hold = 1.8; if (by >= 0) this.score[by].r++; this.e('revive', s.i, by); this.room(s); }
   fell(s) { this.score[s.i].dn++; for (let i = 0; i < s.carry; i++) this.egg(s.p.x, s.p.y + .6, s.p.z, 1); s.carry = 0; }
   fin(ok, why) { super.fin(ok, why); this.out.push(['FIN', JSON.stringify({ ok, why, over: this.over, res: this.res, score: this.score, total: this.total, kills: this.kills, got: this.got })]); }
   on(seat, e) { const k = e[0]; if (k === 'h') { const q = this.E.find(q => q.id === e[1]); if (q) this.hit(q, clamp(+e[2] || 0, 0, 600), seat, e[3], e[4], e[5], e[6], e[7], e[8], e[9] || undefined); } else if (k === 'rv') { const m = this.P[e[1]]; if (m) this.revive(m, seat); } else if (k === 'ld') this.cutL(clamp(+e[1] || 0, 0, 200), seat); else if (OWN.has(k)) { this.show(e); if (k === 'sig') this.order(seat, e[2] | 0, e[3]); if (k === 'lob' && this.P[seat]) this.fling(this.P[seat], e[2] ? 1 : 0, +e[3] || 0, +e[5] || 0); } }
