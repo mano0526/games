@@ -25,3 +25,5 @@ function floor3(c,ar,th){const I=mgImg('a_'+th);if(!I)return false;const kx=ar.w
  return true}
 // 遊び場の 絵が ぜんぶ 来たか（一覧の 小さい絵を 作る前に 待つ。10秒で あきらめる）
 var MG_W=0;function mgReady(){MG_W=MG_W||NOW;const L=['props','a_beach','a_park','a_quarry','a_volcano','a_ice','a_farm','a_ruins','a_castle'].map(n=>{mgImg(n);return MG_I[n]});return L.every(i=>i.ok||i.bad)||NOW-MG_W>10}
+// 横から見る 遊び場。gy＝地面の線が 画面の どこか（絵の中では 540）
+function front3(c,n,gy=540){const I=mgImg('f_'+n);if(!I)return false;c.drawImage(I,-120,-150+gy-540,1520,1020);if(n==='meadow'){const T=NOW;for(let i=0;i<10;i++){const l=(T*.05+i*.173)%1,x=((i*233+l*420)%1360)-40,y=((i*149+l*300)%560)-20;c.save();c.translate(x,y);c.rotate(T*1.6+i);c.globalAlpha=Math.sin(l*Math.PI)*.85;c.fillStyle='#ffc6dc';ell(c,0,0,5,2.6+1.4*Math.sin(T*3+i));c.fill();c.restore()}}else if(n==='stage'){for(let i=0;i<13;i++){const q=.5+.5*Math.sin(NOW*3+i*1.7);glow(c,-100+i*120,gy+42,26,'255,200,110',.25+.4*q)}}return true}
