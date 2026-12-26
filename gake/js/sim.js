@@ -377,15 +377,17 @@ export class Match{
 const LV=[null,{re:32,atk:.30,gd:.05,ju:.4,sm:.10},{re:22,atk:.45,gd:.15,ju:.6,sm:.18},{re:14,atk:.62,gd:.32,ju:.8,sm:.26},{re:9,atk:.78,gd:.52,ju:.9,sm:.32},{re:5,atk:.92,gd:.72,ju:1,sm:.38}];
 const dir0=(T,f)=>sgn(T.x-f.x)||f.dir;
 // いちばん弱いCOMは 技の出の早さだけで 差が つきやすいので、攻める回数を 闘士ごとに 直す
-const LV1=Object.fromEntries(Object.entries({nagi:.86,kurogane:.95,hibana:1.08,misaki:1.2,amane:.8,iwao:.8}).map(([k,v])=>[k,{...LV[1],atk:LV[1].atk*v}]));
+const LV1=Object.fromEntries(Object.entries({nagi:.95,tsuzumi:.8,kurogane:.92,hibana:1.08,misaki:1.2,amane:.8,iwao:.8}).map(([k,v])=>[k,{...LV[1],atk:LV[1].atk*v}]));
 const LV2=Object.fromEntries(Object.entries({amane:.84,hibana:1.22,misaki:1.12,shigure:.86,iwao:.84}).map(([k,v])=>[k,{...LV[2],atk:LV[2].atk*v}]));
 const LV3=Object.fromEntries(Object.entries({hibana:1.12,kurogane:1.1,amane:.9}).map(([k,v])=>[k,{...LV[3],atk:LV[3].atk*v}]));
+const LV4=Object.fromEntries(Object.entries({hibana:1.1,kurogane:1.12}).map(([k,v])=>[k,{...LV[4],atk:LV[4].atk*v}]));
+const LV5=Object.fromEntries(Object.entries({iwao:.9,kurogane:1.06}).map(([k,v])=>[k,{...LV[5],atk:LV[5].atk*v}]));
 // 拍の 闘士：打つと 決めたら、強いほど 次の拍まで 待ってから 打つ
 export function cpuInput(M,f){const o=think(M,f);if(!f.c.beat||f.st==='out')return o;const A=f.ai,P=A.oo||NOIN,D=beatD(M.bc+1);
  if(A.pk){if(D>=-1&&D<=3||--A.pn<=0||f.st==='hit'||f.st==='held'){if(f.st!=='hit'&&f.st!=='held'){o.a=o.s=o.b=0;o[A.pk]=1;o.x=A.px;o.y=A.py;}A.pk='';}else o.a=o.s=o.b=0;}
  else if(!o.g&&f.ground!==null&&f.st!=='ledge'&&f.st!=='hold'){const k=o.a&&!P.a?'a':o.s&&!P.s?'s':o.b&&!P.b?'b':'';if(k&&(D<-1||D>4)){const w=D<0?-D:BEAT.per-D;if(w<17&&M.crng.n()<[.15,.3,.5,.72,.88][clamp(f.cpu,1,5)-1]){A.pk=k;A.pn=w+2;A.px=o.x;A.py=o.y;o.a=o.s=o.b=0;}}}
  A.oo={...o};A.o=o;return o;}
-function think(M,f){const L=f.cpu===1?LV1[f.key]||LV[1]:f.cpu===2?LV2[f.key]||LV[2]:f.cpu===3?LV3[f.key]||LV[3]:LV[clamp(f.cpu,1,5)],A=f.ai,r=()=>M.crng.n(),o={...NOIN};if(f.st==='out')return o;
+function think(M,f){const L=f.cpu===1?LV1[f.key]||LV[1]:f.cpu===2?LV2[f.key]||LV[2]:f.cpu===3?LV3[f.key]||LV[3]:f.cpu===4?LV4[f.key]||LV[4]:f.cpu===5?LV5[f.key]||LV[5]:LV[clamp(f.cpu,1,5)],A=f.ai,r=()=>M.crng.n(),o={...NOIN};if(f.st==='out')return o;
  A.t=(A.t||0)-1;A.hold=(A.hold||0)-1;const prev=A.o||NOIN;
  const off=Math.abs(f.x)>M.Hc(f.x)-.05&&f.ground===null;
  if(f.st==='ledge'){if(f.t>14+L.re&&!prev.j&&!prev.a){const q=r();if(q<.35)o.y=1;else if(q<.6)o.j=1;else if(q<.8)o.g=1;else o.a=1;}return A.o=o;}
