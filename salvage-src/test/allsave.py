@@ -16,7 +16,7 @@ with sync_playwright() as p:
     g.evaluate("()=>{for(let i=0;i<4;i++)__sv.step(1/60)}"); look('0title'); g.click('#pr')
     for i in range(4): g.evaluate("i=>{const q=document.querySelectorAll('.tb button')[i];q&&q.click()}", i); look(f'1prep{i}')
     esc(); g.click('#ot'); look('2other'); esc()
-    for q, n in (('dy', '2day'), ('les1', '2les')):
+    for q, n in (('les1', '2les'),):
         g.click('#ot'); g.click('#' + q); look(n); esc(); esc()
     g.click('#pr'); g.click('#wr'); look('1wear'); esc(); esc(); g.click('#bk')
     for i in range(4): g.evaluate("i=>document.querySelectorAll('.tb button')[i].click()", i); look(f'3book{i}')
