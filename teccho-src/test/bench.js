@@ -1,0 +1,17 @@
+// 「速さを 測る」：判断の 表（計算だけ）と、画面を キー・もどる・指で 通す。node bench.js 絵の頭 はば 高さ
+const {chromium}=require('playwright'),PORT=process.env.PORT||8790,[O,w,h]=process.argv.slice(2);let ng=0;const ok=(n,v,x='')=>{if(!v)ng++;console.log(v?'○':'×',n,v?'':x)};
+(async()=>{const {judge,Bench}=await import('data:text/javascript;base64,'+require('fs').readFileSync(__dirname+'/../web/bench.js').toString('base64'));
+for(const [n,a,q] of[['144コマ 出る「高い」→ 上げる',{f:144,l:90,x:120,q:2},3],['60で 頭打ち・余裕なし → そのまま',{f:60,l:50,x:48,q:2},2],['60で 頭打ち・余裕あり → 上げる',{f:60,l:55,x:60,q:1},2],['ひっかかる → 1段 下',{f:59,l:20,x:0,q:2},1],['45 → 1段 下',{f:45,l:30,x:0,q:2},1],['20 → 2段 下',{f:20,l:12,x:0,q:3},1],['軽いのに 重い → そのまま',{f:25,l:12,x:0,q:0},0],['最高で 余裕 → そのまま',{f:60,l:58,x:0,q:3},3],['部品なし → 軽い',{f:9,l:5,x:0,q:2,soft:true},0]])ok(n,judge(a).q===q,judge(a).q);
+const sp=[...Array(6)].map((_,i)=>({x:i,y:0,z:0,a:0,dx:0,dz:0}));{const b=new Bench(sp,1,false);let t=0;while(!b.done&&t<9e4){const r=b.ex?19:16.7;t+=r;b.tick(r)}ok('測る 時間は 35秒より 短い',t<35000&&b.done.f>59&&b.done.x<54&&b.done.j.q===1,t+JSON.stringify(b.done))}
+{const b=new Bench(sp,2,false);let t=0,n=0;while(!b.done&&t<9e4){const r=n++%60?16.7:90;t+=r;b.tick(r)}ok('ときどき 90ミリ秒 → ひっかかりを 見つける',b.done.l<30&&b.done.j.q===1,JSON.stringify(b.done))}
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--in-process-gpu']});const p=await b.newPage({viewport:{width:+w||960,height:+h||540},hasTouch:true});p.on('pageerror',e=>{ng++;console.log('エラー',e.message)});await p.goto(`http://127.0.0.1:${PORT}/teccho.html?test=1&q=0`);await p.waitForFunction('window.ready',null,{timeout:60000});
+const key=async k=>{await p.keyboard.down(k);await p.evaluate(()=>__t.step(.016));await p.keyboard.up(k);await p.evaluate(()=>__t.step(.016))},at=()=>p.evaluate(()=>__t.ui.s),L=()=>p.evaluate(()=>__t.ui.L.map(o=>o.l)),till=async s=>{for(let k=0;k<300&&await at()!==s;k++)await p.waitForTimeout(100);return await at()===s};
+await p.evaluate(()=>{__t.scr('set');__t.ui.tb.set=1;__t.scr('set')});const i=(await L()).findIndex(l=>/測る/.test(l));ok('設定の「画面」に ある',i>=0);for(let k=0;k<i;k++)await key('ArrowDown');await key('Enter');ok('決定で 始まる',await till('bench'));
+const shot=async n=>{if(O)await p.screenshot({path:O+n+'.png'})};
+ok('場所が 6つ',await p.evaluate(()=>__t.BN().S.length)===6);await p.evaluate(()=>{for(let i=0;i<60;i++){__t.step(1/60);__t.bnt(16.7)}__t.draw(1/60)});await shot('_1');
+await key('Escape');ok('Esc で やめて 設定へ',await at()==='set'&&await p.evaluate(()=>!__t.BN()));
+await p.evaluate(()=>{__t.bench()});await till('bench');await p.evaluate(()=>{for(let i=0;i<4000&&__t.BN();i++)__t.bnt(24)});ok('さいごまで 測ると 結果',await at()==='benr',await at());await p.evaluate(()=>{__t.step(1/60);__t.draw(1/60)});await shot('_2');console.log((await L()).join(' / '));
+ok('はみ出し なし',await p.evaluate(()=>[...document.querySelectorAll('#menu .bnr,#menu .bnt,#menu .it')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1})));
+const e=await p.$$('#menu .it');await e[e.length-1].tap();ok('指で もどる',await at()==='set');
+await p.evaluate(()=>{__t.start({n:1,lv:0,map:3,tod:0,mode:'kill',time:60})});await till('play');await p.evaluate(()=>{__t.step(1/60);__t.bench()});ok('試合中は 始まらない',await at()==='play'&&await p.evaluate(()=>!__t.BN()));
+console.log(ng?'×'+ng:'全部 ○');await b.close();process.exit(ng?1:0)})()
