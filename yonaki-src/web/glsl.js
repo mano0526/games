@@ -214,10 +214,11 @@ void main(){
  ind=vCol*vCol*vCol*mix(uLx,uLy,uDay);if(uDay*uRain>0.){float k=outside(vP);ind=mix(ind,ovc(ind,mix(.35,.35,k),mix(.2,.95,k)),uRain);}if(uMo>0.&&vP.z>${Z(3.3)})ind+=machi(vP,Ng);
 #endif
 vec3 i0=ind;
+/* 同じ 計算を 2度 しない：面の 向きの まわりの光 pg・灯りの 影 sv は おぼえて 使い回す */vec3 pg=probe(vP,Ng);
 #ifdef TEXN
- {vec3 a=probe(vP,N),b=probe(vP,Ng);ind*=clamp((lum(a)+.02)/(lum(b)+.02),.6,1.5);}
+ {vec3 a=probe(vP,N),b=pg;ind*=clamp((lum(a)+.02)/(lum(b)+.02),.6,1.5);}
 #endif
- float dv[NL];for(int i=0;i<NL;i++){dv[i]=1.;float a=att(i,vP,L);float n=dot(Ng,L);if(a*n>.002){float v=sh1(tSd,i,vP,Ng,.012,.0006);if(v<1.){float s=sh1(tSh,i,vP,Ng,.006,.0008);ind-=uLC[i]*a*n/PI*s*(1.-v);}dv[i]=v;}}
+ float dv[NL],sv[NL];for(int i=0;i<NL;i++){dv[i]=1.;sv[i]=-1.;float a=att(i,vP,L);float n=dot(Ng,L);if(a*n>.002){float v=sh1(tSd,i,vP,Ng,.012,.0006);if(v<1.){float s=sh1(tSh,i,vP,Ng,.006,.0008);sv[i]=s;ind-=uLC[i]*a*n/PI*s*(1.-v);}dv[i]=v;}}
  ind=max(ind,i0*.30);
 #ifdef TEXN
  for(int i=0;i<NL;i++){float a=att(i,vP,L);if(a>.02&&dot(Ng,L)>.02)ind*=mix(1.,clamp(max(dot(N,L),0.)/dot(Ng,L),.35,1.8),.22);}
@@ -241,9 +242,9 @@ vec3 i0=ind;
  vec3 c=dif*ind;vec3 lq=vec3(0.);
  for(int i=0;i<NL;i++){float a=att(i,vP,L);if(a<.002)continue;float n=dot(N,L);
 #if defined(LMAP)||defined(PV)
-  if(n<=0.)continue;float s=min(sh1(tSh,i,vP,Ng,.006,.0008),dv[i]);
+  if(n<=0.||dv[i]<=0.)continue;float s=min(sv[i]>=0.?sv[i]:sh1(tSh,i,vP,Ng,.006,.0008),dv[i]);if(s<=0.)continue;
 #else
-  float s=min(sh1(tSh,i,vP,Ng,.010,.0010),sh1(tSd,i,vP,Ng,.010,.0012));
+  float s=sh1(tSh,i,vP,Ng,.010,.0010);if(s>0.)s=min(s,sh1(tSd,i,vP,Ng,.010,.0012));
 #ifdef SKN
   vec3 w=clamp((n+vec3(.42,.20,.12))/(1.+vec3(.42,.20,.12)),0.,1.);w=w*w*(3.-2.*w)*.5+w*.5;
 #ifdef FACE
@@ -275,7 +276,7 @@ vec3 i0=ind;
  if(uFi.w>0.){vec3 l=uFi.xyz-vP;float d2=dot(l,l);l/=sqrt(d2);float a=uFi.w/(d2+.06);vec3 k=vec3(1.,.40,.10)*a;c+=dif*k/PI*max(dot(N,l)*.8+.2,0.);if(dot(N,l)>0.){vec3 q=k*spec(N,V,l,max(ro,.2),F0);lq+=q/(1.+lum(q)*.3);}}
  vec3 R=reflect(-V,N);R=normalize(mix(R,N,ro*ro));float hz=clamp(1.+dot(R,Ng)*1.6,0.,1.);float so=clamp(lum(ind)*2.6+.10,0.,1.);
 #if defined(LMAP)||defined(PV)
- {float g=lum(probe(vP,Ng))+.02;so=clamp(lum(ind)/g*.8+.12,0.,1.);}
+ {float g=lum(pg)+.02;so=clamp(lum(ind)/g*.8+.12,0.,1.);}
 #endif
  vec3 es=envB(F0,ro,nv)*so*hz;
 #ifdef HAIR
