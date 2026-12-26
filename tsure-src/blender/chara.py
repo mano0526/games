@@ -157,21 +157,21 @@ def base_out(c,o):
     if fl:jk=U(.03,jk,cone((0,.90,0),(0,hem,0),.108*bw,(.120+fl)*bw,(1.06,1,.88)))
     jk=noise(jk,.0022,34,1);jk=Int(jk,plane((0,-1,0),-hem),.006);jk=Int(jk,plane((0,1,-.10),1.196),.008)
     c.sdf(jk,lo,hi,3,TB,.0062,3400,sharp=4.5,name='jacket')
-    band=Int(Int(off(jk,.0045),plane((0,1,0),hem+.030),.004),plane((0,-1,0),-hem+.004),.004);c.sdf(band,lo,hi,4 if o.get('trim',1) else 3,['hips','ulL','ulR'] if hem<.72 else ['hips','spine'] if hem<.84 else ['hips','spine','chest'],.0055,900,sharp=4,name='hem')
+    band=Int(Int(off(jk,.0085),plane((0,1,0),hem+.030),.004),plane((0,-1,0),-hem+.004),.004);c.sdf(band,lo,hi,4 if o.get('trim',1) else 3,['hips','ulL','ulR'] if hem<.72 else ['hips','spine'] if hem<.84 else ['hips','spine','chest'],.005,1600,sharp=4,name='hem')
     # 前の ひらき・ファスナー
-    zp=Int(off(jk,.004),box((0,1.0,.16),(.008,.30,.12),.002),.002);c.sdf(zp,(-.03,hem,0),(.03,1.22,.2),4,['hips','spine','chest'],.0036,420,sharp=4,name='zip')
+    zp=Int(off(jk,.007),box((0,1.0,.16),(.008,.30,.12),.002),.002);c.sdf(zp,(-.03,hem,0),(.03,1.22,.2),4,['hips','spine','chest'],.0036,420,sharp=4,name='zip')
     if o.get('pocket',1):
         for sx in(1,-1):
-            pk=Int(off(jk,.007),box((sx*.066,o.get('py',.925),.12),(.034,.026,.09),.008),.004);c.sdf(pk,(-.14,.8,.02),(.14,1.1,.2),4 if o.get('pocket')==2 else 3,['spine','chest','hips'],.0045,360,sharp=4,name='pocket')
+            pk=Int(off(jk,.010),box((sx*.066,o.get('py',.925),.12),(.034,.026,.09),.008),.004);c.sdf(pk,(-.14,.8,.02),(.14,1.1,.2),4 if o.get('pocket')==2 else 3,['spine','chest','hips'],.0045,360,sharp=4,name='pocket')
     # 肩の 切りかえ
-    if o.get('yoke'):yk=Int(off(jk,.0032),lambda p:-(p[...,1]-1.075+.05*np.abs(p[...,0])),.003);c.sdf(yk,lo,hi,4,TB,.0058,900,sharp=4.5,name='yoke')
+    if o.get('yoke'):yk=Int(off(jk,.0065),lambda p:-(p[...,1]-1.075+.05*np.abs(p[...,0])),.003);c.sdf(yk,lo,hi,4,TB,.0055,1700,sharp=4.5,name='yoke')
     sr=o.get('sr',(.061,.051,.046));sl=sleeve(c,o,sr,o.get('send',.90))
     for m,sx in(('L',1),('R',-1)):
         q=lambda f,sx=sx:(lambda p:f(p*A([sx,1,1])));B=(A([.03 if sx>0 else -.52,.80,-.12]),A([.52 if sx>0 else -.03,1.25,.12]));BB=['chest','sh'+m,'ua'+m,'la'+m]
         c.sdf(q(sl),*B,3 if o.get('slv',1) else 0,BB,.0060,1700,sharp=5,name='sleeve')
         if o.get('slv',1):
             e=J['laL'];h=J['haL'];qv=e+(h-e)*o.get('send',.90);cu=cone(qv-c.d*.030,qv+c.d*.002,sr[2]+.0055,sr[2]+.004);c.sdf(q(cu),*B,4,['la'+m],.0055,420,name='slcuff')
-            if o.get('stripe'):a=J['uaL']+c.d*.085;st=Int(off(sl,.0028),lambda p,a=a:np.abs((p-a)@c.d)-.012,.002);c.sdf(q(st),*B,4,['ua'+m],.005,420,name='stripe')
+            if o.get('stripe'):a=J['uaL']+c.d*.085;st=Int(off(sl,.0062),lambda p,a=a:np.abs((p-a)@c.d)-.012,.002);c.sdf(q(st),*B,4,['ua'+m],.0045,700,name='stripe')
     # えり
     if o.get('collar','stand')=='stand':
         co=Int(shell(cone((0,1.15,-.012),(0,1.262,-.006),.078,.074,(1.05,1,1.0)),.0075),plane((0,-1,0),-1.168),.004);co=Int(co,plane((0,1,-.22),1.247),.005);co=Sub(co,lambda p:np.maximum(np.abs(p[...,0])-(.010+np.maximum(p[...,1]-1.17,0)*.42),-p[...,2]),.006);c.sdf(co,(-.12,1.13,-.12),(.12,1.29,.12),4 if o.get('colt',1) else 3,['chest','neck'],.0048,1500,sharp=3,name='collar')

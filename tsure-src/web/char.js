@@ -34,7 +34,7 @@ void main(){vec3 V=uCam-vP;float D=length(V);V/=D;vec3 N=normalize(vN);if(!gl_Fr
  vec3 lit=uSunC/PI*.80+A*.95+Au*.25,shd=A*.70+Au*.55;
  // 明るさを 人用に そろえる：どの空でも 顔が 読める
  float lm=dot(lit,vec3(.33)),t=.62;float g=mix(1.,t/max(lm,.02),.55);
- vec3 sc=mix(vec3(1.),vec3(.80,.70,.86),.55);vec3 r=c*mix(shd*sc,lit,k)*g;
+ vec3 sc=mix(vec3(1.),vec3(.80,.70,.86),.55);c=mix(vec3(dot(c,vec3(.30,.55,.15))),c,vC<2?.92:.80);vec3 r=c*mix(shd*sc,lit,k)*g;
  // 影の ふちに 少しだけ 赤み（肌）
  if(vC<2)r+=c*vec3(.20,.045,.02)*(k*(1.-k)*4.)*lit*g*.55;
  float nv=sat(dot(N,V));
