@@ -7,10 +7,10 @@ with sync_playwright() as p:
       __sv.bot=(S,c)=>{const I=m.think(S,s,1/60),b=S.boss;s.hp=Math.max(s.hp,60);if(!I)return{};if(b&&S.phase==='play'){const t=Math.atan2(b.p.x-s.p.x,b.p.z-s.p.z);c.yaw+=Math.atan2(Math.sin(t-c.yaw),Math.cos(t-c.yaw))*.12;c.pitch=.05}const f=[Math.sin(c.yaw),Math.cos(c.yaw)];return{mx:-(I.mx*f[1]-I.mz*f[0]),mz:I.mx*f[0]+I.mz*f[1],fire:I.fire,swim:I.swim,jump:I.jump,at:I.at}}}""", v)
     g.evaluate("()=>{const S=__sv.sim;for(let i=0;i<4000&&!S.boss;i++)__sv.step(1/60)}"); print('来た', g.evaluate("[__sv.sim.wave,__sv.sim.phase,__sv.sim.boss&&__sv.sim.boss.k,__sv.state]"))
     def shot(n): import time; t0 = time.time(); g.evaluate("()=>{for(let i=0;i<2;i++){__sv.step(1/60);R0(1/60)}const gl=__sv.V.r?.getContext?.()||document.querySelector('canvas').getContext('webgl2');gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))}"); print('描く', round(time.time() - t0, 1), flush=True); g.screenshot(path=f'{o}{v}_{n}.jpg', type='jpeg', quality=88)
-    g.evaluate("()=>{for(let i=0;i<75;i++)__sv.step(1/60)}"); shot('0in')
+    g.evaluate("()=>{for(let i=0;i<75;i++)__sv.step(1/60)}"); shot('0in') if not os.environ.get('NOIN') else 0
     if os.environ.get('IN'): g.evaluate("()=>{for(let i=0;i<60;i++)__sv.step(1/60)}"); shot('0in2'); print(errs[:3]); b.close(); sys.exit()
-    if v == 5: L = [('1line', 'b.st===1&&b.rd===0&&b.n>4'), ('2ring', 'b.st===1&&b.rd===1&&b.n>7&&b.t>1.6'), ('3tired', 'b.st===2&&b.t>1')]
+    if v == 5: L = [('1line', 'b.st===1&&b.rd===0&&b.n>4'), ('2ring', 'b.st===1&&b.rd===1&&b.n>7&&b.t>2'), ('3tired', 'b.st===2&&b.t>1')]
     else: L = [('1st1', 'b.st===1&&b.t>.6'), ('2st2', 'b.st===2&&b.t>.12' if v != 3 else "S.S.filter(q=>!q.dud).length>4"), ('3tired', ('b.st===3' if v != 3 else 'b.st===4') + '&&b.t>1.2')]
     for n, c in L:
-        r = g.evaluate("c=>{const S=__sv.sim,f=new Function('b','S','return '+c);for(let i=0;i<2600;i++){__sv.step(1/60);const b=S.boss,s=S.P[S.me];if(!b)return 'いない';if(f(b,S)&&Math.hypot(b.p.x-s.p.x,b.p.z-s.p.z)<14)return [b.st,+(b.hp/b.mx).toFixed(2),+S.t.toFixed(0)]}return 'こない'}", c); print(n, r); shot(n)
+        r = g.evaluate("c=>{const S=__sv.sim,f=new Function('b','S','return '+c);for(let i=0;i<2600;i++){__sv.step(1/60);const b=S.boss,s=S.P[S.me];if(!b)return 'いない';if(f(b,S)&&Math.hypot(b.p.x-s.p.x,b.p.z-s.p.z)<(b.k===7?22:14))return [b.st,+(b.hp/b.mx).toFixed(2),+S.t.toFixed(0)]}return 'こない '+[S.boss.st,S.boss.rd,S.boss.n,S.boss.t]}", c); print(n, r); shot(n)
     print(errs[:3]); b.close()
