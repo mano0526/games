@@ -199,7 +199,7 @@ function newKart(i,charIdx,human,frame){frame=frame||0;const ch=CHARS[charIdx];c
     drift:0,ddir:0,charge:0,mt:0,hop:false,boostT:0,boostPow:0,spinT:0,spinA:0,squashT:0,shrinkT:0,starT:0,vx:0,vz:0,
     coins:0,item:null,itemN:0,roulT:0,roulShow:'dash',holding:false,rampAir:false,trick:false,trickT:0,
     idx:0,prog:0,lap:0,lapMax:0,finished:false,ftime:0,lapStart:0,laps:[],slipT:0,wrongT:0,rank:0,padCd:0,offroad:false,
-    startPress:null,respawnT:0,falling:false,fallT:0,burnT:0,auto:human==null,msgT:0,msg:'',hitT:0,br:null,bi:0,rocketT:0,dirt:false,gl:0,glT:0,sub:false,orb:null,orbA:0,item2:null,item2N:0,stat:{hit:0,mt:0,trick:0,item:0,top:0},
+    startPress:null,respawnT:0,falling:false,fallT:0,burnT:0,auto:human==null,msgT:0,msg:'',hitT:0,br:null,bi:0,rocketT:0,dirt:false,gl:0,glT:0,sub:false,orb:null,orbA:0,item2:null,item2N:0,lookB:false,stat:{hit:0,mt:0,trick:0,item:0,top:0,used:0},
     ai:{lane:(Math.random()-.5)*.7,laneT:0,itemT:1+Math.random()*2,holdT:0,skill:.97+Math.random()*.03,driftHold:false,mistakeT:0,cutLap:-9,cut:false,wob:0,wobT:3}};}
 function startRace(cfg){// cfg: {course, cc, players:[{dev,char}], mode, grid}
   const battle=cfg.mode==='battle';const def=battle?ARENAS[cfg.arena||0]:COURSES[cfg.course];
@@ -391,7 +391,7 @@ function handleItem(k,inp){const pr=inp.pressed||{};
   if(it==='trap'||it==='ball'||it==='homing'||it==='bomb'){if(k.human||k._willHold){k.holding=true;k._willHold=false;return;}throwItem(k,it,inp.aimY);consume(k);return;}
   useItem(k,it);consume(k);}
 function consume(k){k.itemN--;if(k.itemN<=0){k.item=null;k.itemN=0;}}
-function useItem(k,it){if(it==='dash'||it==='dash3'){boost(k,1.35,1.18);k.speed=Math.max(k.speed,race.cc.v*1.12);if(k.human)sfx('boost');}
+function useItem(k,it){k.stat.used++;if(it==='dash'||it==='dash3'){boost(k,1.35,1.18);k.speed=Math.max(k.speed,race.cc.v*1.12);if(k.human)sfx('boost');}
   else if(it==='rocket'){k.rocketT=3.4;k.spinT=0;k.squashT=0;k.shrinkT=0;if(k.human){sfx('boost');k.popT=1;k.popTxt='ロケット！';}}
   else if(it==='star'){k.starT=7.5;boost(k,.5,1);if(k.human)sfx('star');}
   else if(it==='coin'){k.coins=Math.min(10,k.coins+2);if(k.human)sfx('coin');}

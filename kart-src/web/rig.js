@@ -3,7 +3,7 @@ import{T,U,patch,ATM,Q}from'./gfx.js';
 import{loadM,lightU,charMat,kartMatC,lineMat,faceTex}from'./model.js';
 import{CHARS,KARTS,TIRES,GLIDERS,unP,hex}from'./sim.js';
 const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),q=()=>new T.Quaternion(),E=new T.Euler(),cl=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t;
-const X=v(1,0,0),Y=v(0,1,0),Z=v(0,0,1),A=v(),B=v(),C=v(),D=v(),q1=q(),q2=q();
+const X=v(1,0,0),Y=v(0,1,0),Z=v(0,0,1),A=v(),B=v(),C=v(),D=v(),F_=v(),q1=q(),q2=q();
 export const PAINT={hayate:['#d3201c','#f4efe4'],momo:['#ff86b4','#fff2d8'],gantetsu:['#8f6a2c','#3a2417'],luna:['#4a2a9c','#ffcf4a'],bolt:['#f3bd12','#22242c'],mint:['#17a987','#f4fbf4'],zack:['#1c47b8','#e23c28'],koko:['#f07a18','#6a3d1c'],suzu:['#c93028','#fbf3e2'],popo:['#45aee8','#ffffff'],rize:['#e4e2ee','#2f56b8'],gou:['#2f8a3e','#f2c14a']};
 export async function loadRig(c,parts){const[b,t,g]=unP(parts);return Promise.all([loadM(CHARS[c].id),loadM('k_'+KARTS[b].id),loadM('t_'+TIRES[t].id),loadM('g_'+GLIDERS[g].id)]);}
 let BLOB;
@@ -26,9 +26,9 @@ export class Rig{
   put(i,qq){const p=this.par[i];this.qm[i].copy(qq);if(p>=0)this.pm[i].copy(this.off[i]).applyQuaternion(this.qm[p]).add(this.pm[p]);else this.pm[i].copy(this.hp);}
   rel(i,qq){const p=this.par[i];q2.copy(p>=0?this.qm[p]:q1.identity()).multiply(qq);this.put(i,q2);}
   // 2本の骨を 目標へ（pole＝ひじ・ひざの 向く方）
-  ik(a,b,c,tg,pole){const pa=this.pm[a].copy(this.off[a]).applyQuaternion(this.qm[this.par[a]]).add(this.pm[this.par[a]]);const l1=this.off[b].length(),l2=this.off[c].length();const d=A.copy(tg).sub(pa);let L=d.length();const m=l1+l2-.002;if(L>m){d.multiplyScalar(m/L);L=m;}if(L<.06)L=.06;d.normalize();const co=cl((l1*l1+L*L-l2*l2)/(2*l1*L),-1,1),h=l1*Math.sqrt(1-co*co);const pl=B.copy(pole).addScaledVector(d,-pole.dot(d)).normalize();const el=C.copy(pa).addScaledVector(d,l1*co).addScaledVector(pl,h);
-    q2.setFromUnitVectors(D.copy(this.off[b]).normalize(),B.copy(el).sub(pa).normalize());this.qm[a].copy(q2);this.pm[b].copy(el);const e2=A.copy(pa).addScaledVector(d,L).sub(el).normalize();q2.setFromUnitVectors(D.copy(this.off[c]).normalize(),e2);this.qm[b].copy(q2);this.pm[c].copy(this.off[c]).applyQuaternion(q2).add(el);this.qm[c].copy(q2);}
-  flush(){for(let i=0;i<this.bs.length;i++){const p=this.par[i];if(p>=0){q1.copy(this.qm[p]).invert();this.bs[i].quaternion.copy(q1).multiply(this.qm[i]);}else{this.bs[i].quaternion.copy(this.qm[i]);this.bs[i].position.copy(this.pm[i]);}}}
+  ik(a,b,c,tg,pole){const pa=this.pm[a].copy(this.off[a]).applyQuaternion(this.qm[this.par[a]]).add(this.pm[this.par[a]]);let l1=this.off[b].length(),l2=this.off[c].length();const d=A.copy(tg).sub(pa);let L=d.length();const sx=cl(L/(l1+l2)*1.03,1,1.42);l1*=sx;l2*=sx;const m=l1+l2-.002;if(L>m){d.multiplyScalar(m/L);L=m;}if(L<.06)L=.06;d.normalize();const co=cl((l1*l1+L*L-l2*l2)/(2*l1*L),-1,1),h=l1*Math.sqrt(1-co*co);const pl=B.copy(pole).addScaledVector(d,-pole.dot(d)).normalize();const el=C.copy(pa).addScaledVector(d,l1*co).addScaledVector(pl,h);
+    q2.setFromUnitVectors(D.copy(this.off[b]).normalize(),B.copy(el).sub(pa).normalize());this.qm[a].copy(q2);this.pm[b].copy(el);const e2=F_.copy(pa).addScaledVector(d,L).sub(el).normalize();q2.setFromUnitVectors(D.copy(this.off[c]).normalize(),e2);this.qm[b].copy(q2);this.pm[c].copy(this.off[c]).multiplyScalar(sx).applyQuaternion(q2).add(el);this.qm[c].copy(q2);}
+  flush(){for(let i=0;i<this.bs.length;i++){const p=this.par[i];if(p>=0){q1.copy(this.qm[p]).invert();this.bs[i].quaternion.copy(q1).multiply(this.qm[i]);this.bs[i].position.copy(this.pm[i]).sub(this.pm[p]).applyQuaternion(q1);}else{this.bs[i].quaternion.copy(this.qm[i]);this.bs[i].position.copy(this.pm[i]);}}}
   // o: {st ハンドル, sp 速さ, dr ドリフト向き, bo 加速中, tr 宙返り（種類,0〜1）, hit 回転, air, win 1|2, thr 投げ 0〜1, look 後ろ, hold, yr 回る速さ, ac 前後の加速, brake}
   pose(o,dt){const s=this.s,k=1-Math.exp(-dt*11),bi=this.bi;s.t+=dt;s.st=mix(s.st,o.st||0,k);s.hd=mix(s.hd,(o.st||0)*.5-(o.dr||0)*.28,1-Math.exp(-dt*7));s.le=mix(s.le,o.lean||0,k);s.look=mix(s.look,o.look?1:0,k);s.joy=mix(s.joy,o.win||0,1-Math.exp(-dt*6));
     s.bl-=dt;if(s.bl<0)s.bl=1.6+Math.random()*3.5;s.exT-=dt;let ex=s.exT>0?s.ex:0;if(o.hit)ex=2;else if(o.win===1)ex=1;else if(o.win===2)ex=5;else if(ex===0&&(o.bo||o.dr))ex=4;if((ex===0||ex===4)&&s.bl<.11)ex=3;this.C.userData.sh?this.C.userData.sh.uniforms.tF.value=this.face[ex]:0;this.curEx=ex;
@@ -42,7 +42,7 @@ export class Rig{
       if(tw>0){const c=[v(sg*.42,1.25,-.15),v(sg*.46,.98,-.45),sg<0?v(-.36,1.32,.02):p.clone(),v(sg*.30,1.42,-.1)][tk%4];c.z+=this.hp.z;c.y+=up;p.lerp(c,cl(tw*1.6,0,1));}
       if(o.win===1){const b=Math.sin(s.t*7+(sg>0?0:1))*.05;const c=sg<0||o.win2?v(sg*.32,1.34+b,this.hp.z+.02):v(.20,.70,this.hp.z+.16);p.lerp(c,cl(s.joy,0,1));}else if(o.win===2){p.lerp(v(sg*.12,.70,this.hp.z+.30),cl(s.joy-1,0,1));}
       this.ik(bi['ua'+n],bi['fa'+n],bi['ha'+n],p,pole);if(tw<.2&&!(thr>0&&sg<0)&&!(o.win)){q1.setFromAxisAngle(X,-.25);this.qm[bi['ha'+n]].premultiply(q1);}}
-    for(const[n,sg]of[['L',1],['R',-1]]){const kick=tw*(tk%4===1?.35:.1);const p=v(sg*.12,(.30-kick*-.8)/S,(this.seat.z+.62+kick*.2)/S);this.ik(bi['th'+n],bi['sh'+n],bi['ft'+n],p,v(sg*.25,1,.15));q1.setFromAxisAngle(X,-.35);this.qm[bi['ft'+n]].copy(q1);}
+    for(const[n,sg]of[['L',1],['R',-1]]){const kick=tw*(tk%4===1?.35:.1);const p=v(sg*.12,(.30-kick*-.8)/S,(this.seat.z+.56+kick*.2)/S);this.ik(bi['th'+n],bi['sh'+n],bi['ft'+n],p,v(sg*.25,1,.15));q1.setFromAxisAngle(X,-.35);this.qm[bi['ft'+n]].copy(q1);}
     // ゆれ物（耳・えりまき・帽子）
     const wind=cl((o.sp||0)/34,0,1.3);for(let i=0;i<this.dyi.length;i++){const b=this.dyi[i],y=s.dy[i],nm=this.mc.dy[i],e=nm.startsWith('er'),sc=nm.startsWith('sc');const tx=(e?-.42:sc?.52:-.16)*wind+Math.sin(s.t*(9+wind*7)-i*1.1)*(.05+.10*wind)*(sc?1.4:.6)-(o.vy||0)*.02+(s.joy>.4?Math.sin(s.t*8)*.12:0),tz=cl((o.yr||0)*.18,-.5,.5)*(sc?-1:1)+Math.sin(s.t*6.3+i*1.7)*.05*wind;
       const K=70,DM=9;y[2]+=((tx-y[0])*K-y[2]*DM)*dt;y[3]+=((tz-y[1])*K-y[3]*DM)*dt;y[0]+=y[2]*dt;y[1]+=y[3]*dt;y[0]=cl(y[0],-1.1,1.1);y[1]=cl(y[1],-.8,.8);E.set(sc?-y[0]*.62:y[0],0,y[1]);this.rel(b,q1.setFromEuler(E).clone());}
