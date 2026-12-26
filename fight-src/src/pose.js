@@ -53,7 +53,13 @@ export const CM=[{l:['jabB',8,40],m:['gyaku',5,31],hp:['crossA',2,42],h:['mawash
  {l:['jabA',8,40],m:['push',8,46],h:['chop1',8,44],hp:['oi',4,50],lk:['lowk',6,46],mk:['mae',6,50],clp:['crj',7,31],cmp:['crp',5,31],chp:['upper',5,34],
   dl:['lk1',10,34],dm:['lk3',4,40],dh:['lk2',4,44],fm:['chop',8,44],jp:['jabB',10,36,,{low:AIR,dn:.6}],jl:['under',10,34,,{low:AIR}],jmp:['crossC',6,38,,{low:AIR,dn:.7}],jhp:['chop',8,34,,{low:AIR,dn:.35,rch:[.4,0]}],jh:['jkick',6,30],jmk:['jkick',6,30],
   n:['gyaku',5,50],d:['upper',5,34,,{top:1}],f:['chop',8,44],k:['mae',6,50],im:['crossB',2,42],rv:['crossB',4,42],
-  s1:['ren',6,48,[0,1,0,1,0]],s2:['push',8,46],s3:['push',8,46]}];
+  s1:['ren',6,48,[0,1,0,1,0]],s2:['push',8,46],s3:['push',8,46]},
+ /* コハク：som＝体ごとの 宙返り（1 前まわり・-1 後ろまわり）、slip＝低く すりぬけてから 打つ */
+ {l:['jabA',9,38],m:['crossC',5,42],h:['swing',4,47,,{tail:[.35,.10,.30,.40]}],hp:['swing',9,47],lk:['lowk',6,46],mk:['mae',6,50],clp:['crj',7,31],cmp:['crp',5,31],chp:['upper',5,34],
+  dl:['lk1',10,34],dm:['swing',9,47,,{low:['low1',10,41,49],dn:.55,cr:1}],dh:['swing',4,47,,{tail:[1,-.34,.30,-.42],cr:1}],fm:['axe',4,44,,{w:8}],
+  jp:['jabA',10,36,,{low:AIR,dn:.6}],jl:['jabA',10,36,,{low:AIR,dn:.75}],jmp:['crossC',6,38,,{low:AIR,dn:.7}],jh:['chop',8,34,,{low:AIR,dn:.2,rch:[.4,0]}],jhp:['chop',8,34,,{low:AIR,dn:.35,rch:[.4,0]}],jmk:['jkick',6,30],
+  n:['push',8,46],f:['swing',9,47,,{slip:1}],d:['jkick',2,30,,{som:-1}],b:['swing',4,47,,{tail:[1,-.34,.45,-.42],cr:1}],k:['axe',4,44,,{som:1}],im:['crossB',2,42],rv:['crossB',4,42],
+  s1:['ren2',4,60,[0,1,2]],s2:['push',8,46,,{low:['oi',4,29,50]}],s3:['chop',10,36,,{low:['dive',10,31,37],full:1,cr:1,rch:[.55,.55]}]}];
 /* しっぽ技：[回る角度, しっぽを ぴんと のばす強さ0〜1, 上げ下げ, ふみこみ]。当たる瞬間に 半回転＝しっぽが 相手を向く */
 export function tailPose(p){if(p.st!=='atk')return null;const m=CH[p.c].mv[p.mv],op=CM[p.c][m.base]?.[4];if(!op?.tail)return null;const t=p.t,su=m.su,N=m.multi?m.multi[0]:1,g=m.multi?m.multi[1]:0,hit=su+Math.min(1,m.ac-1),PI=Math.PI,w=Math.max(3,Math.round(su*.45)),lh=hit+(N-1)*g,L=16,H=PI+op.tail[3];
   const a=t<w?-.45*io(cl(t/w)):t<hit?-.45+(H+.45)*((t-w)/(hit-w))**1.7:t<lh?H+(t-hit)/g*2*PI:H+(N-1)*2*PI+(2*PI-H)*io(cl((t-lh)/L));
@@ -73,6 +79,7 @@ function clipAtk(p,m,cm,id,tiger,fit,CR){const[n,a,b,,op={}]=cm,seq=cm[3]||[0],H
   // かみつき・水はき：両うでを 後ろに引いて、頭から つっこむ
   if(op.bite||op.spit){const L=f=>clip('lun',f,cl0),b=op.spit===2,w0=b?tilt(CR,-.10):(z=>({...z,l:[z.l[0]-.3,z.l[1]-.1,z.l[2]+.3],r:[z.r[0]-.4,z.r[1],z.r[2]-.3],hd:qm(e2q([-.35,0,0]),id.hd)}))(up(tilt(id,-.34),-.06,-.14)),o=op.spit?(b?tilt(CR,.42):join(tilt(id,.26),L(34))):join(tilt(id,.62),L(46)),x={...o,l:[-.34,-.44,.46],r:[-.44,-.40,-.46],el:[-.5,.2,.6],er:[-.5,.2,-.6],cl:.3,hd:qm(e2q([b?.42:op.bite?.16:.10,0,0]),id.hd)},s=op.bite?F(0):0,y=op.hold&&t<end?up(x,-.012*(t%4<2?1:0),-.015*Math.sin(t)):x;
     const u=cl((t+1)/(su*.55)),v=cl((t-su*.55)/(su*.45)),r=io(cl((t-end-5)/Math.max(6,m.re-8)));return t<su?mix(mix(id,w0,out(u)),shift(y,s),v*v):t<end+5?shift(y,s):mix(shift(y,s),id,r)}
+  const C_=(n,f)=>clip(n,f,cl0);
   // G：記録の f コマ目（下半身を 別の記録に かえる・手を下げる などを すませた形）
   const G=(f)=>{let o=clip(n,f,cl0);if(op.low){const[ln,x,y,z]=op.low,h0=ht(0),L=clip(ln,f<=h0?x+(y-x)*cl((f-a)/(h0-a)):y+(z-y)*cl((f-h0)/(b-h0)),cl0);o=op.full?arms(L,o):join(o,L)}if(op.dn)o=reach(op.full?o:tilt(o,op.dn*.7),0,-op.dn*.55);if(op.rch){const h0=ht(0),k=f<h0?io(cl(1-(h0-f)/9)):1-io(cl((f-h0-2)/(b-h0)*1.2)),[x,y,z]=op.rch;o={...o,l:[o.l[0]+x*k,o.l[1]+y*k,o.l[2]],r:[o.r[0]+(z??x)*k,o.r[1]+y*k,o.r[2]]}}if(op.top){const k=io(cl(1-Math.abs(f-ht(0))/12)),n=o.l[1]>o.r[1]?'l':'r';o={...o,[n]:[o[n][0]-.35*k,o[n][1]+.45*k,o[n][2]]}}if(op.yaw)o=head(tilt(o,0,op.yaw),0,0);return o};
   const pr=op.pre?Math.max(1,Math.round(su*op.pre[3])):0;
@@ -89,6 +96,13 @@ function clipAtk(p,m,cm,id,tiger,fit,CR){const[n,a,b,,op={}]=cm,seq=cm[3]||[0],H
   // 急降下げり：片足をのばし、もう片足は たたむ
   // ボディープレス：大の字で 腹から落ちる
   if(op.press){const a=tilt(CLJ(),-.18),y=tilt(clip('jmpf',30),.98),b={...y,l:[.10,.42,.88],r:[.10,.42,-.88],el:[0,.3,1],er:[0,.3,-1],a:[-.55,.62,.16],b:[-.50,.58,-.20],cl:.2,hd:id.hd};return t<5?mix(CLJ(),{...a,l:[-.1,.6,.6],r:[-.1,.6,-.6]},io(cl((t+1)/5))):t<end?mix({...a,l:[-.1,.6,.6],r:[-.1,.6,-.6]},b,io(cl((t-4)/6))):mix(b,CLJ(),io(cl((t-end)/12)))}
+  // すりぬけ：低く のびて 走りぬけ、ふり向いて 打つ
+  if(op.slip&&m.thru){const e=m.thru[1],L=C_('run',26+23*(((t-m.thru[0])/11+2)%2)),r0=tilt(CR,.62),r1={...r0,h:[r0.h[0]+.05,r0.h[1]-.06,r0.h[2]],a:[L.a[0]*1.2,L.a[1],L.a[2]*.7],b:[L.b[0]*1.2,L.b[1],L.b[2]*.7],ka:L.ka,kb:L.kb,fa:L.fa,fb:L.fb,l:[-.55,-.25,.42],r:[-.55,-.25,-.42],cl:.3,hd:id.hd};
+    if(!m.box)return t<e?mix(CR,r1,io(cl((t+1)/5))):mix(r1,id,io(cl((t-e+1)/(T-e))));if(t<e)return mix(CR,r1,io(cl((t+1)/5)));if(t<su+2)q=mix(r1,q,io(cl((t-e+2)/4)))}
+  // 前まわり・後ろまわり：体を 小さく たたみ、当たる時に 足を のばす
+  if(op.som){const L=C_('jmpf',30),tk={...tilt(L,.5),h:[-.05,-.12,0],a:[.25,.66,.12],b:[.20,.60,-.12],ka:[1,.6,.1],kb:[1,.6,-.1],l:[.35,-.45,.2],r:[.35,-.45,-.2],cl:.4,hd:id.hd};
+    if(op.som>0){const hop=.62*Math.sin(Math.PI*cl((t-2)/(su+1)));if(t<su-4)return up(mix(CR,tk,io(cl((t+1)/5))),hop);if(t<su+3)return up(mix(tk,q,io(cl((t-su+5)/5))),hop);return q}
+    const k={...tilt(L,-.30),a:[.72,1.05,.05],b:[-.10,.40,-.10],ka:[1,.6,0],kb:[1,.4,-.1],l:[-.45,.10,.55],r:[-.45,.05,-.50],hd:id.hd};if(t<su-2)return mix(id,tilt(CR,-.10),io(cl((t+1)/3)));if(t<end)return mix(tilt(CR,-.10),k,io(cl((t-su+3)/3)));return p.y>0?mix(k,tk,io(cl((t-end)/6))):mix(CR,id,io(cl((t-end-m.re*.5)/(m.re*.5))))}
   if(op.fold){if(p.conn&&p.vy>-60)return mix(CLJ(),clip('jmpf',30),.5);const k=io(cl((t+1)/5));q=tilt(clip('jkick',H[0],.8),-.32);const y=Math.min(q.a[1],q.b[1]);q={...q,h:[q.h[0]-.10,q.h[1]-y*.6,q.h[2]],a:[.62,-.10,.05],b:[-.12,.38,-.10],ka:[.6,.4,0],kb:[1,.2,-.1]};return mix(CLJ(p),q,k)}
   if(op.whirl&&t>=su-4&&t<end+4){const k=Math.min(cl((t-su+5)/5),cl((end+4-t)/4)),y=clip('yoko',36.5,.8);q=mix(q,{...y,h:[y.h[0],y.h[1]+.02,0],a:[.02,.16,.05],b:[y.b[0]+F(0),.95,y.b[2]]},k)}
   if(op.whirl&&t>=end)q=mix(tilt(CR,.12),id,io(cl((t-end-8)/(m.re-12))));
@@ -102,9 +116,9 @@ function clipAtk(p,m,cm,id,tiger,fit,CR){const[n,a,b,,op={}]=cm,seq=cm[3]||[0],H
 const seg=(t,L)=>{let q=L[0][1](t);for(let i=1;i<L.length&&t>=L[i][0];i++)q=mix(t<L[i][0]+(L[i][2]||4)?q:q,L[i][1](t),io(cl((t-L[i][0]+1)/(L[i][2]||4))));return q};
 const ph=(t,a,b)=>cl((t-a)/(b-a)),BITE=[14,25,33,41,48,54];
 /* 体ごとの 回転（前後の宙返り）。腰の高さを 中心に まわす */
-export const flipOf=(p,o)=>{if(csOf(p)&&p.c===2)return-2*Math.PI*io(ph(p.t,82,98));if(p.st==='thrown'&&p.mv==='cs2')return p.t<22?0:p.t<100?-1.1*io(ph(p.t,22,40))-.5*Math.PI*0:-1.1;if(p.st==='thrown'&&p.mv==='cs5')return p.t<15?0:p.t<37?2*Math.PI*io(ph(p.t,15,37)):p.t<53?0:p.t<78?-2*Math.PI*io(ph(p.t,53,78)):0;if(p.st==='thrown'&&p.ck>0)return-2*Math.PI*io(ph(p.ck,7,27));if(p.st==='thrown'&&p.mv==='cs1')return p.t>=96?.35*Math.sin((p.t-96)*.5):0;return 0};
+export const flipOf=(p,o)=>{if(p.st==='atk'){const m=CH[p.c].mv[p.mv],s=CM[p.c][m.base]?.[4]?.som;if(!s)return 0;return s>0?-2*Math.PI*io(ph(p.t,3,m.su+1)):2*Math.PI*io(ph(p.t,m.su-2,m.su+20))}if(p.c===6&&p.st==='enter')return 2*Math.PI*io(ph(p.t,6,30));if(csOf(p)&&p.c===2)return-2*Math.PI*io(ph(p.t,82,98));if(p.st==='thrown'&&p.mv==='cs2')return p.t<22?0:p.t<100?-1.1*io(ph(p.t,22,40))-.5*Math.PI*0:-1.1;if(p.st==='thrown'&&p.mv==='cs5')return p.t<15?0:p.t<37?2*Math.PI*io(ph(p.t,15,37)):p.t<53?0:p.t<78?-2*Math.PI*io(ph(p.t,53,78)):0;if(p.st==='thrown'&&p.ck>0)return-2*Math.PI*io(ph(p.ck,7,27));if(p.st==='thrown'&&p.mv==='cs1')return p.t>=96?.35*Math.sin((p.t-96)*.5):0;return 0};
 /* 打つ手足（光の軌跡用）：[手足, はじめ, おわり] */
-const CSL=[[['handR',5,17],['footL',18,30],['handR',60,92]],[['handR',8,18],['handL',19,28],['handR',28,36],['handL',36,44],['handR',43,51],['handL',49,58]],[['footR',12,26],['footR',42,82],['footR',95,106]],[],[],[['handR',129,140]]];
+const CSL=[[['handR',5,17],['footL',18,30],['handR',60,92]],[['handR',8,18],['handL',19,28],['handR',28,36],['handL',36,44],['handR',43,51],['handL',49,58]],[['footR',12,26],['footR',42,82],['footR',95,106]],[],[],[['handR',129,140]],[['handR',5,13],['handL',17,25],['handR',29,37],['handL',41,49]]];
 export const csLimb=p=>csOf(p)?CSL[p.c]?.find(z=>p.t>=z[1]&&p.t<=z[2])?.[0]:null;
 function csPose(p,id,CR,C,clock){const t=p.t,len=csOf(p).len,back=t0=>()=>mix(CR,id,io(ph(t,t0,len-4))),air=()=>C('jmpf',p.vy>-60?33:44);
   if(p.c===0){const coil=()=>{const w=Math.sin(t*1.9)*.012*ph(t,40,60),q=tilt(CR,.22,.75);return{...q,h:[q.h[0]-.05,q.h[1]-.10+w,q.h[2]],l:[.42,-.10,.10],r:[-.30,-.72+w,-.30],er:[-.8,.1,-.5],cl:1,hd:qm(e2q([-.05,.1,0]),id.hd)}},
@@ -128,6 +142,11 @@ function csPose(p,id,CR,C,clock){const t=p.t,len=csOf(p).len,back=t0=>()=>mix(CR
       rest=()=>{const w=Math.sin(t*2.1)*.006*ph(t,116,130),q=tilt(mix(id,CR,.45),.06,.30);return{...q,h:[q.h[0],q.h[1]+w,q.h[2]],r:[.40,-.02+w,-.02],er:[-.3,-.8,-.5],l:[-.10,-.34,.26],cl:.05,hd:id.hd}},
       blast=()=>{const q=join(tilt(id,.26,-.62),C('lun',46));return{...q,r:[.86,.02,-.02],er:[0,-.6,-.6],l:[-.38,-.30,.36],cl:0,hd:qm(e2q([.02,.35,0]),id.hd)}};
     return seg(t,[[0,()=>C('push',9+t*.4)],[4,hold,6],[15,arc(15,37,1),4],[38,()=>{const q=tilt(mix(id,CR,.7),.42,.9);return{...q,l:[-.42,-.52,.18],r:[-.40,-.55,-.10],cl:.4,hd:qm(e2q([.2,.4,0]),id.hd)}},4],[53,arc(53,78,-1),5],[79,()=>{const q=tilt(mix(id,CR,.6),.32);return{...q,l:[.52,-.50,.16],r:[.48,-.55,-.12],cl:.4,hd:qm(e2q([.2,0,0]),id.hd)}},4],[94,calm,8],[113,rest,7],[131,blast,1],[152,back(152),4]])}
+  if(p.c===6){const run=()=>{const q=tilt(CR,.42),L=C('run',26+23*((t/9)%2));return{...q,a:[L.a[0]*1.15,L.a[1],L.a[2]*.7],b:[L.b[0]*1.15,L.b[1],L.b[2]*.7],ka:L.ka,kb:L.kb,fa:L.fa,fb:L.fb,l:[-.45,-.20,.40],r:[-.45,-.20,-.40],hd:id.hd}},
+      cut=(z,R)=>()=>{const v=out(ph(t,z-4,z+2)),q=tilt(CR,.30,(R?-1:1)*(-.6+1.1*v)),h=[mixN(.05,.70,v),mixN(.62,-.42,v),(R?-1:1)*mixN(.45,-.30,v)];return{...q,[R?'r':'l']:h,[R?'l':'r']:[-.35,-.35,(R?1:-1)*.4],cl:.2,hd:id.hd}},
+      call_=()=>{const w=Math.sin(t*.12)*.05,q=tilt(id,-.10,.35);return{...q,r:[.30,.62+w,-.10],er:[.1,-.5,-.9],l:[-.12,-.42,.34],cl:.1,hd:qm(e2q([-.22,0,0]),id.hd)}},
+      snap=()=>{const v=out(ph(t,120,126)),q=tilt(mix(id,CR,.4*v),.20*v,.35-.7*v);return{...q,r:[.55,.62-1.0*v,-.10],er:[.1,-.6,-.8],l:[-.25,-.40,.36],cl:.1,hd:qm(e2q([.12,0,0]),id.hd)}},
+      sp=t>=13&&t<25||t>=37&&t<48?Math.PI:0,q=seg(t,[[0,cut(0,1)],[3,run,3],[7,cut(9,0),2],[14,run,3],[18,cut(21,1),2],[26,run,3],[30,cut(33,0),2],[38,run,3],[42,cut(45,1),2],[50,()=>CR,6],[60,call_,10],[119,snap,3],[134,back(134),6]]);return sp?{...q,sp}:q}
   // ゴウザン
   const L44=C('lun',44),hug=k=>{const q=join(tilt(id,.16-.42*k),mix(id,CR,.35));return{...q,l:[.52,-.02+.05*k,-.10],r:[.52,-.18+.05*k,.08],el:[.3,-.2,1],er:[.3,-.2,-1],cl:.7,hd:qm(e2q([.12-.3*k,0,0]),id.hd)}},sq=()=>{const k=Math.max(ph(t,14,20)*(1-ph(t,24,32)),ph(t,32,38));return hug(k+.05*Math.sin(clock*40)*k)},
     over=()=>{const a0=up(tilt(id,-.16),.02);return{...a0,l:[.10,1.0,.30],r:[.10,1.0,-.30],el:[.2,-.3,1],er:[.2,-.3,-1],cl:.3,hd:qm(e2q([-.35,0,0]),id.hd)}},
@@ -137,11 +156,15 @@ function csPose(p,id,CR,C,clock){const t=p.t,len=csOf(p).len,back=t0=>()=>mix(CR
 const mixN=(a,b,k)=>a+(b-a)*k;
 /* 奥義を うけている人 */
 function csVic(p,id,CR,C,LIE){const t=p.t,w=+p.mv[2],air=()=>mix(C('slip',13),up(tilt(C('slip',30),-.2),-.1),.75),reel=k=>up(join(tilt(C('cry',50+k*20),.10,.12*Math.sin(t*.35)),id),-.10,-.05);
+  if(w===6)return vic6(t,id,C,LIE);
   if(w===0)return seg(t,[[0,()=>up(join(arms(tilt(C('fold',26),-.1),reach(C('cry',60),.1,-.25)),id),-.10,-.20)],[13,()=>up(join(head(tilt(C('slip',15),.1,-.8),-.1,-.8),id),-.05,-.12),2],[26,()=>up(join(arms(tilt(C('fold',30),.05),reach(C('cry',60),.15,-.2)),id),-.12,-.12),2],[40,()=>reel(1),12],[63,()=>tilt(C('slip',16),-.35),2],[70,air,8]]);
   if(w===1)return seg(t,[[0,()=>C('slip',14+30*ph(t,2,13))],[12,()=>{let j=0;for(const z of[...BITE,78,88])if(t>=z&&t<z+6)j=1-(t-z)/6;const q=LIE();return{...q,h:[q.h[0],q.h[1]+.05*j,q.h[2]],t:qm(e2q([-.30*j,(t%2?.12:-.12)*j,0]),q.t),l:[q.l[0]+.25*j,q.l[1]+.3*j,q.l[2]],r:[q.r[0]+.25*j,q.r[1]+.3*j,q.r[2]]}},3],[96,()=>tilt(C('slip',22),-.35),8]]);
   if(w===5){const fly=()=>mix(C('slip',13),up(tilt(C('slip',30),-.2),-.1),.8);return seg(t,[[0,()=>C('stum',6+t*.3)],[15,fly,6],[37,()=>LIE(),2],[53,fly,6],[78,()=>LIE(),2],[92,()=>up(C('stum',14+18*io(ph(t,92,108))),-.06),9],[108,()=>up(join(tilt(C('cry',56),.12,.10*Math.sin(t*.3)),id),-.10,-.05),8]])}
   if(w===2)return seg(t,[[0,()=>up(join(arms(tilt(C('fold',26),-.1),reach(C('cry',60),.1,-.25)),id),-.10,-.20)],[20,()=>tilt(C('slip',16),-.3),3],[30,()=>{const j=t>=46&&t<84?Math.abs(Math.sin((t-46)/8*Math.PI)):0,q=C('slip',26);return tilt(q,-.15+.45*j,.25*Math.sin(t*.8))},8],[100,()=>C('slip',48),2]]);
   return seg(t,[[0,()=>join(arms(C('slip',13),C('cry',40)),id)],[12,()=>{const k=Math.max(ph(t,14,20)*(1-ph(t,24,32)),ph(t,32,38)),q=tilt(C('slip',12),-.10-.55*k);return{...q,l:[-.15,-.35+.75*k,.55],r:[-.15,-.35+.75*k,-.55],hd:qm(e2q([-.4*k,0,0]),q.hd)}},6],[46,()=>LIE(),12]])}
+/* 奥義・狐の嫁入り を うけている人：4回 きられて よろめき、狐火に もち上げられる */
+const vic6=(t,id,C,LIE)=>{let j=0,s=1;for(const[i,z]of[0,9,21,33,45].entries())if(t>=z&&t<z+11){j=1-(t-z)/11;s=i%2?-1:1}const a=C('slip',12),b=up(join(tilt(C('cry',56),.14,.1*Math.sin(t*.4)),id),-.08,-.08);
+  return seg(t,[[0,()=>mix(b,up(join(head(tilt(a,-.1*s,-.7*s*j),-.1,-.6*s*j),id),-.05,-.12),io(j))],[48,()=>{const w=Math.sin(t*.11)*.06,q=C('slip',26);return{...tilt(q,-.30+w,.2*Math.sin(t*.09)),l:[-.05,.10+w,.75],r:[-.05,.10-w,-.75],hd:qm(e2q([-.45,0,0]),q.hd)}},10]])};
 /* ゲンサイ（合気の 老人）：背すじを のばし、手を ひらいて 前に 出す。力を ぬいた 立ち方 */
 const old=(q,id)=>({...tilt(q,-.10),l:[.47,.10,.16],r:[.30,-.16,-.12],el:[.1,-.8,.5],er:[.1,-.8,-.5],cl:.12,hd:id.hd});
 /* 取って 投げる（t＝THROW からの コマ）：手首を取る → 円を えがいて 送る → 残心 */
@@ -200,8 +223,11 @@ export function poseOf(p,clock,w=0,hk='h',fit){const tiger=BEAST[p.c],G1=tiger?.
      if(p.c===2){const h=CL.yoko.hit[0]||36,f=t<14?10+(h-10)*io(cl(t/14)):t<36?h+(t-14)*.06:h+1.4+(68-h-1.4)*io(cl((t-36)/22));return mix(id,C('yoko',f),k)}
      if(p.c===4){const d=io(cl((t-8)/12)),z=up(tilt(id,.10-.42*d),.02*d);return br(mix(id,{...z,l:[.10,-.50,.62],r:[.05,-.50,-.62],cl:.2,hd:qm(e2q([-.30*d,0,0]),z.hd)},k),1.2)}
      if(p.c===5){const u=ph(t,8,46),a=Math.sin(u*Math.PI),q=tilt(id,.14*a);return br(mix(id,{...q,l:[.20,-.34+.30*a,.10],r:[.20,-.34+.30*a,-.08],cl:.05,hd:qm(e2q([.30*a,0,0]),id.hd)},k),1)}
+     if(p.c===6){if(t<34){const k=ph(t,6,30),L=C('jmpf',30),y=.75*Math.sin(Math.PI*k),q={...tilt(L,.35),h:[-.05,-.12,0],a:[.25,.62,.12],b:[.20,.56,-.12],ka:[1,.6,.1],kb:[1,.6,-.1],l:[.35,-.45,.2],r:[.35,-.45,-.2],cl:.3,hd:id.hd};return up(mix(CR,q,Math.sin(Math.PI*k)),y)}
+      const u=io(cl((t-34)/9)),q=tilt(mix(id,CR,.35),.05,.3);return mix(CR,mix({...q,l:[.62,.22,.10],r:[-.10,-.38,-.34],cl:.1,hd:id.hd},id,io(cl((t-50)/14))),u)}
      const d=t<26?io(cl(t/22)):1-out(cl((t-26)/5)),o=join(tilt(id,t<26?-.15*d:.14),C('lun',30)),a=.55+.75*d;return mix(id,up({...o,l:[.35,a-.35,.70-.15*d],r:[.35,a-.35,-.70+.15*d],cl:.1},t>=26?-.07*cl((44-t)/14):0),k)}
-   case'win':if(p.c===5){const d=io(cl((t-4)/20)),q=tilt(id,-.03*d);return br(mix(id,{...q,h:[id.h[0],id.h[1]+.02*d,id.h[2]],r:[.16,.02+.05*Math.sin(t*.09),.02],er:[0,-1,-.6],l:[-.27,-.47,.10],el:[-.8,-.2,.9],cl:.3,hd:qm(e2q([-.06*d,0,0]),id.hd)},d),1.2)}
+   case'win':if(p.c===6){const d=io(cl((t-4)/18)),n=Math.max(0,Math.sin((t-24)*.17))*cl((t-24)/8),q=tilt(mix(id,CR,.18),-.06,.18),z={...q,l:[.26,.50-.10*n,.24],el:[.1,-1,.35],r:[-.05,-.46,-.32],cl:.55+.4*n,hd:qm(e2q([.06*n,-.10,.16]),id.hd)};return br(mix(id,z,d),1.1)}   // まねき狐
+     if(p.c===5){const d=io(cl((t-4)/20)),q=tilt(id,-.03*d);return br(mix(id,{...q,h:[id.h[0],id.h[1]+.02*d,id.h[2]],r:[.16,.02+.05*Math.sin(t*.09),.02],er:[0,-1,-.6],l:[-.27,-.47,.10],el:[-.8,-.2,.9],cl:.3,hd:qm(e2q([-.06*d,0,0]),id.hd)},d),1.2)}
      if(p.c===4){const d=io(cl((t-4)/16)),z=tilt(id,-.34*d);return br(mix(id,{...z,l:[-.05,-.30,.86],r:[-.05,-.30,-.86],cl:.15,hd:qm(e2q([-.34*d,0,0]),z.hd)},d),1.4)}
      if(p.c===3){const d=io(cl((t-4)/20)),q=tilt(id,-.12*d),y=.10*Math.abs(Math.sin(t*.16));return br(mix(id,{...q,l:[.10,1.0+y,.46],r:[.10,1.0+y,-.46]},d),1.3)}
      if(p.c===2){const h=CL.yoko.hit[0]||36,f=t<16?10+(h-10)*io(cl(t/16)):t<46?h+(t-16)*.04:h+1.2+(68-h-1.2)*io(cl((t-46)/24)),q=C('yoko',f),e=io(cl((t-62)/16)),z=tilt(id,-.10);return br(mix(mix(id,q,io(cl(t/8))),{...z,l:[.10,-.32,.34],r:[.10,-.32,-.34]},e),.6)}
