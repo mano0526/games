@@ -57,6 +57,7 @@ const F={
  burn:t=>{O(t,.6,500,60,.6,'sawtooth');N(t,.5,1500,.6,.5,'lowpass',150)},
  go:t=>{for(const f of[392,523,784])O(t,.5,f,f,.22,'square');N(t,.25,3000,.4,.5)},
  ready:t=>{O(t,.25,262,262,.25,'square');O(t+.3,.25,262,262,.25,'square')},
+ hanabi:t=>{N(t,.07,2600,.5,.55);O(t,.4,120,34,.7,'triangle');N(t+.02,.5,900,.5,.45,'lowpass',90);for(let i=0;i<7;i++)N(t+.2+Math.random()*.5,.04,4000+Math.random()*3000,2,.13)},
  boom:t=>{N(t,.09,5200,.4,1.3);O(t,.6,140,26,1.5,'triangle');N(t+.02,.9,1400,.4,1.1,'lowpass',70);for(let i=0;i<9;i++)N(t+.28+Math.random()*.7,.05,3000+Math.random()*3000,2,.28)},
  wind:t=>{N(t,1.6,500,.8,.55,'bandpass',1500);N(t+.5,2.2,900,1.2,.35,'bandpass',420)},
  ko:t=>{F.hit3(t);O(t+.05,1.4,95,26,1.3,'sawtooth');N(t+.05,1.2,1800,.4,.8,'lowpass',60)},

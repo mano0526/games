@@ -8,7 +8,7 @@ R=sys.argv[1];D=os.path.dirname(os.path.abspath(__file__))+'/../'
 src=''.join(open(f).read() for f in glob.glob(D+'src/*.js')+[D+'index.template.html'])
 src=re.sub(r'/\*.*?\*/','',src,flags=re.S);src=re.sub(r'(^|\s)//.*','',src)
 al=sorted({c for c in src if ord(c)>126}|{chr(i) for i in range(32,127)}|set('、。「」（）！？ー・…％：0123456789０１２３４５６７８９'))
-BR='衝動かすとるまよ合格免許皆伝人獣拳第一二三四五最終ラウンドはじめ！そこまで引き分け時間切完全勝利成功奥義敗れ者の対戦題名仮ち負'   # 筆の字は 大きく出す言葉だけ
+BR='衝動かすとるまよ合格免許皆伝人獣拳第一二三四五最終ラウンドはじめ！そこまで引き分け時間切完全勝利成功奥義敗れ者の対戦題名仮ち負花火あげぜぶ打上た'   # 筆の字は 大きく出す言葉だけ
 out={}
 def go(name,pk,w,chars,sty='normal'):
     fs=[glob.glob(f'{R}/fontsource-{pk}-*/package/files/{pk}-{s}-{w}-{sty}.woff2') for s in('japanese','latin')];got=set()
