@@ -9,5 +9,7 @@ let rs=1;const fit=()=>{const d=TEST?1:devicePixelRatio||1,s=Math.min(d,1440/inn
  A.step=dt=>{g.tick(dt);if(A.free){const[p,t,f]=A.free;G.cam.position.set(...p);G.cam.up.set(0,1,0);G.cam.lookAt(...t);G.cam.fov=f}};A.frame=dt=>{A.step(dt);G.draw(dt)};
  g.title();document.getElementById('ld')?.remove();A.ready=1;
  // 本物の ループ：重ければ 細かさを 下げる
- if(!TEST||Q.get('live')==='1'){let l=performance.now(),n=0,s=0;const f=t=>{requestAnimationFrame(f);const r=(t-l)/1000;l=t;if(document.hidden)return;const dt=Math.min(.05,r);A.frame(dt);if(r<.5){s+=r;n++}if(s>2.5&&n>8){const a=s/n;A.fps=1/a;s=n=0;if(A.set.q==='auto'){if(a>1/42&&rs>.5){rs=Math.max(.5,rs*.86);fit()}else if(a>1/30&&rs<=.5&&A.ql>0){try{localStorage.yuuen_aq=A.ql-1}catch(e){}}else if(a<1/75&&rs<1&&!A.rsu){rs=Math.min(1,rs*1.08);A.rsu=1;setTimeout(()=>A.rsu=0,15000);fit()}}}};requestAnimationFrame(f)}
+ if(!TEST||Q.get('live')==='1'){let l=performance.now(),n=0,s=0;const f=t=>{requestAnimationFrame(f);const r=(t-l)/1000;l=t;if(document.hidden)return;const dt=Math.min(.05,r);A.frame(dt);if(r<.5){s+=r;n++}if(s>2.5&&n>8){const a=s/n;A.fps=1/a;s=n=0;if(A.set.q==='auto'){if(a>1/42&&rs>.5){rs=Math.max(.5,rs*.86);fit()}else if(a>1/30&&rs<=.5&&A.ql>0){try{localStorage.yuuen_aq=A.ql-1}catch(e){}}else if(a<1/75&&rs<1&&!A.rsu){rs=Math.min(1,rs*1.08);A.rsu=1;setTimeout(()=>A.rsu=0,15000);fit()}}}};requestAnimationFrame(f)
+  // 画面を 見ていない 間も、友だちとの 部屋は 進める
+  let h=0;setInterval(()=>{const t=performance.now();if(document.hidden&&A.room?.on&&h){let r=Math.min(1.5,(t-h)/1000);while(r>0){A.step(Math.min(.05,r));r-=.05}}h=t},100)}
 })().catch(e=>{console.error(e);document.body.dataset.err=e.message});
