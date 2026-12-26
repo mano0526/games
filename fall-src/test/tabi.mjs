@@ -1,0 +1,6 @@
+// 10番勝負の 強さ：相手 番号 と ものさしの COM（弱い0・普通1・強い2、まる／ブロック）。 node tabi.mjs 番号,… 強さ 試合数 [p|t]
+import{createRequire}from'module';const rq=createRequire(import.meta.url);const C=rq('../../fall/js/core.js'),M=rq('../../fall/js/com.js'),TB=rq('../../fall/js/tabi.js');
+const[ns='1',lv='1',n='20',md='']=process.argv.slice(2),DT=1/60;for(const k of ns.split(',')){const e=TB[+k-1],mode=e.mode||'vs';let T=0,os=[],win=[0,0],len=0,ch=0,atk=0;C.setRule({mode,time:90});C.H.t=()=>T;C.H.send=(o,x)=>{const t=os[1-os.indexOf(o)];x=C.conv(x,o.f.md,t.f.md);if(o.f.md==='t'&&t.f.md==='p')t.wait.push({n:x,t:1});else C.receive(t,x);};C.H.die=()=>{};C.H.ev=()=>{};C.H.item=(o,i)=>C.hitItem(os[1-os.indexOf(o)],i);
+  for(let g=0;g<+n;g++){T=0;const sd=500+g*91;os=[C.newOwner('a',e.md,sd,mode),C.newOwner('b',md||(g%2?'p':'t'),sd,mode)];const ai=[{lv:e.lv,P:e.P},{lv:+lv}];while(T<400&&os[0].al&&os[1].al){T+=DT;if(mode==='score'&&T>=90)break;os.forEach((o,i)=>{if(!o.al)return;const q=os[1-i];C.step(o,M.input(o,ai[i],DT,{md:q.f.md,h:C.stackH(q.f)/(q.f.md==='t'?20:12)}),DT);});}
+    len+=T;ch+=os[0].st.chain;atk+=os[0].st.atk;win[(mode==='score'?os[0].score>os[1].score:os[0].al&&!os[1].al)?0:1]++;}
+  console.log(k,e.n,'対',['弱い','普通','強い'][lv]+md,'相手の勝ち',win.join('-'),'平均',(len/n).toFixed(0)+'秒','最大連鎖 平均',(ch/n).toFixed(1),'こうげき',(atk/n).toFixed(0));}

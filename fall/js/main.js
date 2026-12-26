@@ -53,33 +53,36 @@ function openRoom(db,code,asHost,quick){offAll();S.db=db;S.code=code;S.host=asHo
   if(!asHost)setTimeout(()=>{if(S.code===code&&!S.seenMeta&&scr==='lobby')leaveRoom('部屋「'+code+'」が見つかりません。コードを確かめてください。');},6000);
   scr='lobby';lobbyScreen();AUD.bgm('menu');}
 function leaveRoom(msg){const db=S.db;if(S.online&&G.active&&S.meta&&S.meta.st==='game'&&msg==null)record(null);if(db&&S.code){for(const pid in S.local){db.remove(rp('p/'+pid));db.remove(rp('b/'+pid));db.undis(rp('p/'+pid));db.undis(rp('b/'+pid));}if(S.host){const c=rp();Promise.resolve(db.remove(c)).then(()=>{for(const k of['/m','/e','/b'])db.undis(c+k);});}}if(S.pub){S.pub.close();S.pub=null;}
-  offAll();const was=S.online;S.code='';S.meta=null;S.local={};G.active=false;G.menu=false;S.err=msg||'';AUD.muffle(false);if(was)onlineScreen();else titleScreen();}
+  offAll();const was=S.online;S.code='';S.meta=null;S.local={};G.active=false;G.menu=false;S.err=msg||'';AUD.muffle(false);if(was)onlineScreen();else if(TB.on)TB.map();else titleScreen();}
+// 部屋を しずかに かたづける（すぐ つぎの 試合を 始める時）
+function leaveQuiet(){const db=S.db;offAll();if(db&&S.code)db.remove(rp());S.code='';S.meta=null;S.local={};G.active=false;}
 function addLocal(dev){const db=S.db;if(!db||!S.meta||S.meta.st!=='lobby')return;const ps=Object.values(S.players).filter(p=>!p.cpu);if(ps.length>=4||Object.values(S.local).some(l=>l.dev===dev))return;let slot=0;while(S.local[DEV+'-'+slot])slot++;const pid=DEV+'-'+slot;
   const used=new Set(ps.map(p=>p.char));let ch=slot===0&&LAST.char!=null?LAST.char:slot;while(used.has(ch))ch=(ch+1)%CHARS.length;
-  S.local[pid]={dev};const n=Object.keys(S.local).length;db.set(rp('p/'+pid),{name:S.online?(n===1?S.name:S.name+n):S.quick?(S.anon?'あなた':S.name):(ps.length+1)+'P',char:ch,md:slot===0&&LAST.md||(slot%2?'t':'p'),ok:false,t:db.now(),dev:DEV});db.dis(rp('p/'+pid));db.dis(rp('b/'+pid));snd('join');}
+  S.local[pid]={dev};const n=Object.keys(S.local).length;db.set(rp('p/'+pid),{name:S.online?(n===1?S.name:S.name+n):S.quick?(S.anon?'あなた':S.name):(ps.length+1)+'P',char:ch,md:slot===0&&LAST.md||(slot%2?'t':'p'),ok:false,t:db.now(),dev:DEV,fr:slot===0?TB.fr():-1});db.dis(rp('p/'+pid));db.dis(rp('b/'+pid));snd('join');}
 function removeLocal(pid){const db=S.db;delete S.local[pid];db.remove(rp('p/'+pid));db.undis(rp('p/'+pid));snd('back');}
 const upP=(pid,o)=>S.db.update(rp('p/'+pid),o);
 // ============ 進行 ============
 const G={active:false,seed:null,me:{},dead:{},EVID:new Set(),menu:false,res:null,seq:0,pz:0,order:[],mds:{},shots:[]};
 function onMeta(v){S.meta=v;if(v)S.seenMeta=true;
   if(!v){if(S.seenMeta&&S.code)leaveRoom('部屋がなくなりました（ホストが退出しました）');return;}
-  if(v.st==='lobby'){if(G.active){G.active=false;AUD.bgm('menu');}if(S.quick&&!Object.keys(S.local).length&&!S.adding){S.adding=1;setTimeout(()=>{S.adding=0;addLocal('any');},0);}lobbyScreen();return;}
+  if(v.st==='lobby'){if(TB.on)return;if(G.active){G.active=false;AUD.bgm('menu');}if(S.quick&&!Object.keys(S.local).length&&!S.adding){S.adding=1;setTimeout(()=>{S.adding=0;addLocal('any');},0);}lobbyScreen();return;}
   if(!Object.keys(S.local).some(pid=>(v.order||[]).includes(pid))&&!S.host){lobbyScreen();return;}
   if(v.rd&&v.rd.seed!==G.seed)startRound(v);
   if(v.rd&&v.rd.ph==='res'&&(!G.res||G.res.k!==v.rd.seed))showRes(v);
   if(v.st==='end'&&scr!=='end')endScreen();}
 function startRound(v){const rd=v.rd,first=rd.n===1;G.seed=rd.seed;G.n=rd.n;G.t0=rd.t0;G.res=null;G.dead={};G.EVID=new Set();G.order=v.order.slice();G.mds=Object.assign({},v.mds);G.cnt=9;G.endAt=0;G.seq=0;G.swN=0;G.fin=false;G.fv=false;G.say={};G.hur=false;G.q={};S.boards={};G.me={};G.pk="";G.mode=v.mode||'vs';if(first){G.sum={};G.recd=false;}
   C.setRule({mode:G.mode,time:v.time||90});
-  G.order.forEach((pid,i)=>{if(!owns(pid))return;const o=C.newOwner(pid,G.mds[pid]||'t',rd.seed,G.mode);o.tg=i;o.hc=hcOf(pid);o.ai=pid[0]==='c'||window.__fAuto?{lv:pid[0]==='c'?(v.lv||0):2}:null;G.me[pid]=o;});
+  G.order.forEach((pid,i)=>{if(!owns(pid))return;const o=C.newOwner(pid,G.mds[pid]||'t',rd.seed,G.mode);o.tg=i;o.hc=hcOf(pid);o.ai=pid[0]==='c'||window.__fAuto?{lv:pid[0]==='c'?(v.lv||0):2,P:pid[0]==='c'&&TB.on?TB.now().P:null}:null;G.me[pid]=o;});
   if(G.evOff)G.evOff();G.evOff=S.db.on(rp('e/'+rd.seed),'child_added',(k,e)=>{if(e&&!G.EVID.has(k)){G.EVID.add(k);onEv(e);}});
   if(S.host&&v.rd.prev)S.db.remove(rp('e/'+v.rd.prev));
   V.setStage(v.sg||0);setPlayers();
 
   AUD.bgm(STAGES[V.stage].k);
   if(!G.active||scr!=='game'){G.active=true;G.menu=false;scr='game';ui.hidden=true;ui.innerHTML='';const tc=Object.values(S.local).some(l=>l.dev==='touch'||(l.dev==='any'&&COARSE));touchEl.hidden=!tc;touchEl.classList.toggle('item',G.mode==='item');V.touch=tc;resize();}}
-function setPlayers(){const v=S.meta;V.players(G.order.map((pid,i)=>{const p=S.players[pid]||{name:'?',char:0};return{pid,me:!!S.local[pid],name:p.name,char:(p.char||0)%CHARS.length,ci:i,md:G.mds[pid],sub:hcOf(pid)?hcTx(hcOf(pid)):pid[0]==='c'?'COM '+LVN[v.lv||0]:S.local[pid]?(S.quick||S.online?CHARS[(p.char||0)%CHARS.length].name:DEVNAME[S.local[pid].dev]||'コントローラー'):'オンライン'};}));}
+function setPlayers(){const v=S.meta;V.players(G.order.map((pid,i)=>{const p=S.players[pid]||{name:'?',char:0};return{pid,fr:frOf(pid),me:!!S.local[pid],name:p.name,char:(p.char||0)%CHARS.length,ci:i,md:G.mds[pid],sub:hcOf(pid)?hcTx(hcOf(pid)):pid[0]==='c'?(TB.on?TB.now().n:'COM '+LVN[v.lv||0]):S.local[pid]?(S.quick||S.online?CHARS[(p.char||0)%CHARS.length].name:DEVNAME[S.local[pid].dev]||'コントローラー'):'オンライン'};}));}
 // ハンデ（0〜3）。よその端末から 来る値なので 確かめる
 const hcOf=pid=>{const p=S.players[pid],v=p&&p.hc;return v===1||v===2||v===3?v:0;},hcTx=v=>S.meta&&S.meta.mode==='score'?'得点 '+C.HCS[v]+'倍':'じゃま '+C.HC[v]*100+'%';
+const frOf=pid=>{if(TB.on&&pid[0]==='c')return TB.now().fr[1];const p=S.players[pid],v=p&&p.fr;return Number.isInteger(v)&&TB.col(v)||null;};
 const elapsed=()=>(now()-G.t0)/1000;
 function sendEv(e){const id=String(e.pid||e.from||'x').replace(/[^A-Za-z0-9-]/g,'')+'_'+(G.seq++)+Math.random().toString(36).slice(2,5);G.EVID.add(id);S.db.set(rp('e/'+G.seed+'/'+id),e);onEv(e);}
 function onEv(e){const o=G.me[e.to];
@@ -143,12 +146,12 @@ function gameTick(dt){const m=S.meta;if(!m||!m.rd||G.seed==null)return;const db=
 const devOf=pid=>{const l=S.local[pid];return l?devs[l.dev]||null:null;};
 function C2(o,dt,b){let e=null;for(const q of G.order)if(q!==o.pid&&!G.dead[q]){e=q;break;}const f=e&&(G.me[e]?G.me[e].f:null),s=e&&S.boards[e];return Com.input(o,o.ai,dt,f?{md:f.md,h:C.stackH(f)/(f.md==='t'?20:12)}:s?{md:s.md,h:.5}:null,b);}
 // ---------- ホスト：進行役 ----------
-function comList(m,humans){const n=clamp(m.cpu,0,4-humans.length),R=C.rng(m.cs||1),used=new Set(humans.map(([,p])=>p.char)),free=CHARS.map((c,i)=>i).filter(i=>!used.has(i)),out=[];for(let i=0;i<n;i++){const ch=free.splice(Math.floor(R()*free.length),1)[0],r=R();out.push({pid:'c'+(i+1),char:ch,md:m.cmd==='any'?(r<.5?'p':'t'):m.cmd});}return out;}
+function comList(m,humans){if(TB.on)return TB.com();const n=clamp(m.cpu,0,4-humans.length),R=C.rng(m.cs||1),used=new Set(humans.map(([,p])=>p.char)),free=CHARS.map((c,i)=>i).filter(i=>!used.has(i)),out=[];for(let i=0;i<n;i++){const ch=free.splice(Math.floor(R()*free.length),1)[0],r=R();out.push({pid:'c'+(i+1),char:ch,md:m.cmd==='any'?(r<.5?'p':'t'):m.cmd});}return out;}
 const humansOf=()=>Object.entries(S.players).filter(([,p])=>!p.cpu).sort((a,b)=>(a[1].t||0)-(b[1].t||0)).slice(0,4);
 const newSeed=()=>1+Math.floor(Math.random()*1e9);
 function hostStart(){const db=S.db,m=S.meta,hs=humansOf(),order=hs.map(([p])=>p),mds={};hs.forEach(([pid,p])=>mds[pid]=p.md||'t');for(const pid in S.players)if(S.players[pid].cpu)db.remove(rp('p/'+pid));
   for(const c of comList(m,hs)){mds[c.pid]=c.md;db.set(rp('p/'+c.pid),{name:CHARS[c.char].name,char:c.char,ok:true,cpu:true,md:c.md,t:db.now()});order.push(c.pid);}
-  const wins={};order.forEach(p=>wins[p]=0);db.remove(rp('e'));db.remove(rp('b'));let sg=m.stg;if(sg==null||sg<0){do sg=Math.floor(Math.random()*STAGES.length);while(sg===LAST.sg);}remember({sg});if(S.quick)remember({q:{target:m.target,lv:m.lv,cmd:m.cmd,mode:m.mode}});
+  const wins={};order.forEach(p=>wins[p]=0);db.remove(rp('e'));db.remove(rp('b'));let sg=m.stg;if(sg==null||sg<0){do sg=Math.floor(Math.random()*STAGES.length);while(sg===LAST.sg);}remember({sg});if(S.quick&&!TB.on)remember({q:{target:m.target,lv:m.lv,cmd:m.cmd,mode:m.mode}});
   db.update(rp('m'),{st:'game',order,wins,mds,win:null,sg,time:90,rd:{n:1,ph:'play',seed:newSeed(),t0:now()+4300}});if(S.pub)S.pub.update({st:'game'});}
 function hostStep(t){const db=S.db,m=S.meta;if(!m||m.st!=='game'||!m.rd)return;const rd=m.rd,n=now();
   if(rd.ph==='play'){if(rd.seed!==G.seed||n<rd.t0)return;
@@ -187,11 +190,11 @@ function titleScreen(){scr='title';G.active=false;S.online=false;touchEl.hidden=
   const d=REC.d,r=REC.rank(d.rp);
   h(`<div class="ti"><h1 class="logo"><i>ドロップ</i><b>バトル</b></h1>
    <div class="tm"><button class="btn main" data-nav data-a="quick"><b>すぐ対戦</b><small>コンピューターと 1対1</small></button>
-   <div class="t2"><button class="btn two" data-nav data-a="local"><b>みんなで</b><small>この画面で 2〜4人</small></button><button class="btn net" data-nav data-a="online"><b>オンライン</b><small>はなれた 友だちと</small></button></div><div class="t2 od2"><button class="btn od" data-nav data-a="od"><b>お題 まる</b><small>${OD.cnt('p')?OD.cnt('p')+' / '+OD.N+' とけた':'あと1手で 3れんさ！'}</small></button><button class="btn od" data-nav data-a="odt"><b>お題 ブロック</b><small>${OD.cnt('t')?OD.cnt('t')+' / '+OD.N+' とけた':'テトラと Tスピン！'}</small></button></div>
+   <div class="t2"><button class="btn tbb" data-nav data-a="tabi"><b>10番勝負</b><small>${TB.cnt()?TB.cnt()+' / '+TB.N+' 勝ちぬいた':'10ぴきに いどむ'}</small></button><button class="btn od" data-nav data-a="od"><b>お題</b><small>${OD.cnt('p')+OD.cnt('t')?(OD.cnt('p')+OD.cnt('t'))+' / '+OD.N*2+' とけた':'あと1手で 3れんさ！'}</small></button></div><div class="t2"><button class="btn two" data-nav data-a="local"><b>みんなで</b><small>この画面で 2〜4人</small></button><button class="btn net" data-nav data-a="online"><b>オンライン</b><small>はなれた 友だちと</small></button></div>
    <div class="tr"><button class="btn s" data-nav data-a="rec">記録 ${rankTag()}</button><button class="btn s" data-nav data-a="help">あそびかた</button><button class="btn s" data-nav data-a="set">設定</button><a class="btn s" data-nav href="index.html">ゲーム一覧</a></div></div>
    <p class="tn">${d.n?`${d.w}勝${d.l}敗${d.st>1?`・いま ${d.st}連勝中！`:''}${r.next?`　${r.next}まで あと ${r.left}`:''}`:'すきな方を えらんで 消すだけ。先に 2本 取ったら 勝ち！'}</p></div>`,'bare');
   on('quick',()=>openRoom(MEMDB||(MEMDB=NetDB.mem()),'L'+Math.random().toString(36).slice(2,6),true,true));on('local',()=>openRoom(MEMDB||(MEMDB=NetDB.mem()),'L'+Math.random().toString(36).slice(2,6),true));
-  on('online',()=>{S.err='';onlineScreen();});on('help',helpScreen);on('od',()=>OD.go('p'));on('odt',()=>OD.go('t'));on('set',()=>setScreen());on('rec',recScreen);AUD.bgm('menu');}
+  on('online',()=>{S.err='';onlineScreen();});on('help',helpScreen);on('tabi',()=>{TB.f0=null;TB.map();});on('od',()=>OD.go(LAST.od||LAST.md||'p'));on('set',()=>setScreen());on('rec',recScreen);AUD.bgm('menu');}
 const K=s=>`<kbd>${s}</kbd>`;
 function helpScreen(){scr='help';nav.i=0;
   h(`<div class="wrap"><h2>あそびかた</h2><div class="g2"><section class="panel"><h3 style="color:#d0487f">まる</h3><p>同じ色を <b>4つ</b> つなげると 消える。上から 落ちて また 消えると <b>れんさ</b>。れんさが 長いほど こうげきが 大きい。</p><p>左から3列目の いちばん上（×じるし）が うまると 負け。</p></section>
@@ -254,7 +257,7 @@ function lobbyInput(){if(!S.meta||S.meta.st!=='lobby')return;for(const id in dev
     if(p.ok){if(back){upP(pid,{ok:false});snd('back');}continue;}
     if(d.px){upP(pid,{char:((p.char||0)+d.px+CHARS.length)%CHARS.length});snd('ui');}if(d.py&&!d.a){upP(pid,{md:(p.md||'t')==='t'?'p':'t'});snd('ui');}
     if(d.pa){setOk(pid,true);snd('ok');}else if(back){if(S.quick)leaveRoom('');else removeLocal(pid);return;}}}
-function endScreen(){scr='end';nav.i=0;nav.show=true;const m=S.meta,w=m.win,ord=m.order.slice().sort((a,b)=>(m.wins[b]||0)-(m.wins[a]||0)),r=record(w);G.active=false;touchEl.hidden=true;S.win=w;V.confetti();
+function endScreen(){scr='end';nav.i=0;nav.show=true;if(TB.on){G.active=false;touchEl.hidden=true;S.win=S.meta.win;TB.end(S.win);return;}const m=S.meta,w=m.win,ord=m.order.slice().sort((a,b)=>(m.wins[b]||0)-(m.wins[a]||0)),r=record(w);G.active=false;touchEl.hidden=true;S.win=w;V.confetti();
   const rk=r?`<section class="panel rkp${r.up?' up':''}"><div class="bigrk" style="--c:${r.ra.c}">${r.ra.n}</div><div class="rkb"><div class="bar"><i style="width:${Math.round(r.rb.i===r.ra.i?r.rb.k*100:0)}%;background:${r.ra.c}" data-w="${Math.round(r.ra.k*100)}"></i></div><p>${r.up?'<b class="upn">昇段！</b> ':''}${r.after>r.before?'＋'+(r.after-r.before):r.after<r.before?'−'+(r.before-r.after):r.hc?'ハンデありの 試合は 段位が うごきません':r.capped?'この強さで 上がれるのは ここまで':'±0'}${r.ra.next&&!r.hc?`　${r.ra.next}まで あと ${r.ra.left}`:''}</p></div></section>${r.news.length?`<div class="news">${r.news.map(n=>`<span>${n}</span>`).join('')}</div>`:''}${REC.d.st>1?`<div class="streak">${REC.d.st}連勝中！</div>`:''}`:'';
   h(`<div class="en"><h2>${esc(nameOf(w))}の 勝ち！</h2><p class="said">「${LINES.t[charOf(w)][LINES.keys.indexOf('win')]}」</p>
    <section class="panel"><table class="sc"><tr><th></th><th>勝ち</th><th>最大連鎖</th><th>コンボ</th><th>${G.mode==='score'?'スコア':'こうげき'}</th></tr>${ord.map(p=>{const q=sumOf(p);return`<tr class="${p===w?'w':''}"><td><i style="background:${PCOLR[m.order.indexOf(p)]}"></i>${esc(nameOf(p))}</td><td>${m.wins[p]||0}</td><td>${q.chain}</td><td>${q.combo}</td><td>${(G.mode==='score'?q.score:q.atk).toLocaleString()}</td></tr>`;}).join('')}</table></section>${rk}
@@ -271,7 +274,7 @@ let awT=performance.now();setInterval(()=>{const t=performance.now(),d=Math.min(
 function resize(){V.resize(innerWidth,innerHeight,Math.min(3,devicePixelRatio||1),V.touch);}
 addEventListener('resize',resize);
 const VG={get on(){return G.active&&(scr==='game'||scr==='pause');},get busy(){return G.active&&elapsed()>0;},view:pid=>{const o=G.me[pid];if(o)return C.snap(o);const b=S.boards[pid];return b&&b.n===G.seed?b:{md:G.mds[pid]||'t',al:1,pd:0,f:'0'.repeat(G.mds[pid]==='p'?78:220),q:''};},live:pid=>{const o=G.me[pid];return o?o.f:null;},lock:pid=>{const o=G.me[pid];return o&&o.f.lockT?Math.min(1,o.f.lockT/C.TUNE.lock):0;},held:pid=>!!(G.me[pid]&&G.me[pid].f.held),get dead(){return G.dead;},get res(){return G.res;},get mode(){return G.mode;},get wins(){return S.meta&&S.meta.wins||{};},get target(){return S.meta&&S.meta.target||2;},
-  get el(){return elapsed();},get time(){const t=Math.max(0,elapsed());return G.mode==='score'?Math.max(0,C.RULE.time-t):t;},get swapIn(){return G.mode==='swap'?C.SWAP_T-(Math.max(0,elapsed())%C.SWAP_T):null;},get label(){return G.mode==='score'?(C.fever()?'2倍タイム！':'のこり'):MODES[G.mode].n+' '+G.n+'本目';},get intro(){const m=S.meta;const lead=m&&m.order.some(p=>m.wins[p]===m.target-1)&&G.n>1;return[lead&&G.n>=m.target*2-1?'さいごの 1本！':G.n+'本目',MODES[G.mode].i];},
+  get el(){return elapsed();},get time(){const t=Math.max(0,elapsed());return G.mode==='score'?Math.max(0,C.RULE.time-t):t;},get swapIn(){return G.mode==='swap'?C.SWAP_T-(Math.max(0,elapsed())%C.SWAP_T):null;},get label(){return G.mode==='score'?(C.fever()?'2倍タイム！':'のこり'):TB.on&&!TB.now().target?(TB.i+1)+'番 勝負':MODES[G.mode].n+' '+G.n+'本目';},get intro(){const m=S.meta;const lead=m&&m.order.some(p=>m.wins[p]===m.target-1)&&G.n>1;return[TB.on&&!TB.now().target?(TB.i+1)+'番 勝負':lead&&G.n>=m.target*2-1?'さいごの 1本！':G.n+'本目',TB.on?TB.now().n+'！':MODES[G.mode].i];},
   arrive:s=>snd(s.n>=30?'hit3':s.n>=12?'hit2':'hit1',{p:pan(s.to)}),
   scene:(v,R,dt)=>{const W=R.W,H=R.H,t=v.t;if(scr==='title'&&titleScreen.c){const tall=W<H*1.1,L=titleScreen.c,hh=tall?H*.30:H*.60;const spot=tall?[[.5,1,1],[.2,.985,.8],[.8,.985,.8]]:[[.52,1.0,1],[.70,1.02,1.04],[.88,1.0,.96],[.61,.86,.62],[.79,.86,.62]];for(const k of spot.map((s,i)=>i).sort((a,b)=>spot[a][1]-spot[b][1])){const[x,y,z]=spot[k],bl=(t*.7+k*1.7)%4.1<.13,j=Math.max(0,Math.sin(t*2.2+k*1.3))*H*.008;R.spr(R.soft,W*x-hh*z*.34,H*y-hh*z*.10,hh*z*.68,hh*z*.13,{col:'#140a28',a:.4});v.stand(L[k],bl?'b':(Math.floor(t/3.2+k*.37)%5===k?'c':'n'),W*x,H*y-j,hh*z);}}
     if(scr==='end'&&S.win){const tall=W<H*1.1,hh=tall?H*.34:H*.78;v.chS=Math.min(1.25,hh/770);const j=Math.abs(Math.sin(t*5))*H*.02;const x=tall?W*.5:W*.25,y=tall?H*.36:H*.99;R.glow(x,y-hh*.5,hh*.8,'#ffcf70',.5,1);R.spr(R.soft,x-hh*.34,y-hh*.12,hh*.68,hh*.14,{col:'#140a28',a:.45});v.stand(charOf(S.win),'w',x,y-j,hh);}}};
@@ -282,7 +285,7 @@ function frame1(ts,dt){readDevs(dt);if(G.active&&S.meta&&S.meta.st==='game'){if(
   if(scr==='lobby')lobbyInput();if(OD.on)OD.tick(dt);else if(scr!=='game')navStep();V.draw(G.menu&&!S.online?0:dt,OD.on?OD.vg:VG);}
 function frame(ts){const dt=Math.min(.1,(ts-lastTs)/1000||0);lastTs=ts;if(!window.__manual)try{frame1(ts,dt);}catch(e){console.error(e);if(!frame.err){frame.err=1;setTimeout(()=>{throw e;});}}requestAnimationFrame(frame);}
 // 絵の中で 使う字の 書体を 先に 読む（読めたら 字を 作り直す）
-(()=>{const f=document.fonts;if(!f||!f.load)return;const big='0123456789+−-勝ち負けまけ引き分け本目さいごのスタートれんさコンボテトラダブルトリプルＴTスピンぜんけしはねかえし！つぶれたガードせいかい！ぜんぶとけた！おしい！もう1かい！'+Object.values(C.ITEMS).map(i=>i.n).join(''),all=[...new Set(big+LINES.t.flat().join('')+CHARS.map(c=>c.name+c.en).join('')+Object.values(MODES).map(m=>m.n+m.i).join('')+'つぎ最大数列連問お題に ちょうせん列いちどに回つづけてまわして入れよううけるじゃま%得点倍称号「」だったけしたライン弱い普通強オンラインあなたキーボード左右コントローラー先取')].join('');
+(()=>{const f=document.fonts;if(!f||!f.load)return;const big='0123456789+−-勝ち負けまけ引き分け本目さいごのスタートれんさコンボテトラダブルトリプルＴTスピンぜんけしはねかえし！つぶれたガードせいかい！ぜんぶとけた！おしい！もう1かい！'+Object.values(C.ITEMS).map(i=>i.n).join(''),all=[...new Set(big+LINES.t.flat().join('')+CHARS.map(c=>c.name+c.en).join('')+Object.values(MODES).map(m=>m.n+m.i).join('')+'つぎ最大数列連問お題に ちょうせん列いちどに回つづけてまわして入れよう番勝負型屋相手'+TABI.map(e=>e.n).join('')+'うけるじゃま%得点倍称号「」だったけしたライン弱い普通強オンラインあなたキーボード左右コントローラー先取')].join('');
   Promise.all([f.load('400 40px "Dela Gothic One"',big),f.load('800 40px "M PLUS Rounded 1c"',all)]).then(()=>{for(const v of V.R.txc.values())V.R.del(v.t);V.R.txc.clear();}).catch(()=>{});})();
 applySet();titleScreen();if(QS.get('room'))onlineScreen();else if(NetDB.hub.isHost&&NetDB.hub.code)setTimeout(()=>{onlineScreen();const b=ui.querySelector('[data-a=make]');if(b)b.click();},300);requestAnimationFrame(frame);
 window.__f={S,G,V,openRoom,hostStart,get scr(){return scr;},rp,elapsed,step:(dt,n)=>{for(let i=0;i<(n||1);i++)frame1(performance.now(),dt);},SET};

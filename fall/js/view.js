@@ -147,7 +147,7 @@ class View{
       if(s.ef&&s.ef.includes('heavy')){for(let i=0;i<6;i++)R.spr(R.trail,X+((i*1.73+.4)%10)*u,Y+((this.t*30+i*7)%22-3)*u,u*.12,u*3,{col:'#ff9a7a',a:.5});}
       if(s.ef&&s.ef.includes('shield'))R.spr(this.rr,X-.2*u,Y-.2*u,10.4*u,20.4*u,{col:'#5ab4ff',a:.12+.05*Math.sin(this.t*5),add:1});}
     if(S.red>0)R.rect(X,Y,10*u,20*u,'#ff2038',S.red*.35);
-    R.spr(this.img['f'+p.ci%4],l.fx,l.fy+oy*.9,11.6*u,23.8*u,{li:1,fl:S.hit>0?S.hit*.8:0});this.tray(l,s,X,l.fy+oy*.9,S,g);
+    R.spr(this.img['f'+p.ci%4],l.fx,l.fy+oy*.9,11.6*u,23.8*u,{col:p.fr||'#ffffff',li:1,fl:S.hit>0?S.hit*.8:0});this.tray(l,s,X,l.fy+oy*.9,S,g);
     if(dead&&!(g.res&&g.res.w===p.pid)){R.rect(X,Y,10*u,20*u,'#0c0820',.45);if(!g.res)R.text('まけ',X+5*u,Y+9*u,u*2.4,{f:'d',col:'#ffd0d0',st:'#5a1a3a'});}
     if(g.res&&g.res.w===p.pid){const q=back(Math.min(1,g.res.t/.35));R.spr(R.soft,X-2*u,Y+2*u,14*u,13*u,{col:'#ffcf5a',a:.5,add:1});R.text('勝ち！',X+5*u,Y+8.2*u,u*3.1,{f:'d',col:'#fffbe0',c2:'#ffc23a',st:'#7a2c1a',sc:q});}
     if(g.res&&!g.res.w)R.text('ひきわけ',X+5*u,Y+8*u,u*2,{f:'d',st:'#3a2a5a'});}
