@@ -43,7 +43,7 @@ nav>button b{font:400 clamp(17px,3.3vh,30px)/1.2 Dela,sans-serif;white-space:now
 /* キャラをえらぶ */
 .pick{pointer-events:auto;position:absolute;inset:auto 0 0 0;display:grid;grid-template-columns:1fr minmax(250px,330px) 1fr;gap:22px;align-items:end;padding:70px max(26px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#0c080bd9 34%,#0c080bf5)}
 .side h3{margin:0 0 6px;font-size:22px}.p1 h3{color:var(--p1)}.p2 h3{color:var(--p2);text-align:right}
-.list.three{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:7px 12px}.list.three .o{padding:7px 14px}.list.three em{font-size:36px}
+.list.three{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:7px 12px}.list.three .o{padding:7px 14px}.list.three em{font-size:36px}@media(min-width:1000px) and (max-height:800px){.list.dj{gap:6px 12px}.list.dj .o{padding:4px 14px}.list.dj span{line-height:1.45;font-size:14px}.list.dj b{font-size:18px}}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}.p2 .tiles{direction:rtl}.tile{direction:ltr}
 .tile{position:relative;height:clamp(76px,14vh,124px);padding:0!important;overflow:hidden;background:#3a2c30;clip-path:polygon(18px 0,100% 0,calc(100% - 18px) 100%,0 100%)}.tile img{position:absolute;left:50%;top:-24%;height:138%;transform:translateX(-50%);filter:grayscale(.85) brightness(.62)}.p2 .tile img{transform:translateX(-50%) scaleX(-1)}
 .tile[data-a$=":4"] img{height:122%;top:-10%;transform:translateX(-29%)}.p2 .tile[data-a$=":4"] img{transform:translateX(-71%) scaleX(-1)}
