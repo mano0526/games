@@ -137,7 +137,24 @@ void main(){
  vec3 tn=texture(tN,uv).rgb;ro=clamp(tn.b*uM.x+uM.y,.03,1.);mat3 tb=cot(Ng,vP,uv);
 #ifdef CLOTH
  // 布：大きな しわ（計算した物）＋ 織り目（写し取った布）
- vec3 wv=texture(tW,uv*uWv.x).rgb;vec3 n1=nm(tn.rg,1.);vec2 sl=n1.xy/n1.z*uM.w+(wv.rg*2.-1.)*vec2(1.,-1.)*uWv.y;N=normalize(tb*vec3(sl,1.));ro=uM.y;float cav=tn.b*2.;
+ vec3 wv=texture(tW,uv*uWv.x).rgb;vec3 n1=nm(tn.rg,1.);vec2 sl=n1.xy/n1.z*uM.w+(wv.rg*2.-1.)*vec2(1.,-1.)*uWv.y;float cav=tn.b*2.;
+#ifdef APRON
+ // 前かけ：型紙の 上の 場所 ap（m。x＝左右、y＝上の はしから 下へ）で、たれた しわ・ポケット・縫い目・洗いざらしを つける。APRON＝腰の 高さ
+ {vec2 ap=vec2(vUv.x,1.-vUv.y)*.35;float px=max(length(fwidth(ap)),1e-5),lo=ap.y-APRON,sk=smoothstep(-.02,.30,lo);
+  float a1=ap.x*61.+sin(ap.y*6.+1.)*1.1,a2=ap.x*34.-ap.y*3.+2.1,a3=ap.x*113.+ap.y*8.+sin(ap.x*30.);
+  sl.x+=sk*(.26*cos(a1)+.24*cos(a2)+.10*cos(a3));cav-=sk*(.10*(1.-sin(a1))+.13*(1.-sin(a2)));
+  float bw=smoothstep(.0,-.05,lo)*smoothstep(.0,.05,ap.y);float b1=ap.y*70.+abs(ap.x)*46.;sl+=bw*.13*cos(b1)*vec2(sign(ap.x)*.5,-.8);
+  vec2 q=ap-vec2(0.,APRON+.165),h=vec2(.145,.090);vec2 e=abs(q)-h+.014;float d=length(max(e,0.))+min(max(e.x,e.y),0.)-.014;
+  vec2 g=e.x>e.y?vec2(sign(q.x),0.):vec2(0.,-sign(q.y));float w=max(px,.0016);
+  sl+=g*.9*exp(-d*d/(w*w))*min(1.,.0016/px*1.6);cav-=.62*smoothstep(-.0005,.0005+px*.5,d)*exp(-max(d,0.)/max(.0045,px))+.30*step(abs(q.x),h.x)*exp(-abs(q.y+h.y+.002)/max(.004,px));
+  float st=0.;
+#define SEW(D,T) st+=smoothstep(px+.0007,.0003,abs(D))*mix(smoothstep(.30,.42,abs(fract((T)*190.)-.5)),.45,smoothstep(.0008,.0022,px));
+  if(d<0.){float t=e.x>e.y?q.y:q.x;SEW(d+.0055,t)SEW(q.y+h.y-.020,q.x)SEW(q.x-.035,q.y)SEW(q.x-.040,q.y)cav-=.10*exp(-abs(q.x-.0375)/.003);}
+  float sx=.262-abs(ap.x);if(lo>.05){SEW(sx-.012,ap.y)cav-=.10*smoothstep(.0135,.0115,sx);}SEW(.815-ap.y-.018,ap.x)SEW(ap.y-.016,ap.x)
+  float n=fbm(ap*9.+3.),m=fbm(ap*31.);alb*=mix(.80,1.14,n)*mix(.93,1.06,m);alb*=1.+st*min(1.,.0011/px)*.9;alb=mix(alb,vec3(lum(alb)),.10);
+ }
+#endif
+ N=normalize(tb*vec3(sl,1.));ro=uM.y;
 #else
  N=normalize(tb*nm(tn.rg,uM.w));
 #endif
@@ -336,8 +353,9 @@ vec3 smp(vec3 d,float l){vec2 u=vec2(atan(d.x,-d.z)/6.2831853+.5,asin(clamp(d.y,
 void main(){vec2 s=v*2.-1.;vec3 d=uF==0?vec3(1.,-s.y,-s.x):uF==1?vec3(-1.,-s.y,s.x):uF==2?vec3(s.x,1.,s.y):uF==3?vec3(s.x,-1.,-s.y):uF==4?vec3(s.x,-s.y,1.):vec3(-s.x,-s.y,-1.);d=normalize(d);
  if(uRo<.02){o0=vec4(smp(d,0.),1.);return;}vec3 u=abs(d.y)<.99?vec3(0,1,0):vec3(1,0,0);vec3 t=normalize(cross(u,d)),b=cross(d,t);float a=uRo*uRo;vec3 S=vec3(0.);float W=0.;const int N=48;
  for(int i=0;i<N;i++){float x=(float(i)+.5)/float(N),ph=float(i)*2.39996;float c=sqrt((1.-x)/(1.+(a*a-1.)*x)),q=sqrt(1.-c*c);vec3 h=t*q*cos(ph)+b*q*sin(ph)+d*c;vec3 l=normalize(2.*dot(d,h)*h-d);float n=dot(d,l);if(n>0.){S+=smp(l,1.5+uRo*4.)*n;W+=n;}}o0=vec4(S/W,1.);}`;
-export const FS_SKY = /*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vL;in vec2 vUv;`+COMMON+/*glsl*/`void main(){vec3 d=normalize(vP-cameraPosition);vec3 n=mix(vec3(.010,.013,.024),vec3(.030,.026,.030),pow(1.-clamp(d.y,0.,1.),4.));float s=step(.9986,h13(floor(d*260.)))*h13(floor(d*260.)+7.)*.12;n+=s*smoothstep(.1,.5,d.y);vec3 y=mix(vec3(1.5,2.3,4.2),vec3(3.4,3.6,3.8),pow(1.-clamp(d.y,0.,1.),3.))*1.1;float c=smoothstep(.45,.8,fbm(d.xz/max(d.y,.08)*.9+uT*.004));y=mix(y,vec3(5.),c*.75);y=mix(y,vec3(1.75,1.9,2.05)*(.8+.35*fbm(d.xz/max(d.y,.12)*.7+uT*.01)),uRain);o0=vec4(mix(n,y,uDay),1.);o1=vec4(.5,1.,1.,0.);}`;
+const SORA=/*glsl*/`vec3 sora(vec3 d){vec3 n=mix(vec3(.010,.013,.024),vec3(.030,.026,.030),pow(1.-clamp(d.y,0.,1.),4.));float s=step(.9986,h13(floor(d*260.)))*h13(floor(d*260.)+7.)*.12;n+=s*smoothstep(.1,.5,d.y);vec3 y=mix(vec3(1.5,2.3,4.2),vec3(3.4,3.6,3.8),pow(1.-clamp(d.y,0.,1.),3.))*1.1;float c=smoothstep(.45,.8,fbm(d.xz/max(d.y,.08)*.9+uT*.004));y=mix(y,vec3(5.),c*.75);y=mix(y,vec3(1.75,1.9,2.05)*(.8+.35*fbm(d.xz/max(d.y,.12)*.7+uT*.01)),uRain);return mix(n,y,uDay);}`;
+export const FS_SKY = /*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vL;in vec2 vUv;`+COMMON+/*glsl*/`${SORA}void main(){o0=vec4(sora(normalize(vP-cameraPosition)),1.);o1=vec4(0.,0.,1.,0.);}`;
 
 // 商店街の 店の中：描いた絵を 箱の 内がわに 投影する（uC＝口の まん中x・奥行きの もと・向き）
 export const FS_RM = /*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vL;in vec2 vUv;uniform sampler2D tR;uniform vec3 uC;uniform float uG;void main(){float lx=(vP.x-uC.x)*uC.z,ly=max((uC.y-vP.z)*uC.z,0.),t=3.6/(3.6+ly);vec2 q=vec2(lx*t/4.+.5,1.-(1.45+(vP.y-1.45)*t+.02)/2.42);vec3 c=pow(texture(tR,clamp(q,.002,.998)).rgb,vec3(2.2));o0=vec4(c*uG,1.);o1=vec4(.5,.5,1.,0.);}`;
-export const FS_FAR = /*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vL;in vec2 vUv;uniform sampler2D tA,tB;`+COMMON+/*glsl*/`void main(){vec3 a=pow(texture(tA,vUv).rgb,vec3(2.2)),b=pow(texture(tB,vUv).rgb,vec3(2.2));a=a*(1.+a*2.2)*.62;b=b*(1.+b*1.5)*1.5*mix(1.,.62,uRain);o0=vec4(mix(a,b,uDay),1.);o1=vec4(.5,.5,1.,0.);}`;
+export const FS_FAR = /*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vL;in vec2 vUv;uniform sampler2D tA,tB;`+COMMON+SORA+/*glsl*/`void main(){vec2 fu=vec2(vUv.x,min(vUv.y,.985));vec4 ta=texture(tA,fu),tb=texture(tB,fu);vec3 a=pow(ta.rgb,vec3(2.2)),b=pow(tb.rgb,vec3(2.2));a=a*(1.+a*2.2)*.62;b=b*(1.+b*1.5)*1.5*mix(1.,.62,uRain);o0=vec4(mix(sora(normalize(vP-cameraPosition)),mix(a,b,uDay),ta.a),1.);o1=vec4(0.,0.,1.,0.);}`;
