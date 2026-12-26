@@ -51,6 +51,13 @@ for i in range(1,4):add('light',rd(f'{C}lighter-{i}') if os.path.exists(f'{X}/{C
 for i in range(5):add('glass',mix((rd(f'impact-sounds/impactGlass_light_00{i}'),1,0)),.4)
 # 店の 空気：ひくい 換気の音と 遠い 氷・話し声らしい ゆらぎ（12秒で くり返す）
 n=12*SR;w=rng.normal(size=n*2);a=fl(w,'low',220)*1.0;v=fl(rng.normal(size=n*2),'band',260,900);e=np.convolve(rng.random(n*2//2205+2),np.ones(3)/3,'same')**3;v*=np.interp(np.arange(n*2),np.arange(len(e))*2205,e)*.55;y=a+v;f=SR;y0=y[:n+f];z=y0[:n].copy();z[:f]=z[:f]*np.sqrt(np.linspace(0,1,f))+y0[n:n+f]*np.sqrt(np.linspace(1,0,f));add('room',z,.5,.0005)
+# 麻雀の 牌：ポーカーチップと サイコロの 録音の 当たりだけ ＋ 樹脂の 牌の 短い 鳴り ＋ 卓の 低い 音
+rng=np.random.default_rng(41)
+def pai(d=1,low=.5,hi=1):
+    c=rd(f'{C}chip-lay-{1+rng.integers(3)}')[:int(.05*SR)];c=c*np.exp(-np.arange(len(c))/SR*70);r=modes([2150*d,3380*d,5240*d,7900*d],[1,.75,.42,.2],[.011,.008,.005,.003],.08);b=modes([196,342],[1,.5],[.028,.016],.14);n=fl(rng.normal(size=260)*np.exp(-np.arange(260)/60),'high',1800);return mix((c,.8,0),(r,.55*hi,0),(b,low,0),(n,.35,0))
+for i in range(6):add('tile',pai(.94+.03*i,.18,.8),.5);add('mjcut',mix((pai(.90+.03*i,.75),1,0),(pai(1.05+.02*i,.2),.35,.021+.004*(i%3))),.72)
+for i in range(3):add('mjriichi',mix((pai(.86+.03*i,1.3),1,0),(pai(1.1,.3),.5,.030),(pai(1.22,.2),.25,.052)),.85);add('tiles',mix(*[(pai(.86+.3*rng.random(),.15),.35+.5*rng.random(),.014*k+.008*rng.random()) for k in range(13)]),.6)
+add('mjwin',mix((pai(.8,1.8),1,0),*[(pai(.9+.3*rng.random(),.3),.6*rng.random()+.2,.012+.013*k) for k in range(12)]),.88);add('mjwall',mix(*[(pai(.8+.35*rng.random(),.4),(.3+.6*rng.random())*np.sin((k+1)/60*np.pi)**.6,.008*k+.006*rng.random()) for k in range(58)],(modes([84,131],[1,.4],[.16,.1],.6),.8,.40)),.72,.05)
 B=b'';J={}
 for k,L in O.items():
     for x in L:
