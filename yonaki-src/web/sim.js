@@ -153,6 +153,7 @@ export class Sim{
   if(this.pan){const a=gyOf(this.pan.t);this.pan.t+=dt;const b=gyOf(this.pan.t);if(a!==b)this.e('gy',{f:b})}
   for(const b of this.allB()){if(b.soup>0)b.temp=Math.max(.2,b.temp-dt*.0085*(this.E.cool||1)*(this.s.up.bw2?1:1.35));if(b.nd)b.nd.t+=dt*.30}
   if(V){V.t+=dt;this.hour=V.h0+(V.h1-V.h0)*cl(V.t/V.len);while(V.list.length&&V.list[0].at<=V.t){const q=V.list.shift();if(q.grp){DAN.come(this,q);continue}let w=q.who;if(q.duo===1&&this.cs.some(c=>c.who===w||c.who===V.list[0]?.who)){q.duo=0;if(V.list[0])V.list[0].duo=0}if(this.cs.some(c=>c.who===w)){const f=Object.keys(FOLK).filter(k=>!this.cs.some(c=>c.who===k));if(!f.length){q.at=V.t+4;V.list.unshift(q);break}w=f[this.R()*f.length|0]}const nc=this.spawn(w);if(q.duo===1)this.dl=nc;else if(q.duo===2&&this.dl&&this.cs.includes(this.dl)){nc.mt=this.dl.id;this.dl.mt=nc.id;nc.x=this.dl.x-Math.sign(this.dl.x)*-.55;nc.z=this.dl.z+.1;nc.sp=this.dl.sp=Math.min(nc.sp,this.dl.sp);nc.pat=this.dl.pat=Math.max(nc.pat,this.dl.pat)*1.08}}
+   if(s.stock.noodle<=0||V.sold)this.soldOut(V,dt);
    if(V.t>=V.len&&!V.closed){V.closed=1;this.e('last')}if(V.closed&&!V.list.length&&!this.cs.length&&!this.seats.some(x=>x.money)){this.svc=null;this.phase=V.k==='lunch'?'break':'close';if(this.phase==='close')this.mkSpots();this.e('closed',{svc:V.k})}}
   jstep(this,dt,HD);
   let near=0;for(const c of[...this.cs]){this.cstep(c,dt);if(Math.abs(c.x-1.62)<.8&&Math.abs(c.z-3.3-HD)<1.0&&c.st!=='line')near=1}
@@ -178,7 +179,13 @@ export class Sim{
    default:tstep(this,c,dt,HD)}}
  // つれが まだ 食べている間は 待っている（長くは 待たない）
  hold(c){if(c.gp)return c.t<c.eatT+(c.dq?24:40)&&DAN.mem(this,c).some(m=>m!==c&&(m.st==='eat'&&m.t<m.eatT-.3||m.st==='ask'||m.st==='wait'));const m=c.mt&&this.cust(c.mt);return !!m&&(m.st==='ask'||m.st==='wait'||m.st==='eat'&&m.t<m.eatT-.3)&&c.t<c.eatT+22}
- lost(c){if(c.gp&&!c.dq)DAN.lose(this,c);const q=SEAT(c.seat.i).q;this.day.lost++;this.rep(-.10*(c.f.rep||1));this.combo=0;c.seat.c=null;if(c.bowl){c.seat.dish={left:.5,b:c.bowl,sb:c.side||null};c.bowl=null}c.side=null;c.seat=null;c.sit=0;c.mood=0;for(const b of this.allB())if(b.cid===c.id||b.cid===-c.id)b.cid=0;this.go(c,'leave',[...q,[1.62,3.0+HD],[1.62,4.2+HD],[7.5,5.2+HD]]);this.e('lost',{c})}
+ // 麺の 売り切れ：もう作れない分の 客には 帰ってもらい、店を 早く しめる（前は 最後の客が 3分も 待ち続け、店主は 何もできなかった）
+ soldOut(V,dt){const s=this.s,made=this.holes.filter(Boolean).length+this.allB().filter(b=>b.nd).length;
+  if(!V.sold){V.sold=1;const n=V.list.reduce((a,q)=>a+(q.grp?q.n||3:1),0);V.list.length=0;V.closed=1;this.e('sold',{n})}
+  for(const c of this.cs)if(c.st==='come'&&!c.gp||c.st==='line')this.go(c,'gone',[[c.x>0?7.5:-7.5,5+HD]]);
+  const L=this.cs.filter(c=>c.st==='ask'||c.st==='wait').sort((a,b)=>a.id-b.id),has=c=>this.allB().some(b=>b.cid===c.id&&b.nd);let x=L.length-made-s.stock.noodle;
+  for(const c of L.reverse()){if(x<=0){c.so=0;continue}if(has(c))continue;x--;if((c.so=(c.so||0)+dt)<3)continue;c.so=0;this.e('say',{c,kk:'sold'});if(c.kaeo){c.kaeo=0;c.st='eat';c.t=c.eatT;continue}if(s.up.pay){const p=this.price(c.o);s.money-=p;this.day.sales-=p}this.lost(c,.3)}}
+ lost(c,k=1){if(c.gp&&!c.dq)DAN.lose(this,c);const q=SEAT(c.seat.i).q;this.day.lost++;this.rep(-.10*k*(c.f.rep||1));if(k===1)this.combo=0;c.seat.c=null;if(c.bowl){c.seat.dish={left:.5,b:c.bowl,sb:c.side||null};c.bowl=null}c.side=null;c.seat=null;c.sit=0;c.mood=0;for(const b of this.allB())if(b.cid===c.id||b.cid===-c.id)b.cid=0;this.go(c,'leave',[...q,[1.62,3.0+HD],[1.62,4.2+HD],[7.5,5.2+HD]]);this.e('lost',{c})}
  rep(d){d*=(this.E.rep||1)*((d<0?this.E.lose:this.E.gain)||1);this.s.rep=cl(this.s.rep+d,d<0?Math.min(this.s.rep,Math.max(.2,(this.day.rep0??this.s.rep)-1.2)):.2,5)}// 1日で 下がるのは 1.2まで（立て直せるように）
 
  // ---- 店主の 手
@@ -277,7 +284,7 @@ export const OPS={
  trash:(S,p,b)=>{const q=B(S,b);if(!q)return 'gone';S.trash(q);return 0},wash:S=>ok(S.wash1()),wipe:(S,p,id)=>{const q=S.spots.find(x=>x.id===id);if(!q)return 'gone';S.wipe(q);return 0},
  heat:(S,p,i)=>{S.heat(i);return 0},skim:(S,p,i)=>{S.skim(i);return 0},water:(S,p,i)=>{S.water(i);return 0},bone:(S,p,i)=>S.bone(i),simmer:(S,p)=>{S.sm=(S.sm??3);if(S.sm<1||S.svc)return 'no';S.sm--;S.simmer(60);return 0},
  buy:(S,p,k,n)=>S.svc?'no':S.buy(k,Math.min(60,Math.max(1,n|0))),up:(S,p,k)=>ok(S.upgrade(k)),hire:(S,p,id)=>S.hire(id),
- spray:(S,p,a)=>spray(S,+a||0),toss:(S,p,id)=>toss(S,id),gear:(S,p,k,i)=>S.gear(k,i?1:0),open:S=>{if(S.svc||S.phase==='close')return 'no';if(!kitted(S.s))return 'gear';S.s.kit.ok=1;if(BAN.due(S.s)&&S.phase==='prep'){BAN.pick(S.s,'');S.env()}S.open(S.phase==='break'?'night':S.s.day===1?'night':'lunch');return 0},
+ spray:(S,p,a)=>spray(S,+a||0),toss:(S,p,id)=>toss(S,id),gear:(S,p,k,i)=>S.gear(k,i?1:0),open:S=>{if(S.svc||S.phase==='close')return 'no';if(!kitted(S.s))return 'gear';if(S.s.stock.noodle<=0&&S.s.money>=S.cost('noodle')*10)return 'nomen';S.s.kit.ok=1;if(BAN.due(S.s)&&S.phase==='prep'){BAN.pick(S.s,'');S.env()}S.open(S.phase==='break'?'night':S.s.day===1?'night':'lunch');return 0},
  own:(S,p,o)=>{const s=S.s;if(S.svc||!s.up.jika)return 'no';const q=s.own;if(!Array.isArray(o.b)||o.b.length!==3||new Set(o.b).size!==3||!o.b.every(k=>has(OW.ING,k))||!has(OW.TARE_,o.t)||!has(OW.OIL,o.o)||!Array.isArray(o.tp)||!o.tp.length||o.tp.length>5||!o.tp.every(k=>s.tops.includes(k))||!OW.PRICE.includes(o.p)||!OW.NAMES[o.n]||!(o.bw>=0&&o.bw<4))return 'no';const nw=[...o.b].sort().join()+o.t+o.o!==[...q.b].sort().join()+q.t+q.o;if(o.bw!==q.bw&&s.uw){s.uw={...s.uw,set:{...s.uw.set}};delete s.uw.set.jika}Object.assign(q,{b:[...o.b],t:o.t,o:o.o,tp:[...o.tp],p:o.p,n:o.n,bw:o.bw,ok:1});if(nw)q.fame=q.fame*.7+.35*.3;setOwn(s);S.e('own');return 0},
  dbuy:(S,p,k)=>{const s=S.s,c=DECO[k];if(!c||s.deco?.[k]!==undefined)return 'no';if(s.money<c.p)return 'poor';s.money-=c.p;S.day.cost+=c.p;s.deco={...s.deco,[k]:0};S.e('deco',{dk:k});return 0},
  deco:(S,p,k,q)=>{const s=S.s;if(S.svc||!DECO[k]||s.deco?.[k]===undefined)return 'no';if(q&&!(Array.isArray(q)&&q.length===4&&q.every(Number.isFinite)&&Math.abs(q[0])<3&&q[1]>-.1&&q[1]<2.7&&q[2]>-3.4&&q[2]<5))return 'no';s.deco={...s.deco,[k]:q?q.map(v=>Math.round(v*1000)/1000):0};S.e('deco',{dk:k,put:q?1:0});return 0},
