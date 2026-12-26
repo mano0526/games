@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#7a8a70"><script type=module>
+import*as X from'../art/pix.js';const c=document.createElement('canvas');c.width=1920;c.height=1100;document.body.append(c);const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+try{let i=0;for(const k in X.FOLK){const s=X.sheet(X.FOLK[k]);const x=(i%7)*270,y=(i/7|0)*330;for(let d=0;d<3;d++)g.drawImage(s,8*48,d*64,48,64,x+d*86-20,y-10,48*2.5,64*2.5);for(let f=0;f<4;f++)g.drawImage(s,f*2*48,64,48,64,x+f*62-20,y+150,48*2.5,64*2.5);i++}
+let x=0;for(const[k,s,w,h]of[['hazure',.2,64,64],['hokori',.2,64,48],['kyufu',.2,48,60],['gabyo',.2,44,64],['hebi',.19,60,60],['harigane',.2,100,110],['ban',.22,90,120]]){const q=X.foe(k,s,w,h,2);g.drawImage(q,0,0,w,h,x,1100-h*2.6,w*2.6,h*2.6);x+=w*2.6}document.title='ok'}catch(e){document.title=e.stack}
+</script>
