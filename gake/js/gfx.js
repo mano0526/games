@@ -99,7 +99,7 @@ export class Gfx{
     // まわりより暗い細い所だけ＝目地。広い影や つたの葉は 光らせない
     float cr=smoothstep(.32,.8,1.-l/max(av,.004))*smoothstep(.006,.03,av)*(1.-smoothstep(.98,1.12,cb.g/max(cb.r,.004)));o+=(vec3(1.9,.42,.06)*cr*cr*(.7+.3*sin(t*5.+wp.x*2.5+wp.z*2.))+vec3(.10,.026,.006)*av*5.*gk)*e*g*mix(1.,gk,.5);}
    // 溶けた鉄の すきま：絵の中の 赤い所だけを さらに 光らせ、まわりの岩に 照りかえす
-   float vv=wp.x<0.?ve.x:ve.y;if(vv>.004){float ax=abs(wp.x),z=smoothstep(7.1,7.7,ax)*smoothstep(-4.6,-1.2,wp.y)*(1.-smoothstep(.10,.30,wp.y));float hm=smoothstep(.45,.80,(c.r-c.b)/max(c.r,.02))*smoothstep(.06,.30,c.r);float fl=.82+.18*sin(t*17.+wp.x*5.);o+=(vec3(3.6,.74,.10)*hm*fl+o*vec3(2.6,.62,.10)+vec3(.075,.013,.002))*vv*z;}
+   float vv=wp.x<0.?ve.x:ve.y;if(vv>.004){float ax=abs(wp.x),z=smoothstep(7.1,7.7,ax)*smoothstep(-4.6,-1.2,wp.y)*(1.-smoothstep(.10,.30,wp.y));float hm=smoothstep(.45,.80,(c.r-c.b)/max(c.r,.02))*smoothstep(.06,.30,c.r);float fl=.82+.18*sin(t*17.+wp.x*5.);o+=(vec3(3.6,.74,.10)*hm*fl+o*vec3(1.9,.72,.04)+vec3(.055,.017,.001))*vv*z;}
    gl_FragColor=vec4(o,al);}`,alphaToCoverage:true});
   const st=this.stO=new T.Mesh(geo,sm);st.frustumCulled=false;s.add(st);
   const sh=new T.ShadowMaterial({opacity:.62,color:0x05070c});sh.onBeforeCompile=x=>{x.vertexShader=x.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.038;');};sh.polygonOffset=true;sh.polygonOffsetFactor=-2;sh.polygonOffsetUnits=-2;const so=this.shO=new T.Mesh(geo,sh);so.receiveShadow=true;so.frustumCulled=false;so.renderOrder=1;s.add(so);

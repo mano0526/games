@@ -7,12 +7,22 @@ def premul(im):
     if im.mode!='RGBA': return im
     a=np.asarray(im).astype(np.float32)/255; c=a[...,:3]; l=np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)*a[...,3:]
     a[...,:3]=np.where(l<=.0031308,l*12.92,1.055*np.maximum(l,1e-9)**(1/2.4)-.055); return Image.fromarray((a*255+.5).astype(np.uint8),'RGBA')
+# 溶けた鉄の色：明るい所が 桃色に 白けるので、明るい赤だけ 橙〜黄へ 寄せる
+def molten(im):
+    a=np.asarray(im).astype(np.float32)/255; r,g,b=a[...,0],a[...,1],a[...,2]; ss=lambda x,p,q:(lambda t:t*t*(3-2*t))(np.clip((x-p)/(q-p),0,1))
+    m=ss(r,.60,.92)*ss((r-b)/np.maximum(r,.02),.10,.30)*ss(r-g,.03,.12); a=a.copy(); a[...,1]=g*(1-m)+m*np.clip(g*.97,0,1); a[...,2]=b*(1-m)+m*b*np.clip(b*.62,.12,1); return Image.fromarray((np.clip(a,0,1)*255+.5).astype(np.uint8),im.mode)
+# 大炉の 岩の側面：赤茶が 木の板に 見えるので、上は 黒い 溶岩色、下ほど 湖の 照り返しの 橙へ
+def lavarock(im):
+    a=np.asarray(im).astype(np.float32)/255; H=im.height; y=np.arange(H)[:,None]/H; ss=lambda x,p,q:(lambda t:t*t*(3-2*t))(np.clip((x-p)/(q-p),0,1)); r,g,b=a[...,0],a[...,1],a[...,2]
+    l=.35*r+.5*g+.15*b; k=ss(y,.488,.500)*(1-ss(r,.62,.80)); d=ss(y,.56,.95); a=a.copy()
+    for i,(u,v) in enumerate(((.98,1.62),(1.0,.90),(1.08,.50))): a[...,i]=a[...,i]*(1-k)+k*l*(u+(v-u)*d)*(1.06-.12*d)
+    return Image.fromarray((np.clip(a,0,1)*255+.5).astype(np.uint8),im.mode)
 S=os.environ.get('GAKE_OUT','/tmp/gake'); D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets'); os.makedirs(D,exist_ok=True)
 def img(names,out,q):
     for n in names:
         p=os.path.join(S,n)
         if os.path.exists(p):
-            im=premul(Image.open(p)); im.save(os.path.join(D,out),quality=q,method=6,exact=True); s=im.resize((im.width//2,im.height//2),Image.LANCZOS); s.save(os.path.join(D,out.replace('.webp','_s.webp')),quality=q,method=6,exact=True); print(n,im.size,os.path.getsize(os.path.join(D,out))//1024,'KB'); return
+            im=Image.open(p); im=molten(im) if '6_' in n else im; im=premul(lavarock(im) if 'stage6' in n else im); im.save(os.path.join(D,out),quality=q,method=6,exact=True); s=im.resize((im.width//2,im.height//2),Image.LANCZOS); s.save(os.path.join(D,out.replace('.webp','_s.webp')),quality=q,method=6,exact=True); print(n,im.size,os.path.getsize(os.path.join(D,out))//1024,'KB'); return
 img(['far_hi.png','far_mid.png','far_lo.png'],'far.webp',90); img(['stage_hi.png','stage_mid.png','stage_lo.png'],'stage.webp',90)
 img(['far2_hi.png','far2_mid.png','far2_lo.png'],'far2.webp',90); img(['stage2_hi.png','stage2_mid.png','stage2_lo.png'],'stage2.webp',90)
 img(['far3_hi.png','far3_mid.png','far3_lo.png'],'far3.webp',90); img(['stage3_hi.png','stage3_mid.png','stage3_lo.png'],'stage3.webp',90)
