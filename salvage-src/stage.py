@@ -39,19 +39,19 @@ def plankDeck(b):
             for ex in (-1, 1):
                 if rng.random() < .8: rivet(D, (cx + x + ex * (dx / 2 - .09), y, cz + z + w / 2), s=.009)
             z += w
-def concDeck(b, dep=2.4):
+def concDeck(b, dep=2.4, mt='conc', ms='conc'):
     (cx, cz), (sx, sz), y = b['c'], b['s'], b['y'][1]; nx, nz = int(sx / .5), int(sz / .5)
     def top(u, v):
         x = cx + (u - .5) * sx; z = cz + (v - .5) * sz; p = np.array([[x, 0, z]]); n = noise3(p, .7, 3)[0]; m = noise3(p, 2.7, 9)[0]; ed = min(u * sx, (1 - u) * sx, v * sz, (1 - v) * sz)
         dy = n * .018 + min(0, m + .35) * .03; dy -= max(0, .28 - ed) ** 2 * (1.1 + m * 1.6); return (x, y + dy - .004, z)
-    P.cur = (b['n'], 'top', 0); P.grid(nx, nz, lambda u, v: top(u, 1 - v), 'conc', (1, 1, 1), uvs=(sx / 2.6, sz / 2.6))
+    P.cur = (b['n'], 'top', 0); P.grid(nx, nz, lambda u, v: top(u, 1 - v), mt, (1, 1, 1), uvs=(sx / 2.6, sz / 2.6))
     for ax, sg in ((0, 1), (0, -1), (2, 1), (2, -1)):
         L = sz if ax == 0 else sx; n = int(L / .5)
         def side(u, v, ax=ax, sg=sg):
             t = 1 - u if (ax == 0) == (sg > 0) else u
-            e = top(1 if sg > 0 else 0, t) if ax == 0 else top(t, 1 if sg > 0 else 0); yy = e[1] - (1 - v) * dep; o = noise3(np.array([[e[0], yy, e[2]]]), 1.6, 5)[0] * .05 * min(1, (1 - v) * 6)
+            e = top(1 if sg > 0 else 0, t) if ax == 0 else top(t, 1 if sg > 0 else 0); yy = e[1] - (1 - v) * dep; o = noise3(np.array([[e[0], yy, e[2]]]), 1.6, 5)[0] * (.05 if ms != 'rock' else .26) * min(1, (1 - v) * 6)
             return (e[0] + (o if ax == 0 else 0), yy, e[2] + (o if ax == 2 else 0))
-        P.cur = (b['n'], 'side', (ax, sg)); P.grid(n, int(dep / .34), side, 'conc', (.8, .8, .8), uvs=(L / 2.6, (dep + .8) / 2.6))
+        P.cur = (b['n'], 'side', (ax, sg)); P.grid(n, int(dep / .34), side, ms, (.8, .8, .8), uvs=(L / 2.6, (dep + .8) / 2.6))
 # ---------- 側面（リブつきの さびた鋼板）
 def hull(b, depth):
     (cx, cz), (sx, sz), y = b['c'], b['s'], b['y'][1]
@@ -75,7 +75,7 @@ def hull(b, depth):
             P.box((0, 0, 0), (du - .01, .24, .14), 'beam', tint(.15), R=Rm, T=T + Rm @ np.array([u, y - .125, -.02]), b=.022, scale=1.4)
 def rampG(b):
     (cx, cz), (sx, sz), (y0, y1), d = b['c'], b['s'], b['y'], b['dir']; L = sz if 'z' in d else sx; W = sx if 'z' in d else sz; a = {'+z': 0, '-z': math.pi, '+x': math.pi / 2, '-x': -math.pi / 2}[d]; Rm = rotY(a) @ rotX(-math.atan2(y1 - y0, L)); T = np.array([cx, (y0 + y1) / 2, cz]); Ln = math.hypot(L, y1 - y0)
-    P.cur = (b['n'], 'plane', (Rm, T)); wood = b['n'] in (('R1', 'R2', 'R7') if LA.ID == 1 else ('R8', 'R9', 'R11'))
+    P.cur = (b['n'], 'plane', (Rm, T)); wood = LA.ID in (4, 5) or b['n'] in ('FA0', 'FA1') + (('R1', 'R2', 'R7') if LA.ID == 1 else ('R8', 'R9', 'R11'))
     for z, dz in split(Ln, .27 if wood else 1.3): P.box((0, 0, 0), (W - .22 if not wood else W - .12 + r(-.05, .05), .06, dz - .012), 'plank' if wood else 'checker', tint(.25 if wood else .1), R=Rm @ rotZ(r(-.006, .006)), T=T + Rm @ np.array([0, -.035, z]), b=.008, scale=1.7 if wood else 1.4)
     for s in (-1, 1): D.beam(T + Rm @ np.array([s * (W / 2 - .05), -.12, -Ln / 2]), T + Rm @ np.array([s * (W / 2 - .05), -.12, Ln / 2]), .1, .26, 'beam', tint(.1), kind='I')
     for z in np.arange(-Ln / 2 + .5, Ln / 2, .55): P.box((0, 0, 0), (W - .5, .035, .06), 'beam', tint(.2), R=Rm, T=T + Rm @ np.array([0, .012, z]), b=.01, scale=1)
@@ -91,13 +91,15 @@ if LA.ID == 1:
     for n in ('L1', 'L2', 'L3'): concDeck(BY[n])
 else:
     for b in LA.B:
-        if b['kind'] not in ('upper', 'mid', 'low'): continue
+        if b['kind'] not in ('upper', 'mid', 'low') or b.get('mat') == 'sand': continue
         m = b['mat']; dep = 5.2 if b['kind'] == 'upper' else 3.8
-        if m == 'conc': concDeck(b, dep if b['kind'] != 'low' else 2.4)
+        if m == 'stone': concDeck(b, dep, 'stone', 'swall')
+        elif m == 'rock': concDeck(b, dep, 'rock', 'rock')
+        elif m == 'conc': concDeck(b, dep if b['kind'] != 'low' else 2.4)
         else:
             plankDeck(b) if m == 'plank' else steelDeck(b, m, *((1.8, 2.4) if m == 'checker' else (2.4, 3.1))); hull(b, dep)
 for b in LA.B:
-    if b['t'] == 'ramp': rampG(b)
+    if b['t'] == 'ramp' and b['n'] not in ('F2', 'F3', 'F4'): rampG(b)
 # ---------- コンテナ
 def container(b):
     L, W = b['s']; H = b['y'][1] - b['y'][0]; Rm = rotY(math.radians(b['yaw'])); T = np.array([b['c'][0], b['y'][0], b['c'][1]]); col = np.array(b['col']) * 1.25; c = lambda v=.08: tuple(col * r(1 - v, 1 + v)); fr = .13; pk = dict(R=Rm, T=T); P.cur = (b['n'], 'frame', (Rm, T))
@@ -233,6 +235,7 @@ for b in LA.B:
             for _ in range(rng.integers(3, 9)):
                 p = c + n * -.005; p[1] = y + rng.normal() * .12; p[2 - ax] += rng.normal() * .14; barn(p, n, r(.012, .038)); cl += 1
 print('barnacles', cl)
+if LA.ID < 9: exec(compile(open('flatg.py').read(), 'flatg.py', 'exec'))
 # ---------- 遠くの景色（沈んだ船・灯台・防波堤）
 F = Geo()
 def lighthouse(x, z):
@@ -288,6 +291,9 @@ rope(cat((-2.35, .26, -2.8), (-2.35, .26, 2.8), .16)); rope(cat((2.35, .26, -2.8
 if __name__ == '__main__':
     import bpy; mode = sys.argv[1] if len(sys.argv) > 1 else 'preview'; s = reset()
     M = dict(deck=pbr('deck', 'metal_plate_02', (1.15, 1.12, 1.1), (.05, .8), .35), checker=pbr('checker', 'metal_plate', (1.25, 1.1, 1.05), (0, .85), .45, sat=.55), hull=pbr('hull', 'rusty_metal_04', (1, .95, .92), (0, .9), .25), beam=pbr('beam', 'rust_coarse_01', (.9, .9, .9), (0, .95), .2), plank=pbr('plank', 'weathered_brown_planks', (1.1, 1.05, 1), (.05, .95)), dark=pbr('dark', 'rust_coarse_01', (.3, .3, .3)), conc=pbr('conc', 'concrete_floor_damaged_01', (1.25, 1.2, 1.15), (0, .85)), paint=pbr('paint', 'rusty_metal_sheet', (2.3, 2.3, 2.3), (0, .75), .1), tank=pbr('tank', 'rusty_metal_02', (.75, .74, .7), (0, .75), .3), galv=pbr('galv', 'rusty_metal_sheet', (1, 1, 1), (0, .6), .7), mast=pbr('mast', 'rusty_painted_metal', (1.5, 1.25, .5), (0, .8), .2), rail=pbr('rail', 'rusty_painted_metal', (1.9, 1.7, .7), (0, .8), .2), rope=pbr('rope', 'hessian_230', (.55, .5, .42)), cable=pbr('cable', 'rust_coarse_01', (.12, .12, .12)), net=pbr('net', 'hessian_230', (.25, .4, .33), double=True), barn=pbr('barn', 'concrete_wall_008', (1.2, 1.15, 1.0), water=False), fconc=pbr('fconc', 'concrete_wall_008', (.75, .72, .68)), fhull=pbr('fhull', 'rusty_metal_04', (1, 1, 1), (.1, 1), .1), barrel=pbr('barrel', 'rusty_metal_sheet', (2.2, 2.2, 2.2), (0, .7), .2))
+    M['stone'] = pbr('stone', 'grey_stone_path', (1.25, 1.25, 1.25), (.12, 1)); M['swall'] = pbr('swall', 'japanese_stone_wall', (.95, .95, .95), (.1, 1))
+    M['rock'] = pbr('rock', 'rock_face_03', (1.02, 1.06, 1.12), (.10, .95), sat=.42)
+    M['sand'] = pbr('sand', 'damp_beach_sand_02', (1.5, 1.38, 1.2), (.25, 1))
     M['float'] = pbr('float', 'rusty_metal_sheet', (1.5, 1.5, 1.5), (0, .55), water=False)
     for n, c, e in (('glow', (.05, .8, 1), 4), ('warm', (1, .55, .2), 6), ('glass', (.02, .03, .035), 0), ('white', (.8, .8, .8), 0)):
         m = bpy.data.materials.new(n); m.use_nodes = True; b = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (*c, 1); b.inputs['Roughness'].default_value = .08; b.inputs['Emission Color'].default_value = (*c, 1); b.inputs['Emission Strength'].default_value = e; M[n] = m
@@ -298,6 +304,6 @@ if __name__ == '__main__':
     dn = [i for i, fc in enumerate(P.f) if False]
     op = P.obj('paintable', M); od = D.obj('detail', M); of = F.obj('far', M); oq = Q.obj('pontoon', M); print('faces', len(P.f), len(D.f), len(F.f), len(Q.f))
     sky()
-    if LA.ID == 9:  # 屋内の 電灯（焼きこみだけ。bake.py が 太陽の分を ひく時に 消す）
-        for x, y, z in LAMPS: l = bpy.data.lights.new('Lamp', 'POINT'); l.energy = 520; l.color = (1, .80, .56); l.shadow_soft_size = .35; q = bpy.data.objects.new('Lamp', l); q.location = (x, -z, y); s.collection.objects.link(q)
+    if 'LAMPS' in globals():  # 屋内の 電灯（焼きこみだけ。bake.py が 太陽の分を ひく時に 消す）
+        for x, y, z in LAMPS: l = bpy.data.lights.new('Lamp', 'POINT'); l.energy = globals().get('LE', 520); l.color = (1, .80, .56); l.shadow_soft_size = .35; q = bpy.data.objects.new('Lamp', l); q.location = (x, -z, y); s.collection.objects.link(q)
     bpy.ops.wm.save_as_mainfile(filepath=WK + '/stage.blend')

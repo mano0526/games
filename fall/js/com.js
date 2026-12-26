@@ -2,7 +2,7 @@
 // 計算は 少しずつ（ジェネレーター）。1コマに 使う時間を かぎって、画面を 止めない。
 (function(root){'use strict';
 const C=root.Core||require('./core.js');const{TW,TH,PW,PHH,POFF,OJ,ROT,PK,CHAIN_P,COLOR_B,GROUP_B,OJ_LINE}=C;const N=PW*PHH;
-const LV=[{think:.85,key:.17,noise:14,want:2,beam:0,tn:1.6,tt:.6},{think:.42,key:.095,noise:2.5,want:4,beam:6,tn:1,tt:.5},{think:.16,key:.048,noise:.3,want:6,beam:12,tn:.1,tt:.27}];
+const LV=[{think:.85,key:.17,noise:14,want:2,beam:0,tn:1.6,tt:.6},{think:.42,key:.095,noise:2.5,want:4,beam:6,tn:1,tt:.45},{think:.16,key:.048,noise:.3,want:6,beam:12,tn:.1,tt:.27}];
 // ---------- まる ----------
 const _st=new Int16Array(N),_sn=new Uint8Array(N);
 function settle(g){for(let x=0;x<PW;x++){let w=N-PW+x;for(let i=w;i>=0;i-=PW){const v=g[i];if(!v)continue;if(w!==i){g[w]=v;g[i]=0;}w-=PW;}}}
