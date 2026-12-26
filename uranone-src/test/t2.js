@@ -1,6 +1,6 @@
 // 闇の 世界の 通し。ST=spare|kill
 module.exports=async({p,U,shot})=>{const st=process.env.ST||'spare';await require('./t1.js')({p,U,shot:async()=>{}});
- await U(s=>{T.st=s;__u.G.autoR=.85;T.mod=m=>{if(m.t>.5)__u.K.press(m.L?'a':'b')}},st);
+ await U(s=>{T.st=s;__u.G.autoR=.85;T.mod=m=>{if(m.t>.5)__u.K.press(m.L?'a':'b')}},st);await U(d=>{T.ch=o=>o.findIndex(q=>/すこし 休む|^ねる/.test(q))>=0?o.findIndex(q=>/すこし 休む|^ねる/.test(q)):o.some(q=>/^音 [①②③]/.test(q))?Math.random()*3|0:Math.min(d,o.length-1)},+(process.env.DEF||0));
  await U(async()=>{await T.walk(870,250,40,{fight:0});await T.until(()=>__u.B&&__u.B.menu,60);await T.raw(1)});await shot('01cmd');
  await U(async()=>{await T.fight({stop:B=>__u.BT.RH.r&&__u.BT.RH.r.N.some(n=>n.q!=null)})});await shot('02rh');
  await U(async()=>{await T.fight({stop:B=>B.ph==='en'&&B.b.length>5})});await shot('03en');

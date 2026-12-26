@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {Quad,Parts,noise3} from './gl.js';import {TU,SHADOW_GLSL,FIRE_GLSL,charGeo,propMats,shMat} from './toon.js';import {Rig} from './rig.js';import {loadBin} from './bin.js';
 import {W,H,TICK,FUSE,FLAME,KSTEP,SD_STEP,SD_TK,T_HARD,T_SOFT,T_PRESS,T_BURN,DX,DY,IT,SPIRAL,CHARS,PCOL,BELT_TK,clamp,lerp} from './data.js';
-export const A='bomber/',AV='?v=2';// AV＝素材を 作り直したら 上げる（古い 控えが 残らないように）
+export const A='bomber/',AV='?v=3';// AV＝素材を 作り直したら 上げる（古い 控えが 残らないように）
 // 素材の 置き場
 export const Q={L:2,sc:1};// 画質 0〜3
 const now=()=>performance.now();

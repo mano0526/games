@@ -48,9 +48,9 @@ canvas:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="netdb.js"></script>
-<script src="party/voice.js?v=4"></script>
+<script src="party/voice.js?v=5"></script>
 <script src="netplay.js?v=2" data-game="party" data-fps="30" data-canvas="#gl,#cv"></script>
-<script src="party/g3d.js?v=4"></script>
+<script src="party/g3d.js?v=5"></script>
 <script>
 'use strict';
 /* ================= 基本 ================= */
@@ -323,8 +323,9 @@ const SONGS={
  mg4:{bpm:140,mel:[67,0,67,0,72,0,0,0,71,0,69,0,67,0,0,0,65,0,65,0,69,0,0,0,67,0,65,0,64,0,0,0,67,0,67,0,72,0,74,0,76,0,74,0,72,0,71,0,69,0,71,0,72,0,67,0,72,0,0,0,0,0,0,0],bass:[48,41,43,48]},
  night:{bpm:84,mel:[64,0,0,67,0,0,71,0,69,0,0,0,67,0,0,0,62,0,0,65,0,0,69,0,67,0,0,0,64,0,0,0,60,0,0,64,0,0,67,0,72,0,71,0,69,0,67,0,62,0,65,0,69,0,72,0,71,0,0,0,0,0,0,0],bass:[45,41,48,43]},
 };
-// ミニゲームごとに 曲を かえる（4曲）
-const mgSong=key=>['mg','mg2','mg3','mg4'][[...String(key)].reduce((s,ch)=>s+ch.charCodeAt(0),0)%4];
+// ミニゲームごとに 曲を かえる：mg かけっこ／mg2 しょうぶ／mg3 とぼけた／mg4 なかよし
+const MG_SONG={rhythm:'rhythm'};for(const[k,v]of Object.entries({mg:'coin mash jump race treasure tunnel fall firefly fruit paint',mg2:'sumo dodge bomb hotbomb tag raid crush cannon boss hockey rock keeper tug snow',mg3:'mole cups flags stop10 sushi quick silhouette memory hammer count math fish',mg4:'boat pilot tower balloon volley raft rope tiles pushball'}))for(const g of v.split(' '))MG_SONG[g]=k;
+const mgSong=key=>MG_SONG[key]||['mg','mg2','mg3','mg4'][[...String(key)].reduce((s,ch)=>s+ch.charCodeAt(0),0)%4];
 const BGM={song:null,step:0,next:0,
  play(n){this.song=n?SONGS[n]:null;this.step=0;if(AU.c)this.next=AU.c.currentTime+.08},
  tick(){if(!AU.c||!this.song||!AU.on)return;const s=this.song,sp=60/s.bpm/4,ct=AU.c.currentTime;if(this.next<ct-.25)this.next=ct+.05;
@@ -1049,9 +1050,9 @@ function drawTurnMenu(c){const u=G.tmenu;if(!u)return;const p=u.p,col=CHARS[p.ci
   txt(c,`${aLabel(p.dev)} つかう　${bLabel(p.dev)} もどる`,ix+iw/2,iy0+ih-20,{s:15,col:'#6d6280'})}}
 async function rollDice(p,count,allowMenu,max){const MX=max||(p.curse?5:10);G.dice={p,blocks:[],k:0,allowMenu,total:0,mx:MX};for(let k=0;k<count;k++)G.dice.blocks.push({v:randi(1,MX),done:false,pop:0,cyc:0});let total=0;
  for(let k=0;k<count;k++){G.dice.k=k;const b=G.dice.blocks[k];let t=rand(.45,.95)*G.tempo,res=null,el=0;
-  await until(()=>{el+=DT;if(allowMenu&&k===0&&p.human&&Input.pressed(p.dev,'b')){res='menu';return true}if(p.human?(el>.35&&Input.pressed(p.dev,'a')):(t-=DT)<=0){res='hit';return true}return false});
+  await until(()=>{el+=DT;b.rs=(b.rs||0)-DT;if(b.rs<=0){b.rs=.36;sfx('roll')}if(allowMenu&&k===0&&p.human&&Input.pressed(p.dev,'b')){res='menu';return true}if(p.human?(el>.35&&Input.pressed(p.dev,'a')):(t-=DT)<=0){res='hit';return true}return false});
   if(res==='menu'){G.dice=null;return'menu'}
-  b.v=randi(1,MX);b.done=true;b.pop=1;p.jumpT=.3;sfx('hit');burst(p.wx+(k-(count-1)/2)*72,p.wy-118,14,['#fff',C.gold,'#9cc6ff'],{world:true,max:220});total+=b.v;await wait(.4)}
+  b.v=randi(1,MX);b.done=true;b.pop=1;p.jumpT=.3;sfx('dice');burst(p.wx+(k-(count-1)/2)*72,p.wy-118,14,['#fff',C.gold,'#9cc6ff'],{world:true,max:220});total+=b.v;await wait(.4)}
  if(count>1){G.dice.total=total;sfx('ok');await wait(.8)}await wait(.25);G.dice=null;if(p.curse)p.curse=false;return total}
 async function customDie(p){const u={p,v:5};G.customUI=u;let target=clamp(stepsToStar(p.node),1,10);if(p.coins<SP())target=10;let t=0,mv=0;
  await until(()=>{if(p.human){if(Input.rep(p.dev,'left')||Input.rep(p.dev,'down')){u.v=u.v<=1?10:u.v-1;sfx('blip')}if(Input.rep(p.dev,'right')||Input.rep(p.dev,'up')){u.v=u.v>=10?1:u.v+1;sfx('blip')}return Input.pressed(p.dev,'a')}
@@ -2502,7 +2503,7 @@ MGS.rhythm={name:'リズムたいこ',modes:['ffa'],desc:()=>'音符が 線に �
   const g={time:32,done:false,ai:[],el:0,notes,hit:[0,1,2,3].map(()=>notes.map(()=>0)),score:[0,0,0,0],fx:[0,1,2,3].map(()=>({t:9,txt:''})),cpuNext:[0,0,0,0]};
   g.actors=[0,1,2,3].map(i=>{const a=mkActor(i,170,210+i*120);return a});
   const judge=(i)=>{let best=-1,bd=1;for(let k=0;k<notes.length;k++){if(g.hit[i][k])continue;const d=Math.abs(notes[k]-g.el);if(d<bd){bd=d;best=k}}
-    if(best>=0&&bd<=.14){g.hit[i][best]=1;const p=bd<=.06?3:1;g.score[i]+=p;g.fx[i]={t:0,txt:p===3?'ぴったり！':'おしい',col:p===3?C.gold:'#fff'};sfx(p===3?'drum':'blip')}
+    if(best>=0&&bd<=.14){g.hit[i][best]=1;const p=bd<=.06?3:1;g.score[i]+=p;g.fx[i]={t:0,txt:p===3?'ぴったり！':'おしい',col:p===3?C.gold:'#fff'};sfx(p===3?'don':'step')}
     else{g.score[i]=Math.max(0,g.score[i]-1);g.fx[i]={t:0,txt:'ミス',col:'#ff8a7a'};sfx('beep')}};
   g.update=dt=>{g.time-=dt;g.el+=dt;if(g.time<=0){g.time=0;g.done=true;return}g.think(dt);
    for(const a of g.actors){a.t+=dt;const inp=mgIn(g,a.pi);if(inp.a){judge(a.pi);a.hitT=.12}a.hitT=Math.max(0,(a.hitT||0)-dt);g.fx[a.pi].t+=dt}
@@ -2989,7 +2990,7 @@ const RESULTSCENE={update(dt){},draw(c){const st3=window.front3&&front3(c,'stage
 function cardStats(c,p,x,y){rr(c,x-110,y,220,150,16);c.fillStyle='rgba(255,248,236,.95)';c.fill();c.lineWidth=4;c.strokeStyle=C.ink;c.stroke();
  txt(c,pname(p),x,y+24,{s:22});drawStar(c,x-58,y+58,15,0,C.gold,2.5);txt(c,'×'+p.stars,x-38,y+59,{s:26,a:'left',f:FD,w:400});drawCoin(c,x+28,y+58,11);txt(c,''+p.coins,x+44,y+59,{s:24,a:'left',f:FD,w:400});
  txt(c,`ミニゲーム ${p.mgCoins}`,x,y+92,{s:15,col:'#6d6280'});txt(c,`最大コイン ${p.maxCoins}`,x,y+112,{s:15,col:'#6d6280'});txt(c,`?マス ${p.haps}回`,x,y+132,{s:15,col:'#6d6280'})}
-async function resultsFlow(gid){for(const p of G.players)p.rsay=null;RS.t0=0;await fadeTo(1,.4);scene=RESULTSCENE;RS.mode='line';RS.hi=[];RS.showStats=false;G.cur=-1;G.talk=-1;BGM.play('night');FX.parts=[];FX.floats=[];await fadeTo(0,.4);
+async function resultsFlow(gid){for(const p of G.players)p.rsay=null;RS.t0=0;await fadeTo(1,.4);scene=RESULTSCENE;RS.mode='line';RS.hi=[];RS.card=false;RS.showStats=false;G.cur=-1;G.talk=-1;BGM.play('night');FX.parts=[];FX.floats=[];await fadeTo(0,.4);
  await say('おつかれさま！ それでは けっかを 発表するよ！');
  if(G.bonus){await say('まずは ボーナススターの 発表だ！');
   const bs=[{n:'ミニゲームスター',d:'ミニゲームで いちばん コインを かせいだ人',k:'mgCoins'},{n:'コインスター',d:'ゲーム中に いちばん 多く コインを 持っていた人',k:'maxCoins'},{n:'ハプニングスター',d:'?マスに いちばん 多く 止まった人',k:'haps'}];
@@ -3001,7 +3002,7 @@ async function resultsFlow(gid){for(const p of G.players)p.rsay=null;RS.t0=0;awa
    for(const p of ws){p.stars++;burst(250+p.i*260,380,24,[C.gold,'#fff'],{sh:'s',max:300,up:100})}await say(`${ws.map(pname).join('、')}！ スター1こ ゲット！`)}}
  RS.hi=[];await say('それでは…… 優勝は……！');sfx('drum');await wait(2.2);if(gid!==GAMEID)return;
  RS.mode='podium';const rk=ranking();const win=rk.filter(p=>p.rank===1);sfx('fanfare');for(const p of win)charVoice(p.ci);for(let k=0;k<4;k++)burst(rand(200,1080),rand(80,250),30,[C.gold,C.red,C.blue,C.green,'#fff'],{sh:'r',max:340,g:260,life:2});
- await say(`${win.map(pname).join('と')} の 優勝！ おめでとう！`);RS.showStats=true;
+ await say(`${win.map(pname).join('と')} の 優勝！ おめでとう！`);RS.showStats=true;if(window.recFinish){recFinish();if(RECO.last){await wait(1.6);RS.card=true;await say(RECO.last.t1>RECO.last.t0?'すごい！ 段が 上がったよ！':'きろくに のこしたよ。')}}
  await say('あそんでくれて ありがとう！ また あそぼうね！');if(gid!==GAMEID)return;await fadeTo(1,.5);goTitle()}
 
 /* ================= あそびかた ================= */
@@ -3024,7 +3025,7 @@ const HELP={page:0,t:0,N:4,
    rows.forEach((r,i)=>{const y=170+i*64;r.forEach((s,k)=>txt(c,s,[260,560,800,1040][k],y,{s:i===0?20:22,f:i===0||k===0?FD:FB,w:i===0||k===0?400:800,col:i===0?C.blueD:C.ink}));if(i>0){c.strokeStyle='rgba(43,33,64,.12)';c.lineWidth=2;c.beginPath();c.moveTo(130,y-32);c.lineTo(W-130,y-32);c.stroke()}});
    txt(c,'スマホは 画面の ボタン、またはメニューを 直接 タップ',W/2,H-140,{s:18,col:'#6d6280'})}}};
 /* ================= タイトル・参加画面 ================= */
-const TITLE={sel:0,opts(){const o=[['party','パーティ'],['free','ミニゲーム'],['cup','ミニゲーム大会'],['surv','サバイバル'],['online','オンライン'],['help','あそびかた'],['home','ゲーム一覧へ']];if(SAVE_INFO){const b=BOARDS.find(x=>x.id===SAVE_INFO.board)||BOARDS[0];o.push(['resume',`つづきから（${b.name} ${SAVE_INFO.turn}/${SAVE_INFO.maxTurns}）`])}return o},
+const TITLE={sel:0,opts(){const o=[['party','パーティ'],['free','ミニゲーム'],['cup','ミニゲーム大会'],['surv','サバイバル'],['online','オンライン'],['help','あそびかた'],['home','ゲーム一覧へ']];if(SAVE_INFO){const b=BOARDS.find(x=>x.id===SAVE_INFO.board)||BOARDS[0];o.unshift(['resume',`つづきから（${b.name} ${SAVE_INFO.turn}/${SAVE_INFO.maxTurns}）`])}return o},
  update(dt){const o=this.opts();if(this.sel>=o.length)this.sel=0;
   if(Input.IDS.some(id=>Input.rep(id,'left')||Input.rep(id,'up'))){this.sel=(this.sel+o.length-1)%o.length;sfx('blip')}
   else if(Input.IDS.some(id=>Input.rep(id,'right')||Input.rep(id,'down'))){this.sel=(this.sel+1)%o.length;sfx('blip')}
@@ -3191,17 +3192,17 @@ function beginBoard(resume){resetAsync();const gid=GAMEID;Object.assign(G,{turn:
  boardMain(gid,!!resume).catch(e=>console.error(e))}
 /* 自動セーブ：毎ターンの はじめに 保存。タイトルの「つづきから」で そのターンの はじめから 再開 */
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({v:1,board:BD.id,turn:G.turn,maxTurns:G.maxTurns,order:G.order,starNode:G.starNode,coinMul:G.coinMul,hapToChance:G.hapToChance,lastMG:G.lastMG,flip:G.flip,night:G.night,starPrice:G.starPrice,traps:G.traps,mgRule:G.mgRule|0,cpuLv:G.cpuLv,tempo:G.tempo,bonus:G.bonus,
- players:G.players.map(p=>({ci:p.ci,human:p.human,dev:p.dev,coins:p.coins,stars:p.stars,items:p.items.slice(),node:p.node,color:p.color,mgCoins:p.mgCoins,maxCoins:p.maxCoins,haps:p.haps,curse:!!p.curse}))}))}catch(e){}}
+ players:G.players.map(p=>({ci:p.ci,human:p.human,dev:p.dev,coins:p.coins,stars:p.stars,items:p.items.slice(),node:p.node,color:p.color,mgCoins:p.mgCoins,maxCoins:p.maxCoins,haps:p.haps,mgw:p.mgw|0,mgp:p.mgp|0,curse:!!p.curse}))}))}catch(e){}}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!d||d.v!==1||!Array.isArray(d.players)||d.players.length!==4||!Array.isArray(d.order)||d.order.length!==4)return null;
  if(!(d.turn>=1&&d.turn<=d.maxTurns)||d.players.some(p=>!(p.ci>=0&&p.ci<CHARS.length)))return null;return d}catch(e){return null}}
 function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}SAVE_INFO=null}
 function resumeGame(d){const bi=BOARDS.findIndex(b=>b.id===d.board);setBoard(bi<0?0:bi);
  G.players=d.players.map((s,i)=>({i,ci:s.ci,human:!!s.human,dev:s.dev||null,coins:s.coins|0,dc:s.coins|0,stars:s.stars|0,items:(Array.isArray(s.items)?s.items:[]).filter(x=>ITEMS[x]).slice(0,3),
-  node:clamp(s.node|0,0,BOARD.nodes.length-1),color:s.color||'blue',mgCoins:s.mgCoins|0,maxCoins:s.maxCoins|0,haps:s.haps|0,alpha:1,face:1,curse:!!s.curse}));
+  node:clamp(s.node|0,0,BOARD.nodes.length-1),color:s.color||'blue',mgCoins:s.mgCoins|0,maxCoins:s.maxCoins|0,haps:s.haps|0,mgw:s.mgw|0,mgp:s.mgp|0,alpha:1,face:1,curse:!!s.curse}));
  for(const p of G.players)if(BOARD.nodes[p.node].type==='shop')p.node=0;
  G.maxTurns=d.maxTurns;G.cpuLv=clamp(d.cpuLv|0,0,2);G.tempo=d.tempo||1;G.bonus=d.bonus!==false;beginBoard(d)}
 let SAVE_INFO=null;
-function goTitle(){resetAsync();SAVE_INFO=loadSave();TITLE.sel=SAVE_INFO?2:0;DLG=null;G.overlay=null;G.dice=null;G.tmenu=null;G.starFly=null;G.banners=[];G.orderUI=null;G.customUI=null;G.junc=null;G.villain=false;FX.parts=[];FX.floats=[];paused=false;scene=TITLE;BGM.play('board');FADET=0;FADE=0}
+function goTitle(){resetAsync();SAVE_INFO=loadSave();TITLE.sel=0;DLG=null;G.overlay=null;G.dice=null;G.tmenu=null;G.starFly=null;G.banners=[];G.orderUI=null;G.customUI=null;G.junc=null;G.villain=false;FX.parts=[];FX.floats=[];paused=false;scene=TITLE;BGM.play('board');FADET=0;FADE=0}
 BOARDSCENE={update(dt){updatePlayersBoard(dt)},draw(c){drawBoardScene(c)}};
 
 /* ================= COMの番の はやおくり ================= */
@@ -3239,7 +3240,7 @@ function step(dt){NOW+=dt;Input.poll(dt);if(scene===SETUP)THUMB.tick();
 function render(){ctx.setTransform(SC*DPR,0,0,SC*DPR,0,0);ctx.clearRect(0,0,W,H);scene.draw(ctx);if(window.voiceDraw)voiceDraw(ctx);if(paused)drawPause(ctx);if(FADE>0){ctx.fillStyle=`rgba(12,10,28,${FADE})`;ctx.fillRect(0,0,W,H)}}
 let LAST=performance.now();
 function frame(ts){const dt=Math.min(.05,Math.max(0,(ts-LAST)/1000));LAST=ts;try{step(dt);mgHud();render();if(window.G3&&G3.ok)G3.end(dt)}catch(e){console.error(e)}requestAnimationFrame(frame)}
-buildBoard();renderBoardBG();resize();scene=TITLE;BGM.play('board');SAVE_INFO=loadSave();TITLE.sel=SAVE_INFO?2:0;
+buildBoard();renderBoardBG();resize();scene=TITLE;BGM.play('board');SAVE_INFO=loadSave();TITLE.sel=0;
 if(document.fonts&&document.fonts.load){document.fonts.load('400 40px "Dela Gothic One"').catch(()=>{});document.fonts.load('800 24px "M PLUS Rounded 1c"').catch(()=>{})}
 try{cv.focus()}catch(e){}
 window.__kk={step,render(){mgHud();render();if(window.G3&&G3.ok)G3.end(1/60)},startCPU(turns=10,board=0){setBoard(board);G.mgRule=0;G.players=[0,1,2,3].map(i=>({i,ci:i,human:false,dev:null,coins:10,dc:10,stars:0,items:[],node:0,color:'blue',mgCoins:0,maxCoins:10,haps:0,alpha:1,face:1}));G.maxTurns=turns;G.cpuLv=randi(0,2);G.tempo=.5;G.bonus=true;beginBoard()},get scene(){return scene===TITLE?'title':scene===SETUP?'setup':scene===BOARDSCENE?'board':scene===RESULTSCENE?'results':'mg'},G,MGS,STATS,touch:Input.touch,setup:SETUP,
@@ -3247,9 +3248,12 @@ window.__kk={step,render(){mgHud();render();if(window.G3&&G3.ok)G3.end(1/60)},st
  runMG(key,mode,gs){const t=gs?{mode,groups:gs,players:mode==='1v1'?gs.flat():[0,1,2,3],colors:[C.blue,C.red]}:teamsFor(mode,0);return runMinigame(key,mode,t)},setBoard,get BD(){return BD.id}};
 requestAnimationFrame(frame);
 </script>
-<script src="party/mg.js?v=4"></script>
-<script src="party/view.js?v=4"></script>
-<script src="party/talk.js?v=4"></script>
-<script src="party/ui.js?v=4"></script>
+<script src="party/mg.js?v=5"></script>
+<script src="party/view.js?v=5"></script>
+<script src="party/talk.js?v=5"></script>
+<script src="party/audio.js?v=5"></script>
+<script src="party/ui.js?v=5"></script>
+<script src="party/rec.js?v=5"></script>
+<script src="party/scr.js?v=5"></script>
 
 </body></html>

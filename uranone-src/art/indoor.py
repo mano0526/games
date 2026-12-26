@@ -104,7 +104,7 @@ def gate():   # 旧校舎の 前
         for i in range(8):
             xx=x+22+i*70
             if 3<=i<=4 and j==1: continue
-            window(b,xx,y,44,42,'white',1 if(i+j)%5==2 else 0,None,0,i+j*8); 
+            window(b,xx,y,44,42,'white',1 if(i+j)%5==2 and not town.NIGHT else 0,None,0,i+j*8); 
             if (i*7+j*3)%6==1: b.line(xx+4,y+4,xx+40,y+36,'wood',4,4); b.line(xx+40,y+6,xx+6,y+34,'wood',3.4,4)
     # 時計と 玄関
     b.poly([(x+236,122),(x+290,74),(x+344,122)],'dwood',4.2,.7); b.roof(x+228,66,124,12,'rblue',9,6,3.4,8,40); b.ell(x+290,104,17,17,'gold',4); b.ell(x+290,104,14,14,'white',6); b.line(x+290,104,x+290,112,'ink',1,2); b.line(x+290,104,x+290,94,'ink',1); [b.rect(int(x+290+np.sin(a)*12),int(104-np.cos(a)*12),1,2,'ink',1) for a in np.arange(12)*np.pi/6]

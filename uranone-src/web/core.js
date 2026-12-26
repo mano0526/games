@@ -40,8 +40,10 @@ export const shake=(p,s=.3)=>{G.shake=Math.max(G.shake,p*G.set.shake);G.shT=s;G.
 export const flash=(c='#fff',a=.8)=>{G.flash=a*(G.set.flash?1:.25);G.flashC=c};
 // ---------- 絵の 読みこみ
 export const IMG={},JS={};
-export const img=u=>IMG[u]?Promise.resolve(IMG[u]):new Promise((r,j)=>{const i=new Image;i.onload=()=>{IMG[u]=i;r(i)};i.onerror=()=>j(Error('絵が 読めない '+u));i.src='uranone/'+u});
-export const json=async u=>JS[u]||(JS[u]=await(await fetch('uranone/'+u)).json());
+// 通信が とぎれても、だんだん 間を あけて 読み直す
+const again=async(f,n=8)=>{for(let i=0;;i++)try{return await f()}catch(e){if(i>=n)throw e;await new Promise(r=>setTimeout(r,300*1.7**i))}};
+export const img=u=>IMG[u]?Promise.resolve(IMG[u]):again(()=>new Promise((r,j)=>{const i=new Image;i.onload=()=>{IMG[u]=i;r(i)};i.onerror=()=>j(Error('絵が 読めない '+u));i.src='uranone/'+u}));
+export const json=async u=>JS[u]||(JS[u]=await again(async()=>{const r=await fetch('uranone/'+u);if(!r.ok)throw Error(u);return r.json()}));
 // ---------- WebGL：世界の 絵（640×360）に 光・霧・にじみを のせて 画面へ
 let gl,pr,U={},tx={};
 const VS=`#version 300 es
