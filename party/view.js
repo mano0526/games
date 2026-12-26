@@ -24,6 +24,7 @@ function v3people(){const L=[];for(const p of G.players){const q={id:CHARS[p.ci]
    else if(G.starGet&&G.starGet.p===p){q.anim='hold';q.face='g'}
    else if(p.happy>0){q.anim=p.happy>1.6?'win':'happy';q.face=p.happy>1.6?'g':'h'}
    else if(p.sad>0){q.anim=p.sad>1.6?'cry':'sad';q.face=p.sad>1.6?'c':'s'}
+   else if(p.emo){q.anim=p.emo.an;q.face=p.emo.fa}
    else if(G.villain){q.anim='shock';q.face='o'}
    else if(cur&&G.tmenu){q.anim='think';q.face='u'}
    else if(cur&&(G.dice||G.customUI)){q.hy=-.30;q.face='a'}
@@ -51,6 +52,7 @@ function drawBoard3(c){const dt=clamp(NOW-V3.last,0,.1);V3.last=NOW;const z=V3Z(
  if(!G.mapView||1)for(const p of G.players){if(p.alpha<.1||p.fly)continue;const q=S.people[p.i],cur=G.cur===p.i,busy=dp===p;if(busy)continue;const hh=q.h+(q.anim==='win'||q.anim==='hold'||q.anim==='happy'?104:92);const col=CHARS[p.ci].dark;
   if(p.human)v3at(c,q.x,q.y,hh,c=>{rr(c,-18,-11,36,21,10.5);c.fillStyle=col;c.fill();c.lineWidth=2.5;c.strokeStyle='#fff';c.stroke();txt(c,(p.i+1)+'P',0,0,{s:14,col:'#fff'})},.95);
   if(cur&&!G.mapView&&!(G.stepsLeft>0))v3at(c,q.x,q.y,hh+(p.human?20:4),c=>{const b=-Math.abs(Math.sin(NOW*5))*10;c.fillStyle=CHARS[p.ci].col;c.strokeStyle='#fff';c.lineWidth=3;c.lineJoin='round';c.beginPath();c.moveTo(-13,b-17);c.lineTo(13,b-17);c.lineTo(0,b);c.closePath();c.stroke();c.fill()})}
+ if(window.talkDraw)talkDraw(c,S);
  for(const f of FX.floats){if(!f.world)continue;if(f.oy===undefined){f.ox=f.x;f.oy=f.y;f.h0=G3.hAt(f.x,f.y+60)}const k=f.t/f.dur;const[x,y]=v3xy(f.x,f.y+60,f.h0+96);c.globalAlpha=k>.75?(1-k)/.25:1;const pop=k<.12?easeBack(k/.12):1;txt(c,f.text,x,y-easeOut(Math.min(1,k*1.6))*46,{s:f.size*1.15*pop,f:FD,w:400,col:f.col,st:C.ink,sw:8})}c.globalAlpha=1;
  if(G.aim)drawAim3(c);
  if(!G.mapView){drawHUD(c);v3dice(c);drawTurnMenu(c)}else{rr(c,W/2-200,H-70,400,46,23);c.fillStyle=C.ink;c.fill();const p=G.cur>=0?P(G.cur):null;txt(c,`マップ　${p?aLabel(p.dev):'A'}：もどる`,W/2,H-47,{s:20,col:'#fff'});drawLegend(c)}

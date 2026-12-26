@@ -739,7 +739,7 @@ function drawHUD(c){const pos=[[16,16],[W-246,16],[16,H-108],[W-246,H-108]];rank
   if(cam.z>.8&&(sx<L||sx>R||sy<T||sy>B)){const cx=W/2,cy=H/2,dx=sx-cx,dy=sy-cy;const f=Math.min(dx?((dx>0?R:L)-cx)/dx:1e9,dy?((dy>0?B:T)-cy)/dy:1e9);const ex=cx+dx*f,ey=cy+dy*f,a=Math.atan2(dy,dx),bob=Math.sin(NOW*5)*4;
    c.save();c.translate(ex-Math.cos(a)*bob,ey-Math.sin(a)*bob);c.save();c.rotate(a);c.fillStyle=C.gold;c.strokeStyle=C.ink;c.lineWidth=3;c.beginPath();c.moveTo(44,0);c.lineTo(26,-13);c.lineTo(26,13);c.closePath();c.fill();c.stroke();c.restore();
    circ(c,0,0,26);c.fillStyle='rgba(43,33,64,.85)';c.fill();c.lineWidth=3;c.strokeStyle=C.gold;c.stroke();drawStar(c,0,-2,14,0,C.gold,2);c.restore()}}
- if(canFF()){const y=ny;rr(c,W/2-110,y,220,26,13);c.fillStyle=FFON?C.gold:'rgba(43,33,64,.82)';c.fill();txt(c,FFON?'▶▶ はやおくり中':'B長押しで はやおくり',W/2,y+13,{s:14,col:FFON?C.ink:'#fff'})}}
+ if(canFF()){const y=ny;rr(c,W/2-122,y,244,26,13);c.fillStyle=FFON?C.gold:'rgba(43,33,64,.82)';c.fill();txt(c,FFON?'▶▶ はやおくり中':'十字：ひとこと　B長押し：はやおくり',W/2,y+13,{s:FFON?14:12.5,col:FFON?C.ink:'#fff'})}}
 
 /* ================= カメラ・ボード描画 ================= */
 const cam={x:WW/2,y:WH/2,z:.62,tx:WW/2,ty:WH/2,tz:.62,follow:null};
@@ -2987,7 +2987,7 @@ function drawMGResult(c,winners,teams,t){if(!winners.voiced&&t>.3){winners.voice
   c.save();rr(c,bx,cy+yo,bw,ch,22);c.clip();c.fillStyle=tc;c.fillRect(bx,cy+yo,bw,36);c.restore();rr(c,bx,cy+yo,bw,ch,22);c.lineWidth=win?6:3;c.strokeStyle=win?C.gold:C.ink;c.stroke();
   const lab=win?(rk?'1位':'勝ち'):(rk&&rk[i]?rk[i]+'位':'');if(lab)txt(c,lab,x,cy+yo+18,{s:22,f:FD,w:400,col:'#fff',st:C.ink,sw:5});
   if(win){c.fillStyle='rgba(0,0,0,.15)';ell(c,x,cy+yo+150+54*.95,54*.75,54*.2);c.fill();drawCharPose(c,P(i).ci,x,cy+yo+150,54)}else drawChar(c,P(i).ci,x,cy+yo+150,46,{mood:'sad'});
-  txt(c,pname(P(i)),x,cy+yo+232,{s:24,f:FD,w:400,col:C.ink});
+  txt(c,pname(P(i)),x,cy+yo+232,{s:24,f:FD,w:400,col:C.ink});if(window.TALK&&t>.7+j*.12){const L=winners.say||(winners.say={});if(!L[i])L[i]=talkLine(P(i).ci,win?'w':'l');talkBubble(c,x,cy+yo+(win?82:88),L[i],CHARS[P(i).ci].dark,Math.min(1,cw/270)*easeBack(Math.min(1,(t-.7-j*.12)*5)))}
   const v=vals?fmtVal(vals[i]):null;if(v!=null){txt(c,'スコア',x,cy+yo+268,{s:15,col:'#6d6280'});txt(c,v,x,cy+yo+302,{s:v.length>5?28:38,f:FD,w:400,col:win?'#c4570a':C.ink})}
   if(win&&!teams.noCoin){drawCoin(c,x-30,cy+yo+346,15);txt(c,'+10',x+16,cy+yo+348,{s:28,f:FD,w:400,col:C.gold,st:C.ink,sw:6})}
   c.restore()});
@@ -3255,7 +3255,7 @@ function step(dt){NOW+=dt;Input.poll(dt);if(scene===SETUP)THUMB.tick();
  const inGame=scene===BOARDSCENE||(scene&&scene.game!==undefined)||scene===RESULTSCENE||scene===CUPSCENE;
  if(inGame&&Input.anyPressed('start')){paused=!paused;pauseSel=0;sfx(paused?'ok':'back')}
  else if(paused)pauseUpdate();
- else{FFON=isFF();const n=FFON?3:1;for(let k=0;k<n;k++){if(k>0)Input.clearEdges();tickAsync(dt);scene.update(dt);updateUI(dt);updateFx(dt)}}
+ else{FFON=isFF();const n=FFON?3:1;if(scene===BOARDSCENE&&window.comRate){talkTick(dt);if(!FFON)dt=Math.min(.09,dt*comRate())}for(let k=0;k<n;k++){if(k>0)Input.clearEdges();tickAsync(dt);scene.update(dt);updateUI(dt);updateFx(dt)}}
  FADE+=clamp(FADET-FADE,-FADES*dt,FADES*dt);BGM.tick();
  Input.end()}
 function render(){ctx.setTransform(SC*DPR,0,0,SC*DPR,0,0);ctx.clearRect(0,0,W,H);scene.draw(ctx);if(paused)drawPause(ctx);if(FADE>0){ctx.fillStyle=`rgba(12,10,28,${FADE})`;ctx.fillRect(0,0,W,H)}}
@@ -3271,6 +3271,7 @@ requestAnimationFrame(frame);
 </script>
 <script src="party/mg.js?v=1"></script>
 <script src="party/view.js?v=1"></script>
+<script src="party/talk.js?v=1"></script>
 <script src="party/ui.js?v=1"></script>
 
 </body></html>
