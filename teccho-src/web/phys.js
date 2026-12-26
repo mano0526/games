@@ -8,7 +8,10 @@ export class Phys{
   /* 見通し用の 写し（あとから 足した 物は 入らない） */this.Q=new Map([...this.G].map(([k,l])=>[k,l.slice()]));this.n0=this.B.length;this.qs=new Int32Array(this.n0);this.qn=0;
   /* 動く 大きな箱（電車）：いつもは 消えていて、通る間だけ 弾と 見通しを さえぎる */const q=this.C.train;this.tb=null;if(q)this.B.push(this.tb={i:-1,x:0,y:q.h/2+.2,z:0,hx:q.L/2,hy:q.h/2-.2,hz:q.w,c:1,s:0,k:9,lo:.4,hi:q.h,r:Math.hypot(q.L/2,q.w),on:0})}
  // 電車に 当たるまでの 距離（なければ 0）
- trHit(o,d,mx){const b=this.tb;if(!b||!b.on)return 0;let a=0,c=mx,ax=0;for(let i=0;i<3;i++){const p=o[i]-[b.x,b.y,b.z][i],h=[b.hx,b.hy,b.hz][i],v=d[i];if(Math.abs(v)<1e-9){if(Math.abs(p)>h)return 0;continue}let m=(-h-p)/v,n=(h-p)/v;if(m>n)[m,n]=[n,m];if(m>a){a=m;ax=i}c=Math.min(c,n);if(a>c)return 0}if(a<=0)return 0;const n=[0,0,0];n[ax]=-Math.sign(d[ax]);return {d:a,n}}
+ trHit(o,d,mx,b=this.tb){if(!b||!b.on)return 0;let a=0,c=mx,ax=0;for(let i=0;i<3;i++){const p=o[i]-[b.x,b.y,b.z][i],h=[b.hx,b.hy,b.hz][i],v=d[i];if(Math.abs(v)<1e-9){if(Math.abs(p)>h)return 0;continue}let m=(-h-p)/v,n=(h-p)/v;if(m>n)[m,n]=[n,m];if(m>a){a=m;ax=i}c=Math.min(c,n);if(a>c)return 0}if(a<=0)return 0;const n=[0,0,0];n[ax]=-Math.sign(d[ax]);return {d:a,n}}
+ // 人数で せまくした時の しきり：前の分を のぞいて 入れかえる。A＝外へは どの高さでも 出られない
+ fence(L,A){const rm=l=>{for(let i=l.length;i--;)if(l[i].fc)l.splice(i,1)};if(this.F&&this.F.length){rm(this.B);for(const l of this.G.values())rm(l)}this.F=L;this.A=A;for(const b of L){this.B.push(b);for(let i=Math.floor((b.x-b.hx-.5)/2);i<=Math.floor((b.x+b.hx+.5)/2);i++)for(let j=Math.floor((b.z-b.hz-.5)/2);j<=Math.floor((b.z+b.hz+.5)/2);j++){const k=i*1000+j;let l=this.G.get(k);if(!l)this.G.set(k,l=[]);l.push(b)}}}
+ fHit(o,d,mx){let h=0;for(const b of this.F||[]){const q=this.trHit(o,d,mx,b);if(q){h=q;h.b=b;mx=q.d}}return h}
  near(x,z){return this.G.get(Math.floor(x/2)*1000+Math.floor(z/2))||[]}
  loc(b,x,z){const dx=x-b.x,dz=z-b.z;return [dx*b.c-dz*b.s,dx*b.s+dz*b.c]} // 世界 → 箱の向き
  rampY(x,z,m=0){let h=-9;for(const r of this.R){const dx=x-r.ax,dz=z-r.az;const t=dx*r.dx+dz*r.dz,s=Math.abs(-dx*r.dz+dz*r.dx);if(s<r.w+m&&t>-.05&&t<r.l+.25)h=Math.max(h,r.ay+(r.by-r.ay)*cl(t/r.l))}return h}
@@ -19,10 +22,12 @@ export class Phys{
  push(o,r,h,st=.45){let hit=null;for(let it=0;it<3;it++){let any=0;for(const b of this.near(o.x,o.z)){if(!b.on||b.hi<=o.y+st||b.lo>=o.y+h)continue;const [u,w]=this.loc(b,o.x,o.z);const cu=cl(u,-b.hx,b.hx),cw=cl(w,-b.hz,b.hz);let du=u-cu,dw=w-cw;let d=Math.hypot(du,dw);if(d>=r)continue;let nu,nw,p;if(d>1e-5){nu=du/d;nw=dw/d;p=r-d}else{const a=b.hx-Math.abs(u),c=b.hz-Math.abs(w);if(a<c){nu=Math.sign(u)||1;nw=0;p=a+r}else{nu=0;nw=Math.sign(w)||1;p=c+r}}
     // すれちがう階段の下など：足場の上にいる時は 押さない
     const nx=nu*b.c+nw*b.s,nz=-nu*b.s+nw*b.c;o.x+=nx*p;o.z+=nz*p;any=1;hit={b,nx,nz}}if(!any)break}
-  const L=this.C.b;o.x=cl(o.x,L[0],L[1]);o.z=cl(o.z,L[2],L[3]);return hit}
+  this.edge(o,r);return hit}
+ // 動ける 範囲と しきりの 内がわへ もどす
+ edge(o,r){const L=this.C.b,A=this.A;o.x=cl(o.x,L[0],L[1]);o.z=cl(o.z,L[2],L[3]);if(A){const q=r+.02;o.x=cl(o.x,A[0]+q,A[1]-q);o.z=cl(o.z,A[2]+q,A[3]-q)}}
  head(x,z,y,h,r=.2){let t=1e9;for(const b of this.near(x,z)){if(!b.on||b.lo<y+h*.6||b.k===1)continue;const [u,w]=this.loc(b,x,z);if(Math.abs(u)<b.hx+r&&Math.abs(w)<b.hz+r)t=Math.min(t,b.lo)}return t}
  // はしごに つかまれるか：(vx,vz)＝行きたい向き
- ladAt(x,z,y,vx,vz){for(const l of this.L){const u=vx*l.dx+vz*l.dz;if(y>l.by-.5){/* 上から おりる */if(y<l.by+.4&&u<-.5&&Math.hypot(x-(l.bx+l.ax)/2,z-(l.bz+l.az)/2)<.62&&(x-l.bx)*l.dx+(z-l.bz)*l.dz>-1.1)return l}else if(y>l.ay-.4&&u>.5&&Math.hypot(x-l.ax,z-l.az)<.5)return l}return null}
+ ladAt(x,z,y,vx,vz){const A=this.A,inn=(x,z)=>!A||x>A[0]+.3&&x<A[1]-.3&&z>A[2]+.3&&z<A[3]-.3;for(const l of this.L){if(A&&!(inn(l.ax,l.az)&&inn(l.bx,l.bz)))continue;const u=vx*l.dx+vz*l.dz;if(y>l.by-.5){/* 上から おりる */if(y<l.by+.4&&u<-.5&&Math.hypot(x-(l.bx+l.ax)/2,z-(l.bz+l.az)/2)<.62&&(x-l.bx)*l.dx+(z-l.bz)*l.dz>-1.1)return l}else if(y>l.ay-.4&&u>.5&&Math.hypot(x-l.ax,z-l.az)<.5)return l}return null}
  // 見通し：さえぎられる所までの わりあい（1＝通る）
  // 返すのは 距離ではなく、a→b の 何割で 当たったか（0〜1。1＝当たらない）
  // 通り道の ます（2m）に かかる 箱だけ 調べる。ぜんぶ 調べていた時と 同じ 答え（確かめは test/ray.mjs）
