@@ -1,6 +1,14 @@
 # ブキ・背負いタンク・納品炉・盾・機雷・脚・カモメなど：python gear.py [-s]
 import sys; sys.path.insert(0, '.'); from bl import *; import bpy, bl
 bl.rng = rng = np.random.default_rng(21); G = {}
+class Geo(Geo):  # 丸い 平らな面（ふた・筒先など）は 絵を 正面から 貼る。ぐるりと 巻くと 真ん中へ 模様が 集まって 放射状の すじに なる（調べるのは test/uvst.py）
+    def lathe(s, prof, mat, tint=(1, 1, 1), n=24, scale=1., **k):
+        a = len(s.uv); super().lathe(prof, mat, tint, n=n, scale=scale, **k)
+        for i in range(len(prof) - 1):
+            (r0, y0), (r1, y1) = prof[i], prof[i + 1]
+            if abs(r1 - r0) > 1.5 * abs(y1 - y0) and min(r0, r1) < .7 * max(r0, r1):
+                for j in range(n):
+                    for c, (kk, r) in enumerate(((j, r0), (j + 1, r0), (j + 1, r1), (j, r1))): w = 2 * math.pi * kk / n; s.uv[a + (i * n + j) * 4 + c] = [r * math.cos(w) / scale + .31, r * math.sin(w) / scale + .17]
 def new(n): G[n] = Geo(); return G[n]
 def circ(r, n=24, y=0, ax='y', c=(0, 0, 0)):
     t = np.linspace(0, 2 * math.pi, n + 1); a, b = np.cos(t) * r, np.sin(t) * r; z = np.full(n + 1, y); P = np.stack([a, z, b] if ax == 'y' else [a, b, z] if ax == 'z' else [z, a, b], 1); return P + np.array(c, float)
@@ -150,6 +158,7 @@ g.tube(circ(.05, 14, 0, 'z', (0, .385, 0)), .014, 'rope', (.55, .45, .35), n=6, 
 g = new('shield'); hw, hh, rr = .56, .78, .2
 def rr2(s, t): a = t * 2 * math.pi; c, d = math.cos(a), math.sin(a); k = 5; q = (abs(c) ** k + abs(d) ** k) ** (-1 / k); return np.array([c * q * hw * s, d * q * hh * s])
 g.grid(56, 6, lambda u, v: (lambda p: (p[0], p[1], .02 + noise3(np.array([[p[0], p[1], 0]]), 2.6, 3)[0] * .035 * v))(rr2(1 - v * .999, u)), 'hull', (1.85, 1.65, 1.4), uvs=(3, .6)); g.grid(56, 6, lambda u, v: (lambda p: (p[0], p[1], -.02))(rr2(1 - v * .999, 1 - u)), 'hull', (.7, .6, .55), uvs=(3, .6))
+_V = np.vstack(g.v); g.uv = [[_V[i][0] / .9 + (.37 if k < len(g.f) // 2 else .81), _V[i][1] / .9 + .13] for k, f in enumerate(g.f) for i in f]  # 絵は 正面から まっすぐ 貼る（円形に 並べた面に 巻くと、サビが 放射状に のびた）
 g.tube([np.r_[rr2(1, t), 0] for t in np.linspace(0, 1, 57)], .034, 'beam', (.9, .9, .9), n=10, scale=.6, cap=False); g.tube([np.r_[rr2(.8, t), .035] for t in np.linspace(0, 1, 57)], .016, 'beam', (.8, .8, .8), n=8, scale=.6, cap=False)
 g.lathe([(.0, 0), (.155, 0), (.165, .01), (.165, .035), (.135, .045), (.13, .03)], 'brass', (.6, .42, .2), n=26, scale=.5, R=Zr, T=(0, .33, .03)); g.lathe([(.13, .031), (0, .031)], 'glass', n=26, R=Zr, T=(0, .33, .03)); g.tube([p + np.array([0, -.16, .12]) for p in circ(.15, 26, 0, 'z')], .014, 'mast', (1, .4, .3), n=8, scale=.4, cap=False)
 for a in (0, 2.09, 4.19): g.tube([(0, -.16, .11), (math.cos(a) * .15, -.16 + math.sin(a) * .15, .12)], .011, 'mast', (1, .4, .3), n=6)
