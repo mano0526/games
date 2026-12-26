@@ -65,7 +65,7 @@ function hitItem(o,k){if(!o.al)return;if(o.eff.shield){delete o.eff.shield;H.ev(
 function stackH(f){const W=f.md==='t'?TW:PW,Hh=f.md==='t'?TH:PHH;for(let y=0;y<Hh;y++)for(let x=0;x<W;x++)if(f.g[y*W+x])return Hh-y;return 0;}
 // ---------- ブロック ----------
 function newTet(o,seed){const f={md:'t',o,g:new Int8Array(TW*TH),q:[],bag:[],R:rng(seed),gr:rng(seed^0x9e37),hold:null,held:false,cur:null,combo:-1,b2b:false,ph:'play',clr:null,acc:0,lockT:0,resets:0,das:0,dasDir:0,lastRot:false,lines:0,lowest:0,gauge:0,buf:{}};fillQ(f);return f;}
-function fillQ(f){while(f.q.length<7){if(!f.bag.length){f.bag=PK.split('');for(let i=6;i>0;i--){const j=Math.floor(f.R()*(i+1));[f.bag[i],f.bag[j]]=[f.bag[j],f.bag[i]];}}f.q.push(f.bag.shift());}}
+function fillQ(f){if(RULE.mode==='odai')return;/* お題は 決まった物だけ */while(f.q.length<7){if(!f.bag.length){f.bag=PK.split('');for(let i=6;i>0;i--){const j=Math.floor(f.R()*(i+1));[f.bag[i],f.bag[j]]=[f.bag[j],f.bag[i]];}}f.q.push(f.bag.shift());}}
 function tFits(f,k,r,x,y,g){g=g||f.g;const cs=ROT[k][r];for(let i=0;i<4;i++){const X=x+cs[i][0],Y=y+cs[i][1];if(X<0||X>=TW||Y>=TH)return false;if(Y>=0&&g[Y*TW+X])return false;}return true;}
 function tSpawn(f,k){k=k||f.q.shift();fillQ(f);const x=k==='O'?4:3;f.cur={k,r:0,x,y:0,id:(f.pid=(f.pid||0)+1)};f.acc=0;f.lockT=0;f.resets=0;f.lastRot=false;f.lowest=0;
   // 先に 押していた 回転（消えている間の ひと押しを すてない）
@@ -79,7 +79,7 @@ function tRot(f,dir){const c=f.cur;if(c.k==='O'){H.ev(f.o,'rot');return false;}c
   for(let i=0;i<tb.length;i++){const[dx,dy]=tb[i];if(tFits(f,c.k,r2,c.x+dx,c.y-dy)){c.x+=dx;c.y-=dy;c.r=r2;c.rd=dir;c.rn=(c.rn||0)+1;f.lastRot=true;f.kick=i;tTouch(f);H.ev(f.o,'rot',tGround(f)&&tSpin(f)?1:0);return true;}}H.ev(f.o,'no');return false;}
 function tGhostY(f){const c=f.cur;let y=c.y;while(tFits(f,c.k,c.r,c.x,y+1))y++;return y;}
 function tHold(f){if(f.held){H.ev(f.o,'no');return;}const k=f.cur.k;f.held=true;const h=f.hold;f.hold=k;H.ev(f.o,'hold');if(h)tSpawn(f,h);else tSpawn(f);}
-function tGrav(o){const t=Math.max(0,H.t());return[1,1.3,1.8,2.5,3.5,5,7,10,14,20][Math.min(9,Math.floor(t/25))]*(o.eff.heavy?5:1)+(o.eff.heavy?4:0);}
+function tGrav(o){if(RULE.mode==='odai')return 0;const t=Math.max(0,H.t());return[1,1.3,1.8,2.5,3.5,5,7,10,14,20][Math.min(9,Math.floor(t/25))]*(o.eff.heavy?5:1)+(o.eff.heavy?4:0);}
 function tSpin(f){const c=f.cur;if(c.k!=='T'||!f.lastRot)return 0;const occ=(x,y)=>x<0||x>=TW||y>=TH||(y>=0&&f.g[y*TW+x]);const C=[[0,0],[2,0],[2,2],[0,2]].map(([a,b])=>!!occ(c.x+a,c.y+b));if(C.filter(Boolean).length<3)return 0;
   const fr=[[0,1],[1,2],[2,3],[3,0]][c.r];return(C[fr[0]]&&C[fr[1]])||f.kick===4?2:1;}
 function tLock(f,hard){const o=f.o,c=f.cur,ts=tSpin(f);let above=true;const cells=[];for(const[a,b]of ROT[c.k][c.r]){const X=c.x+a,Y=c.y+b;if(Y>=0){f.g[Y*TW+X]=PK.indexOf(c.k)+1;cells.push(Y*TW+X);}if(Y>=TV)above=false;}
@@ -111,7 +111,7 @@ function tStep(f,inp,dt){const o=f.o;decay(f,dt);
   const c=f.cur;
   if(inp.hard){const y=tGhostY(f),d=y-c.y;c.y=y;if(d>0)f.lastRot=false;H.ev(o,'drop',{d,k:c.k,r:c.r,x:c.x,y});tLock(f,d+1);return;}
   const g=inp.soft?Math.max(tGrav(o)*20,34):tGrav(o);f.acc+=g*dt;while(f.acc>=1){if(tFits(f,c.k,c.r,c.x,c.y+1)){c.y++;f.acc-=1;f.lastRot=false;if(inp.soft)H.ev(o,'soft');if(c.y>f.lowest){f.lowest=c.y;f.resets=0;}}else{f.acc=0;break;}}
-  if(tGround(f)){if(f.lockT===0)H.ev(o,'touch');f.lockT+=dt;if(f.lockT>=TUNE.lock)tLock(f);}else f.lockT=0;}
+  if(tGround(f)){if(f.lockT===0)H.ev(o,'touch');f.lockT+=dt;if(f.lockT>=TUNE.lock*(RULE.mode==='odai'?4:1))tLock(f);}else f.lockT=0;}
 // ---------- まる ----------
 function newPuyo(o,seed){const R=rng(seed^0x51ed),all=[1,2,3,4,5];for(let i=4;i>0;i--){const j=Math.floor(R()*(i+1));[all[i],all[j]]=[all[j],all[i]];}
   const f={md:'p',o,g:new Int8Array(PW*PHH),off:new Float32Array(PW*PHH),vy:0,R:rng(seed^0x77),gr:rng(seed^0x1234),cols:all.slice(0,4),q:[],cur:null,ph:'play',acc:0,lockT:0,resets:0,das:0,dasDir:0,chain:0,score:0,carry:0,pop:null,garbNext:false,buf:{}};
@@ -162,6 +162,6 @@ function snap(o){const f=o.f,s={md:f.md,al:o.al?1:0,pd:o.pend,f:Array.from(f.g,v
   else{if(f.cur)s.c=[f.cur.a,f.cur.b,f.cur.x,f.cur.y,f.cur.r];s.q=f.q.slice(0,2).map(p=>p.join('')).join('');if(f.pop)s.pp=f.pop.cells;if(f.acb)s.ac=1;if(f.ph!=='play'&&f.chain)s.ch=f.chain;}
   s.ln=o.st.lines;s.mx=f.md==='t'?o.st.combo:o.st.chain;if(RULE.mode==='score')s.sc=o.score;if(RULE.mode==='item')s.it=[Math.round(o.item.g),...o.item.s];const e=Object.keys(o.eff);if(e.length)s.ef=e;
   if(o.b){s.bf=Array.from(o.b.g,v=>v.toString(36)).join('');}return s;}
-const Core={clamp,rng,OJ_LINE,TW,TH,TV,PK,ROT,PW,PHH,POFF,OJ,CHAIN_P,COLOR_B,GROUP_B,SWAP_T,FEVER_T,TUNE,H,ITEMS,get RULE(){return RULE;},setRule(r){RULE=r;},newOwner,swap,step,receive,cut,HC,HCS,conv,hitItem,margin,fever,topout,stackH,tFits,tGhostY,tGround,pFits,pGroups,pGhost,snap};
+const Core={clamp,rng,OJ_LINE,TW,TH,TV,PK,ROT,PW,PHH,POFF,OJ,CHAIN_P,COLOR_B,GROUP_B,SWAP_T,FEVER_T,TUNE,H,ITEMS,get RULE(){return RULE;},setRule(r){RULE=r;},newOwner,swap,step,receive,cut,HC,HCS,conv,hitItem,margin,fever,topout,stackH,ROTK:(k,a,b)=>(k==='I'?KI:KJ)[''+a+b],tFits,tGhostY,tGround,pFits,pGroups,pGhost,snap};
 root.Core=Core;if(typeof module!=='undefined')module.exports=Core;
 })(typeof window!=='undefined'?window:globalThis);

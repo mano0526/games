@@ -187,11 +187,11 @@ function titleScreen(){scr='title';G.active=false;S.online=false;touchEl.hidden=
   const d=REC.d,r=REC.rank(d.rp);
   h(`<div class="ti"><h1 class="logo"><i>ドロップ</i><b>バトル</b></h1>
    <div class="tm"><button class="btn main" data-nav data-a="quick"><b>すぐ対戦</b><small>コンピューターと 1対1</small></button>
-   <div class="t2"><button class="btn two" data-nav data-a="local"><b>みんなで</b><small>この画面で 2〜4人</small></button><button class="btn net" data-nav data-a="online"><b>オンライン</b><small>はなれた 友だちと</small></button></div><button class="btn od" data-nav data-a="od"><b>お題</b><small>${OD.cnt()?OD.cnt()+' / '+OD.N+' とけた':'あと1手で 3れんさ！'}</small></button>
+   <div class="t2"><button class="btn two" data-nav data-a="local"><b>みんなで</b><small>この画面で 2〜4人</small></button><button class="btn net" data-nav data-a="online"><b>オンライン</b><small>はなれた 友だちと</small></button></div><div class="t2 od2"><button class="btn od" data-nav data-a="od"><b>お題 まる</b><small>${OD.cnt('p')?OD.cnt('p')+' / '+OD.N+' とけた':'あと1手で 3れんさ！'}</small></button><button class="btn od" data-nav data-a="odt"><b>お題 ブロック</b><small>${OD.cnt('t')?OD.cnt('t')+' / '+OD.N+' とけた':'テトラと Tスピン！'}</small></button></div>
    <div class="tr"><button class="btn s" data-nav data-a="rec">記録 ${rankTag()}</button><button class="btn s" data-nav data-a="help">あそびかた</button><button class="btn s" data-nav data-a="set">設定</button><a class="btn s" data-nav href="index.html">ゲーム一覧</a></div></div>
    <p class="tn">${d.n?`${d.w}勝${d.l}敗${d.st>1?`・いま ${d.st}連勝中！`:''}${r.next?`　${r.next}まで あと ${r.left}`:''}`:'すきな方を えらんで 消すだけ。先に 2本 取ったら 勝ち！'}</p></div>`,'bare');
   on('quick',()=>openRoom(MEMDB||(MEMDB=NetDB.mem()),'L'+Math.random().toString(36).slice(2,6),true,true));on('local',()=>openRoom(MEMDB||(MEMDB=NetDB.mem()),'L'+Math.random().toString(36).slice(2,6),true));
-  on('online',()=>{S.err='';onlineScreen();});on('help',helpScreen);on('od',OD.go);on('set',()=>setScreen());on('rec',recScreen);AUD.bgm('menu');}
+  on('online',()=>{S.err='';onlineScreen();});on('help',helpScreen);on('od',()=>OD.go('p'));on('odt',()=>OD.go('t'));on('set',()=>setScreen());on('rec',recScreen);AUD.bgm('menu');}
 const K=s=>`<kbd>${s}</kbd>`;
 function helpScreen(){scr='help';nav.i=0;
   h(`<div class="wrap"><h2>あそびかた</h2><div class="g2"><section class="panel"><h3 style="color:#d0487f">まる</h3><p>同じ色を <b>4つ</b> つなげると 消える。上から 落ちて また 消えると <b>れんさ</b>。れんさが 長いほど こうげきが 大きい。</p><p>左から3列目の いちばん上（×じるし）が うまると 負け。</p></section>
@@ -282,7 +282,7 @@ function frame1(ts,dt){readDevs(dt);if(G.active&&S.meta&&S.meta.st==='game'){if(
   if(scr==='lobby')lobbyInput();if(OD.on)OD.tick(dt);else if(scr!=='game')navStep();V.draw(G.menu&&!S.online?0:dt,OD.on?OD.vg:VG);}
 function frame(ts){const dt=Math.min(.1,(ts-lastTs)/1000||0);lastTs=ts;if(!window.__manual)try{frame1(ts,dt);}catch(e){console.error(e);if(!frame.err){frame.err=1;setTimeout(()=>{throw e;});}}requestAnimationFrame(frame);}
 // 絵の中で 使う字の 書体を 先に 読む（読めたら 字を 作り直す）
-(()=>{const f=document.fonts;if(!f||!f.load)return;const big='0123456789+−-勝ち負けまけ引き分け本目さいごのスタートれんさコンボテトラダブルトリプルＴTスピンぜんけしはねかえし！つぶれたガードせいかい！ぜんぶとけた！おしい！もう1かい！'+Object.values(C.ITEMS).map(i=>i.n).join(''),all=[...new Set(big+LINES.t.flat().join('')+CHARS.map(c=>c.name+c.en).join('')+Object.values(MODES).map(m=>m.n+m.i).join('')+'つぎ最大数列連問お題に ちょうせんうけるじゃま%得点倍称号「」だったけしたライン弱い普通強オンラインあなたキーボード左右コントローラー先取')].join('');
+(()=>{const f=document.fonts;if(!f||!f.load)return;const big='0123456789+−-勝ち負けまけ引き分け本目さいごのスタートれんさコンボテトラダブルトリプルＴTスピンぜんけしはねかえし！つぶれたガードせいかい！ぜんぶとけた！おしい！もう1かい！'+Object.values(C.ITEMS).map(i=>i.n).join(''),all=[...new Set(big+LINES.t.flat().join('')+CHARS.map(c=>c.name+c.en).join('')+Object.values(MODES).map(m=>m.n+m.i).join('')+'つぎ最大数列連問お題に ちょうせん列いちどに回つづけてまわして入れよううけるじゃま%得点倍称号「」だったけしたライン弱い普通強オンラインあなたキーボード左右コントローラー先取')].join('');
   Promise.all([f.load('400 40px "Dela Gothic One"',big),f.load('800 40px "M PLUS Rounded 1c"',all)]).then(()=>{for(const v of V.R.txc.values())V.R.del(v.t);V.R.txc.clear();}).catch(()=>{});})();
 applySet();titleScreen();if(QS.get('room'))onlineScreen();else if(NetDB.hub.isHost&&NetDB.hub.code)setTimeout(()=>{onlineScreen();const b=ui.querySelector('[data-a=make]');if(b)b.click();},300);requestAnimationFrame(frame);
 window.__f={S,G,V,openRoom,hostStart,get scr(){return scr;},rp,elapsed,step:(dt,n)=>{for(let i=0;i<(n||1);i++)frame1(performance.now(),dt);},SET};

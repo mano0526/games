@@ -94,6 +94,7 @@ class View{
   ring(x,y,r,col){this.add({k:'r',x,y,w:r*2,col,l:.42,m:.42,vx:0,vy:0,g:0});}
   call(l,x,y,s,lv,sub,o){this.pop=this.pop.filter(p=>p.l!==l||p.lv<0||p.t>=p.h);this.pop.push(Object.assign({l,x,y,s,lv,sub:sub||'',t:0,h:lv===2?.52:.34,fly:.22,d:0,sz:l.u*(lv===2?2.35:lv===1?1.9:1.45),r:Math.random()<.5?1:-1},o||{}));const p=this.pop[this.pop.length-1];if(!p.d)p.d=p.h+p.fly;}
   // とんでいく先：まん中の「れんさ・コンボ」の 数（わくの 外）
+  tcol(k){return TCOL[PK.indexOf(k)+1];}
   dest(l){const u=l.u;return this.wide?[l.nx+l.nw/2,this.midY+18.25*u]:l.mini?[l.nx+l.nw*.3,l.ny+l.nw*.3]:[l.nx+l.nw/2,l.ny+13.2*u];}
   // こうげき：消えた所 → 相手の 予告の台へ
   shot(from,to,n,at){const a=this.loc(from),b=this.loc(to);if(!a||!b)return;const s=this.P[from],p=at||s.popAt||[a.bx+5*a.u,a.by+12*a.u];const q=clamp(n/30,0,1);this.shots.push({x0:p[0],y0:p[1],x1:b.bx+5*b.u,y1:b.fy+1.6*b.u,t:0,d:.42,n,q,to,col:PCOL[a.p.ci],cv:(Math.random()-.5)*b.u*6});}
@@ -158,7 +159,7 @@ class View{
     for(let y=0;y<TH;y++){const inCl=cl.includes(y);for(let x=0;x<TW;x++){const k=parseInt(f[y*TW+x],36);if(!k)continue;const yy=Y+(y-TV)*u+ry+off(y);if(yy<Y-u*.05)continue;if(inCl)continue;let fl=0;if(S.lk&&S.lk.md==='t'&&S.lk.cells.includes(y*TW+x))fl=S.lk.t/.16*.75;this.cell(RB(k,(x*7+y*3)%4),X+x*u,yy,u,{fl});}}
     if(S.lk){S.lk.t-=dt;if(S.lk.t<=0)S.lk=null;}
     const fog=s.ef&&s.ef.includes('fog');
-    if(s.c&&s.al){const[k,r,x,y]=s.c,id=PK.indexOf(k)+1;if(!fog){let gy=y;const fit=yy=>ROT[k][r].every(([a,b])=>{const Yb=yy+b;return Yb<TH&&(Yb<0||f[Yb*TW+x+a]==='0');});while(fit(gy+1))gy++;for(const[a,b]of ROT[k][r])if(gy+b>=TV)R.spr(this.ghost,X+(x+a)*u,Y+(gy+b-TV)*u,u,u,{col:TCOL[id],a:.9,br:1.5});}
+    if(s.c&&s.al){const[k,r,x,y]=s.c,id=PK.indexOf(k)+1;if(!fog&&!(g.noG&&g.noG())){let gy=y;const fit=yy=>ROT[k][r].every(([a,b])=>{const Yb=yy+b;return Yb<TH&&(Yb<0||f[Yb*TW+x+a]==='0');});while(fit(gy+1))gy++;for(const[a,b]of ROT[k][r])if(gy+b>=TV)R.spr(this.ghost,X+(x+a)*u,Y+(gy+b-TV)*u,u,u,{col:TCOL[id],a:.9,br:1.5});}
       const key=k+(s.n1||0);if(S.vx==null||S.vk!==k||Math.abs(S.vyy-y)>5||y<S.vyy-2){S.vx=x;S.vyy=y;S.vr=0;S.vk=k;S.rr=r;}if(S.rr!==r){let d=r-S.rr;if(d>2)d-=4;if(d<-2)d+=4;S.vr=-d*Math.PI/2;S.rr=r;}
       S.vx=lerp(S.vx,x,1-Math.exp(-dt*46));S.vyy=lerp(S.vyy,y,1-Math.exp(-dt*(g.live(l.p.pid)?48:16)));S.vr*=Math.exp(-dt*34);const n=k==='I'?4:k==='O'?2:3,ccx=X+(S.vx+n/2)*u,ccy=Y+(S.vyy-TV+n/2)*u,co=Math.cos(S.vr),si=Math.sin(S.vr);const lk=g.lock(l.p.pid);
       for(const[a,b]of ROT[k][r])this.shd(X+(S.vx+a)*u,Y+(S.vyy+b-TV)*u,u);
@@ -186,7 +187,7 @@ class View{
   mini(k,cx,cy,s,dim){const cs=ROT[k][0];let a=9,b=-9,c=9,d=-9;for(const[x,y]of cs){a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);d=Math.max(d,y);}const w=(b-a+1)*s,h=(d-c+1)*s;for(const[x,y]of cs)this.shd(cx-w/2+(x-a)*s,cy-h/2+(y-c)*s,s);for(const[x,y]of cs)this.cell(RB(PK.indexOf(k)+1,(x+y)%4),cx-w/2+(x-a)*s,cy-h/2+(y-c)*s,s,{br:dim?.4:1.05});}
   info(l,dt,g){const R=this.R,u=l.u,s=l.s,S=this.P[l.p.pid],p=l.p,cx=l.nx+l.nw/2,md=l.md||p.md;if(!s)return;let y0=l.ny;
     if(l.mini){const e=this.ch(p.char,g.dead[p.pid]?'l':g.res&&g.res.w===p.pid?'w':S.danger>.5?'p':'n'),z=l.nw*.62;if(e){R.spr(this.rr,l.nx,l.ny,z,z,{col:PCOL[p.ci],a:1});R.spr(e.t,l.nx+.3*u,l.ny+.3*u,z-.6*u,z-.6*u,{u:[120*e.s,200*e.s,400*e.s,400*e.s]});}R.text(p.name,l.nx+l.nw/2,l.fy-u*1.1,u*1.7,{st:'#2a1a40',max:l.nw});for(let i=0;i<g.target;i++){const q=u*1.9;R.spr(i<(g.wins[p.pid]||0)?this.star:this.star0,l.nx+l.nw*.68,l.ny+i*q,q,q);}return;}
-    if(l.solo&&!+(s.q||'')[0])return;if(!this.wide){this.glass(l.nx,l.ny-.2*u,l.nw,11.4*u,.8);if(!l.solo)this.glass(l.nx,l.ny+11.6*u,l.nw,2.9*u,.8);const e=l.solo?null:this.ch(p.char,g.dead[p.pid]?'l':g.res&&g.res.w===p.pid?'w':S.danger>.5?'p':'n');if(e){R.spr(this.rr,l.nx,l.ny+16.2*u,l.nw,l.nw,{col:PCOL[p.ci],a:1});const k=e.s;R.spr(e.t,l.nx+.1*u,l.ny+16.3*u,l.nw-.2*u,l.nw-.2*u,{u:[120*k,200*k,400*k,400*k]});}
+    if(l.solo&&(md==='t'?!s.q:!+(s.q||'')[0]))return;if(!this.wide){this.glass(l.nx,l.ny-.2*u,l.nw,11.4*u,.8);if(!l.solo)this.glass(l.nx,l.ny+11.6*u,l.nw,2.9*u,.8);const e=l.solo?null:this.ch(p.char,g.dead[p.pid]?'l':g.res&&g.res.w===p.pid?'w':S.danger>.5?'p':'n');if(e){R.spr(this.rr,l.nx,l.ny+16.2*u,l.nw,l.nw,{col:PCOL[p.ci],a:1});const k=e.s;R.spr(e.t,l.nx+.1*u,l.ny+16.3*u,l.nw-.2*u,l.nw-.2*u,{u:[120*k,200*k,400*k,400*k]});}
       if(!l.solo)R.text(p.name,l.fx+.6*u,l.fy-.62*u,u*.95,{al:'l',st:'#2a1a40',max:u*10});for(let i=0;i<g.target;i++)R.spr(i<(g.wins[p.pid]||0)?this.star:this.star0,l.nx+i*.95*u*(g.target>3?.72:1),l.fy+1.4*u,u*(g.target>3?.8:1.05),u*(g.target>3?.8:1.05));}
     // つぎが 動いて 上がる
     const key=(s.q||'')[0]+(s.q||'')[1]+(s.q||'')[2]+md;if(S.nk!==key){if(S.nk&&S.nk.slice(-1)===md)S.nt=.16;S.nk=key;}S.nt=Math.max(0,(S.nt||0)-dt);const sl=ease(1-S.nt/.16);const fog=s.ef&&s.ef.includes('fog');

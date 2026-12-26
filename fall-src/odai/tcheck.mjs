@@ -1,0 +1,7 @@
+// ブロックの お題の 点検：答えの とおりに 本物のルール core.js を 1こまずつ 動かして、めあてに とどくか
+import{createRequire}from'module';import fs from'fs';import{reach,PAD}from'./tsolve.mjs';const rq=createRequire(import.meta.url);const C=rq('../../fall/js/core.js');
+const L=new Function(fs.readFileSync(new URL('../../fall/js/odait.js',import.meta.url),'utf8')+';return ODAIT;')();let ng=0;
+L.forEach((q,i)=>{C.setRule({mode:'odai',time:0});C.H.t=()=>0;C.H.send=()=>{};const E=[];C.H.ev=(o,k,v)=>{if(k==='clear')E.push(v);};const o=C.newOwner('a','t',1,'vs');o.f.g.set(PAD(q.g));o.f.q=[...q.p];let bad='';const st=i=>C.step(o,i,1/120);
+  q.s.forEach((s,k)=>{if(bad)return;st({});const f=o.f,c=f.cur;const want=C.ROT[q.p[k]][s[2]].map(([a,b])=>(s[1]+b)*10+s[0]+a).sort((a,b)=>a-b).join(),need=k===q.s.length-1&&q.k==='s'?2:0,P=reach(f.g,q.p[k]).filter(p=>p.cells.join()===want).sort((a,b)=>b.ts-a.ts)[0];if(!P||need&&P.ts!==2){bad='行けない '+k;return;}
+    for(const m of P.path()){const y=c.y;if(m==='D'){let n=0;while(c.y===y&&n++<40)st({soft:true});}else{st(m==='L'?{x:-1}:m==='R'?{x:1}:m==='X'?{cw:true}:{ccw:true});st({});}}if(c.x!==P.x||c.y!==P.y||c.r!==P.r){bad='ずれた '+[k,c.x,c.y,c.r,P.x,P.y,P.r];return;}st({hard:true});let n=0;while(f.ph!=='play'&&n++<400)st({});});
+  const e=E[E.length-1]||{},ok=!bad&&(q.k==='a'?e.pc:q.k==='l'?e.n===q.n:q.k==='s'?e.ts===2&&e.n===q.n:e.combo+1>=q.n);if(!ok)ng++;console.log(ok?'○':'×',i+1,q.k+q.n,q.p,bad,ok?'':JSON.stringify(e).slice(0,120));});console.log(ng?'だめ '+ng:'全部 とける');process.exit(ng?1:0);
