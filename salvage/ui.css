@@ -296,3 +296,5 @@ body:has(#boss:not([hidden])):has(#les.tu:not([hidden])){& #les.tu{top:calc(6.2*
 #rmv .hzb{padding:calc(.5*var(--s)) calc(1.2*var(--s))}#rmv .hzb b{font-size:calc(2.8*var(--s))}#rmv .hzb p{font-size:calc(1.8*var(--s))}#rmv .hlm{margin:0 0 calc(.6*var(--s))!important}#rmv .hlm .o{font-size:calc(1.6*var(--s));padding:.25em 1.2em}
 .drq .o{background:#2a1f16;color:inherit;border:0;border-bottom:calc(.4*var(--s)) solid #a8762c;cursor:pointer;font-family:Zkg;font-weight:900}.drq .o:hover,.drq .o.f{background:#5b4329}
 .hrs div{grid-template-columns:repeat(11,1fr)!important}.hrs i svg{height:calc(3.2*var(--s))!important}
+.hcs div.o{cursor:default}.hcs .o>u{position:absolute;right:.4em;top:.3em;text-decoration:none;color:#ffd58a;font-size:.9em}
+.pp #ps{gap:calc(.45*var(--s))}.pp #ps .o{padding-top:calc(.62*var(--s));padding-bottom:calc(.62*var(--s))}.hlm .o:disabled{opacity:.4;cursor:default}
