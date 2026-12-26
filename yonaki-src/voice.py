@@ -40,6 +40,17 @@ T_={'okouchi': ['おう、みんな 入った 入った。', '大将、たのむ
  'hyo': ['…失礼。', '注文を。', '{}を。', '…みごと。言葉が いりません。', '…なるほど。', '…残念です。']}
 for w,r in T_.items():
     L[w]={'in':r[0],'ask':r[1],'best':r[3],'good':r[4],'bad':r[5],**{'o_'+k:r[2].format(n) for k,n in dict(shoyu='しょうゆ',miso='みそ',shio='しお',tonkotsu='とんこつ',jika='自家の 一杯').items()}}
+# おまかせ（web/oma.js の MOOD の n と そろえる）
+O_=dict(tadokoro='大将の おまかせで。',mori='おまかせで、お願いします。',kuga='…まかせる。',haruka='おまかせで、お願いします。',kenta='おまかせで、お願いします！',gouda='大将に まかせるわ！',mitsuko='おまかせで、お願いね。',rin='おまかせで お願いしまーす。',saeki='あの、おまかせで…。')
+M_=dict(sap='さっぱりした 気分。',gat='がっつり 食べたい。',hie='体が、冷えちゃって。',iso='ちょっと、急いでて。',iwa='今日は、お祝い。',kut='もう、くたくた。')
+for w in C:
+    if w in('me','hyo'):continue
+    if w in L or 1:L.setdefault(w,{})['om']=O_.get(w,'おまかせで、お願いします。');L[w].update({'m_'+k:t for k,t in M_.items()})
+# 自分の 品の 名前を 呼んで たのむ（web/own.js の NAMES と 同じ ならび）
+N_=['ろじうらそば','あかりそば','つきみざかそば','あまやどりそば','しはつそば','かんばんそば','よかぜそば','にばんぼしそば','たいしょうそば','ちょうちんそば']
+for w in C:
+    if 'o_tonkotsu' in L.get(w,{}):
+        for i,n in enumerate(N_):L[w][f'o_n{i}']=L[w]['o_tonkotsu'].replace('とんこつ',n)
 # 頼み方の ことば（web/konomi.js の say と そろえる）
 import re
 K_=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'web/konomi.js')).read()

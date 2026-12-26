@@ -27,7 +27,7 @@ export function plan(S,L,k,len){const s=S.s;if(!(s.up.tbl||s.up.oku)||s.day<2)re
 // 来た時。卓が 空いていなければ 少し待って もう1度、だめなら あきらめる
 export function come(S,q){if(q.grp===2)return YK.come(S,q);const V=S.svc,F=free(S);if(F.length<4){if(V.t<V.len*.8&&(q.tr=(q.tr||0)+1)<12){q.at=V.t+5;V.list.push(q);V.list.sort((a,b)=>a.at-b.at)}return}
  const T=TRIO.filter(t=>t.every(w=>!S.cs.some(c=>c.who===w))),A=Object.keys(CREW);let W=S.R()<.62||!T.length?(S.R()<.6?A:A.filter((_,i)=>i!==1+(S.R()*3|0))):T[S.R()*T.length|0];if(W.some(w=>S.cs.some(c=>c.who===w)))return;
- let a=null;const sp=1.18;W.forEach((w,i)=>{const c=S.spawn(w);a??=c;c.gp=a.id;c.gn=W.length;c.sp=sp;c.x=a.x+Math.sign(a.x)*.55*i;c.z=a.z+(i%2?.42:0);c.pat=Math.max(c.pat,100)*1.12;c.seat=F[i];F[i].c=c;if(i&&S.R()<.45){c.o.t=a.o.t;c.o.f=a.o.f;c.o.m={};c.o.ex={};c.o.usual=0}});S.day.dng=(S.day.dng||0)+1;S.e('grpin',{c:a,n:W.length})}
+ let a=null;const sp=1.18;W.forEach((w,i)=>{const c=S.spawn(w);delete c.o.om;a??=c;c.gp=a.id;c.gn=W.length;c.sp=sp;c.x=a.x+Math.sign(a.x)*.55*i;c.z=a.z+(i%2?.42:0);c.pat=Math.max(c.pat,100)*1.12;c.seat=F[i];F[i].c=c;if(i&&S.R()<.45){c.o.t=a.o.t;c.o.f=a.o.f;c.o.m={};c.o.ex={};c.o.usual=0}});S.day.dng=(S.day.dng||0)+1;S.e('grpin',{c:a,n:W.length})}
 // 1杯 出した時：全員 そろったか、間に合わなかったか
 export function served(S,c){if(!c.gp||c.dq)return;const M=mem(S,c),t0=Math.min(...M.map(m=>m.sv??1e9));const all=M.length===c.gn&&M.every(m=>m.sv!==undefined&&m.res),late=S.t-t0>GT(c.gn,c.yk);if(late)return end(S,M,0);if(all)end(S,M,1)}
 export function tick(S){if(S.svc&&!S.svc.yk&&YK.hold(S)){S.svc.yk=1;S.e('yk',{w:'soon'})}for(const c of S.cs)if(c.gp&&!c.dq&&c.sv!==undefined&&S.t-c.sv>GT(c.gn,c.yk))end(S,mem(S,c),0)}

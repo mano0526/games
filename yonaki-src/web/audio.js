@@ -41,6 +41,7 @@ export class Audio_{
   case'put':this.noise({f:240,d:.08,v:.7,p,ft:'lowpass'});this.modes(p,1300,[[1,.4,.12],[2.4,.2,.08]],.16);break;
   case'dish':this.play('bowl',p,1);this.modes(p,1700,[[1,.4,.2],[2.2,.2,.1]],.12,.07);break;
   case'wash':this.noise({f:2300,d:.28,v:.24,p,q:.5,a:.05});this.play('bowl',p,.5);break;
+  case'momi':this.noise({f:520*x,f2:260,d:.15,v:.34,p,a:.03,ft:'lowpass'});this.noise({f:2300*x,f2:1500,d:.10,v:.07,p,a:.03,q:.8});break;
   case'scrub':this.noise({f:3400+R()*900,f2:2300,d:.11,v:.15,p,a:.03,q:.7});break;
   case'dry':this.modes(p,1500+R()*160,[[1,.4,.16],[2.4,.2,.10],[4.1,.1,.06]],.17);if(x===2)this.modes(p,2100,[[1,.6,.5],[2.0,.25,.3]],.14);break;
   case'wipe':this.noise({f:1100,f2:1900,d:.2,v:.22,p,a:.05,q:.8});break;
@@ -54,6 +55,9 @@ export class Audio_{
   case'big':for(const [i,f]of[392,523,659,784,1047].entries())this.modes(null,f,[[1,.5,1.1],[2,.2,.6],[3,.08,.3]],.13,i*.09);break;
   case'fwoom':this.noise({f:140,f2:520,d:.7,v:2.4,p,a:.05,ft:'lowpass',pink:1});this.noise({f:900,f2:300,d:.5,v:.5,p,a:.03,q:.5});break;
   case'kasa':for(let i=0;i<6;i++)this.noise({f:1700+R()*1600,d:.05,v:.34,dl:i*.09+R()*.03,p,q:1.4});this.modes(p,1500,[[1,.3,.2],[2.6,.2,.12]],.14,.5);break;
+  case'hyu':this.tone({f:950,f2:2300,d:.85,v:.014*x,a:.12,p});this.noise({f:1800,f2:3600,d:.8,v:.05*x,q:3,a:.15,p});break;
+  case'don':this.tone({f:92,f2:38,fd:.35,d:.95*x+.2,v:.085*x,a:.006,p,dl:.10});this.noise({f:210,f2:60,d:.9,v:.21*x,ft:'lowpass',pink:1,p,dl:.10});this.noise({f:1500,f2:420,d:.13,v:.10*x,q:.7,p,dl:.10});this.noise({f:110,d:1.9,v:.08*x,ft:'lowpass',pink:1,a:.25,p,dl:.32});break;
+  case'pachi':for(let i=0;i<26;i++)this.noise({f:3200+R()*3600,d:.018+R()*.02,v:(.10+R()*.14)*x,q:2,p,dl:1.0+R()*2.2});break;
   case'fuu':this.noise({f:700,f2:2600,d:.16,v:.55,q:1.3,a:.04});break;
   case'pon':this.tone({f:560,f2:190,fd:.07,d:.16,v:.42,p});this.noise({f:1300,d:.05,v:.7,p,q:.7});break;
   case'dice':this.modes(p,2700+R()*900,[[1,.4,.05],[1.7,.25,.035],[2.9,.12,.02]],.26*x);this.noise({f:4200,d:.012,v:.22*x,p});break;

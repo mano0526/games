@@ -1,0 +1,6 @@
+// 全員 倒れた時：起こせる物が 残っていれば 終わらないか。node hope.mjs
+import { Sim } from './src/sim.js'; import { think } from './src/com.js'; import fs from 'fs'; const L = JSON.parse(fs.readFileSync((process.env.SV || '../../salvage/') + 'layout.json'));
+const go = (n, f, com = 1) => { const S = new Sim(L, { diff: 8, human: com ? [] : [0, 1, 2, 3], start: 1 }); while (S.phase !== 'play') S.step(1 / 60, []); S.bg = S.sm = 1e9; S.pt = 80; for (let i = 0; i < 200; i++) S.step(1 / 60, []); S.E = []; S.V = []; S.O = []; S.B = []; S.sp_ = 1; for (const s of S.P) { s.inv = 0; s.su = 0; s.sp = 0; } f(S); for (const s of S.P) { s.wk; S.downP(s); } let t = 0, up = 0; while (!S.over && t < 14) { S.E = []; S.step(1 / 60, []); if (!up && S.P.some(s => !s.down)) up = t; t += 1 / 60; if (up && t > up + 1) break; } console.log(n, up ? '○ 起きた ' + up.toFixed(1) + '秒' : '終わった ' + t.toFixed(1) + '秒 ' + (S.over && S.over.why)); };
+go('何も なし', () => { }); const at = (S, d) => [S.P[0].p.x + d, S.P[0].p.y, S.P[0].p.z];
+for (const [n, k] of [['夕凪（起こせない）', 6], ['雨', 4], ['守り灯', 2], ['大玉', 5], ['鈴', 3], ['大渦', 0], ['のろし', 1]]) go(n + ' 6m先', S => { const [x, y, z] = at(S, 6); S.whirl(0, x, S.W.ground(x, z, y + 2), z, k, 1, 0); });
+go('ボム 1つ（人の番 0 が 投げた）', S => { const p = S.P[1].p; S.O.push({ p: [p.x, p.y + 3, p.z], v: [0, 3, 0], t: 0, h: 0, r: 2.9, dm: 190, o: 0 }); }, 0);
