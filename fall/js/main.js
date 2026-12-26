@@ -94,7 +94,7 @@ function whyLose(o){const f=o.f,g=f.g,q=sumOf(o.pid),W=f.md==='t'?C.TW:C.PW,H=g.
   if(f.md==='p'){const oj=g.reduce((a,v)=>a+(v===C.OJ?1:0),0),rest=hs.filter((h,x)=>x!==2).reduce((a,b)=>a+b,0)/5;
     if(hs[2]>=11&&rest<=8.5)return{t:'×の 列だけ 高く なって いました。ほかの 列は まだ 平均 '+Math.max(1,Math.round(12-rest))+'だん 空いて います。'};
     if(oj>=18&&q.off<12)return{t:'じゃまが '+oj+'こ たまって いました。予告が 出ている間に 消すと、その分 へらせます。'};
-    if(q.chain<=1)return{t:'この 試合は れんさが 出ませんでした。先に 消える 色の 上に べつの 色を のせて、落ちた先で 4つ そろえると つながります。',od:'p'};
+    if(q.chain<=1)return{t:'この 試合は れんさが 出ませんでした。同じ色を 3つ つみ、上に となりの 色を 1つ のせる「階段づみ」なら つながります。',od:'p'};
     if(oj>=18)return{t:'さいごは じゃまが '+oj+'こ。となりで 消すと、じゃまも いっしょに 消えます。'};return null;}
   let holes=0,gr=0;for(let y=0;y<H;y++)if(g[y*W]===8||g[y*W+1]===8)gr++;for(let x=0;x<W;x++)for(let y=H-hs[x];y<H;y++)if(!g[y*W+x]&&!(g[y*W]===8||g[y*W+1]===8))holes++;
   if(gr>=7&&q.off<12)return{t:'せり上がりが '+gr+'だん。予告が 出ている間に 列を 消すと、その分 へらせます。'};
@@ -201,7 +201,7 @@ function titleScreen(){scr='title';G.active=false;S.online=false;touchEl.hidden=
   const d=REC.d,r=REC.rank(d.rp);
   h(`<div class="ti"><h1 class="logo"><i>ドロップ</i><b>バトル</b></h1>
    <div class="tm"><button class="btn main" data-nav data-a="quick"><b>すぐ対戦</b><small>コンピューターと 1対1</small></button>
-   <div class="t2"><button class="btn tbb" data-nav data-a="tabi"><b>10番勝負</b><small>${TB.cnt()?TB.cnt()+' / '+TB.N+' 勝ちぬいた':'10ぴきに いどむ'}</small></button><button class="btn od" data-nav data-a="od"><b>お題</b><small>${OD.cnt('p')+OD.cnt('t')?(OD.cnt('p')+OD.cnt('t'))+' / '+OD.N*2+' とけた':'あと1手で 3れんさ！'}</small></button></div><div class="t2"><button class="btn two" data-nav data-a="local"><b>みんなで</b><small>この画面で 2〜4人</small></button><button class="btn net" data-nav data-a="online"><b>オンライン</b><small>はなれた 友だちと</small></button></div>
+   <div class="t2"><button class="btn tbb" data-nav data-a="tabi"><b>10番勝負</b><small>${TB.cnt()?TB.cnt()+' / '+TB.N+' 勝ちぬいた':'10ぴきに いどむ'}</small></button><button class="btn od" data-nav data-a="od"><b>お題</b><small>${OD.cnt('p')+OD.cnt('t')?(OD.cnt('p')+OD.cnt('t'))+' / '+OD.all+' とけた':'あと1手で 3れんさ！'}</small></button></div><div class="t2"><button class="btn two" data-nav data-a="local"><b>みんなで</b><small>この画面で 2〜4人</small></button><button class="btn net" data-nav data-a="online"><b>オンライン</b><small>はなれた 友だちと</small></button></div>
    <div class="tr"><button class="btn s" data-nav data-a="rec">記録 ${rankTag()}</button><button class="btn s" data-nav data-a="help">あそびかた</button><button class="btn s" data-nav data-a="set">設定</button><a class="btn s" data-nav href="index.html">ゲーム一覧</a></div></div>
    <p class="tn">${d.n?`${d.w}勝${d.l}敗${d.st>1?`・いま ${d.st}連勝中！`:''}${r.next?`　${r.next}まで あと ${r.left}`:''}`:'すきな方を えらんで 消すだけ。先に 2本 取ったら 勝ち！'}</p></div>`,'bare');
   on('quick',()=>openRoom(MEMDB||(MEMDB=NetDB.mem()),'L'+Math.random().toString(36).slice(2,6),true,true));on('local',()=>openRoom(MEMDB||(MEMDB=NetDB.mem()),'L'+Math.random().toString(36).slice(2,6),true));
@@ -269,8 +269,8 @@ function lobbyInput(){if(!S.meta||S.meta.st!=='lobby')return;for(const id in dev
     if(d.px){upP(pid,{char:((p.char||0)+d.px+CHARS.length)%CHARS.length});snd('ui');}if(d.py&&!d.a){upP(pid,{md:(p.md||'t')==='t'?'p':'t'});snd('ui');}
     if(d.pa){setOk(pid,true);snd('ok');}else if(back){if(S.quick)leaveRoom('');else removeLocal(pid);return;}}}
 // 助言の 札（1人で COMに 負けた 時だけ）
-const tipBox=(w)=>{const L=Object.keys(S.local);if(S.online||L.length!==1||L[0]===w||!G.why||G.mode==='score')return'';return`<section class="panel tip"><p>${G.why.t}</p>${G.why.od?'<button class="btn s" data-nav data-a="tipod">お題で れんしゅう</button>':''}</section>`;};
-const tipOnClick=()=>{if(!ui.querySelector('[data-a=tipod]'))return;const E=navEls(),i=E.findIndex(e=>e.classList.contains('main'));if(i>=0){nav.i=i;markNav();}/* 連打で お題へ とばない */on('tipod',()=>{const m=G.why.od;TB.stop();leaveQuiet();OD.go(m);});};
+const tipBox=(w)=>{const L=Object.keys(S.local);if(S.online||L.length!==1||L[0]===w||!G.why||G.mode==='score')return'';return`<section class="panel tip"><p>${G.why.t}</p>${G.why.od?`<button class="btn s" data-nav data-a="tipod">${G.why.od==='p'?'階段づみを れんしゅう':'お題で れんしゅう'}</button>`:''}</section>`;};
+const tipOnClick=()=>{if(!ui.querySelector('[data-a=tipod]'))return;const E=navEls(),i=E.findIndex(e=>e.classList.contains('main'));if(i>=0){nav.i=i;markNav();}/* 連打で お題へ とばない */on('tipod',()=>{const m=G.why.od;TB.stop();leaveQuiet();if(m==='p')OD.start(20,null,'p');/* 階段づみから */else OD.go(m);});};
 function endScreen(){scr='end';nav.i=0;nav.show=true;if(TB.on){G.active=false;touchEl.hidden=true;S.win=S.meta.win;TB.end(S.win);return;}const m=S.meta,w=m.win,ord=m.order.slice().sort((a,b)=>(m.wins[b]||0)-(m.wins[a]||0)),r=record(w);G.active=false;touchEl.hidden=true;S.win=w;V.confetti();
   const rk=r?`<section class="panel rkp${r.up?' up':''}"><div class="bigrk" style="--c:${r.ra.c}">${r.ra.n}</div><div class="rkb"><div class="bar"><i style="width:${Math.round(r.rb.i===r.ra.i?r.rb.k*100:0)}%;background:${r.ra.c}" data-w="${Math.round(r.ra.k*100)}"></i></div><p>${r.up?'<b class="upn">昇段！</b> ':''}${r.after>r.before?'＋'+(r.after-r.before):r.after<r.before?'−'+(r.before-r.after):r.hc?'ハンデありの 試合は 段位が うごきません':r.capped?'この強さで 上がれるのは ここまで':'±0'}${r.ra.next&&!r.hc?`　${r.ra.next}まで あと ${r.ra.left}`:''}</p></div></section>${r.news.length?`<div class="news">${r.news.map(n=>`<span>${n}</span>`).join('')}</div>`:''}${REC.d.st>1?`<div class="streak">${REC.d.st}連勝中！</div>`:''}`:'';
   h(`<div class="en"><h2>${esc(nameOf(w))}の 勝ち！</h2><p class="said">「${LINES.t[charOf(w)][LINES.keys.indexOf('win')]}」</p>
