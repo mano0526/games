@@ -48,11 +48,11 @@ export class Host extends NetSim {
   fwd(k, a) { if (this.fx && (k === 'ink' || k === 'splash')) return false; return WLD.has(k) || super.fwd(k, a); }
   heard(i) { const s = this.P[i]; if (!s || i === this.mine) return; s.quiet = now(); if (!s.net) { s.net = 1; s.com = false; } }
   gone(i) { const s = this.P[i]; if (s && s.net) { s.net = 0; s.com = true; s.quiet = 0; delete this.tr[i]; s.swim = s.sub = false; s.wall = null; s.roll = s.ch = 0; } } // ぬけた人は COM が ひきつぐ
-  step(dt, In) { this.take(); for (const s of this.P) if (s.net && now() - s.quiet > 7) this.gone(s.i); super.step(dt, In); for (const s of this.S) if (!s.sent) { s.sent = 1; const o = {}; for (const k in s) if (k !== 'sent') o[k] = r3(s[k]); this.out.push(['S', JSON.stringify(o)]); } for (const r of this.R) if (!r.sent) { r.sent = 1; this.out.push(['R', JSON.stringify({ x: r3(r.x), y: r.y, z: r3(r.z), r: r3(r.r), h: 0 })]); } }
+  step(dt, In) { this.take(); for (const s of this.P) if (s.net && now() - s.quiet > 7) this.gone(s.i); super.step(dt, In); for (const s of this.S) if (!s.sent) { s.sent = 1; const o = {}; for (const k in s) if (k !== 'sent') o[k] = r3(s[k]); this.out.push(['S', JSON.stringify(o)]); } for (const r of this.R) if (!r.sent) { r.sent = 1; this.out.push(['R', JSON.stringify({ x: r3(r.x), y: r.y, z: r3(r.z), r: r3(r.r), h: 0, wk: r.wk ?? -1 })]); } }
   stepP(s, I, dt) { if (s.net) this.netP(s, dt); else super.stepP(s, I, dt); }
   stepS(dt) { this.fx = this.skip = 1; super.stepS(dt); this.fx = this.skip = 0; } // 落ちてくる物と 波は 全端末が 同じ計算をする
   stepR(dt) { this.skip = 1; super.stepR(dt); this.skip = 0; }
-  hurt(s, d, x, z, kb = 0) { if (!s.net) return super.hurt(s, d, x, z, kb); if (this.skip || s.down || this.phase === 'end' || this.phase === 'rest') return false; this.out.push(['hu', s.i, r3(d), r3(x), r3(z), kb]); return true; }
+  hurt(s, d, x, z, kb = 0) { if (!s.net) return super.hurt(s, d, x, z, kb); if (this.skip || s.down || this.phase === 'end' || this.phase === 'rest') return false; this.out.push(['hu', s.i, r3(d), r3(x), r3(z), kb, this.wk ?? -1]); return true; }
   revive(s, by) { if (!s.net) return super.revive(s, by); if (!s.down || this.vis) return; s.down = false; s.hold = 1.8; if (by >= 0) this.score[by].r++; this.e('revive', s.i, by); }
   fell(s) { this.score[s.i].dn++; for (let i = 0; i < s.carry; i++) this.egg(s.p.x, s.p.y + .6, s.p.z, 1); s.carry = 0; }
   fin(ok, why) { super.fin(ok, why); this.out.push(['FIN', JSON.stringify({ ok, why, over: this.over, res: this.res, score: this.score, total: this.total, kills: this.kills, got: this.got })]); }
@@ -82,7 +82,7 @@ export class Client extends NetSim {
     const old = new Map(this.eg.map(g => [g.id, g])); this.eg = k.g.map(([id, x, y, z, st]) => { const g = old.get(id) || { id, x, y, z, t: 0 }; g.tx = x; g.ty = y; g.tz = z; g.st = st; return g; });
   }
   on(seat, e) {
-    const k = e[0], me = this.P[this.mine]; if (k === 'h' || k === 'rv') return; if (k === 'S' || k === 'R') { this[k].push(JSON.parse(e[1])); return; } if (k === 'hu') { if (e[1] === this.mine) this.hurt(me, e[2], e[3], e[4], e[5]); return; }
+    const k = e[0], me = this.P[this.mine]; if (k === 'h' || k === 'rv') return; if (k === 'S' || k === 'R') { this[k].push(JSON.parse(e[1])); return; } if (k === 'hu') { if (e[1] === this.mine) { this.wk = +e[6] >= 0 ? e[6] | 0 : -1; this.hurt(me, e[2], e[3], e[4], e[5]); this.wk = -1; } return; }
     if (k === 'FIN') { const o = JSON.parse(e[1]), N = q => { const a = {}; for (const k in q) a[k] = Number(q[k]) || 0; return a; }; this.over = { ...N(o.over), why: String(o.why) }; this.over.ok = !!o.ok; this.res = o.res.map(N); this.score = [0, 1, 2, 3].map(i => N(o.score[i])); this.total = +o.total || 0; this.kills = +o.kills || 0; this.got = +o.got || 0; this.phase = 'end'; this.pt = 1e9; super.e('fin', o.ok, o.why); return; } if (k === 'revive' && e[1] === this.mine) { this.revive(me, e[2]); return; } if ((k === 'hit' && e[6] === this.mine) || (k === 'clang' && e[4] === this.mine)) return;
     for (let i = 1; i < e.length; i++) if (typeof e[i] === 'string' && e[i][0] === '@') { const id = +e[i].slice(1); e[i] = this.E.find(q => q.id === id); if (!e[i]) return; } if (k === 'kill') { const q = e[1]; q.dead = 1; (this.dead ||= new Set()).add(q.id); if (q.k === 5) { this.boss = null; this.bossDead = 1; } } if (OWN.has(k) || WLD.has(k)) this.show(e);
   }
