@@ -51,7 +51,7 @@ const LIGHT = /* glsl */`
 #endif
  if(uNight>.02) for(int i=0;i<5;i++){ vec3 fd=uLp[i].xyz-vW; float fr=dot(fd,fd); irradiance += vec3(1.,.60,.27)*uLp[i].w*uNight/(1.+fr*.075+fr*fr*.0007)*max(0.,dot(normalize(fd),normalize(vWN))*.72+.28); }
  if(uBmK>0.){ vec3 fd=uBm.xyz-vW; float d=length(fd.xz), a=atan(-fd.x,-fd.z)-uBm.w; a=abs(a-6.28319*floor(a/6.28319+.5)); irradiance += vec3(1.,.86,.60)*uBmK*smoothstep(.21,.11,a)*smoothstep(3.,8.,d)/(1.+d*.035)*max(0.,dot(normalize(fd),normalize(vWN))*.72+.28); }
- { vec3 fd=uFlash.xyz-vW; float fr=dot(fd,fd); irradiance += uFlashC*uFlash.w/(1.+fr*.6)*max(0.,dot(normalize(fd),normalize(vWN))*.5+.5); }
+ { vec3 fd=uFlash.xyz-vW; float fr=dot(fd,fd); vec3 fq=uFlashC*uFlash.w/(1.+fr*.6); fq/=1.+max(fq.r,max(fq.g,fq.b))*.13; /* すぐ そばの 爆発で 大物が のっぺり 白く とばないように 頭を おさえる */ irradiance += fq*max(0.,dot(normalize(fd),normalize(vWN))*.5+.5); }
 #endif
 #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
  { vec3 r=getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );
@@ -174,6 +174,7 @@ const SQUID = /* glsl */`
  { float k=1.-smoothstep(uSoak-.12,uSoak+.12,vOP.y+(vn(vW*14.)-.5)*.3); alb=mix(alb,uInkA*1.1,k*.85); gR=mix(gR,.07,k); gEm+=uGlowA*k*.10; }
  alb=mix(alb,uInkB*1.4,uHurt*smoothstep(.62-uHurt*.35,.72-uHurt*.35,vn(vOP*9.+3.))); `;
 const SALMON = /* glsl */`
+ /* 自分と カメラの 間に 入った 敵は、自分と 重なる所だけ 透ける */ ${HOLE.replace('.86*','.78*').replace('if((hx','hk=max(hk,smoothstep(1.9,.9,length(hP))*.8*uNr); if((hx')}
  alb=texture2D(uC,vUA).rgb; nr=texture2D(uN,vUA).rgb; vec3 mm=texture2D(uM,vUA).rgb; gNm=vec3((nr.xy*2.-1.)*1.25,1.); gR=mix(nr.b*.62,nr.b,uSc)*.9; gMt=mm.r; gSkin=mm.g; gAO=mm.b*mix(.5,1.,smoothstep(-.7,.5,normalize(vWN).y));
  alb*=mix(vec3(1.),mix(vec3(.75,.95,1.1),vec3(1.2,.8,.72),vIB.x),.6)*mix(.8,1.12,fract(vIB.y)); { /* 大物は 種類ごとに 体の色を 変える（歯・口の中は そのまま） */ float L=dot(alb,vec3(.3,.6,.1)), k=uKC.w*smoothstep(.0,.05,L)*(1.-smoothstep(.45,.7,L)*.5); alb=mix(alb,uKC.rgb*(L*1.5+.012),k); } if(vIB.y<1.) alb*=vec3(.78,.84,.80); /* 大物の 模様は Blender の絵に かいてある（1より 上は 大物、9台は 金のシャケ） */ { float s=smoothstep(.55,.75,vn(vOP*6.+vIB.x*30.)); alb=mix(alb,vec3(.14,.05,.02),s*.4); gR=mix(gR,.7,s*.5); }
 #ifdef GOLD
@@ -182,7 +183,7 @@ const SALMON = /* glsl */`
   float ed=smoothstep(.70,.98,min(best,1.)); ed*=1.-min(hd,1.); float ti=vn(vOP*9.+3.), sc=vn(vOP*vec3(80.,80.,24.)); vec3 au=mix(vec3(.98,.60,.16),vec3(1.,.74,.30),ti); alb=mix(alb,mix(au*(.80+.25*sc),vec3(.16,.065,.015),ed*.85),.96); gMt=.92*(1.-ed*.6); gR=mix(.24,.40,sc)+ed*.3; gH=((1.-ed)*.0045+hh*.004)*(1.-min(hd,1.))+sc*.0008; }
 #endif
  { float k=smoothstep(.66-vIA.y*.62,.74-vIA.y*.62,vn(vOP*8.+vIB.x*9.)*.7+vn(vOP*19.)*.3); k*=step(.01,vIA.y); alb=mix(alb,uInkA*.75,k*.92); gR=mix(gR,.06,k); gMt*=1.-k; gEm+=uGlowA*k*.07; }
- { vec3 e=vec3(abs(vOP.x)-uEye.x,vOP.yz-uEye.yz); float d=length(e); float rl=smoothstep(uEye.w*1.7,uEye.w*.8,d); gEm+=mix(vec3(1.3,.62,.10),vec3(3.2,.25,.05),vIA.w)*rl*(.10+uNight*(vIB.y<.99?1.5:.35)); }
+ { vec3 e=vec3(abs(vOP.x)-uEye.x,vOP.yz-uEye.yz); float d=length(e); float rl=smoothstep(uEye.w*1.7,uEye.w*.8,d); { /* ひとみは 光らせず、虹彩は すじと 濃淡（前は ぬしが 黄色い 丸を 貼ったように 見えた） */ vec2 iq=(vOP.yz-uEye.yz)/uEye.w; float ip=length(iq*vec2(1.,1.12)), st=vn(vec3(atan(iq.x,iq.y)*7.,ip*1.6,3.)); float pu=smoothstep(.36,.46,ip); rl*=mix(.02,1.,pu)*mix(1.,.35+.75*st,smoothstep(.3,.6,ip))*mix(1.,.45,smoothstep(.72,1.,ip)); alb*=mix(1.,mix(.08,1.,pu),step(ip,.9)*step(d,uEye.w*1.7)); } gEm+=mix(vec3(1.3,.62,.10),vec3(3.2,.25,.05),vIA.w)*rl*(.10+uNight*(vIB.y<.99?1.5:.35)); }
  { float hs=uEye.w/.024; vec3 op=vec3(vOP.x/hs,(vOP.y+.055)/hs-.055,(vOP.z-.45)/hs+.45); float th=smoothstep(.70,.50,op.z)*smoothstep(.42,.5,op.z)*smoothstep(.09,.03,abs(op.x))*smoothstep(.0,-.05,op.y)*smoothstep(-.13,-.08,op.y); gEm+=vec3(1.6,.55,.09)*th*vIB.w*2.; float bl=smoothstep(.0,-.12,vOP.y)*smoothstep(.30,.05,abs(vOP.z-.05)); bl*=smoothstep(-.245,-.17,vOP.y); float cr=1.-abs(vn(vOP*vec3(30.,30.,19.))*.72+vn(vOP*71.)*.28-.5)*2.; cr=smoothstep(.80,.97,cr); /* 腹の中の 火が うろこの われ目から もれる（前は のっぺり 橙に 光っていた。腹びれは 光らせない） */ gEm+=(vec3(2.2,.62,.07)*cr+vec3(.10,.022,.003))*bl*vIB.w*(.7+.3*sin(uT*2.4)); }
  { /* 見のがさないための ふちの光（敵の色）と 暗い面の 持ち上げ */ float gd=step(8.99,vIB.y)*step(vIB.y,10.), rm=pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),3.4)*(vIB.y>1.?.35:1.); gEm+=(1.-gd)*uRim*(mix(uInkB,vec3(.30,.36,.22),.35)*rm+alb*(vIB.y>1.?.10:.30)); }
  if(vIB.y>8.99&&vIB.y<10.) gEm+=vec3(.95,.46,.05)*(.02+.22*pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),2.5));gEm+=vec3(.9,.72,.5)*vIA.z*(.07+.20*pow(1.-abs(dot(normalize(vViewPosition),normalize(vNormal))),2.)); { float ds=vIB.z; float n=vn(vOP*13.)*.6+vn(vOP*31.)*.4; if(ds>n*1.02+.001) discard; gEm+=uGlowA*smoothstep(.12,.0,n-ds)*step(.001,ds)*2.2; } `;

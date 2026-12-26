@@ -7,9 +7,10 @@ vec3 vp(vec2 u){float z=texture(tD,u).r;vec4 p=uIP*vec4(u*2.-1.,z*2.-1.,1.);retu
 const F=`uniform float uFr;float ign(vec2 p){return fract(52.9829189*fract(dot(p+5.588238*mod(uFr,64.),vec2(.06711056,.00583715))));}
 vec3 uoct(vec2 e){vec3 n=vec3(e.x,1.-abs(e.x)-abs(e.y),e.y);float t=max(-n.y,0.);n.x+=n.x>=0.?-t:t;n.z+=n.z>=0.?-t:t;return normalize(n);}\n`;
 export const AO=H+F+`uniform sampler2D tNr;out vec4 o;
-void main(){float d=texture(tD,v).r;if(d>=1.){o=vec4(1.);return;}vec3 P=vp(v);vec3 N=normalize(mat3(uVi)*uoct(texture(tNr,v).xy*2.-1.));vec3 V=normalize(-P);float j=ign(gl_FragCoord.xy),j2=ign(gl_FragCoord.xy+31.);float R=clamp(-P.z*.30,.10,.42);float rp=min(R*uPr[1][1]*.5/-P.z,.22);float vis=0.;
+/* 奥行きは 1点ごとの 値：点の まん中で 読まないと、ななめの 床が うねって 見えて 横の 帯が 出る */vec2 sn(vec2 u){return (floor(u/uPx)+.5)*uPx;}
+void main(){vec2 v0=sn(v);float d=texture(tD,v0).r;if(d>=1.){o=vec4(1.);return;}vec3 P=vp(v0);vec3 N=normalize(mat3(uVi)*uoct(texture(tNr,v0).xy*2.-1.));vec3 V=normalize(-P);float j=ign(gl_FragCoord.xy),j2=ign(gl_FragCoord.xy+31.);float R=clamp(-P.z*.30,.10,.42);float rp=min(R*uPr[1][1]*.5/-P.z,.22);float vis=0.;
  for(int s=0;s<2;s++){float ph=(float(s)+j)*1.5707963;vec2 dir=vec2(cos(ph),sin(ph));vec3 dv=vec3(dir,0.);vec3 ax=normalize(cross(dv,V));vec3 pn=N-ax*dot(N,ax);float pl=length(pn);vec3 od=dv-V*dot(dv,V);float sg=sign(dot(od,pn));float cn=clamp(dot(pn,V)/max(pl,1e-4),-1.,1.);float n=sg*acos(cn);
-  for(int e=0;e<2;e++){float sd=float(e)*2.-1.;float hc=-1.;for(int k=0;k<5;k++){float t=(float(k)+j2)/5.;t=t*t+.01;vec2 u=v+dir*sd*t*rp*vec2(uPx.x/uPx.y,1.);vec3 q=vp(u)-P;float l=length(q);float c=dot(q/max(l,1e-4),V);hc=max(hc,mix(-1.,c,clamp(1.6-l/R*1.3,0.,1.)));}
+  for(int e=0;e<2;e++){float sd=float(e)*2.-1.;float hc=-1.;for(int k=0;k<5;k++){float t=(float(k)+j2)/5.;t=t*t+.01;vec2 u=sn(v0+dir*sd*t*rp*vec2(uPx.x/uPx.y,1.));if(u==v0)continue;vec3 q=vp(u)-P;float l=length(q);float c=dot(q/max(l,1e-4),V);hc=max(hc,mix(-1.,c,clamp(1.6-l/R*1.3,0.,1.)));}
    float h=n+clamp(sd*acos(hc)-n,-1.5707963,1.5707963);vis+=pl*(cn+2.*h*sin(n)-cos(2.*h-n))*.25;}}
  o=vec4(clamp(vis*.5,0.,1.),0.,0.,1.);}`;
 export const AOB=H+`uniform sampler2D tA;out vec4 o;void main(){float z=lz(v);float s=0.,w=0.;for(int y=-1;y<=2;y++)for(int x=-1;x<=2;x++){vec2 u=v+(vec2(x,y)-.5)*uPx;float k=exp(-abs(lz(u)-z)*30./(.3+z*.4));s+=texture(tA,u).r*k;w+=k;}o=vec4(s/w,0.,0.,1.);}`;

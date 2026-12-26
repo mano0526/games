@@ -25,4 +25,8 @@ const store = {
   del(k) { try { localStorage.removeItem('tsng_' + k); } catch (e) {} }
 };
 const $ = s => document.querySelector(s);
+const SOFT = /swiftshader|llvmpipe|softpipe|basic render|software/i;
 const COARSE = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
+
+// 弱い 機械か（絵を 半分の 大きさで 読む）。スマホ・GPUなし・前に とても軽い画質まで 下がった・記憶が 足りなくなった
+const WEAK = (() => { try { if (/[?&]fine=1/.test(location.search)) return false; /* 試験用 */ const s = store.get('set', {}), v = store.get('gfxat', null); if (COARSE || s.gfx === 'lite' || store.get('lost', 0) || v && v.i < 3) return true; const c = document.createElement('canvas').getContext('webgl2'); if (!c) return true; const e = c.getExtension('WEBGL_debug_renderer_info'), n = String(c.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : c.RENDERER)), l = c.getExtension('WEBGL_lose_context'); l && l.loseContext(); return SOFT.test(n); } catch (e) { return true; } })();
