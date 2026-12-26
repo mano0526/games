@@ -8,11 +8,13 @@ bl=cloth('bnr','#c8323c','#ffd05a')
 # ---- お城（まん中 CX,CY）
 bx,by=CX/U,-CY/U;z0=G(CX,CY)+.05;C='P0';o=[]
 WX,WY=8.6,5.7
-o+=wall(bx-WX,by+WY,bx+WX,by+WY,z0,4.6,.9,C,wm);o+=wall(bx-WX,by-WY,bx-WX,by+WY,z0,4.6,.9,C,wm);o+=wall(bx+WX,by-WY,bx+WX,by+WY,z0,4.6,.9,C,wm);o+=wall(bx-WX,by-WY,bx-2.4,by-WY,z0,4.6,.9,C,wm);o+=wall(bx+2.4,by-WY,bx+WX,by-WY,z0,4.6,.9,C,wm)
-for i,(sx,sy) in enumerate(((-1,1),(1,1),(-1,-1),(1,-1))):o+=tower(bx+sx*WX,by+sy*WY,z0,1.75,7.2 if sy<0 else 7.8,C,wm2,blue,wins=2,seed=i)
-# 門
-g=bev(obj('gh',boxm(4.6,2.6,8.0,-1.2,.97),C,wm,(bx,by-WY-.1,z0)),.08);o+=merlons([(bx+dx,by-WY-.1+dy,z0+6.75,0) for dx in(-1.9,-.95,0,.95,1.9) for dy in(-1.15,1.15)],C,wm)
-for sx in(-1,1):o+=tower(bx+sx*2.7,by-WY-.6,z0,1.15,8.2,C,wm2,blue,roof=1.7,wins=1,seed=sx+5);o+=banner(bx+sx*1.0,by-WY-1.45,z0+6.0,.95,2.3,0,C,bl,sx)
+o+=wall(bx-WX,by+WY,bx+WX,by+WY,z0,4.2,.9,'P0',wm)
+for sx in(-1,1):o+=wall(bx+sx*WX,by-WY,bx+sx*WX,by+WY,z0,4.2,.9,'P1',wm);o+=wall(*((bx-WX,by-WY,bx-2.4,by-WY) if sx<0 else (bx+2.4,by-WY,bx+WX,by-WY)),z0,4.4,.9,'P1',wm)
+# 前後に 重なる物は 層を 分ける（同じ層だと、カメラが 動いた時に 境目が のびる）
+for i,(sx,sy) in enumerate(((-1,1),(1,1),(-1,-1),(1,-1))):o+=tower(bx+sx*WX,by+sy*WY,z0,1.75,6.8 if sy<0 else 4.5,'P2' if sy<0 else 'P0',wm2,blue,roof=1.55 if sy<0 else 1.1,wins=2,seed=i)
+C='P1'
+g=bev(obj('gh',boxm(4.6,2.6,7.4,-1.2,.97),C,wm,(bx,by-WY-.1,z0)),.08);o+=merlons([(bx+dx,by-WY-.1+dy,z0+6.15,0) for dx in(-1.9,-.95,0,.95,1.9) for dy in(-1.15,1.15)],C,wm)
+for sx in(-1,1):o+=tower(bx+sx*2.7,by-WY-.6,z0,1.15,7.4,'P2',wm2,blue,roof=1.6,wins=1,seed=sx+5);o+=banner(bx+sx*1.0,by-WY-1.45,z0+5.6,.95,2.1,0,C,bl,sx)
 n=22;v=[];f=[];uv=[]
 for k in range(n+1):a=math.pi*k/n;v+=[(math.cos(a)*1.25,0,1.9+math.sin(a)*1.25),(math.cos(a)*1.68,0,1.9+math.sin(a)*1.68),(math.cos(a)*1.68,-.28,1.9+math.sin(a)*1.68),(math.cos(a)*1.25,-.28,1.9+math.sin(a)*1.25)]
 for k in range(n):
@@ -27,13 +29,13 @@ wd=wood()
 for k in range(11):bev(obj('pl',boxm(3.0,.56,.16,0,1.,.7),C,wd,(bx+random.uniform(-.05,.05),by-WY-1.9-k*.58,z0-.05-.02*k),(0,random.uniform(-.015,.015),0)),.03)
 for sx in(-1,1):bev(obj('rl',boxm(.18,6.6,.22,.12,1.,.7),C,wd,(bx+sx*1.5,by-WY-4.8,z0-.1)),.03)
 # 本丸
-kz=z0;C='P0';ky=by+2.2
-bev(obj('kp',boxm(8.4,5.2,9.6,-1,.975),C,wm,(bx,ky,kz)),.10);bev(obj('kt',boxm(8.9,5.7,.35,8.5),C,tr,(bx,ky,kz)),.06);o+=merlons([(bx+dx,ky+dy,kz+8.8,0) for dx in np.linspace(-4.0,4.0,9) for dy in(-2.55,2.55)],C,wm)+merlons([(bx+sx*4.15,ky+dy,kz+8.8,math.pi/2) for sx in(-1,1) for dy in(-1.4,-.4,.6,1.6)],C,wm)
-o+=tower(bx,ky-.6,kz+8.4,2.0,3.4,C,wm2,blue,roof=1.45,cren=False,wins=3,seed=11,base=False)
-for sx in(-1,1):o+=tower(bx+sx*4.2,ky-2.4,kz,1.35,10.2+(.9 if sx>0 else 0),C,wm2,blue,roof=1.6,cren=False,wins=2,seed=20+sx)
-for dx in(-2.4,0,2.4):o+=window(bx+dx,ky-2.62,kz+5.4,0,C,wm,.46,1.0)
-for dx in(-1.2,1.2):o+=window(bx+dx,ky-2.62,kz+2.7,0,C,wm,.36)
-o+=banner(bx-1.2,ky-2.7,kz+8.1,1.0,2.6,0,C,bl,3)+banner(bx+1.2,ky-2.7,kz+8.1,1.0,2.6,0,C,bl,4)
+kz=z0;C='P3';ky=by+2.0;KH=6.6
+bev(obj('kp',boxm(8.4,5.0,KH+1,-1,.975),C,wm,(bx,ky,kz)),.10);bev(obj('kt',boxm(8.9,5.5,.35,KH-.1),C,tr,(bx,ky,kz)),.06);o+=merlons([(bx+dx,ky+dy,kz+KH+.2,0) for dx in np.linspace(-4.0,4.0,9) for dy in(-2.45,2.45)],C,wm)+merlons([(bx+sx*4.15,ky+dy,kz+KH+.2,math.pi/2) for sx in(-1,1) for dy in(-1.4,-.4,.6,1.5)],C,wm)
+o+=tower(bx,ky-.9,kz+KH-.2,1.95,2.6,C,wm2,blue,roof=1.35,cren=False,wins=2,seed=11,base=False)
+for sx in(-1,1):o+=tower(bx+sx*4.2,ky-2.3,kz,1.35,8.2+(.8 if sx>0 else 0),'P0',wm2,blue,roof=1.5,cren=False,wins=2,seed=20+sx)
+for dx in(-2.2,0,2.2):o+=window(bx+dx,ky-2.52,kz+4.0,0,C,wm,.42,.9)
+for dx in(-1.1,1.1):o+=window(bx+dx,ky-2.52,kz+1.9,0,C,wm,.34)
+o+=banner(bx-1.1,ky-2.6,kz+6.1,.95,2.2,0,C,bl,3)+banner(bx+1.1,ky-2.6,kz+6.1,.95,2.2,0,C,bl,4)
 # つた
 lmI=leafmat('ivy','#6aa83a','#3f7a2c',.25,.2);iv=[];r=np.random.RandomState(9)
 def ivy(px,py,pz,w,h,n,seed):
@@ -41,8 +43,8 @@ def ivy(px,py,pz,w,h,n,seed):
     for _ in range(n):u=q.uniform(-1,1);t=q.beta(1,1.7);x_=u*w*(1-t*.6)+.3*math.sin(t*7+seed);pts.append((px+x_,py-q.uniform(.02,.16),pz+t*h));ro.append((math.pi/2+q.normal(0,.35),q.uniform(0,6.3),q.normal(0,.35)))
     return pts,ro
 lf=mesh('lf',[(0,-.16,0),(.13,-.02,.03),(0,.17,0),(-.13,-.02,.03)],[(0,1,2),(0,2,3)],[(0,.5),(.5,.7),(1,1),(0,.5),(1,1),(.5,.7)]);lf.materials.append(lmI);pp=[];rr=[]
-for a in((bx-6.4,by-WY-.46,z0-.2,1.5,4.2,650,1),(bx+5.2,by-WY-.46,z0-.2,1.9,3.6,650,2),(bx-3.3,ky-2.66,z0+3.8,.8,3.8,420,3),(bx+3.6,ky-2.66,z0+3.2,.6,4.4,380,4)):q,w=ivy(*a);pp+=q;rr+=w
-scatter('ivy',pp,rr,r.uniform(1.,1.9,len(pp)),np.zeros(len(pp),int),[lf],'P0')
+for a in((bx-6.4,by-WY-.46,z0-.2,1.5,4.2,650,1),(bx+5.2,by-WY-.46,z0-.2,1.9,3.6,650,2),(bx-2.7,ky-2.56,z0+2.2,.6,3.2,300,3)):q,w=ivy(*a);pp+=q;rr+=w
+scatter('ivy',pp,rr,r.uniform(1.,1.9,len(pp)),np.zeros(len(pp),int),[lf],'P1')
 print('城',flush=True)
 # ---- 風車（羽根は ゲームの中で 回す）
 mx,my=1425,475;mz=G(mx,my);wmz=(mx/U,-my/U,mz);pls=tinted('mill','plastered_stone_wall',.22,'#fff3da',.75,uv=True,dirt=.45,val=1.35);C='P1'

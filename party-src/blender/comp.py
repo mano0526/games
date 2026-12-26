@@ -15,7 +15,7 @@ def tone(c):
 def srgb(c):return np.where(c<=.0031308,c*12.92,1.055*np.maximum(c,1e-6)**(1/2.4)-.055)
 def comp(h):
     b=rd(h+'_T.exr');img=b['rgba'][...,:3].copy();z=b['z'].copy()
-    for l in('P0','P1'):
+    for l in('P0','P1','P2','P3'):
         try:p=rd(h+f'_{l}.exr')
         except Exception:continue
         a=p['rgba'][...,3:4]*((p['z']<z+.3)[...,None]);img=img*(1-a)+p['rgba'][...,:3]*a;z=np.where(p['rgba'][...,3]>.5,np.minimum(z,p['z']),z)

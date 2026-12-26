@@ -100,5 +100,5 @@ for i,n_ in enumerate(N):
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'castle_props.py')).read())
 sun();world();camera()
 if __name__=='__main__':
-    W=dict(lo=1536,mid=3072,hi=6144)[Q];spp=dict(lo=20,mid=40,hi=72)[Q];bpy.context.scene.render.threads_mode='FIXED';bpy.context.scene.render.threads=4
-    render(f'{S}/w/castle_{Q}',os.environ.get('L','T,P0,P1').split(','),spp,W,eval(os.environ['BOX']) if 'BOX' in os.environ else None)
+    W=dict(lo=1536,mid=3072,hi=6144)[Q];spp=dict(lo=20,mid=40,hi=36)[Q];bpy.context.scene.render.threads_mode='FIXED';bpy.context.scene.render.threads=int(os.environ.get("TH","4"))
+    render(f'{S}/w/castle_{Q}',os.environ.get('L','T,P0,P1,P2,P3').split(','),spp,W,eval(os.environ['BOX']) if 'BOX' in os.environ else None)
