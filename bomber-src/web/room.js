@@ -1,11 +1,13 @@
 // 部屋・進行役（ホスト）・1コマの 計算
-import {W,H,TICK,ROUND_TK,CHARS,PCOL,SPAWN,STAGES,buildMap,setTime,clamp,lerp} from './data.js';
-import {S,G,HK,UI,DEV} from './state.js';import {newSim,snap,simStep,stepMe,stepGhost,cpuInput,cpuGhost,ghostPos,addEv} from './sim.js';import {devOf} from './input.js';
+import {cpuInput} from './ai.js';import {W,H,TICK,ROUND_TK,CHARS,PCOL,SPAWN,STAGES,buildMap,setTime,clamp,lerp} from './data.js';
+import {S,G,HK,UI,DEV} from './state.js';import {newSim,snap,simStep,stepMe,stepGhost,cpuGhost,ghostPos,addEv} from './sim.js';import {devOf} from './input.js';
 const NetDB=globalThis.NetDB;
 // ============ 部屋 ============
 export const rp=x=>'r/'+S.code+(x?'/'+x:'');
 export function owns(pid){return!!S.local[pid]||(S.host&&pid[0]==='c');}
 export function offAll(){for(const f of S.L)try{f();}catch(e){}S.L=[];if(G.evOff){G.evOff();G.evOff=null;}}
+// 1台で 遊ぶ時の 時計：メニューを 開くと 止まる
+export function memDB(){const d=NetDB.mem(),n=d.now.bind(d);let off=0,f=0;d.now=()=>f||n()-off;d.hold=v=>{if(v&&!f)f=n()-off;else if(!v&&f){off=n()-f;f=0}};d.frz=()=>f>0;return d}
 export function openRoom(db,code,asHost){offAll();S.db=db;S.code=code;S.host=asHost;S.meta=null;S.players={};S.states={};S.buf={};S.local={};S.seenMeta=false;S.online=db.kind!=='mem';G.n=-1;
   if(asHost){if(S.online)NetDB.hub.report('bomber',code);db.set(rp('m'),{host:DEV,hostName:S.name,st:'lobby',stage:0,target:2,time:2,cpu:S.online?0:3,lv:1,ghost:0,wins:{},t:db.now()});db.dis(rp('m'));db.dis(rp('e'));db.dis(rp('s'));
     if(S.online)S.pub=NetDB.lobby.publish('bomber',code,{host:S.name,n:0,st:'lobby'});}
@@ -20,7 +22,7 @@ export function leaveRoom(msg){const db=S.db;if(db&&S.code){for(const pid in S.l
 export function addLocal(dev){const db=S.db;if(!db||!S.meta||S.meta.st!=='lobby')return;const humans=Object.values(S.players).filter(p=>!p.cpu).length;if(humans>=4){return;}
   if(Object.values(S.local).some(l=>l.dev===dev))return;let slot=0;while(S.local[DEV+'-'+slot])slot++;const pid=DEV+'-'+slot;
   const used=new Set(Object.values(S.players).map(p=>p.char));let ch=0;while(used.has(ch)&&ch<CHARS.length-1)ch++;
-  S.local[pid]={dev};const n=Object.keys(S.local).length;db.set(rp('p/'+pid),{name:S.online&&n===1?S.name:(S.online?S.name+n:'P'+(slot+1)),char:ch,ok:false,t:db.now(),dev:DEV});db.dis(rp('p/'+pid));db.dis(rp('s/'+pid));HK.sfx('ok');}
+  S.local[pid]={dev};const n=Object.keys(S.local).length;db.set(rp('p/'+pid),{name:S.online&&n===1?S.name:(S.online?S.name+n:S.solo?'あなた':'P'+(slot+1)),char:ch,ok:false,t:db.now(),dev:DEV});db.dis(rp('p/'+pid));db.dis(rp('s/'+pid));HK.sfx('ok');}
 export function removeLocal(pid){const db=S.db;delete S.local[pid];db.remove(rp('p/'+pid));db.undis(rp('p/'+pid));HK.sfx('bad');}
 // ============ 進行 ============
 export function onMeta(v){S.meta=v;if(v)S.seenMeta=true;
@@ -45,7 +47,7 @@ export function spawnOf(i,n){return SPAWN[n===2&&i===1?1:i];}
 // ============ ホスト：進行役 ============
 export function hostStart(){const db=S.db,m=S.meta;const humans=Object.entries(S.players).filter(([,p])=>!p.cpu).sort((a,b)=>(a[1].t||0)-(b[1].t||0)).slice(0,4);
   const cpuN=clamp(m.cpu,0,4-humans.length);const used=new Set(humans.map(([,p])=>p.char));const order=humans.map(([pid])=>pid);
-  for(let i=0;i<cpuN;i++){let ch=0;while(used.has(ch))ch++;used.add(ch);const pid='c'+(i+1);db.set(rp('p/'+pid),{name:'COM'+(i+1),char:ch%CHARS.length,ok:true,cpu:true,t:db.now()+i});order.push(pid);}
+  for(let i=0;i<cpuN;i++){let ch=0;while(used.has(ch))ch++;used.add(ch);const pid='c'+(i+1);db.set(rp('p/'+pid),{name:CHARS[ch%CHARS.length].name,char:ch%CHARS.length,ok:true,cpu:true,t:db.now()+i});order.push(pid);}
   const wins={},kills={};order.forEach(p=>{wins[p]=0;kills[p]=0;});db.remove(rp('e'));db.remove(rp('s'));
   const stage=m.rand?Math.floor(Math.random()*STAGES.length):m.stage;
   db.update(rp('m'),{st:'game',order,wins,kills,win:null,stage,rd:{n:1,ph:'play',seed:Math.floor(Math.random()*1e9),t0:db.now()+3500}});
@@ -55,7 +57,7 @@ export function hostStep(){const db=S.db,m=S.meta;if(!m||m.st!=='game'||!m.rd)re
     // ぬけた人は やられたことにする
     for(const pid of m.order){if(pid[0]==='c'||G.dead[pid])continue;if(!S.players[pid]){const id='x'+pid.replace(/[^A-Za-z0-9-]/g,'');if(!G.EVID.has(id)){const e={k:'d',pid,by:'',tk:G.sim.tick};db.set(rp('e/'+G.n+'/'+id),e);e.id=id;addEv(e);}}}
     const alive=m.order.filter(p=>!G.dead[p]);
-    if(alive.length<=1||tk>=ROUND_TK){if(!G.endAt)G.endAt=now+1300;if(now>=G.endAt){const w=alive.length===1?alive[0]:null;
+    if(alive.length<=1||tk>=ROUND_TK){if(!G.endAt)G.endAt=now+(alive.length?450:900);if(now>=G.endAt){const w=alive.length===1?alive[0]:null;
         const wins=Object.assign({},m.wins);if(w)wins[w]=(wins[w]||0)+1;const kills=Object.assign({},m.kills||{});for(const pid in G.dead){const by=G.dead[pid].by;if(by&&by!==pid&&kills[by]!=null)kills[by]++;}
         db.update(rp('m'),{wins,kills,rd:{n:rd.n,ph:'res',w,seed:rd.seed,t0:rd.t0,t1:now}});}}
     else G.endAt=0;}
@@ -63,7 +65,7 @@ export function hostStep(){const db=S.db,m=S.meta;if(!m||m.st!=='game'||!m.rd)re
       if(best){db.update(rp('m'),{st:'end',win:best});if(S.pub)S.pub.update({st:'end'});return;}
       db.update(rp('m'),{rd:{n:rd.n+1,ph:'play',seed:Math.floor(Math.random()*1e9),t0:now+3500}});}}}
 export let acc=0;
-export function gameTick(dt){const m=S.meta;if(!G.sim||!m||!m.rd)return;const db=S.db;const tk=curTick();
+export function gameTick(dt){const m=S.meta;if(S.db&&S.db.frz&&S.db.frz())return;if(!G.sim||!m||!m.rd)return;const db=S.db;const tk=curTick();
   let n=0;while(G.sim.tick<=tk&&n<200){simStep(G.sim);n++;}
   if(tk<0){const sec=Math.ceil(-tk*TICK/1000);if(sec!==G.cnt&&sec<=3){G.cnt=sec;HK.ev('count',{n:sec});}}
   else if(G.cnt!==0){G.cnt=0;HK.ev('go',{});}

@@ -2,15 +2,15 @@
 import {W,H,TICK,FUSE,FLAME,KSTEP,SD_STEP,SD_TK,T_HARD,T_SOFT,T_PRESS,T_BURN,DX,DY,IT,CURSE,SPIRAL,BELT_TK,beltDir,rng,clamp,lerp} from './data.js';
 import {S,G,HK} from './state.js';import {rp,owns,viewOf,curTick} from './room.js';
 // ============ 盤面の計算（全端末で同じ結果になる） ============
-export function newSim(map){return{tick:0,g:map.g.slice(),it:map.it.slice(),fl:new Int32Array(W*H).fill(-1),fo:new Int8Array(W*H).fill(-1),burn:new Int32Array(W*H),bombs:[],ei:0};}
-export function snap(s){return{tick:s.tick,g:s.g.slice(),it:s.it.slice(),fl:s.fl.slice(),fo:s.fo.slice(),burn:s.burn.slice(),bombs:s.bombs.map(b=>Object.assign({},b)),ei:s.ei};}
-export function restore(sn){return{tick:sn.tick,g:sn.g.slice(),it:sn.it.slice(),fl:sn.fl.slice(),fo:sn.fo.slice(),burn:sn.burn.slice(),bombs:sn.bombs.map(b=>Object.assign({},b)),ei:sn.ei};}
+export function newSim(map){return{tick:0,g:map.g.slice(),it:map.it.slice(),fl:new Int32Array(W*H).fill(-1),fo:new Int8Array(W*H).fill(-1),burn:new Int32Array(W*H),bombs:[],ei:0,dc:0};}
+export function snap(s){return{tick:s.tick,g:s.g.slice(),it:s.it.slice(),fl:s.fl.slice(),fo:s.fo.slice(),burn:s.burn.slice(),bombs:s.bombs.map(b=>Object.assign({},b)),ei:s.ei,dc:s.dc};}
+export function restore(sn){return{tick:sn.tick,g:sn.g.slice(),it:sn.it.slice(),fl:sn.fl.slice(),fo:sn.fo.slice(),burn:sn.burn.slice(),bombs:sn.bombs.map(b=>Object.assign({},b)),ei:sn.ei,dc:sn.dc||0};}
 export function evCmp(a,b){return a.tk-b.tk||(a.id<b.id?-1:a.id>b.id?1:0);}
 export function addEv(e){if(G.EVID.has(e.id))return;G.EVID.add(e.id);
-  if(e.k==='v'){delete G.dead[e.pid];HK.ev('revive',{pid:e.pid});return;}
+  if(e.k==='v'){delete G.dead[e.pid];HK.ev('revive',{pid:e.pid});}
   if(e.k==='d'){if(!G.dead[e.pid]){G.dead[e.pid]={tk:e.tk,by:e.by||''};HK.ev('dead',{pid:e.pid,by:e.by||'',x:e.x,y:e.y});
       // みそボン：外から なげたボムで たおしたら 復活
-      const gp=G.me[e.by];if(gp&&gp.gh&&S.meta&&S.meta.ghost&&S.meta.rd&&S.meta.rd.ph==='play'&&e.x!=null)setTimeout(()=>revive(e.by,gp,e.x,e.y),0);}return;}
+      const gp=G.me[e.by];if(gp&&gp.gh&&S.meta&&S.meta.ghost&&S.meta.rd&&S.meta.rd.ph==='play'&&e.x!=null)setTimeout(()=>revive(e.by,gp,e.x,e.y),0);}}
   let i=G.EV.length;while(i>0&&evCmp(G.EV[i-1],e)>0)i--;G.EV.splice(i,0,e);
   const s=G.sim;if(e.tk<s.tick){// 遅れて届いた → 少し前の状態から計算しなおす
     let sn=G.snaps[0];for(const q of G.snaps)if(q.tick<=e.tk)sn=q;const target=s.tick;const ns=restore(sn);let ei=0;while(ei<G.EV.length&&G.EV[ei].tk<ns.tick)ei++;ns.ei=ei;G.sim=ns;G.replay=true;while(G.sim.tick<target)simStep(G.sim);G.replay=false;
@@ -21,7 +21,7 @@ export function bombAt(s,c){for(const b of s.bombs)if(!b.air&&b.y*W+b.x===c)retu
 export const wrapX=x=>1+(((x-1)%(W-2))+(W-2))%(W-2),wrapY=y=>1+(((y-1)%(H-2))+(H-2))%(H-2);
 export function activeOf(s,pid){let n=0;for(const b of s.bombs)if(b.pid===pid&&!b.gh)n++;return n;}
 export function bombBlocked(s,x,y){if(x<0||y<0||x>=W||y>=H)return true;const c=y*W+x;return s.g[c]!==0||s.it[c]&&s.g[c]===0||!!bombAt(s,c);}
-export function applyEv(s,e,t){const c=e.y*W+e.x;
+export function applyEv(s,e,t){if(e.k==='d'||e.k==='v'){const i=G.order.indexOf(e.pid);if(i>=0){if(e.k==='d')s.dc|=1<<i;else s.dc&=~(1<<i);}return;}const c=e.y*W+e.x;
   if(e.k==='b'||e.k==='t'){if(e.x<1||e.y<1||e.x>W-2||e.y>H-2)return;if(s.g[c]!==0||bombAt(s,c))return;if(e.k==='b'&&activeOf(s,e.pid)>=(e.cap||1))return;
     const oi=G.oidx[e.pid]!=null?G.oidx[e.pid]:-1;s.bombs.push({id:e.id,pid:e.pid,x:e.x,y:e.y,px:e.x,py:e.y,f:e.f||2,pc:e.pc?1:0,tk:t+(e.k==='t'?FUSE-25:e.rc?500:FUSE),rc:e.rc?1:0,mv:0,mt:t,oi,gh:e.k==='t'?1:0,born:t,air:0});if(s.it[c])s.it[c]=0;}
   else if(e.k==='k'){const b=s.bombs.find(q=>q.id===e.bid);if(b&&!b.air&&!b.mv&&b.x===e.x&&b.y===e.y){b.mv=e.dir;b.mt=t;b.kp=e.pid;}}
@@ -48,6 +48,8 @@ export function explode(s,b,t){const i=s.bombs.indexOf(b);if(i>=0)s.bombs.splice
       setFlame(s,c,t,b.oi);cells.push(c);}}
   if(!G.replay&&!G.boomed.has(b.id)){G.boomed.add(b.id);HK.ev('boom',{b,cells,t,arms});for(const c of cells)if(s.g[c]===T_BURN&&s.burn[c]===t+FLAME)HK.ev('blk',{c});}}
 export const beltAt=(s,c,t)=>G.map.belt[c]?beltDir(G.map.belt[c],t):0;
+// のこり1人に なったら 石は 止まる（勝った人を つぶさない）
+export const halted=s=>{let n=0;for(let v=s.dc;v;v&=v-1)n++;return n>=G.order.length-1};
 export function simStep(s){const t=s.tick;
   while(s.ei<G.EV.length&&G.EV[s.ei].tk<=t){applyEv(s,G.EV[s.ei],t);s.ei++;}
   for(const b of s.bombs){if(!b.mv||t-b.mt<KSTEP)continue;const nx=b.x+DX[b.mv],ny=b.y+DY[b.mv];b.px=b.x;b.py=b.y;
@@ -59,7 +61,7 @@ export function simStep(s){const t=s.tick;
   for(const b of s.bombs){if(b.air)continue;const c=b.y*W+b.x;if(s.fl[c]>t&&b.tk>t)b.tk=t;}
   const due=s.bombs.filter(b=>!b.air&&b.tk<=t).sort((a,b)=>a.id<b.id?-1:1);for(const b of due)explode(s,b,t);
   for(let c=0;c<W*H;c++)if(s.g[c]===T_BURN&&s.burn[c]<=t)s.g[c]=0;
-  if(t>=SD_TK&&(t-SD_TK)%SD_STEP===0){const k=(t-SD_TK)/SD_STEP;if(k<SPIRAL.length){const c=SPIRAL[k];if(s.g[c]!==T_HARD){s.g[c]=T_PRESS;s.it[c]=0;s.fl[c]=-1;s.bombs=s.bombs.filter(b=>b.y*W+b.x!==c);if(!G.replay){HK.ev('press',{c});}}}}
+  if(t>=SD_TK&&(t-SD_TK)%SD_STEP===0&&!halted(s)){const k=(t-SD_TK)/SD_STEP;if(k<SPIRAL.length){const c=SPIRAL[k];if(s.g[c]!==T_HARD){s.g[c]=T_PRESS;s.it[c]=0;s.fl[c]=-1;s.bombs=s.bombs.filter(b=>b.y*W+b.x!==c);if(!G.replay){HK.ev('press',{c});}}}}
   s.tick=t+1;if(s.tick%25===0){G.snaps.push(snap(s));if(G.snaps.length>40)G.snaps.splice(1,1);}}
 // ============ 自分のキャラ（この端末で動かす） ============
 export const solidAt=(s,x,y)=>x<0||y<0||x>=W||y>=H||s.g[y*W+x]!==0;
@@ -127,7 +129,7 @@ export function stepMe(pid,p,inp,dt){const s=G.sim;if(!p.al)return;
       else if(mine.length){sendEv({k:'r',bid:mine[0].id},pid);HK.me('remote',pid);}
       else{const kb=s.bombs.find(b=>b.mv&&b.kp===pid);if(kb){sendEv({k:'s',bid:kb.id},pid);HK.me('stop',pid);}else if(!p.cpu)HK.me('no',pid);}}}
   // やられたか（この端末が決める）
-  const fl=s.fl[c]>s.tick-1;const pr=s.g[c]===T_PRESS;if((fl&&!(p.inv>0))||pr){const oi=s.fo[c];const by=fl&&oi>=0?G.order[oi]||'':'';die(pid,p,by);}}
+  const fl=s.fl[c]>s.tick-1;const pr=s.g[c]===T_PRESS;if((fl&&!(p.inv>0))||pr){const oi=s.fo[c];const by=fl&&oi>=0?G.order[oi]||'':'';if(window.__why)window.__why(pid,p,pr&&!(fl&&!(p.inv>0)),oi>=0?G.order[oi]:'');die(pid,p,by);}}
 export function giveItem(p,k){if(k===IT.skull){p.curse={k:Math.floor(Math.random()*CURSE.length),t:10};p.msg={t:CURSE[p.curse.k],a:2};return;}if(k===IT.glove)p.glove=1;else if(k===IT.wall)p.wall=1;else if(k===IT.remote){if(!p.cpu)p.remote=1;}else if(k===IT.line)p.line=1;else if(k===IT.fire)p.fire=Math.min(8,p.fire+1);else if(k===IT.bomb)p.cap=Math.min(8,p.cap+1);else if(k===IT.speed)p.spd=Math.min(5,p.spd+1);else if(k===IT.kick)p.kick=1;else if(k===IT.pierce)p.pc=1;else if(k===IT.max)p.fire=8;}
 export let lastBombId='';G.pendB={};
 export function sendEv(e,pid){const s=G.sim;const owner=pid||e.pid||G.curPid;e.pid=owner;e.tk=Math.max(s.tick,curTick()+1);const id=owner.replace(/[^A-Za-z0-9-]/g,'')+'_'+(G.seq++)+Math.random().toString(36).slice(2,5);if(e.k==='b'||e.k==='t')lastBombId=id;
@@ -159,7 +161,7 @@ export function dangerMap(s,extra){const D=new Int32Array(W*H).fill(1e9);const t
   // ちぢむ壁
   const k0=Math.max(0,Math.floor((t-SD_TK)/SD_STEP));if(t>=SD_TK-150)for(let k=k0;k<Math.min(SPIRAL.length,k0+14);k++){const T=SD_TK+k*SD_STEP;const c=SPIRAL[k];if(D[c]>T)D[c]=T;}
   return D;}
-export let WALL=0;function walk(s,c,me){return(s.g[c]===0||WALL&&s.g[c]===T_SOFT&&c%W>0&&c%W<W-1&&c>=W&&c<W*(H-1))&&(!bombAt(s,c)||c===me);}
+export let WALL=0;export const setWall=v=>{WALL=v};function walk(s,c,me){return(s.g[c]===0||WALL&&s.g[c]===T_SOFT&&c%W>0&&c%W<W-1&&c>=W&&c<W*(H-1))&&(!bombAt(s,c)||c===me);}
 // 安全に行ける場所を さがす（到着時に 火が出ていないマスだけ通る）
 export function bfs(s,from,D,tpc,goal,avoidDanger){const prev=new Int32Array(W*H).fill(-2);const dist=new Int32Array(W*H).fill(1e9);const q=[from];prev[from]=-1;dist[from]=0;const t=s.tick;
   for(let qi=0;qi<q.length;qi++){const c=q[qi];if(goal(c,dist[c]))return{c,prev,dist};const x=c%W,y=(c/W)|0;
@@ -169,34 +171,6 @@ export function bfs(s,from,D,tpc,goal,avoidDanger){const prev=new Int32Array(W*H
 export function pathTo(r){const out=[];let c=r.c;while(r.prev[c]>=0){out.unshift(c);c=r.prev[c];}return out;}
 export function enemyCells(pid){const out=[];for(const q of G.order){if(q===pid||G.dead[q])continue;const v=viewOf(q);if(v&&!v.gh)out.push(Math.round(v.y)*W+Math.round(v.x));}return out;}
 export function inBlast(s,bx,by,f,c){const x=c%W,y=(c/W)|0;if(x!==bx&&y!==by)return false;if(x===bx&&y===by)return true;const d=x===bx?(y>by?3:1):(x>bx?2:4);for(let r=1;r<=f;r++){const xx=bx+DX[d]*r,yy=by+DY[d]*r;const g=s.g[yy*W+xx];if(g!==0)return false;if(xx===x&&yy===y)return true;}return false;}
-export function cpuInput(pid,p,dt){const s=G.sim,ai=p.cpu,lv=ai.lv;const inp={x:0,y:0,bomb:false,pref:'x'};const tpc=Math.ceil(50/speedOf(p));const cc=cellOf(p),c=cc.y*W+cc.x;
-  ai.t-=dt;const react=[.45,.22,.1][lv];
-  WALL=p.wall?1:0;const D=dangerMap(s);const inDanger=D[c]<1e9;
-  if(ai.t<=0||inDanger&&!ai.esc||(ai.path&&!ai.path.length)){ai.t=react*(.7+Math.random()*.6);ai.esc=false;
-    if(inDanger){const r=bfs(s,c,D,tpc,(n)=>D[n]>=1e9,false);ai.path=r?pathTo(r):null;ai.esc=true;}
-    else{ai.path=null;
-      // ボムを おくか
-      const en=enemyCells(pid);const canEsc=()=>{const D2=dangerMap(s,{x:cc.x,y:cc.y,f:p.fire,pc:p.pc,tk:s.tick+FUSE});return!!bfs(s,c,D2,tpc,n=>D2[n]>=1e9,false);};
-      const freeB=activeOf(s,pid)<p.cap&&!bombAt(s,c);
-      let want=false;if(freeB){const nearSoft=[1,2,3,4].some(d=>{const n=(cc.y+DY[d])*W+cc.x+DX[d];return s.g[n]===T_SOFT;});const hitEn=en.some(e=>inBlast(s,cc.x,cc.y,p.fire,e));
-        if(hitEn&&Math.random()<[.35,.75,.95][lv])want=true;else if(nearSoft&&Math.random()<[.5,.8,.9][lv])want=true;}
-      if(want&&canEsc()){inp.bomb=true;ai.t=.05;}
-      else{// 行き先：アイテム → ブロックのそば → 相手
-        let r=bfs(s,c,D,tpc,n=>n!==c&&s.it[n]&&s.g[n]===0&&s.it[n]!==0,true);
-        if(r&&r.dist[r.c]>[5,9,14][lv])r=null;
-        const huntP=[.15,.4,.7][lv];
-        if(!r&&(Math.random()<huntP||!G.sim.g.some(g=>g===T_SOFT))&&en.length){r=bfs(s,c,D,tpc,n=>en.some(e=>inBlast(s,n%W,(n/W)|0,Math.min(p.fire,3),e))&&n!==c,true);}
-        if(!r)r=bfs(s,c,D,tpc,n=>n!==c&&[1,2,3,4].some(d=>s.g[n+DY[d]*W+DX[d]]===T_SOFT),true);
-        if(!r&&en.length)r=bfs(s,c,D,tpc,n=>n!==c&&en.includes(n),true);
-        if(!r)r=bfs(s,c,D,tpc,(n,d)=>d>=2&&Math.random()<.3,true);
-        ai.path=r?pathTo(r):null;}}}
-  // 道にそって進む
-  if(ai.path&&ai.path.length){const nc=ai.path[0];const nx=nc%W,ny=(nc/W)|0;
-    if(Math.abs(p.x-nx)<.08&&Math.abs(p.y-ny)<.08){ai.path.shift();}
-    else{const dx=nx-p.x,dy=ny-p.y;if(Math.abs(dx)>Math.abs(dy)){inp.x=Math.sign(dx);if(Math.abs(dy)>.05)inp.y=Math.sign(dy);inp.pref='x';}else{inp.y=Math.sign(dy);if(Math.abs(dx)>.05)inp.x=Math.sign(dx);inp.pref='y';}
-      // 次のマスが あぶなくなったら 止まって 考えなおす
-      if(!ai.esc&&D[nc]<1e9&&D[nc]-s.tick<tpc*2+FLAME){inp.x=0;inp.y=0;ai.path=null;ai.t=0;}}}
-  return inp;}
 export function cpuGhost(pid,p,dt){const inp={x:0,y:0,bomb:false};p.cpuT=(p.cpuT||0)-dt;if(p.cpuT<=0){p.cpuT=.6+Math.random();p.cmv=Math.random()<.5?1:-1;}
   const q=ghostPos(p);const tg=throwTarget(p);const en=enemyCells(pid);if(tg&&en.some(e=>Math.abs(e%W-tg.x)+Math.abs(((e/W)|0)-tg.y)<=2)&&Math.random()<.5)inp.bomb=true;
   const a=PERIM[Math.floor(p.gp)%PERIM.length],b=PERIM[(Math.floor(p.gp)+1)%PERIM.length];inp.x=(b[0]-a[0])*p.cmv;inp.y=(b[1]-a[1])*p.cmv;return inp;}

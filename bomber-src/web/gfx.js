@@ -21,7 +21,7 @@ ${SHADOW_GLSL}
 ${FIRE_GLSL}
 ${CELL}
 vec3 dec(vec3 v){return pow(v,vec3(2.4))*2.5;}
-void main(){vec2 n=plateNdc(vU);vec2 q=n*.5+.5;vec2 qc=clamp(q,vec2(.002),vec2(.998));float h=texture2D(tH,qc).r*3.12-.4;vec3 d=rayOf(n);float l=(h-uP.y)/d.y;vec3 w=uP+d*l;
+void main(){vec2 n=plateNdc(vU);vec2 q=n*.5+.5;vec2 oo=max(-q,q-1.);float ou=max(max(oo.x,oo.y),0.);vec2 qm=1.-abs(1.-mod(q,2.));vec2 qc=clamp(qm,vec2(.002),vec2(.998));float h=texture2D(tH,qc).r*3.12-.4;vec3 d=rayOf(n);float l=(h-uP.y)/d.y;vec3 w=uP+d*l;
  vec3 F=dec(texture2D(tF,qc).rgb),S=min(dec(texture2D(tS,qc).rgb),F),B=dec(texture2D(tB,qc).rgb);
  float sh=sunSh(w+vec3(0.,.07,0.),.0022);
  float cl=texture(uNs,vec3(w.xz*.028+uT*vec2(.0045,.002),.3)).r;cl=1.-uCl*smoothstep(.50,.72,cl);
@@ -31,13 +31,13 @@ void main(){vec2 n=plateNdc(vU);vec2 q=n*.5+.5;vec2 qc=clamp(q,vec2(.002),vec2(.
  vec3 c=(amb*ao+S*sh*cl*mix(1.,ao,.35))*uEx*uTint;
  // こげ
  vec3 wf=uP+d*(-uP.y/d.y);wf=mix(wf,w,step(.2,h));cu=wf.xz+vec2(7.5,6.5);ci=floor(cu);vec2 uv=cellUV(wf.xz);vec4 mk=texture2D(uMk,uv);float ns=texture(uNs,vec3(w.xz*.45,.1)).g,ns2=texture(uNs,vec3(w.xz*1.7,.6)).r;float fl=smoothstep(.30,.05,h);float sc=smoothstep(.25,.85,mk.r*1.35-(1.-ns)*.75)*fl;c*=mix(vec3(1.),vec3(.16,.13,.12)+.10*ns2,sc*.86);
- c+=vec3(3.2,.75,.10)*pow(ns2,5.)*smoothstep(.15,.9,mk.g)*sc*3.;
+ c+=vec3(3.2,.75,.10)*pow(ns2,5.)*smoothstep(.15,.9,mk.g)*sc*1.5;
  // 火の光
  vec3 f=fireAt(w);c+=(B+.035)*f*1.15*mix(1.,ao,.5);
  // 火が とどく 所の 予告
  vec4 dg=texture2D(uDg,(ci+.5)/vec2(15.,13.));if(dg.r>.004&&h<.2){vec2 e=abs(fract(cu)-.5);float m=max(e.x,e.y);float r=length(max(e-.34,0.));float ed=smoothstep(.050,.075,r)*smoothstep(.125,.100,r),inn=smoothstep(.12,.09,r);vec3 dc=mix(vec3(1.,.50,.12),vec3(1.,.16,.07),dg.g);float st=.5+.5*sin((w.x+w.z)*16.-uT*5.);
   c=mix(c,c*vec3(1.05,.62,.42)+dc*.10,inn*dg.r*.75);c+=dc*(ed*1.15+inn*.22*dg.g*st)*dg.r;}
- c*=uDim;
+ c=mix(c,vec3(.011,.0085,.026),smoothstep(-.03,.045,ou))*uDim;
  gl_FragColor=vec4(c,1.);gl_FragDepth=zToD(l);}`;
 // ---- ブロック ----
 const BV=`attribute vec2 u;attribute float pi;varying vec2 vU;varying vec3 vW;varying vec4 vR;varying float vG;
@@ -72,7 +72,7 @@ void main(){vec3 a=pow(texture2D(tA,vU).rgb,vec3(2.2))*uAl;vec3 n=normalize(text
  float dn=mix(.42,1.,smoothstep(0.,.85,vW.y+max(n.y,0.)*.5));
  vec3 c=a*(uSunE/uSun.y*nl*sh*cl+uAmb*(.62+.38*n.y)*mix(.30,1.,ao)*dn+vec3(.03,.045,.012)*max(-n.y+.4,0.)*dn)*uEx;
  c+=a*fireAt(vW)*(.5+.5*max(n.y+.5,0.))*1.1;
- float hn=texture(uNs,vW*1.3).g;c=mix(c,c*vec3(.30,.24,.22),uHot*.75);c+=vec3(3.4,.8,.12)*pow(hn,4.)*uHot*2.2;
+ float hn=texture(uNs,vW*1.3).g;c=mix(c,c*vec3(.30,.24,.22),uHot*.75);c+=vec3(3.0,.62,.08)*pow(hn,5.)*uHot*uHot*2.;
  gl_FragColor=vec4(c,1.);}`;
 const BSF='void main(){gl_FragColor=vec4(1.);}';
 // ---- 床の しるし：足もとの 影・輪 ----
@@ -138,7 +138,7 @@ export class Gfx{
  // 舞台を 読む（1度 読んだら とっておく）
  async stage(k){this.want=k;if(!this.ST)this.ST={};let s=this.ST[k];if(!s){const n='s'+k,big=Q.L>=2&&!(navigator.deviceMemory<4);const nm={generateMipmaps:false,minFilter:T.LinearFilter};const c=await(await fetch(A+n+'.json')).json();const sz=c.sizes||[c.w];const w=sz.find(v=>v<=(Q.L>=2?9999:Q.L?2560:1600))||sz[sz.length-1];const x=w===sz[0]?'':'_'+w;
    const[F,S,B,D,a,b,o,g,pa,pb,po,pg]=await Promise.all([this.tex(n+'_f'+x+'.webp',nm),this.tex(n+'_s'+x+'.webp',nm),this.tex(n+'_b'+x+'.webp',nm),this.tex(n+'_d'+x+'.webp',{generateMipmaps:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter}),this.tex('soft'+k+'_a.webp'),this.tex('soft'+k+'_n.webp'),this.tex('soft'+k+'_o.webp'),loadBin(A+'soft'+k+'.bin'),this.tex('press_a.webp'),this.tex('press_n.webp'),this.tex('press_o.webp'),loadBin(A+'press.bin')]);
-   s=this.ST[k]={c,F,S,B,D,soft:this.blocks(g,a,b,o,120),press:this.P||(this.P=this.blocks(pg,pa,pb,po,100))}}
+   s=this.ST[k]={c,F,S,B,D,soft:this.blocks(g,a,b,o,120),press:this.P||(this.P=this.blocks(pg,pa,pb,po,100))};s.press.mu.uAl.value=2.3}
   if(this.want!==k)return;if(this.cur){this.cur.soft.vis(0)}this.cur=s;s.soft.vis(1);s.soft.mu.uAl.value=s.c.al||1.35;const c=s.c;const p=this.plate.m.uniforms;p.tF.value=s.F;p.tS.value=s.S;p.tB.value=s.B;p.tH.value=s.D;TU.uSun.value.set(...c.sun).normalize();U.uSunE.value.set(...c.sunE);U.uAmb.value.set(...c.ambE);U.uEx.value=c.ex||1.45;U.uCl.value=c.cl??.4;if(c.toon){TU.uSunC.value.setRGB(...c.toon[0]);TU.uShC.value.setRGB(...c.toon[1])}
   const P=new T.Vector3(...c.pos),G=new T.Vector3(...c.tgt),cam=this.cam;cam.position.copy(P);cam.up.set(0,1,0);cam.updateMatrix();cam.updateMatrixWorld(true);cam.lookAt(G);cam.updateMatrix();cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();const f=G.clone().sub(P).normalize(),r=new T.Vector3().crossVectors(f,cam.up).normalize(),u=new T.Vector3().crossVectors(r,f);const t=Math.tan(c.fov*Math.PI/360);U.uP.value.copy(P);U.uF.value.copy(f);U.uR.value.copy(r);U.uUp.value.copy(u);U.uTn.value.set(t*c.aspect,t);const n=cam.near,q=cam.far;U.uPZ.value.set((q+n)/(q-n),-2*q*n/(q-n));this.P0.set(1/(t*c.aspect),0,0,0,0,1/t,0,0,0,0,-(q+n)/(q-n),-2*q*n/(q-n),0,0,-1,0);
   // 盤の わく（絵の中の 位置）
@@ -153,7 +153,7 @@ export class Gfx{
  dec(x,z,s,k,c,al){const d=this.dc;if(d.n>=d.N)return;const i=d.n++*4;d.a[i]=x;d.a[i+1]=z;d.a[i+2]=s;d.a[i+3]=k;d.c[i]=c?c[0]:0;d.c[i+1]=c?c[1]:0;d.c[i+2]=c?c[2]:0;d.c[i+3]=al}
  size(){const q=LV[Q.L],cw=this.cv.clientWidth||innerWidth,ch=this.cv.clientHeight||innerHeight;const dp=Math.min(devicePixelRatio||1,q.mx/Math.min(cw,ch))*Q.sc;const w=this.w=Math.max(2,Math.round(cw*dp)),h=this.h=Math.max(2,Math.round(ch*dp));this.dp=dp;this.r.setPixelRatio(1);this.r.setSize(w,h,false);for(const k of['rt','vt'])if(this[k])this[k].dispose();if(this.bl)this.bl.forEach(t=>t.dispose());const d=new T.DepthTexture(w,h,T.UnsignedIntType);this.rt=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:q.ms,depthTexture:d,minFilter:T.LinearFilter,magFilter:T.LinearFilter});const vw=Math.max(2,Math.round(w*q.vol)),vh=Math.max(2,Math.round(h*q.vol));this.vt=new T.WebGLRenderTarget(vw,vh,{type:T.HalfFloatType,depthBuffer:false});this.bl=[];let a=w>>1,b=h>>1;for(let i=0;i<q.bl;i++){this.bl.push(new T.WebGLRenderTarget(Math.max(a,2),Math.max(b,2),{type:T.HalfFloatType,depthBuffer:false}));a>>=1;b>>=1}TU.uPx.value=1/h;this.lay()}
  // 盤が HUD の 内がわに いっぱいに 入るように
- lay(){if(!this.bb)return;const{w,h,dp,bb}=this,i=this.in;const x0=i.l*dp,x1=w-i.r*dp,y0=i.t*dp,y1=h-i.b*dp;const A_=this.asp;let k=Math.min((x1-x0)/((bb[2]-bb[0])*A_),(y1-y0)/(bb[3]-bb[1]));if(w>h*1.05)k=Math.max(k,h*.503);const cx=(x0+x1)/2,cy=(y0+y1)/2;const sx=A_*k*2/w,sy=k*2/h;let ox=cx/w*2-1-(bb[0]+bb[2])/2*sx,oy=1-cy/h*2-(bb[1]+bb[3])/2*sy;if(sy>=1)oy=clamp(oy,1.004-sy,sy-1.004);if(sx>=1)ox=clamp(ox,1.004-sx,sx-1.004);this.L0=[sx,sy,ox,oy];this.lw=clamp(k/420,.55,2.6)}
+ lay(){if(!this.bb)return;const{w,h,dp,bb}=this,i=this.in;const x0=i.l*dp,x1=w-i.r*dp,y0=i.t*dp,y1=h-i.b*dp;const A_=this.asp;let k=Math.min((x1-x0)/((bb[2]-bb[0])*A_),(y1-y0)/(bb[3]-bb[1]));if(w>h*1.05||i.cv)k=Math.max(k,h*.503);const cx=(x0+x1)/2,cy=(y0+y1)/2;const sx=A_*k*2/w,sy=k*2/h;let ox=cx/w*2-1-(bb[0]+bb[2])/2*sx,oy=1-cy/h*2-(bb[1]+bb[3])/2*sy;if(sy>=1)oy=clamp(oy,1.004-sy,sy-1.004);if(sx>=1)ox=clamp(ox,1.004-sx,sx-1.004);this.L0=[sx,sy,ox,oy];this.lw=clamp(k/420,.55,2.6)}
  view(dt){const L=this.L0;if(!L)return;const z=this.zoom;z.k+=(z.to-z.k)*Math.min(1,dt*4.5);const v=this.V3||(this.V3=new T.Vector3());let[sx,sy,ox,oy]=L;if(z.k>.002){v.set(z.x,.5,z.y).applyMatrix4(this.cam.matrixWorldInverse).applyMatrix4(this.P0);const m=1+z.k*(z.m||.9);const nx=v.x*sx*m,ny=v.y*sy*m;ox=lerp(ox,-nx,Math.min(1,z.k));oy=lerp(oy,-ny+(z.oy||0),Math.min(1,z.k));sx*=m;sy*=m}
   this.shk=Math.max(0,this.shk-dt*1.9);const s=this.shk*this.shk*(this.noShake?0:1),t=now()/1000;const px=(Math.sin(t*71)+Math.sin(t*43+1))*.0075*s,py=(Math.sin(t*63+2)+Math.sin(t*37))*.010*s;ox+=px;oy+=py;const o=U.uS.value;const mv=this.post.m.uniforms.uMv.value;if(this.fr>2&&!this.cut)mv.set((ox-o.z)*.25,(oy-o.w)*.25).clampLength(0,.02);else mv.set(0,0);this.cut=0;o.set(sx,sy,ox,oy);const p=this.P0.elements,m=this.cam.projectionMatrix.elements;for(let i=0;i<16;i+=4){m[i]=p[i]*sx+p[i+3]*ox;m[i+1]=p[i+1]*sy+p[i+3]*oy;m[i+2]=p[i+2];m[i+3]=p[i+3]}this.cam.projectionMatrixInverse.copy(this.cam.projectionMatrix).invert()}
  // 世界 → 画面（CSSの px）

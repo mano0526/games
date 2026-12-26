@@ -1,7 +1,7 @@
 // 盤の上の 物を 絵にする（gfx.js に つけ足す）
 import * as T from 'three';
 import {Gfx,U,Q,hex,now} from './gfx.js';import {Rig} from './rig.js';import {TU,propMats,shMat} from './toon.js';
-import {W,H,TICK,FUSE,FLAME,KSTEP,SD_STEP,SD_TK,T_HARD,T_SOFT,T_PRESS,T_BURN,DX,DY,IT,ITBG,SPIRAL,CHARS,BELT_TK,clamp,lerp} from './data.js';
+import {halted} from './sim.js';import {W,H,TICK,FUSE,FLAME,KSTEP,SD_STEP,SD_TK,T_HARD,T_SOFT,T_PRESS,T_BURN,DX,DY,IT,ITBG,SPIRAL,CHARS,BELT_TK,clamp,lerp} from './data.js';
 const P=Gfx.prototype;const R=Math.random,YAW=[0,Math.PI,Math.PI/2,0,-Math.PI/2];
 export const TILT=-.40,CS=1.36;
 const INAME={1:'i_fire',2:'i_bomb',3:'i_speed',4:'i_kick',5:'i_pierce',6:'i_max',7:'i_glove',8:'i_remote',9:'i_line',10:'i_skull',11:'i_wall'};
@@ -17,7 +17,7 @@ P.smash=function(c,x0,y0,press){const S=press?this.cur.press:this.cur.soft,[v,r]
   const m=new T.Mesh(q,new T.ShaderMaterial({vertexShader:S.R0().vertexShader,fragmentShader:S.R0().fragmentShader,defines:{BRK:1,NP},uniforms:Object.assign({},S.mu,{uA:{value:uA},uB4:{value:uB},uC:{value:uC},uO:{value:new T.Vector3(vz(c),0,vy(c))},uRot:{value:0},uHot:{value:1}})}));m.frustumCulled=false;this.scene.add(m);this.brk.push({m,ps,uA,uB,t:0,c});
   const X=vz(c),Z=vy(c);for(let i=0;i<9;i++)this.chip(X+(R()-.5)*.6,.2+R()*.6,Z+(R()-.5)*.6);const D=this.cur.c.dust||[.62,.40,.27];for(let i=0;i<6;i++)this.parts.add({x:X+(R()-.5)*.7,y:.2+R()*.4,z:Z+(R()-.5)*.7,vx:dx*1.0+(R()-.5)*1.6,vy:.5+R()*.8,vz:dz*1.0+(R()-.5)*1.6,l:.65+R()*.5,s:.22,s1:.62+R()*.25,k:6,c:D,a:.50,dr:2.6,w:(R()-.5)*1.5,fi:.05})};
 P.chip=function(x,y,z,c){c=c||this.cur.c.chip||[.58,.27,.15];const k=.6+R()*.6;this.parts.add({x,y,z,vx:(R()-.5)*7,vy:2+R()*4.5,vz:(R()-.5)*7,l:.5+R()*.5,s:.025+R()*.045,k:4,c:c.map(v=>v*k),g:15,b:.35,w:(R()-.5)*20,fl:14,f:1,fo:4})};
-P.updBrk=function(dt){const q=new T.Quaternion(),ax=new T.Vector3();for(let j=this.brk.length-1;j>=0;j--){const b=this.brk[j];b.t+=dt;b.m.material.uniforms.uHot.value=Math.max(0,1-b.t*1.3);const fade=1-clamp((b.t-.75)/.45,0,1);if(fade<=0){this.endBrk(b);this.brk.splice(j,1);continue}b.ps.forEach((p,i)=>{p.vy-=16*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const fl=p.h*.9;if(p.y<fl){p.y=fl;if(p.vy<0)p.vy*=-.32;p.vx*=.72;p.vz*=.72;p.w.multiplyScalar(.62)}const w=p.w.length();if(w>.01){q.setFromAxisAngle(ax.copy(p.w).divideScalar(w),w*dt);p.q.premultiply(q)}b.uA[i].set(p.x,p.y,p.z,fade);b.uB[i].set(p.q.x,p.q.y,p.q.z,p.q.w)})}};
+P.updBrk=function(dt){const q=new T.Quaternion(),ax=new T.Vector3();for(let j=this.brk.length-1;j>=0;j--){const b=this.brk[j];b.t+=dt;b.m.material.uniforms.uHot.value=Math.max(0,1-b.t*1.9);const fade=1-clamp((b.t-.75)/.45,0,1);if(fade<=0){this.endBrk(b);this.brk.splice(j,1);continue}b.ps.forEach((p,i)=>{p.vy-=16*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const fl=p.h*.9;if(p.y<fl){p.y=fl;if(p.vy<0)p.vy*=-.32;p.vx*=.72;p.vz*=.72;p.w.multiplyScalar(.62)}const w=p.w.length();if(w>.01){q.setFromAxisAngle(ax.copy(p.w).divideScalar(w),w*dt);p.q.premultiply(q)}b.uA[i].set(p.x,p.y,p.z,fade);b.uB[i].set(p.q.x,p.q.y,p.q.z,p.q.w)})}};
 // ばくはつ
 P.boom=function(b,cells,arms){const t=now();this.booms.push({x:b.x,y:b.y,arms,t,p:b.p,sd:R()*9});const X=b.x-7,Z=b.y-6;const f=Math.max(...arms);const near=clamp(.42+f*.05,0,.75);this.shk=Math.min(1,this.shk+near);this.flash=Math.min(1,this.flash+.34);this.wave(X,Z,Math.min(5,1.6+f*.6));
   const P_=this.parts,n=Q.L>=2?1:.55;for(let i=0;i<26*n;i++){const a=R()*6.3,s=3+R()*8;P_.add({x:X,y:.4,z:Z,vx:Math.cos(a)*s,vy:2+R()*7,vz:Math.sin(a)*s,l:.35+R()*.5,s:.018+R()*.02,k:1,st:.045,c:[6,2.6+R()*1.5,.6],g:13,dr:1.4,b:.4})}
@@ -47,7 +47,7 @@ P.sync=function(v,dt,L){v.chars=L;const s=v.s,ft=v.ft,t=now()/1000,P_=this.parts
   S.begin();PR.begin();let oc=0;for(let c=0;c<W*H;c++){const g=s.g[c];const o=g===T_SOFT?255:0;if(this.occ[c*4]!==o){this.occ[c*4]=o;oc=1}
     if(g===T_SOFT){const[a,r]=this.vari(c);S.put(a,vz(c),vy(c),r,0,0)}else if(g===T_PRESS){const[a,r]=this.vari(c);if(this.pr[c]==null)this.pr[c]=t;const u=t-this.pr[c];PR.put(a,vz(c),vy(c),r,0,u<.22?Math.sin(u/.22*Math.PI)*.8*(1-u/.22):0)}}if(oc)this.tOcc.needsUpdate=true;
   // 落ちてくる 石（着く前から 影と 本体が 見える）
-  const k0=Math.floor((ft-SD_TK)/SD_STEP);for(let k=Math.max(0,k0);k<k0+6&&k<SPIRAL.length;k++){const c=SPIRAL[k];if(s.g[c]===T_PRESS||s.g[c]===T_HARD)continue;const u=(SD_TK+k*SD_STEP-ft)/46;if(u<0||u>1)continue;const[a,r]=this.vari(c);PR.put(a,vz(c),vy(c),r,u*u*9+u*1.5,0);this.dec(vz(c),vy(c),.62-.2*u,0,null,.75*(1-u*.8));this.dec(vz(c),vy(c),.66,1,[1.6,.25,.12],.8*(1-u)+.15)}
+  const k0=Math.floor((ft-SD_TK)/SD_STEP);if(!halted(s))for(let k=Math.max(0,k0);k<k0+6&&k<SPIRAL.length;k++){const c=SPIRAL[k];if(s.g[c]===T_PRESS||s.g[c]===T_HARD)continue;const u=(SD_TK+k*SD_STEP-ft)/46;if(u<0||u>1)continue;const[a,r]=this.vari(c);PR.put(a,vz(c),vy(c),r,u*u*9+u*1.5,0);this.dec(vz(c),vy(c),.62-.2*u,0,null,.75*(1-u*.8));this.dec(vz(c),vy(c),.66,1,[1.6,.25,.12],.8*(1-u)+.15)}
   S.end();PR.end();
   // ボム
   const dg=this.dg;let had=this.dgOn;const val=this.dv||(this.dv=new Float32Array(W*H*2));val.fill(0);let use=0;const seen=new Set();
@@ -74,7 +74,7 @@ P.sync=function(v,dt,L){v.chars=L;const s=v.s,ft=v.ft,t=now()/1000,P_=this.parts
 P.rig=function(q){let r=this.rigs.get(q.pid);if(!r||r.who!==q.who){if(r)r.free();r=new Rig(this.chars,q.who,Q.L<2);r.tilt=new T.Group();r.tilt.rotation.x=TILT;r.tilt.add(r.g);r.tilt.scale.setScalar(CS);this.scene.add(r.tilt);r.m.u.uZb.value=.55;r.top=new T.Vector3();this.rigs.set(q.pid,r);r.yaw=0;r.exb='n';r.bo=0}return r};
 P.chr=function(q,dt,t){const r=this.rig(q);if(q.al&&r.dd){r.dd=0;r.act=null;r.expr('happy',1.2);this.dead[q.pid]=0;r.tilt.visible=true}
   const X=q.x-7,Z=q.y-6;let y=0;const dead=!q.al;if(dead&&!q.gh){if(!r.dd){r.dd=.0001;r.play('die');r.expr('ko',99);r.dx=X;r.dz=Z}r.dd+=dt;const k=r.dd;r.tilt.position.set(r.dx,0,r.dz);const f=clamp((k-1.35)/.3,0,1);r.tilt.scale.setScalar(CS*(1-f));if(f>=1&&!r.gone){r.gone=1;for(let i=0;i<9;i++){const a=i/9*6.3;this.parts.add({x:r.dx,y:.35,z:r.dz,vx:Math.cos(a)*1.6,vy:.7,vz:Math.sin(a)*1.6,l:.55,s:.14,s1:.34,k:6,c:[.95,.95,1],a:.7,dr:3})}}if(!r.gone)this.dec(r.dx,r.dz,.44*(1-f),0,null,.5);r.tilt.visible=!r.gone;r.m.u.uFlash.value=k<.12?.9:0;r.m.u.uFlashC.value.setRGB(1.3,1.1,.8);r.g.rotation.y+=(YAW[3]-r.g.rotation.y)*Math.min(1,dt*10);r.update(dt,{});return}
-  r.gone=0;const tg=YAW[q.d]??0;let d=tg-r.g.rotation.y;d-=Math.round(d/6.2832)*6.2832;r.g.rotation.y+=d*Math.min(1,dt*18);
+  r.gone=0;const tg=q.win?0:YAW[q.d]??0;let d=tg-r.g.rotation.y;d-=Math.round(d/6.2832)*6.2832;r.g.rotation.y+=d*Math.min(1,dt*18);
   const mv=q.mv?1:0;if(q.win){r.g.rotation.y+=(0-r.g.rotation.y)*Math.min(1,dt*12)}
   const sp=q.gh?.75:1;r.tilt.scale.setScalar(CS*sp);r.tilt.position.set(X,y,Z);r.update(dt,{speed:mv&&!q.slip?1:mv*.3,cad:10+(q.spd||0)*1.1,carry:q.carry,slide:q.slip?1:0});
   // 足あとの 土ぼこり

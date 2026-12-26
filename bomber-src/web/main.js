@@ -1,6 +1,6 @@
 // 進行：読みこみ → 画面 → 試合。計算（sim・room）の 知らせを 絵と 音に する
 import {W,H,TICK,ROUND_TK,SD_TK,SD_STEP,FUSE,T_SOFT,IT,IT_NAME,CHARS,PCOL,STAGES,DX,DY,SPIRAL,clamp} from './data.js';
-import {S,G,HK,UI,DEV} from './state.js';import {gameTick,viewOf,curTick,charOf,colorOf,nameOf,openRoom,leaveRoom,hostStart,rp} from './room.js';import {dangerMap,addEv} from './sim.js';import {readDevs,devs,devOf} from './input.js';
+import {S,G,HK,UI,DEV} from './state.js';import {gameTick,viewOf,curTick,charOf,colorOf,nameOf,openRoom,memDB,leaveRoom,hostStart,rp} from './room.js';import {dangerMap,addEv} from './sim.js';import {readDevs,devs,devOf} from './input.js';
 import {Gfx,Q,hex,now} from './gfx.js';import './world.js';import {Front} from './front.js';import * as AUD from './audio.js';import {LINES,pick} from './lines.js';import {initUI,hud,nav,lobbyInput,say,big} from './ui.js';
 const cv=document.getElementById('c');const sfx=AUD.sfx;let g,fr;const pan=x=>(x-7)/9;
 export const ST={load:0};
@@ -44,10 +44,10 @@ const ko=(by,pid)=>{UI.ko&&UI.ko(by,pid)};ko.L=[];
 function chars(){const o=[];const s=G.sim,ft=G.ft;for(const pid of G.order){const v=viewOf(pid);if(!v)continue;const p=G.me[pid];const cx=Math.round(v.x),cy=Math.round(v.y),c=cy*W+cx;const danger=v.al&&!v.gh&&G.dm&&G.dm[c]<ft+42;o.push({pid,who:charOf(pid),x:v.x,y:v.y,d:v.d,mv:v.m,al:v.al&&!G.dead[pid],gh:v.gh,cu:v.cu,iv:v.iv,carry:s.bombs.some(b=>b.held===pid),slip:p?p.slip:0,ice:G.map.ice[c],spd:p?p.spd:2,col:colorOf(pid),me:!!mine(pid),danger,win:G.res&&G.res.w===pid})}return o}
 let lt=0,dmT=0;
 export function frame(ts,dtx){let dt=dtx??Math.min(.1,(ts-lt)/1000||0);lt=ts;readDevs();const play=G.active&&S.meta&&(S.meta.st==='game');
- if(play){if(!G.menu)for(const pid in S.local){const d=devOf(pid);if(d&&d.pst){UI.pause();break}}if(G.menuGuard&&performance.now()<G.menuGuard)for(const k in devs){devs[k].pa=false;devs[k].pbb=false}gameTick(dt)}
+ if(play){if(!G.menu)for(const pid in S.local){const d=devOf(pid);if(d&&d.pst){UI.pause();break}}if(G.menuGuard&&performance.now()<G.menuGuard)for(const k in devs){devs[k].pa=false;devs[k].pbb=false}if(S.db.hold)S.db.hold(UI.scr==='pause'||UI.scr==='game'&&document.hidden);gameTick(dt);if(S.db.frz&&S.db.frz())dt=0}
  if(UI.scr==='lobby')lobbyInput();if(UI.scr!=='game')nav();
  if(slow>0){slow-=dt;dt*=.35}
- if(G.sim&&G.active&&g.cur){G.ft=(S.db.now()-G.t0)/TICK;if((dmT-=dt)<0){dmT=.1;G.dm=dangerMap(G.sim)}g.sync({s:G.sim,ft:G.ft},dt===0?0:dt,g.V_=chars());
+ if(UI.stop===2)return;if(G.sim&&G.active&&g.cur){G.ft=(S.db.now()-G.t0)/TICK;if((dmT-=dt)<0){dmT=.1;G.dm=dangerMap(G.sim)}g.sync({s:G.sim,ft:G.ft},dt===0?0:dt,g.V_=chars());
   // せまってくる 前ぶれ
   if(!warned&&G.ft>SD_TK-150&&G.ft<SD_TK+50&&play){warned=1;big('石が ふってくる！','warn');sfx('siren');AUD.rate(1.12)}}
  if((hudT-=dt)<0){hudT=.1;hud()}UI.tick&&UI.tick(dt);if(UI.stop)return;g.draw(dt)}
@@ -60,5 +60,5 @@ async function boot(){const bar=document.getElementById('ldb');const p=k=>{bar.s
  if(qs.get('q')!=null){Q.L=+qs.get('q');Q.sc=1;UI.set.q=String(Q.L)}
  try{g=new Gfx(cv)}catch(e){document.getElementById('ldt').textContent='この端末では 3Dの 表示（WebGL2）が 使えません。';return}
  g.noShake=!UI.set.shake;g.noFlash=!UI.set.flash;try{await Promise.all([g.load().then(()=>p(.6)),document.fonts.load('40px "Mochiy Pop One"','あ勝'),document.fonts.load('800 20px "M PLUS Rounded 1c"','あ')]);await g.stage(1);p(.95)}catch(e){console.error(e);document.getElementById('ldt').textContent='読みこめませんでした。通信を 確かめて、開き直してください。';return}
- fr=new Front(g);UI.g=g;UI.fr=fr;UI.AUD=AUD;initUI();p(1);document.getElementById('ld').classList.add('off');if(!qs.get('manual')){requestAnimationFrame(loop)}else rafOn=0;UI.first();window.__b={S,G,UI,g,fr,Q,frame,openRoom,hostStart,leaveRoom,devs:()=>devs,curTick,viewOf,addEv,rp,AUD,ready:1}}
+ fr=new Front(g);UI.g=g;UI.fr=fr;UI.AUD=AUD;initUI();p(1);document.getElementById('ld').classList.add('off');if(!qs.get('manual')){requestAnimationFrame(loop)}else rafOn=0;UI.first();window.__b={S,G,UI,g,fr,Q,frame,openRoom,memDB,hostStart,leaveRoom,devs:()=>devs,curTick,viewOf,addEv,rp,AUD,ready:1}}
 boot();
