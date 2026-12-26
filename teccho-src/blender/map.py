@@ -131,7 +131,7 @@ def ground():
         PROP.append(('old_tyre',T(x,-15.12,-.62,0,0,0,1.55),None))
     dquad('line',(-14,-11.9,.002),(1,0,0),(0,1,0),14,.13,.004,14); dquad('line',(12,-11.9,.002),(1,0,0),(0,1,0),16,.13,.004,16)
     dquad('n7',(-1.2,-11,.002),(1,0,0),(0,1,0),1.6,1.9,.004,3); dquad('arrow',(1.2,2.2,.03),(0,1,0),(-1,0,0),2.2,1.1,.006,4)
-    for x0,x1 in((-40,7.15),(9.25,16.95),(18.95,40)): solid(((x0+x1)/2,-15.05,4),(x1-x0,.3,9),0,1)     # 海へは 落ちない（見えない かべ。船へ わたる 橋の 所だけ あける）
+    for x0,x1 in((-40,0.60),(2.50,7.15),(9.25,16.95),(18.95,25.00),(26.90,40)): solid(((x0+x1)/2,-15.05,4),(x1-x0,.3,9),0,1)     # 海へは 落ちない（見えない かべ。船へ わたる 橋の 所だけ あける）
 def bollard(x,y):
     t=np.linspace(0,1,14); pr=[(.21,0),(.21,.03),(.165,.045),(.14,.10),(.135,.26),(.15,.31),(.215,.345),(.235,.385),(.225,.43),(.16,.462),(.0,.47)]; V=[];U=[]
     for r,z in pr:
@@ -365,13 +365,23 @@ def fence(a,b):
     k=n; A,B=np.meshgrid(np.linspace(0,L,k*2+1),np.linspace(.08,2.65,5)); P=a+A[...,None]*d+B[...,None]*z3; i=(np.arange(4)[:,None]*(2*k+1)+np.arange(2*k)[None]).ravel(); F=np.concatenate([np.c_[i,i+1,i+2*k+2],np.c_[i,i+2*k+2,i+2*k+1]]); mesh('mesh',P.reshape(-1,3),F,np.stack([A,B],-1).reshape(-1,2))
 # ---- 船（貨物船の 船体）
 SHIPM='hull'; SHIPC=(1,1,1)
+def pan(o,u,v,Lu,Lv,mat,tint,n,holes=(),st=1.6):   # 穴の あいた 平らな面。holes＝(u0,u1,v0,v1)
+    o,u,v,n=[np.array(q,float) for q in(o,u,v,n)]; fl=np.dot(np.cross(u,v),n)<0; U=sorted({0,Lu,*[min(max(q,0),Lu) for h in holes for q in h[:2]]}); W=sorted({0,Lv,*[min(max(q,0),Lv) for h in holes for q in h[2:]]})
+    for a,b in zip(U[:-1],U[1:]):
+        for c,d in zip(W[:-1],W[1:]):
+            if any(h[0]-.001<=a and b<=h[1]+.001 and h[2]-.001<=c and d<=h[3]+.001 for h in holes) or b-a<.004 or d-c<.004: continue
+            A,V=np.meshgrid(np.linspace(a,b,max(2,int((b-a)/st)+2)),np.linspace(c,d,max(2,int((d-c)/st)+2))); P=o+A[...,None]*u+V[...,None]*v; patch(mat,P,np.stack([P@np.abs(u),P@np.abs(v)],-1),tint,0,np.broadcast_to(n,P.shape),(b-a,d-c),flip=bool(fl))
+SD=((-15.2,-13.7),(9.2,10.7)); SF,SC=2.6,6.10; SH=(-1.9,2.7,-2.0,2.0)   # 港の船：岸がわの 口（x）・中の 床と 天井・甲板の 穴
 def ship(x0,y0,yaw,gap=()):   # gap＝手すりを あける 所（岸がわ）。あれば 甲板に のれる
     with at(T(x0,y0,-1.6,yaw)):
         L,Bm,D=46,9.,6.4; S=np.linspace(0,1,34); Q=np.linspace(0,1,9)
         def pt(s,q,sd):
             wb=Bm/2*np.clip(1-max(0,(s-.72)/.28)**2.2,0,1)*np.clip(1-max(0,(.10-s)/.10)**2*.35,0,1); fl=(.62+.38*q**.55) if s<.72 else (.62+.38*q**.55)*(1-(s-.72)/.28*(1-q)*.9); sh=D*(1+.28*max(0,(s-.6)/.4)**2+.05*max(0,(.2-s)/.2)); return (-L/2+L*s+(q*2.2*max(0,(s-.8)/.2)),sd*wb*fl,q*sh)
         for sd in(-1,1):
-            P=np.array([[pt(s,q,sd) for s in S] for q in Q]); patch(SHIPM,P,np.stack([P[...,0],P[...,2]],-1),SHIPC,0,None,(30,6),flip=sd>0)
+            for a,b,cut in ([(0,1,0)] if sd<0 or not gap else [(p,q,c) for p,q,c in zip((0,*[(x+L/2)/L for h in SD for x in h]),(*[(x+L/2)/L for h in SD for x in h],1),(0,1,0,1,0))]):
+                sx=[a,*[t for t in S if a+.004<t<b-.004],b]
+                for qa,qb in(((0,1),) if not cut else ((0,SF/D),(4.95/D,1))):
+                    qs=[qa,*[t for t in Q if qa+.02<t<qb-.02],qb]; P=np.array([[pt(s,q,sd) for s in sx] for q in qs]); patch(SHIPM,P,np.stack([P[...,0],P[...,2]],-1),SHIPC,0,None,(max(.6,30*(b-a)),6*(qb-qa)),flip=sd>0)
             for q in(.55,.995): tube([np.array(pt(s,q,sd))+[0,sd*.03,0] for s in S],.07,'paint',(.12,.05,.04) if q<.9 else (.5,.5,.48),6)
             R=[np.array(pt(s,1,sd))*[1,.985,1] for s in S]
             G=[(R[0][0],R[-1][0])] if sd<0 or not gap else [(p,q) for p,q in zip((R[0][0],*[g[1] for g in gap]),(*[g[0] for g in gap],R[-1][0]))]; RX=np.array(R)
@@ -383,9 +393,11 @@ def ship(x0,y0,yaw,gap=()):   # gap＝手すりを あける 所（岸がわ）�
                 if gap: [seg(W_[j],W_[j]+z3*1.0,.024,'paint',(.6,.6,.58),6) for j in(0,-1)]
                 if gap:
                     for u,v in zip(W_,W_[1:]): c=(u+v)/2; d=v-u; solid((c[0],c[1],c[2]+.52),(np.hypot(d[0],d[1])+.02,.07,1.08),math.atan2(d[1],d[0]),3)
-        dk=np.array([[np.array(pt(s,1,sd))*[1,.98,1]-[0,0,.05] for s in S] for sd in(-1,0,1)]); patch('paint',dk,dk[...,:2],(.20,.10,.08),0,None,(24,6))
+        for a,b in(((0,1),) if not gap else ((0,(SH[0]+L/2)/L),((SH[0]+L/2)/L,(SH[1]+L/2)/L),((SH[1]+L/2)/L,1))):
+            sx=[a,*[t for t in S if a+.004<t<b-.004],b]; hole=gap and abs(a-(SH[0]+L/2)/L)<1e-6
+            for lo,hi in(((-1,1),) if not hole else ((-1,SH[2]/4.41),(SH[3]/4.41,1))): dk=np.array([[np.array(pt(s,1,1))*[1,.98*w,1]-[0,0,.05] for s in sx] for w in np.linspace(lo,hi,3)]); patch('paint',dk,dk[...,:2],(.20,.10,.08),0,None,(max(1,24*(b-a)),6))
         P=np.array([[pt(0,q,sd) for sd in(-1,-.5,0,.5,1)] for q in Q]); patch(SHIPM,P,P[...,1:],SHIPC,0,None,(5,5),flip=True)
-        if gap: shipdeck(D)
+        if gap: shipdeck(D); shiphold(D)
         dquad('ship',(15.2,-3.42,5.6),(.985,.17,0),(0,-.12,.99),6.5,1.4,.30,2)
         with at(T(-15.5,0,D)):   # 船橋
             box((0,0,1.4),(9,7.2,2.8),'paint',WHT,.04); box((.6,0,4.0),(6.6,6.6,2.5),'paint',WHT,.04); box((1.4,0,6.3),(4.6,7.6,2.3),'paint',WHT,.04); box((-2.2,0,7.2),(1.8,1.8,3.8),'paint',(.45,.10,.07),.05); tube([(1.5,0,7.4),(1.5,0,13)],.12,'paint',WHT,8); bar((1.5,-1.6,11),(1.5,1.6,11),.08,.08,'paint',WHT)
@@ -395,16 +407,21 @@ def ship(x0,y0,yaw,gap=()):   # gap＝手すりを あける 所（岸がわ）�
             for y in(-3.61,): 
                 for x in np.linspace(-3.4,3.4,5): box((x,y,1.7),(.4,.03,.4),'lampw' if x>0 else 'glass2',(1,.72,.42) if x>0 else (.05,.06,.07),.01,lm=False)
             for z,x0_,x1_ in((2.8,-4.5,4.5),(5.25,-2.7,3.9)): railing((x0_,-3.55,z),(x1_,-3.55,z),False)
-        for i,x in enumerate((-6,0,6.2)): box((x,0,D+.55),(5.4,5.6,1.1),'paint',(.22,.26,.24),.04)
+        for i,x in enumerate((-6,6.2) if gap else (-6,0,6.2)): box((x,0,D+.55),(5.4,5.6,1.1),'paint',(.22,.26,.24),.04)
         for x in(-3,9.8): tube([(x,0,D),(x,0,D+9)],[.22,.12],'paint',(.62,.5,.2),10); tube([(x,0,D+1.2),(x+5.6,1.0,D+6.5)],.09,'paint',(.62,.5,.2),8); seg((x,0,D+8.8),(x+5.6,1.0,D+6.5),.02,'steel',DK,5,div=3)
 def shipdeck(D):   # 甲板の 当たりと、かくれる物（船の 中の 座標）
-    solid((-4,0,D-3.6),(39,8.6,7.1)); 
+    solid((-4,0,(SF-.75)/2),(39,8.6,SF+.75)); zc=(SF+D)/2; h=D-.05-SF
+    solid((-20.25,0,zc),(6.5,8.6,h)); solid((13.35,0,zc),(4.3,7.8,h)); solid((-2.9,-3.95,zc),(28.2,.9,h))
+    for a,b in zip((-17.,*[q[1] for q in SD]),(*[q[0] for q in SD],11.2)): solid(((a+b)/2,3.95,zc),(b-a,.9,h))
+    for a,b in SD: solid(((a+b)/2,3.95,(4.95+D-.05)/2),(b-a,.9,D-.05-4.95))
+    t=D-.05-SC; zt=SC+t/2
+    solid(((-17.+SH[0])/2,0,zt),(SH[0]+17.,8.6,t)); solid(((SH[1]+11.2)/2,0,zt),(11.2-SH[1],8.6,t)); [solid(((SH[0]+SH[1])/2,(p+q)/2,zt),(SH[1]-SH[0],q-p,t)) for p,q in((-4.3,SH[2]),(SH[3],4.3))]
     e=lambda x:D*(1+.28*max(0,((x+23)/46-.6)/.4)**2)-.05
     X=[4.6,7.5,10,12.2,14.4]
     for a,b in zip(X,X[1:]): ramp((a,0,e(a)),(b,0,e(b)),8.6); solid(((a+b)/2,0,(e(a)+D-.4)/2-.1),(b-a,7.6,e(a)-D+.2)) if e(a)-D>.25 else None
     solid((-15.5,0,D+1.4),(9,7.2,2.8)); solid((-14.9,0,D+4),(6.6,6.6,2.5)); solid((-14.1,0,D+6.3),(4.6,7.6,2.3))
     for sy in(-1,1): box((-11.1,sy*4.0,D+.6),(.12,.86,1.2),'paint',WHT,.02); solid((-11.1,sy*4.0,D+2),(.12,.9,4))   # 船橋の 横は 行き止まり
-    for x in(-6,0,6.2): solid((x,0,D+.55 if x<5 else D+.6),(5.4,5.6,1.1 if x<5 else 1.2))
+    for x in(-6,6.2): solid((x,0,D+.55 if x<5 else D+.6),(5.4,5.6,1.1 if x<5 else 1.2))
     for x in(-3,9.8): solid((x,0,D+3),(.44,.44,6))
     box((14.2,0,e(14.2)+.62),(.14,6.9,1.3),'paint',(.5,.5,.48),.02); solid((14.2,0,D+3),(.14,8.6,5)); 
     for y in(-2.4,0,2.4): bar((14.3,y,e(14.2)+1.1),(15.0,y,e(14.9)),.08,.08,'paint',(.5,.5,.48))
@@ -414,6 +431,41 @@ def shipdeck(D):   # 甲板の 当たりと、かくれる物（船の 中の �
     for x,y,a in((2.95,-3.55,.1),(-9.3,2.9,.4)):
         with at(T(0,0,D)): pallets(x,y,a,6)
     for x,y in((9.0,2.6),(9.6,3.1),(-3.1,-3.6)): PROP.append(('barrel_03',STATE['M']@T(x,y,e(x) if x>5 else D,rng.random()*6),None)); solid((x,y,(e(x) if x>5 else D)+.46),(.55,.55,.93))
+def shiphold(D):   # 船の中（床は 岸より 1m 上）：西＝機関室、東＝船倉。まん中の 階段で 甲板へ
+    GR,BR_,W_=(.56,.60,.55),(.46,.24,.13),3.5; H=SC-SF; xm=-10.5; dr=(-.6,.7); st=.36
+    pan((-17,-W_,SF),(1,0,0),(0,1,0),28.2,2*W_,'plate',(.7,.66,.62),(0,0,1)); pan((-17,-W_,SC),(1,0,0),(0,1,0),28.2,2*W_,'paint',(.50,.52,.48),(0,0,-1),[(SH[0]+17,SH[1]+17,SH[2]+W_,SH[3]+W_)])
+    for a,b,c in((-17.,xm-.06,GR),(xm+.06,11.2,BR_)):
+        pan((a,-W_,SF),(1,0,0),z3,b-a,H,'paint',c,(0,1,0)); pan((a,W_,SF),(1,0,0),z3,b-a,H,'paint',c,(0,-1,0),[(p-a,q-a,0,4.95-SF) for p,q in SD if a<p<b]); pan((a,-W_,SF),(0,1,0),z3,2*W_,H,'paint',c,(1,0,0),[(dr[0]+W_,dr[1]+W_,0,2.05)] if a>-17 else []); pan((b,-W_,SF),(0,1,0),z3,2*W_,H,'paint',c,(-1,0,0),[(dr[0]+W_,dr[1]+W_,0,2.05)] if b<11 else [])
+    for a,b in((-W_,dr[0]),(dr[1],W_)): solid((xm,(a+b)/2,SF+H/2),(.13,b-a,H))
+    solid((xm,(dr[0]+dr[1])/2,SF+(2.05+H)/2),(.13,dr[1]-dr[0],H-2.05)); [bar((xm,y,SF),(xm,y,SF+2.05),.06,.17,'steel',(.36,.34,.30)) for y in dr]; bar((xm,dr[0],SF+2.05),(xm,dr[1],SF+2.05),.17,.06,'steel',(.36,.34,.30)); box((xm+.5,dr[0]-.05,SF+1.0),(.86,.05,1.92),'paint',(.20,.30,.30),.02)
+    for a,b in SD:   # 口の ふち（外板と 中の かべの あいだ）
+        n=lambda z:4.5*(.62+.38*(z/D)**.55)*(1 if a<0 else .985)-.02; Zs=(SF,3.2,3.8,4.4,4.95)
+        for x,s in((a,1.),(b,-1.)): P=np.array([[(x,W_-.02+(n(z)-W_+.02)*k,z) for k in(0,.5,1)] for z in Zs]); patch('paint',P,P[...,1:],BR_,0,np.broadcast_to(np.array([s,0,0]),P.shape),(.7,2.35),flip=s<0); tube([(x,n(z)-.01,z) for z in Zs],.055,'steel',(.28,.18,.12),8)
+        tube([(x,n(4.95)-.01,4.95) for x in np.linspace(a,b,4)],.06,'steel',(.28,.18,.12),8); pan((a,W_-.02,SF+.002),(1,0,0),(0,1,0),b-a,n(SF)-W_+.02,'plate',(.7,.66,.62),(0,0,1)); pan((a,W_-.02,4.94),(1,0,0),(0,1,0),b-a,n(4.95)-W_+.02,'paint',BR_,(0,0,-1))
+    for x in(-15.9,-13.0,-9.0,-6.4,-3.8,5.0,7.6,10.9): [bar((x,sd*(W_-.09),SF),(x,sd*(W_-.09),SC),.02,.17,'steel',(.36,.34,.30)) for sd in(-1,1)]; ibeam((x,-W_,SC-.1),(x,W_,SC-.1),.09,.19,'steel',(.36,.34,.30))
+    stairs((SH[1]-.05,1.,SF),(SH[0],1.,D-.05),1.2)
+    # 甲板の 穴の ふち（階段の 上がり口だけ あける）
+    zz=D-.05; hx=(SH[0]+SH[1])/2
+    for x in SH[:2]: box((x+(.03 if x>hx else -.03),0,zz-.12),(.06,4.0,.34),'steel',(.36,.34,.30),.006,lm=False)
+    for y in SH[2:]: box((hx,y+(.03 if y>0 else -.03),zz-.12),(SH[1]-SH[0]+.12,.06,.34),'steel',(.36,.34,.30),.006,lm=False); [box(((p+q)/2,y+(.05 if y>0 else -.05),D+.42),(q-p,.08,.84),'paint',(.22,.26,.24),.015,col=True) for p,q in(((SH[0]-.1,SH[1]+.1),) if y>0 else ((SH[0]-.1,.55),(2.05,SH[1]+.1)))]
+    box((SH[1]+.05,0,D+.42),(.08,4.0,.84),'paint',(.22,.26,.24),.015,col=True); box((SH[0]-.05,-.85,D+.42),(.08,2.24,.84),'paint',(.22,.26,.24),.015,col=True)
+    # 機関室：大きな エンジンと 配管
+    with at(T(-14.4,-1.9,SF)): box((0,0,.18),(3.4,1.5,.36),'steel',(.20,.20,.20),.02); box((0,0,.85),(3.0,1.1,1.0),'paint',(.20,.36,.30),.04); [box((-1.15+q*.58,0,1.50),(.42,.8,.34),'steel',(.40,.40,.38),.03) for q in range(5)]; tube([(-1.4,.0,1.85),(1.4,.0,1.85)],.13,'steel',(.42,.22,.12),14,cap=True); tube([(1.2,0,1.85),(1.2,0,3.45)],.13,'steel',(.42,.22,.12),14); solid((0,0,.9),(3.4,1.5,1.8)); tube([(1.7,0,.85),(1.95,0,.85)],.5,'steel',(.25,.24,.23),28,cap=True)
+    for r,z,c in((.06,5.55,(.42,.24,.12)),(.045,5.38,(.20,.34,.40)),(.035,5.25,(.55,.44,.12))): tube([(-16.9,-W_+.2,z),(-10.7,-W_+.2,z)],r,'paint',c,10); tube([(-10.3,-W_+.2,z),(11.1,-W_+.2,z)],r,'paint',c,10)
+    box((-16.65,1.0,SF+.9),(.6,1.8,1.8),'paint',(.20,.30,.30),.02,col=True); [box((-16.34,.45+q*.55,SF+1.3),(.02,.36,.36),'glass2',(.05,.06,.07),.004,lm=False) for q in range(3)]
+    crate(-11.4,2.5,SF,1.1,.12)
+    # 船倉：荷の 山（まっすぐ 見通せないように）
+    for x,y,z,s,a in((-7.9,-1.5,0,1.25,.1),(-7.8,-2.75,0,1.1,-.1),(-7.9,-2.0,1.25,1.0,.3),(-5.0,2.5,0,1.2,-.06),(-3.2,-2.7,0,1.25,.15),(-.05,-1.3,0,1.2,.04),(1.3,-1.3,0,1.25,0),(1.3,-1.3,1.25,1.1,.05),(4.6,2.6,0,1.25,.05),(4.5,1.3,0,1.1,.2),(4.6,2.3,1.25,1.0,-.2),(6.9,-1.6,0,1.25,-.1),(6.8,-2.8,0,1.15,.08),(9.6,-2.6,0,1.1,.3)): crate(x,y,SF+z,s,a)
+    pallets(-5.2,-1.0,.2,4) if 0 else None
+    for x,y in((-9.6,2.9),(-9.0,3.0),(.2,-2.9),(.9,-3.0)): PROP.append(('barrel_03',T(16+x,-22.5+y,-1.6+SF,x),None)); solid((x,y,SF+.46),(.55,.55,.93))
+    for x,y,w in((-14.4,.6,1.8),(-11.9,-1.0,1.2),(-7.0,.4,1.8),(-4.6,.2,1.4),(4.6,-.6,1.8),(8.6,.6,1.8)): box((x,y,SC-.04),(w+.08,.34,.06),'steel',DK,.006,lm=False); box((x,y,SC-.085),(w,.24,.03),'lampw',(1.,.84,.62),.004,lm=False)
+def shipramps():   # 岸から 船の 口へ：わたし板（0→1.0m）と 手すり
+    for a,b in SD:
+        x=16+(a+b)/2; w=1.35; y0,y1=-14.75,-18.55; z=SF-1.6; q=[(x-w/2,y0,.03),(x+w/2,y0,.03)]
+        n=9; P=np.array([[(x+sx*w/2,y0+(y1-y0)*t,.04+(z-.04)*t) for sx in(-1,0,1)] for t in np.linspace(0,1,n)]); patch('plank',P,P[...,[1,0]],(.8,.74,.66),0,None,(w,3.9)); patch('plank',P-[0,0,.07],P[...,[1,0]],(.5,.46,.42),0,None,None,flip=True)
+        ramp((x,y0,0.),(x,y1,z),w)
+        for sx in(-1,1): bar((x+sx*w/2,y0,-.0),(x+sx*w/2,y1,z-.04),.05,.12,'steel',(.36,.34,.30)); railing((x+sx*(w/2+.02),y0-.15,.05),(x+sx*(w/2+.02),y1+.45,z-.1))
+        for t in np.linspace(.08,.92,11): box((x,y0+(y1-y0)*t,.055+(z-.04)*t),(w-.1,.05,.03),'plank',(.6,.54,.48),.004,lm=False)
 def gangways():   # 岸から 船へ：東は 階段、西は はしご。橋で わたる（床 z=4.8）
     Z=4.8
     deck(16.9,19.0,-14.5,-13.0,Z,rail='wn'); stairs((25.4,-13.75,0),(19.0,-13.75,Z),1.25); deck(17.25,18.65,-18.35,-14.5,Z,rail='we')
@@ -481,7 +533,7 @@ def build():
         for s in(-1,1): seg((-4.45,s*1.1,.2),(-3.2,s*1.1,2.4),.015,'steel',DK,6)
         for i,(x,y) in enumerate(((-.4,-.98),(.35,-.98),(1.1,-.98),(-.02,-.98),(.72,-.98))): PROP.append(('cement_bag',T(9.4,-1.6,0,.12)@T(x,y,2.6+(.17 if i>2 else 0),1.57+rng.normal(0,.12)),None))
         solid((.35,-.98,2.8),(2.2,.5,.62))
-    ship(16,-22.5,0.0,gap=((-8.55,-7.05),(1.2,2.7))); gangways(); yards(); far()
+    ship(16,-22.5,0.0,gap=((-8.55,-7.05),(1.2,2.7))); gangways(); shipramps(); yards(); far()
     # 遮蔽物
     for x,y,a in((-1.9,-9.2,.25),(2.1,-8.4,-.15),(-11,-11.5,1.4),(5.2,-3.0,1.2)): PROP.append(('concrete_road_barrier',T(x,y,0,a),None)); solid((x,y,.41),(1.52,.6,.82),a)
     for x,y,a in((1.6,8.2,.1),(-2.0,5.2,.35),(16.5,1.6,-.2),(-21.5,-2.4,1.5)): PROP.append(('concrete_road_barrier_02',T(x,y,0,a),None)); solid((x,y,.55),(1.57,.44,1.1),a)
