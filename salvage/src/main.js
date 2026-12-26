@@ -37,7 +37,7 @@ function rehearse() {
 let want = -1; G.town = () => TWN; G.rec = () => REC; G.book = () => book(); function setPlace(S) { if (STG === S) return; STG = S; V.usePlace(S); if (!S.ink) { S.ink = new Ink(V.r, S.st, V.Q.ink); S.ink.thin = Q0 === 'low'; S.flg = new Flags(S.root, S.place.fl); if (S.lay.load) S.crane = new Crane(S.root, S.lay.crane); if (S.lay.belt) S.belt = new Belts(S.root, S.lay.belt); if (S.lay.light) S.light = new Light(S.root, S.lay.light); if (S.lay.vent) S.vent = new Vents(S.root); } U.uBmK.value = 0; INK = S.ink; U.uInk.value = INK.rt.texture; FLG = S.flg; lampM.position.set(...S.place.lamp); (TWN ||= new Town(V.sc)).place(S.place.tw); TWN.set(glow(lights())); }
 let WIN = null, wgo = null; const skip = () => { if (wgo && WIN.on && WIN.t > .5) wgo(); if (cut && cut.tw && cut.t > .7 && cut.t < cut.T - .1) { TWN.set(cut.tw[1]); cut.tw[0] = cut.tw[1]; cut.t = cut.T; } }; addEventListener('keydown', skip); addEventListener('pointerdown', skip); // 町の場面は 何か おせば とばせる
 let TWN = null; const lights = () => REC.e ??= Object.entries(REC.best || {}).reduce((a, [k, v]) => a + (k[0] === 'L' ? v : 0), 0); // 前から 遊んでいる人は 最高記録の分から
-async function toPlace(id) { want = id; const S = await loadStage(V, id); if (want !== id) return false; setPlace(S); return true; }
+async function toPlace(id) { want = id; const S = await loadStage(V, id); if (want !== id) return false; const nw = STG !== S && !S.rh; setPlace(S); if (nw && SCH) { S.rh = 1; rehearse(); } return true; }
 const put = (i, k, h, _z, a = 0) => { const q = SQ[i], n = k + ',' + h + ',' + a; if (q.wk !== n) { q.wk = n; wear(q, k, h, a | 0); } }; G.wk = i => SQ[i].wk; G.put = put; G.mv = i => SQ[i].mv; // 上着と かぶりもの
 // ぬしが しずむ所を 見せる（2.5秒）：横から よって、体が はじけ、さいごに 海へ
 function sinkCut(p, yw = null) {
