@@ -19,6 +19,8 @@ export class Show{
  lit(i){this.S.seat.forEach((s,j)=>{if(s.man)s.man.litT=i<0?1:j===i?1.12:this.v?.P[j].fold?.55:.86});this.H.turn(i)}
  // ---- ポーカー
  async e_hand(n,d,ante){const S=this.S,ho=this.kind==='hold';this.H.newHand(n,this.v);S.look('table');this.lit(-1);S.seat.forEach(s=>s.man?.face('n'));await S.sweepCards();if(n>1&&ante!==this.la)this.H.toast(ho?`始めの 賭けが ${ante/2}・${ante} に 上がった`:`参加料が ${ante} に 上がった`);this.la=ante;const b=S.button(d);await S.shuffle();await b;if(n===1){const L=this.who.map((w,i)=>i).filter(i=>i!==this.me);const i=L[Math.random()*L.length|0];this.react(i,'hi',1,2.4)}}
+ // 勝ち頭の ご祝儀：いちばん 勝っている人が 山へ 足す
+ async e_gift(i,v){const S=this.S;await S.chip(S.seat[i].st,S.pot,v,{d:.05,h:.09,t:.42});this.au.play('chip',{v:.9});this.H.toast(i===this.me?`あなたが 勝ち頭。ご祝儀 ${num(v)}枚を 山へ`:`勝ち頭 ${this.name(i)}の ご祝儀 ${num(v)}枚`);if(!this.gfs&&i===this.me){this.gfs=1;this.H.big('勝ち頭','ご祝儀は、この局に 勝った人が もらえる')}}
  async e_ante(P){await Promise.all(P.map((v,i)=>v>0&&this.S.chip(this.S.seat[i].st,this.S.pot,v,{d:i*.06,h:.05,t:.32})))}
  async e_deal(L){const S=this.S,J=[],c=this.v.P[this.me].cards||[];for(let r=0;r<5;r++)L.forEach((i,k)=>J.push(S.deal1(i,r,i===this.me?c[r]:-1,(r*L.length+k)*.052)));S.look(L.includes(this.me)?'hand':'table');await Promise.all(J);this.H.hand(this.v)}
  async e_open(ph){if(ph==='hold')return;await this.S.gather();this.H.phase(ph==='bet2'&&this.v.rd<this.v.dr?'betm':ph)}

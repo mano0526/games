@@ -1,5 +1,5 @@
 // きまり：えらべる 値と、まとめて 変える「おすすめ」。試合の中では G.law.〜 で 見る
-export const LAW0={hp:1,hd:0,ff:0,gv:1,gn:'',nd:1,rg:0,rs:0,sp:1,wx:0,am:0,mv:1,ad:1,ui:0,sz:0};
+export const LAW0={hp:1,hd:0,ff:0,gv:1,gn:'',nd:1,rg:0,rs:0,sp:1,wx:0,am:0,mv:1,ad:1,ui:0,sz:0,hr:0};
 export const LAWS=[
  ['hp','1発の 重さ',[1,1.8,.6],['ふつう','重い','軽い'],'重い：突撃銃なら 胴に 2〜3発。軽い：長い 撃ち合いになる。'],
  ['hd','当たる所',[0,1],['ぜんぶ','頭だけ'],'頭だけ：銃は 頭に 当てないと 効かない。爆発と なぐるのは 効く。'],
@@ -18,8 +18,10 @@ export const LAWS=[
 ];
 // 広さ：「場所と 人数」の 札に 出す
 export const LSZ=['sz','広さ',[0,1],['人数に 合わせる','ぜんぶ 使う'],'人数に 合わせる：人が 少ない時は 壁で ふさいで せまくする。早く 出会える。'];
+// 役割戦（わざ・ダウンあり）。題名の「役割戦」から 入る時だけ 1
+export const LHR=['hr','役割戦',[0,1],['なし','あり'],''];
 export const PRES=[['ふつう',{},'いつもの きまり。'],['競技',{sp:0,rs:3,ff:1},'支援なし・待ちあり・味方にも 当たる。腕と 連携だけの 勝負。'],['一撃',{hp:1.8,rg:1,nd:0},'1発が 重く、傷は もどらない。先に 見つけた方が 強い。'],['頭だけ',{hd:1,rg:2},'頭に 当てた時だけ 効く。ねらいの 練習にも。'],['銃くじ',{gn:'rnd',rg:2},'出るたびに 銃が 変わる。何でも 使いこなせ。'],['月の上',{gv:.42,gn:'sg'},'高く とんで、空中で 散弾を 撃ち合う。'],['花火',{nd:2,hp:.6},'投げ物だらけ。物かげも 安全ではない。'],['韋駄天',{mv:1.25,am:2,rg:2},'足が 速く、弾は なくならない。止まったら 負け。'],['西部劇',{gn:'pi',ad:0,hp:1.8,nd:0,sp:0},'拳銃だけ・腰だめだけ。先に 当てた方が 勝つ。'],['硬派',{ui:1,hp:1.8,rg:1,am:1,sp:0},'表示なし・弾は 少し・傷は もどらない。足音が たより。']];
-export const lawNow=l=>{const o={...LAW0};if(l&&typeof l==='object')for(const [k,,v] of [...LAWS,LSZ])if(v.includes(l[k]))o[k]=l[k];return o};
-export const presOf=l=>{const a=lawNow(l);return PRES.findIndex(p=>{const b=lawNow(p[1]);return Object.keys(LAW0).every(k=>k==='sz'||a[k]===b[k])})};
+export const lawNow=l=>{const o={...LAW0};if(l&&typeof l==='object')for(const [k,,v] of [...LAWS,LSZ,LHR])if(v.includes(l[k]))o[k]=l[k];return o};
+export const presOf=l=>{const a=lawNow(l);return PRES.findIndex(p=>{const b=lawNow(p[1]);return Object.keys(LAW0).every(k=>k==='sz'||k==='hr'||a[k]===b[k])})};
 // 変わっている所だけを 短い言葉で
 export const lawTx=l=>{const a=lawNow(l),i=presOf(a);if(i===0)return '';if(i>0)return 'きまり：'+PRES[i][0];return LAWS.filter(([k])=>a[k]!==LAW0[k]).map(([k,n,v,t])=>n.replace(/ /g,'')+' '+t[v.indexOf(a[k])]).join('・')};

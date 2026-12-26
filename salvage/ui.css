@@ -307,3 +307,6 @@ body:has(#boss:not([hidden])):has(#les.tu:not([hidden])){& #les.tu{top:calc(6.2*
 @media (orientation:landscape){.kcg.c5 span b,.kcg.c5 span i{font-size:calc(1.2*var(--s))!important;margin-left:.2em!important}.kcg.c5 span{font-size:calc(1.2*var(--s))!important;white-space:nowrap}.kcg.c5 svg{width:calc(3*var(--s));height:calc(3*var(--s))}}
 #mk .atk{z-index:5}
 #mk .hlp.cry svg{animation:sosp .28s infinite alternate}@keyframes sosp{from{transform:scale(1)}to{transform:scale(1.45)}}
+
+.mn .nw{width:auto;height:auto;margin:0;position:absolute;left:calc(1.35*var(--s));top:50%;transform:translateY(-50%);font:400 calc(1.2*var(--s))/1 Dela;background:#ff6a48;color:#fff;padding:.25em .35em;border-radius:.3em}.unw.nx{display:block!important;margin:calc(.4*var(--s)) 0;color:#cdb890;font-size:calc(1.6*var(--s))}.unw.nx b{color:#ffd58a}
+@media (orientation:landscape){.lsg{gap:calc(.55*var(--s)) calc(.7*var(--s))!important}.lsg .b{padding:calc(.5*var(--s)) calc(.8*var(--s))!important;grid-template-columns:calc(3.9*var(--s)) 1fr!important}.lsg svg{grid-row:1!important}}

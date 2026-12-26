@@ -1,0 +1,4 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#6b7494"><script type=module>
+import{figure,POSE}from'../web/body.js';const q=new URLSearchParams(location.search),who=(q.get('w')||'naru,hibiki,shizu').split(','),ps=(q.get('p')||'idle').split(','),s=+(q.get('s')||.4),W=(+(q.get('wd')||900))*s,H=1560*s,c=document.createElement('canvas');c.width=W*ps.length;c.height=H*who.length;document.body.append(c);const g=c.getContext('2d');
+who.forEach((w,j)=>ps.forEach((p,i)=>{g.save();g.translate(W*i+W*.45,H*j+340*s);g.scale(s,s);const x={hurt:'pain',hit:'mad',wind:'angry',win:'happy',cast:'sing',guard:'angry',down:'close'}[p]||'n';try{figure(g,w,POSE[p],.4,x)}catch(e){document.title='ERR '+e.stack}g.restore()}));if(!document.title)document.title='ok'
+</script>
