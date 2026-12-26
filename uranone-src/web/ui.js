@@ -14,7 +14,7 @@ export function wrap(c,s,w,z){c.font=`${z}px ${F}`;const L=[];for(const para of 
 export const WHO={naru:['ナル',P.NARU,'v_naru','#8fb4ff'],naru2:['ナル',P.NARU2,'v_naru','#8fb4ff'],hibiki:['ヒビキ',P.HIBIKI,'v_hibiki','#ffab66'],hibiki2:['ヒビキ',P.HIBIKI2,'v_hibiki','#ffab66'],shizu:['シズ',P.SHIZU,'v_shizu','#c9b8ff'],mom:['お母さん',P.MOM,'v_mom','#ffb8a0'],uta:['？？？',P.UTA,'v_uta','#bfe8ff'],
  baker:['ミナトさん',null,'v_man','#ffd98a'],granny:['スズばあちゃん',null,'v_old','#d8b8ff'],sensei:['アカネ先生',null,'v_mom','#9fe0c8'],kid:['ケンタ',null,'v_kid','#ffe07a'],girl:['ユイ',null,'v_kid','#ffb0c8'],gramps:['カモメのおじさん',null,'v_old','#a8d0f0'],cop:['駐在さん',null,'v_man','#a8c0ff'],
  hazure:['ハズレン','hazure','v_kid','#b8a8ff'],hokori:['ホコリィ','hokori','v_kid','#d8d0ea'],kyufu:['キュウフ','kyufu','v_dark','#c8dcff'],gabyo:['ガビョウ兵','gabyo','v_man','#ffd15a'],hebi:['ゴセンヘビ','hebi','v_dark','#d8c8ff'],harigane:['ハリガネ','harigane','v_man','#c8d8f4'],kurofuta:['クロフタ','kurofuta','v_boss','#ffb070'],ban:['忘れもの番','ban','v_boss','#a8f0dc'],shop:['ワスレナ屋','kyufu','v_old','#c8dcff'],nar:[null,null,'v_nar','#fff'],voice:['？？？',null,'v_boss','#ffb070']};
-const FB={hazure:[.8,.9],hokori:[.72,.8],kyufu:[.66,1.32],gabyo:[.8,1.8],hebi:[.7,2.1],harigane:[.78,3.1],kurofuta:[.6,2.98],ban:[.72,3.25],shop:[.66,1.32]};
+const FB={hazure:[.8,.9],hokori:[.72,.8],kyufu:[.66,1.32],gabyo:[.8,1.8],hebi:[.7,2.1],harigane:[.78,3.1],kurofuta:[.6,2.98],ban:[.7,3.6],shop:[.66,1.32]};
 // 会話：D＝いま 出ている 台詞
 export let D=null;let fast=0;
 const parse=s=>{const o=[];let col=null,sh=0;for(let i=0;i<s.length;i++){const ch=s[i];if(ch==='{'){const m={r:COL.red,g:COL.gold,t:COL.teal,v:COL.vio,s:'sh'}[s[++i]];if(m==='sh')sh=1;else col=m;continue}if(ch==='}'){col=null;sh=0;continue}o.push({ch,col,sh})}return o};
