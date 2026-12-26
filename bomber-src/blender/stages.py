@@ -215,7 +215,7 @@ if NO==6:# ---- からくり工場 ----
     for s_ in(-1,1):
         for k,(x,z) in enumerate(((12.4,.5),(13.0,1.3),(13.8,.6),(14.6,1.6))):stick('pi',(s_*x,-12,z),(s_*x,16,z),.22+.05*(k%2),pp[(k+1)%3],20);[lathe('fl',[(.0,0),(.38,0),(.38,.12),(0,.12)],pp[(k+1)%3],20,loc=(s_*x,q+k*.5,z),rot=(math.pi/2,0,0)) for q in np.arange(-10,14,3.2)]
     ok=lambda x,y:abs(x)<9.6 and y>-8.2 and y<8.1;far(7,lambda x,y:put('barrel_03',x,y,.95),ok=ok);far(5,lambda x,y:put('old_tyre',x,y,1.2),ok=ok);far(3,lambda x,y:group('metal_tool_chest',x,y,1.0,R().uniform(0,6)),ok=ok);far(4,lambda x,y:put('propane_tank',x,y,1.0),ok=ok);far(5,lambda x,y:put('wooden_crate_02',x,y,1.2,pick='_crate'),ok=ok)
-    lw=plain('lw',(1,.7,.35),.4,emit=(1,.58,.22),es=8)
+    lw=plain('lw',(1,.7,.35),.4,emit=(1,.50,.16),es=1.7)
     for x,y in((-8.8,6.9),(8.8,6.9),(-8.8,-6.9),(8.8,-6.9),(0,8.2)):stick('lp',(x,y,0),(x,y,2.0),.05,stl,10);lathe('lb',[(0,0),(.13,.02),(.16,.12),(.10,.24),(0,.27)],lw,18,loc=(x,y,2.0));l=link(bpy.data.objects.new('l',bpy.data.lights.new('l','POINT')));l.data.energy=45;l.data.color=(1,.62,.30);l.data.shadow_soft_size=.2;l.location=(x,y,2.6)
     world('kloofendal_43d_clear_puresky',.42,70,(1.0,.98,1.0));sun(sun_,4.2,(1,.83,.60),1.6)
 c=camera(RX);c['sun']=[sun_[0],sun_[2],-sun_[1]];json.dump(c,open(OUT+'.json','w'));print('物',len(bpy.data.objects))

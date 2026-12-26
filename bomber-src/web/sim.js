@@ -111,7 +111,8 @@ export function stepMe(pid,p,inp,dt){const s=G.sim;if(!p.al)return;
   else for(const w of G.map.warps){let to=null;if(w[0]===cc.x&&w[1]===cc.y&&Math.abs(p.x-cc.x)<.2&&Math.abs(p.y-cc.y)<.2)to=[w[2],w[3]];else if(w[2]===cc.x&&w[3]===cc.y&&Math.abs(p.x-cc.x)<.2&&Math.abs(p.y-cc.y)<.2)to=[w[0],w[1]];
     if(to&&!bombAt(s,to[1]*W+to[0])){p.x=to[0];p.y=to[1];p.wcd=1;HK.ev('warp',{pid,x0:cc.x,y0:cc.y,x1:to[0],y1:to[1]});break;}}
   // アイテム
-  if(s.g[c]===0&&s.it[c]){const k=s.it[c];s.it[c]=0;sendEv({k:'g',x:cc.x,y:cc.y});giveItem(p,k);HK.ev('get',{pid,k,x:cc.x,y:cc.y});}
+  // 盤から 消すのは できごとの 時刻に（ここで 直接 消すと、その間に 火が来た時 端末ごとに 火の のび方が ちがってしまう）
+  if(s.g[c]===0&&s.it[c]&&!(G.got[c]>s.tick)){const k=s.it[c];G.got[c]=Math.max(s.tick,curTick()+1)+1;sendEv({k:'g',x:cc.x,y:cc.y});giveItem(p,k);HK.ev('get',{pid,k,x:cc.x,y:cc.y});}
   // ボム
   const cu=p.curse?p.curse.k:-1;const fire=cu===5?1:p.fire;if(cu===2)inp.bomb=true;if(cu===3)inp.bomb=false;
   if(inp.bomb){const here=bombAt(s,c);

@@ -35,7 +35,7 @@ export function onMeta(v){S.meta=v;if(v)S.seenMeta=true;
     if(v.rd&&v.rd.ph==='res'&&(!G.res||G.res.n!==v.rd.n)){G.res={n:v.rd.n,w:v.rd.w,t:performance.now()};HK.ev('res',{w:v.rd.w});}
     if(v.st==='end'&&UI.scr!=='end')UI.end();}}
 export function startRound(v){const rd=v.rd;setTime(v.time||2);G.n=rd.n;G.t0=rd.t0;G.seed=rd.seed;G.map=buildMap(v.stage,rd.seed);G.map.hasBelt=G.map.belt.some(k=>k);G.stage=v.stage;G.bg=null;G.res=null;
-  G.EV=[];G.EVID=new Set();G.sim=newSim(G.map);G.snaps=[snap(G.sim)];G.boomed=new Set();G.dead={};G.parts=[];G.fx=[];G.seq=0;G.cnt=-1;G.endAt=0;G.order=v.order.slice();
+  G.got={};G.EV=[];G.EVID=new Set();G.sim=newSim(G.map);G.snaps=[snap(G.sim)];G.boomed=new Set();G.dead={};G.parts=[];G.fx=[];G.seq=0;G.cnt=-1;G.endAt=0;G.order=v.order.slice();
   G.oidx={};v.order.forEach((p,i)=>G.oidx[p]=i);S.buf={};S.states={};
   G.me={};const rich=STAGES[v.stage]&&STAGES[v.stage].rich;v.order.forEach((pid,i)=>{if(!owns(pid))return;const[sx,sy]=SPAWN[v.order.length===2&&i===1?1:i];
     G.me[pid]={x:sx,y:sy,al:1,gh:0,base:rich?3:2,bcap:rich?3:1,fire:rich?3:2,cap:rich?3:1,spd:0,kick:0,pc:0,glove:0,remote:0,line:0,wall:0,carry:0,curse:null,inv:0,dir:3,an:0,mv:0,pass:new Set(),wcd:0,sent:'',cpu:pid[0]==='c'?{t:0,path:null,goal:null,lv:v.lv}:null,gp:0,gcd:0,kills:0};});
@@ -52,16 +52,16 @@ export function hostStart(){const db=S.db,m=S.meta;const humans=Object.entries(S
   const stage=m.rand?Math.floor(Math.random()*STAGES.length):m.stage;
   db.update(rp('m'),{st:'game',order,wins,kills,win:null,stage,rd:{n:1,ph:'play',seed:Math.floor(Math.random()*1e9),t0:db.now()+3500}});
   if(S.pub)S.pub.update({st:'game'});}
-export function hostStep(){const db=S.db,m=S.meta;if(!m||m.st!=='game'||!m.rd)return;const rd=m.rd,now=db.now();
+export function hostStep(){const db=S.db,m=S.meta;if(!m||m.st!=='game'||!m.rd)return;const rd=m.rd,now=db.now();const mk=rd.seed+rd.ph;if(G.hw===mk)return;// 同じ 場面で 2回 書かない（次の ラウンドの 種が 食い違う）
   if(rd.ph==='play'){const tk=curTick();if(tk<0||rd.n!==G.n)return;
     // ぬけた人は やられたことにする
     for(const pid of m.order){if(pid[0]==='c'||G.dead[pid])continue;if(!S.players[pid]){const id='x'+pid.replace(/[^A-Za-z0-9-]/g,'');if(!G.EVID.has(id)){const e={k:'d',pid,by:'',tk:G.sim.tick};db.set(rp('e/'+G.n+'/'+id),e);e.id=id;addEv(e);}}}
     const alive=m.order.filter(p=>!G.dead[p]);
-    if(alive.length<=1||tk>=ROUND_TK){if(!G.endAt)G.endAt=now+(alive.length?450:900);if(now>=G.endAt){const w=alive.length===1?alive[0]:null;
+    if(alive.length<=1||tk>=ROUND_TK){if(!G.endAt)G.endAt=now+(alive.length?450:900);if(now>=G.endAt){G.hw=mk;const w=alive.length===1?alive[0]:null;
         const wins=Object.assign({},m.wins);if(w)wins[w]=(wins[w]||0)+1;const kills=Object.assign({},m.kills||{});for(const pid in G.dead){const by=G.dead[pid].by;if(by&&by!==pid&&kills[by]!=null)kills[by]++;}
         db.update(rp('m'),{wins,kills,rd:{n:rd.n,ph:'res',w,seed:rd.seed,t0:rd.t0,t1:now}});}}
     else G.endAt=0;}
-  else if(rd.ph==='res'){if(now-rd.t1>4200){let best=null;for(const p of m.order)if((m.wins[p]||0)>=m.target)best=p;
+  else if(rd.ph==='res'){if(now-rd.t1>4200){G.hw=mk;let best=null;for(const p of m.order)if((m.wins[p]||0)>=m.target)best=p;
       if(best){db.update(rp('m'),{st:'end',win:best});if(S.pub)S.pub.update({st:'end'});return;}
       db.update(rp('m'),{rd:{n:rd.n+1,ph:'play',seed:Math.floor(Math.random()*1e9),t0:now+3500}});}}}
 export let acc=0;

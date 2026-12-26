@@ -7,7 +7,7 @@ I,O=sys.argv[1:3];WS=[int(v) for v in sys.argv[3].split(',')] if len(sys.argv)>3
 c=json.load(open(I+'.json'));A=rd(I+'_full.exr');B=rd(I+'_sun.exr');F=A['Combined'];Sn=B['Combined'];al=A.get('DiffCol',A.get('Diffuse Color'));z=[A[k] for k in A if k in('Depth','Z')][0][...,0];em=A.get('Emission',0*F)
 Sn=np.maximum(Sn-em,0);Sn=np.minimum(Sn,F*1.02);h,w=z.shape
 # 奥行き → 世界の位置 → 盤からの はなれ
-P=np.array(c['pos']);T=np.array(c['tgt']);f=T-P;f/=np.linalg.norm(f);r=np.cross(f,[0,1,0]);r/=np.linalg.norm(r);u=np.cross(r,f);t=np.tan(np.radians(c['fov'])/2);y,x=np.mgrid[0:h,0:w];nx=(x+.5)/w*2-1;ny=1-(y+.5)/h*2;dv=f+nx[...,None]*t*w/h*r+ny[...,None]*t*u;dv/=np.linalg.norm(dv,axis=-1,keepdims=True)
+P=np.array(c['pos']);T=np.array(c['tgt']);f=T-P;f/=np.linalg.norm(f);r=np.cross(f,[0,1,0]);r/=np.linalg.norm(r);u=np.cross(r,f);t=np.tan(np.radians(c['fov'])/2);y,x=np.mgrid[0:h,0:w];nx=(x+.5)/w*2-1;ny=1-(y+.5)/h*2;dv=f+nx[...,None]*t*w/h*r+ny[...,None]*t*u # Cycles の Depth は カメラの 面からの きょり（ななめの きょりでは ない）。だから dv は 長さ1に しない
 W=P+dv*z[...,None];o=np.hypot(np.maximum(np.abs(W[...,0])-7.7,0),np.maximum(np.abs(W[...,2])-6.7,0));vz=(W-P)@f
 # まわりは ゆるく ぼかす（盤が 主役に なる。模型を のぞいた時の 見え方）
 bl=np.clip((o-.5)/5.5,0,1);bl=cv2.GaussianBlur(bl.astype(np.float32),(0,0),w/300);sg=w/2560*5.0

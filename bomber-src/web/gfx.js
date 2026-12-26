@@ -8,7 +8,7 @@ const now=()=>performance.now();
 const LV=[{mx:900,ms:0,vol:.4,st:9,bl:4,sh:1024},{mx:1080,ms:4,vol:.5,st:12,bl:5,sh:1536},{mx:1440,ms:4,vol:.5,st:16,bl:6,sh:2048},{mx:2160,ms:4,vol:.5,st:18,bl:6,sh:2048}];
 const hex=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]};
 // 舞台ごとの 調子：al こわせるブロックの明るさ・ex 明るさ・cl 雲の影・toon キャラの 光と影の色・dust/chip くだけた時の 色
-const LOOK={1:{},2:{dust:[.72,.56,.36],chip:[.70,.45,.22],toon:[[1.05,1.0,.92],[.66,.60,.76]]},3:{cl:.12,dust:[.42,.42,.46],chip:[.62,.52,.38],toon:[[.80,.90,1.10],[.36,.42,.72]]},4:{walls:[[4,3],[10,3],[4,9],[10,9]],cl:.15,dust:[.80,.84,.92],chip:[.60,.38,.20],toon:[[1.04,1.0,.94],[.62,.70,.95]]},5:{cl:0,dust:[.60,.46,.36],chip:[.72,.50,.28],toon:[[1.05,.92,.80],[.52,.44,.72]]},6:{cl:0,dust:[.52,.46,.40],chip:[.68,.46,.24],toon:[[1.03,.98,.90],[.56,.56,.72]]}};
+const LOOK={1:{},2:{dust:[.72,.56,.36],chip:[.70,.45,.22],toon:[[1.05,1.0,.92],[.66,.60,.76]]},3:{cl:.12,dust:[.42,.42,.46],chip:[.62,.52,.38],toon:[[.80,.90,1.10],[.36,.42,.72]]},4:{ex:1.62,walls:[[4,3],[10,3],[4,9],[10,9]],cl:.15,dust:[.80,.84,.92],chip:[.60,.38,.20],toon:[[1.04,1.0,.94],[.62,.70,.95]]},5:{cl:0,dust:[.60,.46,.36],chip:[.72,.50,.28],toon:[[1.05,.92,.80],[.52,.44,.72]]},6:{ex:1.75,cl:0,dust:[.52,.46,.40],chip:[.68,.46,.24],toon:[[1.03,.98,.90],[.56,.56,.72]]}};
 // ---- 共有する 値 ----
 const U={uP:{value:new T.Vector3()},uF:{value:new T.Vector3()},uR:{value:new T.Vector3()},uUp:{value:new T.Vector3()},uTn:{value:new T.Vector2()},uS:{value:new T.Vector4(1,1,0,0)},uPZ:{value:new T.Vector2()},uT:{value:0},uEx:{value:1.45},uSunE:{value:new T.Vector3()},uAmb:{value:new T.Vector3()},uOcc:{value:null},uMk:{value:null},uDg:{value:null},uKd:{value:null},uNs:{value:null},uFl:{value:null},uCl:{value:.4}};
 const CELL=`vec2 cellUV(vec2 w){return (w+vec2(7.5,6.5))/vec2(15.,13.);}`;
@@ -168,8 +168,10 @@ export class Gfx{
  wave(x,z,k){if(this.wv.length>5)this.wv.shift();this.wv.push({x,z,t:0,k})}
  draw(dt){const r=this.r,q=LV[Q.L];if(!this.cur)return;this.fr++;TU.uT.value+=dt;r.info.reset();this.dc.g.instanceCount=this.dc.n;this.dc.g.attributes.io.needsUpdate=this.dc.g.attributes.ic.needsUpdate=true;this.dc.n=0;this.view(dt);this.parts.update(dt);
   r.setRenderTarget(this.srt);r.clear(false,true,false);r.render(this.scene,this.scam);
-  r.setRenderTarget(this.rt);r.clear(true,true,false);this.plate.m.uniforms.uDim.value=this.dim;this.plate.draw(r,this.rt);r.render(this.scene,this.cam);
+  r.setRenderTarget(this.rt);r.clear(true,true,false);this.plate.m.uniforms.uDim.value=1;this.plate.draw(r,this.rt);r.render(this.scene,this.cam);
   const V=this.booms.length>0;if(V){const u=this.vol.m.uniforms;u.tD.value=this.rt.depthTexture;u.uFr.value=this.fr%64;this.vol.draw(r,this.vt)}
+  // メニューや 結果の 時は 盤ぜんたいを 暗く（ブロックや 人も いっしょに）
+  if(this.dim<1){const D=this.dq||(this.dq=new Quad('uniform float k;void main(){gl_FragColor=vec4(.010,.008,.022,k);}',{k:{value:0}},{transparent:true,blending:T.NormalBlending}));D.m.uniforms.k.value=(1-this.dim)*.92;D.draw(r,this.rt)}
   if(this.front)this.front(r,dt);
   let s=this.rt.texture,sw=this.w,sh=this.h;const D=this.scT,E=this.scU;this.bl.forEach((t,i)=>{D.m.uniforms.t.value=s;D.m.uniforms.px.value.set(1/sw,1/sh);D.m.uniforms.k.value=i?0:1;D.draw(r,t);if(i===0&&V){this.volB(r,t)}s=t.texture;sw=t.width;sh=t.height});for(let i=this.bl.length-1;i>0;i--){const a=this.bl[i];E.m.uniforms.t.value=a.texture;E.m.uniforms.px.value.set(1/a.width,1/a.height);E.m.uniforms.k.value=.82;E.draw(r,this.bl[i-1])}
   const u=this.post.m.uniforms;u.tC.value=this.rt.texture;u.tV.value=this.vt.texture;u.tB.value=this.bl[0].texture;u.uAsp.value=this.w/this.h;u.uVol.value=V?1:0;this.flash=Math.max(0,this.flash-dt*3.2);u.uFlash.value=this.flash*this.flash*(this.noFlash?.1:.5);for(let i=0;i<6;i++){const w=this.wv[i],o=u.uW.value[i];if(!w){o.w=0;continue}w.t+=dt;const k=w.t/.42;if(k>=1){this.wv.splice(i,1);i--;continue}const p=this.scr(w.x,.3,w.z);const px=this.L0[1]*.077;o.set(p[0]*this.dp/this.w,1-p[1]*this.dp/this.h,(1-(1-k)*(1-k))*w.k*px*.55,.012*(1-k)*(1-k))}

@@ -33,7 +33,7 @@ def carved(s,m,sx=.93,sy=.93,sz=.6,r=.05,pat='rune',n=56,rough=.024,chip=1,moss=
     X,Y=v[:,0]/sx*.93,v[:,1]/sy*.93;u=np.maximum(np.abs(X),np.abs(Y));Rr=np.hypot(X,Y);th=np.arctan2(Y,X);ln=lambda a,w:np.clip(1.25-np.abs(a)/w,0,1);t=top.astype(float);g=np.zeros(len(v));up=np.zeros(len(v))
     if pat=='rune':
         g=np.maximum.reduce([ln(u-.35,.020),ln(Rr-.20,.018),np.clip(1.2-np.abs(np.abs(X)-np.abs(Y))/.02,0,1)*(Rr>.20)*(Rr<.40)*(u<.35),np.clip(1-np.maximum(np.abs(X)+np.abs(Y)-.09,0)/.012,0,1)]);
-        side=(np.abs(nr[:,2])<.3);w=np.where(np.abs(nr[:,0])>.7,Y,X);g=np.where(side,np.maximum(ln(v[:,2]-sz*.62,.016)*(np.abs(w)<.36),ln(np.abs(w)-.18,.014)*(v[:,2]<sz*.62)*(v[:,2]>.10)),g*t)
+        g=g*t
     elif pat=='tile':# 青い タイルの はめこみ
         g=np.clip((.345-u)/.008,0,1)*t;up=0
     elif pat=='frame':# 上の ふちどり
