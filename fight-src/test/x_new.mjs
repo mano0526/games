@@ -7,7 +7,7 @@ const has=(e,k,f=()=>1)=>e.some(z=>z.k===k&&f(z)),at=(k,b)=>i=>i===k?b:0;
 for(const c of[2,3]){const N=CH[c].name;let S,e;
  for(const o of[0,1,2,3])for(const[mv,i]of[['l',P1],['m',P2],['h',P3],['dl',P1|D],['dm',P2|D],['dh',P3|D],['fm',P2|R],['n',SP],['f',SP|R],['d',SP|D],['b',SP|L]]){S=near(c,o);e=go(S,110,at(0,i),0);ok(has(e,'hit',z=>z.i===1),N+'→'+CH[o].name+' '+CH[c].mv[mv].n,S.f[1].hp-CH[o].hp)}
  for(const[lv,d]of[[1,0],[2,L],[3,D]]){S=near(c,1);S.sg[0]=SMAX;e=go(S,220,at(0,SP|P3|d),0);ok(has(e,'super',z=>z.lv===lv)&&S.f[1].dealt!==undefined&&CH[1].hp-S.f[1].hp>=1500,N+' 超必殺'+lv,CH[1].hp-S.f[1].hp)}
- ok(TRIAL[c]?.length===8,N+' コンボ課題 8つ')}
+ ok(TRIAL[c]?.length>=9,N+' コンボ課題 9つ以上')}
 {let S,e;
  // 空中で必殺：下がって落ちる・着地のスキ・地上では出ない
  S=near(2,0,1900);e=go(S,90,i=>i===0?U|R:i===22?SP:0,0);ok(has(e,'hit',z=>/^a/.test(z.mv||z.base||'')),'急降下げりが当たる');
