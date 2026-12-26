@@ -10,7 +10,7 @@ def wetstone(name,sc=.34,moss=.62,wet=.55,tex='slate_floor_03',tint=(1,1,1)):
     w=t.m('MULTIPLY',t.rng(t.noise(g,.55,6,.6),.62-wet*.3,.70-wet*.3),t.m('SUBTRACT',1,k)); c=t.mix(t.m('MULTIPLY',w,.5),c,t.mix(1,c,(.35,.36,.42),'MULTIPLY')); t.set(b,'Base Color',c); t.set(b,'Roughness',t.m('SUBTRACT',.72,t.m('MULTIPLY',w,.58)))
     t.set(b,'Normal',t.add('ShaderNodeBump',{'Height':t.m('ADD',t.m('MULTIPLY',box(t,gg,tex+'/disp.jpg' if os.path.exists(PH+'/t/'+tex+'/disp.jpg') else 'cliff_side/disp.jpg',sc,True),t.m('SUBTRACT',1,t.m('MULTIPLY',w,.7))),t.m('MULTIPLY',k,t.noise(g,26,5,.75))),'Strength':.8,'Distance':.035})); return m
 SF=SW=SC=WD=None
-if not GEO: SF=wetstone('sf',.22,.74,.9,tint=(1.18,1.24,1.30)); SW=wetstone('sw',.20,.36,.30,tint=(1.0,1.16,1.18)); SC=wetstone('sc',.30,.50,.4,tint=(1.25,1.32,1.34))
+if not GEO: SF=wetstone('sf',.22,.48,.9,tint=(1.18,1.24,1.30)); SW=wetstone('sw',.20,-.01,.30,tint=(1.0,1.16,1.18)); SC=wetstone('sc',.30,.20,.4,tint=(1.25,1.32,1.34))
 def boxm(c,sz,mat=None,rz=0,rx=0,ry=0,bev=.035,rough=.0):
     x,y,z=[v/2 for v in sz]; V=[(i*x,j*y,k*z) for i in(-1,1) for j in(-1,1) for k in(-1,1)]; F=[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)]; o=mesh_obj('b',V,F,mat,False); o.location=c; o.rotation_euler=(rx,ry,rz)
     if not GEO:
@@ -22,9 +22,10 @@ def wid(z): return HALF if z>-.5 else 5.6+(HALF-5.6)*max(0,1+(z+.5)/6.4)**1.7   
 if GEO:
     boxm((0,(Y0+Y1)/2,-.2),(HALF*2,Y1-Y0,.4)); z=-.4
     while z>-7.2: w=wid(z-.35); boxm((0,.75,z-.35),(w*2,6.1,.70)); z-=.70
-    boxm((0,.9,-18.5),(11.0,5.9,23)); [boxm((x,.35,zz-.13),(w,2.3,.26)) for x,zz,w in PL]
+    boxm((0,.9,-18.5),(11.0,5.9,23)); [boxm((x,1.32,zz-.13),(w,4.24,.26)) for x,zz,w in PL]
     for x,zz,w in PL:
-        for dx in(-.92,.92): boxm((x+dx,1.35,1.5),(.36,.36,3.0))
+        boxm((x,.85,zz-.92),(.36,.36,.52)); boxm((x,.85,zz-.56),(.05,.05,.24))
+        for dx in(-.92,.92): boxm((x+dx,3.24,1.5),(.36,.36,3.0))
 else:
     # 床：大きさの ちがう 敷石
     y=Y0
@@ -35,11 +36,11 @@ else:
         y+=d
     boxm((0,.7,-.42),(HALF*2-.5,6.0,.20),SW)
     # 堰の 石づみ：前へ 少しずつ せり出す
-    z=-.36; j=0
+    z=-.36; j=0; JN=[]
     while z>-30:
         h=ru(.62,.80) if z>-9 else 1.1; w=wid(z-h/2); x=-w+(ru(.0,.3) if j%2 else 0); yf=Y0+.10+min(.9,(-z)*.10)+(.0 if j%3 else -.10)
         while x<w-.1:
-            l=ru(.7,2.3); l=w-x if w-x-l<.5 else l; dp=ru(-.13,.10); boxm((x+l/2,yf+dp+.6,z-h/2),(l-.03,1.2,h-.03),SW,ru(-.018,.018),0,ru(-.010,.010),.075,.13 if z>-14 else 0); x+=l
+            l=ru(.7,2.3); l=w-x if w-x-l<.5 else l; dp=ru(-.13,.10); boxm((x+l/2,yf+dp+.6,z-h/2),(l-.03,1.2,h-.03),SW,ru(-.018,.018),0,ru(-.010,.010),.075,.13 if z>-14 else 0); JN.append((x+ru(-.1,.3),yf+dp,z-.02,l)) if z<-.9 and N(Vector((x*.35,z*.35,2)))>.02 else None; x+=l
         for sx in(-1,1):
             for k in range(3): boxm((sx*(w-.45),yf+1.9+k*1.55,z-h/2),(.9+ru(-.04,.04),1.52,h-.03),SW,0,0,0,.05)
         boxm((0,yf+3.2,z-h/2),(w*2-.5,4.2,h),SW,0,0,0,.02); z-=h; j+=1
@@ -56,12 +57,12 @@ else:
         mesh_obj('fall',V,F,WA)
     # ---- 飛び石の 台：奥の 石柱から せり出す
     for x,zz,w in PL:
-        boxm((x-w*.25,.35,zz-.13),(w/2-.012,2.3,.26),SC,0,0,0,.05); boxm((x+w*.25,.35,zz-.13),(w/2-.012,2.3,.26),SC,0,0,0,.05); boxm((x,1.0,zz-.40),(w*.86,.55,.28),SC,0,0,0,.05)
-        for dx in(-.92,.92): boxm((x+dx,1.35,1.42),(.34,.34,2.86),SC,.02*dx,0,0,.05,.03); boxm((x+dx,1.35,.12),(.54,.54,.26),SC); boxm((x+dx,.55,zz-.42),(.24,1.6,.24),SC,0,.22,0,.04)
+        [boxm((x+w*sx*.25,yy,zz-.13),(w/2-.012,dd-.014,.26),SC,0,0,0,.05) for sx in(-1,1) for yy,dd in((.03,1.66),(1.60,1.48),(2.89,1.10))]; boxm((x,3.0,zz-.40),(w*.86,.55,.28),SC,0,0,0,.05); boxm((x,1.1,zz-.36),(w*.80,.30,.20),SC,0,0,0,.04)
+        for dx in(-.92,.92): boxm((x+dx,3.24,1.42),(.36,.36,2.86),SC,.02*dx,0,0,.05,.03); boxm((x+dx,3.24,.12),(.54,.50,.26),SC); boxm((x+dx,1.9,zz-.44),(.24,2.9,.26),SC,0,.07,0,.04)
 # ---- 奥の 低い かべと 灯籠
 LX=(-9.55,-5.9,5.9,9.55)
 if GEO:
-    boxm((0,3.72,.38),(HALF*2-.4,.42,.78)); [boxm((x,3.72,1.05),(.62,.62,2.1)) for x in LX]
+    boxm((0,3.72,.38),(HALF*2-.4,.42,.78))
 else:
     x=-HALF+.15
     while x<HALF-.3:
@@ -89,7 +90,8 @@ area(s,(0,-16,13),(0,0,1),14,1500,(.80,.74,1.0)) if not GEO else None
 # ---- 桜：左に 大きい木、右に ひくい木
 if GEO:
     def card(x0,x1,y,z0,z1): mesh_obj('card',[(x0,y,z0),(x1,y,z0),(x1,y,z1),(x0,y,z1)],[(0,1,2,3)])
-    card(-10.4,10.4,3.95,-.1,2.6); card(-16.9,16.9,6.4,-6,13.8)
+    [card(min(a,b),max(a,b),3.72,.5,2.62) for a,b in((-10.4,-4.9),(10.4,4.9))]   # 灯籠（手前の台が うつらない所だけ）
+    for a,b,z in((-16.9,-10.9,-6),(-10.9,-5.0,2.64),(-5.0,5.0,3.02),(5.0,10.9,2.64),(10.9,16.9,-6)): card(a,b,6.4,z,13.8)
 else:
     PT=petalmat(); CL=[cluster(PT,10,.20,.058,seed=i) for i in range(8)]; BK=barkmat()
     def tree(sd,p,H,lean,k,rz=0,**kw):
@@ -107,9 +109,14 @@ else:
         if N(Vector((x*.55,y*.9,3)))+.4*N(Vector((x*2.2,y*3,7)))+e<ru(-.12,.38): continue
         put(random.choice(PF),(x,y,ru(.006,.018)),ru(.046,.070),ru(0,6.28),ru(-.3,.3),ru(-.3,.3))
     for x,zz,w in PL:
-        for i in range(int(230*D)): put(random.choice(PF),(x+ru(-.48,.48)*w,ru(-.72,1.4),zz+.012),ru(.046,.070),ru(0,6.28),ru(-.3,.3),ru(-.3,.3))
+        for i in range(int(420*D)): put(random.choice(PF),(x+ru(-.48,.48)*w,ru(-.72,3.2),zz+.012),ru(.046,.070),ru(0,6.28),ru(-.3,.3),ru(-.3,.3))
     for i in range(int(500*D)): put(random.choice(PF),(ru(-HALF,HALF),3.72+ru(-.25,.25),.712),ru(.046,.070),ru(0,6.28),ru(-.3,.3),ru(-.3,.3))
-    fe=asset('fern_02','fern_02_a_LOD0') if os.environ.get('FERN') else None
+    # 石の すきまの 草と シダ
+    FE=[asset('fern_02','fern_02_'+c) for c in 'abcd']; GR=[asset('grass_medium_01','grass_medium_01_tiny_'+c+'_LOD0') for c in 'def']
+    for x,yf,z,w in JN:
+        if ru(0,1)<.62: put(random.choice(FE if ru(0,1)<.6 else GR),(x,yf-.02,z),ru(.55,1.15),ru(0,6.28),ru(.25,.75),ru(-.3,.3))
+    for i in range(70): x=ru(-HALF+.3,HALF-.3); put(random.choice(GR),(x,3.48+ru(-.05,.05),-.02),ru(.6,1.2),ru(0,6.28))
+    for i in range(26): x=ru(-HALF+.3,HALF-.3); put(random.choice(FE),(x,3.95+ru(-.05,.08),.45),ru(.6,1.0),ru(0,6.28))
 CAM=(0,-46,7); TGT=(0,0,-.6); FOV=36
 if GEO:
     bpy.ops.object.select_all(action='DESELECT'); ms=[o for o in s.objects if o.type=='MESH']
@@ -119,4 +126,4 @@ else:
     w,h,spp={'lo':(1024,1024,24),'hi':(4096,4096,128),'mid':(3072,3072,56),'crop':(4096,4096,40)}[q]; setup(s,w,h,spp,True); s.cycles.tile_size=2048; s.cycles.transparent_max_bounces=24
     if os.environ.get('SPP'): s.cycles.samples=int(os.environ['SPP'])
     if q=='crop': r=s.render; r.use_border=r.use_crop_to_border=True; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=[float(v) for v in os.environ.get('BOX','.2,.5,.5,.75').split(',')]
-    camera(s,CAM,TGT,FOV); s.view_settings.exposure=float(os.environ.get('EXP','.35')); render(s,OUT+f'/stage7_{q}.png')
+    camera(s,CAM,TGT,FOV); s.view_settings.exposure=float(os.environ.get('EXP','.15')); render(s,OUT+f'/stage7_{q}.png')

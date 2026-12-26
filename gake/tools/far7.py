@@ -1,10 +1,10 @@
 # 「花明かりの水舞台」の遠景：桜の谷・段になった 滝・大きな 水門の やしろ（Q=pano で 環境光 env7.hdr）
 from bloom import *
-q=os.environ.get('Q','lo'); s=reset(); world_dusk(s,.85); dusk(s,1.5); random.seed(71); ru=random.uniform; N=noise.noise; FR=noise.fractal; HZ=.00125; K={'hi':1,'mid':1.35}.get(q,2.2); WZ=-34.
+q=os.environ.get('Q','lo'); s=reset(); world_dusk(s,.50); dusk(s,.70); random.seed(71); ru=random.uniform; N=noise.noise; FR=noise.fractal; HZ=.00085; K={'hi':1,'mid':1.35}.get(q,2.2); WZ=-34.
 GH=green.GHAZE
 def hz(t,b,o,k=HZ):
     d=t.add('ShaderNodeCameraData').outputs['View Distance']; z=t.add('ShaderNodeSeparateXYZ',{0:t.add('ShaderNodeNewGeometry').outputs['Position']}).outputs[2]
-    f=t.m('SUBTRACT',1,t.m('EXPONENT',t.m('MULTIPLY',d,-k))); f=t.m('MAXIMUM',f,t.m('MULTIPLY',t.rng(z,20,-32),t.rng(d,150,620,0,.62))); em=t.add('ShaderNodeEmission',{0:t.mix(t.rng(z,-20,160),(.50,.33,.42),(.30,.26,.44)),1:.80}); mx=t.add('ShaderNodeMixShader',{0:f}); src=o.inputs[0].links[0].from_socket; t.l.new(src,mx.inputs[1]); t.l.new(em.outputs[0],mx.inputs[2]); t.l.new(mx.outputs[0],o.inputs[0])
+    f=t.m('SUBTRACT',1,t.m('EXPONENT',t.m('MULTIPLY',d,-k))); f=t.m('MAXIMUM',f,t.m('MULTIPLY',t.rng(z,20,-32),t.rng(d,150,620,0,.62))); em=t.add('ShaderNodeEmission',{0:t.mix(t.rng(z,-20,160),(.40,.25,.38),(.21,.19,.38)),1:.62}); mx=t.add('ShaderNodeMixShader',{0:f}); src=o.inputs[0].links[0].from_socket; t.l.new(src,mx.inputs[1]); t.l.new(em.outputs[0],mx.inputs[2]); t.l.new(mx.outputs[0],o.inputs[0])
 green.hazed=hz; import bloom; bloom.hazed=hz
 def rockm(name,sc,moss=.42):
     m,t,b,o=material(name); ge=t.add('ShaderNodeNewGeometry'); g=ge.outputs['Position']; up=t.add('ShaderNodeSeparateXYZ',{0:ge.outputs['Normal']}).outputs[2]; h=t.add('ShaderNodeHueSaturation',{'Saturation':.25,'Value':.95}); t.set(h,'Color',t.mix(.5,box(t,g,'cliff_side/diff.jpg',sc),box(t,g,'rock_face_03/diff.jpg',sc*.7))); c=h.outputs[0]
@@ -58,7 +58,7 @@ DY=250.; TOP=17.
 WD,t,b,o=material('wdf'); g=t.add('ShaderNodeNewGeometry').outputs['Position']; t.set(b,'Base Color',t.mix(1,box(t,g,'weathered_planks/diff.jpg',.12),(.42,.24,.18),'MULTIPLY')); t.set(b,'Roughness',.6); hz(t,b,o)
 RF,t,b,o=material('rf'); g=t.add('ShaderNodeNewGeometry').outputs['Position']; t.set(b,'Base Color',t.mix(1,box(t,g,'grey_roof_tiles_02/diff.jpg',.16),(.42,.50,.58),'MULTIPLY')); t.set(b,'Roughness',.5); t.set(b,'Normal',t.add('ShaderNodeBump',{'Height':t.m('ABSOLUTE',t.m('SINE',t.m('MULTIPLY',t.add('ShaderNodeSeparateXYZ',{0:g}).outputs[0],3.6))),'Strength':.8,'Distance':.4})); hz(t,b,o)
 WN,t,b,o=material('wn'); g=t.add('ShaderNodeNewGeometry').outputs['Position']; t.set(b,'Base Color',(.5,.3,.12)); t.set(b,'Emission Color',(1,.52,.20)); t.set(b,'Emission Strength',t.rng(t.noise(g,.3,3,.5),.3,.7,2.2,6.0)); hz(t,b,o,HZ*.6)
-LM,t,b,o=material('lm'); t.set(b,'Emission Color',(1,.58,.24)); t.set(b,'Emission Strength',34.)
+LM,t,b,o=material('lm'); t.set(b,'Emission Color',(1,.58,.24)); t.set(b,'Emission Strength',11.)
 FW,t,b,o=material('fw'); g=t.add('ShaderNodeNewGeometry').outputs['Position']; nn=t.m('ADD',t.m('MULTIPLY',t.noise(t.vm('MULTIPLY',g,(1.1,1.1,.05)),1,9,.62),.7),t.m('MULTIPLY',t.noise(t.vm('MULTIPLY',g,(4,4,.22)),1,6,.6),.3)); t.set(b,'Base Color',(.86,.86,.94)); t.set(b,'Roughness',.6); t.set(b,'Emission Color',(.62,.56,.78)); t.set(b,'Emission Strength',.16); t.set(b,'Alpha',t.rng(nn,.36,.58,.10,1.0)); hz(t,b,o)
 j=0; z=WZ-2
 while z<TOP:
@@ -105,15 +105,15 @@ for sx in(-1,1):   # 水辺に そった 灯の 列
         y=40+i*13; x=sx*58
         while ground(x,y)<WZ+1.5 and abs(x)<140: x+=sx*1.5
         lamp(x,y,max(ground(x,y),WZ),.95)
-        if i%3==1: pt(s,(x-sx*3,y-2,WZ+5),5200,(1,.55,.25),.8)
-for gx in(-30,-10,10,30): pt(s,(gx,DY-7,TOP-3),16000,(1,.55,.26),1.5)
+        if i%3==1: pt(s,(x-sx*3,y-2,WZ+5),9000,(1,.52,.22),.8)
+for gx in(-30,-10,10,30): pt(s,(gx,DY-7,TOP-3),26000,(1,.52,.24),1.5)
 for sx in(-1,1): pt(s,(sx*20,DY-6,TOP+14),15000,(1,.55,.26),1.5)
-area(s,(-120,60,150),(20,240,0),90,1.6e6,(.66,.66,1.0)); area(s,(40,330,-10),(30,430,60),90,1.2e5,(1,.55,.4))
+area(s,(-120,60,150),(20,240,0),90,6.5e5,(.60,.62,1.0)); area(s,(40,330,-10),(30,430,60),90,1.2e5,(1,.55,.4))
 # ---- 霧と 水けむり
 def card(y,z0,z1,x0,x1,a,sd,c,k):
     m,t,b,o=material('fog'); g=t.add('ShaderNodeNewGeometry').outputs['Position']; G=t.add('ShaderNodeSeparateXYZ',{0:t.add('ShaderNodeTexCoord').outputs['Generated']}); u,v=G.outputs[0],G.outputs[2]; n=t.noise(t.vm('ADD',t.vm('MULTIPLY',g,(.014,1,.030)),(sd,0,0)),1,8,.60); al=t.m('MULTIPLY',t.m('MULTIPLY',t.rng(n,.34,.66),t.m('MULTIPLY',t.rng(v,1.0,.15),t.rng(v,.0,.08))),a); al=t.m('MULTIPLY',al,t.m('MULTIPLY',t.rng(u,0,.18),t.rng(u,1,.82)))
     e_=t.add('ShaderNodeEmission',{0:(*c,1),1:k}); tr=t.add('ShaderNodeBsdfTransparent'); mx=t.add('ShaderNodeMixShader',{0:al}); t.l.new(tr.outputs[0],mx.inputs[1]); t.l.new(e_.outputs[0],mx.inputs[2]); t.l.new(mx.outputs[0],o.inputs[0]); mesh_obj('fog',[(x0,y,z0),(x1,y,z0),(x1,y,z1),(x0,y,z1)],[(0,1,2,3)],m,False).visible_shadow=False
-card(DY-9,WZ-1,WZ+26,-62,62,.75,2.,(.66,.58,.74),.62); card(175,WZ-1,WZ+20,-130,130,.42,5.,(.56,.46,.62),.55); card(105,WZ-1,WZ+13,-90,90,.30,8.,(.50,.42,.60),.5); card(330,-10,70,-260,260,.55,11.,(.56,.42,.56),.62)
+card(DY-9,WZ-1,WZ+26,-62,62,.75,2.,(.56,.46,.66),.42); card(175,WZ-1,WZ+20,-130,130,.42,5.,(.46,.36,.54),.36); card(105,WZ-1,WZ+13,-90,90,.30,8.,(.42,.34,.52),.32); card(330,-10,70,-260,260,.55,11.,(.46,.33,.48),.42)
 if q=='pano':
     setup(s,1024,512,96); c=camera(s,(0,-2,3),(0,100,3),50); c.data.type='PANO'; c.data.panorama_type='EQUIRECTANGULAR'; s.render.image_settings.file_format='HDR'; render(s,OUT+'/env7.hdr')
 else:
