@@ -10,4 +10,9 @@ def mk(src,out,top,bot,rects,cuff):
     im=np.where(m[...,None],a,b);Image.fromarray((np.clip(im,0,1)*255).astype('u1')).save(T+out+'.jpg',quality=95)
 R=[(0,0,1,.425),(.71,.56,1,1)]
 mk('female_casualsuit01','misaki',(.80,.60,.27),(.30,.36,.47),R,(.80,.60,.27))
-mk('male_casualsuit02','jinnai',(.25,.27,.29),(.46,.41,.33),[(0,0,1,.395),(.62,0,1,1)],(.25,.27,.29))
+mk('male_casualsuit02','jinnai',(.25,.27,.29),(.46,.41,.33),[(0,0,1,.395),(.785,0,1,1)],(.25,.27,.29))
+# 町の人（2026-12-26）
+mk('female_casualsuit01','tomoe',(.42,.55,.40),(.24,.27,.33),R,(.42,.55,.40))
+mk('female_casualsuit01','nagi',(.72,.74,.76),(.13,.14,.17),R,(.72,.74,.76))
+R2=[(0,0,1,.395),(.785,0,1,1)]
+mk('male_casualsuit02','tokuda',(.74,.72,.66),(.17,.18,.21),R2,(.74,.72,.66))
