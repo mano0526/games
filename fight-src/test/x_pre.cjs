@@ -1,0 +1,11 @@
+// アーケードの 試合前の 一言：全部の組に 文がある・1度だけ 出る・つづき／とばすで 試合へ・次の相手でも 出る。 node test/x_pre.cjs
+const{chromium}=require('playwright');let ng=0;const ok=(c,m,x='')=>{console.log(c?'OK':'NG',m,x);if(!c)ng++};
+(async()=>{const E=await import(require('path').resolve(__dirname,'../src/ending.js'));let miss=[];for(let a=0;a<6;a++)for(let b=0;b<6;b++){const p=E.newPre(a,b);if(p.L.length!==2||p.L.some(l=>!l[1]||l[1].length>34||l[0]>1))miss.push(a+'-'+b)}ok(!miss.length,'36組 ぜんぶに 一言',miss.join());
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),g=await b.newPage({viewport:{width:740,height:360}});const er=[];g.on('pageerror',e=>er.push(e.message));await g.goto('file://'+(process.env.FG||require('path').resolve(__dirname,'../../fight.html')));await g.waitForSelector('nav button',{timeout:60000});await g.evaluate('window.__manual=1');
+const st=()=>g.evaluate(()=>({p:document.querySelector('.edp .say p')?.textContent||'',b:document.querySelector('.edp .go')?.textContent||'',ph:__fg.G?.ph,go:document.querySelector('#ui').textContent.length,c:__fg.cfg.c.join()}));
+await g.evaluate(()=>{__fg.act('mode:3')});await g.waitForTimeout(100);await g.evaluate(()=>{__fg.cfg.c[0]=0;__fg.act('start')});await g.waitForTimeout(100);let s=await st();ok(s.p&&s.b==='つづき','1人目の 前に 出る',JSON.stringify(s)+er.join());
+let f=await g.evaluate(()=>{const u=document.querySelector('.edp');return u.scrollWidth-u.clientWidth+u.scrollHeight-u.clientHeight});ok(f<=0,'はみ出さない',f);
+await g.click('.edp .go');s=await st();ok(s.p&&s.b==='たたかう','2つ目',s.p);await g.click('.edp .go');await g.evaluate(()=>{for(let i=0;i<90;i++)__fg.tick()});s=await st();ok(s.ph==='fight'&&!s.p,'試合が はじまる',s.ph);
+await g.evaluate(()=>{const G=__fg.G;G.win=[1,0];G.f[1].hp=1;G.champ=0;G.ph='over';__fg.act('next')});await g.waitForTimeout(100);s=await st();ok(s.p&&s.b==='つづき','2人目の 前にも 出る',s.p+s.c);await g.click('[data-a="edx"]');await g.evaluate(()=>{for(let i=0;i<90;i++)__fg.tick()});s=await st();ok(s.ph==='fight','とばすと すぐ 試合',s.ph);
+await g.evaluate(()=>{__fg.act('menu');__fg.cfg.as--;__fg.act('mode:3')});await g.waitForTimeout(100);await g.evaluate(()=>__fg.act('start'));await g.waitForTimeout(100);s=await st();ok(!s.p,'見た組は もう 出ない',s.p);
+ok(!er.length,'エラーなし',er.join());await b.close();process.exit(ng?1:0)})();
