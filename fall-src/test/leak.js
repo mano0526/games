@@ -1,0 +1,5 @@
+// 何試合も 続けて 記憶が ふえつづけないか。 node g.js 出力の頭 640x360 leak.js "n=試合数"
+const N=+((q||'').match(/n=(\d+)/)||[0,8])[1];const cdp=await cx.newCDPSession(p);const mem=async()=>{await cdp.send('HeapProfiler.collectGarbage');const r=await cdp.send('Runtime.getHeapUsage');return+(r.usedSize/1e6).toFixed(1);};
+await p.evaluate(()=>{__f.V.q=0;__f.V.resize(480,270,1,false);window.__manual=1;window.__off=0;const t0=Date.now();Date.now=()=>t0+__off;__fAuto=2;});const out=[];
+for(let i=0;i<N;i++){await p.evaluate(async i=>{const f=__f,W=ms=>new Promise(r=>setTimeout(r,ms));document.querySelector('[data-a=quick]').click();await W(40);const pid=Object.keys(f.S.local)[0];f.S.db.update('r/'+f.S.code+'/m',{target:1,cpu:1+i%3,lv:2,mode:['vs','swap','item','score'][i%4]});f.S.db.update('r/'+f.S.code+'/p/'+pid,{ok:true});await W(40);f.hostStart();const V=f.V,D=V.draw;for(let k=0;k<60*330&&f.scr!=='end';k++){V.draw=k%120?function(){}:D;__off+=1000/60;f.step(1/60);if(k%240===0)await W(0);}V.draw=D;f.step(.03);document.querySelector('#ui [data-back]').click();await W(30);},i);out.push(await mem());}
+console.log('記憶 MB',out.join(' '),'さいごの画面',await p.evaluate(()=>__f.scr));
