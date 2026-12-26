@@ -11,7 +11,7 @@
 /* Layout: one column shelf of four game cards; each card = color band + name + how online works */
 :root{
   --bg:#f4f1fb; --ink:#211a33; --mute:#615a75; --card:#ffffff; --line:#d9d2ea; --acc:#ff5a3c;
-  --party:#2fa3d8; --kart:#2048c8; --kitchen:#ef6b3a; --trap:#c9881a; --asobi:#2f8a57; --bomber:#d6453a; --fall:#7a4fd0; --fight:#a02838; --block:#4f9a3a; --hari:#a8791f; --hori:#2c5f7c; --teccho:#8a3f2a; --tsunagu:#b8862e; --gake:#b4521c; --akane:#b8352c; --yonaki:#8f2a1c; --yofuda:#1f5a41; --salvage:#b4551d;
+  --uranone:#5a3fb0; --party:#2fa3d8; --kart:#2048c8; --kitchen:#ef6b3a; --trap:#c9881a; --asobi:#2f8a57; --bomber:#d6453a; --fall:#7a4fd0; --fight:#a02838; --block:#4f9a3a; --hari:#a8791f; --hori:#2c5f7c; --teccho:#8a3f2a; --tsunagu:#b8862e; --gake:#b4521c; --akane:#b8352c; --yonaki:#8f2a1c; --yofuda:#1f5a41; --salvage:#b4551d;
   --f-d:"Dela Gothic One","M PLUS Rounded 1c","Hiragino Sans",sans-serif;
   --f-b:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
 }
@@ -98,6 +98,11 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
     <p class="empty" id="roomsEmpty">今は開いている部屋がありません。だれかが部屋をつくると、ここに出ます（押すだけで参加できます）。</p>
   </section>
   <ul class="shelf">
+    <li class="game" style="--c:var(--uranone)"><div class="band"></div><div class="body">
+      <h2>ウラノネ</h2>
+      <p>さいごの一音だけが鳴らない町と、忘れられた音が落ちる世界の物語。たおすか、ゆるすかで結末が変わる。音楽と弾よけのRPG（いまは第1章まで）</p>
+      <div class="meta"><span>1人</span><span>キーボード・コントローラー・スマホ</span></div>
+      <a class="play" href="uranone.html">遊ぶ</a></div></li>
     <li class="game" style="--c:var(--yofuda)"><div class="band"></div><div class="body">
       <h2>夜札</h2>
       <p>夜の地下の卓で、5枚ポーカー・ホールデム・インディアンポーカー・チンチロ・ヨット・ブラックジャック・ルーレット・ミニチュア競馬・ダーツ・麻雀の勝負。賭けるのは ゲームの中の チップだけ。相手は8人、部屋は3つ。みんなで遊ぶ時は、席の場所から声が聞こえる。</p>
