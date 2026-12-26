@@ -1,7 +1,7 @@
 // オンラインの 試合：ホストの端末だけが 体力・撃破・得点・時間を 決める。自分の動きと 銃は 自分の端末で すぐ動く。
 // 画面も 通信の方法も 知らない（send(相手,文,速い?) だけ 使う）ので、node だけで 試せる
 import {cl,mix} from './phys.js';import {Man,WP,ALL,ORD} from './game.js';import {GR} from './gear.js';import {BW,BH} from './range.js';import {Tags,Siege} from './modes.js';
-export const NETV=14;
+export const NETV=15;
 const wrap=a=>{while(a>Math.PI)a-=6.2831853;while(a<-Math.PI)a+=6.2831853;return a};const R2=v=>Math.round(v*100)/100,R3=v=>Math.round(v*1000)/1000;const num=(v,d=0,m=1e4)=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<=m?v:d;const vec=(a,m=200)=>Array.isArray(a)&&a.length>=3&&a.slice(0,3).every(v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<=m)?a.slice(0,3):null;
 export const clean=(s,n=10)=>String(s??'').replace(/[<>&"'`\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g,'').trim().slice(0,n);
 // 姿を 数の列に
@@ -21,7 +21,7 @@ function pose(G,m,q,dt){ // 列を 人に あてはめる。はじまりの 瞬�
  if(on(4096))G.ev('slide',{m});if(on(1024))G.ev('vault',{m});else if(on(8)&&!m.vault)G.ev('jump',{m});if(p&8&&!(f&8)&&!m.vault)G.ev('land',{m,v:3});m.wd=G.deep(m);G.foot(m,dt)}
 // ホストから みんなへ 知らせる 出来事と、その中身
 const g3=g=>({id:g.id,k:g.k,x:R2(g.x),y:R2(g.y),z:R2(g.z)});
-const FW={hurt:e=>({e:e.e,by:e.by,d:Math.round(e.d),head:e.head?1:0,kill:e.kill?1:0,boom:e.boom,h:e.h&&e.h.p?{p:e.h.p.map(R2)}:null}),kill:e=>({e:e.e,by:e.by,head:e.head?1:0,w:e.w,boom:e.boom,train:e.train,melee:e.melee,back:e.back,d:e.d&&R2(e.d),dir:e.dir&&e.dir.map(R2),lad:e.by?e.by.lad:0}),
+const FW={hurt:e=>({e:e.e,by:e.by,d:Math.round(e.d),head:e.head?1:0,kill:e.kill?1:0,boom:e.boom,h:e.h&&e.h.p?{p:e.h.p.map(R2)}:null}),kill:e=>({e:e.e,by:e.by,head:e.head?1:0,w:e.w,boom:e.boom,train:e.train,melee:e.melee,back:e.back,d:e.d&&R2(e.d),dir:e.dir&&e.dir.map(R2),p:e.p&&e.p.map(R2),lad:e.by?e.by.lad:0}),
  tag:e=>({m:e.m,g:{x:R2(e.g.x),y:R2(e.g.y),z:R2(e.g.z),team:e.g.team},ok:e.ok}),zone:e=>({z:e.z,t:e.t,was:e.was}),round:e=>({r:e.r,atk:e.atk}),work:e=>({s:e.s,m:e.m}),plant:e=>({s:e.s,m:e.m}),defuse:e=>({s:e.s,m:e.m}),blow:e=>({s:e.s}),rend:e=>({t:e.t,why:e.why}),
  squall:e=>e,tide:e=>e,train:e=>({k:e.k?1:0}),hap:e=>({p:e.p,k:e.k?1:0}),lamp:e=>({i:e.i,p:e.p,d:e.d.map(R2)}),throw:e=>({m:e.m,g:{...g3(e.g),vx:R2(e.g.vx),vy:R2(e.g.vy),vz:R2(e.g.vz),t:R2(e.g.t),team:e.g.team}}),pop:e=>({g:g3(e.g)}),blind:e=>({m:e.m,t:R2(e.t),by:e.by}),support:e=>({m:e.m,k:e.k,p:e.p&&{id:e.p.id,x:R2(e.p.x),y:R2(e.p.y),z:R2(e.p.z)}}),supply:e=>({m:e.m}),hill:e=>({i:e.i}),open:e=>({s:e.s}),supok:e=>({m:e.m}),mshell:e=>({x:R2(e.x),y:R2(e.y),z:R2(e.z),by:e.by}),
  smack:e=>({m:e.m,man:e.man,p:e.p&&e.p.map(R2)}),ladder:e=>({m:e.m,r:e.r,lad:e.m.lad}),steal:e=>({m:e.m,e:e.e}),over:e=>({win:e.win,sc:e.sc}),count:e=>e,go:e=>({}),law:e=>e};

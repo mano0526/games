@@ -190,7 +190,10 @@ def beard_(M,V,T,w,ey,ez,lip,H):
 PONY=4;PONY_L=.34;MM=[]
 def shirt(M,P,J,Wv,s):
     """そでなしの上着：タイツ形の下地の 胴だけを 少し ふくらませる。えり・そでぐり・合わせに ふちどり"""
-    t,_=tris(['helper-tights'],(P[:,1]>s['lo'])&(P[:,1]<J[IDX['Neck']][1]+.01)&(np.abs(P[:,0])<s['arm']));V,T,w,_=compact(P,t,Wv);V,T,w=subdiv(V,T,w);V,T,w=subdiv(V,T,w)
+    t,_=tris(['helper-tights'],(P[:,1]>s['lo'])&(P[:,1]<J[IDX['Neck']][1]+.01)&(np.abs(P[:,0])<s['arm']));V,T,w,_=compact(P,t,Wv);V,T,w=subdiv(V,T,w)
+    if not s.get('fine'):V,T,w=subdiv(V,T,w)
+    else:   # えりの ふちが ギザギザに ならないよう えりの 近くだけ 細かく
+        for g in(.05,.032,.026):q=V[T].mean(1);f=(q[:,1]-s['lo'])/(J[IDX['Neck']][1]-s['lo']);d=np.abs(np.abs(q[:,0]+0)*0+np.minimum(np.abs(q[:,0]-(-.105+.165*f)),np.abs(q[:,0]-(.105-.165*f))));V,T,w=split(V,T,((q[:,2]>-.02)&(d<g*1.25))|(g==.05),w)
     def rim(T):
         E=np.sort(np.concatenate([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]),1);u,n=np.unique(E,axis=0,return_counts=True);return u[n==1]
     re=rim(T);V0=V.copy()
@@ -424,7 +427,7 @@ def write(name,o,J,extra,h,uv=None):
     buf+=T.astype('<u4' if n>65535 else '<u2').tobytes();hj=json.dumps(dict(n=n,t=len(T),fur=nf,uv=int(uv is not None),lo=lo.tolist(),hi=hi.tolist(),bones=[[a,b,np.round(p,5).tolist()] for a,b,p in zip(names,par,pos)])).encode();hj+=b' '*((-len(hj))%4)
     os.makedirs('../assets',exist_ok=True);open(f'../assets/{name}.bin','wb').write(struct.pack('<I',len(hj))+hj+buf);print(name,'頂点',n,'面',len(T),'毛の面',nf,(len(buf)>>10),'KB')
 if __name__=='__main__':
-    A=sys.argv[2:] or ['hayato','tora','tsubaki','kuma','wani','gensai']   # python3 chars.py data [キャラ…]
+    A=sys.argv[2:] or ['hayato','tora','tsubaki','kuma','wani','gensai','kitsune']   # python3 chars.py data [キャラ…]
     if 'hayato' in A:o,J,_=hayato();write('hayato',o,J,'belt',1.78,_)
     if 'tora' in A:o,J,_=tiger();write('tora',o,J,'tail',1.92)
     if 'tsubaki' in A:o,J,_=tsubaki();write('tsubaki',o,J,'pony',1.68,_)
@@ -432,3 +435,5 @@ if __name__=='__main__':
     if 'kuma' in A:o,J,_=bear();write('kuma',o,J,'',2.05)
     if 'wani' in A:
         import chars,croc;o,J,_=croc.croc();TAIL[:]=chars.TAIL;write('wani',o,J,'tail',1.98)
+    if 'kitsune' in A:
+        import chars,fox;o,J,_=fox.fox();TAIL[:]=chars.TAIL;write('kitsune',o,J,'tail',1.78)

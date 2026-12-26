@@ -32,12 +32,12 @@ export function cpu(S,i,m,rnd=Math.random){if(m.lf!=null&&--m.rr<0){m.rr=45;m.lv
       if(!m.pl){const a=rnd();m.pl=a<.42?1:a<.68?2:3}   // 超必殺：何本まで ためるかを 毎回 きめる（いつも 1本で 使うと 奥義も 2本めも 見られない）
       if((c.c||c.sp)&&!c.sa&&S.sg[i]>=SMAX&&(lv===3||hit(.7))){m.pl=0;return run(SP|P3|D)}
       if(c.c){if(bars>=4.5&&lv&&hit(.35)&&p.mv!=='l')return run([PA|F,3],[0,9],0,P2,[0,10],P2);if(c.ch&&d<1150&&hit(.55))return run([0,3],P1);
-        if(m.pl<3&&S.sg[i]>=m.pl*SLV&&hit(.45)){const b=S.sg[i]>=2*SLV?B:0;m.pl=0;return run(SP|P3|b)}const k=gr||ct||hit(.4)?0:F;return run(bars>3.5&&hit(.35)?AS|SP|k:SP|k)}}}}
+        if(m.pl<3&&S.sg[i]>=m.pl*SLV&&hit(.45)){const b=S.sg[i]>=2*SLV?B:0;m.pl=0;return run(SP|P3|b)}const od=bars>3.5&&hit(.35),k=gr||ct||hit(.4)?0:mv.f.thru&&!od?(d<1050?D:B):F;return run(od?AS|SP|k:SP|k)}}}}
   if(p.st==='atk'&&p.conn===1&&mv[p.mv].c&&m.hot!==p.aid){m.hot=p.aid;if(z&&hit(.25*Math.min(lv,2)))return run(SP)}
   if(p.st==='rush'){if(p.t>7&&(d<1700||p.t>20)&&!m.q.length)return run(hit(.55)?P2:hit(.5)?D|P2:hit(.5)?TH:P3);if(m.q.length)return fx(m.q.shift());return 0}
   if(p.st==='jump'){if(CH[p.c].air&&!m.air&&p.y>500&&d>700&&d<2300&&hit([.02,.04,.054,0.1][lv])){m.air=1;m.q=[];return SP}if(!m.air&&p.vy<-40&&d<1500){m.air=1;m.q=[];const a=rnd();return a<.55?P3:a<.72?K1:a<.88?K2:P2}return m.q.length?fx(m.q.shift()):0}m.air=0;
   // 守り：相手の攻撃が見えてから（強さで 遅れと 正かく さが変わる）
-  const shot=S.pr.find(s=>s.o!==i&&Math.abs(s.x-p.x)<1500&&Math.sign(p.x-s.x)===Math.sign(s.vx)),delay=(om&&om.su>=14&&!shot?[22,19,18,12][lv]:[15,12,10,4][lv])+(an*5|0);   // 大きく ふりかぶる技は 人が 見て 動ける 速さで（前は 4〜5コマ＝0.08秒で インパクトを 返していた）。速い技は「読み」の かわり
+  const shot=S.pr.find(s=>s.o!==i&&(CH[S.f[s.o].c].mv[s.mv].proj.stop?Math.abs(s.x-p.x)<520:Math.abs(s.x-p.x)<1500&&Math.sign(p.x-s.x)===Math.sign(s.vx))),delay=(om&&om.su>=14&&!shot?[22,19,18,12][lv]:[15,12,10,4][lv])+(an*5|0);   // 大きく ふりかぶる技は 人が 見て 動ける 速さで（前は 4〜5コマ＝0.08秒で インパクトを 返していた）。速い技は「読み」の かわり
   const near=om&&om.box&&o.t<om.su+om.ac&&d<Math.min(om.box[1],3000)+(om.mv?om.mv[2]*12:0)+500,id=near?o.aid:shot?-shot.aid:0;
   if(id&&(free||p.st==='block')&&m.seen!==id&&(shot||o.t>=Math.min(delay,om.su-2))){m.seen=id;m.q=[];
     if(near&&o.mv==='im'&&bars>=1&&hit([.15,.378,.543,0.9][lv]))return run(IM);
@@ -57,6 +57,11 @@ export function cpu(S,i,m,rnd=Math.random){if(m.lf!=null&&--m.rr<0){m.rr=45;m.lv
   if(free&&S.bm&&S.bm.y<900){const b=S.bm,e=(b.x-p.x)*p.f,q=240-b.t;if(b.o===1-i&&b.vx&&Math.abs(b.x-p.x)<1500&&hit([.03,.076,.137,.3][lv]))return run([B,14]);if(q<60&&Math.abs(b.x-p.x)<1300&&hit(.2))return run([b.x>p.x===p.f>0?B:F,10]);if(e>150&&e<1000&&hit([.02,.04,.061,.14][lv]))return run(P2);if(e>=1000&&e<2600&&q>90&&hit([.01,.017,.025,.05][lv]))return run([F,12])}
   if(m.q.length)return fx(m.q.shift());
   if(!free)return 0;
+  // 目の前に 残っている 狐火：歩いて 当たりに いかない。とびこす・消えるまで 待つ・守りながら すすむ
+  const lf=S.pr.find(s=>s.o!==i&&CH[S.f[s.o].c].mv[s.mv].proj.stop&&(s.x-p.x)*p.f>0&&Math.abs(s.x-p.x)<1250);
+  if(lf&&lv&&Math.abs(lf.x-p.x)<(d+300)&&m.t<=0&&hit([0,.5,.75,.95][lv])){const r=rnd();if(r<.32&&d>1300)return run([U|F,4]);if(r<.45&&ct)return run(SP);if(r<.75){m.keep=0;m.t=10+rnd()*14|0;return 0}m.t=12;m.keep=B;return fx(B)}
+  // コハク：狐火を 置いて 前に 出る。火が 残っている間に すりぬけて はさむ
+  if(mv.f.thru&&S.pr.some(s=>s.o===i)&&o.y<=0&&d<1700&&hit([.004,.010,.016,.03][lv])){const r=rnd();return r<.40?run(bars>3.5&&hit(.4)?AS|SP|F:SP|F):r<.58?run(D,D|B,B|P1):r<.8?run([F,8],TH):run(D|P2)}
   // つかみ技の相手には 近くで じっとしない：とぶ・下がる・先になぐる
   const og=CH[o.c].mv.f.gr;if(og&&d<og[0]+260&&isFree(o)&&hit([.02,.04,.057,0.1][lv])){const r=rnd();return r<.30?run([U|B,4]):r<.42?run([U|F,4]):r<.58?run([B,2],0,0,[B,2]):r<.8?run(P1):run(D|P2)}
   // つかみ技の使い手：近づいたら つかむ。遠ければ とにかく つめる
@@ -68,6 +73,8 @@ export function cpu(S,i,m,rnd=Math.random){if(m.lf!=null&&--m.rr<0){m.rr=45;m.lv
   const r=rnd(),wait=n=>{m.t=([20,12,9,3][lv])+rnd()*n+ez*EZ[2]|0},go=(k,n)=>{m.keep=k;wait(n);return fx(k)},down=o.st==='down'||o.st==='up';
   if(ez&&hit(ez*EZ[3])){m.keep=0;wait(24);return 0}
   // 達人：起きあがりに くせを ねらう（守る人は 投げ、なぐる人は 守って反撃、とぶ人は 落とす）
+  // コハク：ころばせた 相手の 足もとへ 狐火を 置く（起きあがりに 重なる）
+  if(mv.f.thru&&o.st==='down'&&d<2000&&!S.pr.some(s=>s.o===i)&&hit([0,.05,.12,.5][lv]))return run(SP);
   if(lv===3&&down){if(d>820)return go(F,3);const k=o.aid*1e4+p.aid;if(o.st==='up'&&h.sd!==k){h.sd=k;const b=rate(h,'wb',W3),a=rate(h,'wa',W3);return r<b*.85?run([0,9],TH):r<b*.85+a*.8?run([B|D,24]):run([0,6],D|P2)}return 0}
   if(lv===3&&!mv.f.proj&&d<1250&&r<.12&&(o.st==='block'||o.st==='crouch'||o.st==='walkB')){const lo=rate(h,'lo',['lo','hi']);if(Math.abs(lo-.5)>.15&&hit(.75))return run(lo>.5?F|P2:D|P1)}   // しゃがんで守る人には 中段、立って守る人には 下段。守っている時だけ（いつでも出すと 中段が遅くて なぐり負ける。2026-12-25）
   // 遠くで戦う型（ワダツ）の達人：立って守る人・歩いてくる人には 下の弾、中くらいの間合いは しっぽ。（近くの くせ読みは 小技が遅くて 逆に負けるので しない。2026-12-25 に 700試合で確かめた）
@@ -75,6 +82,6 @@ export function cpu(S,i,m,rnd=Math.random){if(m.lf!=null&&--m.rr<0){m.rr=45;m.lv
     if(d>1450&&d<1950&&r<.30)return run(hit(.5)?D|P3:P3)}
   if(down&&d>1000)return go(F,8);
   if(d>2400){if(z&&r<(m.mood?.25:.5)){m.keep=0;wait(26);return mv.f.proj&&hit(.5)?sp('f'):sp('n')}if(lv&&bars>4&&r>.93)return run([PA,3],PA|F,0);if(!z&&r>.88&&d<3400)return run(SP|F);if(r>.8)return run([U|F,4]);if(r>.72)return run([F,2],0,0,[F,2]);return m.mood||r<.45?go(F,16):go(r<.6?B:0,14)}
-  if(d>1500){if(r<.36)return go(F,10);if(r<.52)return go(B,9);if(r<.62)return mv.f.proj?(r<.55?run(SP|F):r<.59?run(P3):run(SP|B)):z||ct&&hit(.7)?sp('n'):sp(!ct&&hit(.15)?'b':'f');if(r<.72)return run([U|F,4]);if(lv&&bars>3&&r<.8)return run([PA,3],PA|F,0);if(r>.97&&bars>2)return run(IM);return go(0,8)}
-  if(d>1150){if(r<.28)return go(F,6);if(r<.42)return go(B|(hit(.5)?D:0),12);if(r<.62)return run(D|P2);if(r<.68)return run(K2);if(r<.76)return run(P3);if(r<.82)return run(F|P2);if(r<.88)return mv.f.proj||!ct&&hit(.35)?sp('b'):sp(ct&&hit(.7)?'n':'f');if(r<.94&&d<(mv.k.box?.[1]||1200)+HBR-250)return kk();return go(0,6)}
+  if(d>1500){if(r<.36)return go(F,10);if(r<.52)return go(B,9);if(r<.62)return mv.f.proj?(r<.55?run(SP|F):r<.59?run(P3):run(SP|B)):z||ct&&hit(.7)?sp('n'):sp(lv===3&&mv.f.thru?hit(.5)?'n':'b':!ct&&hit(.15)?'b':'f');if(r<.72)return run([U|F,4]);if(lv&&bars>3&&r<.8)return run([PA,3],PA|F,0);if(r>.97&&bars>2)return run(IM);return go(0,8)}
+  if(d>1150){if(r<.28)return go(F,6);if(r<.42)return go(B|(hit(.5)?D:0),12);if(r<.62)return run(D|P2);if(r<.68)return run(K2);if(r<.76)return run(P3);if(r<.82)return run(F|P2);if(r<.88)return mv.f.proj||!ct&&hit(.35)?sp('b'):sp(ct&&hit(.7)||lv===3&&mv.f.thru&&hit(.75)?'n':'f');if(r<.94&&d<(mv.k.box?.[1]||1200)+HBR-250)return kk();return go(0,6)}
   m.keep=0;wait(12);if(o.st==='parry'||r<.14)return run([F,3],TH);if(r<.33)return run(P1);if(r<.4)return run(K1);if(r<.55)return run(D|P1);if(r<.66)return run(P2);if(r<.72)return run(K2);if(r<.78)return run(F|P2);if(r<.83)return run(D|P3);return go(B|D,14)}

@@ -15,8 +15,9 @@ function repeat(G){const p=G.f[1],o=G.f[0],L_=amList(p.c),k=L_[tr.am%L_.length],
   if(dr.q.length)return fx(dr.q.shift());
   if(dr.j&&(p.st==='jump'||p.st==='pre')){if(p.st==='jump'&&p.vy<-69){dr.j=0;return K3}return p.st==='pre'?fx(U|F):0}dr.j=0;
   // 自分も 相手も 落ち着いてから 次を 出す。遠ければ その技が とどく所まで 歩いて くる
-  if(!isFree(p)||!isFree(o)&&o.st!=='jump'){dr.w=0;dr.n=0;return 0}if(dr.w<18){dr.w++;return 0}
-  const M=CH[p.c].mv[k],far=k==='th'?720:k==='jh'?jumpGap(p.c)+60:M.proj||M.beam?2600:M.gr?Math.max(700,M.gr[0]-250):Math.max(850,(M.box?M.box[1]:900)+(M.mv?M.mv[2]*(M.mv[1]-M.mv[0])*.6:0)-150);
+  if(!isFree(p)||!isFree(o)&&o.st!=='jump'){dr.w=0;dr.n=0;return 0}if(dr.w<18){dr.w++;return 0}if(CH[p.c].mv[k]?.proj&&G.pr.some(q=>q.o===1))return 0;   // 前の 弾が 消えるまで まつ
+ 
+  const M=CH[p.c].mv[k],far=k==='th'?720:k==='jh'?jumpGap(p.c)+60:M.proj?.stop?M.proj.v*M.proj.stop+500:M.proj||M.beam?2600:M.gr?Math.max(700,M.gr[0]-250):Math.max(850,(M.box?M.box[1]:900)+(M.mv?M.mv[2]*(M.mv[1]-M.mv[0])*.6:0)-150);
   // 近づいても へらない（体が ふれた・壁ぎわ）なら そこから 出す。歩いた 向きが 技の入力に まざらないよう、少し 手を はなしてから
   dr.s=Math.abs(d-dr.ld)<3?dr.s+1:0;dr.ld=d;if(!dr.n){if(d>far&&dr.s<4)return fw;if(k==='jh'&&d<far-260&&dr.s<4)return fw===L?R:L}if(dr.n++<15)return 0;dr.w=0;dr.n=0;dr.s=0;
   if(k==='jh'){dr.j=1;return fx(U|F)}
@@ -52,18 +53,19 @@ export const meter={h:[[],[]],idle:99,free:[0,0],n:0,adv:null,mv:null,hist:[],
   reset(){this.h=[[],[]];this.hist=[];this.adv=null;this.mv=null;this.idle=99;rec.mode='';was=0;dr.q=[];dr.w=dr.n=dr.j=dr.s=0}};
 /* ── コンボ課題 ── 手順：[技, つなぎ方]  c＝当たった瞬間（キャンセル） l＝動けるようになってすぐ j＝とびこみ d＝ラッシュ */
 const F=1<<20;
-const CIN={l:P1,m:P2,hp:P3,lk:K1,mk:K2,h:K3,dl:D|K1,dm:D|K2,dh:D|K3,clp:D|P1,cmp:D|P2,chp:D|P3,jh:K3,jhp:P3,n:[D,D|F,F|P2],n_h:[D,D|F,F|P3],k:[D,D|F,F|K2],k_l:[D,D|F,F|K1],f:'B2',d:[F,D,D|F|P2],d_h:[F,D,D|F|P3],d_o:[F,D,D|F|P2|P3],f_o:'B3',b:'BK',s1:[D,D|F,F,D,D|F,F|P2],s3:[D,D|F,F,D,D|F,F|K2]};
-const MIN={l:P1,m:P2,h:P3,dl:D|P1,dm:D|P2,dh:D|P3,jh:P3,n:SP,f:SP|F,d:SP|D,f_o:AS|SP|F,d_o:AS|SP|D,s1:SP|P3,s3:SP|P3|D};
+const CIN={fm:F|P2,a:[D,D|F,F|P2],l:P1,m:P2,hp:P3,lk:K1,mk:K2,h:K3,dl:D|K1,dm:D|K2,dh:D|K3,clp:D|P1,cmp:D|P2,chp:D|P3,jh:K3,jhp:P3,n:[D,D|F,F|P2],n_h:[D,D|F,F|P3],k:[D,D|F,F|K2],k_l:[D,D|F,F|K1],f:'B2',d:[F,D,D|F|P2],d_h:[F,D,D|F|P3],d_o:[F,D,D|F|P2|P3],f_o:'B3',b:'BK',s1:[D,D|F,F,D,D|F,F|P2],s3:[D,D|F,F,D,D|F,F|K2]};
+const MIN={fm:F|P2,a:SP,k:P1|P3,l:P1,m:P2,h:P3,dl:D|P1,dm:D|P2,dh:D|P3,jh:P3,n:SP,f:SP|F,b:SP|1<<21,d:SP|D,f_o:AS|SP|F,d_o:AS|SP|D,s1:SP|P3,s3:SP|P3|D};
 export const TRIAL=[
  [['はじめの一歩',['dm','n'],['','c']],['下段から昇り拳',['dl','dl','d'],['','c','c']],['中から昇り拳',['m','d'],['','c']],['とびこみ',['jh','m','d'],['j','l','c']],['キャンセルラッシュ',['dm','m','d'],['','d','c']],['強から超必殺',['h','s1'],['','c']],['キャンセルラッシュ2回',['m','m','m','d'],['','d','d','c']],['奥義で しめる',['jh','m','d','s3'],['j','l','c','c']]],
  [['はじめの一歩',['dm','n'],['','c']],['中から とびかかり',['m','f'],['','c']],['中から ほえ返し',['m','d'],['','c']],['とびこみ',['jh','m','d'],['j','l','c']],['キャンセルラッシュ',['dm','m','d'],['','d','c']],['強から超必殺',['h','s1'],['','c']],['キャンセルラッシュ2回',['m','m','m','d'],['','d','d','c']],['奥義で しめる',['jh','m','d','s3'],['j','l','c','c']]],
  [['はじめの一歩',['dm','n'],['','c']],['小さい足から',['dl','dl','n'],['','c','c']],['中から 天舞脚',['m','d'],['','c']],['とびこみ',['jh','m','n'],['j','l','c']],['キャンセルラッシュ',['dm','m','d'],['','d','c']],['強から超必殺',['h','s1'],['','c']],['キャンセルラッシュ2回',['m','m','m','d'],['','d','d','c']],['奥義で しめる',['jh','m','d','s3'],['j','l','c','c']]],
  [['はじめの一歩',['dm','n'],['','c']],['大なぎから つっぱり',['h','n'],['','c']],['中から かち上げ',['m','d'],['','c']],['とびこみ',['jh','m','n'],['j','l','c']],['キャンセルラッシュ',['dm','m','d'],['','d','c']],['強から超必殺',['h','s1'],['','c']],['キャンセルラッシュ2回',['m','m','m','d'],['','d','d','c']],['大技で しめる',['jh','m','s1'],['j','l','c']]],
  [['はじめの一歩',['dm','n'],['','c']],['中から 水弾・下',['m','f'],['','c']],['中から しっぽ返し',['m','d'],['','c']],['とびこみ',['jh','m','d'],['j','l','c']],['キャンセルラッシュ',['dm','m','d'],['','d','c']],['尾うちから超必殺',['h','s1'],['','c']],['キャンセルラッシュ2回',['m','m','m','d'],['','d','d','c']],['大技で しめる',['jh','m','s1'],['j','l','c']]],
- [['はじめの一歩',['dm','n'],['','c']],['小さい足から',['dl','dl','d'],['','c','c']],['中から 天のぼり掌',['m','d'],['','c']],['とびこみ',['jh','m','n'],['j','l','c']],['キャンセルラッシュ',['dm','m','d'],['','d','c']],['強から超必殺',['h','s1'],['','c']],['キャンセルラッシュ2回',['m','m','m','d'],['','d','d','c']],['奥義で しめる',['jh','m','d','s3'],['j','l','c','c']]]];
-export const jumpGap=c=>[2100,2700,2600,1950,2050,2000][c]; // とびこみ課題の はじめの間合い
+ [['はじめの一歩',['dm','n'],['','c']],['小さい足から',['dl','dl','d'],['','c','c']],['中から 天のぼり掌',['m','d'],['','c']],['とびこみ',['jh','m','n'],['j','l','c']],['キャンセルラッシュ',['dm','m','d'],['','d','c']],['強から超必殺',['h','s1'],['','c']],['キャンセルラッシュ2回',['m','m','m','d'],['','d','d','c']],['奥義で しめる',['jh','m','d','s3'],['j','l','c','c']]],
+ [['はじめの一歩',['dm','n'],['','c']],['小さい足から',['dl','dl','d'],['','c','c']],['中から すべり尾',['m','b'],['','c']],['とびこみ',['jh','m','d'],['j','l','c']],['キャンセルラッシュ',['dm','m','d'],['','d','c']],['強から超必殺',['h','s1'],['','c']],['キャンセルラッシュ2回',['m','m','m','d'],['','d','d','c']],['奥義で しめる',['jh','m','d','s3'],['j','l','c','c']]]];
+export const jumpGap=c=>[2100,2700,2600,1950,2050,2000,2600][c]; // とびこみ課題の はじめの間合い
 export const trials=c=>TRIAL[c].map(t=>({n:t[0],mv:t[3]||t[1].map(x=>x.split('_')[0]),how:t[2]}));
-const seqOf=(k,md)=>{let q=(md?MIN:CIN)[k];const B=1<<21;if(q==='B2')q=[D,D|B,B|P2];if(q==='B3')q=[D,D|B,B|P2|P3];if(q==='BK')q=[D,D|B,B|K2];return Array.isArray(q)?q:[q]};
+export const seqOf=(k,md)=>{let q=(md?MIN:CIN)[k];const B=1<<21;if(q==='B2')q=[D,D|B,B|P2];if(q==='B3')q=[D,D|B,B|P2|P3];if(q==='BK')q=[D,D|B,B|K2];return Array.isArray(q)?q:[q]};
 /* お手本：手順どおりに 入力を作る（試験でも使う） */
 export function demoer(t,md){let i=0,q=[],wait=0;const T={done:0,next(G){const p=G.f[0],B=1<<21,fx=b=>{let r=b&~(F|B);if(b&F)r|=p.f>0?R:L;if(b&B)r|=p.f>0?L:R;return r};if(q.length)return fx(q.shift());if(i>=t.mv.length){T.done=1;return 0}
    const h=t.how[i],k=t.mv[i],push=()=>{T.a=p.aid;q=seqOf(k,md).slice();i++;wait=0;const r=q.shift();return fx(r)};wait++;
