@@ -265,3 +265,4 @@ body.cine #mk{opacity:0!important}.wsd .zsum i{font-size:calc(1.5*var(--s))!impo
 @media (orientation:landscape){.lsg{grid-template-columns:repeat(5,minmax(0,1fr))!important}}.hzr em{white-space:nowrap}.wsd .hzr{gap:.35em;flex-wrap:wrap;row-gap:.2em}.wsd .hzr b{font-size:calc(3*var(--s))}.wsd .hzr i{font-size:calc(1.9*var(--s))}
 #boss.w span::after{content:' いま！';color:#5fe3f2}#boss.w div{outline-color:#5fe3f2;box-shadow:0 0 calc(1.6*var(--s)) #5fe3f2}
 body:has(#sos:not([hidden])) #low{top:56.5%}
+@media (orientation:landscape){.lsg{grid-template-columns:repeat(4,minmax(0,1fr))!important}}.lsg strong{word-break:keep-all}body:has(#boss:not([hidden])):has(#les:not([hidden])){& #top{display:none}& #boss{top:calc(1*var(--s))}& #les{top:calc(6.6*var(--s))!important}}
