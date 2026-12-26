@@ -98,6 +98,7 @@ def balloon():
 def snow():s=snowm();o=sph(1,m=s);bev(o,0.001)
 def starp(k,n):o=star2d(1.15,.55,.55,mat('gst',lambda t:{'Base Color':srgb('#ffc928'),'Metallic':.1,'Roughness':.22,'Coat Weight':.6,'Emission Color':srgb('#ffc21a'),'Emission Strength':.45}),b=.16);o.matrix_world=Matrix.Rotation(k/n*math.pi*2/1,4,'Z')@Matrix.Rotation(math.pi/2,4,'X')
 # 名前:(形, 何枚, 絵の点, 写す広さ[1BU＝20点], まん中の高さ)
+ELEV_=ELEV;EL_={}
 P_=dict(coin=(lambda k:coin(k,12),12,128,2.5,0),bomb=(lambda k:bomb(k),2,256,4.2,.55),rock=(lambda k:rock(k),3,256,2.9,0),mole=(lambda k:mole(k%3,k//3),6,256,4.4,.1),hole=(lambda k:hole(),1,320,6.6,0),heap=(lambda k:heap(),1,224,4.4,.3),dug=(lambda k:dug(),1,224,4.6,0),stump=(lambda k:stump(),1,224,3.4,.3),chest=(lambda k:chest(k),2,256,5.6,1.5),cannon=(lambda k:cannon(k,17),17,256,8.4,.7),ball=(lambda k:sph(1,m=dark()),1,128,2.4,0),dosun=(lambda k:dosun(k),2,448,9.4,2.4),hammer=(lambda k:hammer(),1,224,5.2,2.),balloon=(lambda k:balloon(),1,448,8.4,1.4),snowb=(lambda k:snow(),1,128,2.5,0),star=(lambda k:starp(k,12),12,160,3.,0),crate=(lambda k:crate(0,0,.35,1.,0),1,224,3.6,.8))
 def go1(n,k):
     fn,N,px,bu,cz=P_[n];reset();COL.clear();lib._as.clear();lib._im.clear();lib._mn.clear();_rk.clear();fn(k);sun(e=3.6);world(k=1.);s=bpy.context.scene;c=bpy.data.cameras.new('c');c.type='ORTHO';c.ortho_scale=bu;o=bpy.data.objects.new('c',c);s.collection.objects.link(o);s.camera=o;d=V((0,CE,-SE));o.location=V((0,0,cz))-d*50;o.rotation_euler=(math.pi/2-ELEV,0,0)
@@ -110,7 +111,7 @@ def pack(out):
         if x+i.width>W:x=0;y+=h;h=0
         pos.append((n,k,x,y,i));x+=i.width;h=max(h,i.height)
     A=Image.new('RGBA',(W,y+h));T={}
-    for n,k,x,y,i in pos:A.paste(i,(x,y));T.setdefault(n,dict(w=i.width,u=P_[n][3]*20,cy=round(P_[n][4]*CE*20,2),f={}))['f'][k]=[x,y]
+    for n,k,x,y,i in pos:A.paste(i,(x,y));T.setdefault(n,dict(w=i.width,u=P_[n][3]*20,cy=round(P_[n][4]*math.cos(EL_.get(n,ELEV_))*20,2),f={}))['f'][k]=[x,y]
     for n in T:T[n]['f']=[T[n]['f'][k] for k in sorted(T[n]['f'])]
     import json;A.save(out+'/props.webp',quality=88,alpha_quality=92,method=6);json.dump(T,open(out+'/props.json','w'),separators=(',',':'));print(A.size,os.path.getsize(out+'/props.webp')//1024,'KB')
 if __name__=='__main__':

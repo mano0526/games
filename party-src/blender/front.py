@@ -124,7 +124,55 @@ def sea():
     sl=flat('sail','#fff6e6',.8);hl=flat('hull','#d8412f',.4)
     for x,y in((520,64),(930,86)):obj('hl',lathe([(.001,-.2),(1.2,.1),(1.7,.9),(1.75,1.),(.001,.8)],24),'T',hl,(x/40,y,-.1),None,(2.2,.8,1.4));obj('sl',mesh('sl',[(-.1,0,1.2),(-3.2,.4,1.4),(-.1,0,8.6),(.2,0,1.2),(2.5,.4,1.5),(.2,0,7.4)],[(0,1,2),(3,4,5)],None,False),'T',sl,(x/40,y,.3))
     clouds(9,9,170,(14,56));return dict()
-ALLF=dict(sea=sea,stage=stage,meadow=meadow,shore=shore,sky=sky)
+def tunnel():
+    o=meadow_base(18);st=mat('stn',lambda t:(lambda q:{'Base Color':t.mix(.45,q[0],srgb('#c9b08c')),'Roughness':.9,'Normal':nmap(t,q[2],1.)})(tex(t,'castle_brick_02_white',.3)));bk=flat('in_','#120b1c',1.);X=[(x-640)/40 for x in(330,640,950)]
+    g=gm('mgg','#86cf40','#5aa832');n=90;m=26;v=[];f_=[]
+    def hill(x):return 10.2*max(0,1-(abs(x)/17.5)**2.3)
+    # 山の 手前の 面は トンネルの 口で くりぬく
+    for i in range(n+1):
+        x=-17.5+35*i/n
+        for j in range(m+1):q=j/m;z=hill(x)*q;v.append((x+16,1.3+3.6*(1-(1-q)**.5) if q<1 else 6.5,z))
+    def inh(x,z):return any(abs(x-c)<1.72 and z<2.1 or (x-c)**2+(z-2.1)**2<1.72**2 for c in X)
+    for i in range(n):
+        for j in range(m):
+            a=i*(m+1)+j;x=v[a][0]-16+.19;z=(v[a][2]+v[a+1][2])/2
+            if not inh(x,z):f_.append((a,a+m+1,a+m+2,a+1))
+    obj('hl',mesh('hl',v,f_),'T',g);obj('hb',mesh('hb',[(-2,6.5,0),(34,6.5,0),(16,22,0)]+[(16+x,7+.0*x,hill(x)*.99) for x in(-15,-8,0,8,15)],[(0,1,2)]),'T',g)
+    for c in X:
+        n2=22;pts=[(-2.0,0)]+[(-2.0*math.cos(k/n2*math.pi),2.1+2.0*math.sin(k/n2*math.pi)) for k in range(n2+1)]+[(2.0,0)]
+        for k in range(15):
+            a=(k+.5)/15*math.pi;bev(obj('ar',boxm(.52,1.3,.66,-.33),'T',st,(16+c-2.0*math.cos(a),1.3,2.1+2.0*math.sin(a)),(0,math.pi/2+a+math.pi/2*0,0)),.08)
+        for z in(.38,1.12,1.84):[bev(obj('ar',boxm(.62,1.3,.70,-.35),'T',st,(16+c+e*2.0,1.3,z)),.08) for e in(-1,1)]
+        box((16+c)*40,3.4,0,4.4,.2,4.6,bk,.01)
+    core,core2,l1,l2,l3,l4,lp=greens();T=[tree(1,l1,core),tree(2,l2,core,5.8,2.3),bush(12,l2,core)]
+    for x,k,s in((-13,1,.5),(-9.5,2,1.),(-3.2,0,.55),(3.4,2,1.1),(9.,1,.5),(13.2,0,.45)):obj('u',T[k],'T',None,(16+x,5.4,hill(x)-.35),(0,0,x),s)
+    return dict()
+def sushiya():
+    wd=wood('sw1','#d9a566',.55);dw=wood('sw2','#6d4022',.6);pl=flat('shk','#f3e6c8',.95);box(640,6,0,60,.3,26,pl,.01)
+    for x in range(-200,1500,170):box(x,5.7,0,.34,.3,26,dw,.04)
+    for z in(11.4,16.6):box(640,5.6,z,60,.4,.5,dw,.06)
+    pp=flat('ppr','#fffaf0',.9);ink=flat('ink_','#2a1c14',.9);rd=flat('rdd','#d8362a',.6)
+    for k,x in enumerate(range(-30,1330,150)):
+        box(x,5.35,12.35,1.5,.06,3.6,pp,.02)
+        for q in range(4):box(x,5.28,15.1-q*.75,.62+.2*((k+q)%3),.03,.13,ink,.005);box(x+(-5 if q%2 else 5),5.28,14.86-q*.75,.13,.03,.42,ink,.005)
+        box(x,5.28,12.52,.7,.03,.34,rd,.005)
+    nv=velvet('nrn','#22407e','#182e60')
+    for k in range(9):curtain(-160+k*200,20+k*200,3.4,16.2,20.6,nv,2,seed=k+2)
+    lt=mat('lnt',lambda t:{'Base Color':srgb('#ff6a3a'),'Emission Color':(1,.42,.14),'Emission Strength':1.9});bk=flat('blk','#231a1c',.5)
+    for x in(60,380,900,1220):obj('ln',lathe([(.45,-1.05)]+[(1.0*math.sin(.5+q/14*2.14)*(1+.05*(q%2)),-1.0+q/14*2.0) for q in range(15)]+[(.45,1.05)],30),'T',lt,(x/40,2.6,13.3));[obj('lc',lathe([(.001,0),(.5,0),(.5,.2),(.001,.2)],24),'T',bk,(x/40,2.6,13.3+z)) for z in(-1.2,1.0)];obj('lr',lathe([(.03,0),(.03,6)],6),'T',bk,(x/40,2.6,14.4))
+    box(640,2.4,-1.2,60,3.2,6.6,wd,.12);box(640,.72,5.1,60,.2,.5,dw,.05);ml=mat('mtl',lambda t:{'Base Color':(.62,.66,.72),'Metallic':.85,'Roughness':.32});box(640,2.3,5.4,60,2.2,.14,ml,.05);fl=mat('tlf',lambda t:(lambda q:{'Base Color':t.mix(.5,q[0],srgb('#a5673c')),'Roughness':.4,'Normal':nmap(t,q[2],.6)})(tex(t,'brown_planks_03',.2)));box(640,-12,-.6,60,27,.6,fl,.02)
+    area(640,-12,18,30,2600,(1,.86,.68),.7);area(640,-20,8,30,1500,(1,.9,.8),1.2);area(640,-6,12,24,2400,(1,.88,.72),1.1)
+    for x in(60,380,900,1220):
+        l=bpy.data.lights.new('p','POINT');l.energy=160;l.color=(1,.6,.3);l.shadow_soft_size=.8;o=bpy.data.objects.new('p',l);o.location=(x/40,.9,13.);bpy.context.scene.collection.objects.link(o)
+    return dict(sky=0,exp=1.75)
+def meadow_base(ymin):
+    r=np.random.RandomState(6);g=mat('mg',lambda t:(lambda q:{'Base Color':t.mix(.86,q[0],t.mix(t.ramp(t.noise(.16,4),.38,.66),srgb('#93d244'),srgb('#62ad38'))),'Roughness':.9,'Normal':nmap(t,q[2],1.)})(tex(t,'leafy_grass',.18)));H=lambda X,Y:smooth(20,90,Y)*(6*np.abs(fbm(X*20,Y*20,.0011,5))+1.5);gnd(H,g)
+    core,core2,l1,l2,l3,l4,lp=greens();T=[tree(1,l1,core),tree(2,l2,core,5.8,2.3),tree(4,l3,core2,4.8,2.1),tree(5,l4,core,5.2,2.1)]
+    for _ in range(130):x,y=r.uniform(-45,80),r.uniform(ymin+8,95);obj('u',T[r.choice([0,1,3,0,1,2])],'T',None,(x,y,float(H(np.array([x]),np.array([y]))[0])-.2),(0,0,r.uniform(0,6)),r.uniform(1.2,1.9))
+    gm_=leafmat('gm8','#8fd03a','#4f9a34',.3,.6);TT=[]
+    for i in range(4):t=tuft(16,.55,.18,40+i);t.materials.clear();t.materials.append(gm_);TT.append(t)
+    n=1500;p=np.stack([r.uniform(-12,45,n),np.where(r.rand(n)<.5,r.uniform(-16,-9.5,n),r.uniform(.2,1.2,n)),np.zeros(n)],1);scatter('g1',p,np.zeros((n,3)),r.uniform(.6,1.,n),r.randint(0,4,n),TT,'T');clouds(3)
+ALLF=dict(tunnel=tunnel,sushiya=sushiya,sea=sea,stage=stage,meadow=meadow,shore=shore,sky=sky)
 def gof(n,W,spp):
     reset();COL.clear();_rk.clear();lib._as.clear();lib._im.clear();lib._mn.clear();random.seed(3);t=time.time();o=ALLF[n]() or {}
     if o.get('sky',1):sun(**o.get('sun',dict(d=(-.45,-.62,.62))));world(**o.get('w',dict(top=(.16,.42,.95),hor=(.72,.88,1.))))

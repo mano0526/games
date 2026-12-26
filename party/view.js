@@ -15,7 +15,7 @@ function spaceTile(g,n,R){const t=n.key.split('|')[0];
  if(t==='shop'){g.fillStyle='#fff';rr(g,-8.5,-3,17,12.5,2.5);g.fill();g.lineWidth=2.2;g.strokeStyle='#fff';g.beginPath();g.arc(0,-3,4.8,Math.PI,0);g.stroke();drawCoin(g,0,3.4,3.6)}
  else if(t==='cannon'){g.fillStyle='#fff';g.save();g.rotate(-.65);rr(g,-7,-4.2,18,8.4,2.6);g.fill();g.fillRect(9.4,-5.4,3,10.8);g.restore();circ(g,-3.5,5.4,5);g.fill();g.fillStyle=f;circ(g,-3.5,5.4,2);g.fill()}
  else spaceSymbol(g,0,0,t,f);g.restore()}
-function mixc(a,b,t){const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const x=h(a.length===4?'#'+[...a.slice(1)].map(q=>q+q).join(''):a),y=h(b);return`rgb(${x.map((v,i)=>Math.round(v+(y[i]-v)*t)).join()})`}
+function mixc(a,b,t){const h=s=>s[0]==='r'?s.match(/[\d.]+/g).slice(0,3).map(Number):[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const x=h(a.length===4&&a[0]==='#'?'#'+[...a.slice(1)].map(q=>q+q).join(''):a),y=h(b);return`rgb(${x.map((v,i)=>Math.round(v+(y[i]-v)*t)).join()})`}
 function v3people(){const L=[];for(const p of G.players){const q={id:CHARS[p.ci].id,x:p.wx,y:p.wy,alpha:p.alpha,anim:'idle',face:'n',yaw:0,s:lerp(1.45,1.08,clamp((cam.z-.62)/.38,0,1))};const cur=G.cur===p.i;
   if(p.fly){const f=p.fly;q.x=f.x;q.y=f.y;q.g=G3.hAt(f.x,f.y);q.h=f.h;q.anim='float';q.yaw=f.yaw;q.face='o'}
   else if(p.hop){const t=clamp(p.hop.t,0,1),h0=G3.nh(p.hop.a),h1=G3.nh(p.hop.b);q.x=lerp(p.hop.fx,p.hop.tx,t);q.y=lerp(p.hop.fy2??p.hop.fy,p.hop.ty,t);q.g=lerp(h0,h1,t);q.h=q.g+Math.sin(Math.PI*t)*30;q.anim='hop';q.k=t;q.yaw=Math.atan2(p.hop.tx-p.hop.fx,p.hop.ty-p.hop.fy);q.face='n'}
@@ -34,7 +34,7 @@ function v3people(){const L=[];for(const p of G.players){const q={id:CHARS[p.ci]
 function v3fxGround(p){if(p.oy===undefined){p.ox=p.x;p.oy=p.y;p.h0=G3.hAt(p.x,p.y)}return p}
 function drawBoard3(c){const dt=clamp(NOW-V3.last,0,.1);V3.last=NOW;const z=V3Z(cam.z);
  const key=[G.starFly?-1:G.starNode,G.flip,G.night,G.hapToChance].join();const nd=BOARD.nodes.map(n=>({id:n.id,x:n.x,y:n.y,key:n.id===G.starNode&&!G.starFly?'star':n.type==='shop'?'shop':effType(n)}));G3.nodes(nd,BD.id+key,spaceTile);
- const S={t:NOW,x:cam.x,y:cam.y,z,sx:0,sy:0,people:v3people(),parts:[],dice:[],arrows:[]};
+ const S={t:NOW,x:cam.x,y:cam.y,z,sx:0,sy:0,people:v3people(),parts:[],dice:[],arrows:[]};V3.S=S;
  if(G.shake>0){const a=Math.min(1,G.shake)*9;S.sx=(Math.sin(NOW*61)+Math.sin(NOW*37))*a*.5;S.sy=Math.sin(NOW*53)*a*.6}
  V3.flash=Math.max(0,V3.flash-dt*3.2);S.flash=V3.flash*.55;S.dim=V3.dim=lerp(V3.dim||0,G.villain?1:0,Math.min(1,dt*5));
  if(G.starFly){const f=G.starFly;S.star={x:f.x,y:f.gy??f.y,h:(f.gh??60)+(f.up??0),fly:1}}else if(G.starNode>=0){const n=NODE(G.starNode);S.star={x:n.x,y:n.y,h:G3.nh(n.id)}}

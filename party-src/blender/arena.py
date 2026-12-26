@@ -117,12 +117,14 @@ def beach():
         x,y=r.uniform(60,1220),r.uniform(90,720)
         if out(x,y,20):obj('shl',lathe([(.001,.0),(.22,.02),(.16,.12),(.001,.17)],10),'T',sh[r.randint(3)],B(x,y,.42),(r.uniform(-.3,.3),r.uniform(-.3,.3),0))
     return dict()
-def park():
+def field_():park(0)
+def park(path=1):
     g=gm('gr','#8ccb3a','#5aa836');field(lambda X,Y:np.where(dr(X,Y)<30,0,.1+.4*fbm(X,Y,.01,3)+1.6*smooth(60,260,dr(X,Y)))*1.,g)
     def lawn(t):
         gg,gr,gn=tex(t,'leafy_grass',.20);p=t.new('ShaderNodeSeparateXYZ');t.set(p,0,t.pos());s=t.m('GREATER_THAN',t.m('FRACT',t.m('MULTIPLY',p.outputs[0],.125)),.5);c=t.mix(.82,gg,t.mix(s,srgb('#93d146'),srgb('#74bd3c')));return {'Base Color':t.mix(t.m('MULTIPLY',t.ramp(t.noise(.9,5),.4,.7),.3),c,t.hsv(c,.5,1.,.7)),'Roughness':.95,'Normal':nmap(t,gn,.9)}
     plate(rrect(*R0,26),-.4,.06,mat('lawn',lawn))
-    cx,cy=640,400;n=72;ou=[(cx+math.cos(a)*(960*.36+19),cy+math.sin(a)*(500*.32+17)) for a in np.arange(n)/n*6.283];inn=[(cx+math.cos(a)*(960*.36-19),cy+math.sin(a)*(500*.32-17)) for a in np.arange(n)/n*6.283];ringp(ou,inn,0,.10,tinted('dirt','grass_path_2',.14,'#e2c48e',.75,dirt=.2))
+    cx,cy=640,400;n=72
+    if path:ou=[(cx+math.cos(a)*(960*.36+19),cy+math.sin(a)*(500*.32+17)) for a in np.arange(n)/n*6.283];inn=[(cx+math.cos(a)*(960*.36-19),cy+math.sin(a)*(500*.32-17)) for a in np.arange(n)/n*6.283];ringp(ou,inn,0,.10,tinted('dirt','grass_path_2',.14,'#e2c48e',.75,dirt=.2))
     hd=leafmat('hdg','#6fbf3c','#3f8f34',.3,.5);core=greens()[0]
     r=np.random.RandomState(2);P_=[];q=rrect(R0[0]-22,R0[1]-22,R0[2]+44,R0[3]+44,36,6);q=q+[q[0]]
     for a,b in zip(q,q[1:]):
@@ -256,7 +258,7 @@ def castle():
     core,core2,l1,l2,l3,l4,lp=greens();BU=[bush(10+i,[l1,l2,l4][i%3],core) for i in range(3)]
     for i,(x,y) in enumerate(((240,116),(340,114),(940,114),(1040,116),(110,240),(1172,240),(112,460),(1170,460),(110,690),(1172,690))):put(BU[i%3],x,y,0,x,1.3)
     grass(3000,lambda X,Y:(dr(X,Y)>42)&(Y>110),.5,flowers=160)
-ALL=dict(beach=beach,park=park,quarry=quarry,volcano=volcano,ice=ice,farm=farm,ruins=ruins,castle=castle)
+ALL=dict(field=field_,beach=beach,park=park,quarry=quarry,volcano=volcano,ice=ice,farm=farm,ruins=ruins,castle=castle)
 def go(n,W,spp):
     reset();COL.clear();_rk.clear();lib._as.clear();lib._im.clear();lib._mn.clear();random.seed(3);t=time.time();o=ALL[n]() or {};sun(**o.get('sun',{}));world(**o.get('w',{}));cam_()
     if 'tmp' in COL:bpy.context.scene.collection.children.unlink(COL.pop('tmp'))
