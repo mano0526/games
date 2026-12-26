@@ -5,7 +5,7 @@ float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h
 float fb3(vec3 p){return vn(p)*.5+vn(p*2.03+7.1)*.27+vn(p*4.1+3.7)*.15+vn(p*8.3)*.08;}
 vec2 wor(vec3 p){vec3 b=floor(p-.5),f=p-b;vec2 d=vec2(9.);for(int i=0;i<8;i++){vec3 g=vec3(i&1,(i>>1)&1,(i>>2)&1);vec3 o=g+.5+(vec3(h31(b+g),h31(b+g+17.3),h31(b+g+41.7))-.5)*.75-f;float l=dot(o,o);if(l<d.x){d.y=d.x;d.x=l;}else if(l<d.y)d.y=l;}return sqrt(d);}
 vec3 scSl=vec3(0.);vec3 slopeN(vec3 vp,vec3 N,vec3 q,vec3 g){vec3 sx=dFdx(vp),sy=dFdy(vp),r1=cross(sy,N),r2=cross(N,sx);float d=dot(sx,r1);return normalize(abs(d)*N-sign(d)*(dot(g,dFdx(q))*r1+dot(g,dFdy(q))*r2));}
-vec3 bumpN(vec3 vp,vec3 N,float h){vec3 sx=dFdx(vp),sy=dFdy(vp);vec3 r1=cross(sy,N),r2=cross(N,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*N-g);}
+vec3 bumpN(vec3 vp,vec3 N,float h){vec3 sx=dFdx(vp),sy=dFdy(vp);vec3 r1=cross(sy,N),r2=cross(N,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);vec3 q_=abs(d)*N-g;float l_=dot(q_,q_);return l_>1e-24?q_/sqrt(l_):N;}
 `;
 // 面の種類：0 なめらか 1 毛の 地はだ 2 うろこ・皮 3 岩 4 木 5 ぬめり（濡れ） 6 殻・金ぞく 7 布 8 糸
 const SURF_GL = {

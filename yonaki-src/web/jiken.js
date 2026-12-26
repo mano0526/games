@@ -1,4 +1,5 @@
 // 思いがけない できごと：泥棒・火事・目利きの客。決まりだけ（画面は jikenv.js）
+import * as RL from './kimari.js';
 // どれも 先に 気づけて、手を打てば 取りもどせる。ほうっておいた時だけ 損をする。
 export const EXTRA={
  doro:{n:'？',k:'',x:1,pat:999,eat:1,w:[1,1,1,1],v:'無',tip:0},
@@ -8,12 +9,12 @@ const ON=1;
 export const REG=[2.13,.94];                                  // 金庫の 前（客席がわ、つけ台の 右はし）
 const DOORX=1.62;
 export function plan(S,k,len){const s=S.s;S.jk={};if(!ON||k!=='night'||s.day<4)return;const r=S.R(),q=s.jd||0;   // 1晩に 多くて 1つ。3晩 なければ 必ず
- if(r<.30||s.day-q>=4){const L=['doro','hyo','fire'].filter(x=>x!==s.jl);const w=L[S.R()*L.length|0];S.jk={w,at:len*(w==='hyo'?.25+.3*S.R():.35+.35*S.R())};s.jd=s.day;s.jl=w}}
+ if(r<.30||s.day-q>=4){const L=['doro','hyo','fire'].filter(x=>x!==s.jl&&!(x==='doro'&&!RL.get(s,'d'))&&!(x==='fire'&&!RL.get(s,'h')));if(!L.length)return;const w=L[S.R()*L.length|0];S.jk={w,at:len*(w==='hyo'?.25+.3*S.R():.35+.35*S.R())};s.jd=s.day;s.jl=w}}
 export function jstep(S,dt,HD){const V=S.svc,J=S.jk;if(V&&J&&J.w&&!J.on&&V.t>=J.at){
   if(J.w==='fire'){J.on=1;if(!S.fire)ignite(S,'pot')}
   else if(!V.closed&&!S.cs.some(c=>c.who===J.w)){J.on=1;const c=S.spawn(J.w);if(J.w==='doro'){c.st='thin';c.sp=1.05;c.hp=2;c.loot=0;c.path=[[DOORX,4.55+HD],[DOORX,2.75+HD],[2.13,1.95],REG]}}}
  // 火の元：こげきった 餃子・水の ない 強火の 寸胴
- if(ON&&!S.fire&&V&&V.t>1){if(S.pan&&S.pan.t>38){S.pan=null;ignite(S,'pan')}else{const p=S.s.pots[0];if(p.heat===3&&p.w<.6){S.dry=(S.dry||0)+dt;if(S.dry>9){S.dry=0;p.heat=0;ignite(S,'pot')}}else S.dry=0}}
+ if(ON&&!S.fire&&V&&V.t>1&&RL.get(S.s,'h')){if(S.pan&&S.pan.t>38){S.pan=null;ignite(S,'pan')}else{const p=S.s.pots[0];if(p.heat===3&&p.w<.6){S.dry=(S.dry||0)+dt;if(S.dry>9){S.dry=0;p.heat=0;ignite(S,'pot')}}else S.dry=0}}
  const f=S.fire;if(f){f.t+=dt;if(f.t>3)f.v=Math.min(1,f.v+dt*.032);if(f.wet>0)f.wet-=dt;if(f.v>=1){S.fire=null;const c=Math.min(3000,Math.max(0,S.s.money));S.s.money-=c;S.day.cost+=c;S.rep(-.15);S.e('burnt',{v:c})}
   else if(f.v>.35)for(const c of S.cs)if(c.st==='wait'||c.st==='ask')c.wait+=dt*.6}}
 export function ignite(S,at){S.fire={at,v:.06,t:0,wet:0};S.e('fire',{at})}
