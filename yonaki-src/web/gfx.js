@@ -19,7 +19,7 @@ export class Gfx{
   const U=this.U,gd=J.geo.grid;for(const [k,t,g,z] of[['i','tPi','uGi','uZi'],['o','tPo','uGo','uZo']]){const q=gd[k];U[z].value=q.z;U[g].value.set(q.x[0],q.x[1],q.y[0],q.y[1]);(k==='i'?U.uGn:U.uGm).value.set(q.x[2],q.y[2],q.z.length);this.wait(fetch(base+`pb_${k}.bin`).then(r=>r.arrayBuffer()).then(b=>{const x=new T.Data3DTexture(new Uint16Array(b),q.dim[0],q.dim[1],q.dim[2]*6);x.type=T.HalfFloatType;x.format=T.RGBAFormat;x.minFilter=x.magFilter=T.LinearFilter;x.needsUpdate=true;U[t].value=x;(this.pbs??={})[t]=[x]}))}
   // 光る灯り 4つ
   const Lt=J.light.filter(l=>l.rt);this.lt=Lt;Lt.forEach((l,i)=>{U.uLP.value[i].copy(L3(l.p));U.uLD.value[i].copy(L3(l.d)).normalize();const c=Math.cos(l.ang/2);U.uLA.value[i].set(c,(1-c)*l.blend);U.uLC.value[i].set(...l.c).multiplyScalar(l.e/(4*Math.PI))});
-  ['in','cu','st'].forEach(n=>this.tex('env_'+n,{rep:0}));U.uE0.value.set(.2,1.55,-.6);U.uE1.value.set(.3,1.5,2.5);U.uE2.value.set(0,1.9,7.);
+  ['in','cu','st'].forEach(n=>this.tex('env_'+n,{rep:0}));U.uE0.value.set(.2,1.55,-.6);U.uE1.value.set(.3,1.5,2.7);U.uE2.value.set(0,1.9,5.8+HD);
   this.lm={};for(const g of['in','st']){this.lm[g]=this.tex('lm_'+g,{rep:0,sc:1,mip:1});this.lm['m'+g]=this.tex('mask_'+g,{rep:0,mip:1});}
   this.wait(this.glb(base+'world.glb').then(g=>this.world(g.scene)));for(const f of['items','furn','street'])this.wait(this.glb(base+f+'.glb').then(g=>this.items(g.scene)));for(let n=-1;n!==jobs.length;){n=jobs.length;await Promise.all(jobs)}this.wait=null;this.sizeShadow();this.prefilter();this.staticShadow()}
  // 形。縮めた .glb.gz を 読む（build.sh が 作る）。ほどけない ブラウザーは 元の .glb
@@ -60,7 +60,7 @@ export class Gfx{
    if(/^shikishi|^wall_clock$/.test(m)){q.material=this.mat(m,'dy','deco');q.userData.cast=true;(this.part[real]??=[]).push(q);this.dy.add(q);continue}   // 壁の 薄い物は 焼いた 光が 荒れるので その場の 光で 照らす
    (this.part[real]??=[]).push(q);if(/^(stool|up)/.test(real)){q.visible=false}
    if(isg){(real==='doorgl'?this.tr:this.tr).add(q)}else if(real==='door'||real==='dyn')this.dy.add(q);else this.st.add(q)}if(add)return;
-  const sk=new T.Mesh(new T.BoxGeometry(60,60,60),this.shader({},{},{fs:G.FS_SKY,side:T.BackSide,m:{depthWrite:false}}));sk.renderOrder=90;sk.frustumCulled=false;this.sky=sk;this.st.add(sk);
+  const sk=new T.Mesh(new T.IcosahedronGeometry(40,5),this.shader({},{},{fs:G.FS_SKY,side:T.BackSide,m:{depthWrite:false}}));sk.renderOrder=90;sk.frustumCulled=false;this.sky=sk;this.st.add(sk);
   // 引き戸は まとめて 横へ動かす
   this.door=(x)=>{for(const n of['door','doorgl'])for(const q of this.part[n]||[]){q.userData.b??=q.matrix.clone();q.matrix.copy(q.userData.b);q.matrix.elements[12]+=x}}}
  flat(o){const g=o.geometry,p=g.attributes.position,n=g.attributes.normal,m=o.matrixWorld,v=new T.Vector3(),nm=new T.Matrix3().getNormalMatrix(m);const P=new Float32Array(p.count*3),N=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m).toArray(P,i*3);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize().toArray(N,i*3)}const h=new T.BufferGeometry();h.setIndex(g.index);h.setAttribute('position',new T.BufferAttribute(P,3));h.setAttribute('normal',new T.BufferAttribute(N,3));if(g.attributes.uv)h.setAttribute('uv',g.attributes.uv);else h.setAttribute('uv',new T.BufferAttribute(new Float32Array(p.count*2),2));if(g.attributes.color)h.setAttribute('color',g.attributes.color);else{const c=new Uint8Array(p.count*4).fill(255);h.setAttribute('color',new T.BufferAttribute(c,4,true))}h.computeBoundingSphere();return h}

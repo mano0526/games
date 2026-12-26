@@ -255,4 +255,4 @@ body.cine #mk{opacity:0!important}.wsd .zsum i{font-size:calc(1.5*var(--s))!impo
 .bkx .bd{padding-top:calc(.6*var(--s))!important;padding-bottom:calc(.6*var(--s))!important;margin:calc(.4*var(--s)) 0!important}.bkx .bd em{line-height:1.25}.bkx .twl{margin-bottom:0}.bkx .twl span{padding-left:.5em!important;padding-right:.5em!important}
 .bkx .bk{gap:calc(.6*var(--s))!important}.bkx .bd{margin:0!important}@media (orientation:landscape){.bkx .bd em{display:flex;align-items:baseline;gap:.9em;white-space:nowrap}.bkx .bd em small{margin:0!important}}
 .pp #pc .o,.pp .pk .wk{white-space:nowrap;min-width:0;padding-left:.2em;padding-right:.2em}
-.bk.k6{grid-template-columns:repeat(12,1fr);gap:calc(.7*var(--s))}@media (orientation:landscape){.bk.k6 figure{padding:calc(.8*var(--s)) calc(.7*var(--s));gap:calc(.7*var(--s));min-height:calc(13*var(--s))}}
+.bk.k6{gap:calc(.7*var(--s))}@media (orientation:landscape){.bk.k6{grid-template-columns:repeat(8,1fr)}.bk.k6 figure{grid-column:span 1;flex-direction:column;justify-content:flex-start;text-align:center;padding:calc(.7*var(--s)) calc(.7*var(--s)) calc(.4*var(--s));gap:calc(.2*var(--s));min-height:0}}

@@ -65,7 +65,7 @@ for o in ME:
 TOD = 'd' if 'day' in sys.argv else ''
 if TOD:
     bg = sc.world.node_tree.nodes['Background']; bg.inputs[0].default_value = (.55, .72, 1, 1); bg.inputs[1].default_value = 5.; L = bpy.data.lights.new('sun', 'SUN'); L.energy = 26; L.color = (1, .92, .80); L.angle = .01; o = bpy.data.objects.new('sun', L); o.rotation_euler = Vector((-.45, .52, -.72)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o)
-    for l in [o for o in bpy.data.objects if o.type == 'LIGHT' and o.name != 'sun' and o.location.y < -4.55]: l.hide_render = True
+    for l in [o for o in bpy.data.objects if o.type == 'LIGHT' and o.name != 'sun' and o.location.y < -5.05]: l.hide_render = True
     for n in ('glob', 'neon', 'neong', 'winw'): m = bpy.data.materials.get(n); m and m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].__setattr__('default_value', .15)
 OP = next((a for a in sys.argv if a.startswith('op')), '')
 if OP:   # 商店街の 店が 開いた時の 灯りだけ（白い光で 焼いて、色は ゲームで かける）。op0 向かいの5軒 op1 ならびの4軒 op2 提灯の列
@@ -75,11 +75,11 @@ if OP:   # 商店街の 店が 開いた時の 灯りだけ（白い光で 焼�
         for n in (m.node_tree.nodes if m.node_tree else ()):
             if n.type == 'BSDF_PRINCIPLED': [n.inputs['Emission Strength'].links and m.node_tree.links.remove(n.inputs['Emission Strength'].links[0]), setattr(n.inputs['Emission Strength'], 'default_value', 0)]
     def area(x, y, d, sx=3.9, sy=2.2, z=1.25, e=70): L = bpy.data.lights.new('op', 'AREA'); L.shape = 'RECTANGLE'; L.size, L.size_y = sx, sy; L.energy = e; o = bpy.data.objects.new('op', L); o.location = (x, y, z); o.rotation_euler = Vector((0, d, -.12)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o)
-    YF = -4.65 - .12   # うちの ならびの 店先
-    if OP == 'op0': [area(-9.0 + j * 4.6, -9.4 + .10, 1) for j in range(5)]
+    YF = -5.15 - .12   # うちの ならびの 店先
+    if OP == 'op0': [area(-9.0 + j * 4.6, -9.9 + .10, 1) for j in range(5)]
     if OP == 'op1': [area(x, YF - .10, -1) for x in (-9.85, -5.25, 5.25, 9.85)]
     if OP == 'op2':
-        for x in np.arange(-11.4, 11.5, 1.9): L = bpy.data.lights.new('op', 'POINT'); L.energy = 22; L.shadow_soft_size = .16; o = bpy.data.objects.new('op', L); o.location = (x, -7.1, 3.75); sc.collection.objects.link(o)
+        for x in np.arange(-11.4, 11.5, 1.9): L = bpy.data.lights.new('op', 'POINT'); L.energy = 22; L.shadow_soft_size = .16; o = bpy.data.objects.new('op', L); o.location = (x, -7.6, 3.75); sc.collection.objects.link(o)
 def img(R):
     a = bpy.data.images.new('b', R, R, float_buffer=True, alpha=False); a.pixels.foreach_set(np.zeros(R * R * 4, np.float32)); return a
 def rd(a, R): q = np.zeros(R * R * 4, np.float32); a.pixels.foreach_get(q); return q.reshape(R, R, 4)[..., :3]
@@ -109,5 +109,5 @@ if W == 'pv':
     I = bk(B, {'INDIRECT'}); [setattr(l, 'hide_render', True) for l in bpy.data.objects if l.type == 'LIGHT' and l.get('rt')]; D = bk(B, {'DIRECT'}); res.update({k: I[k] + D[k] for k in I}); np.savez(f'{S}/pv{TOD}.npz', **res); print('格子', round(time.time() - t0))
 if W == 'env':
     [setattr(o, 'hide_render', True) for o in ME if K(o)[2] == 'em' and K(o)[0] == 'bulb']; c.samples = 48; c.use_denoising = True; k = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(k); sc.camera = k; k.data.type = 'PANO'; k.data.panorama_type = 'EQUIRECTANGULAR'; k.rotation_euler = (math.pi / 2, 0, 0); sc.render.resolution_x, sc.render.resolution_y = 1024, 512; sc.render.image_settings.file_format = 'HDR'
-    for n, p in (('in', (.2, .60, 1.55)), ('cu', (.3, -2.5, 1.5)), ('st', (0, -7.0, 1.9))): k.location = p; sc.render.filepath = f'{S}/env_{n}{TOD}.hdr'; bpy.ops.render.render(write_still=True)
+    for n, p in (('in', (.2, .60, 1.55)), ('cu', (.3, -2.7, 1.5)), ('st', (0, -7.5, 1.9))): k.location = p; sc.render.filepath = f'{S}/env_{n}{TOD}.hdr'; bpy.ops.render.render(write_still=True)
     print('env', round(time.time() - t0))
