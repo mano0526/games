@@ -2,7 +2,7 @@
 // 部屋主＝Host（計算する）、参加者＝Client（先に 動かして見せ、部屋主の 答えに あわせる）
 import {setOwn,Sim,WHO,SEAT,turn} from './sim.js';
 const BID={bowl:1,rice:0,beer:0,gyup:0};const r3=v=>Math.round(v*1000)/1000,r2=v=>Math.round(v*100)/100;
-export const COPV=12;                                           // 通信の版
+export const COPV=13;                                           // 通信の版
 const D=b=>b&&b.id;
 // ---- 店の ようすを 小さな 塊に 分ける：[ゆっくり変わる中身, 時間で動く値]
 export function pack(S){const o={},s=S.s;const {pots,stock,hist,art,...sv}=s;
@@ -10,7 +10,7 @@ export function pack(S){const o={},s=S.s;const {pots,stock,hist,art,...sv}=s;
  o.h=[S.holes.map(h=>h?1:0),S.holes.map(h=>h?r2(h.t):0)];const V=S.svc;
  o.m=[[S.phase,V?[V.k,V.len,V.n,V.closed,V.h0,V.h1]:0,S.dirty,S.done?1:0,S.sm??3,S.combo,S.ek,S.easy],[V?r2(V.t):0,r2(S.hour)]];
  o.s=[S.seats.map(x=>[x.money,r2(x.mess),x.dish?[D(x.dish.b),r2(x.dish.left),D(x.dish.sb)||0]:0])];o.k=[S.crew];o.hd=[Object.fromEntries(Object.entries(S.hand).map(([k,h])=>[k,[h.d||0,h.ty||[]]]))];
- o.gy=[S.pan?1:0,S.pan?r2(S.pan.t):0];o.fi=[S.fire?S.fire.at:0,S.fire?[r2(S.fire.v),r2(S.fire.t),S.fire.wet>0?1:0]:0];o.d=[S.day];o.sp=[S.spots];o.az=[[S.az.n,S.az.kz,S.az.t>0?1:0,S.az.nk],[r2(S.az.t)]];
+ o.gy=[S.pan?1:0,S.pan?r2(S.pan.t):0];o.fi=[S.fire?S.fire.at:0,S.fire?[r2(S.fire.v),r2(S.fire.t),S.fire.wet>0?1:0]:0];o.d=[S.day];o.sp=[S.spots];o.az=[[S.az.n,S.az.kz,S.az.t>0?1:0,S.az.nk,S.az.mm||0],[r2(S.az.t)]];
  const bw=(b,at)=>{o['b'+b.id]=[[b.type,r3(b.amt),r3(b.soup),r2(b.q),b.tops,b.cid,b.nd?[r3(b.nd.wet),b.nd.f]:0,at,b.w||0,b.hw||0],[r3(b.temp),b.nd?r2(b.nd.t):0]]};
  S.bowls.forEach((b,i)=>b&&bw(b,['b',i]));S.pass.forEach((b,i)=>b&&bw(b,['p',i]));for(const k in S.hand)if(S.hand[k].b)bw(S.hand[k].b,['h',k]);S.seats.forEach((x,i)=>{if(x.dish){bw(x.dish.b,['d',i]);x.dish.sb&&bw(x.dish.sb,['e',i])}});
  for(const c of S.cs){if(c.bowl)bw(c.bowl,['c',c.id]);if(c.side)bw(c.side,['g',c.id]);const r=c.res;o['c'+c.id]=[[c.who,c.st,c.seat?S.seats.indexOf(c.seat):-1,c.o,r3(c.pat),c.sp,c.path.map(p=>p.map(r2)),c.sit?1:0,c.kaeo?1:0,c.kae?1:0,c.eatT||0,c.payT||0,r?{s:r3(r.s),perfect:r.perfect}:0,c.sdg||0,c.hp||0,c.dk||0,c.mt||0,c.dq||0,c.gp||0,c.gn||0,c.yk||0,c.oc||0],[r2(c.x),r2(c.z),r2(c.t),r2(c.wait),r3(c.ate||0),r2(c.h)]]}
@@ -45,7 +45,7 @@ export class Client{
   const sv=R('sv').d[0];for(const k in s)if(!(k in sv)&&!['pots','stock','hist','art'].includes(k))delete s[k];Object.assign(s,JSON.parse(JSON.stringify(sv)));s.stock={...R('st').d[0]};s.hist??=[];setOwn(s);if(R('ar'))s.art=R('ar').d[0];
   {const [a,b]=R('p').d;s.pots=a.map((h,i)=>({heat:h[0],bone:h[1],w:b[i][0],q:b[i][1],sc:b[i][2]}))}{const [a,b]=R('h').d,g=age('h');S.holes=a.map((h,i)=>h?{t:b[i]+g,want:null}:null)}
   {const [a,b]=R('m').d,g=age('m');S.phase=a[0];S.svc=a[1]?{k:a[1][0],len:a[1][1],n:a[1][2],closed:a[1][3],h0:a[1][4],h1:a[1][5],t:b[0]+g,list:[]}:null;S.dirty=a[2];S.done=a[3];S.sm=a[4];S.combo=a[5];S.easy=a[7];S.hour=b[1]}
-  if(R('az')){const [a,b]=R('az').d;S.az={n:a[0],kz:a[1],nk:a[3],t:a[2]?Math.max(.01,b[0]-age('az')):0}}
+  if(R('az')){const [a,b]=R('az').d;S.az={n:a[0],kz:a[1],nk:a[3],mm:a[4]||0,t:a[2]?Math.max(.01,b[0]-age('az')):0}}
   S.crew=R('k').d[0];S.day=JSON.parse(JSON.stringify(R('d').d[0]));{const L=R('sp').d[0],o=new Map(S.spots.map(x=>[x.id,x]));S.spots=L.map(x=>Object.assign(o.get(x.id)||{},x))}
   S.bowls=[null,null,null,null,null];S.pass=[null,null,null];S.hand={};{const g=R('gy').d;S.pan=g[0]?{t:g[1]+age('gy')}:null}{const [a,b]=R('fi').d;S.fire=a?{at:a,v:b[0],t:b[1],wet:b[2]*.2}:null}const hd=R('hd').d[0];for(const k in hd)S.hand[k]=hd[k][0]?{d:hd[k][0],ty:[...hd[k][1]]}:{};
   // 客
