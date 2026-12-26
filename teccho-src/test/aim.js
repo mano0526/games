@@ -1,0 +1,9 @@
+// ねらいの手助け：頭へ 上げた照準が もどされないか・横の追い方・ゆっくりの度合いを 数字で見る
+const gp={axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0})),connected:true,mapping:'standard',id:'x',index:0};navigator.getGamepads=()=>[gp];
+t.start({n:1,lv:0,time:300,mode:'kill',map:0});const m=G.me,e=G.men[1];e.cpu=0;m.inv=0;G.st='play';const R={};
+const face=(h)=>{const dx=e.x-m.x,dz=e.z-m.z;t.lk.y=Math.atan2(-dx,-dz);t.lk.p=Math.atan2(e.y+e.ht*h-m.y-m.eye,Math.hypot(dx,dz))},at=()=>{const d=Math.hypot(e.x-m.x,e.z-m.z);return +((m.y+m.eye+Math.tan(t.lk.p)*d-e.y)/e.ht).toFixed(3)},off=()=>{let a=Math.atan2(-(e.x-m.x),-(e.z-m.z))-t.lk.y;while(a>Math.PI)a-=6.2832;while(a<-Math.PI)a+=6.2832;return a};
+for(const aa of[0,1,2])for(const D of[6,14]){S.aa=aa;const o=R[aa+'段 '+D+'m']={};let ok=0;const x0=m.x,z0=m.z;for(let k=0;k<48&&!ok;k++){const a=k*.131;e.x=x0-Math.sin(a)*D;e.z=z0-Math.cos(a)*D;e.y=m.y;let c=1;for(const w of[-1.2,0,1.2]){const X=e.x+Math.cos(a)*w,Z=e.z-Math.sin(a)*w;if(!G.ph.los([m.x,m.y+m.eye,m.z],[X,m.y+1.3,Z]))c=0}if(c){const X=e.x,Z=e.z;step(1);ok=Math.hypot(e.x-X,e.z-Z)<.005?1:0;m.x=x0;m.z=z0}}if(!ok){o.x='場所なし';continue}const ex=e.x,ez=e.z,hold=()=>{e.x=ex;e.z=ez;e.vx=e.vz=0;m.x=x0;m.z=z0;m.vx=m.vz=0;m.hp=100;e.hp=100};
+ gp.buttons[6]={pressed:true,value:1};face(.93);gp.axes[1]=0;for(let i=0;i<50;i++){hold();step(1)}face(.93);const h0=at();gp.axes[0]=.5;for(let i=0;i<120;i++){hold();step(1)}gp.axes[0]=0;o.頭のまま2秒=[h0,at()];
+ face(.6);const p0=t.lk.p;gp.axes[3]=-.5;let n=0;while(at()<.93&&n<200){hold();step(1);n++}gp.axes[3]=0;o.胸から頭までのコマ=n;
+ face(.75);let ang=0;const a0=Math.atan2(-(ex-x0),-(ez-z0));const y0=t.lk.y;gp.axes[2]=.0001;gp.axes[0]=.5;for(let i=0;i<30;i++){hold();e.x=ex+Math.cos(a0)*.012*i;e.z=ez-Math.sin(a0)*.012*i;step(1)}gp.axes[0]=0;const mv=off()+(t.lk.y-y0);o.横を追う割合=+((t.lk.y-y0)/mv).toFixed(2);gp.axes[2]=0}
+return R

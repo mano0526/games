@@ -1,0 +1,28 @@
+# 相棒のイヌ：力つきない・きずな・なでる・ここほれワンワン・うなり・ひろい物・保存
+import asyncio, sys
+from lib import Sess
+ok_all = True
+def check(n, c, x=''):
+    global ok_all; ok_all &= bool(c); print(('OK  ' if c else 'NG  ') + n, x)
+async def main():
+    s = await Sess().start(1280, 720); await s.ev("() => { window.__kk.settings.viewDist = 5; }"); await s.new_world('9753', mode=0, diff=2)
+    J = lambda js: s.ev("() => { const k = window.__kk, w = k.world, p = k.player, g = k.game, B = k.B, I = k.I, A = k.AIBO, o = window.__o, e = window.__e; const run = (n, f) => { for (let i = 0; i < n; i++) { p.hp = 20; p.food = 20; g.tick(); if (f && f(i)) return i + 1; } return n; }; const T = () => [...document.querySelectorAll('#toasts, #toast, .toast')].map(q => q.textContent).join('|'); " + js + " }")
+    await s.pg.wait_for_function("() => { const w = window.__kk.world, p = window.__kk.player; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (!w.isLoaded(Math.floor(p.x) + a * 16, Math.floor(p.z) + b * 16)) return false; return true; }", timeout=60000)
+    await J("k.WX.force = 0; w.time = 4000; w.day = 3; g.rules.day = true; window.__o = [Math.floor(p.x), 90, Math.floor(p.z)]; return 1;")
+    await J("for (let a = -28; a <= 28; a++) for (let b = -28; b <= 28; b++) w.setBlock(o[0] + a, 89, o[2] + b, B.grass, 0); p.x = o[0] + .5; p.z = o[2] + .5; p.y = 90.01; p.fallDist = 0; for (const q of k.ents) if (q.kind === 'mob') { q.dead = true; q.noCredit = true; } g.tick(); return 1;")
+    r = await J("{ const e = window.__e = k.spawnMob('dog', o[0] + 2.5, 90, o[2] + .5); let n = 0; while (!e.tamer && n++ < 80) k.applyMobUse(e, 'tame', 'me'); return [e.tamer, A.lv(e), A.name(e).length > 1, e.bond]; }"); check('なつくと 名前と きずなが つく', r == ['me', 1, True, 0], r)
+    r = await J("e.hurt = 0; k.hurtMob(e, 99, e.x + 1, e.z, 4); const a = [e.hp, e.nap > 1000, e.dead]; run(300); const b = [e.nap > 0, k.hurtMob(e, 5, e.x, e.z, 0), k.mobUse(e, null), k.mobUse(e, { id: I.steak, n: 1 })]; k.applyMobUse(e, 'heal', 'me'); return [a, b, e.nap, e.hp >= 10, e.bond];"); check('力つきても 死なずに休む・その間は いためつけられない・肉で すぐ元気', r == [[1, True, False], [True, False, 'pet', 'heal'], 0, True, 2], r)
+    r = await J("e.hurt = 0; k.hurtMob(e, 99, e.x + 1, e.z, 0); const n = run(1300, () => !e.nap); return [n, e.hp];"); check('肉がなくても 60秒で おきる', 1190 <= r[0] <= 1210 and r[1] == 10, r)
+    r = await J("p.sneaking = true; const m = k.mobUse(e, null); p.sneaking = false; const b0 = e.bond; k.applyMobUse(e, 'pet', 'me'); k.applyMobUse(e, 'pet', 'me'); return [m, k.mobUse(e, null), e.bond - b0];"); check('しゃがんで使うと なでる（つづけて なでても 1回ぶん）', r == ['pet', 'sit', 4], r)
+    r = await J("e.x = p.x + 1; e.z = p.z; e.y = 90.01; e.sit = false; e.snT = 1; const n = run(420, () => e.dg && e.dg.at); const q = e.dg; return [n, q ? [Math.round(Math.hypot(q.x - p.x, q.z - p.z)), Math.round(Math.hypot(q.x + .5 - e.x, q.z + .5 - e.z)), w.getBlock(q.x, q.y, q.z) === B.grass] : null];"); check('においを見つけて 走っていき、ほえて 待つ', r[1] and 6 <= r[1][0] <= 19 and r[1][1] <= 2 and r[1][2], r)
+    if len(sys.argv) > 1:
+        await J("k.gfxSet(2); const q = e.dg; p.x = q.x + 3.6; p.z = q.z + 3.6; p.yaw = Math.PI / 4; p.pitch = -0.42; return 1;"); await s.wait(5000); await s.shot('aibo_dig')
+    r = await J("const q = e.dg; if (!q) return 'なし'; const b0 = e.bond, x0 = k.ents.filter(i => i.kind === 'item').length; const no = A.dug(w, q.x + 1, q.y, q.z); const yes = A.dug(w, q.x, q.y, q.z); return [no, yes, e.bond - b0, k.ents.filter(i => i.kind === 'item' && i.id !== I.xp_orb).length >= 1, !!g.ach.koko, e.dg];"); check('光る所を ほると お宝・きずなが ふえる', r == [False, True, 10, True, True, None], r)
+    if len(sys.argv) > 1: await s.wait(700); await s.shot('aibo_get')
+    r = await J("const L = {}; for (const lv of [1, 5]) for (let i = 0; i < 3000; i++) { const q = A.loot(w, o[0], o[2], lv), n = k.ITEMS[q[0]].name; L[n] = L[n] || [0, 0]; L[n][lv === 1 ? 0 : 1]++; } return L;"); check('お宝の わりあい（段1／段5、3000回）', r.get('ダイヤ', r.get('ダイヤモンド', [9, 0]))[0] == 0, r)
+    r = await J("e.bond = 59; A.add(e, 1); const a = A.lv(e); const z = k.spawnMob('zombi', p.x + Math.sin(p.yaw) * 7, 90, p.z + Math.cos(p.yaw) * 7); z.awake = true; z.fuse = 0; e.sit = true; A.gT = 0; e.sit = false; let t = ''; const n = run(60, () => A.gT > 0); z.dead = true; z.noCredit = true; return [a, n < 60];"); check('3段め：うしろの敵に うなる', r == [3, True], r)
+    r = await J("e.bond = 119; const h = e.hp; A.add(e, 1); return [A.lv(e), e.maxHp, e.hp - h];"); check('4段め：体力が ふえる', r == [4, 34, 14], r)
+    r = await J("for (const q of k.ents) if (q.kind === 'item') q.dead = true; g.tick(); e.bond = 200; e.snT = 99999; e.x = p.x + 1; e.z = p.z; const it = k.spawnDrop(p.x + 8, 90.2, p.z, I.diamond, 3, 0, 0, 0, 0); it.age = 100; const c0 = p.countSpec(I.diamond); const n = run(400, () => p.countSpec(I.diamond) > c0); return [n < 400, p.countSpec(I.diamond) - c0];"); check('5段め：落とし物を ひろってくる', r == [True, 3], r)
+    r = await J("e.nap = 500; e.sit = true; const x = k.mobEx(e), q = k.spawnMob('dog', p.x, 90, p.z); k.applyEx(q, JSON.parse(JSON.stringify(x))); const v = [q.tamer, q.bond, q.nmI === e.nmI, q.nap, q.sit, q.maxHp]; q.dead = true; const y = k.spawnMob('dog', p.x, 90, p.z); k.applyEx(y, { o: 'me' }); const u = [y.bond, y.nmI > 0, y.maxHp]; y.dead = true; e.nap = 0; e.sit = false; return [v, u];"); check('保存しても 名前・きずな・休みが 残る／昔のイヌも 読める', r == [['me', 200, True, 500, True, 34], [0, True, 20]], r)
+    e = [l for l in s.logs if 'rror' in l.lower()]; check('エラーなし', not e, e[:3]); await s.close(); print('ALL OK' if ok_all else 'SOME NG'); raise SystemExit(0 if ok_all else 1)
+asyncio.run(main())

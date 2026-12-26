@@ -1,7 +1,7 @@
 // ===== 05_world.js : 世界のデータ・明るさ・水の流れ・成長・セーブ用の圧縮 =====
 const DX6 = [1, -1, 0, 0, 0, 0], DY6 = [0, 0, 1, -1, 0, 0], DZ6 = [0, 0, 0, 0, 1, -1];
 const RTICK = new Uint8Array(NB);
-for (const k of ['grass', 'wheat_crop', 'farmland', 'cactus']) RTICK[B[k]] = 1;
+for (const k of ['grass', 'wheat_crop', 'farmland', 'cactus', 'snow_layer']) RTICK[B[k]] = 1; RTICK[B.subako] = 1;
 for (let i = 0; i < NB; i++) if (BLOCKS[i] && BLOCKS[i].shape === S_CROP) RTICK[i] = 1;
 for (const w of _woods) { RTICK[w[3]] = 1; RTICK[w[5]] = 1; }
 
@@ -90,6 +90,44 @@ function shapeParts(sh, meta, mask, big) {
   _partCache.set(k, r);
   return r;
 }
+// からくりの物の形：[箱, 絵の名前（なければ そのブロックの絵）, 光るか]。1つ目の箱が えらぶ枠・当たり判定
+const _karaCache = new Map();
+// くらしの物の形。もとの形は 南（+Z）を向いた絵で、f＝向いているほう へ 90度ずつ まわす。[0] は「えらぶ枠」だけの箱、[4] が真の箱は 当たり判定にも使う
+function kaguParts(id, meta) {
+  if (id >= B.okuri && id <= B.tsumitori) return hakoParts(id, meta);
+  if (id === B.subako) return subakoParts(meta);
+  const W = BLOCKS[id].wall, f = W ? ((meta & 3) + 2) & 3 : meta & 3, D = 'planks_spruce', O = 'planks_oak', K = 'k_dark', Wh = 'wool_white'; let L;
+  const rot = (b) => { for (let i = 0; i < f; i++) { const [x0, y0, z0, x1, y1, z1] = b; b = [16 - z1, y0, x0, 16 - z0, y1, x1]; } return b; };
+  // 面データの座標は 1/16マスの整数だけ（小数は 切りすてられて 面が重なり、ちらつく）
+  if (id === B.isu) L = [[[2, 0, 2, 14, 17, 14], 'none'], [[2, 7, 2, 14, 9, 14], O, 0, 0, 1], [[2, 9, 2, 4, 17, 4], D], [[12, 9, 2, 14, 17, 4], D], [[4, 14, 2, 12, 16, 3], O], [[4, 10, 2, 12, 12, 3], O], [[3, 0, 3, 5, 7, 5], D], [[11, 0, 3, 13, 7, 5], D], [[3, 0, 11, 5, 7, 13], D], [[11, 0, 11, 13, 7, 13], D]];
+  else if (id === B.sofa) L = [[[0, 0, 1, 16, 15, 15], 'none'], [[0, 1, 1, 16, 4, 14], D, 0, 0, 1], [[2, 4, 5, 14, 8, 15], null, 0, 0, 1], [[1, 4, 1, 15, 15, 5], null, 0, 0, 1], [[0, 4, 2, 2, 11, 15], null], [[14, 4, 2, 16, 11, 15], null], [[3, 8, 5, 8, 12, 7], Wh], [[1, 0, 2, 3, 1, 4], K], [[13, 0, 2, 15, 1, 4], K], [[1, 0, 11, 3, 1, 13], K], [[13, 0, 11, 15, 1, 13], K]];
+  else if (id === B.tsukue) L = [[[0, 0, 0, 16, 15, 16], 'none'], [[0, 13, 0, 16, 15, 16], O, 0, 0, 1], [[2, 11, 2, 14, 13, 14], D], [[1, 0, 1, 3, 13, 3], D], [[13, 0, 1, 15, 13, 3], D], [[1, 0, 13, 3, 13, 15], D], [[13, 0, 13, 15, 13, 15], D]];
+  else if (id === B.tana) L = [[[0, 3, 0, 16, 14, 6], 'none'], [[0, 5, 0, 16, 7, 6], O], [[1, 2, 0, 3, 5, 4], D], [[13, 2, 0, 15, 5, 4], D], [[0, 13, 0, 16, 14, 1], D], [[0, 7, 0, 1, 13, 1], D], [[15, 7, 0, 16, 13, 1], D]];
+  else if (id === B.gaku || id === B.e_waku) L = [[[1, 1, 0, 15, 15, 2], 'none'], [[2, 2, 0, 14, 14, 1], Wh], [[1, 1, 0, 15, 2, 2], null], [[1, 14, 0, 15, 15, 2], null], [[1, 2, 0, 2, 14, 2], null], [[14, 2, 0, 15, 14, 2], null]];
+  else if (id === B.michi) L = [[[3, 0, 3, 13, 22, 13], 'none'], [[2, 0, 2, 14, 2, 14], 'stone', 0, 0, 1], [[4, 2, 4, 12, 14, 12], null, 0, 0, 1], [[3, 14, 3, 13, 16, 13], 'stone', 0, 0, 1], [[6, 16, 6, 10, 21, 10], 'crystal_lamp', 1], [[6, 5, 12, 10, 7, 13], 'crystal_lamp', 1], [[7, 7, 12, 9, 11, 13], 'crystal_lamp', 1]];
+  else if (id === B.tokei) L = [[[3, 0, 0, 13, 16, 5], 'none'], [[3, 1, 0, 13, 15, 3], null], [[3, 1, 3, 4, 15, 4], null], [[12, 1, 3, 13, 15, 4], null], [[4, 7, 3, 12, 14, 4], Wh], [[4, 6, 3, 12, 7, 4], O], [[4, 14, 3, 12, 15, 4], null], [[5, 1, 3, 11, 2, 4], K], [[2, 15, 0, 14, 16, 5], O], [[2, 0, 0, 14, 1, 5], O]];
+  else if (id === B.ueki) L = [[[4, 0, 4, 12, 7, 12], 'none'], [[5, 0, 5, 11, 5, 11], null, 0, 0, 1], [[4, 5, 4, 12, 7, 5], null], [[4, 5, 11, 12, 7, 12], null], [[4, 5, 5, 5, 7, 11], null], [[11, 5, 5, 12, 7, 11], null], [[5, 5, 5, 11, 6, 11], 'dirt']];
+  else if (id === B.ooana) L = [[[0, 0, 0, 16, 2, 16], 'obsidian'], [[0, 2, 0, 16, 7, 3], null, 0, 0, 1], [[0, 2, 13, 16, 7, 16], null, 0, 0, 1], [[0, 2, 3, 3, 7, 13], null, 0, 0, 1], [[13, 2, 3, 16, 7, 13], null, 0, 0, 1], [[0, 7, 0, 3, 11, 3], 'crystal_lamp', 1], [[13, 7, 0, 16, 11, 3], 'crystal_lamp', 1], [[0, 7, 13, 3, 11, 16], 'crystal_lamp', 1], [[13, 7, 13, 16, 11, 16], 'crystal_lamp', 1]];
+  else if (id === B.nabe) L = [[[2, 0, 2, 14, 13, 14], 'none'], [[1, 0, 6, 15, 2, 9], 'campfire_log'], [[6, 0, 1, 9, 2, 15], 'campfire_log'], [[5, 2, 5, 11, 3, 11], 'tomo_coal', 1], [[2, 4, 2, 14, 6, 14], null, 0, 0, 1], [[2, 6, 2, 14, 13, 3], null, 0, 0, 1], [[2, 6, 13, 14, 13, 14], null, 0, 0, 1], [[2, 6, 3, 3, 13, 13], null, 0, 0, 1], [[13, 6, 3, 14, 13, 13], null, 0, 0, 1], [[1, 10, 6, 2, 12, 10], K], [[14, 10, 6, 15, 12, 10], K], [[2, 0, 2, 3, 4, 3], K], [[13, 0, 2, 14, 4, 3], K], [[2, 0, 13, 3, 4, 14], K], [[13, 0, 13, 14, 4, 14], K]];
+  else L = [[[2, 0, 2, 14, 13, 14], 'none'], [[2, 0, 2, 14, 2, 14], null, 0, 0, 1], [[4, 2, 4, 12, 11, 12], null, 0, 0, 1], [[2, 11, 2, 14, 13, 14], null, 0, 0, 1], [[4, 13, 4, 12, 14, 12], 'wool_red']];
+  return L.map(q => [rot(q[0]), q[1], q[2], q[3], q[4]]);
+}
+function karaParts(id, meta) {
+  const k = id * 256 + meta; let r = _karaCache.get(k); if (r) return r; if (BLOCKS[id].kagu) { r = kaguParts(id, meta); _karaCache.set(k, r); return r; } const on = meta & 8, f = meta & 7;
+  const at = (a) => f === 4 ? a : [0, 1, 2, 3].indexOf(f) < 0 ? a : ((x0, y0, z0, x1, y1, z1) => {   // 床での形を かべに たおす（y＝かべから はなれる向き、z＝上下）
+    const lo = 16 - z1, hi = 16 - z0; return f === 0 ? [x0, lo, 16 - y1, x1, hi, 16 - y0] : f === 2 ? [x0, lo, y0, x1, hi, y1] : f === 1 ? [y0, lo, x0, y1, hi, x1] : [16 - y1, lo, x0, 16 - y0, hi, x1]; })(...a);
+  if (id === B.lever) r = [[at([5, 0, 4, 11, 3, 12])], ...(on ? [[4, 3], [3, 5], [2, 7], [1, 9]] : [[10, 3], [11, 5], [12, 7], [13, 9]]).map(([z, y], i) => [at([7, y, z - 0, 9, y + 2, z + 2]), i === 3 ? (on ? 'k_on' : 'k_red') : 'planks_spruce', i === 3 && on])];
+  else if (id === B.button) r = [[at([5, 0, 6, 11, on ? 1 : 2.5, 10])], [at([4, 0, 5, 12, 0.6, 11]), 'k_dark']];
+  else if (id === B.fumiita) r = [[[1, 0, 1, 15, on ? 0.5 : 1.4, 15]]];
+  else if (id === B.hanten || id === B.okure) {
+    r = [[[0, 0, 0, 16, 2, 16], (id === B.hanten ? 'hanten_' : 'okure_') + (on ? 'on' : 'off'), 0, 1]]; const g = meta & 3, L = on ? 'k_on' : 'k_off', put = (t, s) => { const c = 8 + F4[g][0] * t, e = 8 + F4[g][1] * t; r.push([[c - s, 2, e - s, c + s, 6, e + s], L, on]); };
+    put(5, 1); put(id === B.okure ? 2 - ((meta >> 4) & 3) * 2.6 : 0, 1);
+  } else if (id === B.tomoshibi || id === B.tomoshibi_off) {
+    const on2 = id === B.tomoshibi; r = [[[2, 0, 2, 14, 13, 14], 'none'], [[1, 0, 1, 15, 2, 15]], [[6, 2, 6, 10, 9, 10]], [[2, 9, 2, 14, 13, 14]], [[4, 13, 4, 12, 13.6, 12], on2 ? 'tomo_coal' : 'k_dark', on2]];
+  } else if (id === B.yorumi) r = [[[0, 0, 0, 16, 6, 16], on ? 'yorumi_on' : null, 0, 2]];
+  else r = [[[0, 0, 0, 16, 16, 16], on ? 'mihari_on' : null, 0, 3]];
+  _karaCache.set(k, r); return r;
+}
 // 当たり判定の箱（マス単位）。フェンスとへいは とびこえられないよう 1.5マスの高さ
 const _collCache = new Map();
 function shapeColl(sh, meta, mask, big) {
@@ -131,6 +169,7 @@ function collisionBoxes(id, meta, mask) {
     case S_BED: return [[0, 0, 0, 1, 0.5625, 1]];
     case S_DOOR: return [doorBox(meta)];
     case S_FLAT: return [[0, 0, 0, 1, 0.02, 1]];
+    case S_KARA: return BLOCKS[id].kagu ? (SOLID[id] ? karaParts(id, meta).filter(q => q[4]).map(q => q[0].map(v => v / 16)) : BOX_NONE) : SOLID[id] ? [karaParts(id, meta)[0][0].map(v => v / 16)] : BOX_NONE;
     default: return BOX_NONE;
   }
 }
@@ -152,6 +191,8 @@ function selectionBoxes(id, meta, mask) {
       const f = meta & 3, t = 0.125;
       return [f === 0 ? [0, 0, 1 - t, 1, 1, 1] : f === 1 ? [0, 0, 0, t, 1, 1] : f === 2 ? [0, 0, 0, 1, 1, t] : [1 - t, 0, 0, 1, 1, 1]];
     }
+    case S_WIRE: return [[0.1, 0, 0.1, 0.9, 0.09, 0.9]];
+    case S_KARA: return karaParts(id, meta).slice(0, 1).map(q => q[0].map(v => v / 16));
     default: return collisionBoxes(id, meta, mask);
   }
 }
@@ -201,8 +242,9 @@ class World {
     this.net = null; this.dim = 0; this.pre = ''; this.remote = false;   // pre＝保存するときの名前のあたま（べつの世界は 'd1:' など）
     // 地形の版。gv0＝世界を作ったときの版。rgv＝区画（4×4チャンク）ごとに最初に作った版（null なら全部 gv0）
     this.gv0 = 1; this.rgv = null; this.gens = {}; this.gens[1] = this.gen;
-    this.stashes = [new Map(), new Map(), new Map()]; this.stash = this.stashes[0];   // しまってある動物（世界ごと・チャンクごと）
+    this.stashes = [new Map(), new Map(), new Map(), new Map()]; this.stash = this.stashes[0];   // しまってある動物（世界ごと・チャンクごと）
   }
+  get vilGv() { return this.gv0 >= 4 ? GEN_CUR : 3; }   // 村の場所を しらべるときの版
   setGen(gv0, rgv) { this.gv0 = gv0 || 1; this.gen = this.genOf(this.gv0); this.rgv = rgv || null; }
   genOf(gv, dim) { if (dim === undefined) dim = this.dim; const k = dim ? dim + ':' + gv : gv; let g = this.gens[k]; if (!g) { g = this.gens[k] = new (dimGenClass(gv, dim))(this.seed); } return g; }
   // べつの世界へ切りかえる（読みこんであるチャンクは保存して片づける。動く物の片づけは呼ぶ側で）
@@ -218,7 +260,7 @@ class World {
     if (this.net) return this.net.genVer(this.dim, cx >> 2, cz >> 2);
     if (!this.rgv) return this.gv0;
     const k = this.pre + (cx >> 2) + ',' + (cz >> 2); let v = this.rgv.get(k);
-    if (!v) { v = GEN_CUR; this.rgv.set(k, v); }
+    if (!v) { v = genNew(this.gv0); this.rgv.set(k, v); }
     return v;
   }
   key(cx, cz) { return (cx + 32768) * 65536 + (cz + 32768); }
@@ -243,8 +285,9 @@ class World {
   }
   isLoaded(x, z) { const c = this.getChunk(x >> 4, z >> 4); return !!c && c.stage >= 2; }
   // まわり r マスまでのブロックが全部読める状態か（読みこみ範囲のはしで、となりが無いのに「無い」と決めつけないため）
-  areaLoaded(x, z, r) {
-    for (let cz = (z - r) >> 4; cz <= (z + r) >> 4; cz++) for (let cx = (x - r) >> 4; cx <= (x + r) >> 4; cx++) { const c = this.getChunk(cx, cz); if (!c || c.stage < 1) return false; }
+  // st：1＝読める（明かりの計算は まだかも）、2＝書きかえも できる（setBlock は 2 でないと 断る）
+  areaLoaded(x, z, r, st) {
+    for (let cz = (z - r) >> 4; cz <= (z + r) >> 4; cz++) for (let cx = (x - r) >> 4; cx <= (x + r) >> 4; cx++) { const c = this.getChunk(cx, cz); if (!c || c.stage < (st || 1)) return false; }
     return true;
   }
   getLightRaw(x, y, z) {
@@ -423,7 +466,7 @@ class World {
     const c = this.getChunk(x >> 4, z >> 4);
     if (!c || c.stage < 2) return false;
     const lx = x & 15, lz = z & 15, i = (y << 8) | (lz << 4) | lx;
-    const old = c.blocks[i];
+    const old = c.blocks[i], om = c.meta[i];
     meta = meta | 0;
     if (old === id && c.meta[i] === meta) return false;
     c.blocks[i] = id; c.meta[i] = meta;
@@ -437,6 +480,7 @@ class World {
     }
     this.lightDirty(c, lx, y, lz);
     this.urgent = true;
+    KARA.changed(this, c, i, x, y, z, old, om, id, meta);
     // みんなの世界：保存される変化（＝ c.saveDirty が立つ変化）だけを送る
     if (this.net && !this.remote && c.saveDirty) this.net.cell(x, y, z, id, meta);
     if (!(flags & 1)) this.notifyAround(x, y, z);
@@ -464,6 +508,7 @@ class World {
     if (cur && cur.t === e.t) {   // 開いている画面が同じ物を見続けられるよう、中身だけ入れかえる
       if (e.t === 'chest') { for (let k = 0; k < 27; k++) cur.items[k] = e.items[k] || null; if (e.g) cur.g = 1; else delete cur.g; }
       else if (e.t === 'sign') cur.s = e.s;
+      else if (e.t === 'pic') { cur.d = e.d; cur.s = e.s; }
       else { cur.in = e.in; cur.fuel = e.fuel; cur.out = e.out; cur.burn = e.burn; cur.burnMax = e.burnMax; cur.cook = e.cook; }
     } else c.ents.set(i, e);
     c.modified = true;
@@ -485,6 +530,11 @@ class World {
     }
     if (SHAPE[id] === S_LANTERN) return (meta & 1) ? SOLID[this.getBlock(x, y + 1, z)] === 1 : SOLID[below] === 1;   // つるすか、置くか
     switch (b.support) {
+      case 'kara': { const h = KARA.mount(meta); const q = this.getBlock(x + h[0], y + h[1], z + h[2]); return OPAQUE[q] === 1 || q === B.suikomi || q === B.oshidashi || q === B.tsumitori; }   // レバー・ボタン：ついている面
+      case 'wall': { const d = F4[meta & 3]; return OPAQUE[this.getBlock(x + d[0], y, z + d[1])] === 1; }
+      case 'hang': { const up = this.getBlock(x, y + 1, z); return up === id || OPAQUE[up] === 1; }        // 天井から さがる
+      case 'stack': return below === id || OPAQUE[below] === 1;                                              // 重ねられる
+      case 'cling': for (let d = 0; d < 6; d++) if (OPAQUE[this.getBlock(x + DX6[d], y + DY6[d], z + DZ6[d])]) return true; return false;   // どこかの面に くっつく
       case 'floor': return SOLID[below] === 1 && SHAPE[below] !== S_LANTERN;
       case 'soil': return SOIL[below] === 1;
       case 'sandy': return below === B.sand || below === B.red_sand || SOIL[below] === 1 || (below >= B.terracotta && below <= B.terracotta_brown);
@@ -541,7 +591,7 @@ class World {
   }
   spillEnt(x, y, z) {
     const e = this.getEnt(x, y, z);
-    if (!e || e.t === 'sign') return;
+    if (!e || e.t === 'sign' || e.t === 'pic') return;
     const list = e.t === 'chest' ? e.items : [e.in, e.fuel, e.out];
     for (const s of list) if (s) spawnDrop(x + 0.5, y + 0.5, z + 0.5, s.id, s.n, s.d || 0);
   }
@@ -647,9 +697,12 @@ class World {
       if (!c || c.stage < 2) continue;
       if (this.net && !this.net.owns(c.cx, c.cz)) continue;   // いちばん近い人の端末だけが育てる
       const top = Math.min(CH - 1, c.maxY + 1) + 1;
+      if (!this.dim && !SEASON.winter(this)) {   // 冬だけの雪が とける
+        for (let q = 0; q < 2; q++) { const mx = c.cx * 16 + ((Math.random() * 16) | 0), mz = c.cz * 16 + ((Math.random() * 16) | 0), my = this.surfaceY(mx, mz) + 1; if (my > 1 && my < CH && this.getBlock(mx, my, mz) === B.snow_layer && this.getMeta(mx, my, mz) === 1) this.setBlock(mx, my, mz, 0, 0); }
+      }
       if (this.wx > 0 && !this.dim && Math.random() < 0.25) {   // 雪：寒い所では 少しずつ つもる
         const lx = (Math.random() * 16) | 0, lz = (Math.random() * 16) | 0, wx0 = c.cx * 16 + lx, wz0 = c.cz * 16 + lz, sy = this.surfaceY(wx0, wz0);
-        if (sy > SEA && sy < CH - 2 && (WX_COLD[c.biome[(lz << 4) | lx]] === 1 || (sy > 102 && !WX_COLD[c.biome[(lz << 4) | lx]])) && OPAQUE[this.getBlock(wx0, sy, wz0)] && this.getBlock(wx0, sy + 1, wz0) === 0) this.setBlock(wx0, sy + 1, wz0, B.snow_layer, 0);
+        if (sy > SEA && sy < CH - 2 && (SEASON.cold(this, c.biome[(lz << 4) | lx]) === 1 || (sy > 102 && !WX_COLD[c.biome[(lz << 4) | lx]])) && OPAQUE[this.getBlock(wx0, sy, wz0)] && this.getBlock(wx0, sy + 1, wz0) === 0) this.setBlock(wx0, sy + 1, wz0, B.snow_layer, WX_COLD[c.biome[(lz << 4) | lx]] || sy > 102 ? 0 : 1);   // 中身1＝冬だけの雪（春に とける）
       }
       for (let n = 0; n < 10; n++) {
         const lx = (Math.random() * 16) | 0, lz = (Math.random() * 16) | 0, y = (Math.random() * top) | 0;
@@ -667,19 +720,22 @@ class World {
       const nx = x + ((Math.random() * 3) | 0) - 1, nz = z + ((Math.random() * 3) | 0) - 1, ny = y + ((Math.random() * 3) | 0) - 1;
       if (this.getBlock(nx, ny, nz) === B.dirt) { const a2 = this.getBlock(nx, ny + 1, nz); if (!OPAQUE[a2] && !FLUID[a2] && this.lightLevel(nx, ny + 1, nz) >= 4) this.setBlock(nx, ny, nz, B.grass, 0); }
     } else if (SAP_TYPE[id] !== undefined) {
-      if (this.lightLevel(x, y, z) >= 9 && Math.random() < 0.3 && this.areaLoaded(x, z, 7)) { const nat = this.natural; this.natural = false; this.growTree(x, y, z, SAP_TYPE[id]); this.natural = nat; }
+      if (this.lightLevel(x, y, z) >= 9 && Math.random() < 0.3 && this.areaLoaded(x, z, 7, 2)) { const nat = this.natural; this.natural = false; this.growTree(x, y, z, SAP_TYPE[id]); this.natural = nat; }
+    } else if (id === B.snow_layer) {
+      if (meta === 1 && !SEASON.winter(this)) this.setBlock(x, y, z, 0, 0);
     } else if (SHAPE[id] === S_CROP) {
       if (meta < 3 && this.lightLevel(x, y, z) >= 9) {
         const wet = this.getMeta(x, y - 1, z) === 1;
-        if (Math.random() < (wet ? 0.75 : 0.35)) this.setBlock(x, y, z, id, meta + 1);
+        if (Math.random() < (wet ? 0.75 : 0.35) * SEASON.grow(this, x, y, z)) this.setBlock(x, y, z, id, Math.min(3, meta + (NAKA.hive(this, x, y, z) ? 2 : 1)));
       } else if (meta >= 3 && BLOCKS[id].fruit && Math.random() < 0.3 && this.areaLoaded(x, z, 1)) {   // つる：となりに実がなければ、あいている土の上に 実をつける
         const fr = BLOCKS[id].fruit; let has = false;
         for (let d = 0; d < 4; d++) if (this.getBlock(x + F4[d][0], y, z + F4[d][1]) === fr) has = true;
         if (!has) { const d = F4[(Math.random() * 4) | 0], nx = x + d[0], nz = z + d[1], cur = this.getBlock(nx, y, nz), bl = this.getBlock(nx, y - 1, nz); if ((cur === 0 || SHAPE[cur] === S_CROSS) && (SOIL[bl] || bl === B.farmland)) this.setBlock(nx, y, nz, fr, 0); }
       }
-    } else if (id === B.farmland) {
+    } else if (id === B.subako) NAKA.fill(this, x, y, z, meta);
+    else if (id === B.farmland) {
       if (!this.areaLoaded(x, z, 4)) return;
-      let wet = this.wx > 0 && (this.getLightRaw(x, y + 1, z) >> 4) === 15 && !WX_COLD[this.biomeAt(x, z)];   // 雨に ぬれる（雪の所・かわいた所は べつ）
+      let wet = this.wx > 0 && (this.getLightRaw(x, y + 1, z) >> 4) === 15 && !SEASON.cold(this, this.biomeAt(x, z));   // 雨に ぬれる（雪の所・かわいた所は べつ）
       for (let dz = -4; dz <= 4 && !wet; dz++) for (let dx = -4; dx <= 4; dx++) if (this.getBlock(x + dx, y, z + dz) === B.water || this.getBlock(x + dx, y + 1, z + dz) === B.water) { wet = true; break; }
       if (wet !== (meta === 1)) this.setBlock(x, y, z, id, wet ? 1 : 0);
       else if (!wet && SHAPE[this.getBlock(x, y + 1, z)] !== S_CROP && Math.random() < 0.25) this.setBlock(x, y, z, B.dirt, 0);
@@ -982,7 +1038,7 @@ function startGenWorkers(seed) {
     const url = URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' }));
     for (let i = 0; i < n; i++) {
       const w = new Worker(url);
-      w.onmessage = (e) => { const m = e.data; if (_activeWorld && m.id === _activeWorld.token) _activeWorld.onGenResult(m); };
+      w.onmessage = (e) => { const m = e.data; if (m.t === 'far') { farGot(m); return; } if (_activeWorld && m.id === _activeWorld.token) _activeWorld.onGenResult(m); };
       w.onerror = () => { failGenWorkers(); };
       w.postMessage({ t: 'init', seed });
       genWorkers.push(w);

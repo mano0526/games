@@ -1,0 +1,12 @@
+// ぬしの針（大山の さいご）
+const out=[],ck=(n,v)=>out.push((v?'OK ':'NG ')+n);const Z=g.bz,NU=Z.NU;const load=async(x={})=>{Z.stop();g.SV.tier=0;g.SV.nu=0;localStorage.removeItem('hari_biz1');await g.start('biz');Z.save();const b=JSON.parse(localStorage.hari_biz1);Z.B.done=true;Z.stop();localStorage.hari_biz1=JSON.stringify({...b,mt:4,nn:6,tut:4,pf:5,gs:3,n:6,hay:null,it:null,fd:null,v0:0,wv:2,lv:{tool:4,bag:3,fast:2},...x});await g.start('biz');g.intro=0;return Z.B};
+let B=await load();S(2);ck('針を ぜんぶ 取ると 出てくる',NU.on&&!Z.W.fin&&!g.hold);let k=0;while(!/swim/.test(NU.st)&&k++<300)S(1);S(3);ck('もぐって 走る '+(k/30).toFixed(1)+'秒',NU.st==='swim'&&!!g.hay.bp);
+const dig=(pf=false,dx=0)=>Z.dig({k:1,pf,p:g.cam.position.clone().set(NU.p.x+dx,0,NU.p.z)},0,2);
+let y=B.yen;dig(false,1.6);ck('はなれた所は 当たらない',NU.hp===9);dig();ck('当たると 1へる ＋'+Math.round(B.yen-y),NU.hp===8&&B.yen>y);dig();ck('当たった直後は 当たらない',NU.hp===8);S(70);k=0;while(NU.st!=='swim'&&k++<90)S(1);dig(true);ck('「ちょうど」は 2へる',NU.hp===6);NU.hp=B.nh=3;
+Z.save();Z.stop();ck('やめると 消える',!NU.on&&!NU.o.visible&&!g.hay.bp);await g.start('biz');g.intro=0;S(4);B=Z.B;ck('つづきから のこり'+NU.hp,NU.on&&NU.hp===3);k=0;while(NU.st!=='swim'&&k++<300)S(1);
+Z.NU.pin(NU.p.x,NU.p.z,.3);ck('つり手で 止まる',NU.st==='pin');dig();S(60);
+{const r=g.hay.ht;for(let i=0;i<r.length;i++)r[i]*=.03;k=0;while(g.hay.ht.reduce((a,b)=>a+b,0)<200&&k++<90)S(1);ck('藁が なくなれば 落ちてくる',k<90)}
+k=0;while(NU.st!=='swim'&&k++<300)S(1);dig(true);ck('0に なる '+NU.st,NU.hp===0&&NU.st==='up');k=0;while(NU.st!=='stand'&&k++<120)S(1);await new Promise(r=>setTimeout(r,900));S(20);ck('朝に なる '+g.mode,g.mode==='asa'&&!g.hold);ck('まだ おわらない',g.st==='play'&&!Z.W.fin);
+{const o=NU.o.position;g.hu.place(o.x,o.z+1.9,Math.PI);g.yaw=Math.PI;g.pitch=.3;S(3);const c=g.cam.position;g.pitch=Math.atan2(c.y-o.y,Math.hypot(o.x-c.x,o.z-c.z));S(3)}ck('引きぬける',NU.ready());ck('手がかり '+Z.hint(),/引きぬく/.test(Z.hint()));g.digDown();S(2);g.digUp();S(4);ck('引きぬいた '+NU.st,NU.st==='pull');S(100);ck('数に のこる',g.SV.nu===1&&!NU.on);S(170);ck('結果へ',g.st==='result');out.push(document.querySelector('#res').innerText.replace(/\n+/g,' / ').slice(0,260));
+document.querySelector('#res [data-g=biznew]').click();await new Promise(r=>setTimeout(r,900));ck('決まりを えらぶ',g.card);document.querySelector('#cards button').click();await new Promise(r=>setTimeout(r,60));ck('力も ひとつ えらべる',g.card&&/力を/.test(document.querySelector('#cards p').textContent));document.querySelector('#cards button').click();S(3);ck('2周目が 始まる',!g.hold&&Object.keys(Z.B.pk).length===1&&Z.B.mt===0&&Z.B.n===0);
+return out.join('\n')

@@ -38,8 +38,8 @@ async def main():
     await s.pg.keyboard.up('KeyW'); await s.pg.keyboard.up('Space'); await s.wait(300)
     r = await s.ev("() => { clearInterval(window.__si); return +window.__sw.toFixed(2); }")
     check('水の中を進むと 泳ぐ姿になる', r > 0.6, r)
-    await s.ev(f"() => {{ {K}.player.swing(); }}"); await s.wait(60)
-    r = await s.ev(f"() => {K}.selfPose.swingT")
+    await s.ev(f"() => {{ window.__sm = 0; window.__si = setInterval(() => {{ window.__sm = Math.max(window.__sm, {K}.selfPose.swingT || 0); }}, 4); {K}.player.swing(); }}"); await s.wait(400)   # ふっている間の いちばん大きい値
+    r = await s.ev("() => { clearInterval(window.__si); return window.__sm; }")
     check('ふると うでが動く', r > 0, r)
     await s.ev(f"() => {{ {K}.player.food = 9; }}"); await s.wait(400)
     r = await s.ev("() => { const c = [...document.getElementById('foods').children]; const full = c[0].src; return [c[0].getBoundingClientRect().left < c[9].getBoundingClientRect().left, c.map(x => x.src === full ? 1 : 0).join('')]; }")

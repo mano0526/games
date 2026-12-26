@@ -23,7 +23,9 @@ async def main():
     print('2 water   hash0', h0, 'hash1', h1, 'same', h0 == h1)
     # 3) チェスト：p0 が置いて入れる → p1 に見える → p1 が1つ取る → p0 に反映
     await m.ev(0, f"(a) => {{ const w = {K}.game.world, B = {K}.B, I = {K}.I; const x = a[0] + 3, y = a[1] + 1, z = a[2] + 5; w.setBlock(x, y - 1, z, B.cobble, 0); w.setBlock(x, y, z, B.chest, 0); const e = {{ t: 'chest', items: new Array(27).fill(null) }}; e.items[0] = {{ id: I.coal, n: 12, d: 0 }}; e.items[5] = {{ id: I.iron_pick, n: 1, d: 7 }}; w.setEnt(x, y, z, e); }}", base)
-    await m.wait(900)
+    for _ in range(40):   # 決め打ちの時間ではなく 届くまで待つ（混んでいると 0.9秒では 足りないことがあった）
+        await m.wait(250)
+        if await m.ev(1, f"(a) => {{ const e = {K}.game.world.getEnt(a[0] + 3, a[1] + 1, a[2] + 5); return !!(e && e.items && e.items[0]); }}", base): break
     print('3 chest p1 sees', await m.ev(1, f"(a) => {{ const e = {K}.game.world.getEnt(a[0] + 3, a[1] + 1, a[2] + 5); return e ? [e.t, JSON.stringify(e.items.filter(s => s))] : null; }}", base))
     await m.ev(1, f"(a) => {{ const w = {K}.game.world, e = w.getEnt(a[0] + 3, a[1] + 1, a[2] + 5); e.items[0].n -= 5; e.items[9] = {{ id: {K}.B.dirt, n: 3, d: 0 }}; w.touch(a[0] + 3, a[1] + 1, a[2] + 5); }}", base)
     await m.wait(900)

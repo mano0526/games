@@ -1,7 +1,7 @@
 // ===== 02_blocks.js : ブロック・アイテム・レシピの定義（作業スレッドと共用） =====
 const S_NONE = 0, S_CUBE = 1, S_CROSS = 2, S_TORCH = 3, S_FLUID = 4, S_LAYER = 5, S_FARM = 6, S_CACTUS = 7,
   S_CROP = 8, S_CHEST = 9, S_DOOR = 10, S_BED = 11, S_LADDER = 12, S_FLAT = 13,
-  S_SLAB = 14, S_STAIR = 15, S_FENCE = 16, S_WALL = 17, S_PANE = 18, S_GATE = 19, S_TRAP = 20, S_SIGN = 21, S_LANTERN = 22, S_FIRE = 23, S_PORTAL = 24, S_RAIL = 25;
+  S_SLAB = 14, S_STAIR = 15, S_FENCE = 16, S_WALL = 17, S_PANE = 18, S_GATE = 19, S_TRAP = 20, S_SIGN = 21, S_LANTERN = 22, S_FIRE = 23, S_PORTAL = 24, S_RAIL = 25, S_WIRE = 26, S_KARA = 27;
 
 // ブロックの番号は 0〜255 と 512〜1023（256〜511 はアイテムの番号なので使わない）
 const NB = 1024;
@@ -158,6 +158,8 @@ COLORS.forEach((c) => TINT_RGB.push(_hex(c[3])));                 // 1〜16：16
 const WOOD_TINT = { oak: '#b08a55', birch: '#d9c896', spruce: '#7a5a38', cherry: '#e0a3a8', mahog: '#a8623f', acacia: '#c26d3f', walnut: '#4f3320' };
 _woods.forEach((w) => TINT_RGB.push(_hex(WOOD_TINT[w[0]])));      // 17〜23：木の色（ドア・トラップドア）
 const TINT_WOOD0 = 17;
+for (let i = 0; i < 6; i++) TINT_RGB.push([1, 1, 1]);   // 24〜29：季節で かわる色（草・オーク・シラカバ・クルミ・サクラ・マツ。10k_season.js が 書きかえる）
+[[12, 25], [14, 26], [84, 27], [18, 28], [16, 29], [40, 24], [102, 24]].forEach(([id, t]) => { TINT[id] = t; if (BLOCKS[id]) BLOCKS[id].tint2 = t; });
 // 色つきの羊毛（7色は前からある。足りない9色を足す）
 const WOOL = [], CARPET = [], CONCRETE = [], CGLASS = [], TERRA = [];
 {
@@ -265,10 +267,57 @@ defBlock(721, 'rail', 'レール', { shape: S_RAIL, tex: { top: 'rail', bottom: 
 defBlock(722, 'rail_fast', 'はやレール', { shape: S_RAIL, tex: { top: 'rail_fast', bottom: 'rail_fast', side: 'rail_fast' }, cutout: true, hard: 0.5, tool: 'pick', sound: 'metal', support: 'floor', sprite: 'rail_fast', light: 3 });
 // 村人のしるし：地形づくりが 家の中に置く ござ。近くの人の端末が見つけると、村人に かわって消える（持ち物にはならない）
 defBlock(720, 'vmark', 'ござ', { shape: S_LAYER, lh: 1, tex: 'hay_top', hard: 0.1, sound: 'grass', drop: () => [] });
+// 洞窟の景色（版4の地形から）
+defBlock(723, 'tsurara', 'つらら石', { shape: S_CROSS, tex: 'tsurara', hard: 0.6, tool: 'pick', sound: 'stone', support: 'hang', sprite: 'tsurara' });
+defBlock(724, 'takenoko_ishi', 'たけのこ石', { shape: S_CROSS, tex: 'takenoko_ishi', hard: 0.6, tool: 'pick', sound: 'stone', support: 'stack', sprite: 'takenoko_ishi', drop: 'tsurara' });
+defBlock(725, 'kessho', '水晶', { shape: S_CROSS, tex: 'kessho', hard: 0.5, tool: 'pick', level: 1, needTool: true, sound: 'glass', light: 7, support: 'cling', sprite: 'kessho', drop: (rng) => [[I.kessho_kakera, 2 + Math.floor(rng() * 3)]] });
+defBlock(726, 'kessho_block', '水晶の岩', { tex: 'kessho_block', hard: 1.5, tool: 'pick', level: 1, needTool: true, sound: 'glass', light: 5 });
+defBlock(727, 'hikari_tsuru', 'ひかりづた', { shape: S_CROSS, tex: 'hikari_tsuru', hard: 0, sound: 'grass', light: 10, support: 'hang', sprite: 'hikari_tsuru', drop: (rng) => [[I.hikari_mi, 1 + (rng() < 0.4 ? 1 : 0)]] });
+defBlock(728, 'hikari_kinoko', 'ひかりキノコ', { shape: S_CROSS, tex: 'hikari_kinoko', hard: 0, sound: 'grass', light: 8, support: 'solid', sprite: 'hikari_kinoko' });
+defBlock(763, 'hikari_kasa', 'ひかりキノコのかさ', { tex: { top: 'hikari_kasa', side: 'hikari_kasa', bottom: 'hikari_hida' }, hard: 0.2, tool: 'axe', sound: 'wood', light: 11 });   // 03i_gen6.js
+// ---- からくり（05b_kara.js）。meta の 8＝入っている。レバー・ボタンは 0〜3＝ついている向き・4＝床。はんてん石・おくれ石は 0〜3＝力を出す向き、おくれの長さは 16・32 の位 ----
+defBlock(729, 'hibiki', 'ひびき線', { shape: S_WIRE, tex: 'hibiki_off', hard: 0, sound: 'cloth', support: 'floor', sprite: 'hibiki_i' });
+defBlock(730, 'lever', 'レバー', { shape: S_KARA, tex: 'cobble', hard: 0.4, sound: 'wood', support: 'kara', interact: 'lever', sprite: 'lever_i' });
+defBlock(731, 'button', 'ボタン', { shape: S_KARA, tex: 'stone', hard: 0.4, sound: 'stone', support: 'kara', interact: 'button', sprite: 'button_i' });
+defBlock(732, 'fumiita', 'ふみ板', { shape: S_KARA, tex: 'fumiita', hard: 0.4, tool: 'pick', sound: 'stone', support: 'floor' });
+defBlock(733, 'hanten', 'はんてん石', { shape: S_KARA, tex: { top: 'hanten_off', bottom: 'smooth_stone', side: 'kara_side' }, solid: true, hard: 0.4, sound: 'stone', support: 'floor' });
+defBlock(734, 'okure', 'おくれ石', { shape: S_KARA, tex: { top: 'okure_off', bottom: 'smooth_stone', side: 'kara_side' }, solid: true, hard: 0.4, sound: 'stone', support: 'floor', interact: 'okure' });
+defBlock(735, 'yorumi', 'よる見石', { shape: S_KARA, tex: { top: 'yorumi_off', bottom: 'planks_spruce', side: 'yorumi_side' }, solid: true, hard: 0.6, tool: 'axe', sound: 'wood' });
+defBlock(736, 'mihari', '見はり石', { shape: S_KARA, tex: { top: 'mihari_top', bottom: 'mihari_top', side: 'mihari_off' }, solid: true, hard: 2, tool: 'pick', sound: 'stone' });
+defBlock(737, 'k_lamp', 'からくりランプ', { tex: 'k_lamp', hard: 0.4, sound: 'glass' });
+defBlock(738, 'k_lamp_on', 'からくりランプ', { tex: 'k_lamp_on', hard: 0.4, sound: 'glass', light: 15, drop: 'k_lamp' });
+[['stone_bricks', '石レンガ', 'stone', 'pick'], ['planks_oak', '板', 'wood', 'axe'], ['cobble', '丸石', 'stone', 'pick']].forEach(([k, n, s, t], i) => {   // かくし壁：見た目は ふつうの壁
+  defBlock(742 + i, 'kabe_o_' + k, 'かくし壁（ひらいている）', { tex: 'kabe_o_' + k, cutout: true, solid: false, opac: 0, hard: 1.5, tool: t, sound: s, drop: 'kabe_' + k });
+  defBlock(739 + i, 'kabe_' + k, n + 'の かくし壁', { tex: 'kabe_' + k, hard: 1.5, tool: t, sound: s, kabe: 'kabe_o_' + k });
+});
+defBlock(745, 'uchidashi', 'うちだし箱', { tex: { top: 'smooth_stone', bottom: 'smooth_stone', side: 'cobble', front: 'uchidashi' }, facing: true, hard: 2.5, tool: 'pick', sound: 'stone', interact: 'chest', ent: 'chest' });
+defBlock(746, 'otobako', '音箱', { tex: { top: 'otobako_top', bottom: 'otobako', side: 'otobako' }, hard: 0.8, tool: 'axe', sound: 'wood', interact: 'otobako' });
+// サンゴ石（地形の版5の サンゴ礁）
+[['momo', 'もも色の'], ['ki', '黄色い'], ['mura', 'むらさきの'], ['ao', '青い']].forEach(([k, n], i) => defBlock(749 + i, 'sango_' + k, n + ' サンゴ石', { tex: 'sango_' + k, hard: 1, tool: 'pick', sound: 'stone', light: 3 }));
+// まもりの灯（10e_hearth.js）。meta の 0〜2の位＝段（1〜4）
+defBlock(747, 'tomoshibi', 'まもりの灯', { shape: S_KARA, tex: { top: 'tomo_top', bottom: 'tomo_side', side: 'tomo_side' }, solid: true, hard: 3, tool: 'pick', light: 15, sound: 'stone', interact: 'hearth', sprite: 'tomo_i' });
+defBlock(748, 'tomoshibi_off', 'きえた まもりの灯', { shape: S_KARA, tex: { top: 'tomo_top', bottom: 'tomo_side', side: 'tomo_side' }, solid: true, hard: 3, tool: 'pick', sound: 'stone', interact: 'hearth', drop: 'tomoshibi' });
+// くらしの物（10f_home.js）。形は 05_world.js の kaguParts。sit＝すわれる、wall＝かべに つける
+const _kg = (i, k, n, o) => defBlock(i, k, n, Object.assign({ shape: S_KARA, kagu: true, hard: 1, tool: 'axe', sound: 'wood', tex: 'planks_oak' }, o));
+_kg(753, 'isu', 'いす', { solid: true, interact: 'sit', sit: true }); _kg(754, 'sofa', 'ソファ', { solid: true, interact: 'sit', sit: true, tex: 'wool_red', sound: 'cloth' }); _kg(755, 'tsukue', 'つくえ', { solid: true });
+_kg(756, 'tana', 'かざりだな', { wall: true, support: 'wall', interact: 'kazaru', ent: 'chest', tex: 'planks_spruce' }); _kg(757, 'gaku', 'がく', { wall: true, support: 'wall', interact: 'kazaru', ent: 'chest', tex: 'planks_spruce', hard: 0.5 });
+_kg(758, 'tokei', '柱時計', { wall: true, support: 'wall', tex: 'planks_spruce' }); _kg(759, 'ueki', '植木ばち', { solid: true, interact: 'kazaru', ent: 'chest', tex: 'terracotta', sound: 'stone', hard: 0.4 });
+_kg(760, 'dai', 'かざり台', { solid: true, interact: 'kazaru', ent: 'chest', tex: 'stone_bricks', sound: 'stone', tool: 'pick', hard: 1.5 });
+_kg(761, 'nabe', 'なべ', { solid: true, interact: 'nabe', ent: 'chest', tex: 'smooth_stone', sound: 'stone', tool: 'pick', hard: 1.5, light: 10 });   // 09d_cook.js
+_kg(762, 'ooana', 'ためしの大穴', { solid: true, interact: 'ooana', tex: 'stone_bricks', sound: 'stone', tool: 'pick', hard: 2, light: 7 });   // 10h_ana.js
+_kg(780, 'e_waku', 'えの がく', { wall: true, support: 'wall', interact: 'pic', ent: 'pic', tex: 'planks_spruce', hard: 0.5 });   // 10n_pic.js
+_kg(781, 'michi', 'みちしるべの石', { solid: true, interact: 'michi', ent: 'sign', tex: 'stone_bricks', sound: 'stone', tool: 'pick', hard: 2, light: 9 });   // 10o_michi.js
+// 物を運ぶ からくり（05c_hako.js）
+_kg(782, 'okuri', 'おくり床', { solid: true, tex: 'smooth_stone', sound: 'stone', tool: 'pick', hard: 0.8 });
+_kg(783, 'suikomi', 'すいこみ箱', { solid: true, interact: 'chest', ent: 'chest', tex: 'smooth_stone', sound: 'stone', tool: 'pick', hard: 2 });
+_kg(784, 'oshidashi', 'おしだし石', { solid: true, interact: 'oshidashi', tex: 'cobble', sound: 'stone', tool: 'pick', hard: 1.5 });
+_kg(785, 'oshi_te', 'おしだし石の手', { solid: true, tex: 'planks_oak', sound: 'wood', tool: 'pick', hard: 1.5, drop: () => [] });
+_kg(787, 'subako', 'ハチの巣箱', { solid: true, interact: 'subako', tex: 'planks_oak', hard: 0.8 });   // 09h_naka.js
+_kg(786, 'tsumitori', 'つみとり石', { solid: true, interact: 'tsumitori', tex: 'cobble', sound: 'stone', tool: 'pick', hard: 1.5 });
 for (let i = 0; i < NB; i++) if (BLOCKS[i] && typeof BLOCKS[i].drop === 'string') BLOCKS[i].drop = B[BLOCKS[i].drop];
 
 // ブロックをそのままアイテムとしても登録（持てないものは除く）
-const _noItem = new Set([0, 7, 8, 31, 50, 51, 681, 683, 710, 711, 712, 713, 720]);
+const _noItem = new Set([0, 7, 8, 31, 50, 51, 681, 683, 710, 711, 712, 713, 720, 738, 742, 743, 744, 748]);
 for (let i = 1; i < NB; i++) if (BLOCKS[i] && !_noItem.has(i)) defItem(i, BLOCKS[i].key, BLOCKS[i].name, { block: i });
 ITEMS[B.bed].stack = 1;
 
@@ -360,6 +409,43 @@ defItem(376, 'saddle', 'くら', { stack: 1 });                          // な�
 defItem(377, 'glider', 'ソラの羽', { stack: 1, armor: { slot: 1, def: 0, dur: 432, mat: 'glider' }, glide: true });   // よろいのマスに入れる。落ちている時に ジャンプで 滑空
 defItem(378, 'star_feather', 'ほしの羽根', {});                        // ソラのはての ホシカゲが ときどき落とす   // 村人との こうかんに使う 緑の石
 
+// 洞窟で とれる物（379〜）
+defItem(379, 'kessho_kakera', '水晶のかけら', {});
+defItem(380, 'hikari_mi', 'ひかりの実', { food: [2, 1.2], place: 727, eatFx: ['night', 500] });   // 食べると 25秒 暗い所が見える。天井に植えると 明かりになる
+defItem(381, 'hone', '骨', {});   // ガイコツが落とす。くだくと こやしになる
+defItem(382, 'koyashi', 'こやし', { fert: true });
+// ---- 釣り（383〜401）。どこで いつ つれるかは 09b_fish.js の FISH ----
+defItem(383, 'rod', '釣りざお', { stack: 1, tool: { type: 'rod', tier: 0, speed: 1, dur: 96, dmg: 1, mat: 'wood' } });
+defItem(384, 'aji', 'アジ', { food: [2, 0.6] }); defItem(385, 'saba', 'サバ', { food: [2, 0.8] }); defItem(386, 'tai', 'タイ', { food: [3, 1.5] }); defItem(387, 'katsuo', 'カツオ', { food: [4, 2] });
+defItem(388, 'maguro', 'マグロ', { food: [6, 6] }); defItem(389, 'funa', 'フナ', { food: [2, 0.4] }); defItem(390, 'ayu', 'アユ', { food: [2, 0.8] }); defItem(391, 'koi', 'コイ', { food: [3, 1] });
+defItem(392, 'namazu', 'ナマズ', { food: [3, 1] }); defItem(393, 'iwana', 'イワナ', { food: [3, 1.2] }); defItem(394, 'fugu', 'フグ', { food: [2, 0.5], poison: 6 });
+defItem(395, 'medaka', 'ヒカリメダカ', { food: [1, 0.5], eatFx: ['night', 1200] }); defItem(396, 'tsukiuo', 'ツキウオ', { food: [5, 6], eatFx: ['regen', 400] }); defItem(397, 'nijiuo', 'ニジウオ', { food: [5, 6], eatFx: ['speed', 1200] });
+defItem(398, 'yakizakana', '焼き魚', { food: [5, 6] }); defItem(399, 'ooyaki', '大きな焼き魚', { food: [9, 13] });
+defItem(400, 'ushio', '魚の しる', { food: [9, 11], stack: 1, leftover: 280 }); defItem(401, 'nagagutsu', '古い長ぐつ', {}); defItem(402, 'rod_h', '釣りざお', { stack: 1, hide: true });   // 402＝人の姿が 手に持つ時の絵（糸なし）   // 作物・苗木・草に使うと 育つ
+
+defItem(403, 'takara_map', '宝の地図', { stack: 1 }); defItem(404, 'shio_mamori', '潮のお守り', { stack: 1 }); defItem(405, 'shoiko', 'しょいこ', { stack: 1, pack: 9 }); defItem(406, 'shoiko2', '大きな しょいこ', { stack: 1, pack: 18 }); defItem(407, 'shoiko3', '旅の しょいこ', { stack: 1, pack: 27 });   // 09c_sea.js。お守り＝持っていると 息が4倍 つづき、泳ぎが はやい
+
+// なべの料理（09d_cook.js）。c＝素材の組み合わせ（組の文字を ならべた物）、h＝図鑑の手がかり
+const DISHES = [
+  { k: 'd_yose', n: 'よせなべ', f: [10, 14], x: ['regen', 600], c: ['FMV', 'FMM', 'FFM', 'EFF', 'EFV', 'EFM'], h: '海の物と 牧場の物を いっしょに', b: 0, p: ['#c98a4a', '#e8785a', '#f2ede0', '#6aa84f'] },
+  { k: 'd_kaisen', n: '海のスープ', f: [9, 13], x: ['speed', 2400], c: ['FFV', 'FFF', 'FVV', 'FKV', 'FFK'], h: '魚が たっぷり', b: 0, p: ['#d8a85a', '#f29a86', '#8fb8d8', '#e8785a'] },
+  { k: 'd_nikomi', n: '肉の煮こみ', f: [10, 14], x: ['str', 2400], c: ['MMV', 'MMM', 'MVV', 'KMM'], h: '肉が 主役', b: 0, p: ['#7a3f22', '#a8603a', '#e8923a', '#d8b078'] },
+  { k: 'd_curry', n: 'カレー', f: [11, 15], x: ['str', 3600], c: ['MVW', 'MMW'], h: '肉と野菜を 麦と いっしょに', b: 0, p: ['#a86a1c', '#f0e6c8', '#e8923a', '#8a4a22'] },
+  { k: 'd_stew', n: '白いシチュー', f: [10, 13], x: ['regen', 900], c: ['KMV', 'KVV'], h: 'ミルクで やさしく煮る', b: 0, p: ['#f0e8d0', '#e8923a', '#c98a6a', '#8fbf5a'] },
+  { k: 'd_don', n: '海鮮どんぶり', f: [10, 13], x: ['speed', 3600], c: ['FFW', 'FVW', 'EFW', 'FKW', 'FMW'], h: '魚を 麦に のせて', b: 0, p: ['#f2ede0', '#f2785a', '#d84a4a', '#f2c84a'] },
+  { k: 'd_omu', n: 'オムレツ', f: [8, 10], x: ['regen', 500], c: ['EEV', 'EKV', 'EVV', 'EEK', 'EMV', 'EEM', 'EEE', 'EMM', 'EKM'], h: 'たまごが 主役', b: 1, p: ['#d8a02a', '#f6cf4a', '#ffe48a', '#d8402a'] },
+  { k: 'd_yasai', n: '野菜スープ', f: [8, 10], x: ['regen', 400], c: ['VVV', 'VVW', 'EVW'], h: '畑だけで 作れる', b: 0, p: ['#d88a3a', '#f0a84a', '#7fb04a', '#e8d8a0'] },
+  { k: 'd_hot', n: 'ホットケーキ', f: [8, 9], x: ['speed', 1800], c: ['EKW', 'EEW', 'EWW', 'KWW'], h: '麦・たまご・ミルク', b: 1, p: ['#a8662a', '#e8b45a', '#f6d88a', '#fff2b0'] },
+  { k: 'd_pudding', n: 'くだものプリン', f: [8, 7], x: ['regen', 700], c: ['AEK', 'AAK', 'AKK', 'EKK', 'AEE', 'AAE'], h: 'くだものと ミルク', b: 1, p: ['#8a4a1c', '#f2cf6a', '#fae2a0', '#d8402a'] },
+  { k: 'd_pie', n: 'くだもののパイ', f: [8, 9], x: ['speed', 2000], c: ['AAW', 'AEW', 'AKW', 'AWW', 'AAA'], h: 'くだものを 麦で つつむ', b: 1, p: ['#a86a2a', '#d8a04a', '#c8402a', '#f0c878'] },
+  { k: 'd_pizza', n: 'ごちそうピザ', f: [11, 13], x: ['str', 3000], c: ['KMW', 'KVW', 'EMW'], h: 'ミルクと麦に 肉か野菜', b: 1, p: ['#b8742a', '#e8b04a', '#d8402a', '#6aa84f'] },
+  { k: 'd_hikari', n: '光のスープ', f: [7, 9], x: ['night', 4800], c: [], h: 'まっ暗な所で とれる 光る物', b: 0, p: ['#5ad88a', '#c8ffd8', '#8affb0', '#3aa86a'] },
+  { k: 'd_hono', n: 'ほのおなべ', f: [9, 12], x: ['fire', 4800], c: [], h: 'べつの世界の 赤い粉を ひとつまみ', b: 0, p: ['#d8401a', '#ff9a3a', '#ffd84a', '#8a1c10'] },
+  { k: 'd_gochi', n: '王さまの ごちそう', f: [14, 18], x: ['regen', 900], x2: ['str', 3600], c: [], h: '金のリンゴか、月や にじの夜の 魚', b: 1, p: ['#c89a2a', '#ffe06a', '#fff6c8', '#d84a6a'] },
+  { k: 'd_nazo', n: 'なぞの煮こみ', f: [5, 4], c: [], h: 'まぜたら だめな物も ある', b: 0, p: ['#6a5a7a', '#8a7a9a', '#4a4a3a', '#7a8a4a'] }
+];
+DISHES.forEach((d, i) => defItem(408 + i, d.k, d.n, { stack: 16, food: d.f, eatFx: d.x, eatFx2: d.x2, dish: true }));
+
 const TOOL_MATS = [
   { k: 'wood', n: '木', tier: 1, speed: 2, dur: 60, mat: '#planks' },
   { k: 'stone', n: '石', tier: 2, speed: 4, dur: 132, mat: 4 },
@@ -373,6 +459,16 @@ const TOOL_TYPES = [
 TOOL_MATS.forEach((m, mi) => TOOL_TYPES.forEach((t, ti) => {
   defItem(300 + mi * 5 + ti, m.k + '_' + t.k, m.n + t.n, { stack: 1, tool: { type: t.k, tier: m.tier, speed: m.speed, dur: m.dur, dmg: t.dmg + mi, mat: m.k } });
 }));
+// 大穴の 特別な武器（10h_ana.js）：強さを ならさず、それぞれ 使いどころを かえる
+defItem(424, 'kazakiri', '風切りの小太刀', { stack: 1, tool: { type: 'sword', tier: 3, speed: 2, dur: 700, dmg: 3.5, mat: 'iron', cool: 0.13, quick: true }, tip: 'とても はやく ふれる' });
+defItem(425, 'oozuchi', '大岩のつち', { stack: 1, tool: { type: 'sword', tier: 3, speed: 2, dur: 500, dmg: 15, mat: 'stone', cool: 1.25, slam: true }, tip: 'おそいが、まわりの敵も ふきとばす' });
+defItem(426, 'hoshigari', '星がりのカマ', { stack: 1, tool: { type: 'sword', tier: 4, speed: 2, dur: 900, dmg: 8, mat: 'diamond', cool: 0.42, drain: true }, tip: '敵を たおすと ハート1つ もどる' });
+// 廃坑の おくの 宝：かべを 3×3マス まとめて ほる（しゃがむと 1マスだけ）。作れない
+defItem(427, 'oyakata', '親方のツルハシ', { stack: 1, tool: { type: 'pick', tier: 3, speed: 6, dur: 2600, dmg: 5, mat: 'iron', wide: true }, tip: '3×3マスを まとめて ほる（しゃがむと 1マス）' });
+// さしがね：むけた面と つながった 同じブロックを まとめて 1だん のばす（09e_wand.js）
+defItem(429, 'utsushi', 'うつし箱', { stack: 1, tip: '使うと けしきを 写真に とる（しゃがんで使うと アルバム）' });
+defItem(430, 'hachimitsu', 'はちみつ', { food: [5, 8], tip: '巣箱で とれる。よく きく' });
+defItem(428, 'sashigane', 'さしがね', { stack: 1, tool: { type: 'wand', tier: 0, speed: 1, dur: 600, dmg: 1, mat: 'iron' }, tip: 'かべや床を まとめて のばす（しゃがむと 横1列）' });
 const ARMOR_MATS = [
   { k: 'iron', n: '鉄', def: [2, 6, 5, 2], dur: [165, 240, 225, 195], mat: 259 },
   { k: 'diamond', n: 'ダイヤ', def: [3, 8, 6, 3], dur: [363, 528, 495, 429], mat: 261 }
@@ -443,6 +539,7 @@ shaped(B.glow_block, 1, ['GG', 'GG'], { G: I.glow_dust }, 'block');
 shaped(B.iron_block, 1, ['III', 'III', 'III'], { I: I.iron_ingot }, 'block');
 shaped(B.gold_block, 1, ['III', 'III', 'III'], { I: I.gold_ingot }, 'block');
 shaped(B.diamond_block, 1, ['III', 'III', 'III'], { I: I.diamond }, 'block');
+shapeless(I.koyashi, 3, [I.hone], 'misc');
 shapeless(I.iron_ingot, 9, [B.iron_block], 'misc');
 shapeless(I.gold_ingot, 9, [B.gold_block], 'misc');
 shapeless(I.diamond, 9, [B.diamond_block], 'misc');
@@ -489,6 +586,12 @@ _woods.forEach(([k, , , , plank]) => {
 for (const k of ['cobble', 'mossy_cobble', 'stone_bricks', 'bricks', 'sandstone']) shaped(B['wall_' + k], 6, ['MMM', 'MMM'], { M: B[k] }, 'build');
 shaped(B.glass_pane, 16, ['GGG', 'GGG'], { G: B.glass }, 'build');
 shaped(B.iron_bars, 16, ['III', 'III'], { I: I.iron_ingot }, 'build');
+shaped(B.isu, 2, ['P  ', 'PPP', 'S S'], { P: '#planks', S: I.stick }, 'build'); shaped(B.sofa, 1, ['W W', 'WWW', 'PPP'], { W: '#wool', P: '#planks' }, 'build'); shaped(B.tsukue, 2, ['PPP', 'S S', 'S S'], { P: '#planks', S: I.stick }, 'build');
+shaped(B.tana, 2, ['PPP', 'S S'], { P: '#planks', S: I.stick }, 'build'); shaped(B.gaku, 2, ['SSS', 'SWS', 'SSS'], { S: I.stick, W: '#wool' }, 'build'); shaped(B.tokei, 1, ['PPP', 'PGP', 'PIP'], { P: '#planks', G: I.gold_ingot, I: I.iron_ingot }, 'build');
+shaped(B.ueki, 2, ['C C', ' C '], { C: I.brick }, 'build'); shaped(B.dai, 2, ['BBB', ' B ', 'BBB'], { B: B.stone_bricks }, 'build');
+shaped(I.shoiko, 1, ['TWT', 'SCS', 'SSS'], { T: I.string, W: '#wool', S: I.stick, C: B.chest }, 'tool'); shaped(I.shoiko2, 1, ['TWT', 'ICI', 'IWI'], { T: I.string, W: '#wool', I: I.iron_ingot, C: B.chest }, 'tool'); shaped(I.shoiko3, 1, ['TWT', 'JCJ', 'JDJ'], { T: I.string, W: '#wool', J: I.jade, D: I.diamond, C: B.chest }, 'tool');
+shaped(B.ooana, 1, ['CIC', 'IJI', 'CIC'], { C: B.stone_bricks, I: I.iron_ingot, J: I.jade }, 'tool');
+shaped(B.nabe, 1, ['C C', 'CCC', ' F '], { C: B.cobble, F: B.campfire }, 'food');
 shaped(B.sign, 3, ['PPP', 'PPP', ' S '], { P: '#planks', S: I.stick }, 'build');
 // ---- 明かり・かざり ----
 shapeless(B.lantern, 2, [I.iron_ingot, B.torch, B.glass], 'block');
@@ -513,6 +616,9 @@ shapeless(B.mossy_cobble, 1, [B.cobble, B.moss], 'block');
 shaped(B.altar, 1, ['OSO', 'SDS', 'OSO'], { O: B.obsidian, S: I.shadow_shard, D: I.diamond }, 'block');
 
 // ---- 畑と動物 ----
+shaped(B.michi, 1, [' K ', 'BIB', 'BBB'], { K: I.kessho_kakera, I: I.iron_ingot, B: B.stone_bricks }, 'tool'); shaped(B.michi, 1, [' D ', 'BGB', 'BBB'], { D: I.glow_dust, G: I.gold_ingot, B: B.stone_bricks }, 'tool');
+shaped(I.utsushi, 1, ['PIP', 'PGP', 'PPP'], { P: '#planks', I: I.iron_ingot, G: B.glass }, 'tool'); shaped(B.e_waku, 2, ['SSS', 'SPS', 'SSS'], { S: I.stick, P: '#planks' }, 'build');
+shaped(I.sashigane, 1, ['I  ', 'I  ', 'SII'], { S: I.stick, I: I.iron_ingot }, 'tool');
 shaped(I.shears, 1, [' I', 'I '], { I: I.iron_ingot }, 'tool');
 shapeless(I.pumpkin_seeds, 4, [B.pumpkin], 'food');
 shapeless(I.melon_seeds, 1, [I.melon_slice], 'food');
@@ -521,7 +627,23 @@ shapeless(B.jack_lantern, 1, [B.pumpkin, B.torch], 'block');
 shapeless(I.pumpkin_pie, 1, [B.pumpkin, I.egg, I.wheat], 'food');
 // ---- 弓矢と盾 ----
 shaped(I.bow, 1, [' SI', 'S I', ' SI'], { S: I.stick, I: I.string }, 'tool');
+shaped(I.arrow, 4, ['F', 'S', 'E'], { F: B.tsurara, S: I.stick, E: I.feather }, 'tool');
+shaped(B.crystal_lamp, 2, [' K ', 'KTK', ' K '], { K: I.kessho_kakera, T: B.torch }, 'block');
+shaped(B.kessho_block, 1, ['KK', 'KK'], { K: I.kessho_kakera }, 'block');
 shaped(I.arrow, 4, ['F', 'S', 'E'], { F: I.flint, S: I.stick, E: I.feather }, 'tool');
+shaped(B.tomoshibi, 1, ['CTC', 'BBB', ' B '], { C: I.coal, T: B.torch, B: B.stone_bricks }, 'block');
+// からくり：スイッチ・かくし壁は 木と石だけで作れる。線から先は ひかりの粉か 水晶のかけら
+shaped(B.lever, 1, ['T', 'C'], { T: I.stick, C: B.cobble }, 'kara'); shapeless(B.button, 1, [B.stone], 'kara'); shaped(B.fumiita, 1, ['SS'], { S: B.stone }, 'kara');
+shaped(B.kabe_stone_bricks, 2, ['WT', 'TW'], { W: B.stone_bricks, T: I.stick }, 'kara'); shaped(B.kabe_planks_oak, 2, ['WT', 'TW'], { W: B.planks_oak, T: I.stick }, 'kara'); shaped(B.kabe_cobble, 2, ['WT', 'TW'], { W: B.cobble, T: I.stick }, 'kara');
+shaped(B.subako, 1, ['PPP', 'FWF', 'PPP'], { P: '#planks', F: B.flower_yellow, W: I.wheat }, 'food');
+shaped(B.suikomi, 1, ['I I', 'IHI', ' I '], { I: I.iron_ingot, H: B.chest }, 'kara');
+for (const g of [I.glow_dust, I.kessho_kakera]) {
+  shapeless(B.hibiki, 12, [I.iron_ingot, g], 'kara'); shaped(B.k_lamp, 2, [' G ', 'GDG', ' G '], { G: B.glass, D: g }, 'kara'); shaped(B.hanten, 1, ['TD', 'SS'], { T: B.torch, D: g, S: B.stone }, 'kara'); shaped(B.okure, 1, ['DTD', 'SSS'], { T: I.stick, D: g, S: B.stone }, 'kara');
+  shaped(B.yorumi, 1, ['GGG', 'DDD', 'PPP'], { G: B.glass, D: g, P: '#planks' }, 'kara'); shaped(B.mihari, 1, ['CCC', 'DID', 'CCC'], { C: B.cobble, D: g, I: I.iron_ingot }, 'kara'); shaped(B.okuri, 6, ['PPP', 'IDI'], { P: '#planks', I: I.iron_ingot, D: g }, 'kara'); shaped(B.oshidashi, 1, ['PPP', 'CIC', 'CDC'], { P: '#planks', C: B.cobble, I: I.iron_ingot, D: g }, 'kara'); shaped(B.tsumitori, 1, ['I I', 'CDC', 'CCC'], { I: I.iron_ingot, C: B.cobble, D: g }, 'kara'); shaped(B.uchidashi, 1, ['CCC', 'CBC', 'CDC'], { C: B.cobble, B: I.bow, D: g }, 'kara'); shaped(B.otobako, 1, ['PPP', 'PDP', 'PPP'], { P: '#planks', D: g }, 'kara');
+}
+shaped(I.rod, 1, ['  S', ' SI', 'S I'], { S: I.stick, I: I.string }, 'tool');
+for (const f of [I.aji, I.saba, I.tai, I.funa, I.ayu, I.koi, I.iwana, I.fugu, I.namazu]) shapeless(I.ushio, 1, [I.bowl, f, I.carrot, B.mushroom_brown], 'food');
+shapeless(I.koyashi, 2, [I.nagagutsu], 'misc');
 shaped(I.shield, 1, ['PIP', 'PPP', ' P '], { P: '#planks', I: I.iron_ingot }, 'tool');
 shaped(I.boat, 1, ['P P', 'PPP'], { P: '#planks' }, 'tool');
 shaped(I.cart, 1, ['I I', 'III'], { I: I.iron_ingot }, 'tool');
@@ -555,7 +677,7 @@ shaped(B.wall_sora_bricks, 6, ['MMM', 'MMM'], { M: B.sora_bricks }, 'build');
 
 // ---------------- かまど ----------------
 const SMELT = {};
-SMELT[B.ore_iron] = [I.iron_ingot, 1]; SMELT[B.ore_gold] = [I.gold_ingot, 1];
+SMELT[B.ore_iron] = [I.iron_ingot, 1]; for (const f of [I.aji, I.saba, I.funa, I.ayu, I.iwana, I.fugu, I.koi, I.medaka]) SMELT[f] = [I.yakizakana, 1]; for (const f of [I.tai, I.katsuo, I.namazu]) SMELT[f] = [I.ooyaki, 1]; SMELT[I.maguro] = [I.ooyaki, 3]; SMELT[B.ore_gold] = [I.gold_ingot, 1];
 SMELT[B.sand] = [B.glass, 1]; SMELT[B.red_sand] = [B.glass, 1]; SMELT[B.cobble] = [B.stone, 1]; SMELT[B.clay] = [B.terracotta, 1];
 for (const id of TAGS['#log']) SMELT[id] = [I.charcoal, 1];
 SMELT[I.clay_ball] = [I.brick, 1]; SMELT[B.cactus] = [I.dye_green, 1];
@@ -580,10 +702,13 @@ function itemName(id) { return ITEMS[id] ? ITEMS[id].name : '？'; }
 function maxStack(id) { return ITEMS[id] ? ITEMS[id].stack : 64; }
 
 // ---------------- 動物の好物 ----------------
-const MOB_FOOD = { cow: [267], sheep: [267], pig: [346, 347], chicken: [266, 349, 350], horse: [269, 346, 267] };   // 小麦／ニンジン・ジャガイモ／種
+const FISH_FOOD = [I.aji, I.saba, I.tai, I.katsuo, I.funa, I.ayu, I.koi, I.iwana, I.medaka, I.namazu, I.yakizakana];
+const MOB_FOOD = { neko: FISH_FOOD, pengin: FISH_FOOD, yagi: [267], cow: [267], sheep: [267], pig: [346, 347], chicken: [266, 349, 350], horse: [269, 346, 267] };   // 小麦／ニンジン・ジャガイモ／種
 const MEATS = [271, 272, 273, 274, 275, 276, 277, 278];
 // 経験値：次のレベルまでに いる数（本家と同じ式）／鉱石をほった時の数 [少ない, 多い]／かまどから取り出した時の1こあたり
 function xpNeed(lv) { return lv >= 30 ? 112 + (lv - 30) * 9 : lv >= 15 ? 37 + (lv - 15) * 5 : 7 + lv * 2; }
+const ORE_HINT = {}; for (const [k, c] of [['ore_coal', [0.75, 0.75, 0.8]], ['ore_iron', [1, 0.72, 0.52]], ['ore_gold', [1, 0.85, 0.3]], ['ore_diamond', [0.4, 1, 0.95]], ['ore_glow', [1, 0.95, 0.5]]]) if (B[k]) ORE_HINT[B[k]] = c;   // 近くに うまっている時の きらめきの色
+const ITEM_NAME = (id) => isBlk(id) ? BLOCKS[id].name : ITEMS[id].name;
 const XP_ORE = {}; XP_ORE[22] = [0, 2]; XP_ORE[25] = [3, 7]; XP_ORE[26] = [1, 4]; XP_ORE[685] = [2, 5];
 // ---- 力をこめる（エンチャント） ----
 // 持ち物の d：下の16ビット＝すりへり、その上に「力」のわく4つ（3ビットずつ＝レベル0〜7）。

@@ -1,0 +1,17 @@
+# よび火の夜の強さを測る： python test/bal_raid.py 段(1〜4) 装備(2石 3鉄 4ダイヤ) [回数] [かべ 0/1] ＝ なみの人のまね（近い敵を 0.45秒ごとに たたく・7割は当たる）が 灯を まもれるか
+import asyncio, sys, json
+from lib import Sess
+async def main():
+    lv, gear, N, wall = [int(sys.argv[i]) if len(sys.argv) > i else d for i, d in ((1, 1), (2, 2), (3, 8), (4, 0))]
+    s = await Sess().start(480, 270); await s.ev("() => { window.__kk.settings.viewDist = 4; }"); await s.new_world('777', mode=0, diff=2)
+    r = await s.pg.evaluate("""async ([lv, gear, N, wall]) => { const k = window.__kk, w = k.world, p = k.player, I = k.I, B = k.B, RA = k.RAID, H = k.HEARTH; k.R.skip = true; k.WX.force = 0; k.audio.play = () => {}; const x = Math.floor(p.x), y = 90, z = Math.floor(p.z), S = (a, b, c, id, m) => w.setBlock(x + a, y + b, z + c, id, m || 0, 1);
+      for (let a = -24; a <= 24; a++) for (let b = -24; b <= 24; b++) { S(a, -1, b, B.grass); for (let c = 0; c < 6; c++) if (w.getBlock(x + a, y + c, z + b)) S(a, c, b, 0); } if (wall) for (let a = -6; a <= 6; a++) for (let b = 0; b < 3; b++) if (a) { S(a, b, -6, B.stone); S(a, b, 6, B.stone); S(-6, b, a, B.stone); S(6, b, a, B.stone); }
+      const sw = [, , 'stone_sword', 'iron_sword', 'diamond_sword'][gear], ar = gear === 2 ? [] : ['helmet', 'chest', 'legs', 'boots'].map(q => (gear === 3 ? 'iron_' : 'diamond_') + q); const out = [];
+      for (let run = 0; run < N; run++) { for (const e of k.ents) e.dead = true; k.game.tick(); w.day = 5; k.NIGHT.force = 0; w.time = 13000; S(0, 0, 0, B.tomoshibi, lv); H.at = -99; const why = RA.why; RA.why = () => null; p.dead = false; p.hp = p.food = 20; p.inv.fill(null); p.inv[0] = { id: I[sw], n: 1, d: 0 }; p.sel = 0; for (let i = 0; i < 4; i++) p.armor[i] = ar[i] ? { id: I[ar[i]], n: 1, d: 0 } : null; p.x = x + 2.5; p.y = y; p.z = z + 2.5; RA.start(w, x, y, z, lv); RA.why = why; let cd = 0, die = 0, t = 0;
+        for (; t < 9000 && RA.on; t++) { if (t % 400 === 0) { p.food = 20; await new Promise(q => setTimeout(q)); }
+          let best = null, bd = 1e9; for (const e of RA.mobs) if (e.hp > 0 && !e.dead) { const d = Math.hypot(e.x - p.x, e.z - p.z) + Math.hypot(e.x - x, e.z - z) * 0.5; if (d < bd) { bd = d; best = e; } } let gx = x + 2, gz = z + 2, sp = 0; if (best && Math.hypot(best.x - x, best.z - z) < (wall ? 7 : 13)) { gx = best.x; gz = best.z; } const dx = gx - p.x, dz = gz - p.z, l = Math.hypot(dx, dz) || 1; p.yaw = Math.atan2(-dx, -dz); sp = p.hp < 6 && best ? -4.3 : l > 2.4 ? 4.3 : 0; p.vx = dx / l * sp; p.vz = dz / l * sp;
+          if (--cd < 0 && best && Math.hypot(best.x - p.x, best.y - p.y, best.z - p.z) < 3) { cd = 9; p.swing(); if (Math.random() < .7) { best.lastBy = null; best.pk = 1; k.hurtMob(best, k.ITEMS[I[sw]].tool.dmg, p.x, p.z); } }
+          const ox = p.x, oz = p.z; p.update(0.05); if (sp && Math.hypot(p.x - ox, p.z - oz) < .01 && p.onGround) p.vy = 8.4; k.game.tick(); if (p.dead) { die++; p.dead = false; p.hp = 20; p.x = x + 14.5; p.y = y; p.z = z + 14.5; k.ui.closeMenus && k.ui.closeMenus(); } }
+        out.push([w.getBlock(x, y, z) === B.tomoshibi ? 1 : 0, Math.round(RA.hp / RA.max * 100), die, Math.round(t / 20), RA.wave]); } return out; }""", [lv, gear, N, wall])
+    n = len(r); print('段', lv, '装備', gear, 'かべ', wall, '勝ち', sum(q[0] for q in r), '/', n, ' のこり', round(sum(q[1] for q in r) / n), '%  力つきた', round(sum(q[2] for q in r) / n, 2), ' 秒', round(sum(q[3] for q in r) / n), ' 波', [q[4] for q in r], [l for l in s.logs if 'rror' in l.lower()][:2]); await s.close()
+asyncio.run(main())

@@ -1,0 +1,10 @@
+// 番付の 流れ（本物の ページ）：5日目の夜 → 6日目の朝の札 → 5日 → 結果
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1000,height:562}});p.on('pageerror',e=>console.log('PE',e.stack.slice(0,400)));const ok=(n,v,x='')=>console.log(v?'○':'×',n,x),J=(f,a)=>p.evaluate(f,a),w=n=>p.waitForTimeout(n);
+await p.goto('http://127.0.0.1:8779/yonaki.html?np=local&q=0&std=1');await p.waitForFunction('window.__ready',null,{timeout:60000});
+await J(()=>{const g=__y.g;g.frame=function(){const c=this.cam;c.updateProjectionMatrix();c.updateMatrixWorld();c.matrixWorldInverse.copy(c.matrixWorld).invert()};__y.newGame(0)});await w(900);
+const btn=t=>J(t=>{const b=[...document.querySelectorAll('#pn.on .bt')].find(b=>b.textContent.includes(t)&&!b.disabled);b&&b.click();return !!b},t);const op=()=>J(()=>__y.hud.open);
+const day=async(pf,avg)=>{await J(([pf,avg])=>{const S=__y.sim;S.phase='close';Object.assign(S.day,{sales:30000,n:20,perfect:pf,maxc:pf,sat:Array(20).fill(avg)});S.dirty=0;S.spots=[];__y.do('end')},[pf,avg]);await w(500)};
+await J(()=>{__y.s.day=1});for(let d=1;d<=5;d++){await day(6,70);ok(`${d}日目の 帳簿`,await op()==='led');await btn('次の日へ');await w(1000)}
+await w(3200);ok('6日目の 朝に 札が 出る',await op()==='ban');const n=await J(()=>document.querySelectorAll('.bc').length);ok('3枚',n===3);await J(()=>document.querySelector('.bc').click());await w(400);const k=await J(()=>[__y.s.ban.k,__y.s.ban.t,__y.sim.E]);ok('えらべた',!!k[0]&&!(await op()),JSON.stringify(k));
+for(let d=6;d<=10;d++){await day(12,84);if(d<10){ok(`${d}日目 途中の 数`,await J(()=>/いま/.test(document.querySelector('.pap').textContent)));await btn('次の日へ');await w(1000)}}
+await btn('次の日へ');await w(500);ok('結果が 出る',await op()==='banr',await J(()=>document.querySelector('.pap').innerText.replace(/\s+/g,' ').slice(0,160)));await btn('つぎへ');await w(1000);ok('11日目',await J(()=>__y.s.day===11));await w(3200);ok('つぎの 札',await op()==='ban');await btn('勝負しない');await w(300);ok('勝負しない',await J(()=>__y.s.ban.k===''&&!__y.hud.open));await b.close()})()

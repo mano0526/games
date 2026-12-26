@@ -1,0 +1,3 @@
+// ちらつきを 数える： node test/chira.js sharpのある場所 画像の頭 [x y はば 高さ]
+// 3こま続きで「まん中だけ ちがう」明るさ（|前-2×今+次|/4）の 平均と、12をこえた 点の 割合。木が 写っている所だけを わたす
+const sharp = require(process.argv[2]), [, , , h, x, y, w, k] = process.argv; (async () => { const F = []; for (let i = 0; i < 99; i++) { try { F.push(await sharp(h + i + '.jpg').extract({ left: +x, top: +y, width: +w, height: +k }).greyscale().raw().toBuffer()); } catch (e) { break; } } let s = 0, n = 0, c = 0; for (let i = 1; i < F.length - 1; i++) for (let j = 0; j < F[0].length; j++) { const d = Math.abs(F[i - 1][j] - 2 * F[i][j] + F[i + 1][j]) / 4; s += d; n++; if (d > 12) c++; } console.log(F.length + 'こま 平均', (s / n).toFixed(2), '12こえ', (c / n * 100).toFixed(2) + '%'); })();

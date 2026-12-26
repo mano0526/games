@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><style>html,body,canvas{margin:0;width:100%;height:100%;display:block;background:#000}</style><canvas id=c></canvas>
+<script type=importmap>{"imports":{"three":"./salvage/src/three.module.js"}}</script>
+<script type=module>
+import * as T from 'three'; import {View} from './salvage/src/render.js'; import {loadStage} from './salvage/src/stage.js'; import {Ink} from './salvage/src/ink.js'; import {U} from './salvage/src/materials.js'; import {loadChars,Squid,gearG} from './salvage/src/squid.js'; import {School,Gulls} from './salvage/src/fish.js'; import {World} from './salvage/src/world.js';
+const q=new URLSearchParams(location.search); const V=new View(document.getElementById('c'),q.get('q')||'mid'); window.V=V;
+try{ const [S]=await Promise.all([loadStage(V),loadChars()]); const I=new Ink(V.r,S.st,1024); U.uT.value=V.t=30; U.uWater.value=.4; U.uWet.value=.65; U.uGust.value=1; const W=new World(S.lay); W.float();
+ I.add(2,3.4,2,1.6,1);I.flush(29);
+ const sq=[0,1,2,3].map(i=>new Squid(V.sc,i,[0,1,2,0][i])); const base={hp:100,ink:70,carry:0,aim:0,ground:true,vy:0};
+ const st=[{...base,p:new T.Vector3(-1.6,3.4,3),yaw:.2,vx:0,vz:0,aiming:1,carry:2},{...base,p:new T.Vector3(-.5,3.4,3),yaw:-.2,vx:-.9,vz:4.4,spd:4.5},{...base,p:new T.Vector3(.7,3.4,3),yaw:.5,vx:0,vz:0,aiming:1,aim:.15,ink:30},{...base,p:new T.Vector3(1.9,3.4,3),yaw:-.4,vx:0,vz:0,swim:q.get('sw')==1,down:q.get('sw')==2}];
+ const F=new School(V.sc),G=new Gulls(V.sc); const fs=[]; const mkf=(o)=>({p:new T.Vector3(o.x,o.y??3.4,o.z),yaw:0,sc:1,ph:Math.random()*6,amp:.05,jaw:.5,ink:0,flash:0,hue:Math.random(),br:Math.random(),by:.42,legs:1,vx:0,vz:0,...o}); fs.push(mkf({x:-3,z:-1,yaw:.5}),mkf({x:-1.5,z:-1.2,yaw:.1,jaw:.9,ink:.5}),mkf({x:.8,z:-2.5,sc:2,hump:1,by:.44,yaw:-.3}),mkf({x:3.2,z:-.6,yaw:-.6,jaw:.2}),mkf({x:-.2,z:-1.5,y:5.4,legs:0,wing:2.6,flap:1,by:0,yaw:.2}));
+ const f=gearG('furnace'); f.position.set(5,3.4,-1.5); V.sc.add(f);
+ window.shot=(a)=>{ for(let k=0;k<20;k++){U.uT.value+=1/30; st.forEach((s,i)=>sq[i].update(1/30,s,W));} F.begin(); fs.forEach(x=>F.put(x,W,1)); F.end(); G.update(.03,U.uT.value); V.cam.position.set(a[0],a[1],a[2]); V.cam.lookAt(a[3],a[4],a[5]); V.cam.fov=a[6]||40; V.cam.updateProjectionMatrix(); V.cut=1; V.render(1/60); V.cut=1; V.render(1/60); return V.r.info.render; }; window.ok=1;
+}catch(e){window.err=e.stack;console.error(e)}
+</script>
