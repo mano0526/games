@@ -49,7 +49,14 @@ def vend(l,x,by):
         l.rect(x+3,by-41+j*7,17,1,'metal',3)
     l.rect(x+4,by-14,15,8,'dark',2); l.rect(x+20,by-34,2,8,'metal',5); l.rect(x,by-2,26,2,'dark',2); l.glow(x+3,by-48,17,24,'#fff2d8',.95)
 def shrub(l,x,by,w,h=16,rp='leaf',seed=0): l.foliage(x,by-h/2,w/2,h/2+1,rp,seed,int(w*h/22),3.6,(3,6))
-def sunset(l,w,h,seed=3):   # 夕焼けの 空と 遠い 山
+NIGHT=0
+def sunset(l,w,h,seed=3):   # 夕焼けの 空と 遠い 山（NIGHT＝夜空）
+    if NIGHT:
+        Y,X=np.mgrid[0:h,0:w]; n2=noise2(w,h,150,16,seed+1); l.put(0,0,np.ones((h,w),bool),'blue',np.linspace(.5,2.7,h)[:,None]+np.where(n2>.3,.6,0)); q=rnd(seed)
+        for i in range(max(3,w*h//900)): l.rect(int(q.integers(0,w)),int(q.integers(0,max(2,int(h*.6)))),1,1,'white',4+2.4*q.random())
+        for k,(b,a,lv) in enumerate(((.62,16,1.0),(.8,11,.4))):
+            q=noise(w,1,90-k*30,seed+5+k,4)[0]*a+h*b; m=Y>q[None]; l.put(0,0,m,'blue' if k==0 else 'rgreen',lv+noise(w,h,7,seed+9+k,2)*.35)
+        return
     Y,X=np.mgrid[0:h,0:w]; n=noise(w,h,(60),seed,4)[:h,:w]; n2=noise2(w,h,150,16,seed+1); l.put(0,0,np.ones((h,w),bool),'sky',np.linspace(1.6,6.4,h)[:,None]+np.where(n2>.22,1.3,0)+np.where(n2>.42,.8,0)-np.where(n2<-.4,.8,0))
     for k,(b,a,lv) in enumerate(((.62,16,1.9),(.8,11,1.1))): 
         q=noise(w,1,90-k*30,seed+5+k,4)[0]*a+h*b; m=Y>q[None]; l.put(0,0,m,'blue' if k==0 else 'rgreen',(lv+1.6-(Y-q[None])*.03)+noise(w,h,7,seed+9+k,2)*.7)
@@ -99,9 +106,9 @@ def street():
     for i in range(5): b.rect(x+92+i*14,184,12,15-(i%2)*2,'blue',3.4,0,.6,i); b.rect(x+92+i*14,184,1,14,'blue',5); 
     b.text(x+100,183,'すずや','white',6.4,12); base(x,w)
     # 6 海の 見える 石段
-    x=842; w=170; b.put(x,118,np.ones((G-118,w),bool),'sea',np.linspace(5.6,2.6,G-118)[:,None]+np.where(noise2(w,G-118,22,2.2,33)>.1,1.3,-.2)); sx=x+58
-    b.ell(sx,112,15,15,'sky',7.4); 
-    for i in range(24): q=rnd(i+3); ww=int(4+q.integers(2,16)*(1+i*.05)); b.rect(sx-ww//2+int(q.integers(-3,4)),120+i*4,ww,1,'sea',7)
+    x=842; w=170; b.put(x,118,np.ones((G-118,w),bool),'blue' if NIGHT else 'sea',(np.linspace(2.4,.9,G-118) if NIGHT else np.linspace(5.6,2.6,G-118))[:,None]+np.where(noise2(w,G-118,22,2.2,33)>.1,1.3,-.2)); sx=x+58
+    b.ell(sx,96 if NIGHT else 112,11 if NIGHT else 15,11 if NIGHT else 15,'white' if NIGHT else 'sky',7.4); NIGHT and b.glow(sx-11,85,22,22,'#cfe0ff',.8)
+    for i in range(24): q=rnd(i+3); ww=int(4+q.integers(2,16)*(1+i*.05)); b.rect(sx-ww//2+int(q.integers(-3,4)),120+i*4,ww,1,*(('white',4.4) if NIGHT else ('sea',7)))
     for i,(xx,hh) in enumerate(((x+8,18),(x+26,12),(x+112,16),(x+132,24),(x+152,14))): b.rect(xx,196-hh,18,hh+8,'plaster',2.4,-.6); b.roof(xx-2,190-hh,22,9,'rred',5,4,2.6,i); b.rect(xx+6,196-hh+6,4,4,'gold',6); b.glow(xx+6,196-hh+6,4,4,'#ffd890')
     b.rect(x+92,132,2,34,'white',5); b.poly([(x+94,134),(x+94,158),(x+108,158)],'white',6); b.poly([(x+82,164),(x+112,164),(x+106,171),(x+88,171)],'red',3.6)
     b.brick(x,204,w,G-204,'stone',15,8,4,.9,1.6,20); 

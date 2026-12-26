@@ -25,7 +25,7 @@ TITLE.draw=function(c){UI3.ox=-170;const on=uiWorld(c,[0,10,3,13,6,1]);if(!on)ui
  uiLogo(c,410,132,1);
  // 手前に ならぶ 顔ぶれ（14ひきが 5ひきずつ 入れかわる）
  {const T=NOW*.16,b=Math.floor(T),f=T-b;for(let k=0;k<5;k++){const ci=(b*5+k*3)%CHARS.length,x=120+k*146,e=f<.08?easeBack(f/.08):f>.95?1-(f-.95)/.05:1;c.save();shade(c,x,646,62*e,.55);drawChar(c,ci,x,586+(1-e)*160,66,{noShadow:true,alpha:clamp(e,0,1),mood:k===(Math.floor(NOW*.8)%5)?'happy':null,lx:.25,yaw:.2,jump:k===(Math.floor(NOW*.8)%5)?Math.abs(Math.sin(NOW*5))*14:0});c.restore()}}
- const o=this.opts(),n=o.length,bh=n>7?62:68,gap=9,y0=(H-n*(bh+gap)+gap)/2+4;this.rects=[];
+ const o=this.opts(),n=o.length,bh=n>9?56:n>7?62:68,gap=n>8?7:9,y0=(H-n*(bh+gap)+gap)/2+4;this.rects=[];
  o.forEach(([k,s],i)=>{const sel=i===this.sel,x=850-(sel?22:0),w=390+(sel?22:0),y=y0+i*(bh+gap);this.rects.push([x,y,w,bh]);if(sel)uiGold(c,x,y,w,bh,20);else uiPanel(c,x,y,w,bh,20);
   let fs=s.length>11?20:27;c.font=`400 ${fs}px ${FD}`;const mw=c.measureText(s).width;if(mw>w-50)fs=Math.floor(fs*(w-50)/mw);txt(c,s,x+26,y+(sel?bh*.36:bh*.5),{s:fs,a:'left',f:FD,w:400,col:sel?C.ink:'#fff'});if(sel)txt(c,TITLE_SUB[k]||'',x+27,y+bh*.74,{s:15,a:'left',col:'#5b3a12'})});
  txt(c,'▲▼ えらぶ　　A / Space / Enter'+(COARSE?' / タップ':'')+'　けってい',410,672,{s:18,col:'#fff',st:C.ink,sw:5});txt(c,gpStatus(),410,699,{s:14,col:'#fff',st:C.ink,sw:4})};
@@ -123,7 +123,7 @@ RESULTSCENE.draw=function(c){if(!front3(c,'stage',592))mgBG(c,'#2a2a5e','#141533
    const y=GY-h-(p.rank===1?72:62);if(p.rank===1)drawCharPose(c,p.ci,x,y,74);else drawChar(c,p.ci,x,y,62,{noShadow:true,mood:p.rank===4?'sad':null});
    if(RS.showStats){const w=164,yy=GY-h+(p.rank===4?22:34);hudPill(c,x-w/2,yy,w,38,'rgba(38,28,66,.94)');orb(c,x-w/2-8,yy+19,23,['#f0b020','#b4bdd6','#cf7a3c','#7d72a0'][p.rank-1]);txt(c,p.rank+'',x-w/2-8,yy+21,{s:26,f:FD,w:400,col:'#fff',st:C.ink,sw:5});drawStar(c,x-52,yy+18,13,0,C.gold,2);txt(c,'×'+p.stars,x-35,yy+20,{s:21,a:'left',f:FD,w:400,col:'#fff'});drawCoin(c,x+22,yy+19,11);txt(c,''+p.coins,x+38,yy+20,{s:20,a:'left',f:FD,w:400,col:'#fff'})}
    if(T>1.1){p.rsay=p.rsay||talkLine(p.ci,p.rank===1?'c':p.rank===4?'n':'g');const k=easeBack(clamp((T-1.1-(p.rank-1)*.35)/.25,.01,1));if(p.rsay&&T>1.1+(p.rank-1)*.35)talkBubble(c,x,y-(p.rank===1?104:88),p.rsay,CHARS[p.ci].dark,k)}})}
- drawFx(c,false);drawBanners(c);drawDialog(c)};
+ if(RS.card&&window.recCard)recCard(c);drawFx(c,false);drawBanners(c);drawDialog(c)};
 // ---- 声の 位置（voice.js から よばれる）：だれが どのキャラを 動かしているか → 画面の どこか
 function uiSeat(k,g){const d=k!=='h'&&g&&g.pad?'gp'+g.pad.index:null,V=window.NPVoice;if(d)return G.players.find(p=>p.dev===d)||null;const vp=new Set();if(V)for(const q in V.spk){const u=V.spk[q].g;if(u&&u.pad)vp.add('gp'+u.pad.index)}return G.players.find(p=>p.human&&!vp.has(p.dev))||null}
 function uiSpot(p){const g=scene&&scene.game;if(g){const a=(g.actors||[]).find(a=>a.pi===p.i);if(a&&Number.isFinite(a.x)&&a.x>=0&&a.x<=W&&a.y>0&&a.y<H)return{x:a.x,y:a.y-70};return{x:200+p.i*293,y:470}}
