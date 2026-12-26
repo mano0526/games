@@ -1,0 +1,3 @@
+# 3人を ならべて 撮る：hito.sh 名前,名前,名前 絵の名 [昼1]
+cd "$(dirname "$0")/.."
+timeout 170 node test/play.js 1100 520 2 "_x=await FULL(${3:-0});y.hud.shut();document.querySelector('#h').style.display='none';const m=y.sim;m.flow=()=>{};m.svc.list.length=0;m.cs.length=0;for(const s of m.seats)s.c=null;const L='$1'.split(',');for(const k of L)await y.ppl.load(k);L.forEach((k,i)=>{const c=m.spawn(k),s=m.seats.find(q=>q.i===i+2);c.seat=s;s.c=c;c.path=[];c.sit=1;c.st='wait';c.t=0;c.wait=0;c.pat=900;c.x=-1.9+.62*(i+2)});for(let i=0;i<20;i++){S(3);await new Promise(r=>setTimeout(r,60))}" "$2=window.CAM=[[-.04,1.40,-.42],[-.04,1.16,.75],62];S(3);R(8)" | grep -i "err\|×"
