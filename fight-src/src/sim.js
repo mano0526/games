@@ -226,7 +226,7 @@ const SCALE=[100,100,80,70,60,50,40,30,20,10];
 const ROUTE={l:['l','l','f_l'],m:['m','dm','f'],h:['h','f','s1']};      // アシスト（おしながら連打）の れんぞく技
 
 const nf=(c,x,f)=>({c,x,y:0,vx:0,vy:0,f,hp:CH[c].hp,dg:DMAX,bo:0,st:'idle',t:0,mv:'',n:0,hitn:0,conn:0,stun:0,jd:0,cmb:0,jug:0,
-  buf:'',bk:0,bd:0,bt:0,bas:0,prev:0,used:0,dealt:0,lh:-999,pw:100,arm:0,rb:0,cv:0,rt:'',ri:0,rq:0,h:[],dt:0,dd:0,ps:0,pt:0,lo:0,aid:0,la:0,an:0,ex:100,ti:0,sl:1,lr:0,gk:'',cd:0,cu:0});
+  buf:'',bk:0,sk:-99,bd:0,bt:0,bas:0,prev:0,used:0,dealt:0,lh:-999,pw:100,arm:0,rb:0,cv:0,rt:'',ri:0,rq:0,h:[],dt:0,dd:0,ps:0,pt:0,lo:0,aid:0,la:0,an:0,ex:100,ti:0,sl:1,lr:0,gk:'',cd:0,cu:0});
 export const TC={hp:1,dg:1,sg:1,ct:0}; // 練習の設定：体力を もどす／気力へらない／超必殺ゲージ満タン／ct 0ふつう 1カウンター 2スキに命中
 export function newMatch(c0,c1,need=2,training=0,md=[1,1],o=null){const S={fr:0,need,tr:training?1:0,tc:{...TC},md:[...md],win:[0,0],rd:0,ev:[],f:[],sg:[0,0],id:1};S.cs=[c0,c1];S.atk=[100,100];S.df=[100,100];if(o?.fes)S.fes=o.fes;if(o?.atk){S.atk=[...o.atk];S.df=[...o.df];S.sg=[...o.sg]}if(o?.bn)S.bn=o.bn.map(q=>{const r={};for(const k of q)r[k]=1;return r});round(S);if(o?.hp)S.f.forEach((p,i)=>p.hp=Math.max(1,Math.floor(CH[p.c].hp*o.hp[i]/100)));return S}
 /* ───── お祭りルール：ラウンドごとに お題が変わる（種 S.fes と 何ラウンド目かで 決まる。同じ お題は つづかない） ───── */
@@ -265,7 +265,7 @@ const pad=(i,f)=>{const x=(i&R?1:0)-(i&L?1:0),y=(i&U?1:0)-(i&D?1:0);return 5+x*f
 function motion(h,fr,sa){const has=(seq,win)=>{let k=seq.length-1;for(let i=h.length-1;i>=0&&k>=0;i--){if(fr-h[i][1]>win&&i<h.length-1)break;if(seq[k]===h[i][0])k--}return k<0};
   if(sa&&has([2,3,6,2,3,6],34))return'S1';if(sa&&has([2,1,4,2,1,4],34))return'S2';if(has([6,2,3],20))return'd';if(has([2,3,6],16))return'n';if(has([2,1,4],16))return'f';return''}
 // クラシックの ボタン→技
-const STD={lp:'l',mp:'m',hp:'hp',lk:'lk',mk:'mk',hk:'h'},CRO={lp:'clp',mp:'cmp',hp:'chp',lk:'dl',mk:'dm',hk:'dh'},AIR={lp:'jp',mp:'jmp',hp:'jhp',lk:'jl',mk:'jmk',hk:'jh',l:'jl',m:'jh',h:'jh'};
+const STD={lp:'l',mp:'m',hp:'hp',lk:'lk',mk:'mk',hk:'h'},CRO={lp:'clp',mp:'cmp',hp:'chp',lk:'dl',mk:'dm',hk:'dh'},AIR={lp:'jp',mp:'jmp',hp:'jhp',lk:'jl',mk:'jmk',hk:'jh',l:'jl',m:'jh',h:'jh',sk:'jh'};
 
 function start(S,i,mv,o={}){const p=S.f[i],op=S.f[1-i],m=CH[p.c].mv[mv];p.mv=mv;p.n=0;p.hitn=0;p.conn=0;p.arm=0;p.pw=o.pw||100;p.aid=S.id++;p.buf='';p.bt=0;
   if(p.st==='rush'&&!m.sp&&mv!=='im'){p.rb=4;p.cv=rushV(p.t)}else{p.rb=0;p.cv=0}   // ラッシュの勢いを のこしたまま なぐる。通常技だけ +4
@@ -278,10 +278,11 @@ function start(S,i,mv,o={}){const p=S.f[i],op=S.f[1-i],m=CH[p.c].mv[mv];p.mv=mv;
 /* おぼえたボタンを 技にする。cancel＝当てた技のとちゅう */
 function act(S,i,cancel){const p=S.f[i],b=p.buf,dir=p.bd,fwd=p.f>0?R:L,bk=p.f>0?L:R;if(!b)return false;
   if(b==='sa'){const lv=p.sl;if(S.sg[i]>=lv*SLV||S.tr&&S.tc.sg){start(S,i,'s'+lv);return true}if(!S.md[i])p.bk={1:'n',2:'f',3:'k'}[lv];p.buf=S.md[i]?'sp':'h'}
-  if(p.buf==='sp'||p.buf==='od'||p.bk){let k=p.bk||(dir&D?'d':dir&fwd?'f':dir&bk?'b':'n'),s=p.bk?(p.buf[0]==='m'?'':p.buf[0]==='o'?'':p.buf[0]):'';
+  const sk=b==='sk';if(sk){p.buf=p.bas?'od':'sp';p.bk='k'}
+  if(p.buf==='sp'||p.buf==='od'||p.bk){let k=p.bk||(dir&D?'d':dir&fwd?'f':dir&bk?'b':'n'),s=p.bk&&!sk?(p.buf[0]==='m'?'':p.buf[0]==='o'?'':p.buf[0]):'';
     const c=CH[p.c].mv[k];if(c.proj&&S.pr.some(q=>q.o===i)){p.buf='';return false}
     if(p.buf==='od'&&can(p,1)){pay(S,i,2*BAR);s='o'}else if(s==='od'||s==='sp')s='';
-    start(S,i,s?k+'_'+s:k,{pw:p.bk?100:80});return true}
+    start(S,i,s?k+'_'+s:k,{pw:p.bk&&!sk?100:80});return true}
   if(cancel)return false;
   if(b==='im'){if(can(p,BAR)){pay(S,i,BAR);start(S,i,'im');return true}p.buf='';return false}
   if(b==='th'){p.buf='';p.conn=0;p.vx=0;set(p,'throw');ev(S,'sw',{i,mv:'th'});return true}
@@ -394,7 +395,7 @@ function advance(S,i,inp){const p=S.f[i],o=S.f[1-i],c=CH[p.c],fwd=p.f>0?R:L;p.t+
    case'atk':{const m=c.mv[p.mv],T=m.su+m.ac+m.re;if(m.dive){if(!p.conn){p.vx=m.dive[0]*p.f;p.vy=m.dive[1]}else if(!p.lr){p.lr=m.lr;p.vx=-30*p.f;p.vy=74}}   // 急降下：当たったら はね返る
      if(m.air)break;
      // 同時おしが 1〜2コマ ずれても 投げ・インパクト・パリィになる
-     if(p.t<=3&&!p.conn&&!m.sp&&!m.sa&&p.mv!=='im'&&p.y<=0){if(p.buf==='th'||p.buf==='im'){p.st='idle';if(act(S,i,false))break;p.st='atk'}else if(inp&PA&&!p.rb&&can(p,BAR/2)){pay(S,i,BAR/2);p.vx=0;p.ps=0;set(p,'parry');break}}
+     if(p.t<=3&&!p.conn&&!m.sp&&!m.sa&&p.mv!=='im'&&p.y<=0){if(p.buf==='th'||p.buf==='im'||p.buf==='sk'){p.st='idle';if(act(S,i,false))break;p.st='atk'}else if(inp&PA&&!p.rb&&can(p,BAR/2)){pay(S,i,BAR/2);p.vx=0;p.ps=0;set(p,'parry');break}}
      p.vx=m.mv&&p.t>=m.mv[0]&&p.t<m.mv[1]&&!(p.conn&&!m.multi)?m.mv[2]*p.f:p.y>0?Math.trunc(p.vx*.9):0;
      if(p.cv>0&&!p.conn){if((o.x-p.x)*p.f>1000||(o.x-p.x)*p.f<0)p.vx+=p.cv*p.f;p.cv=Math.trunc(p.cv*.9)}
      if(m.lift&&p.t===(m.multi?m.mv[0]:m.su)){p.vy=Math.trunc(m.lift*7/10);p.y=Math.max(p.y,1)}
@@ -405,7 +406,7 @@ function advance(S,i,inp){const p=S.f[i],o=S.f[1-i],c=CH[p.c],fwd=p.f>0?R:L;p.t+
        if(p.rt&&p.buf===p.rt&&p.bas){let nx=ROUTE[p.rt][p.ri+1];if(nx&&nx[0]==='f'&&c.mv.f.lv==='o')nx='n'+nx.slice(1);if(nx&&!(c.mv[nx].sa&&S.sg[i]<SLV&&!S.tr)){p.ri++;const r=p.rt;start(S,i,nx,{pw:c.mv[nx].sp&&!c.mv[nx].sa?80:100,keep:1});p.rt=r;break}}
        if(p.buf==='sa'&&(m.c||m.sp&&p.sl===3)&&act(S,i,true))break;       // 必殺からは 最大の超必殺だけ
        if(m.c&&(p.rq>0||p.dd>0)&&can(p,1)){p.rq=0;p.dd=0;rushStart(S,i,1);break}
-       if(m.c&&(p.buf==='sp'||p.buf==='od'||p.bk&&p.buf)&&act(S,i,true))break;
+       if(m.c&&(p.buf==='sp'||p.buf==='od'||p.buf==='sk'||p.bk&&p.buf)&&act(S,i,true))break;
        if(m.ch&&!p.bk&&p.t>=m.su+3&&(p.buf==='l'&&!p.bas||p.buf==='lp'||p.buf==='lk')){start(S,i,p.buf==='l'?(p.bd&D?'dl':'l'):(p.bd&D?CRO:STD)[p.buf]);break}}
      if(p.t>=T&&p.y<=0){p.vx=0;p.rb=0;p.cv=0;set(p,'idle')}break}
    case'throw':if(csOf(p)){csStep(S,i);break}
@@ -477,6 +478,7 @@ function read(S,i,inp){const p=S.f[i],e=inp&~p.prev,fw=p.f>0?R:L;p.dt=e;p.prev=i
   if(S.md[i]){const atk=e&(P1|P2|P3);
     if(e&IM||e&(P2|P3)&&(inp&P2)&&(inp&P3)&&!(inp&P1))b='im';
     else if(e&TH||atk&&(inp&P1)&&(inp&P2))b='th';
+    else if(e&(P1|P3)&&inp&P1&&inp&P3&&!(inp&SP)&&((e&P1)&&(e&P3)||S.fr-p.sk<=3))b='sk';   // 弱＋強 同時：5つ目の 必殺技（アシストも おすと 強化）。おしっぱなしの 強に 弱を 足しただけでは 出ない
     else if(e&(SP|P3)&&inp&SP&&inp&P3){b='sa';sl=dn?3:bw?2:1}
     else if(e&(K1|K2|K3)){b=e&K3?'hk':e&K2?'mk':'lk';if(inp&SP)bk='k'}   // COM だけが 使う（モダンの 操作には 足の ボタンが ない）：足の 通常技と 5つ目の 必殺技（SP と いっしょ）
     else if(e&SP)b=inp&AS?'od':'sp';
@@ -487,6 +489,7 @@ function read(S,i,inp){const p=S.f[i],e=inp&~p.prev,fw=p.f>0?R:L;p.dt=e;p.prev=i
     else if(P||K){const m=motion(h,S.fr,1);b=P?(P&P3?'hp':P&P2?'mp':'lp'):K&K3?'hk':K&K2?'mk':'lk';
       if(m==='S1'){b='sa';sl=P?1:3}else if(m==='S2'&&P){b='sa';sl=2}
       else{const q=m==='S2'?'f':m;bk=P?q:({n:'k',f:'b'})[q]||'';if(bk&&two(P?inp&(P1|P2|P3):inp&(K1|K2|K3)))b='od'}}}
+  if(S.md[i]&&e&(P1|P3))p.sk=S.fr;
   if(b){p.buf=b;p.bd=inp&15;p.bt=b==='th'?5:8;p.bas=S.md[i]&&inp&AS?1:0;p.bk=bk;p.sl=sl}}
 
 // 壁の外へは どんな時も 出さない（決着の後・押しあいの あとしまつ。2026-12-26 でたらめ入力で 見つけた）
