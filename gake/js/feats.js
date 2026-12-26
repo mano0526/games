@@ -6,8 +6,9 @@ export const FEATS=[
  ['cb5','つなぎの心得','5連を 決める',b=>[b.best,5]],['cb7','止まらない','7連を 決める',b=>[b.best,7]],['thr30','投げの達人','30回 投げる',b=>[b.thr,30]],
  ['sup10','覚悟の一撃','奥義で 10回 場外へ',b=>[b.sup,10]],['bell10','鐘つき','大鐘を 10回 鳴らす',b=>[b.bell,10]],['taunt10','余裕の笑み','挑発を 10回 やりきる',b=>[b.taunt,10]],
  ['clean','無傷の勝利','1回も 落とされずに 勝つ',b=>[b.clean,1]],['all5','全員の つかい手','9人 全員で 勝つ',b=>[Object.values(b.f).filter(q=>q.w>0).length,9]],['win30','歴戦','30勝',b=>[Object.values(b.f).reduce((s,q)=>s+q.w,0),30]],
- ['ladder','のぼりつめた者','勝ち抜きで 6連勝',b=>[b.arc,6]]];
-export const blank=()=>({ko:0,edge:0,parry:0,evade:0,best:0,thr:0,sup:0,bell:0,taunt:0,clean:0,arc:0,f:{},got:{}});
+ ['ladder','のぼりつめた者','勝ち抜きで 6連勝',b=>[b.arc,6]],
+ ['co1','火しずめ','主退治で 炉の主を しずめる',b=>[b.co?1:0,1]],['co5','炉を 消した者','つよさ ★5の 主を しずめる',b=>[b.co,5]]];
+export const blank=()=>({ko:0,edge:0,parry:0,evade:0,best:0,thr:0,sup:0,bell:0,taunt:0,clean:0,arc:0,co:0,f:{},got:{}});
 export class Feats{
  constructor(b){this.b=Object.assign(blank(),b||{});this.last={};}
  ev(e,M,me){const b=this.b;if(e.k==='hit'&&e.f===me){this.last[e.o]={edge:e.edge,id:e.id};if(e.cn>b.best)b.best=e.cn;}

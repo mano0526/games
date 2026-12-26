@@ -3,7 +3,7 @@ import {Net,clean,NETV} from './net.js';
 import {Play} from './roll.js';
 import {KEYS,STAGES,MODS} from './sim.js';
 const TK=(()=>{try{return sessionStorage.gk_tk||(sessionStorage.gk_tk=Math.random().toString(36).slice(2,12));}catch(e){return Math.random().toString(36).slice(2,12);}})();
-const RL=['type','stocks','mins','hp','sup','gim','edge','items','kb','mod','handi','team','ff','stage'];
+const RL=['type','stocks','mins','hp','sup','gim','edge','items','kb','mod','handi','team','ff','stage','co','bl'];
 const int=(v,a,b,d=a)=>Number.isInteger(v)&&v>=a&&v<=b?v:d;
 const sqOf=v=>Array.isArray(v)?v.filter(k=>KEYS.includes(k)||k==='random').slice(0,2):[];
 export class Room{
@@ -46,7 +46,7 @@ export class Room{
   if(k==='s'&&this.P&&this.resume){this.P.got('H',m);const f=this.resume;this.resume=null;f();return;}
   if(this.P)this.P.got('H',m,this.rtt('H'));}
  rtt(p){return this.net.L.get(p)?.rtt||0;}
- rule(r){r=r||{};return{type:['stock','san','time','hp'].includes(r.type)?r.type:'stock',stocks:int(r.stocks,1,9,3),mins:int(r.mins,1,9,3),hp:int(r.hp,50,300,150),sup:r.sup?1:0,gim:r.gim?1:0,edge:r.edge?1:0,items:int(r.items,0,2),kb:int(r.kb,0,2,1),handi:int(r.handi,0,3),mod:int(r.mod,0,MODS.length-1),team:r.team?1:0,ff:r.ff?1:0,stage:int(r.stage,-1,STAGES.length-1,-1)};}
+ rule(r){r=r||{};return{type:['stock','san','time','hp'].includes(r.type)?r.type:'stock',stocks:int(r.stocks,1,9,3),mins:int(r.mins,1,9,3),hp:int(r.hp,50,300,150),sup:r.sup?1:0,gim:r.gim?1:0,edge:r.edge?1:0,items:int(r.items,0,2),kb:int(r.kb,0,2,1),handi:int(r.handi,0,3),mod:int(r.mod,0,MODS.length-1),team:r.team?1:0,ff:r.ff?1:0,stage:int(r.stage,-1,STAGES.length-1,-1),co:r.co?1:0,bl:int(r.bl,1,5,2)};}
  fixCol(i){const s=this.seats[i];let n=0;while(n++<5&&this.seats.some((q,j)=>q&&j!==i&&q.key===s.key&&q.col===s.col))s.col=(s.col+1)%4;}
  back(p){this.P.join(p);this.P.got(p,['r']);}
  // 部屋主：始める。pl は 席の順
@@ -57,7 +57,7 @@ export class Room{
  start(cfg,me,host){const P=this.P=new Play({pl:cfg.pl,opt:cfg.opt,me,dl:cfg.dl,mx:cfg.mx,seats:cfg.ids,host,cap:cfg.rel?60:90,send:(to,m,f,sk)=>this.net.send(to,m,f,sk),on:(k,i)=>{if(cfg.pl[i]&&i!==me)this.c.msg(`${cfg.pl[i].n||'だれか'} が ${k==='drop'?'ぬけたので COMが かわります':'もどりました'}`);}});clearInterval(this.bt);const T=performance.now();this.bt=setInterval(()=>{if(this.P!==P)return;P.beat();if(host)this.watch(P,performance.now()-T);},cfg.rel?100:33);return P;}
  // 3秒 音さたのない人が いて 進めない時は、COM に かわってもらう
  watch(P,t){const R=P.R;if(R.lag>=R.mx&&P.stall>0&&t>4000){this.lagT=this.lagT||performance.now();if(performance.now()-this.lagT>3000){this.lagT=0;let w=null,c=Infinity;for(const [p,q]of P.P)if(!q.out&&R.conf(q.i)<c){c=R.conf(q.i);w=p;}if(w)P.drop(w);}}else this.lagT=0;}
- async begin(cfg){if(!cfg||cfg.v!==NETV||!Array.isArray(cfg.pl)||cfg.pl.length<2||cfg.pl.length>4||!cfg.pl.every(p=>p&&KEYS.includes(p.key)))return;cfg.pl=cfg.pl.map(p=>({key:p.key,col:int(p.col,0,4),cpu:int(p.cpu,0,5),handi:int(p.handi,0,3),...(p.team!=null?{team:int(p.team,0,1)}:{}),...(Array.isArray(p.sq)&&p.sq.length===3&&p.sq.every(k=>KEYS.includes(k))?{sq:p.sq.slice()}:{}),n:clean(p.n)}));cfg.st=int(cfg.st,0,STAGES.length-1);const me=int(cfg.me,0,3);clearInterval(this.bt);this.P=null;this.cfg=cfg;this.st='play';const go=cfg.re?null:new Promise(r=>this.ready=r);try{await this.c.load(cfg);}catch(e){this.leave();this.c.end('場所を 読みこめませんでした');return;}if(this.cfg!==cfg)return;
+ async begin(cfg){if(!cfg||cfg.v!==NETV||!Array.isArray(cfg.pl)||cfg.pl.length<2||cfg.pl.length>4||!cfg.pl.every(p=>p&&KEYS.includes(p.key)))return;cfg.pl=cfg.pl.map(p=>({key:p.key,col:int(p.col,0,4),cpu:int(p.cpu,0,5),handi:int(p.handi,0,3),...(p.team!=null?{team:int(p.team,0,1)}:{}),...(p.boss?{boss:1}:{}),...(Array.isArray(p.sq)&&p.sq.length===3&&p.sq.every(k=>KEYS.includes(k))?{sq:p.sq.slice()}:{}),n:clean(p.n)}));cfg.st=int(cfg.st,0,STAGES.length-1);const me=int(cfg.me,0,3);clearInterval(this.bt);this.P=null;this.cfg=cfg;this.st='play';const go=cfg.re?null:new Promise(r=>this.ready=r);try{await this.c.load(cfg);}catch(e){this.leave();this.c.end('場所を 読みこめませんでした');return;}if(this.cfg!==cfg)return;
   if(cfg.re){const P=this.start(cfg,me,false);await new Promise(r=>{this.resume=r;this.net.send('H',['N']);});if(this.P===P)this.c.begin(P,cfg,1);return;}
   this.net.send('H',['N']);await go;if(this.cfg!==cfg)return;this.c.begin(this.start(cfg,me,false),cfg);}
  // 画面を かくしていて 止まっていた 人が もどった

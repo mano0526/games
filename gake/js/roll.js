@@ -1,6 +1,6 @@
 // オンラインの 試合の中身（画面も 通信も 知らない。node で 試せる）
 // 各自の 端末が 同じ計算を する。送るのは 操作だけ。まだ 届かない人の操作は「前と同じ」と 予想して 先へ進み、ちがっていたら 控えから 計算し直す
-import {Match,FIGHTERS,NOIN,cpuInput} from './sim.js';
+import {Match,bossC,FIGHTERS,NOIN,cpuInput} from './sim.js';
 export const BT='abjgs';
 export const packI=v=>{let n=Math.round((v.x+1)*20)|Math.round((v.y+1)*20)<<6;for(let i=0;i<5;i++)if(v[BT[i]])n|=1<<12+i;return n;};
 export const unpackI=n=>{const o={x:((n&63)-20)/20,y:((n>>6&63)-20)/20};for(let i=0;i<5;i++)o[BT[i]]=n>>12+i&1;return o;};
@@ -12,8 +12,8 @@ const F64=new Float64Array(1),U32=new Uint32Array(F64.buffer);
 export function hashM(s){let h=2166136261;const u=v=>{h=Math.imul(h^v,16777619)>>>0;},n=v=>{F64[0]=+v||0;u(U32[0]);u(U32[1]);};n(s.t);n(s.rs);n(s.cs);n(s.stop);for(const f of s.f){for(const k of FN)n(f[k]);for(let i=0;i<f.st.length;i++)u(f.st.charCodeAt(i));}for(const q of s.shots){n(q.x);n(q.y);}for(const q of s.items){n(q.x);n(q.y);}return h;}
 // 控えを 文字にする・もどす（技の表は 送らず、番号で つなぎ直す）
 export const enc=s=>JSON.stringify(s,(k,v)=>v instanceof Set?{$s:[...v]}:k==='c'&&v&&v.m?undefined:v===Infinity?{$i:1}:v===undefined?undefined:v);
-export function dec(t){const s=JSON.parse(t,(k,v)=>v&&v.$s?new Set(v.$s):v&&v.$i?Infinity:v);for(const f of s.f){f.c=FIGHTERS[f.key];const o=f.move&&f.c.m[f.move.id];if(o&&JSON.stringify(o)===JSON.stringify(f.move))f.move=o;if(f.ai?.cm){const c=f.ai.cm,J=JSON.stringify(c);f.ai.cm=f.move&&JSON.stringify(f.move)===J?f.move:f.c.m[c.id]&&JSON.stringify(f.c.m[c.id])===J?f.c.m[c.id]:c;}if(f.ai?.it&&s.items)f.ai.it=s.items.find(q=>JSON.stringify(q)===JSON.stringify(f.ai.it))||f.ai.it;}return s;}
-export const EVH=new Set(['ko','over','sudden','relay','avenge']);// たしかに なってから 出す 出来事
+export function dec(t){const s=JSON.parse(t,(k,v)=>v&&v.$s?new Set(v.$s):v&&v.$i?Infinity:v);for(const f of s.f){f.c=f.boss?bossC(f):FIGHTERS[f.key];const o=f.move&&f.c.m[f.move.id];if(o&&JSON.stringify(o)===JSON.stringify(f.move))f.move=o;if(f.ai?.cm){const c=f.ai.cm,J=JSON.stringify(c);f.ai.cm=f.move&&JSON.stringify(f.move)===J?f.move:f.c.m[c.id]&&JSON.stringify(f.c.m[c.id])===J?f.c.m[c.id]:c;}if(f.ai?.it&&s.items)f.ai.it=s.items.find(q=>JSON.stringify(q)===JSON.stringify(f.ai.it))||f.ai.it;}return s;}
+export const EVH=new Set(['ko','over','sudden','relay','avenge','comeback']);// たしかに なってから 出す 出来事
 export class Roll{
  // pl：席（cpu 0＝人）、me：自分の席、dl：操作を 何コマ 先に わりあてるか、mx：相手より 何コマ 先まで 予想で 進むか
  constructor(pl,opt,me,dl=2,mx=14){this.M=new Match(pl,opt);this.pl=pl;this.me=me;this.dl=dl;this.mx=mx;this.F=0;this.n=pl.length;this.I=pl.map(()=>[]);this.U=pl.map(()=>[]);this.S=new Map();this.E=new Map();this.X=new Map();
@@ -42,7 +42,7 @@ export class Roll{
  sure(out){const c=this.C;while(this.kc<=c){for(const e of this.E.get(this.kc)||[]){if(EVH.has(e.k))out.push(e);if(e.k==='ko')this.ko.push([this.kc+1,e.f]);if(e.k==='over'&&!this.end)this.end=this.kc+1;}this.kc++;}while(this.hc+60<=c){this.hc+=60;const s=this.S.get(this.hc);if(s){this.H.set(this.hc,hashM(s));this.H.delete(this.hc-900);}}}
  // 途中から 入る・ずれを 直す：たしかな 控えを 渡す
  give(){const c=this.C,f=Math.max(this.base,c);const s=this.S.get(f);return s&&{f,s:enc(s),ctl:this.ctl};}
- take(d,me=this.me){const own=this.I[this.me];this.S.clear();this.E.clear();{const s=dec(d.s);for(const f of s.f)f.c=this.M.cp(f.key,f.px);/* 変わり試合の 重さも 同じに */this.M.load(s);}this.F=this.base=d.f;this.kc=d.f;this.hc=Math.floor(d.f/60)*60;this.H.clear();this.ctl=d.ctl;this.bad=Infinity;this.me=me;this.c=this.pl.map((p,i)=>d.f-1);this.I=this.pl.map((p,i)=>i===me&&own?own:[]);/* 人に もどる席の はじめの dl コマは、部屋主（seat）と 同じく「操作なし」に そろえる */this.ctl.forEach((L,i)=>{for(const [a,lv]of L)if(!lv&&a+this.dl>d.f)for(let k=Math.max(a,d.f);k<a+this.dl;k++)if(a>0||this.I[i][k]==null)this.I[i][k]=NO;});if(me>=0){const I=this.I[me];let c=d.f-1;while(I[c+1]!=null)c++;this.c[me]=c;}for(let i=0;i<this.n;i++)this.conf(i);}
+ take(d,me=this.me){const own=this.I[this.me];this.S.clear();this.E.clear();{const s=dec(d.s);for(const f of s.f)f.c=this.M.cq(f);/* 変わり試合の 重さも 同じに */this.M.load(s);}this.F=this.base=d.f;this.kc=d.f;this.hc=Math.floor(d.f/60)*60;this.H.clear();this.ctl=d.ctl;this.bad=Infinity;this.me=me;this.c=this.pl.map((p,i)=>d.f-1);this.I=this.pl.map((p,i)=>i===me&&own?own:[]);/* 人に もどる席の はじめの dl コマは、部屋主（seat）と 同じく「操作なし」に そろえる */this.ctl.forEach((L,i)=>{for(const [a,lv]of L)if(!lv&&a+this.dl>d.f)for(let k=Math.max(a,d.f);k<a+this.dl;k++)if(a>0||this.I[i][k]==null)this.I[i][k]=NO;});if(me>=0){const I=this.I[me];let c=d.f-1;while(I[c+1]!=null)c++;this.c[me]=c;}for(let i=0;i<this.n;i++)this.conf(i);}
  // 席 i の a コマ目からの 操作
  cut(i,a,mx=90){const c=this.c[i];if(c===Infinity||a>c)return null;const L=this.I[i].slice(a,Math.min(c+1,a+mx));return L.some(v=>v==null)?null:L;}
 }
