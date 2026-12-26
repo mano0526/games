@@ -1,5 +1,5 @@
 // 店の きまり（画面も 音も 知らない。node で 動く）
-import * as MA from './machi.js';import * as DAI from './dai.js';import * as ICHI from './ichi.js';import * as DAN from './dan.js';import * as KON from './konomi.js';import * as DGU from './dogu.js';import * as YK from './yoyaku.js';import * as BAN from './ban.js';import {EXTRA,plan,jstep,tstep,spray,toss,review} from './jiken.js';
+import * as MA from './machi.js';import * as DAI from './dai.js';import * as ICHI from './ichi.js';import * as DAN from './dan.js';import * as KON from './konomi.js';import * as DGU from './dogu.js';import * as YB from './yobi.js';import * as YK from './yoyaku.js';import * as BAN from './ban.js';import {EXTRA,plan,jstep,tstep,spray,toss,review} from './jiken.js';
 import {bet,roll,stand} from './toba.js';
 import * as OW from './own.js';
 export const FIRM=['バリカタ','かため','ふつう','やわめ'],FC=[6.5,10,14.5,20.5],FNB=27;   // ゆで時間（秒）
@@ -276,7 +276,7 @@ export const turn=(a,b,k)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if
 // 操作の 入口：友だちの 端末から 来た値を ここで 全部 たしかめる（こわれた値で 店を こわさない）
 const has=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k),int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b,idq=v=>v==null||Number.isFinite(v)||typeof v==='string'&&v.length<40;
 const TY={s:(S,v)=>int(v,0,S.seats.length-1),h:(S,v)=>int(v,0,5),p:(S,v)=>int(v,0,1),m:(S,v)=>has(MENU,v),k:(S,v)=>v==='noodle'||v==='bone'||has(TOP,v)||has(SIDE,v),u:(S,v)=>has(UP,v),d:(S,v)=>has(DECO,v),g:(S,v)=>DGU.isDg(v),t:(S,v)=>has(TOP,v),i:(S,v)=>idq(v),n:(S,v)=>Number.isFinite(v),N:(S,v)=>v==null||Number.isFinite(v),x:(S,v)=>typeof v==='string'&&v.length<200,o:(S,v)=>!!v&&typeof v==='object'&&!Array.isArray(v),a:()=>true};
-const SIG={take:'i',collect:'s',clear:'s',pick:'s',drop:'h',bowl:'mi',amt:'in',pour:'ipn',rice:'i',beer:'i',gyup:'i',foam:'in',lift:'hni',top:'tiN',serve:'ii',pass:'i',grab:'i',trash:'i',wipe:'i',heat:'p',skim:'p',water:'p',bone:'p',buy:'kn',up:'u',dogu:'g',hire:'x',spray:'n',toss:'i',gear:'xN',own:'o',dbuy:'d',deco:'da',tm:'n',art:'xa',ban:'x',ichi:'x',yoya:'n',machi:'x',utu:'mn',sip:'x',bet:'n'};
+const SIG={take:'i',collect:'s',clear:'s',pick:'s',drop:'h',bowl:'mi',amt:'in',pour:'ipn',rice:'i',beer:'i',gyup:'i',foam:'in',lift:'hni',top:'tiN',serve:'ii',pass:'i',grab:'i',trash:'i',wipe:'i',yobu:'',ocha:'i',heat:'p',skim:'p',water:'p',bone:'p',buy:'kn',up:'u',dogu:'g',hire:'x',spray:'n',toss:'i',gear:'xN',own:'o',dbuy:'d',deco:'da',tm:'n',art:'xa',ban:'x',ichi:'x',yoya:'n',machi:'x',utu:'mn',sip:'x',bet:'n'};
 const sane=(S,n,a)=>Array.isArray(a)&&[...(SIG[n]||'')].every((t,i)=>TY[t](S,a[i]));
 const ok=v=>v?0:'gone';const B=(S,id)=>S.findB(id),C=(S,id)=>S.cust(id);
 export const OPS={
@@ -300,6 +300,7 @@ export const OPS={
  buy:(S,p,k,n)=>S.svc?'no':S.buy(k,Math.min(60,Math.max(1,n|0))),up:(S,p,k)=>ok(S.upgrade(k)),hire:(S,p,id)=>S.hire(id),
  spray:(S,p,a)=>spray(S,+a||0),toss:(S,p,id)=>toss(S,id),gear:(S,p,k,i)=>S.gear(k,i?1:0),open:S=>{if(S.svc||S.phase==='close')return 'no';if(!kitted(S.s))return 'gear';if(S.s.stock.noodle<=0&&S.s.money>=Math.ceil(S.cost('noodle')*10*(S.phase==='break'?1.25:1)))return 'nomen';S.s.kit.ok=1;if(BAN.due(S.s)&&S.phase==='prep'){BAN.pick(S.s,'');S.env()}S.open(S.phase==='break'?'night':S.s.day===1?'night':'lunch');return 0},
  own:(S,p,o)=>{const s=S.s;if(S.svc||!s.up.jika)return 'no';const q=s.own;if(!Array.isArray(o.b)||o.b.length!==3||new Set(o.b).size!==3||!o.b.every(k=>has(OW.ING,k))||!has(OW.TARE_,o.t)||!has(OW.OIL,o.o)||!Array.isArray(o.tp)||!o.tp.length||o.tp.length>5||!o.tp.every(k=>s.tops.includes(k))||!OW.PRICE.includes(o.p)||!OW.NAMES[o.n]||!(o.bw>=0&&o.bw<4))return 'no';const nw=[...o.b].sort().join()+o.t+o.o!==[...q.b].sort().join()+q.t+q.o;if(o.bw!==q.bw&&s.uw){s.uw={...s.uw,set:{...s.uw.set}};delete s.uw.set.jika}Object.assign(q,{b:[...o.b],t:o.t,o:o.o,tp:[...o.tp],p:o.p,n:o.n,bw:o.bw,ok:1});if(nw)q.fame=q.fame*.7+.35*.3;setOwn(s);S.e('own');return 0},
+ yobu:S=>YB.yobu(S),ocha:(S,p,c)=>YB.ocha(S,C(S,c)),
  dogu:(S,p,k)=>{if(S.svc)return 'no';const r=DGU.tap(S.s,k);if(typeof r==='string')return r;S.day.cost+=r;return 0},
  dbuy:(S,p,k)=>{const s=S.s,c=DECO[k];if(!c||s.deco?.[k]!==undefined)return 'no';if(s.money<c.p)return 'poor';s.money-=c.p;S.day.cost+=c.p;s.deco={...s.deco,[k]:0};S.e('deco',{dk:k});return 0},
  deco:(S,p,k,q)=>{const s=S.s;if(S.svc||!DECO[k]||s.deco?.[k]===undefined)return 'no';if(q&&!(Array.isArray(q)&&q.length===4&&q.every(Number.isFinite)&&Math.abs(q[0])<3&&q[1]>-.1&&q[1]<2.7&&q[2]>-3.4&&q[2]<5))return 'no';s.deco={...s.deco,[k]:q?q.map(v=>Math.round(v*1000)/1000):0};S.e('deco',{dk:k,put:q?1:0});return 0},
