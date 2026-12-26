@@ -20,7 +20,7 @@ def bake(vt, dirs, ind):
     s.render.bake.use_pass_direct = dirs; s.render.bake.use_pass_indirect = ind; s.render.bake.use_pass_color = False; bpy.ops.object.bake(type='DIFFUSE', pass_filter={x for x, k in (('DIRECT', dirs), ('INDIRECT', ind)) if k}, target='VERTEX_COLORS' if vt else 'IMAGE_TEXTURES', use_clear=True)
 bg = next(n for n in s.world.node_tree.nodes if n.type == 'BACKGROUND'); sun = O['Sun']
 def both(vt, read):
-    bake(vt, True, True); A = read(); bg.inputs[1].default_value = 0; sp = s.cycles.samples; s.cycles.samples = 16; bake(vt, True, False); B = read(); bg.inputs[1].default_value = 1; s.cycles.samples = sp; return np.maximum(A - B, 0)
+    bake(vt, True, True); A = read(); [setattr(q, 'hide_render', True) for q in O if q.name.startswith('Lamp')]; bg.inputs[1].default_value = 0; sp = s.cycles.samples; s.cycles.samples = 16; bake(vt, True, False); B = read(); [setattr(q, 'hide_render', False) for q in O if q.name.startswith('Lamp')]; bg.inputs[1].default_value = 1; s.cycles.samples = sp; return np.maximum(A - B, 0)
 t = time.time(); sel(o)
 def rd(): p = np.empty(LM * LM * 4, 'f'); im.pixels.foreach_get(p); return p.reshape(LM, LM, 4)[..., :3].copy()
 L = both(False, rd); print('lm', time.time() - t, 'mean', L[L.sum(-1) > 0].mean(), 'p99', np.percentile(L, 99)); np.save(WK + '/lm.npy', L)

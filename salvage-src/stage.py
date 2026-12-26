@@ -297,4 +297,7 @@ if __name__ == '__main__':
     m = M['net']; N = m.node_tree.nodes; t = N.new('ShaderNodeTexImage'); t.image = img(WK + '/net.png', False); m.node_tree.links.new(t.outputs[0], next(x for x in N if x.type == 'BSDF_PRINCIPLED').inputs['Alpha'])
     dn = [i for i, fc in enumerate(P.f) if False]
     op = P.obj('paintable', M); od = D.obj('detail', M); of = F.obj('far', M); oq = Q.obj('pontoon', M); print('faces', len(P.f), len(D.f), len(F.f), len(Q.f))
-    sky(); bpy.ops.wm.save_as_mainfile(filepath=WK + '/stage.blend')
+    sky()
+    if LA.ID == 9:  # 屋内の 電灯（焼きこみだけ。bake.py が 太陽の分を ひく時に 消す）
+        for x, y, z in LAMPS: l = bpy.data.lights.new('Lamp', 'POINT'); l.energy = 520; l.color = (1, .80, .56); l.shadow_soft_size = .35; q = bpy.data.objects.new('Lamp', l); q.location = (x, -z, y); s.collection.objects.link(q)
+    bpy.ops.wm.save_as_mainfile(filepath=WK + '/stage.blend')

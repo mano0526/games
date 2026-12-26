@@ -8,7 +8,7 @@ export class World {
     this.g = Array.from({ length: NX * NX }, () => []); for (const b of this.s) { const r = b.R + .8; for (let i = Math.floor((b.x - r - OX) / C); i <= (b.x + r - OX) / C; i++) for (let j = Math.floor((b.z - r - OZ) / C); j <= (b.z + r - OZ) / C; j++) if (i >= 0 && j >= 0 && i < NX && j < NX) this.g[i * NX + j].push(b); }
   }
   add(b) { b.x = b.c[0]; b.z = b.c[1]; if (b.t === 'cyl') { b.R = b.r; b.co = 1; b.si = 0; } else { const a = (b.yaw || 0) * Math.PI / 180; b.co = Math.cos(a); b.si = Math.sin(a); b.hx = b.s[0] / 2; b.hz = b.s[1] / 2; b.R = Math.hypot(b.hx, b.hz); } this.s.push(b); }
-  near(x, z) { const i = Math.floor((x - OX) / C), j = Math.floor((z - OZ) / C); return i < 0 || j < 0 || i >= NX || j >= NX ? [] : this.g[i * NX + j]; }
+  near(x, z) { const i = Math.floor((x - OX) / C), j = Math.floor((z - OZ) / C); return i >= 0 && j >= 0 && i < NX && j < NX ? this.g[i * NX + j] : []; }
   loc(b, x, z) { const dx = x - b.x, dz = z - b.z; return [dx * b.co - dz * b.si, dx * b.si + dz * b.co]; }
   dirW(b, x, z) { return [x * b.co + z * b.si, -x * b.si + z * b.co]; }
   top(b, lx, lz) { if (b.t !== 'ramp') return b.y[1]; const u = b.dir === '+x' ? lx / b.s[0] + .5 : b.dir === '-x' ? .5 - lx / b.s[0] : b.dir === '+z' ? lz / b.s[1] + .5 : .5 - lz / b.s[1]; return b.y[0] + (b.y[1] - b.y[0]) * clamp(u); }
