@@ -17,7 +17,27 @@ export const N=Object.keys(ST).length,list=s=>s.st||[],on=(s,k)=>list(s).include
 // 夕凪まつり：そろった次の 朝が 1回目。そのあとは 10日ごと
 export const fest=s=>done(s)&&(s.day===s.st0+1||s.day>s.st0&&(s.day-s.st0-1)%10===0);
 export const FEST={n:'夕凪まつり',d:'商店街の みんなで 開く 夜。客が 5割 ふえて、財布の ひもも ゆるむ'};
-export function env(s,E){const L=list(s);if(!L.length)return E;const o={...E};for(const k of L)for(const q in ST[k]?.E||{})o[q]=(o[q]??1)*ST[k].E[q];if(fest(s)){o.f*=1.5;o.price=(o.price||1)*1.15;o.ex=(o.ex||1)*1.5}return o}
+export function env(s,E){const L=list(s);if(!L.length)return E;const o={...E};for(const k of L)for(const q in ST[k]?.E||{})o[q]=(o[q]??1)*ST[k].E[q];if(fest(s)){o.f*=1.5*(hbOn(s)?HB[s.hb.k].f:1);o.price=(o.price||1)*1.15;o.ex=(o.ex||1)*1.5}return o}
 export function open(s,k){if(!Object.prototype.hasOwnProperty.call(ST,k)||on(s,k))return 'no';if(s.money<ST[k].p)return 'poor';s.money-=ST[k].p;s.st=[...list(s),k];if(done(s))s.st0=s.day;return 0}
 // 客の うわさ：あいた店の 話を ときどき
 export const talk=(s,r)=>{const L=list(s);if(!L.length)return '';const q=ST[L[Math.min(L.length-1,Math.floor(Math.sqrt(r)*L.length))]].say;return q[Math.floor(r*97)%q.length]};
+
+// まつりの 花火：まつりまでに 出資する。大きいほど 高く、客も ふえる。よろこんだ客（JOY点以上）が need人に とどいた 時だけ、つぎの 大きさが 開く。
+// s.hb＝{d どの日の まつり, k 大きさ, n よろこんだ客, top ここまで 開いた}
+export const JOY=70;
+export const HB=[
+ {n:'五号玉',p:150000,f:1.04,need:14,d:'通りの 空に 八つ'},
+ {n:'尺玉',p:250000,f:1.08,need:18,d:'屋根より 高く 大輪が 開く'},
+ {n:'二尺玉',p:400000,f:1.12,need:22,d:'開いてから もう1度 色が 変わる'},
+ {n:'三尺玉',p:600000,f:1.16,need:26,d:'空いちめん。となり町からも 見える'},
+ {n:'夕凪の しだれ',p:900000,f:1.20,need:30,d:'金の 光が 長く 長く 落ちてくる'}];
+// とどかなかった 時は、同じ 大きさの つぎの 人数が 3人ずつ へる（町の人が 手伝ってくれる）
+export const needOf=(s,k)=>Math.max(6,HB[k].need-(k===(s.hb?.top||0)?3*(s.hb?.ms||0):0));
+export const nextFest=(s,from=s.day)=>{if(!done(s))return 0;let d=from;while(!fest({...s,day:d}))d++;return d};
+export const hbOn=s=>!!s.hb&&s.hb.d===s.day&&s.hb.k>=0&&fest(s);
+export const hbTop=s=>Math.min(HB.length-1,s.hb?.top||0);
+// 出資する。from＝きょうの 営業が すんでいれば あしたから 数える
+export function fund(s,k,from){if(!done(s)||!Number.isInteger(k)||k<0||k>hbTop(s))return 'no';const d=nextFest(s,from);if(s.hb?.d===d&&s.hb.k>=0)return 'no';if(s.money<HB[k].p)return 'poor';s.money-=HB[k].p;s.hb={d,k,n:0,top:s.hb?.top||0,c:s.hb?.c||0,ms:s.hb?.ms||0,all:s.hb?.all||0};return 0}
+export const joy=(s,v)=>{if(hbOn(s)&&v>=JOY)s.hb={...s.hb,n:s.hb.n+1}};
+// 店が しまった時に 打ち上げる
+export function fire(s){if(!hbOn(s)||s.hb.go)return null;const {k,n}=s.hb,top=s.hb.top||0,ok=n>=needOf(s,k)?1:0,up=ok&&k===top&&k<HB.length-1?1:0;s.hb={...s.hb,go:1,ok,c:(s.hb.c||0)+1,need:needOf(s,k),ms:k!==top?s.hb.ms||0:ok?0:(s.hb.ms||0)+1,top:Math.max(top,ok?Math.min(k+1,HB.length-1):0),all:s.hb.all||ok&&k===HB.length-1?1:0};return {q:k,n,ok,up}}

@@ -1,16 +1,31 @@
 /* トレーニング：相手の動き・ガード・反撃・記録と再生・フレーム表示・コンボ課題 */
 import*as S from'./sim.js';import{cpu,newCpu}from'./cpu.js';import{LS}from'./audio.js';
 const{L,R,U,D,P1,P2,P3,K1,K2,K3,SP,TH,IM,PA,AS,CH,isFree}=S;
-export const OPT=[['act','相手の動き',['立つ','しゃがむ','ジャンプ','前に歩く','COMが動かす','2Pが動かす']],['guard','相手のガード',['しない','全部ガード','2発目から','ときどき']],['rev','起き上がり・ガード後の反撃',['しない','無敵の必殺技','弱攻撃','投げ','インパクト']],['ct','当たり方',['ふつう','カウンター','スキに命中']],
+export const OPT=[['act','相手の動き',['立つ','しゃがむ','ジャンプ','前に歩く','COMが動かす','2Pが動かす','技を くり返す']],['am','くり返す技',null],['guard','相手のガード',['しない','全部ガード','2発目から','ときどき']],['rev','起き上がり・ガード後の反撃',['しない','無敵の必殺技','弱攻撃','投げ','インパクト']],['ct','当たり方',['ふつう','カウンター','スキに命中']],
  ['hp','体力',['へったまま','自動でもどる']],['dg','気力ゲージ',['ふつうに へる','へらない']],['sg','超必殺ゲージ',['ふつうに たまる','いつも満タン']],['frame','フレーム表示',['なし','あり']],['box','当たり判定の表示',['なし','あり']],['log','入力の表示',['なし','あり']],['slow','速さ',['ふつう','半分','4分の1']]];
-const DEF={act:0,guard:0,rev:0,ct:0,hp:1,dg:1,sg:1,frame:1,box:0,log:1,slow:0};export const tr={...DEF};try{Object.assign(tr,JSON.parse(LS.get('fg_tr')||'{}'))}catch(e){}
+const DEF={act:0,am:0,guard:0,rev:0,ct:0,hp:1,dg:1,sg:1,frame:1,box:0,log:1,slow:0};export const tr={...DEF};try{Object.assign(tr,JSON.parse(LS.get('fg_tr')||'{}'))}catch(e){}
 export const saveTr=()=>LS.set('fg_tr',JSON.stringify(tr));export const resetTr=()=>{Object.assign(tr,DEF);saveTr()};
 export const applyTr=G=>{G.tc.hp=tr.hp;G.tc.dg=tr.dg;G.tc.sg=tr.sg;G.tc.ct=tr.ct;if(tr.sg===0&&G.sg[0]===S.SMAX&&!G.sg0){G.sg0=1}};
+/* 「技を くり返す」：相手の 技を 1つ えらんで 何度も 出させる（守って 反撃する 練習）。名前は 相手の キャラの 物。入力は いつも クラシック */
+const AM=['n','f','d','b','k','dm','dh','h','jh','s1','s3','im','th'];
+export const amList=c=>AM.filter(k=>k==='th'||CH[c].mv[k]);
+export const amName=(k,c)=>k==='th'?'投げ':CH[c].mv[k].n;
+const dr={q:[],w:0,n:0,ld:0,s:0,j:0};
+function repeat(G){const p=G.f[1],o=G.f[0],L_=amList(p.c),k=L_[tr.am%L_.length],B=1<<21,d=Math.abs(o.x-p.x),fw=o.x<p.x?L:R,fx=b=>{let r=b&~(F|B);if(b&F)r|=p.f>0?R:L;if(b&B)r|=p.f>0?L:R;return r};
+  if(dr.q.length)return fx(dr.q.shift());
+  if(dr.j&&(p.st==='jump'||p.st==='pre')){if(p.st==='jump'&&p.vy<-69){dr.j=0;return K3}return p.st==='pre'?fx(U|F):0}dr.j=0;
+  // 自分も 相手も 落ち着いてから 次を 出す。遠ければ その技が とどく所まで 歩いて くる
+  if(!isFree(p)||!isFree(o)&&o.st!=='jump'){dr.w=0;dr.n=0;return 0}if(dr.w<18){dr.w++;return 0}
+  const M=CH[p.c].mv[k],far=k==='th'?720:k==='jh'?jumpGap(p.c)+60:M.proj||M.beam?2600:M.gr?Math.max(700,M.gr[0]-250):Math.max(850,(M.box?M.box[1]:900)+(M.mv?M.mv[2]*(M.mv[1]-M.mv[0])*.6:0)-150);
+  // 近づいても へらない（体が ふれた・壁ぎわ）なら そこから 出す。歩いた 向きが 技の入力に まざらないよう、少し 手を はなしてから
+  dr.s=Math.abs(d-dr.ld)<3?dr.s+1:0;dr.ld=d;if(!dr.n){if(d>far&&dr.s<4)return fw;if(k==='jh'&&d<far-260&&dr.s<4)return fw===L?R:L}if(dr.n++<15)return 0;dr.w=0;dr.n=0;dr.s=0;
+  if(k==='jh'){dr.j=1;return fx(U|F)}
+  dr.q=k==='im'||k==='th'?[k==='im'?IM:TH]:seqOf(k,0).slice();dr.q.push(0);return fx(dr.q.shift())}
 let ai=newCpu(1),gd={aid:0,on:0},was=0,revd=0;
 /* 相手（2P）の入力を決める */
 export function dummy(G,p2,lv){const p=G.f[1],o=G.f[0],away=o.x<p.x?R:L,toward=away===R?L:R;
   if(rec.mode==='play')return rec.next(p.f);if(rec.mode==='rec')return 0;
-  if(tr.act===5)return p2;if(tr.act===4){ai.lv=lv;return cpu(G,1,ai)}
+  if(tr.act===6)return repeat(G);if(tr.act===5)return p2;if(tr.act===4){ai.lv=lv;return cpu(G,1,ai)}
   let b=[0,D,U,Math.abs(o.x-p.x)>1000?toward:0][tr.act];
   if(p.st==='hit'||p.st==='fly')was=100;else if(was>0)was--;
   const m=o.st==='atk'?CH[o.c].mv[o.mv]:null,pr=G.pr.find(q=>q.o===0),id=pr?-pr.aid:o.aid;
@@ -32,7 +47,7 @@ export const meter={h:[[],[]],idle:99,free:[0,0],n:0,adv:null,mv:null,hist:[],
     if(this.idle===1)this.adv=(c[1]||this.free[1])-this.free[0];
     const p=G.f[0];if(p.st==='atk'&&p.t===1){const m=CH[p.c].mv[p.mv];this.mv=m}},
   input(b){const h=this.hist;if(h.length&&h[0][0]===b)h[0][1]=Math.min(99,h[0][1]+1);else{h.unshift([b,1]);if(h.length>15)h.pop()}},
-  reset(){this.h=[[],[]];this.hist=[];this.adv=null;this.mv=null;this.idle=99;rec.mode='';was=0}};
+  reset(){this.h=[[],[]];this.hist=[];this.adv=null;this.mv=null;this.idle=99;rec.mode='';was=0;dr.q=[];dr.w=dr.n=dr.j=dr.s=0}};
 /* ── コンボ課題 ── 手順：[技, つなぎ方]  c＝当たった瞬間（キャンセル） l＝動けるようになってすぐ j＝とびこみ d＝ラッシュ */
 const F=1<<20;
 const CIN={l:P1,m:P2,hp:P3,lk:K1,mk:K2,h:K3,dl:D|K1,dm:D|K2,dh:D|K3,clp:D|P1,cmp:D|P2,chp:D|P3,jh:K3,jhp:P3,n:[D,D|F,F|P2],n_h:[D,D|F,F|P3],k:[D,D|F,F|K2],k_l:[D,D|F,F|K1],f:'B2',d:[F,D,D|F|P2],d_h:[F,D,D|F|P3],d_o:[F,D,D|F|P2|P3],f_o:'B3',b:'BK',s1:[D,D|F,F,D,D|F,F|P2],s3:[D,D|F,F,D,D|F,F|K2]};
