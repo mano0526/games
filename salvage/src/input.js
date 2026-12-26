@@ -2,7 +2,7 @@
 import { clamp } from './util.js';
 export const ACT = [['up', '前へ', 'KeyW'], ['down', '後ろへ', 'KeyS'], ['left', '左へ', 'KeyA'], ['right', '右へ', 'KeyD'], ['fire', 'うつ', 'Mouse0'], ['swim', 'もぐる・泳ぐ', 'ShiftLeft'], ['jump', 'とぶ', 'Space'], ['bomb', 'ボム', 'Mouse2'], ['sp', '必殺', 'KeyQ'], ['put', '灯り玉を 入れる', 'KeyE'], ['sig', '合図', 'KeyF'], ['pause', 'とめる', 'Escape']];
 const ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-export const SET = Object.assign({ q: 'auto', fov: 42, sens: 1, inv: 0, vol: .8, bgm: .7, shake: 1, assist: 1, tog: 0, num: 1 }, ls('sv_set', {})); export const save = () => { try { localStorage.setItem('sv_set', JSON.stringify(SET)); localStorage.setItem('sv_keys', JSON.stringify(KEY)); } catch { } };
+export const SET = Object.assign({ q: 'auto', fov: 42, sens: 1, inv: 0, vol: .8, bgm: .7, shake: 1, assist: 1, tog: 0, num: 1 }, ls('sv_set', {})); if (!SET.sh2) { SET.sh2 = 1; if (SET.shake > 0) SET.shake = 1; } export const save = () => { try { localStorage.setItem('sv_set', JSON.stringify(SET)); localStorage.setItem('sv_keys', JSON.stringify(KEY)); } catch { } };
 export const KEY = Object.assign(Object.fromEntries(ACT.map(a => [a[0], a[2]])), ls('sv_keys', {}));
 export const keyName = c => ({ Mouse0: '左クリック', Mouse1: '中クリック', Mouse2: '右クリック', ShiftLeft: '左シフト', ShiftRight: '右シフト', Space: 'スペース', Escape: 'エスケープ', ControlLeft: '左コントロール', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Enter: 'エンター', Tab: 'タブ' }[c] || c.replace(/^Key|^Digit/, ''));
 export class Input {
@@ -31,6 +31,6 @@ export class Input {
     const l = Math.hypot(o.mx, o.mz); if (l > 1) { o.mx /= l; o.mz /= l; } return o;
   }
   // メニュー用：上下左右・決定・もどる（押した瞬間だけ）
-  nav(dt) { const p = this.pads()[0], r = []; if (!p) return r; const B = i => p.buttons[i] && p.buttons[i].pressed, s = { u: B(12) || p.axes[1] < -.6, d: B(13) || p.axes[1] > .6, l: B(14) || p.axes[0] < -.6, r: B(15) || p.axes[0] > .6, ok: B(0), no: B(1), st: B(9) }; this.nv ||= {}; for (const k in s) { const q = this.nv[k] ||= { on: true, t: 0 }; if (s[k]) { if (!q.on) { r.push(k); q.on = true; q.t = .38; } else if ('udlr'.includes(k)) { q.t -= dt; if (q.t <= 0) { r.push(k); q.t = .12; } } } else q.on = false; } if (r.length) this.dev = 'pad'; return r; }
+  nav(dt) { const p = this.pads()[0], r = []; if (!p) return r; const B = i => p.buttons[i] && p.buttons[i].pressed, o_ = this.nw ||= {}, S = (k, v) => o_[k] = v > (o_[k] ? .35 : .6), s = { u: S('u', -p.axes[1]) || B(12), d: S('d', p.axes[1]) || B(13), l: S('l', -p.axes[0]) || B(14), r: S('r', p.axes[0]) || B(15), ok: B(0), no: B(1), st: B(9) }; this.nv ||= {}; for (const k in s) { const q = this.nv[k] ||= { on: true, t: .5 }; /* 画面が かわった直後は おしたままでも 0.5秒 待つ（0だと 札が 端まで 走った） */ if (s[k]) { if (!q.on) { r.push(k); q.on = true; q.t = .38; } else if ('udlr'.includes(k)) { q.t -= dt; if (q.t <= 0) { r.push(k); q.t = .12; } } } else q.on = false; } if (r.length) this.dev = 'pad'; return r; }
   rumble(a, b, ms) { const p = this.pads()[0]; if (this.dev === 'pad' && p && p.vibrationActuator) try { p.vibrationActuator.playEffect('dual-rumble', { duration: ms, strongMagnitude: a, weakMagnitude: b }).catch(() => { }); } catch { } }
 }
