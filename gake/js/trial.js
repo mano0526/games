@@ -15,6 +15,10 @@ export const TRIALS=[
   tick(T){const M=T.M,a=M.f[0],f=M.f[1];quick(f);a.hibi=0;a.guard=Math.max(a.guard,60);},
   foe(T,f){const a=me(T),d=a.x-f.x,o={...NOIN};T.c=(T.c||60)-1;if(a.st==='respawn'||a.st==='hit')return o;if(f.st==='idle'||f.st==='run'){if(Math.abs(d)>1.9){o.x=Math.sign(d);if(Math.abs(d)<2.6)o.x*=.6;}else if(Math.sign(d)!==f.dir&&Math.abs(d)>.2)o.x=Math.sign(d)*.5;else if(T.c<=0){o.s=1;T.c=70;}}return o;},
   ev(e,T){if(e.k==='parry'&&e.f===0)T.add();if(e.k==='hit'&&e.o===0)T.say();}},
+ {k:'uke',n:'受け身',d:'とばされて 床や壁に ぶつかる直前に「守り」。6回 立て直す（あとの 2回は 壁）',tip:'ぶつかる 直前に「守り」！　早すぎても だめ',unit:'回',need:6,lim:50,star:[10,16],st:2,foes:[],
+  tick(T){const M=T.M,f=me(T);f.hibi=60;if(T.g){if(T.g>1&&(f.st!=='hit'||++T.g>200)){T.g=0;T.p=f.st==='respawn'?1:44;T.say();}else T.g=Math.max(2,T.g);}
+   else if((T.p=(T.p??40)-1)<=0&&f.st!=='out'){const s=T.s=-(T.s||-1),w=T.n>=4,q=T.n%3;T.g=1;Object.assign(f,{x:w?s*(M.S.half+7):-s*4,y:w?-.6:2.5+q*.8,vx:0,vy:0,kx:w?-s*23:s*5,ky:w?5:9+q*1.5,ground:null,st:'hit',t:0,stun:150,kpow:15,uk:0,ukc:0,jumps:1,free:false,airdodge:false,inv:0,ledgeCd:0,move:null,dir:s,charging:false,buf:{},dead:0});M.ev.push({k:'launch',f:0,x:f.x,y:f.y});}},
+  ev(e,T){if(!T.g)return;if(e.k==='uke'&&!e.f){T.g=0;T.p=e.wall?60:34;T.add();}else if(e.k==='bounce'||e.k==='wall'){T.g=0;T.p=50;T.say();}}},
  {k:'combo',n:'つなげて 3連',d:'間を あけずに 3回つづけて当てる。それを 4回',unit:'回',need:4,lim:60,star:[14,26],st:2,foes:[{cpu:0}],
   tick(T){const f=T.M.f[1];quick(f);f.hibi=Math.min(f.hibi,12);},ev(e,T){if(e.k==='hit'&&e.f===0&&e.combo===3){T.add();me(T).combo=0;}}},
  {k:'back',n:'崖っぷちの帰還',d:'外へ とばされた所から 6回 もどる。だんだん 遠くなる',unit:'回',need:6,lim:50,star:[14,20],st:0,foes:[],

@@ -2,9 +2,9 @@
 import {FIGHTERS,NOIN,cpuInput,KEYS} from './sim.js';
 import {COMBOS} from './combos.js';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-export const LAB0={dm:0,af:0,di:0,hb:0,hm:1,box:0,fr:1,gd:1,inp:0,kb:0,grid:0,sp:0,sup:0,edge:0};
+export const LAB0={dm:0,af:0,di:0,uk:0,hb:0,hm:1,box:0,fr:1,gd:1,inp:0,kb:0,grid:0,sp:0,sup:0,edge:0};
 export const LABV={dm:['立つ','しゃがむ','ジャンプし続ける','守り続ける','歩きまわる','COM よわい','COM ふつう','COM つよい','COM 最強','録画を くり返す','もう1人が 操作'],
- af:['なにもしない','すぐ 守る','すぐ ジャンプ','すぐ 攻撃','すぐ よける','ばらばら'],di:['なし','外へ','内へ','上へ','ばらばら'],hm:['ずっと 固定','コンボが 切れたら もどす'],sp:['ふつう','2分の1','4分の1','コマ送り'],
+ af:['なにもしない','すぐ 守る','すぐ ジャンプ','すぐ 攻撃','すぐ よける','ばらばら'],di:['なし','外へ','内へ','上へ','ばらばら'],uk:['しない','その場で おきる','ころがる','ばらばら'],hm:['ずっと 固定','コンボが 切れたら もどす'],sp:['ふつう','2分の1','4分の1','コマ送り'],
  on:['なし','あり']};
 export const SPEED=[1,.5,.25,0];
 export const HBS=[-1,0,20,40,60,80,100,120,150,200];
@@ -25,7 +25,7 @@ export class Lab{
  fix(now){const h=HBS[this.o.hb],e=this.M.f[1];if(this.dr){if(now)e.hibi=this.dr.c.h;return;}if(h>=0&&e&&(now||this.o.hm===0||e.st!=='hit'&&e.st!=='down'&&e.st!=='held'&&this.cb.t<=0))e.hibi=h;}
  // ---- 相手の入力 ----
  input(f){const M=this.M,o=this.o,n={...NOIN},r=Math.random;if(f.i!==1)return null;f.cpu=0;if(this.recOn)return this.me;if(this.dr)return n;
-  if(f.st==='hit'){const s=f.kx>0?1:-1,d=o.di===4?this.rd:o.di;if(M.stop===0&&f.t<2)this.rd=1+(r()*3|0);if(d===1)n.x=s;else if(d===2)n.x=-s;else if(d===3)n.y=1;this.rt=14;this.ra=o.af===5?1+(r()*4|0):o.af;return n;}
+  if(f.st==='hit'){const s=f.kx>0?1:-1,d=o.di===4?this.rd:o.di;if(M.stop===0&&f.t<2)this.rd=1+(r()*3|0);if(d===1)n.x=s;else if(d===2)n.x=-s;else if(d===3)n.y=1;if(o.uk&&f.t>3&&this.uh!==f.lastT&&M.ukeIn(f)){this.uh=f.lastT;const u=o.uk===3?(r()*4|0):o.uk;this.ug=u===0?0:u===1?1:2;this.ux=r()<.5?-1:1;if(this.ug)n.g=1;}if(this.uh===f.lastT&&this.ug)n.x=this.ug===2?this.ux:0;this.rt=14;this.ra=o.af===5?1+(r()*4|0):o.af;return n;}
   if(['stun','held'].includes(f.st)){this.rt=14;this.ra=o.af===5?1+(r()*4|0):o.af;return n;}
   if(f.st==='down'){if(o.af&&f.t>14)n.y=1;return n;}
   if(Math.abs(f.x)>M.S.half&&f.ground===null||f.st==='ledge'||f.st==='respawn'){if(f.st==='respawn')n.y=f.t>45?-1:0;else{f.cpu=3;const q=cpuInput(M,f);f.cpu=0;return q;}return n;}
