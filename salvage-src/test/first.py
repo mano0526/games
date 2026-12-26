@@ -9,7 +9,8 @@ with sync_playwright() as p:
     def sh(n): g.wait_for_timeout(40); g.screenshot(path=f'{o}_{n:02d}.jpg',type='jpeg',quality=86)
     g.evaluate("st(60);dr()"); sh(0); print('題名の 言葉',g.inner_text('#ui')[:200].replace('\n',' '))
     g.click('#go') if g.query_selector('#go') else g.evaluate("[...document.querySelectorAll('#ui button')][0].click()")
+    if g.evaluate('__sv.sim.o.les===99'): g.evaluate('st(30)'); g.keyboard.press('KeyN'); g.evaluate('st(30)'); print('練習を とばした',g.evaluate('[__sv.state,document.querySelector("#ui").innerText.slice(0,60)]')); g.query_selector('#ui .go') and g.click('#ui .go') # 練習（tuto.py で 見る）は とばして 本番の1回目へ
     for i in range(1,12):
-        r=g.evaluate("n=>{for(let i=0;i<n;i++){st(6);for(const q of ['#hint','#ban','#low']){const e=document.querySelector(q),t=e&&!e.hidden&&getComputedStyle(e).opacity>0?e.innerText.replace(/\\n+/g,' '):'';if(t&&window[q]!==t){window[q]=t;L.push([+__sv.sim.t.toFixed(0),q,t])}}}dr();const s=__sv.sim;return [__sv.state,s.wave,s.phase,Math.round(s.pt),s.got+'/'+s.need,s.score[0].d]}",int(gap*10) if i>1 else 15); sh(i); print(i,r,flush=True)
+        r=g.evaluate("n=>{for(let i=0;i<n;i++){st(6);for(const q of ['#hint','#ban','#low','#msg','#putp']){const e=document.querySelector(q),t=e&&!e.hidden&&getComputedStyle(e).opacity>0?e.innerText.replace(/\\n+/g,' '):'';if(t&&window[q]!==t){window[q]=t;L.push([+__sv.sim.t.toFixed(0),q,t])}}}dr();const s=__sv.sim;return [__sv.state,s.wave,s.phase,Math.round(s.pt),s.got+'/'+s.need,s.score[0].d]}",int(gap*10) if i>1 else 15); sh(i); print(i,r,flush=True)
     for l in g.evaluate('L'): print(*l)
     print(errs[:3]); b.close()

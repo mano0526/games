@@ -1,0 +1,4 @@
+// 役割戦の 強さ：組の 全ての 組み合わせを くじで 当てる。 rbal.mjs 戦場 試合数 強さ 種 → 人ごとの 勝率・撃破
+import {Game} from '../web/game.js';import {HERO} from '../web/hero.js';import fs from 'fs';const [,,mp='world',N=20,lv=2,seed=1]=process.argv;let s=+seed*7919+13;Math.random=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};const g=new Game(JSON.parse(fs.readFileSync((process.env.TC||'/home/user/games/teccho')+'/'+mp+'.json')));g.ev=()=>{};
+const H=HERO.map(()=>[0,0,0,0]),n=HERO.length;for(let i=0;i<+N;i++){const p=()=>{const a=Math.random()*n|0;let b=Math.random()*(n-1)|0;if(b>=a)b++;return [a,b]};const men=[0,1].flatMap(t=>p().map((h,j)=>({team:t,name:t+''+j,hr:h})));g.start({n:2,mode:i%2?'zone':'kill',lv:+lv,time:180,lim:0,demo:1,men,law:{hr:1,sp:0}});for(let q=0;q<183*60&&g.st!=='over';q++)g.step(1/60);for(const m of g.men){const h=H[m.hr];h[0]++;h[1]+=g.over===m.team?1:g.over<0?.5:0;h[2]+=m.k;h[3]+=m.d}}
+console.log(JSON.stringify(H));
