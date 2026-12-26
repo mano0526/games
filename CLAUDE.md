@@ -12,7 +12,7 @@
 | kitchen.html | てんやわんやキッチン（オーバークック風）。元は js/*.js 分割だったのを1ファイルに統合済み |
 | trap.html | ワナワナ・ラン（アルチキ風パーティ足場ゲーム、2D canvas、最大4人＋CPU）。オンラインは自前（各自の端末で動かす方式） |
 | asobi.html | あそび大全（テーブルゲーム集、2〜4人＋COM、1枚の canvas 1280×720＋オンライン用の HTML `#ui`）。オンラインは自前（各自の端末で動かす方式）。netplay.js は使わない |
-| bomber.html | ドッカン・ひろば（ボンバーマン風、2〜4人＋COM）。オンラインは自前（各自の端末で動かす方式） |
+| bomber.html ＋ bomber/ | ドッカン・ひろば（爆弾の対戦アクション、2〜4人＋COM）。**bomber/ は作った結果**。ソースは bomber-src/（下の章）。オンラインは自前（各自の端末で動かす方式） |
 | fall.html ＋ fall/ | ドロップ・バトル（まる と ブロックの対戦パズル、2〜4人＋COM）。本体は fall/js/（ビルドなし）、絵 fall/a/・音 fall/s/ は作った結果で、道具は fall-src/（下の「ドロップ・バトル」の章） |
 | lobby.js | 共通：ゲーム前の設定画面（ワナワナ・ドロップ・ドッカン・カートの参加/キャラ/ルール画面）。`LK.html(o)`／`LK.bind`／`LK.navDev`／`LK.navSide` |
 | netplay.js | パーティ・キッチン用のオンライン部品（リモートプレイ方式）。カートとワナワナは使っていない |
@@ -163,15 +163,19 @@
 - `NetDB.hub`（netdb.js）：code（?hub= か sessionStorage `gm_hub`）、isHost（hh=1）、home()（index.html?hub=CODE）、report()、leave()。`a[href=index.html]` のクリックは自動で home() に書きかえ。
 - テスト（?np=local）は 全ページが移動すると BroadcastChannel のデータが消えるので、index.html?np=local をもう1枚 開いたままにする。テスト：/tmp/claude-0/sp/hub.py・hub2.py。
 
-## ドッカン・ひろば（bomber.html、2026-11-16 新規）
-- ボンバーマン風（名前・絵はオリジナル、キャラはワナワナ・ランと同じ6匹の drawChar）。15×13マス、2〜4人＋COM、ラウンド制（勝ちぬけ 1/2/3/5回）、2:00、のこり32秒から外がわから かべ（`SPIRAL`、`SD_TK`）。
-- ステージ `STAGES` 5つ（はらっぱ／まんなか広場 open／ワープ通路 warps／ゆきのとりで walls／ボムまつり rich=火力3・ボム3）＋ランダム。マップは `buildMap(stage,seed)`（種で全端末同じ）。アイテム `IT`（fire/bomb/speed/kick/pierce/max）。
-- 盤面は全端末で同じ計算：20ms の tick（`simStep`）。できごと `e/{n}/{id}` = b ボム・t なげボム・k キック・g アイテム取得・d やられた（{k,pid,tk,...}）。tk と id の順に適用。遅れて届いたら スナップショット（25tickごと `G.snaps`）から計算しなおし（`addEv`）。キックしたボムは ブロック・ボム・アイテムでだけ止まる（人では止まらない＝全端末で同じになるように）。
-- キャラは自分の端末で動かす（`stepMe`／`moveAxis`：角のすべりこみ、足元のボムはすりぬけ `p.pass`）。やられたかは その端末が決めて d を送る（たおした人は 火の持ち主 `fo`）。位置は `s/{pid}` 14回/秒、相手は130ms遅れで補間。
-- ホストが進行（`hostStep`：のこり1人以下で1.3秒後に結果 `rd.ph='res'`、4.2秒後に次のラウンド、ぬけた人は d を書く）。COM（pid が c）はホストの端末が `cpuInput`（危険マップ `dangerMap`＋BFS で にげ道を確かめてからボム）。
-- やられた後（`m.ghost`）：外わくを歩いて 中へボムをなげる（`stepGhost`、4秒に1回、火力2）。
-- 原作に近づけた（2026-11-16）：アイテム追加 glove パンチ（Bで前のボムを3マス先へ、はしは反対がわへ wrapX/Y、着地点がふさがっていれば1マスずつ先へ、とんでいる間 `b.air`）／remote リモコン（`rc`、10秒の保険つき、Bで古い順に `r`。COMは使わない）／line ラインボム（自分のボムの上でもう一度ボム）／skull ドクロ（10秒 `p.curse`、6種、うつらない）。B でけったボムを止める `s`（`b.kp`）。やられたらアイテムがちらばる `x`（種 sd で全端末同じ）。みそボンで たおすと その場所で復活 `revive`→`v`（2秒むてき `p.inv`）。時間 1/2/3分 `m.time`（`setTime`、のこり32秒から かべ）。入力に b ボタン（kb1 F/左Shift、kb2 右Shift/.、パッド B/X/Y、タッチ B）。
-- テスト：/tmp/claude-0/sp/bb1.py（1台・COM）、bbnet.py（2ページ。スナップショットのハッシュを比べる＝一致を確認済み）、bbmv.py（キー操作）、bbph.py（スマホ）、bbgh.py（なげボム）。`window.__bAuto=1` でその端末の人もCOMの考えで動く。
+## ドッカン・ひろば（bomber.html ＋ bomber/、2026-12-26 に 見た目と COMと 音を 作り直し。ステージの 決まりと 操作は 前のまま）
+- ユーザーの依頼：「いまの ステージと 操作を 土台に、AAA級の 見た目の 対戦アクションへ」。Unreal は 使えないので 素材は Blender（bpy・Cycles）、遊ぶ部分は three.js。「Unreal製」とは 書かない。**商標の名前を 画面に 出さない**。絵柄は クリーンな 2Dアニメ調（大きな目・短い顔・細い線）。Tripo は 使っていない（要る時は ユーザーに 頼む）。
+- 作り方：`cd bomber-src; bash build.sh node_modulesのある所 [字の置き場]`（three・esbuild）→ `bomber/game.js`。**文字を 足したら 字の置き場（Mochiy Pop One・M PLUS Rounded 1c の ttf）を 渡す**。bomber.html は 入口だけ。
+- web/：data.js（舞台 `STAGES`・ベルト・石の順 `SPIRAL`）・sim.js（盤の計算）・ai.js（COM。強さ `LVT`・8人の くせ `STY`）・room.js（部屋と 進行）・ui.js・front.js（キャラの 絵）・rig.js／face.js／toon.js（人）・world.js（盤の上の物）・gfx.js（描く流れ・舞台ごとの 調子 `LOOK`）・audio.js・lines.js（台詞）・rec.js（記録・段位 `bb_rec`）。
+- **舞台は「描いた絵」**：Cycles の 絵（`_f` 全部の光・`_s` 太陽だけ・`_b` 物の色・`_d` 床からの高さ）を 1枚で 出し、影・火の光・こげ・ベルト・ワープの輪を シェーダー `PLATE` で 重ねる。カメラは 固定（blender/lib.py の `camera`）。寄りと ゆれは 画面の 上だけ。
+  - 描き方：`PH=PolyHavenの素材 python blender/stages.py 2〜6 出力の頭 2560 26 both`（1枚 約6分。1は `stage1.py`）→ `plate.py 入力の頭 bomber/s番号 2560,1600`。試しは 900 8 full（20秒）。こわせるブロックは `softs.py 番号 出力.bin`（4コアで 1つ 約3分）→ 色だけ 直すのは `softtone.py`。共通の 部品は `kit.py`。
+  - **Cycles の Depth は カメラの面からの きょり**（ななめの きょりと 読んで、盤の端ほど 床が 高いことに なっていた。影と 火の光が ずれ、ベルトが 出なかった）。
+- 盤面は 全端末で 同じ計算：20ms の tick（`simStep`）、できごと `e/{n}/{id}`（b t k g d v x p h q r s）。遅れて 届いたら 控え（25tickごと）から やり直す。**できごとを 送る 前に 盤（`s.it`・`s.g`・`s.bombs`）を 直接 書きかえない**（アイテムを 取った端末だけ 数コマ 早く 消え、火の のび方が ずれていた。`G.got` で 二重取りだけ 防ぐ）。**部屋主は 同じ場面で 2回 書かない**（`G.hw`。次の ラウンドの 種が 食い違った）。盤の 計算か 送る形を 変えたら room.js の `NETV` を 上げる。
+- 1台の時は `memDB()`（時計を 止められる）。石は 残り40秒から、まん中 7×5 は 残る、残り1人で 止まる。
+- 音は 全部 計算（`sound/sfx.py`・`music.py`）、ピアノだけ 録音（Salamander、CC BY 3.0。**「遊び方」の 出典を 消さない**）。大きさの そろえは audio.js の `GN`・`MG`。
+- 試験（置き場の直下を 8795番で 配信、`NODE_PATH=$(npm root -g)`、`cd bomber-src/test`）：`play.js kb|two|touch|pad`（本物の 操作）・`room.js 絵の頭`（部屋を作る→招待→始める→抜ける）・`net.js 舞台 人数 秒 [leave]`（2〜4ページで 盤面の 控えを くらべる。ちがい 0 が 正しい。**まれな ずれは 1回では 出ないので 10回以上**）・`shot.js`（絵。`q=0〜3` 画質）。`window.__bAuto=1` で その端末の人も COMの考え。
+- 強さの 目安（COM同士 14試合）：弱い2・普通8／普通5・強い6（倒した数 8対14）。
+- 未確認：本物の GPU での 1440p・毎秒60コマ、実機、耳で 聞いた 音、離れた 回線どうし。
 
 ## ドロップ・バトル（fall.html、2026-11-16 新規／2026-12-25 大改良）
 - まる（6×13）と ブロック（10×22、SRS・ホールド・Tスピン）の 対戦。1人ずつ えらぶ。名前・絵は オリジナル（**商標の名前を 画面に 出さない**）。勝ちぬけ 1/2/3/5（おすすめ 2）。

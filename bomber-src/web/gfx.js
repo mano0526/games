@@ -103,8 +103,8 @@ void main(){vec2 n=plateNdc(vU);vec3 d=rayOf(n);float zs=dToZ(texture2D(tD,vU).r
   vec2 wb=(vec2(n1,n2)-.5)*.42*(.25+p.y);vec4 m=texture2D(uFl,cellUV(p.xz+wb));
   float nn=n1*.6+n2*.4;
   float hf=.42+.62*m.r;float df=m.r*1.55-p.y/hf*.72-(1.-nn)*1.05+.10;float fd=clamp(df*3.2,0.,1.)*step(.02,m.r);
-  float tm=clamp(df*.82+m.g*.30-.06+(n2-.5)*.55,0.,1.);
-  vec3 fc=mix(vec3(.38,.030,.010),vec3(1.35,.17,.015),smoothstep(.02,.26,tm));fc=mix(fc,vec3(2.3,.72,.055),smoothstep(.24,.52,tm));fc=mix(fc,vec3(3.0,1.75,.42),smoothstep(.52,.76,tm));fc=mix(fc,vec3(3.4,2.75,1.5),smoothstep(.78,1.,tm));
+  float tm=clamp(df*.82+m.g*.27-.09+(n2-.5)*.95,0.,1.);
+  vec3 fc=mix(vec3(.38,.030,.010),vec3(1.35,.17,.015),smoothstep(.02,.26,tm));fc=mix(fc,vec3(2.2,.56,.04),smoothstep(.24,.52,tm));fc=mix(fc,vec3(2.7,1.12,.17),smoothstep(.50,.78,tm));fc=mix(fc,vec3(3.8,3.1,2.1),smoothstep(.80,1.,tm));
   float a=1.-exp(-fd*ly*7.);C+=T*a*fc*.80;T*=1.-a*.92;
   float sy=smoothstep(0.,.5,p.y)*smoothstep(2.,.9,p.y);vec2 w2=(vec2(n1,n2)-.5)*(.5+p.y*.9);float mb=texture2D(uFl,cellUV(p.xz+w2)).b;float ds=clamp((mb*1.5-(1.-nn)*1.35)*2.2,0.,1.)*sy;
   if(ds>.002){float a2=1.-exp(-ds*ly*2.6);float up=texture(uNs,(p+vec3(-.10,.16,-.06))*vec3(.55,.42,.55)+vec3(0.,-uT*.62,uT*.05)).r;float li=clamp(.55+(n1-up)*3.2,.15,1.25);vec3 sc=vec3(.40,.36,.34)*(uSunE*1.15*li+uAmb*.85)*uEx+vec3(1.5,.42,.08)*m.r*.7;C+=T*a2*sc;T*=1.-a2;}

@@ -26,4 +26,4 @@ for k in WS:
     import os;print(k,H,[os.path.getsize(f'{O}_{s}{n}.webp')//1024 for s in 'fsbd'])
 # 床に 当たる 光の量（動く物の 明るさを そろえる）
 fl=(np.abs(W[...,1])<.05)&(o<=0)&(al.min(-1)>.03);S_=Sn/np.maximum(al,1e-3);A_=(F-Sn)/np.maximum(al,1e-3);lit=fl&(S_[...,1]>np.percentile(S_[fl][:,1],70))
-c.update(sunE=[round(float(v),3) for v in np.median(S_[lit],0)],ambE=[round(float(v),3) for v in np.median(A_[lit],0)],w=WS[0],h=int(round(WS[0]*h/w)));json.dump(c,open(O+'.json','w'))
+c.update(sunE=[round(float(v),3) for v in np.median(S_[lit],0)],ambE=[round(float(v),3) for v in np.median(A_[lit],0)],w=WS[0],sizes=WS,h=int(round(WS[0]*h/w)));json.dump(c,open(O+'.json','w'))

@@ -8,8 +8,10 @@ export function owns(pid){return!!S.local[pid]||(S.host&&pid[0]==='c');}
 export function offAll(){for(const f of S.L)try{f();}catch(e){}S.L=[];if(G.evOff){G.evOff();G.evOff=null;}}
 // 1台で 遊ぶ時の 時計：メニューを 開くと 止まる
 export function memDB(){const d=NetDB.mem(),n=d.now.bind(d);let off=0,f=0;d.now=()=>f||n()-off;d.hold=v=>{if(v&&!f)f=n()-off;else if(!v&&f){off=n()-f;f=0}};d.frz=()=>f>0;return d}
+// 盤の 計算か 送る形を 変えたら 上げる（ちがう版どうしだと 盤面が ずれる）
+export const NETV=2;
 export function openRoom(db,code,asHost){offAll();S.db=db;S.code=code;S.host=asHost;S.meta=null;S.players={};S.states={};S.buf={};S.local={};S.seenMeta=false;S.online=db.kind!=='mem';G.n=-1;
-  if(asHost){if(S.online)NetDB.hub.report('bomber',code);db.set(rp('m'),{host:DEV,hostName:S.name,st:'lobby',stage:0,target:2,time:2,cpu:S.online?0:3,lv:1,ghost:0,wins:{},t:db.now()});db.dis(rp('m'));db.dis(rp('e'));db.dis(rp('s'));
+  if(asHost){if(S.online)NetDB.hub.report('bomber',code);db.set(rp('m'),{v:NETV,host:DEV,hostName:S.name,st:'lobby',stage:0,target:2,time:2,cpu:S.online?0:3,lv:1,ghost:0,wins:{},t:db.now()});db.dis(rp('m'));db.dis(rp('e'));db.dis(rp('s'));
     if(S.online)S.pub=NetDB.lobby.publish('bomber',code,{host:S.name,n:0,st:'lobby'});}
   S.L.push(db.on(rp('m'),'value',(k,v)=>onMeta(v)));
   S.L.push(db.on(rp('p'),'value',(k,v)=>{S.players=v||{};if(S.host&&S.pub)S.pub.update({n:Object.values(S.players).filter(p=>!p.cpu).length});if(UI.scr==='lobby')UI.lobby();}));
@@ -25,7 +27,7 @@ export function addLocal(dev){const db=S.db;if(!db||!S.meta||S.meta.st!=='lobby'
   S.local[pid]={dev};const n=Object.keys(S.local).length;db.set(rp('p/'+pid),{name:S.online&&n===1?S.name:(S.online?S.name+n:S.solo?'あなた':'P'+(slot+1)),char:ch,ok:false,t:db.now(),dev:DEV});db.dis(rp('p/'+pid));db.dis(rp('s/'+pid));HK.sfx('ok');}
 export function removeLocal(pid){const db=S.db;delete S.local[pid];db.remove(rp('p/'+pid));db.undis(rp('p/'+pid));HK.sfx('bad');}
 // ============ 進行 ============
-export function onMeta(v){S.meta=v;if(v)S.seenMeta=true;
+export function onMeta(v){if(v&&S.code&&!S.host&&v.v!==NETV){S.seenMeta=false;S.meta=null;leaveRoom('ゲームの 版が ちがいます。2人とも ページを 開き直してください。');return}S.meta=v;if(v)S.seenMeta=true;
   if(!v){if(S.seenMeta&&S.code)leaveRoom('部屋がなくなりました（ホストが退出しました）');return;}
   if(v.st==='lobby'){G.active=false;UI.lobby();return;}
   if(v.st==='game'||v.st==='end'){const mineIn=Object.keys(S.local).some(pid=>(v.order||[]).includes(pid));
