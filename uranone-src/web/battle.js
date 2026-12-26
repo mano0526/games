@@ -26,7 +26,7 @@ export async function line(t,o={}){B.msg=t;B.mn=0;B.ml=t.replace(/\{[rgtvs]|\}/g
 const waitKey=t=>{let q=0;return until(()=>{q+=G.dt;if(I.p.a||I.p.b){I.p.a=I.p.b=0;return true}return q>t+1.3})};
 export async function bubble(f,t,T){B.bub={f,t,n:0,T,age:0};await until(()=>B.bub.n>=t.length||I.p.a&&(I.p.a=0,B.bub.n=t.length,1));let q=0;await until(()=>{q+=G.dt;return q>(T??1.1)||(I.p.a&&(I.p.a=0,1))});B.bub=null}
 export function pop(x,y,t,col,z=40){B.pop.push({x,y,t,col,z,a:0})}
-export function mood(f,v,quiet){const o=f.mood;f.mood=clamp(f.mood+v,0,100);if(!quiet){pop(f.x,f.y-190*f.sc,(v>=0?'なごみ ＋':'なごみ －')+Math.abs(Math.round(v)),v>=0?COL.teal:COL.red,30);sfx(v>=0?'mood':'no')}if(o<100&&f.mood>=100){sfx('spare',{v:.8});f.ready=1;pop(f.x,f.y-240*f.sc,'ゆるせる！',COL.gold,34)}}
+export function mood(f,v,quiet){const o=f.mood;f.mood=clamp(f.mood+v,0,100);if(!quiet){pop(f.x,f.y-190*f.sc,(v>=0?'なごみ ＋':'なごみ －')+Math.abs(Math.round(v)),v>=0?COL.teal:COL.red,30);sfx(v>=0?'mood':'no')}if(f.mood<100)f.ready=0;if(o<100&&f.mood>=100){sfx('spare',{v:.8});f.ready=1;pop(f.x,f.y-240*f.sc,'ゆるせる！',COL.gold,34)}}
 export function hurtFoe(f,d,crit){d=Math.max(1,Math.round(d));f.hp-=d;f.s.hurt=1;f.sh=.4;pop(f.x+(Math.random()*40-20),f.y-150*f.sc,d+(crit?'！':''),crit?COL.gold:'#fff',crit?64:48);sfx(crit?'crit':'hit',{jit:.06});shake(crit?9:4,.2);G.hs=crit?.09:.045;if(f.D.onhurt)f.D.onhurt(f,B)}
 export function heal(h,v){v=Math.round(v);const d=h.hp<=0;h.hp=Math.min(h.mx,Math.max(0,h.hp)+v);if(d){pose(h,'idle','soft')}pop(h.x+20,h.y-200,'＋'+v,COL.teal,40);sfx('heal')}
 export const tp=v=>{B.tp=clamp(B.tp+v,0,100)};

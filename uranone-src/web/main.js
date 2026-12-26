@@ -1,7 +1,7 @@
 import{G,I,$,VW,VH,W,E,L,initGL,size,present,readInput,tickQ,touchUI,img,json,c2 as _c}from'./core.js';import*as K from'./core.js';import*as S from'./snd.js';import*as WO from'./world.js';import{R}from'./world.js';import*as BT from'./battle.js';import*as UI from'./ui.js';import*as FL from'./flow.js';import'./ch1.js';
 G.set.off??=0;let last=0,acc=0,slow=0;
 export function step(dt){G.dt=dt;G.t+=dt;readInput();
-  const dlg=UI.dlgOpen();if(G.modal&&!dlg){const m=G.modal;m.t+=dt;if(m.t>.08)m.tick()}else if(dlg)UI.tickDlg(dt);
+  const dlg=UI.dlgOpen();G.dlgOn=dlg&&!!(UI.D?.raw);if(G.modal&&!dlg){const m=G.modal;m.t+=dt;if(m.t>.08)m.tick()}else if(dlg)UI.tickDlg(dt);
   const ctl=!G.lock&&!G.modal&&!dlg&&!BT.B&&G.s&&!G.title;
   if(BT.B)BT.tick(dt);else if(R.j&&!G.title&&!G.end){if(G.s)G.s.t+=dt;const a=WO.update(dt,ctl);WO.camera(dt);WO.fxTick(dt);if(ctl){if(a)FL.scene(()=>a.f());else if(I.p.a&&WO.near){const n=WO.near;if(R.pl)R.pl.mv=0;FL.scene(()=>n.talk?n.talk(n):n.f())}else if(I.p.m)FL.scene(()=>FL.pause())}}
   tickQ(dt);UI.tickNote(dt);G.shT=Math.max(0,(G.shT||0)-dt);if(!G.shT)G.shake=0;G.flash=Math.max(0,G.flash-dt*3);if(G.hs>0)G.hs-=dt}
