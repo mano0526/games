@@ -4,7 +4,7 @@ export const COMMON=/*glsl*/`precision highp float;precision highp int;precision
 #define NL 10
 uniform vec3 cameraPosition;uniform float uT,uWet,uFr;uniform vec3 uSunD,uSunC;uniform sampler2DShadow tSun,tSunD;uniform mat4 uSunM;uniform vec3 uSunT;
 uniform vec3 uLP[NL],uLD[NL],uLC[NL];uniform vec4 uLA[NL];uniform mat4 uLM[NL];uniform sampler2DShadow tLS;
-uniform vec4 uFP;uniform vec3 uFD;uniform vec4 uML[3];uniform vec3 uMC[3];uniform sampler3D tProbe;uniform samplerCube tEnv0,tEnv1;uniform sampler2D tRain;uniform vec4 uRainB;uniform float uSpecRef;uniform vec4 uPz,uShX,uSh2,uPg;uniform vec2 uPn;uniform vec4 uBxA[6],uBxB[6];uniform float uLfA;uniform vec2 uShY,uSh3;
+uniform vec4 uFP;uniform vec3 uFD;uniform vec4 uML[3];uniform vec3 uMC[3];uniform sampler3D tProbe;uniform samplerCube tEnv0,tEnv1;uniform sampler2D tRain;uniform vec4 uRainB;uniform float uSpecRef;uniform vec4 uPz,uShX,uSh2,uSh4,uPg;uniform vec2 uPn;uniform vec4 uBxA[6],uBxB[6];uniform float uLfA;uniform vec2 uShY,uSh3,uSh5;
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
@@ -40,7 +40,7 @@ float capSh(vec3 P,vec3 L,float len){float o=1.;for(int i=0;i<8;i++){if(uCap[i].
 // 建物の中の 明るさの 底上げ（暗すぎて 人が 見えない所だけ。場所の表 lift）
 vec3 lift(vec3 P,vec3 c){for(int i=0;i<6;i++){vec4 a=uBxA[i],b=uBxB[i];if(b.z>0.&&P.x>a.x&&P.x<a.y&&P.z>a.z&&P.z<a.w&&P.y>b.x&&P.y<b.y)return c*b.z+(uLfA>1.?vec3(.62,.8,1.):vec3(1.,.9,.78))*b.w*uLfA;}return c;}
 float inBox(vec3 P,vec4 uX,vec2 uY){return smoothstep(uX.x-.3,uX.x+.3,P.x)*smoothstep(uX.y+.3,uX.y-.3,P.x)*smoothstep(uX.z-.3,uX.z+.3,P.z)*smoothstep(uX.w+.3,uX.w-.3,P.z)*smoothstep(uY.x-.2,uY.x+.1,P.y)*smoothstep(uY.y+.3,uY.y-.2,P.y);}
-float inShed(vec3 P){return max(inBox(P,uShX,uShY),inBox(P,uSh2,uSh3));}
+float inShed(vec3 P){return max(max(inBox(P,uShX,uShY),inBox(P,uSh2,uSh3)),inBox(P,uSh4,uSh5));}
 vec4 sane(vec4 c){return c.r+c.g+c.b<1e4?vec4(max(c.rgb,0.),c.a):vec4(.02,.02,.02,c.a);}
 vec3 env(vec3 R,float r,vec3 P){float l=sqrt(r)*6.5;vec3 a=textureLod(tEnv0,vec3(R.x,R.y,R.z),l).rgb;float k=inShed(P);if(k>.0)a=mix(a,textureLod(tEnv1,R,l).rgb,k);a=mix(vec3(lum(a)),a,.62);return a/(1.+lum(a)*.32);}
 float rainOn(vec3 P){vec2 u=(P.xz-uRainB.xy)/uRainB.zw;if(any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.))))return 1.;float s=0.;for(int i=0;i<4;i++){vec2 o=vec2(float(i&1)-.5,float(i>>1)-.5)*.0045;float h=texture(tRain,u+o).r;s+=step(h-.12,P.y);}return s*.25;}
