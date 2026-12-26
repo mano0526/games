@@ -118,7 +118,7 @@ export const DZ={r:2.4,t:600,e:.85};
 // 灯籠：もつ長さ・入れかえた後の 待ち・割られた後の 待ち（コマ）・当たりの 大きさ・床からの 高さ
 export const TOU={life:600,cd:75,dead:360,r:.42,y:1.0};
 // 強さの調整：[ひび, ふっとび, 出の速さ, すき]
-const TUNE={kurogane:[0.791,0.96,1.14,1.18],shigure:[1.181,1.23,0.85,0.85],hibana:[1.44,1.36,0.95,0.96],nagi:[0.884,1.17,0.97,0.97],misaki:[1.202,1.1,0.84,0.88],amane:[1.044,1.18,0.9,0.89],iwao:[1.006,1.07,1.0,1.04],tsuzumi:[1.09,1.18,0.9,0.91],touma:[1.138,1.18,0.9,0.89],yosuga:[1.206,1.16,0.92,0.92]};
+const TUNE={kurogane:[0.791,0.96,1.14,1.18],shigure:[1.181,1.23,0.85,0.85],hibana:[1.49,1.36,0.95,0.96],nagi:[0.884,1.17,0.97,0.97],misaki:[1.202,1.1,0.84,0.88],amane:[1.044,1.18,0.9,0.89],iwao:[1.006,1.07,1.0,1.04],tsuzumi:[1.09,1.18,0.9,0.91],touma:[1.138,1.18,0.9,0.89],yosuga:[1.206,1.16,0.92,0.92]};
 for(const k in TUNE){const [d,g,st,rc]=TUNE[k];for(const n in FIGHTERS[k].m){const m=FIGHTERS[k].m[n];m.d=Math.round(m.d*d*10)/10;m.g*=g;m.st=Math.max(2,Math.round(m.st*st));m.rec=Math.round(m.rec*rc);if(m.mv)m.mv=[Math.max(1,Math.round(m.mv[0]*st)),m.mv[1],m.mv[2]];if(m.sv)m.sv=[Math.max(1,Math.min(m.st,Math.round(m.sv[0]*st))),m.sv[1],m.sv[2]];}}
 // つなぎ：連打は ひび0でも つながる長さの 硬直をもたせ、浮かせ技（上・下）には 追いかける余裕を 足す
 for(const k in FIGHTERS){const m=FIGHTERS[k].m,w=200/(FIGHTERS.shigure.weight+100);for(const n in m)if(m[n].next){const q=m[m[n].next],p=m[n];p.hs=Math.max(0,Math.ceil(p.ac-(p.mh?p.mh[1]*(p.mh[0]-1):0)+q.st+5-(5+p.b*w*1.28)));}const h={kurogane:7,shigure:1,hibana:5,nagi:3,misaki:4,amane:4,iwao:3,tsuzumi:4,touma:4,yosuga:4}[k]||0;m.u.hs=h;m.dn.hs=h;m.na.hs=(h/2|0)+1;m.fa.hs=h/2|0;}
@@ -159,7 +159,7 @@ export class Rng{constructor(s){this.s=s>>>0||1;}n(){let t=this.s+=0x6D2B79F5;t=
 // 主（ぬし）：勝ち抜きの さいごの相手。鎧（pl 0〜100）が ある間は ひるまず、割ると しばらく ふらつく
 const BS=1.5;
 // 主退治：人数ごとの 鎧の かたさ・攻撃、強さ（1〜5）ごとの 攻撃
-export const CO={pl:[1,1,1.65,2.6],atk:[1,1,1.08,1.22],lv:[0,.82,.91,1,1.04,1.06]};
+export const CO={pl:[1,1,1.65,2.6],atk:[1,1,1.08,1.22],lv:[0,.82,.89,.97,1,1]};
 const BH_=h=>[h[0]*Math.sqrt(BS),h[1],h[2]*1.38,h[3]??1];
 const boss=c=>({...c,h:c.h*BS,w:c.w*1.4,weight:185,run:4.4,air:4.2,m:Object.fromEntries(Object.entries(c.m).map(([k,m])=>[k,{...m,hb:Array.isArray(m.hb[0])?m.hb.map(BH_):m.hb,...(m.hb2?{hb2:[m.hb2[0],m.hb2[1].map(BH_)]}:{})}]))});
 // 関所やぶりの 力（trek.js）。atk 攻撃・gain 覚悟・leech ひび吸い・edge 崖の血（spd・jmp・wt は f.c に 入る）
@@ -487,10 +487,10 @@ export class Match{
 const LV=[null,{re:50,atk:.06,ap:.6,gd:0,ju:.25,sm:.03},{re:34,atk:.14,ap:.55,gd:.06,ju:.4,sm:.08},{re:25,atk:.20,ap:.6,gd:.12,ju:.55,sm:.13},{re:16,atk:.35,ap:.68,gd:.28,ju:.75,sm:.22},{re:5,atk:.92,gd:.72,ju:1,sm:.38}];
 const dir0=(T,f)=>sgn(T.x-f.x)||f.dir;
 // いちばん弱いCOMは 技の出の早さだけで 差が つきやすいので、攻める回数を 闘士ごとに 直す
-const LV1=Object.fromEntries(Object.entries({yosuga:0.96,nagi:1.17,tsuzumi:0.74,touma:1.02,kurogane:0.64,hibana:0.77,misaki:1.26,amane:0.79,iwao:0.5,shigure:0.87}).map(([k,v])=>[k,{...LV[1],atk:LV[1].atk*v}]));
-const LV2=Object.fromEntries(Object.entries({yosuga:1.07,nagi:1.09,kurogane:0.78,hibana:0.74,misaki:1.21,shigure:1.04,amane:0.92,iwao:0.63,tsuzumi:0.99,touma:1.15}).map(([k,v])=>[k,{...LV[2],atk:LV[2].atk*v*.86}]));
-const LV3=Object.fromEntries(Object.entries({nagi:0.96,yosuga:1.04,iwao:0.59,misaki:1.06,hibana:0.9,kurogane:0.99,amane:1.0,shigure:1.04,tsuzumi:1.02,touma:1.05}).map(([k,v])=>[k,{...LV[3],atk:LV[3].atk*v}]));
-const LV4=Object.fromEntries(Object.entries({nagi:0.77,yosuga:1.03,iwao:0.58,misaki:1.09,hibana:1.0,kurogane:1.34,shigure:1.1,amane:0.88,tsuzumi:1.1,touma:1.01}).map(([k,v])=>[k,{...LV[4],atk:LV[4].atk*v}]));
+const LV1=Object.fromEntries(Object.entries({yosuga:0.96,nagi:0.98,tsuzumi:0.8,touma:0.82,kurogane:0.64,hibana:0.7,misaki:1.26,amane:0.79,iwao:0.55,shigure:0.93}).map(([k,v])=>[k,{...LV[1],atk:LV[1].atk*v}]));
+const LV2=Object.fromEntries(Object.entries({yosuga:1.07,nagi:1.09,kurogane:0.78,hibana:0.68,misaki:1.21,shigure:1.04,amane:0.92,iwao:0.63,tsuzumi:0.99,touma:1.15}).map(([k,v])=>[k,{...LV[2],atk:LV[2].atk*v*.86}]));
+const LV3=Object.fromEntries(Object.entries({nagi:0.96,yosuga:1.04,iwao:0.59,misaki:1.06,hibana:0.82,kurogane:0.99,amane:1.0,shigure:1.04,tsuzumi:1.02,touma:1.05}).map(([k,v])=>[k,{...LV[3],atk:LV[3].atk*v}]));
+const LV4=Object.fromEntries(Object.entries({nagi:0.77,yosuga:1.03,iwao:0.58,misaki:1.09,hibana:0.9,kurogane:1.34,shigure:1.1,amane:0.88,tsuzumi:1.1,touma:1.01}).map(([k,v])=>[k,{...LV[4],atk:LV[4].atk*v}]));
 const LV5=Object.fromEntries(Object.entries({yosuga:0.96,iwao:0.65,kurogane:1.17,hibana:2.2,shigure:0.81,nagi:0.59,misaki:1.46,amane:0.8,tsuzumi:0.9,touma:0.87}).map(([k,v])=>[k,{...LV[5],atk:LV[5].atk*v}]));
 // 拍の 闘士：打つと 決めたら、強いほど 次の拍まで 待ってから 打つ
 export function cpuInput(M,f){const o=think(M,f);if(!f.c.beat||f.st==='out')return o;const A=f.ai,P=A.oo||NOIN,D=beatD(M.bc+1);
