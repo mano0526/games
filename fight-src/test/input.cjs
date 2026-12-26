@@ -9,7 +9,7 @@ await g.keyboard.press('Escape');ok('Escで設定',await E("!!document.querySele
 {const h=await press(['j']);ok('モダン J＝必殺',h.some(x=>/^n/.test(x)),h.join());await run(90)}
 {const h=await press(['p']);ok('モダン P＝超必殺',h.some(x=>/^s1/.test(x)),h.join());await run(200)}
 // キー設定
-await act('sel');await act('menu');await act('set');await act('keys:1');await act('bind:0:2');await g.keyboard.press('y');ok('キーを Y に変えた',await E("document.querySelector('[data-a=\"bind:0:2\"]').textContent")==='Y');await act('kback');await act('menu');await act('mode:2');await act('start');await run(30);{const h=await press(['y']);ok('変えたキーが きく',h.includes('l'),h.join())}await run(60);
+await act('sel');await act('menu');await act('set');await act('keys:1');await act('bind:0:2');await g.keyboard.press('y');ok('キーを Y に変えた',await E("document.querySelector('[data-a=\"bind:0:2\"] em').textContent")==='Y');await act('kback');await act('menu');await act('mode:2');await act('start');await run(30);{const h=await press(['y']);ok('変えたキーが きく',h.includes('l'),h.join())}await run(60);
 // 相手の動きの 記録と再生
 await g.keyboard.press('2');await press(['i'],4);await run(40);await g.keyboard.press('2');await g.keyboard.press('3');ok('再生で 相手が同じ技を出す',await E("(()=>{let r=0;for(let i=0;i<120;i++){__fg.tick();if(__fg.G.f[1].mv==='m'&&__fg.G.f[1].st==='atk')r=1}return r})()"));await g.keyboard.press('3');
 // 反撃とガード

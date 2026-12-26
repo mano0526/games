@@ -516,7 +516,7 @@ function read(S,i,inp){const p=S.f[i],e=inp&~p.prev,fw=p.f>0?R:L;p.dt=e;p.prev=i
   // 当たって止まっている間は 先行入力の時間を へらさない
   // ラッシュの出始めに押したボタンも すてない（出せるように なった瞬間に出す）
   if(!S.stop&&!(p.st==='rush'&&p.t<RUSH.hit)){if(p.bt>0&&--p.bt===0)p.buf='';if(p.rq>0)p.rq--}
-  if(p.dd>0&&p.st==='atk'||inp&PA&&inp&fw&&e&(PA|fw)||e&PA&&p.st==='atk'&&p.conn===2)p.rq=8;   // キャンセルラッシュ：前前／前＋パリィ。当たった時だけは パリィだけでも出る
+  if(p.dd>0&&p.st==='atk'||inp&PA&&inp&fw&&e&(PA|fw)||e&PA&&p.st==='atk')p.rq=8;   // キャンセルラッシュ：前前／前＋パリィ／技の とちゅうの パリィだけ。当たっても ガードされても 出る。ふれる 少し前に おしても ふれた 瞬間に 出る
   if(S.ph!=='fight')return;
   let b='',bk='',sl=1;const dn=!!(inp&D),bw=inp&(p.f>0?L:R);
   if(S.md[i]){const atk=e&(P1|P2|P3);
