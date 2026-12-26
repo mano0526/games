@@ -35,7 +35,7 @@ const SONG={fight:{bpm:138,bars:[['x...x.x.x...x.xx','..x...x...x.x.x.',[0,,,0,,
 let mt=null,mi=0,mtT=0;export function song(k){if(mus.cur===k)return;mus.cur=k;mi=0;mtT=0;if(!mt)mt=setInterval(()=>{const s=SONG[mus.cur];if(!s||!ac||ac.state!=='running'||!VOL.mus||document.hidden){mtT=0;return}const st=60/s.bpm/4;if(mtT<ac.currentTime)mtT=ac.currentTime+.06;while(mtT<ac.currentTime+.25){const n=s.bars.length,b=s.bars[Math.floor(mi/16)%n],i=mi%16,rd=Math.floor(mi/16/n),t=mtT;
    if(b[0][i]==='x')smp('odo',t,i%4?.55:.95,1);if(b[1][i]==='x')smp('shi',t,i%4===2?.4:.22);if(i===0&&(mi/16)%2===0)smp('kane',t,.25);if(b[2][i]!=null)smp('bass',t,1.1,hz(SC[b[2][i]]));
    if(b[3][i]!=null&&(rd%4!==3||k==='menu')){smp('sha',t,.7,hz(SC[b[3][i]]-(rd%4===2?0:0)));if(rd%4===2)smp('sha',t+st*.5,.35,hz(SC[b[3][i]]+12))}mi++;mtT+=st}},60)}
-const VO=[[0,1],[1,1],[0,1.32],[1,.70],[1,.54]];   // [けものの声か, 高さ]
+const VO=[[0,1],[1,1],[0,1.32],[1,.70],[1,.54],[0,.80]];   // [けものの声か, 高さ]
 export const voice=(c,big)=>{const[tiger,vp]=VO[c]||VO[0];if(!ac||!snd.on||ac.state!=='running')return;const t=ac.currentTime;if(tiger){if(big)smp('growl',t,big>1?1.3:.75,vp*((big>1?.85:1.05)+Math.random()*.12),vocG)}else smp('breath',t,big?1.5:.8,vp*((big?.85:1.1)+Math.random()*.15),vocG)};
 export const crowdS=(big=0)=>{if(!ac||!snd.on||ac.state!=='running')return;const t=ac.currentTime;if(t-(last.crowd||0)<(big?.5:1.6))return;last.crowd=t;smp('crowd',t+.06,big?.95:.42,.94+Math.random()*.12,master);if(big)smp('crowd',t+.5,.6,1.07,master)};
 const F={
@@ -58,6 +58,7 @@ const F={
  go:t=>{for(const f of[392,523,784])O(t,.5,f,f,.22,'square');N(t,.25,3000,.4,.5)},
  ready:t=>{O(t,.25,262,262,.25,'square');O(t+.3,.25,262,262,.25,'square')},
  hanabi:t=>{N(t,.07,2600,.5,.55);O(t,.4,120,34,.7,'triangle');N(t+.02,.5,900,.5,.45,'lowpass',90);for(let i=0;i<7;i++)N(t+.2+Math.random()*.5,.04,4000+Math.random()*3000,2,.13)},
+ crash:t=>{N(t,.08,2600,.5,1.2);O(t,.25,150,40,1.0,'triangle');for(let i=0;i<16;i++){const u=t+.02+Math.random()**1.6*.75,f=420+Math.random()*1100;N(u,.035+Math.random()*.03,f,5,.75*(1-(u-t)*.7),'bandpass');O(u,.05,f*.8,f*.5,.20,'triangle')}},
  boom:t=>{N(t,.09,5200,.4,1.3);O(t,.6,140,26,1.5,'triangle');N(t+.02,.9,1400,.4,1.1,'lowpass',70);for(let i=0;i<9;i++)N(t+.28+Math.random()*.7,.05,3000+Math.random()*3000,2,.28)},
  wind:t=>{N(t,1.6,500,.8,.55,'bandpass',1500);N(t+.5,2.2,900,1.2,.35,'bandpass',420)},
  ko:t=>{F.hit3(t);O(t+.05,1.4,95,26,1.3,'sawtooth');N(t+.05,1.2,1800,.4,.8,'lowpass',60)},

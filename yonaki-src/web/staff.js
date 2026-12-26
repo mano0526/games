@@ -1,15 +1,16 @@
 // 自分で 考えて 動く 店員：アルバイトと、画面なしの 試験の 両方で 使う。手は ぜんぶ op を 通る
-import {dirtyS,KMAX,NMAX,nmax} from './aima.js';import {FC,SC,MENU,SEAT,SX,SIDE} from './sim.js';import {room,canOcha,COOL} from './yobi.js';import {HD,KB,route,atSeat,AT,PASS,clampPos,BEER,GYP,RICE} from './geo.js';
+import {dirtyS,KMAX,NMAX,nmax} from './aima.js';import {FC,SC,MENU,SEAT,SX,SIDE} from './sim.js';import {room,canOcha,COOL} from './yobi.js';import {HD,KB,route,atSeat,AT,PASS,clampPos,BEER,GYP,RICE,yuzu} from './geo.js';
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const SLOTX=i=>-.72+.27*i;
 export class Bot{
  // role：hall 客席／cook 調理／both なんでも。o.do(名前,引数)、o.sk うまさ 0〜1、o.claim みんなで 使う「いま やる人」の 表
  constructor(pid,role,o){Object.assign(this,{pid,role,sk:.8,sp:1.75,rn:Math.random,claim:new Map()},o);this.p={x:role==='cook'?0:-2.3,z:role==='cook'?-1.1:1.7,yaw:role==='cook'?0:2.4};this.q=null;this.path=[];this.busy=0;this.act='';this.idle=0;this.log={}}
  free(k,t){const c=this.claim.get(k);return !c||c.p===this.pid||c.t<t}
- step(S,dt){this.t=(this.t||0)+dt;const p=this.p;this.v=0;const j=this.q;
+ step(S,dt){this.t=(this.t||0)+dt;const p=this.p;this.v=0;const j=this.q;(this.claim.P??=new Map()).set(this.pid,p);
+  if(p.z<-.45&&!(j&&this.path.length)){const L=[];for(const [k,q]of this.claim.P)if(k!==this.pid)L.push(q);const w=yuzu(p.x,p.z,L,this.pid<([...this.claim.P.keys()].find(k=>k!==this.pid)||'')?1:-1);if(w){p.x+=w*dt;clampPos(p)}}
   if(j){if(this.path.length){const [x,z]=this.path[0],dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),st=this.sp*dt;if(d>.02)this.turn(Math.atan2(dx,dz),dt*9);if(d<=st+.02){p.x=x;p.z=z;this.path.shift()}else{p.x+=dx/d*st;p.z+=dz/d*st;this.v=this.sp}return}
    this.turn(Math.atan2(j.at[0]-p.x,j.at[2]-p.z),dt*10);this.tgt=j.at;this.act=j.k;if(!j.ok()){this.end();return}j.f&&j.f(dt);if((this.busy-=dt)<=0){if(j.go)j.go();this.log[j.k]=(this.log[j.k]||0)+1;this.end()}return}
-  this.act='';this.tgt=null;if((this.think=(this.think||0)-dt)>0)return;this.think=.12;const L=this.jobs(S).filter(j=>this.free(j.key,this.t));if(!L.length){this.idle+=.12;if(this.role==='hall'&&!S.hand[this.pid]&&(p.z<0||p.x<-2.3)&&this.idle>1.2){this.path=route(p,{x:-1.9,z:1.75});this.q={k:'',at:[0,1,0],ok:()=>1};this.busy=.1}return}
+  this.act='';this.tgt=null;if((this.think=(this.think||0)-dt)>0)return;this.think=.12;const L=this.jobs(S).filter(j=>this.free(j.key,this.t));if(!L.length){this.idle+=.12;if(this.role==='cook'&&this.idle>.7&&this.idle<.83&&p.z<-.5&&!S.hand[this.pid]){/* 手が あいたら 通路の まん中へ 一歩 さがる */this.path=[[p.x,-1.10-KB/2]];this.q={k:'',at:[p.x,1,0],ok:()=>1};this.busy=.05;return}if(this.role==='hall'&&!S.hand[this.pid]&&(p.z<0||p.x<-2.3)&&this.idle>1.2){this.path=route(p,{x:-1.9,z:1.75});this.q={k:'',at:[0,1,0],ok:()=>1};this.busy=.1}return}
   this.idle=0;let B=null,bs=1e9;for(const j of L){const d=Math.hypot(j.to.x-p.x,j.to.z-p.z);const s=j.pr*3+d;if(s<bs){bs=s;B=j}}this.q=B;this.path=route(p,B.to);if(Math.hypot(B.to.x-p.x,B.to.z-p.z)<.22&&this.path.length===1)this.path=[];this.busy=B.d*(1.5-this.sk*.6);this.claim.set(B.key,{p:this.pid,t:this.t+9});if(B.beg)B.beg()}
  end(){const j=this.q;if(j)this.claim.delete(j.key);this.q=null;this.act='';this.tgt=null}
  turn(a,k){let d=(a-this.p.yaw)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;this.p.yaw+=d*Math.min(1,k)}

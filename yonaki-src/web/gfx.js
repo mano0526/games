@@ -19,7 +19,7 @@ export class Gfx{
   const U=this.U,gd=J.geo.grid;for(const [k,t,g,z] of[['i','tPi','uGi','uZi'],['o','tPo','uGo','uZo']]){const q=gd[k];U[z].value=q.z;U[g].value.set(q.x[0],q.x[1],q.y[0],q.y[1]);(k==='i'?U.uGn:U.uGm).value.set(q.x[2],q.y[2],q.z.length);this.wait(fetch(base+`pb_${k}.bin`).then(r=>r.arrayBuffer()).then(b=>{const x=new T.Data3DTexture(new Uint16Array(b),q.dim[0],q.dim[1],q.dim[2]*6);x.type=T.HalfFloatType;x.format=T.RGBAFormat;x.minFilter=x.magFilter=T.LinearFilter;x.needsUpdate=true;U[t].value=x;(this.pbs??={})[t]=[x]}))}
   // 光る灯り 4つ
   const Lt=J.light.filter(l=>l.rt);this.lt=Lt;Lt.forEach((l,i)=>{U.uLP.value[i].copy(L3(l.p));U.uLD.value[i].copy(L3(l.d)).normalize();const c=Math.cos(l.ang/2);U.uLA.value[i].set(c,(1-c)*l.blend);U.uLC.value[i].set(...l.c).multiplyScalar(l.e/(4*Math.PI))});
-  ['in','cu','st'].forEach(n=>this.tex('env_'+n,{rep:0}));U.uE0.value.set(.2,1.55,-.6);U.uE1.value.set(.3,1.5,2.5);U.uE2.value.set(0,1.9,7.);
+  ['in','cu','st'].forEach(n=>this.tex('env_'+n,{rep:0}));U.uE0.value.set(.2,1.55,-.6);U.uE1.value.set(.3,1.5,2.7);U.uE2.value.set(0,1.9,5.8+HD);
   this.lm={};for(const g of['in','st']){this.lm[g]=this.tex('lm_'+g,{rep:0,sc:1,mip:1});this.lm['m'+g]=this.tex('mask_'+g,{rep:0,mip:1});}
   this.wait(this.glb(base+'world.glb').then(g=>this.world(g.scene)));for(const f of['items','furn','street'])this.wait(this.glb(base+f+'.glb').then(g=>this.items(g.scene)));for(let n=-1;n!==jobs.length;){n=jobs.length;await Promise.all(jobs)}this.wait=null;this.sizeShadow();this.prefilter();this.staticShadow()}
  // 形。縮めた .glb.gz を 読む（build.sh が 作る）。ほどけない ブラウザーは 元の .glb
