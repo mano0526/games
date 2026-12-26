@@ -605,6 +605,7 @@
       if (m.t === 'q') { this.ping = Math.round(performance.now() - m.ts); UI.guestPing(this.ping); }
       else if (m.t === 'i') { this.slot = m.slot; this.n = m.n; UI.guestInfo(m.slot, m.n); }
       else if (m.t === 'ui') UI.mirror(m.h || '');
+      else if (m.t === 'rec' && window.partyRec) { try { window.partyRec(m.d); } catch (x) {} }
     },
     sendQuality: function () {
       var k = null; try { k = localStorage.getItem('np-gq'); } catch (e) {}
