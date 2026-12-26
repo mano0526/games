@@ -27,7 +27,7 @@ export function cpu(S,i,m,rnd=Math.random){if(m.lf!=null&&--m.rr<0){m.rr=45;m.lv
   if(p.st==='rush'){if(p.t>7&&(d<1700||p.t>20)&&!m.q.length)return run(hit(.55)?P2:hit(.5)?D|P2:hit(.5)?TH:P3);if(m.q.length)return fx(m.q.shift());return 0}
   if(p.st==='jump'){if(CH[p.c].air&&!m.air&&p.y>500&&d>700&&d<2300&&hit([.02,.05,.08,0.1][lv])){m.air=1;m.q=[];return SP}if(!m.air&&p.vy<-40&&d<1500){m.air=1;m.q=[];return P3}return m.q.length?fx(m.q.shift()):0}m.air=0;
   // 守り：相手の攻撃が見えてから（強さで 遅れと 正かく さが変わる）
-  const shot=S.pr.find(s=>s.o!==i&&Math.abs(s.x-p.x)<1500&&Math.sign(p.x-s.x)===Math.sign(s.vx)),delay=om&&om.su>=14&&!shot?[21,17,14,12][lv]:[15,9,5,4][lv];   // 大きく ふりかぶる技は 人が 見て 動ける 速さで（前は 4〜5コマ＝0.08秒で インパクトを 返していた）。速い技は「読み」の かわり
+  const shot=S.pr.find(s=>s.o!==i&&Math.abs(s.x-p.x)<1500&&Math.sign(p.x-s.x)===Math.sign(s.vx)),delay=om&&om.su>=14&&!shot?[22,18,15,12][lv]:[15,10,7,4][lv];   // 大きく ふりかぶる技は 人が 見て 動ける 速さで（前は 4〜5コマ＝0.08秒で インパクトを 返していた）。速い技は「読み」の かわり
   const near=om&&om.box&&o.t<om.su+om.ac&&d<Math.min(om.box[1],3000)+(om.mv?om.mv[2]*12:0)+500,id=near?o.aid:shot?-shot.aid:0;
   if(id&&(free||p.st==='block')&&m.seen!==id&&(shot||o.t>=Math.min(delay,om.su-2))){m.seen=id;m.q=[];
     if(near&&o.mv==='im'&&bars>=1&&hit([.15,.5,.85,0.9][lv]))return run(IM);
@@ -36,7 +36,7 @@ export function cpu(S,i,m,rnd=Math.random){if(m.lf!=null&&--m.rr<0){m.rr=45;m.lv
     if(shot&&ct&&lv&&d<2300&&hit([0,.2,.4,.5][lv]))return run(SP);   // 弾は 寸勁の ふみこみで くぐる
     if(shot&&gr&&lv&&hit([0,.3,.5,0.6][lv]))return run(SP);   // つっぱりで 弾を はじきながら 前へ
     if(shot&&lv&&hit(.3))return z||ct?run([U|F,4]):hit(.5)?run(SP|B):run([U|F,4]);
-    if(hit([.4,.72,.92,0.94][lv])){const low=om&&om.lv==='l',ov=om&&om.lv==='o';let g=B;if(low){if(hit([.45,.75,.95,0.95][lv]))g|=D}else if(!ov||!hit([.4,.6,.85,0.9][lv]))g|=hit(.75)?D:0;
+    if(hit([.4,.70,.88,0.95][lv])){const low=om&&om.lv==='l',ov=om&&om.lv==='o';let g=B;if(low){if(hit([.45,.75,.95,0.95][lv]))g|=D}else if(!ov||!hit([.4,.6,.85,0.9][lv]))g|=hit(.75)?D:0;
       if(lv&&bars>2.5&&hit(.14*Math.min(lv,2)))return run([PA,16]);m.keep=g;m.t=14+rnd()*10|0;return run([g,(om?Math.max(4,om.su+om.ac-o.t):18)+6])}}
   if(p.st==='block'){if(!m.q.length&&lv>=2&&bars>3.5&&hit(.01))return IM|fx(F);return m.q.length?fx(m.q.shift()):fx(m.keep&(B|D)||(hit([.5,.8,.95,0.96][lv])?B|D:0))}
   // 対空・スキへの反撃
