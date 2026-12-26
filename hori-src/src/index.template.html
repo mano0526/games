@@ -53,7 +53,7 @@ body:has(#menu:not(.hide)) #toast{visibility:hidden}
 #hud.inv #toast,body.inv #toast{top:auto;bottom:84px;flex-direction:column-reverse}body.inv #toast{left:12px;transform:none;width:calc(50vw / var(--z,1));align-items:flex-start}
 #toast div{padding:8px 16px;font-size:17px;animation:gin .18s;text-align:center}
 #toast.low{top:46%}
-#ban{position:absolute;left:0;right:0;top:29%;text-align:center;pointer-events:none;opacity:0}
+#ban{position:absolute;left:0;right:0;top:27%;padding:12px 0 16px;text-align:center;pointer-events:none;opacity:0;background:linear-gradient(90deg,#120a0800,#120a08a8 28%,#120a08a8 72%,#120a0800)}
 #ban b{display:block;font-size:clamp(30px,6vw,58px);font-weight:400;letter-spacing:.14em;text-shadow:0 4px 0 #000a,0 0 18px #000}
 #ban span{font-size:clamp(15px,2.2vw,21px)}
 #ban.go{animation:ban 4.2s forwards}
@@ -94,7 +94,8 @@ body:has(#menu:not(.hide)) #toast{visibility:hidden}
 #inv>.pn{flex:none;width:calc(var(--s)*7 + 72px)}#inv>.pn:first-child{width:calc(var(--s)*10 + 75px)}#inv>.res{width:400px;max-width:none}#inv>.pn .cats{max-width:none}#inv>.pn:first-child #det{flex:1 0 100%;min-height:96px;margin-top:-4px}
 #sl{min-height:34px;margin-top:9px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:15px}#km{margin:0;flex-basis:100%;color:var(--hi);font-size:14px}[data-go]{cursor:pointer;border-bottom:1px dotted #c9b79c88}
 .hlp{display:grid;grid-template-columns:auto 1.3fr 1fr;gap:7px 14px;font-size:14px;line-height:1.4;text-align:left}.hlp b{font-weight:400;color:var(--hi)}
-body.inv #hot,body.inv #tl,body.inv #gain{visibility:hidden}
+@media (min-height:641px) and (min-width:901px){#inv{padding-top:calc(44px*var(--z,1))}}
+body.inv #hot,body.inv #tl,body.inv #mini,body.inv #info,body.inv #gain{visibility:hidden}
 #ldg{position:absolute;inset:0;background:#0c0a12;display:grid;place-content:center;gap:14px;text-align:center;font-size:18px}#ldg div{width:min(70vw,360px);height:16px;border:3px solid var(--line)}#ldg i{display:block;height:100%;background:var(--hi);transform-origin:0 0;transform:scaleX(0)}
 .warps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:min(96vw,1100px);max-height:34vh;overflow:auto}.warps small{display:block;font-size:13px;color:#f1d9b0}
 .card.cset{scroll-padding-bottom:84px}.cset>div:last-child{position:sticky;bottom:-18px;background:#2a1c1a;padding:8px 0 10px;margin-bottom:-10px}
