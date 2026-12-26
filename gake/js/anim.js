@@ -55,7 +55,7 @@ function clips(sty){const B=STY[sty],p=o=>P(o,B);const lung={lf:[.12,.09,.58],rf
  bthrust:{w:p({hr:[2,-66,0],sp:[2,-10,0],R:[-.22,.06,-.02],L:[.02,.1,.4],w:[0,.04,1],hip:[0,-.18,-.12]}),h:p({...lung,hr:[8,34,0],sp:[8,30,0],hd:[0,-36,0],R:[.02,.12,.70],L:[.28,-.08,-.18],w:[0,.0,1]}),f:p({...lung,hr:[8,28,0],sp:[8,24,0],R:[.0,.1,.62],L:[.28,-.08,-.1],w:[0,.02,1]})},
  bup:{w:p({hip:[0,-.28,0],hr:[14,-20,0],sp:[20,0,0],R:[-.24,-.40,.16],w:[-.3,-.5,.8]}),h:p({hip:[0,0,0],hr:[-6,6,0],sp:[-12,8,0],hd:[-20,0,0],R:[-.04,.58,.22],L:[.2,.0,.16],w:[0,.92,.4]}),f:p({hip:[0,0,0],hr:[-8,6,0],sp:[-16,0,0],R:[-.02,.56,-.02],w:[.05,.45,-.9]})},
  blow:{w:p({hip:[0,-.34,0],hr:[14,-46,0],sp:[18,0,0],R:[.14,-.2,.2],w:[.9,-.1,.1]}),h:p({hip:[0,-.44,.1],hr:[14,6,0],sp:[24,10,0],R:[-.04,-.38,.52],L:[.26,-.1,.0],w:[0,-.22,1],lf:[.16,.09,.42],rf:[-.18,.09,-.34],rp:26}),f:p({hip:[0,-.40,.06],hr:[12,30,0],sp:[20,14,0],R:[-.38,-.34,.32],w:[-.8,-.2,.5]})},
- bbackair:{w:p({hr:[6,-30,0],R:[-.1,.1,.4],...airL}),h:p({hr:[6,120,0],sp:[6,36,0],hd:[0,30,0],R:[-.06,.08,.62],L:[.3,0,0],w:[.05,.05,1],...airL}),f:p({hr:[6,140,0],sp:[4,30,0],R:[-.3,-.05,.4],w:[-.8,-.1,.6],...airL})},
+ bbackair:{w:p({hr:[6,-30,0],R:[-.1,.1,.4],...airL}),h:p({hr:[6,162,0],sp:[6,22,0],hd:[0,30,0],R:[-.06,.08,.62],L:[.3,0,0],w:[.05,.05,1],...airL}),f:p({hr:[6,184,0],sp:[4,30,0],R:[-.3,-.05,.4],w:[-.8,-.1,.6],...airL})},
  plunge:{w:p({hr:[-10,0,0],R:[-.08,.48,.1],L:[.04,.4,.1],w:[0,.8,-.5],...airL}),h:p({hr:[18,0,0],sp:[24,0,0],hd:[16,0,0],R:[-.03,-.42,.30],L:[.05,-.3,.32],w:[0,-1,.08],lf:[.16,.55,-.25],rf:[-.16,.5,-.3],lp:60,rp:60}),f:p({hr:[16,0,0],sp:[20,0,0],R:[-.03,-.40,.28],L:[.05,-.28,.3],w:[0,-1,.1],lf:[.16,.4,-.2],rf:[-.16,.4,-.25]})},
  iai:{w:p({hip:[0,-.32,-.08],hr:[10,-76,0],sp:[16,-10,0],hd:[-6,60,0],R:[.22,-.30,.10],L:[.24,-.34,.04],w:[.35,-.15,-.9],lf:[.14,.09,.40],rf:[-.2,.09,-.40]}),h:p({...lung,hip:[0,-.32,.22],hr:[8,34,0],sp:[8,34,0],hd:[0,-40,0],R:[-.16,.10,.62],L:[.3,-.2,-.1],w:[-.18,.02,1]}),f:p({...lung,hip:[0,-.30,.2],hr:[8,48,0],sp:[8,34,0],hd:[0,-50,0],R:[-.52,.12,.24],L:[.3,-.2,-.1],w:[-.95,.1,.1]})},
  bdash:{w:p({hip:[0,-.26,-.1],hr:[18,-50,0],R:[.1,-.1,-.05],w:[.6,.1,-.8]}),h:p({hip:[0,-.24,.1],hr:[26,10,0],sp:[14,14,0],hd:[-20,-10,0],R:[-.10,.02,.62],w:[-.1,.0,1],lf:[.12,.09,.62],rf:[-.14,.2,-.6],rp:60}),f:p({hip:[0,-.22,.06],hr:[14,30,0],R:[-.44,.0,.28],w:[-.9,.1,.3],lf:[.12,.09,.5],rf:[-.14,.12,-.5],rp:40})}};
@@ -67,13 +67,17 @@ function clips(sty){const B=STY[sty],p=o=>P(o,B);const lung={lf:[.12,.09,.58],rf
  C.tb={w:p({hip:[0,-.26,.02],hr:[16,-10,0],sp:[14,0,0],...G([.08,-.04,.46],[-.08,-.04,.46])}),h:p({hip:[0,-.10,.04],hr:[-34,0,0],sp:[-30,0,0],hd:[-40,0,0],...G([.12,.52,-.34],[-.12,.52,-.34]),lf:[.16,.09,.24],rf:[-.16,.09,.02]}),f:p({hip:[0,-.18,0],hr:[-16,20,0],sp:[-14,0,0],...G([.18,.30,-.30],[-.18,.30,-.30])})};
  C.tu={w:p({hip:[0,-.38,.02],hr:[20,0,0],sp:[16,0,0],...G([.10,-.26,.36],[-.10,-.26,.36])}),h:p({hip:[0,.03,0],hr:[-8,0,0],sp:[-14,0,0],hd:[-34,0,0],...G([.10,.66,.14],[-.10,.66,.14]),lp:26,rp:26}),f:p({hip:[0,-.06,0],sp:[-10,0,0],hd:[-26,0,0],...G([.14,.54,.08],[-.14,.54,.08])})};
  C.td={w:p({hip:[0,-.02,-.02],hr:[-8,0,0],sp:[-10,0,0],...G([.08,.58,.24],[-.08,.58,.24])}),h:p({hip:[0,-.44,.08],hr:[28,0,0],sp:[36,0,0],hd:[-14,0,0],...G([.08,-.42,.44],[-.08,-.42,.44]),lf:[.20,.09,.36],rf:[-.20,.09,-.30],rp:28}),f:p({hip:[0,-.36,.05],hr:[22,0,0],sp:[28,0,0],...G([.10,-.36,.40],[-.10,-.36,.40])})};
+ // 引っかけ（柄で 手もとへ）・低い 回し切り・手持ち花火・小さい 後ろ体当たり
+ C.hook={w:p({...lung,hr:[8,-20,0],sp:[10,-10,0],R:[-.04,.14,.60],L:[.24,-.06,.16],w:[.25,.12,1]}),h:p({hip:[0,-.18,-.04],hr:[4,-44,0],sp:[2,-18,0],R:[-.12,.02,.44],L:[.22,-.04,.14],w:[.10,-.10,1]}),f:p({hip:[0,-.18,-.14],hr:[-4,-66,0],sp:[-8,-20,0],R:[-.30,-.06,.06],L:[.20,.0,.2],w:[.15,.1,1]})};
+ C.kpull=C.hook;C.Blowspin={w:C.blow.w,h:{...C.blow.h},f:p({hip:[0,-.42,0],hr:[8,196,0],sp:[18,14,0],R:[-.10,-.34,.54],L:[.30,-.1,-.1],w:[-.1,-.2,1],lf:[.18,.09,.28],rf:[-.2,.09,-.30],rp:26}),spin:1};
+ C.spark={w:C.shoot.w,h:p({...lung,hr:[2,-18,0],sp:[2,26,0],R:[-.04,.10,.66],L:[.16,-.02,.26]}),f:p({...lung,hr:[4,-6,0],sp:[4,30,0],R:[.04,.04,.64],L:[.18,-.04,.22]})};
  C.brise={w:C.bup.w,h:{...C.bup.h,rf:[-.1,.4,-.1],lf:[.1,.12,-.1],lp:50,rp:50},f:{...C.bup.f,lf:[.1,.2,-.1],rf:[-.1,.35,-.1]}};
  const big=(c,k=1.16)=>{const g=q=>({...q,sp:q.sp.map(v=>v*k),hr:q.hr.map(v=>v*k),hip:[q.hip[0],q.hip[1]*1.25,q.hip[2]*1.4]});return{w:g(c.w),h:g(c.h),f:g(c.f)};};
  C.Palm=C.palm;C.Upkick=big(C.upkick,1.05);C.Sweep=C.sweep;C.Blast=big(C.blast);C.Shootup=big(C.shootup);C.Plant=C.plant;C.Bside=big(C.bslash);C.Bup=big(C.bup);C.Bdown=C.blow;
  // 金づち：両手でにぎり、頭の重さで体がふられる
  const two=c=>{const g=q=>({...q,two:1});return{w:g(c.w),h:g(c.h),f:g(c.f)};};
  C.hsmall=C.shove&&{w:p({hr:[4,-50,0],R:[-.2,-.1,.1],w:[.3,.8,-.4]}),h:p({hr:[8,8,0],sp:[10,14,0],R:[-.05,-.02,.46],L:[.2,-.1,.1],w:[.1,.35,.95],hip:[0,-.14,.1]}),f:p({hr:[8,16,0],R:[-.2,-.14,.38],w:[-.4,.1,.8]})};
- C.hback=two(C.bback);C.hside=two(C.bslash);C.hup=two(C.bup);C.hlow=two(C.blow);C.hover=two(C.bover);C.hbackair=two(C.bbackair);C.hrise=two(C.brise);C.Hside=two(big(C.bslash,1.2));C.Hup=two(big(C.bup));C.Hdown=two(big(C.bover,1.05));C.Hover=two(big(C.bover,1.2));
+ C.hhook=two(C.hook);C.hback=two(C.bback);C.hside=two(C.bslash);C.hup=two(C.bup);C.hlow=two(C.blow);C.hover=two(C.bover);C.hbackair=two(C.bbackair);C.hrise=two(C.brise);C.Hside=two(big(C.bslash,1.2));C.Hup=two(big(C.bup));C.Hdown=two(big(C.bover,1.05));C.Hover=two(big(C.bover,1.2));
  C.charge={w:p({hip:[0,-.24,-.1],hr:[20,-40,0],sp:[16,0,0]}),h:p({hip:[0,-.2,.12],hr:[30,-58,0],sp:[16,-14,0],hd:[-24,50,0],L:[.10,.0,.34],R:[-.3,-.3,.05],w:[-.2,.6,-.75],lf:[.12,.09,.5],rf:[-.14,.2,-.5],rp:50}),f:p({hip:[0,-.16,.05],hr:[16,-40,0]})};
  // 銛：右手で 石づきがわを おし、左手は 前に そえる
  if(sty==='spear'){const fr=c=>{const g=q=>({...q,two:1});return{w:g(c.w),h:g(c.h),f:g(c.f)};};C.lunge=fr({w:p({hr:[4,-70,0],sp:[4,-12,0],hd:[0,50,0],hip:[0,-.24,-.16],R:[-.24,-.04,-.22],w:[0,.04,1],lf:[.14,.09,.36],rf:[-.18,.09,-.36]}),h:p({...lung,hr:[14,22,0],sp:[14,24,0],hd:[-6,-30,0],hip:[0,-.26,.22],R:[-.04,.04,.62],w:[0,.0,1],lf:[.12,.09,.66],rf:[-.15,.10,-.52]}),f:p({...lung,hr:[12,14,0],sp:[10,18,0],hip:[0,-.24,.16],R:[-.06,.02,.46],w:[0,.03,1]})});C.Lunge=big(C.lunge,1.12);for(const k of['w','h','f'])C.Lunge[k].two=1;
@@ -96,7 +100,8 @@ function clips(sty){const B=STY[sty],p=o=>P(o,B);const lung={lf:[.12,.09,.58],rf
   C.harite=OP({hr:[4,-62,0],sp:[6,-22,0],hd:[0,56,0],R:[-.46,.18,-.20],re:[-1,.1,-.4],L:[.10,.04,.46],hip:[0,-.24,-.10]},{...wide,hr:[8,44,0],sp:[12,34,0],hd:[0,-44,0],R:[.10,.18,.62],re:[-1,.1,0],L:[.30,-.16,-.08],hip:[0,-.24,.14]},{...wide,hr:[8,60,0],sp:[12,36,0],hd:[0,-54,0],R:[.34,.12,.44],re:[-1,.1,0],L:[.32,-.20,-.10],hip:[0,-.24,.12]});
   C.heave=OP({hip:[0,-.42,.02],hr:[18,-4,0],sp:[18,0,0],hd:[-20,0,0],R:[-.18,-.34,.34],L:[.18,-.34,.34]},{hip:[0,-.02,.06],hr:[-8,0,0],sp:[-14,0,0],hd:[-30,0,0],R:[-.15,.58,.34],L:[.15,.58,.34],lp:24,rp:24},{hip:[0,-.08,.02],hr:[-6,0,0],sp:[-10,0,0],hd:[-20,0,0],R:[-.26,.54,.12],L:[.26,.54,.12]});
   C.slam=OP({...airL,hr:[-14,0,0],sp:[-24,0,0],hd:[10,0,0],R:[-.18,.58,-.02],L:[.18,.58,-.02]},{hr:[28,0,0],sp:[34,0,0],hd:[-24,0,0],R:[-.12,-.10,.62],L:[.12,-.10,.62],lf:[.20,.44,-.24],rf:[-.20,.40,-.30],lp:56,rp:60},{hr:[24,0,0],sp:[28,0,0],R:[-.14,-.36,.44],L:[.14,-.36,.44],lf:[.20,.32,-.16],rf:[-.20,.28,-.2],lp:44,rp:48});
-  C.hipbump=OP({...airL,hr:[14,40,0],sp:[18,0,0],R:[-.24,-.04,.36],L:[.24,-.04,.36]},{hip:[0,.02,-.22],hr:[52,24,0],sp:[-14,-10,0],hd:[-10,40,0],R:[-.34,.0,.38],L:[.34,.0,.38],lf:[.22,.46,.24],rf:[-.22,.42,.20],lp:-10,rp:-6},{hip:[0,.0,-.12],hr:[36,20,0],R:[-.32,-.10,.30],L:[.32,-.10,.30],lf:[.20,.34,.14],rf:[-.20,.30,.08]});
+  C.hipbump=OP({...airL,hr:[-10,-10,0],sp:[-14,0,0],R:[-.40,.10,.02],L:[.40,.10,.02]},{hip:[0,.0,.22],hr:[-16,6,0],sp:[-26,4,0],hd:[10,0,0],R:[-.46,.02,-.16],L:[.46,.02,-.16],lf:[.24,.30,.10],rf:[-.24,.24,-.10],lp:20,rp:30},{hip:[0,.0,.14],hr:[-10,4,0],sp:[-16,2,0],R:[-.42,-.04,-.06],L:[.42,-.04,-.06],lf:[.22,.26,.10],rf:[-.22,.20,-.08],lp:20,rp:30});
+  C.hipbump2=OP({...airL,hr:[14,40,0],sp:[18,0,0],R:[-.24,-.04,.36],L:[.24,-.04,.36]},{hip:[0,.02,-.22],hr:[52,24,0],sp:[-14,-10,0],hd:[-10,40,0],R:[-.34,.0,.38],L:[.34,.0,.38],lf:[.22,.46,.24],rf:[-.22,.42,.20],lp:-10,rp:-6},{hip:[0,.0,-.12],hr:[36,20,0],R:[-.32,-.10,.30],L:[.32,-.10,.30],lf:[.20,.34,.14],rf:[-.20,.30,.08]});
   C.seat=OP({hr:[-10,0,0],sp:[20,0,0],R:[-.42,.36,.10],L:[.42,.36,.10],lf:[.24,.62,.30],rf:[-.24,.62,.30],lk:[.6,.6,1],rk:[-.6,.6,1]},{hip:[0,-.12,-.06],hr:[-22,0,0],sp:[34,0,0],hd:[14,0,0],R:[-.50,.16,.14],L:[.50,.16,.14],lf:[.32,.34,.60],rf:[-.32,.34,.60],lp:-24,rp:-24,lk:[.6,.6,1],rk:[-.6,.6,1]},{hip:[0,-.10,-.04],hr:[-14,0,0],sp:[24,0,0],R:[-.44,.06,.16],L:[.44,.06,.16],lf:[.30,.26,.46],rf:[-.30,.26,.46]});
   // 四股：足を 高く 上げて、両手を ひざに → ふみおろす
   // こちらへ 体を 開いて、前の足を 横へ 高く
@@ -170,7 +175,7 @@ export class Rig{
   this.pos[A].copy(S);this.pos[B_].copy(E);this.pos[C_].copy(T2);this.align(A,this.r[A].p,this.r[B_].p,restPole,S,E,p);this.align(B_,this.r[B_].p,this.r[C_].p,restPole,E,T2,p);}
  basis(x,p){const X=x.clone().normalize(),Y=p.clone().addScaledVector(X,-p.dot(X)).normalize(),Z=V().crossVectors(X,Y);return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(X,Y,Z));}
  align(n,ra,rb,rp,a,b,p){const q0=this.basis(V().subVectors(rb,ra),rp),q1=this.basis(V().subVectors(b,a),p);this.q[n].copy(q1.multiply(q0.invert())).multiply(this.r[n].q);}
- solve(p){const r=this.r,Qh=qe(p.hr,Q()),Qs=Qh.clone().multiply(qe([p.sp[0]*.5,p.sp[1]*.45,p.sp[2]*.5],Q())),Qc=Qh.clone().multiply(qe(p.sp,Q()));
+ solve(p){const r=this.r,XR=this.xr||1,XL=this.xl||1,XF=this.xf||1,XG=this.xg||1,Qh=qe(p.hr,Q()),Qs=Qh.clone().multiply(qe([p.sp[0]*.5,p.sp[1]*.45,p.sp[2]*.5],Q())),Qc=Qh.clone().multiply(qe(p.sp,Q()));
   const P0=(n,par,q)=>this.pos[n].copy(r[n].p).sub(r[par].p).applyQuaternion(q).add(this.pos[par]);
   this.pos.hips.copy(r.hips.p).add(V(...p.hip));this.q.hips.copy(Qh).multiply(r.hips.q);P0('spine','hips',Qh);this.q.spine.copy(Qs).multiply(r.spine.q);P0('chest','spine',Qs);this.q.chest.copy(Qc).multiply(r.chest.q);
   // 顔は 体のひねりを打ち消して 前を見る
@@ -178,21 +183,21 @@ export class Rig{
   // うで：手の行き先は 腰の向きに対して（胸の位置から）
   const Qy=Q().setFromAxisAngle(V(0,1,0),p.spinArm||0);const cc=V().copy(r.neck.p).sub(r.chest.p).multiplyScalar(.62).applyQuaternion(Qc).add(this.pos.chest);
   const ang=p.hr[1];const turn=Math.abs(ang)>100?Q().setFromAxisAngle(V(0,1,0),(ang-Math.sign(ang)*0)*rad):Qy;
-  const WD=V(...p.w).applyQuaternion(turn).normalize();const TR=V(...p.R).applyQuaternion(turn).add(cc),TL=V(...p.L).applyQuaternion(turn).add(cc);
+  const WD=V(...p.w).applyQuaternion(turn).normalize();const TR=V(...p.R).applyQuaternion(turn).multiplyScalar(XR).add(cc),TL=V(...p.L).applyQuaternion(turn).multiplyScalar(XL).add(cc);
   const S=n=>this.pos[n].copy(r[n].p).sub(r.chest.p).applyQuaternion(Qc).add(this.pos.chest).clone();const sR=S('armR'),sL=S('armL');const back0=V(0,0,-1);
-  this.ik('armR','foreR','handR',sR,TR,V(...p.re).applyQuaternion(turn),this.la,this.lb,back0);
+  this.ik('armR','foreR','handR',sR,TR,V(...p.re).applyQuaternion(turn),this.la*XR,this.lb*XR,back0);
   const fd=V().subVectors(this.pos.handR,this.pos.foreR).normalize();
   if(this.w){const q1=this.basis(WD,Math.abs(fd.dot(WD))>.96?V(0,-1,.2):fd),q0=this.basis(V(0,0,1),this.hx);this.q.handR.copy(q1.clone().multiply(q0.invert())).multiply(r.handR.q);const dq=this.q.handR.clone().multiply(r.handR.q.clone().invert());
    const g=this.grip||(this.grip=this.gripOf());this.wp.copy(g).applyQuaternion(dq).add(this.pos.handR);this.wq.copy(this.basis(WD,Math.abs(fd.dot(WD))>.96?V(0,-1,.2):fd)).multiply(this.basis(V(0,1,0),V(0,0,1)).invert());
    if(p.two&&!this.bare)TL.copy(this.wp).addScaledVector(WD,this.sty==='spear'?.40:this.sty==='lamp'?-.30:-.20).sub(V().copy(this.hxL).multiplyScalar(.04));}
   else this.q.handR.copy(this.q.foreR).multiply(r.foreR.q.clone().invert()).multiply(r.handR.q);
-  this.ik('armL','foreL','handL',sL,TL,V(...p.le).applyQuaternion(turn),this.la,this.lb,back0);this.q.handL.copy(this.q.foreL).multiply(r.foreL.q.clone().invert()).multiply(r.handL.q);
-  const Fy=Math.abs(ang)>100?turn:Q();const ft=(f,sh,th,t,k,pt)=>{const hp=this.pos[th].copy(r[th].p).sub(r.hips.p).applyQuaternion(Qh).add(this.pos.hips).clone();this.ik(th,sh,f,hp,V(t[0],t[1],t[2]).applyQuaternion(Fy),V(...k).applyQuaternion(Fy),this.lt,this.ls,V(0,0,1));this.q[f].copy(Fy).multiply(qe([pt||0,k[0]*28,0],Q())).multiply(r[f].q);};
-  ft('footL','shinL','thighL',p.lf,p.lk,p.lp);ft('footR','shinR','thighR',p.rf,p.rk,p.rp);
+  this.ik('armL','foreL','handL',sL,TL,V(...p.le).applyQuaternion(turn),this.la*XL,this.lb*XL,back0);this.q.handL.copy(this.q.foreL).multiply(r.foreL.q.clone().invert()).multiply(r.handL.q);
+  const Fy=Math.abs(ang)>100?turn:Q();const ft=(f,sh,th,t,k,pt,X=1)=>{const hp=this.pos[th].copy(r[th].p).sub(r.hips.p).applyQuaternion(Qh).add(this.pos.hips).clone();this.ik(th,sh,f,hp,V(t[0],t[1],t[2]).applyQuaternion(Fy).sub(hp).multiplyScalar(X).add(hp),V(...k).applyQuaternion(Fy),this.lt*X,this.ls*X,V(0,0,1));this.q[f].copy(Fy).multiply(qe([pt||0,k[0]*28,0],Q())).multiply(r[f].q);};
+  ft('footL','shinL','thighL',p.lf,p.lk,p.lp);ft('footR','shinR','thighR',p.rf,p.rk,p.rp,XF);
   // 骨へ書きこむ（親から順に）
   const set=(n,pn)=>{const b=this.b[n];if(!pn){b.quaternion.copy(this.parInv).multiply(this.q[n]);b.position.copy(this.pos[n]).applyMatrix4(this.parM);}else{const pi=this.q[pn].clone().invert();b.quaternion.copy(pi).multiply(this.q[n]);b.position.copy(this.pos[n]).sub(this.pos[pn]).applyQuaternion(pi);}};
   set('hips');set('spine','hips');set('chest','spine');set('neck','chest');set('head','neck');for(const s of'LR'){set('arm'+s,'chest');set('fore'+s,'arm'+s);set('hand'+s,'fore'+s);set('thigh'+s,'hips');set('shin'+s,'thigh'+s);set('foot'+s,'shin'+s);}
-  if(this.w){this.w.position.copy(this.wp);this.w.quaternion.copy(this.wq);}}
+  if(this.w){this.w.position.copy(this.wp);this.w.quaternion.copy(this.wq);this.w.scale.set(1,XG,1);}}
  gripOf(){ // 右手の にぎりの中心（骨の位置から）
   const hx=this.hx,hy=V(0,0,1),hz=V().crossVectors(hx,hy).multiplyScalar(1);const s=hz.y<0?-1:1;return V().addScaledVector(hx,.062).addScaledVector(hz,-.026*s);}
 }
@@ -259,7 +264,15 @@ export class Animator{
  update(f,dt,mode){this.time+=dt;const g=this.target(f,dt,mode);if(mode!=='win'&&mode!=='sel')this.sink(f,dt,g);if(g.key!==this.key){mix(this.cur,this.cur,0,this.from);this.key=g.key;this.bt=0;this.bl=g.bl;}
   this.bt+=dt;const k=this.bl>0?ease(clamp(this.bt/this.bl,0,1)):1;if(k>=1)mix(g.p,g.p,0,this.cur);else mix(this.from,g.p,k,this.cur);
   if(f.st==='roll'){this.cur.hr[0]=g.p.hr[0];const a=g.p.hr[0]*rad,h=this.cur.hip[1]+.985;for(const z of['lf','rf']){const L=[this.cur[z][0],-.42,.26];this.cur[z]=[L[0],h+L[1]*Math.cos(a)-L[2]*Math.sin(a)*1,L[1]*Math.sin(a)*1+L[2]*Math.cos(a)];this.cur[z][2]=-(-L[1]*Math.sin(a))*-1+L[2]*Math.cos(a);}this.cur.lp=this.cur.rp=a/rad;const HA=(v)=>{const y=v[1],z=v[2];return[v[0],y*Math.cos(a)-z*Math.sin(a),y*Math.sin(a)+z*Math.cos(a)];};this.cur.L=HA(g.p.L);this.cur.R=HA(g.p.R);this.cur.lk=HA([.1,.2,1]);this.cur.rk=HA([-.1,.2,1]);}
-  this.rig.bare=!!f.bare;this.rig.solve(this.cur);}
+  this.rig.bare=!!f.bare;this.stretch(f);this.rig.solve(this.cur);}
+ // 当たる瞬間だけ、体ごと ふみこみ、腕・足・武器を 当たりの先まで のばす（誇張）
+ stretch(f){const R=this.rig,m=f.st==='attack'&&f.move;R.xr=R.xl=R.xf=R.xg=1;if(!m||!m.d||m.shot||m.counter||m.lk||m.super||!m.hb)return;const a=m.st-3,b=m.st+Math.min(m.ac,m.mh||m.late||m.hb.some(b=>b[0]<0)?m.ac:4),q=f.t<a?0:f.t<m.st?(f.t-a)/3:f.t<=b?1:Math.max(0,1-(f.t-b)/7);if(q<=0)return;
+  const s=R.root.scale.x||1,k=(f.c?.h||1.8)/1.8,hb=m.hb2&&f.t>=m.st+m.hb2[0]?m.hb2[1]:m.hb,lng=hb.reduce((x,y)=>Math.abs(y[0])*1+Math.max(0,y[1]-1.3)*1+y[2]>Math.abs(x[0])+Math.max(0,x[1]-1.3)+x[2]?y:x,hb[0]);
+  const reach=Math.hypot(lng[0]*Math.sqrt(k),(lng[1]-1.25)*k)+lng[2]*.65,F_=/kick|sweep|Sweep|knee|stomp|axe|fly|shiko|Shiko/.test(m.anim),L_=/^(jab|tsuL|dL)$/.test(m.anim),B_=/^(moro|Moro|slam|clap|heave|Heave|shove)$/.test(m.anim);if(/seat|hipbump|plant|Plant|burst/.test(m.anim))return;
+  const wp=R.w&&!R.bare,tipL=wp?({spear:1.38,blade:1.05,kasa:1.05,taiko:.35,lamp:1.1,kama:.44}[R.sty]||.72):0,arm=F_?R.lt+R.ls:R.la+R.lb,have=(arm*.96+tipL)*s+(F_?0:.18),need=Math.min(reach-have,m.ch?.35:1.1);if(need<=.02)return;
+  // 半分は 体の ふみこみ（前の 技だけ）、のこりを 腕と 武器で
+  const gr=f.ground!==null,step=gr&&lng[0]>.5&&!F_?Math.min(.26,need*.4):0;if(step){const c=this.cur;c.hip=[c.hip[0],c.hip[1]-step*.22*q,c.hip[2]+step*q/s];c.lf=[c.lf[0],c.lf[1],c.lf[2]+step*.9*q/s];}
+  const n=(need-step)*q/s;if(wp){const g=n*.62,h=n*.38;R.xg=1+Math.min(.42,g/tipL);const u=1+Math.min(.34,h/arm);R.xr=u;if(this.cur.two)R.xl=u;}else{const u=1+Math.min(F_?.38:.62,n/arm);if(F_)R.xf=u;else if(B_)R.xr=R.xl=u;else if(L_)R.xl=u;else R.xr=u;}}
 }
 // ---- 布 ----
 export class Cloth{
