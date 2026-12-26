@@ -59,6 +59,8 @@ import re
 K_=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'web/konomi.js')).read()
 for w,b in re.findall(r'^ (\w+):\[(.*)\],?\}?;?$',K_,re.M):
     for i,t in enumerate(re.findall(r"say:'([^']*)'",b)):L[w][f'k{i}']=t
+# あぶり好きの ひとこと（web/abu.js の LIKE）
+for w,t in re.findall(r"(\w+):'([^']*)'",re.search(r'LIKE=\{(.*?)\}',open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'web/abu.js')).read()).group(1)):L[w]['ab']=t
 if os.environ.get('LIST'):
     print({w:{k:t for k,t in L[w].items() if k[0]=='k' and k!='kae'} for w in L});sys.exit()
 sy=Synthesizer(Onnxruntime.load_once(filename=V+'/voicevox_onnxruntime-linux-x64-1.17.3/lib/libvoicevox_onnxruntime.so.1.17.3'),OpenJtalk(V+'/open_jtalk_dic_utf_8-1.11'),cpu_num_threads=2)

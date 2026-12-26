@@ -57,8 +57,10 @@ export const EV={
  pay:{n:'給料日',d:'客が 多めで、具の追加も 増える',w:1.6,f:1.15,pat:1,ex:1.7},
  fest:{n:'夜市',d:'客が どっと来る。ただし 長くは 待てない',w:1.4,f:1.38,pat:.84},
  press:{n:'雑誌の取材',d:'評判が、上がるのも 下がるのも 2倍',w:1.2,f:1,pat:1,rep:2},
- cheap:{n:'市場の特売',d:'仕入れが 3割引き。ためこむなら この日',w:1.6,f:1,pat:1,cost:.7}};
-export const evOf=s=>{if(s.day<3||MA.fest(s))return 'none';if(s.day===3)return 'rain';const R=R0((s.day*92821^s.seed)|0);R();let q=0;for(const k in EV)q+=EV[k].w;q*=R();for(const k in EV){q-=EV[k].w;if(q<0)return k}return 'none'};
+ cheap:{n:'市場の特売',d:'仕入れが 3割引き。ためこむなら この日',w:1.6,f:1,pat:1,cost:.7},
+ shiai:{n:'野球の 試合帰り',d:'みんな 腹ぺこ。替え玉が 倍 出るので、麺を 多めに',w:1.5,f:1.05,pat:1,kae:2.2},
+ shuu:{n:'週末の 夜',d:'ついでの 一品が よく出る。ビール・餃子・丼の 仕込みを 多めに',w:1.5,f:1.08,pat:1.05,side:1.9,on:s=>Object.keys(SIDE).some(k=>s.up[k])}};
+export const evOf=s=>{if(s.day<3||MA.fest(s))return 'none';if(s.day===3)return 'rain';const R=R0((s.day*92821^s.seed)|0);R();const L=Object.keys(EV).filter(k=>!EV[k].on||EV[k].on(s));let q=0;for(const k of L)q+=EV[k].w;q*=R();for(const k of L){q-=EV[k].w;if(q<0)return k}return 'none'};
 // 常連の ひとこと：満足して帰った 回数で すすむ
 export const STA=[3,8,15],STORY={
  tadokoro:['先代の頃から、この席でね','先代は、湯切りの音が よかった','いい音に なったなあ、あんたの湯切り'],
@@ -187,7 +189,7 @@ export class Sim{
    case'tosit':if(this.walk(c,dt)){c.st='ask';c.t=0;c.sit=1;c.x=SEAT(c.seat.i).x;c.z=SEAT(c.seat.i).z;this.e('sit',{c});if(!c.f.x&&this.R()<.10){const w=MA.talk(s,this.R());if(w)this.e('say',{c,kk:'town',w})}}break;
    case'ask':case'wait':case'eat':case'pay':{if(c.st==='eat'&&V&&V.closed&&V.q>0)c.t+=dt*.9;   // さいごの 客は 少し いそいで 食べる
     const q=SEAT(c.seat.i);c.h=turn(c.h,q.h,dt*6);c.z=q.z}
-    if(c.st==='eat'){c.ate=Math.max(c.ate||0,Math.min(1,c.t/c.eatT));if(c.t>=c.eatT&&!this.hold(c)&&!(c.o.sd&&!c.sdg&&c.t<c.eatT+14)){if(c.bowl&&c.f.kae&&(c.kae||0)<(c.f.km||1)&&c.res.s>=(c.f.km?48:62)&&this.R()<c.f.kae&&s.stock.noodle>0&&(!V||V.t<V.len-15||c.f.km)){c.kae=(c.kae||0)+1;c.st='wait';c.wait=c.pat*.25;c.pat*=.9;c.kaeo=1;c.t=0;this.e('say',{c,kk:'kae'});this.e('kae',{c});break}if(c.who==='ooyama')review(this,c,c.res);this.finish(c)}}
+    if(c.st==='eat'){c.ate=Math.max(c.ate||0,Math.min(1,c.t/c.eatT));if(c.t>=c.eatT&&!this.hold(c)&&!(c.o.sd&&!c.sdg&&c.t<c.eatT+14)){if(c.bowl&&c.f.kae&&(c.kae||0)<(c.f.km||1)&&c.res.s>=(c.f.km?48:62)&&this.R()<c.f.kae*(this.E.kae||1)&&s.stock.noodle>0&&(!V||V.t<V.len-15||c.f.km)){c.kae=(c.kae||0)+1;c.st='wait';c.wait=c.pat*.25;c.pat*=.9;c.kaeo=1;c.t=0;this.e('say',{c,kk:'kae'});this.e('kae',{c});break}if(c.who==='ooyama')review(this,c,c.res);this.finish(c)}}
     if(c.st==='pay'&&c.t>(c.payT||2.2)){c.sit=0;this.go(c,'leave',[...SEAT(c.seat.i).q,[1.62,3.0+HD],[1.62,4.2+HD],[(this.R()<.5?-1:1)*7.5,5.2+HD]]);c.seat.c=null;c.seat.dish=c.bowl?{left:1-(c.ate??0),b:c.bowl,sb:c.side||null}:null;c.side=null;c.seat.mess=Math.min(1,Math.max(0,c.seat.mess)+.5);c.bowl=null;c.seat=null;AM.spot(this);this.e('leave',{c})}break;
    case'leave':case'gone':if(this.walk(c,dt)){this.cs.splice(this.cs.indexOf(c),1);this.e('despawn',{c})}break;
    default:tstep(this,c,dt,HD)}}
