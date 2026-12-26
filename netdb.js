@@ -87,6 +87,7 @@
     asobi: { name: 'あそび大全', url: 'asobi.html', join: 'room' },
     bomber: { name: 'ドッカン・ひろば', url: 'bomber.html', join: 'room' },
     fall: { name: 'ドロップ・バトル', url: 'fall.html', join: 'room' },
+    fight: { name: '人獣拳', url: 'fight.html', join: 'room' },
     block: { name: 'block', url: 'block.html', join: 'room' },
     salvage: { name: '夕凪サルベージ', url: 'salvage.html', join: 'room' },
     gake: { name: 'ガケップチ', url: 'gake.html', join: 'join' },
