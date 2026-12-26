@@ -16,16 +16,16 @@ export class Chin{
  waiting(){return this.ph==='bet'?this.kids().filter(i=>!this.P[i].bet):this.ph==='roll'||this.ph==='push'?[this.turn]:[]}
  act(i,a){const p=this.P[i];if(!p||!a)return 'わからない 操作';if(this.ph==='bet'){if(a.t!=='bet'||i===this.oya||p.out||p.bet)return 'いまは 賭けられない';const v=Math.floor(a.v),lo=Math.min(this.o.min,p.chips);if(!Number.isFinite(v)||v<lo||v>Math.min(p.chips,this.cap(i)))return '賭ける数が はんいの外';p.bet=v;this.emit('bet',i,v);if(!this.waiting().length)this.ph='go';return ''}
   if(i!==this.turn)return 'あなたの番では ない';
-  if(this.ph==='push'){if(!['fold','ride','push'].includes(a.t))return '降りる・乗る・強気 から えらぶ番';if(a.t==='push'&&!this.canPush(i))return 'チップが たりない';p.mode=a.t;if(a.t==='push')p.bet*=2;this.emit('mode',i,a.t,p.bet);if(a.t==='fold'){this.nextKid();return ''}this.ph='roll';return ''}
+  if(this.ph==='push'){if(!['fold','ride','push'].includes(a.t))return '降りる・乗る・強気 から えらぶ番';if(a.t==='fold'&&this.o.fold===0)return 'この 卓では 降りられない';if(a.t==='push'&&!this.o.push)return 'この 卓では 強気は なし';if(a.t==='push'&&!this.canPush(i))return 'チップが たりない';p.mode=a.t;if(a.t==='push')p.bet*=2;this.emit('mode',i,a.t,p.bet);if(a.t==='fold'){this.nextKid();return ''}this.ph='roll';return ''}
   if(this.ph==='roll'){if(a.t!=='roll')return 'サイコロを 振る番';const s=this.rnd.int(4294967295),r=this.toss(s);p.n++;p.d=r.d;const m=me(r.d,r.out);p.me=m;this.emit('roll',i,p.n,s,r.d,!!r.out,m);this.ph='judge';return ''}
   return 'いまは できない'}
- canPush(i){const p=this.P[i];return p.chips>=p.bet*2}
+ canPush(i){const p=this.P[i];return !!this.o.push&&p.chips>=p.bet*2}
  after(){const p=this.P[this.turn],m=p.me;if(!m.end&&p.n<3){this.ph='roll';this.emit('again',this.turn,p.n);return}
   if(this.turn===this.oya){if(m.r>=40||m.r<=0){this.emit('sudden',this.oya,m);this.turn=-1;this.ph='pay';return}this.turn=this.oya}this.nextKid()}
- nextKid(){const K=this.kids().filter(i=>!this.P[i].me&&this.P[i].mode!=='fold');if(!K.length){this.turn=-1;this.ph='pay';return}this.turn=K[0];this.ph=this.o.push?'push':'roll';this.emit('turn',this.turn)}
+ nextKid(){const K=this.kids().filter(i=>!this.P[i].me&&this.P[i].mode!=='fold');if(!K.length){this.turn=-1;this.ph='pay';return}this.turn=K[0];this.ph=this.o.push||this.o.fold!==0?'push':'roll';this.emit('turn',this.turn)}
  // 精算：先に 集める → 親の左どなりから 順に 払う。親の 手もちが 尽きたら そこまで
  pay(){const o=this.P[this.oya],L=[];for(const i of this.kids()){const p=this.P[i];let k=p.mode==='fold'?-.5:p.me?versus(p.me,o.me):o.me.r>=40?-o.me.m:-(-o.me.pen);if(!p.me&&p.mode!=='fold'&&o.me.r<=0)k=o.me.pen;L.push([i,k])}
   const net=this.P.map(()=>0);for(const [i,k]of L)if(k<0){const v=Math.min(this.P[i].chips,Math.ceil(this.P[i].bet*-k));this.P[i].chips-=v;o.chips+=v;net[i]-=v;net[this.oya]+=v}let short=0;for(const [i,k]of L)if(k>0){const w=this.P[i].bet*k,v=Math.min(o.chips,w);if(v<w)short=1;this.P[i].chips+=v;o.chips-=v;net[i]+=v;net[this.oya]-=v}
   this.P.forEach((p,i)=>p.net=net[i]);this.res={net,k:Object.fromEntries(L),short};this.emit('pay',this.res);this.ph='end'}
- view(i){return {k:'chin',ph:this.ph,hand:this.hand,hands:this.hands,oya:this.oya,turn:this.turn,over:this.over,min:this.o.min,cap:this.ph==='bet'&&i>=0&&i!==this.oya?this.cap(i):0,push:this.ph==='push'&&this.turn===i?this.canPush(i):false,res:this.ph==='end'?this.res:null,wait:this.waiting(),P:this.P.map(p=>({id:p.id,name:p.name,ch:p.ch,cpu:p.cpu|0,chips:p.chips,start:p.start,bet:p.bet,out:!!p.out,me:p.me,n:p.n,d:p.d,mode:p.mode}))}}
+ view(i){return {k:'chin',ph:this.ph,hand:this.hand,hands:this.hands,oya:this.oya,turn:this.turn,over:this.over,pu:this.o.push,fold:this.o.fold,min:this.o.min,cap:this.ph==='bet'&&i>=0&&i!==this.oya?this.cap(i):0,push:this.ph==='push'&&this.turn===i?this.canPush(i):false,res:this.ph==='end'?this.res:null,wait:this.waiting(),P:this.P.map(p=>({id:p.id,name:p.name,ch:p.ch,cpu:p.cpu|0,chips:p.chips,start:p.start,bet:p.bet,out:!!p.out,me:p.me,n:p.n,d:p.d,mode:p.mode}))}}
 }

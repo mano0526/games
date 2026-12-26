@@ -31,5 +31,5 @@ const W=(()=>{const c={};let a=0;for(let x=1;x<7;x++)for(let y=1;y<7;y++)for(let
 export const chinOdds=p=>{let w=0,t=0;for(const k in W){if(+k>p)w+=W[k]*(+k===99?3.3:+k===98?2:1);if(+k===p)t+=W[k]}let l=0;for(const k in W)if(+k<p)l+=W[k]*(+k===-1?2:1);return {w,t,l,ev:w-l}};
 export function chinAI(g,i,R){const p=g.P[i],S=STYLE[p.ch]||STYLE.towa,lv=p.lv??1;
  if(g.ph==='bet'){const cap=Math.min(p.chips,g.cap(i)),k=[.10+.22*R(),.08+.10*S.ag+.08*R(),.10+.10*S.ag][lv]*(p.chips>p.start*1.3?1.35:p.chips<p.start*.45?.7:1);return {t:'bet',v:Math.max(Math.min(g.o.min,p.chips),Math.min(cap,Math.round(p.chips*k/10)*10))}}
- if(g.ph==='push'){const o=chinOdds(g.P[g.oya].me.r);let ev=o.ev+(R()-.5)*[1.1,.35,.03][lv]+S.lo*.5;const big=p.bet/Math.max(1,p.chips);if(ev<-.5-(1-big)*.04+S.ch*.04)return {t:'fold'};if(g.canPush(i)&&ev>.06+.30*(1-S.ag)*(lv===2?.3:1)+big*.2)return {t:'push'};return {t:'ride'}}
+ if(g.ph==='push'){const o=chinOdds(g.P[g.oya].me.r);let ev=o.ev+(R()-.5)*[1.1,.35,.03][lv]+S.lo*.5;const big=p.bet/Math.max(1,p.chips);if(ev<-.5-(1-big)*.04+S.ch*.04&&g.o.fold!==0)return {t:'fold'};if(g.canPush(i)&&ev>.06+.30*(1-S.ag)*(lv===2?.3:1)+big*.2)return {t:'push'};return {t:'ride'}}
  return {t:'roll'}}

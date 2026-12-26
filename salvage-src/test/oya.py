@@ -16,5 +16,7 @@ with sync_playwright() as p:
     else: L = [('1st1', 'b.st===1&&b.t>.6'), ('2st2', 'b.st===2&&b.t>.12' if v != 3 else "S.S.filter(q=>!q.dud).length>4"), ('3tired', ('b.st===3' if v != 3 else 'b.st===4') + '&&b.t>1.2')]
     for n, c in L:
         r = g.evaluate("c=>{const S=__sv.sim,f=new Function('b','S','return '+c);for(let i=0;i<2600;i++){__sv.step(1/60);const b=S.boss,s=S.P[S.me];if(!b)return 'いない';if(f(b,S)&&Math.hypot(b.p.x-s.p.x,b.p.z-s.p.z)<(b.k===7||b.k===5?26:14))return [b.st,+(b.hp/b.mx).toFixed(2),+S.t.toFixed(0)]}return 'こない '+[S.boss.st,S.boss.rd,S.boss.n,S.boss.t]}", c); print(n, r); shot(n)
+        if os.environ.get('NR'): # ぬしの すぐ そばから（向きに あわせた 前・横・後ろ）。FX は 手前の 透かしを 切る
+            for k, (f_, s_, h_) in dict(f=(6.5, 2.5, 2.6), s=(1, 7, 2.4), b=(-6, 3, 3.6)).items(): g.evaluate("a=>{const V=__sv.V,c=V.cam,b=__sv.sim.boss,n=Math.sin(b.yaw),q=Math.cos(b.yaw);V.cut=1;__sv.U.uNear.value=.3;__sv.U.uNr.value=0;c.position.set(b.p.x+n*a[0]+q*a[1],b.p.y+a[2],b.p.z+q*a[0]-n*a[1]);c.lookAt(b.p.x,b.p.y+1.7,b.p.z);c.updateMatrixWorld();R0(1/60);R0(1/60);R0(1/60)}", [f_, s_, h_]); g.screenshot(path=f'{o}{v}_{n}{k}.jpg', type='jpeg', quality=88)
         if os.environ.get('FAR'): g.evaluate("a=>{const V=__sv.V,c=V.cam;V.cut=1;const f=V.render;__sv.U.uNear&&(0);c.position.set(a[0],a[1],a[2]);c.lookAt(a[3],a[4],a[5]);c.updateMatrixWorld();R0(1/60);R0(1/60);R0(1/60)}", __import__('json').loads(os.environ['FAR'])); g.screenshot(path=f'{o}{v}_{n}F.jpg', type='jpeg', quality=88)
     print(errs[:3]); b.close()
