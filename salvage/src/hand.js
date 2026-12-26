@@ -15,6 +15,12 @@ export function setOf(s, g = 0) { const r = rng(mix(s, g)); for (;;) { const S =
 export const spOf = s => { const r = rng(mix(s, 900)); return sh([...Array(NS).keys()], r).slice(0, 4); };
 // 自分で えらんだ道具を 入れる。ほかの人と かぶったら とりかえっこ
 export const own = (L, i, w) => { if (!(w >= 0) || L[i] === w) return L; L = [...L]; const j = L.indexOf(w); if (j >= 0) L[j] = L[i]; L[i] = w; return L; };
+// 出港の 4つ：L4＝自分が 1〜4回目に 持つ順の 4つ。hw（自分で きめた物。-1 は くじ）を 入れ、くじの物と かぶったら とりかえっこ
+export function four(s, i, hw, g = 0) { const B = [0, 1, 2, 3].map(w => dealt(s, g * 4 + w)[i]), F = B.map((b, w) => hw && hw[w] >= 0 ? hw[w] : -1), R = B.filter(b => !F.includes(b)), O = F.map((v, w) => v >= 0 ? v : F.includes(B[w]) ? -1 : B[w]); const L = R.filter(b => !O.includes(b)); return O.map(v => v >= 0 ? v : L.length ? L.shift() : B[0]); }
+// 4人ぶんの 道具（自分で きめた 4つを みんなで まわす）。同じ物を 何度も えらんだ時、仲間は もとの くじの物を 持つ
+export function deal4(s, w, i, hw) { const L = dealt(s, w); if (!hw || !hw.some(v => v >= 0)) return L; if (mystery(s)) return own(L, i, hw[w & 3] ?? -1); const g = w >> 2, B = [0, 1, 2, 3].map(q => dealt(s, g * 4 + q)[i]), F = four(s, i, hw, g), one = F.every((v, k) => F.indexOf(v) === k); return own(one ? L.map(t => F[B.indexOf(t)] ?? t) : L, i, F[w & 3]); }
+// 必殺 4つ。hs[0]＝自分、[1..3]＝となりの 仲間から 順に
+export function sp4(s, i, hs) { let q = spOf(s); const h = Array.isArray(hs) ? hs : [hs ?? -1]; for (const k of [1, 2, 3, 0]) if (h[k] >= 0) q = own(q, (i + k) % 4, h[k]); return q; }
 export function dealt(s, w) {
   const g = w >> 2, r = rng(mix(s, 500 + g)), p = sh([0, 1, 2, 3], r), o = sh([0, 1, 2, 3], r); let S = setOf(s, g), k = 4;
   if (mystery(s)) { S = sh([...Array(NW).keys()], r); k = 8; if (w & 1) return p.map(i => S[4 + (i + o[w & 3]) % 4]); return p.map(i => S[(i + o[w & 3]) % 4]); }

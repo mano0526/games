@@ -24,7 +24,7 @@ export class World {
       else { let t0 = 0, t1 = T, k = -1, sg = 0, ok = true; const O = [lx, oy, lz], V = [vx, dy, vz], lo = [-b.hx, b.y[0], -b.hz], hi = [b.hx, b.y[1], b.hz]; for (let i = 0; i < 3; i++) { if (Math.abs(V[i]) < 1e-9) { if (O[i] < lo[i] || O[i] > hi[i]) { ok = false; break; } continue; } let a = (lo[i] - O[i]) / V[i], c = (hi[i] - O[i]) / V[i], s = -1; if (a > c) { const q = a; a = c; c = q; s = 1; } if (a > t0) { t0 = a; k = i; sg = s; } if (c < t1) t1 = c; if (t0 > t1) { ok = false; break; } } if (ok && k >= 0) { t = t0; n = [0, 0, 0]; n[k] = sg; } }
       if (t !== null && t < T) { T = t; const [wx, wz] = this.dirW(b, n[0], n[2]); best = { t, nx: wx, ny: n[1], nz: wz, b }; } } return best; }
   waterY(x, z) { return this.water + waveH(x, z, this.t); }
-  float(dt) { for (const p of this.pon) { const h = (waveH(p.x + 1.5, p.z, this.t) + waveH(p.x - 1.5, p.z, this.t) + waveH(p.x, p.z + 1.8, this.t) + waveH(p.x, p.z - 1.8, this.t)) / 4; p.vy = p.y[1]; p.y[1] = this.water + .5 + h * .9; p.vy = p.y[1] - p.vy; p.tx = (waveH(p.x, p.z + 2, this.t) - waveH(p.x, p.z - 2, this.t)) / 4; p.tz = (waveH(p.x + 2, p.z, this.t) - waveH(p.x - 2, p.z, this.t)) / 4; } }
+  float(dt) { for (const p of this.pon) { const h = (waveH(p.x + 1.5, p.z, this.t) + waveH(p.x - 1.5, p.z, this.t) + waveH(p.x, p.z + 1.8, this.t) + waveH(p.x, p.z - 1.8, this.t)) / 4; p.vy = p.y[1]; p.y[1] = Math.max(-.9, this.water + .5 + h * .9); p.vy = p.y[1] - p.vy; p.tx = (waveH(p.x, p.z + 2, this.t) - waveH(p.x, p.z - 2, this.t)) / 4; p.tz = (waveH(p.x + 2, p.z, this.t) - waveH(p.x - 2, p.z, this.t)) / 4; } }
 }
 // 塗った場所の記録（当たり判定用の 点の集まり）
 export class Paint {
