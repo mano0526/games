@@ -6,7 +6,7 @@ WEAR=('rubber','shoe','strap')
 m=np.full(len(F),-1)
 def S(n,*a): m[np.isin(g,a)]=I[n]
 S('hair',75,83,85,106,76,240); S('skin',61); S('jacket',21); S('trim',359,356,56,417,237,183,278,23,219,150,215,20); S('strap',53,242,39,235,399,222,347,348,14,591,592,590,594,593,217,95,265); S('metal',543,679,66,420,438,631,239,284,82,496,497)
-S('rubber',118,74,73,243,275,238,9); S('pack',55); S('packd',7,342,517); S('cup',267,80); S('led',186,189,392); S('pants',6,353,600,672,671,539,537,585,584,588); S('shoe',3,194,1,193); S('sole',0,192); S('lace',137,130,126,5,125,205,202,198,196,511,213)
+S('rubber',118,74,73,243,275,238,9); S('pack',55); S('packd',7,342,517); S('cup',267,80); S('led',186,189); S('trim',392); S('pants',6,353,600,672,671,539,537,585,584,588); S('shoe',3,194,1,193); S('sole',0,192); S('lace',137,130,126,5,125,205,202,198,196,511,213)
 m[comp==42]=I['brow']; S('eye',104,257); S('lash',250); S('brow',252,259); m[(m<0)&np.isin(comp,[0,84])]=I['glove']; m[np.isin(comp,[0,84])]=I['glove']
 _f=(m<0)&(Y<-.03)&(ax<.075); m[_f&(Z>1.634)&(Z<1.662)&np.isin(comp,[32,33,40,41])]=I['lash']; _n=np.bincount(g)[g]; _b=(Y<-.05)&(ax<.07)&(ax>.012)&(Z>=1.660)&(Z<1.685)&(_n<90)&~np.isin(g,[104,257,250]); m[_b&((m<0)|(m==I['skin']))]=I['brow']; m[(m<0)&(Z<.28)&~np.isin(comp,[10,19,54])]=I['metal']
 from scipy.spatial import cKDTree as _K
@@ -26,7 +26,15 @@ def HK(n,col,mix,mth,x,y,z,srgb,B):
     if n=='eye':
         for e in _e:
             c=(float(e[0]),float(e[2])+.0008); col=mix(col,lt(ell(*c,.0088,.0098),1.),srgb('3a1f66')); col=mix(col,lt(ell(*c,.0072,.0082),1.),srgb('a06be0')); col=mix(col,lt(ell(*c,.0036,.0042),1.),srgb('120b1c')); col=mix(col,lt(ell(c[0]-.003,c[1]+.0035,.0016,.0018),1.),srgb('ffffff'))
-    if n=='pants': col=mix(col,an(band(ab,.150,.004),an(lt(z,.80),gt(z,.30))),srgb('5b4390'))
     if n=='shoe': col=mix(col,lt(z,.045),srgb('5a3d88'))
     return col
 PRO=dict(cup=.4,led=.3,glove=.84,eye=.12,lash=.6,brow=.8); PCL=dict(brow=.5,glove=.5)
+def MATFIX(m): return m
+def RIGID(rn):   # 頭：髪・ヘッドホン・マイク・顔、右の ももの 筒
+    rn[:]=['','chest','l1','head','like']; r=np.zeros(len(F),int); r[np.bincount(comp)[comp]<2500]=4; r[np.isin(comp,[0,84,32])]=0; r[comp==9]=2; hd=[u for u in np.unique(comp) if u not in(1,33) and V[F[comp==u]][...,2].min()>1.50 and abs(V[F[comp==u]][...,0]).max()<.135]
+    r[np.isin(comp,hd)]=3; r[(comp==33)&((Z>1.60)|((Z>1.565)&(Y<-.03)))]=3; return r
+TONE=()
+def REP(P,N,mt,g_,c_):   # 目・眉・そでの 線・後ろの 胸の 線・靴の 後ろ
+    q=np.zeros(len(P)); ss=lambda a,b,x:(lambda u:u*u*(3-2*u))(np.clip((x-a)/(b-a),0,1)); isM=lambda *n:np.isin(mt,[I[a] for a in n]); ab=abs(P[:,0]-_mx); q[isM('eye','brow','lash')]=1
+    j=isM('jacket'); q[j]=np.maximum(1-ss(.018,.030,abs(ab[j]-.385)),(1-ss(.010,.018,abs(P[j,2]-1.318)))*(ab[j]<.2)); q[isM('trim')&(P[:,2]>1.25)&(P[:,2]<1.36)&(ab>.08)]=1; s_=isM('shoe','sole'); q[s_]=ss(-.6,-.2,N[s_,1]); return q
+def REPC(a,mt): q=np.zeros(len(a)); h=mt==I['pants']; q[h]=np.clip((a[h,2]-a[h,1]*1.0-.075)/.03,0,1); return q   # ももの 横の 紫の かけら

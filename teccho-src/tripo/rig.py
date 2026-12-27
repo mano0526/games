@@ -50,7 +50,7 @@ for i_,s in((0,1),(1,-1)):
         if len(c)>=2 and o_: q=max(o_,key=lambda q:mid(q)[0]*s); w=np.ptp(q[:,0]); (ce.append(mid(q)) if w<.24 else None)
     if len(ce)<8:      # うでが 横に 上がった 姿（Tポーズに 近い）：高さでは なく 横の 輪切りで たどる
         xs=Q[:,0]*s; far=np.percentile(xs[Q[:,1]>1.],99.9); ce=[mid(q) for x in np.arange(.30,far-.03,.02) for q in [Q[(np.abs(xs-x)<.012)&(Q[:,1]>.95)]] if len(q)>8]; print('うでが 横に 上がっている がわ',i_,len(ce))
-    ce=np.array(ce); d=np.linalg.svd(ce-ce.mean(0))[2][0]; d=d if d[1]<0 else -d; near=Q[(Q[:,0]*s>.16)]; t=(near-ce.mean(0))@d; rr=np.linalg.norm(near-ce.mean(0)-t[:,None]*d,axis=1); tip=t[rr<.10].max(); arm=lambda q:ce.mean(0)+d*q
+    ce=np.array(ce); d=np.linalg.svd(ce-ce.mean(0))[2][0]; d=(d if d[0]*s>0 else -d) if abs(d[1])<.6 else (d if d[1]<0 else -d); near=Q[(Q[:,0]*s>.16)]; t=(near-ce.mean(0))@d; rr=np.linalg.norm(near-ce.mean(0)-t[:,None]*d,axis=1); tip=t[rr<.10].max(); arm=lambda q:ce.mean(0)+d*q
     ty=1.425 ; sh=arm((ty-ce.mean(0)[1])/d[1]) if abs(d[1])>.6 else arm((s*.185-ce.mean(0)[0])/d[0]); L_=tip-(sh-ce.mean(0))@d; t0=tip-L_; near_=lambda q:(lambda p:np.array([p[0],p[1],p[2]]))(arm(t0+L_*q)); J[f'a{i_}']=sh; J[f'e{i_}']=near_(.375); J[f'h{i_}']=near_(.725); J[f'w{i_}']=(J[f'e{i_}']+J[f'h{i_}'])/2; J[f'm{i_}']=arm(tip); J[f's{i_}']=np.array([s*.024,1.47,sh[2]])
 nk=min(np.arange(1.44,1.62,.01),key=lambda y:(lambda c:np.ptp(min(c,key=lambda q:abs(mid(q)[0]))[:,0]) if c else 9)(cl(y))); tz=lambda y:mid(min(cl(y),key=lambda q:abs(mid(q)[0])))[2]
 J['hips']=np.array([0,hy+.04,tz(hy+.04)]); J['spine']=np.array([0,hy+.095,tz(hy+.095)]); J['chest']=np.array([0,hy+.22,tz(hy+.22)]); J['neck']=np.array([0,nk,tz(nk)]); J['head']=np.array([0,nk+.10,tz(nk)+.02]); J['root']=np.zeros(3)
@@ -83,7 +83,8 @@ def hand(s):
         k=near&(t>tc); e=EU[k[EU].all(1)]; c=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(nU,nU)),directed=False)[1]; ids,n=np.unique(c[k],return_counts=True); C_=[np.where(k&(c==i))[0] for i in ids[n>25]]; C_=[q for q in C_ if t[q].max()>.68*HL and t[q].max()-tc>.18*HL]
         if len(C_)==4: best=(tc,C_); break
     TC=None
-    if not best:      # 小指が 短く 親指と 見分けられない 手：5本 見つけて、向きが いちばん ちがう 1本を 親指と する
+    b0_=best; best=None
+    if 1:      # まず こちらで：5本 見つけて、向きが いちばん ちがう 1本を 親指と する
         def comp_(tc): k=near&(t>tc); e=EU[k[EU].all(1)]; c=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(nU,nU)),directed=False)[1]; ids,n=np.unique(c[k],return_counts=True); return [np.where(k&(c==i))[0] for i in ids[n>18]]
         for tc in np.arange(.40,.80,.01)*HL:
             C5=[q for q in comp_(tc) if t[q].max()-tc>.05*HL]
@@ -99,8 +100,9 @@ def hand(s):
             ax_=[]
             for q in C5: v_=np.linalg.svd(VU[q]-VU[q].mean(0))[2][0]; ax_.append(v_*np.sign(v_@d))
             ax_=np.array(ax_); dv=np.array([np.degrees(np.arccos(np.clip(ax_[i]@nz(np.median(np.delete(ax_,i,0),0)),-1,1))) for i in range(5)]); th_=int(np.argmax(dv)); print('5本から 親指',th_,dv.round(0),'切り口',(np.array(TC5)/HL).round(2)); C_=[q for i,q in enumerate(C5) if i!=th_]; TC={id(q):TC5[i] for i,q in enumerate(C5)}; best=(tc,C_); break
+    best=best or b0_   # 5本に 分かれない時は 長さで
     if not best: print('指が 4本に 分かれない（手は 板の まま）',s); return
-    tc,C_=best; tco=lambda q:TC[id(q)] if TC else tc; cen=np.array([VU[q][t[q]<tco(q)+.012].mean(0) for q in C_]); lat=np.linalg.svd(cen-cen.mean(0))[2][0]; C_=[C_[i] for i in np.argsort(cen@lat)]
+    tc,C_=best; tco=lambda q:TC[id(q)] if TC else tc; cen=np.array([VU[q][t[q]<max(tco(q),t[q].min())+.012].mean(0) for q in C_]); lat=np.linalg.svd(cen-cen.mean(0))[2][0]; C_=[C_[i] for i in np.argsort(cen@lat)]
     # 親指：4本いがいで、手首から 面づたいに 一番 遠い所
     src_=np.where(near&(np.abs(t)<.012))[0]; g0=dijkstra(GR,directed=False,indices=src_,min_only=True); oth=near.copy(); oth[np.concatenate(C_)]=False; oth&=np.isfinite(g0)&(t<.85*HL)&(t>.2*HL); cc=np.mean([VU[q].mean(0) for q in C_],0)
     # 手のひらの 面から はなれた 出っぱり（横の はし）を 親指の 先の 候補に
@@ -115,7 +117,7 @@ def hand(s):
     TP=[band(.058),band(.030),VU[tip]]; JF[1]=[TP[0]+nz(h+d*.03-TP[0])*.030*f,*TP]
     for n,q in enumerate(C_,2):
         tc=tco(q); z=np.linspace(tc,t[q].max(),7); P=[VU[q][(t[q]>=a)&(t[q]<=b)].mean(0) for a,b in zip(z[:-1],z[1:]) if ((t[q]>=a)&(t[q]<=b)).any()]; P=np.array(P); b0=P[0]-nz(P[1]-P[0])*(P[0]@d-h@d-tc+.017*f); P=np.vstack([b0,P,VU[q][np.argmax(t[q])]]); JF[n]=[P[0],polyl(P,.46),polyl(P,.76),P[-1]]
-    print('手',s,'長さ %.3f 分かれ目 %.2f'%(HL,tc/HL),'親指の 先',VU[tip].round(3)); HW[s]=(C_,gt,f,JF,near,t); K=JF[3][0]; J['m'+s]=K
+    print('手',s,'方法','5本' if TC else '長さ','長さ %.3f 分かれ目 %.2f'%(HL,tc/HL),'親指の 先',VU[tip].round(3)); HW[s]=(C_,gt,f,JF,near,t); K=JF[3][0]; J['m'+s]=K
     T_['h'+s]=M_(h,K,JF[2][0]-JF[5][0],G('h'+s),G(f'g{s}31'),G(f'g{s}21')-G(f'g{s}51'))
     for n in range(1,6):
         u0=JF[2][0]-JF[5][0] if n>1 else JF[2][0]-JF[1][1]; u1=G(f'g{s}21')-G(f'g{s}51') if n>1 else G(f'g{s}21')-G(f'g{s}12')
@@ -159,8 +161,10 @@ for s,(C_,gt,f,JF,near,t) in HW.items():
 W=WU[inv]
 if os.path.exists(OUT+'_rb.json'):
     rb=json.load(open(OUT+'_rb.json')); t0=np.array(rb['i']); nm=rb['n']
+    if 'like' in nm:      # 'like'＝帯や ポケットなど：真下の 体と 同じ 動きを 写す（別々に 重みを もらうと 端が 浮く）
+        vs=np.unique(F[:len(t0)][t0==nm.index('like')]); ms=np.setdiff1d(np.unique(F[:len(t0)][t0==0]),vs); dd,ix=cKDTree(V[ms]).query(V[vs],k=4); ww=1/(dd+.002)**2; W[vs]=np.einsum('pk,pkn->pn',ww/ww.sum(1,keepdims=True),W[ms][ix])
     for j,b in enumerate(nm):
-        if b: vs=np.unique(F[:len(t0)][t0==j]); W[vs]=0; W[vs,ID[b]]=1
+        if b and b!='like': vs=np.unique(F[:len(t0)][t0==j]); W[vs]=0; W[vs,ID[b]]=1
 top=np.argsort(-W,1)[:,:4]; tw=np.take_along_axis(W,top,1); tw/=tw.sum(1,keepdims=True); W4=np.zeros_like(W); np.put_along_axis(W4,top,tw,1)
 VB=lbs(V,W4,MM,TT); wi=np.floor(tw*255).astype(int); wi[:,0]+=255-wi.sum(1)
 # ---- 書き出す：点（同じ 場所・同じ UV・同じ 向き は まとめる）
