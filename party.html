@@ -50,7 +50,7 @@ canvas:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <script src="netdb.js"></script>
 <script src="party/voice.js?v=5"></script>
 <script src="netplay.js?v=2" data-game="party" data-fps="30" data-canvas="#gl,#cv"></script>
-<script src="party/g3d.js?v=15"></script>
+<script src="party/g3d.js?v=16"></script>
 <script>
 'use strict';
 /* ================= 基本 ================= */
@@ -3263,7 +3263,7 @@ window.__kk={step,render(){mgHud();render();if(window.G3&&G3.ok)G3.end(1/60)},st
  runMG(key,mode,gs){const t=gs?{mode,groups:gs,players:mode==='1v1'?gs.flat():[0,1,2,3],colors:[C.blue,C.red]}:teamsFor(mode,0);return runMinigame(key,mode,t)},setBoard,get BD(){return BD.id}};
 requestAnimationFrame(frame);
 </script>
-<script src="party/mg.js?v=13"></script>
+<script src="party/mg.js?v=14"></script>
 <script src="party/rounds.js?v=3"></script>
 <script src="party/view.js?v=13"></script>
 <script src="party/boards.js?v=8"></script>
