@@ -1,0 +1,2 @@
+// 難しさ：静かな塔
+export default async({p})=>{await p.evaluate("__k.Sc.choose(__k.run,{})").catch(e=>console.log(e.message.slice(0,200)));await p.waitForTimeout(400);await p.run(10);await p.locator('.asc [data-d="-1"]').click();await p.waitForTimeout(200);await p.run(5);await p.shot('c1');await p.evaluate(()=>{__k.PROF.runs=4;const R=__k.run;R.start([{ch:'igusa',name:''}],0,5);R.G.S.floor=9;R.G.S.ph='over';R.shown='';R.show()});await p.waitForTimeout(300);await p.run(5);await p.shot('c2')}
