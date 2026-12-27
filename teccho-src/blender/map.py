@@ -178,7 +178,7 @@ def shedA():
             LL=(X1-X0+1)/4; q=o+np.array([-LL*k if s<0 else LL*k,0,.012*(k%2)]); u=np.array([-1 if s<0 else 1,0,0.])
             # n = u×v が 外（上）向きに なるように
             if np.cross(u,v)[2]<0: q=q+u*LL; u=-u
-            corr(q,u,v,LL,Ls,'corr',(.62,.6,.58),depth=.028,pitch=.12,flat=.022,nv=5); q2=q+u*LL-np.array([0,0,.035]); corr(q2,-u,v,LL,Ls,'corr',(.5,.48,.47),depth=.028,pitch=.12,flat=.022,nv=5)
+            corr(q,u,v,LL,Ls,'corr',(.62,.6,.58),depth=.028,pitch=.12,flat=.022,nv=5); q2=q+u*LL-np.array([0,0,.085]); corr(q2,-u,v,LL,Ls,'corr',(.5,.48,.47),depth=.028,pitch=.12,flat=.022,nv=5)
     tube([(X0-.55,ym,hr+.28),(X1+.55,ym,hr+.28)],.14,'corr',(.5,.48,.46),10)
     for x in np.linspace(X0+2.6,X1-2.6,5):
         a=np.array([x,Y0+.2,H-.1]); b=np.array([x,Y1-.2,H-.1]); c=np.array([x,ym,hr+.05]); ibeam(a,b,.14,.18,'steel',DK); ibeam(a+z3*.12,c,.14,.18,'steel',DK); ibeam(c,b+z3*.12,.14,.18,'steel',DK); bar(c,(x,ym,H),.08,.08,'steel',DK)
@@ -267,7 +267,7 @@ def shedB():
     n=6; V=np.array([[x1,y0+.5,0],[x1+2.4,y0+.5,0],[x1,y0+.5,1.1]]); A,B=np.meshgrid(np.linspace(0,1,6),np.linspace(5.5,7.9,4)); patch('conc',np.stack([x1+2.55*A,B,1.1*(1-A)+.004],-1),np.stack([x1+2.55*A,B],-1),(1,1,1),0,None,(2.8,2.4)); mesh('conw',[(x1,5.5,0),(x1+2.55,5.5,0),(x1,5.5,1.1)],[[0,1,2]],[(0,0),(2.5,0),(0,1.1)]); ramp((x1+2.6,6.7,0),(x1,6.7,1.1),2.4)
     for x in(9.3,11.3,14.9,16.9): box((x,y0-.07,.75),(.25,.14,.42),'rubber',(.07,.07,.07),.03)
     # ひさし
-    for k in range(3): corr((8.0+k*4.4,5.0,4.28),(1,0,0),(0,math.cos(.09),math.sin(.09)),4.45,3.2,'corr',(.52,.5,.48),depth=.028,pitch=.12,flat=.022,nv=3); corr((12.45+k*4.4,5.0,4.245),(-1,0,0),(0,math.cos(.09),math.sin(.09)),4.45,3.2,'corr',(.45,.43,.42),depth=.028,pitch=.12,flat=.022,nv=3)
+    for k in range(3): corr((8.0+k*4.4,5.0,4.28),(1,0,0),(0,math.cos(.09),math.sin(.09)),4.45,3.2,'corr',(.52,.5,.48),depth=.028,pitch=.12,flat=.022,nv=3); corr((12.45+k*4.4,5.0,4.195),(-1,0,0),(0,math.cos(.09),math.sin(.09)),4.45,3.2,'corr',(.45,.43,.42),depth=.028,pitch=.12,flat=.022,nv=3)
     for x in np.linspace(8.2,21.1,5): ibeam((x,5.0,4.16),(x,8.0,4.43),.08,.12,'steel',DK); seg((x,5.1,4.2),(x,7.98,6.3),.014,'steel',DK,6)
     bar((8.0,5.02,4.18),(21.3,5.02,4.18),.06,.12,'steel',DK)
     PROP.append(('modular_industrial_pipes_01',T(X0-.34,Y0+.7,0),None)) if 0 else None

@@ -1,0 +1,10 @@
+// 面をへらす（見た目のずれ 約1.5mmまで）。使い方：node slim.mjs 置き場 node_modules
+import fs from 'fs';import zlib from 'zlib';import {createRequire} from 'module';const [,,D,N]=process.argv;const {MeshoptSimplifier:M}=await import(N+'/meshoptimizer/index.js');await M.ready;let a=0,b=0;
+for(const f of fs.readdirSync(D).filter(x=>x.endsWith('.gz'))){const r=zlib.gunzipSync(fs.readFileSync(D+'/'+f)),ab=r.buffer.slice(r.byteOffset,r.byteOffset+r.length),jl=new DataView(ab).getUint32(0,true),m=JSON.parse(Buffer.from(ab,4,jl).toString()),B=4+jl;if(m.slim)continue;const out=[];let len=0;const put=u=>{const o=len;const p=(4-u.byteLength%4)%4;out.push(Buffer.from(u.buffer,u.byteOffset,u.byteLength),Buffer.alloc(p));len+=u.byteLength+p;return o};
+ for(const p of m.parts){const q=new Int16Array(ab,B+p.o[0],p.nv*3),P=Float32Array.from(q,v=>v/20000);let I=p.w32?new Uint32Array(ab,B+p.o[5],p.ni):Uint32Array.from(new Uint16Array(ab,B+p.o[5],p.ni));a+=I.length/3;
+  const reg=new Int8Array(ab,B+p.o[4],p.nv*4),nr=new Int8Array(ab,B+p.o[1],p.nv*4),w=new Uint8Array(ab,B+p.o[3],p.nv*4);const at=new Float32Array(p.nv*7);for(let i=0;i<p.nv;i++){for(let j=0;j<3;j++)at[i*7+j]=nr[i*4+j]/127;for(let j=0;j<4;j++){const v=reg[i*4+j]/127;at[i*7+3+j]=Math.max(-.6,Math.min(.6,v))}}
+  const [J]=M.simplifyWithAttributes(I,P,3,at,7,[.25,.25,.25,.5,.5,.5,.5],null,Math.floor(I.length*.22/3)*3,.012,['LockBorder']);
+  const map=new Int32Array(p.nv).fill(-1);let n=0;const K=[];for(const i of J)if(map[i]<0){map[i]=n++;K.push(i)}const pick=(A,s)=>{const R=new A.constructor(n*s);K.forEach((i,k)=>{for(let j=0;j<s;j++)R[k*s+j]=A[i*s+j]});return R};
+  const o=[put(pick(q,3)),put(pick(nr,4)),put(pick(new Uint8Array(ab,B+p.o[2],p.nv*4),4)),put(pick(w,4)),put(pick(reg,4)),put(n<65536?Uint16Array.from(J,i=>map[i]):Uint32Array.from(J,i=>map[i]))];Object.assign(p,{nv:n,ni:J.length,o,w32:n<65536?0:1});b+=J.length/3}
+ m.slim=1;let js=Buffer.from(JSON.stringify(m));js=Buffer.concat([js,Buffer.alloc((4-js.length%4)%4,32)]);const h=Buffer.alloc(4);h.writeUInt32LE(js.length);fs.writeFileSync(D+'/'+f,zlib.gzipSync(Buffer.concat([h,js,...out]),{level:9}))}
+console.log(a|0,'->',b|0)
