@@ -653,13 +653,13 @@ function say(text,o={}){const owner=o.owner??G.talk;DLG={text,n:0,spk:o.spk||'gu
  return until(()=>{const d=DLG;if(!d)return true;if(d.n<d.text.length){if(!auto&&ownerPressed(owner,'a'))d.n=d.text.length;return false}
   if(auto){at+=DT;return at>(o.hold||.85)*G.tempo}return ownerPressed(owner,'a')}).then(()=>{DLG=null})}
 function choose(text,opts,o={}){const owner=o.owner??G.talk;const auto=isAuto(owner);
- DLG={text,n:0,spk:o.spk||'guide',owner,choices:opts,sel:0,dis:o.dis||[],shop:o.shop,cancel:!!o.cancel,need:!auto,res:-1};
+ DLG={text,n:0,spk:o.spk||'guide',owner,choices:opts,sel:0,dis:o.dis||[],shop:o.shop,swap:o.swap,ppl:o.ppl,cancel:!!o.cancel,need:!auto,res:-1};
  const target=auto?clamp(o.cpu?o.cpu():0,0,opts.length-1):0;let at=0,mv=0;
  return until(()=>{const d=DLG;if(d.n<d.text.length){if(!auto&&ownerPressed(owner,'a'))d.n=d.text.length;return false}
   if(auto){at+=DT;if(at<.4*G.tempo)return false;if(d.sel!==target){mv-=DT;if(mv<=0){d.sel+=d.sel<target?1:-1;sfx('blip');mv=.16*G.tempo}return false}if(at>.95*G.tempo){d.res=d.sel;sfx('ok');return true}return false}
   if(ownerRep(owner,'up')||ownerRep(owner,'left')){d.sel=(d.sel-1+opts.length)%opts.length;sfx('blip')}
   if(ownerRep(owner,'down')||ownerRep(owner,'right')){d.sel=(d.sel+1)%opts.length;sfx('blip')}
-  if(ownerPressed(owner,'a')){if(d.dis[d.sel]){sfx('back');return false}sfx('ok');d.res=d.sel;return true}
+  if(ownerPressed(owner,'a')){if(d.dis[d.sel]){sfx('back');d.no=NOW;return false}sfx('ok');d.res=d.sel;return true}
   if(d.cancel&&ownerPressed(owner,'b')){sfx('back');d.res=-1;return true}return false}).then(()=>{const r=DLG?DLG.res:-1;DLG=null;return r})}
 function banner(text,o={}){const b={text,sub:o.sub||'',col:o.col||C.blue,t:0,dur:o.dur||1.3};G.banners.push(b);return wait(b.dur)}
 function mkReel(items){return{items,idx:randi(0,items.length-1),t:.06,left:-1,stopped:false}}
@@ -938,7 +938,7 @@ async function battleEvent(p){STATS.battle++;sfx('fanfare');await banner('バト
  give(top,a1);if(second.length)give(second,a2);
  await say(`1位 ${top.map(i=>pname(P(i))).join('、')} に ${a1}コイン${second.length?`、2位 ${second.map(i=>pname(P(i))).join('、')} に ${a2}コイン`:''}！`,{owner:p.i})}
 async function duelEvent(p){STATS.duel++;sfx('evil');await banner('けっとう！',{col:'#454a5e',dur:1.2});const others=G.players.filter(q=>q!==p);
- const k=await choose('けっとうマス！ だれに 勝負を いどむ？',others.map(q=>`${pname(q)}（${q.coins}コイン）`),{owner:p.i,cpu:()=>{let bi=0;others.forEach((q,i)=>{if(q.coins+q.stars*20>others[bi].coins+others[bi].stars*20)bi=i});return bi}});
+ const k=await choose('けっとうマス！ だれに 勝負を いどむ？',others.map(q=>`${pname(q)}（${q.coins}コイン）`),{owner:p.i,ppl:others.map(q=>q.i),cpu:()=>{let bi=0;others.forEach((q,i)=>{if(q.coins+q.stars*20>others[bi].coins+others[bi].stars*20)bi=i});return bi}});
  const q=others[k];const opts=['コイン 10まい','コイン 20まい','コイン はんぶん'];
  const w=await choose(`${pname(q)}と なにを かける？`,opts,{owner:p.i,cpu:()=>p.coins>=20&&q.coins>=20?1:p.coins>=10?0:2});
  const amt=x=>w===0?Math.min(10,x.coins):w===1?Math.min(20,x.coins):Math.floor(x.coins/2);const ap=amt(p),aq=amt(q);
@@ -984,7 +984,7 @@ async function landEvent(p){const n=NODE(p.node);
   else if(t==='volcano')await eruption(p);else if(t==='coaster')await coasterEvent(p);else if(t==='avalanche')await avalancheEvent(p);else if(t==='quicksand')await quicksandEvent(p);else if(t==='wind')await windEvent(p);else if(t==='cannon')await cannonEvent(p);else if(t==='battle')await battleEvent(p);else if(t==='duel')await duelEvent(p)}}
 const ITEMPOOL=['double','double','double','triple','custom','mini','mini','warp','steal_coin','steal_coin','curse','trap','trap','steal_star','pipe'];
 async function itemSpace(p){const id=pick(ITEMPOOL);sfx('ok');if(p.items.length>=3){
-  const k=await choose(`アイテムマス！ ${ITEMS[id].name}（${ITEMS[id].desc}）を もらえる！ でも もちものが いっぱい。どれと こうかんする？`,p.items.map(x=>ITEMS[x].name+'を すてる').concat(['こうかんしない']),{owner:p.i,cancel:true,cpu:()=>{const val=x=>({steal_star:5,custom:4,triple:3,steal_coin:2,double:1}[x]||0);let w=0;p.items.forEach((x,j)=>{if(val(x)<val(p.items[w]))w=j});return val(id)>val(p.items[w])?w:3}});
+  const k=await choose(`アイテムマス！ でも もちものが いっぱい。${ITEMS[id].name}と どれを こうかんする？`,p.items.map(x=>ITEMS[x].name+'を すてる').concat(['こうかんしない']),{owner:p.i,cancel:true,swap:{id,items:p.items.slice()},cpu:()=>{const val=x=>({steal_star:5,custom:4,triple:3,steal_coin:2,double:1}[x]||0);let w=0;p.items.forEach((x,j)=>{if(val(x)<val(p.items[w]))w=j});return val(id)>val(p.items[w])?w:3}});
   if(k<0||k>=3){await say('こうかんしなかった。',{owner:p.i});return}const old=p.items[k];p.items[k]=id;p.happy=1;await say(`${ITEMS[old].name}を すてて ${ITEMS[id].name}を もらった！`,{owner:p.i,item:id});return}
  p.items.push(id);p.happy=1;await say(`アイテムマス！ ${ITEMS[id].name}を もらった！ ${ITEMS[id].desc}。`,{owner:p.i,item:id})}
 function cpuItemPlan(p){if(!p.items.length)return null;const d=stepsToStar(p.node);const rich=p.coins>=SP();const has=id=>p.items.includes(id);const others=G.players.filter(q=>q!==p);
@@ -998,7 +998,7 @@ function cpuItemPlan(p){if(!p.items.length)return null;const d=stepsToStar(p.nod
  if(has('triple')&&(rich?d>10:Math.random()<.3))return'triple';
  if(has('double')&&(rich?d>6:Math.random()<.3))return'double';
  if(p.items.length>=3)return p.items.find(i=>i!=='warp'&&i!=='steal_star')||null;return null}
-async function pickTarget(p,title,cands,cpuScore){if(cands.length===1)return cands[0];const k=await choose(title,cands.map(q=>`${pname(q)}（★${q.stars} ${q.coins}コイン）`),{owner:p.i,cpu:()=>{let bi=0;cands.forEach((q,i)=>{if(cpuScore(q)>cpuScore(cands[bi]))bi=i});return bi}});return cands[clamp(k,0,cands.length-1)]}
+async function pickTarget(p,title,cands,cpuScore){if(cands.length===1)return cands[0];const k=await choose(title,cands.map(q=>`${pname(q)}（★${q.stars} ${q.coins}コイン）`),{owner:p.i,ppl:cands.map(q=>q.i),cpu:()=>{let bi=0;cands.forEach((q,i)=>{if(cpuScore(q)>cpuScore(cands[bi]))bi=i});return bi}});return cands[clamp(k,0,cands.length-1)]}
 async function useItem(p,id){const k=p.items.indexOf(id);if(k<0)return{count:1};
  const others=G.players.filter(q=>q!==p);
  if(id==='steal_star'&&!others.some(q=>q.stars>0)){await say('スターを 持っている人が いないので 使えないよ。',{owner:p.i});return{count:1}}
@@ -3270,7 +3270,7 @@ requestAnimationFrame(frame);
 <script src="party/show.js?v=3"></script>
 <script src="party/talk.js?v=6"></script>
 <script src="party/audio.js?v=5"></script>
-<script src="party/ui.js?v=10"></script>
+<script src="party/ui.js?v=11"></script>
 <script src="party/rec.js?v=5"></script>
 <script src="party/scr.js?v=5"></script>
 
