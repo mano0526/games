@@ -34,3 +34,6 @@
 ## 避けたいもの（全員 同じ）
 
     cropped body, missing feet, missing legs, bust only, long coat, long skirt, robe, base, pedestal, weapon, bag, text, logo, extra limbs, fused fingers, crossed legs, T-pose, multiple people
+
+## 色の 見本の 絵（Tripo は テクスチャを 付けるのに 画像が いる）
+色なしの 立体に こちらで 色を 塗って、正面と 後ろの 絵を 作る（形が ぴったり 合う）：`paint/seg.py もらった.glb 場所/seg.npz` → `paint/crease.py 場所/seg.npz 場所/cr 32`（部品の 番号の 絵）→ `paint/ref.py` の `S(…)` に 番号を 書く（いまは カイリ用）→ `bash paint/refg.sh 場所 hq 28`。
