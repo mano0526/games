@@ -179,7 +179,7 @@ const SQUID = /* glsl */`
  { float k=1.-smoothstep(uSoak-.12,uSoak+.12,vOP.y+(vn(vW*14.)-.5)*.3); alb=mix(alb,uInkA*1.1,k*.85); gR=mix(gR,.07,k); gEm+=uGlowA*k*.10; }
  alb=mix(alb,uInkB*1.4,uHurt*smoothstep(.62-uHurt*.35,.72-uHurt*.35,vn(vOP*9.+3.))); `;
 const SALMON = /* glsl */`
- /* 自分と カメラの 間に 入った 敵は、自分と 重なる所だけ 透ける */ ${HOLE.replace('.86*','.78*').replace('if((hx','hk=max(hk,smoothstep(1.9,.9,length(hP))*.8*uNr); if((hx')}
+ /* 自分と カメラの 間に 入った 敵は、自分と 重なる所だけ 透ける */ ${HOLE.replace('.86*','.78*').replace('if((hx','hk=max(hk,(smoothstep(1.9,.9,length(hP))*.8+smoothstep(1.35,.8,length(hP))*.25)*uNr); /* カメラが 体の中を 通る時は 全部 消す（点々が 画面いっぱいに 出ていた） */ if((hx')}
  alb=texture2D(uC,vUA).rgb; nr=texture2D(uN,vUA).rgb; vec3 mm=texture2D(uM,vUA).rgb; gNm=vec3((nr.xy*2.-1.)*1.25,1.); gR=mix(nr.b*.62,nr.b,uSc)*.9; gMt=mm.r; gSkin=mm.g; gAO=mm.b*mix(.5,1.,smoothstep(-.7,.5,normalize(vWN).y));
  alb*=mix(vec3(1.),mix(vec3(.75,.95,1.1),vec3(1.2,.8,.72),vIB.x),.6)*mix(.8,1.12,fract(vIB.y)); { /* 大物は 種類ごとに 体の色を 変える（歯・口の中は そのまま） */ float L=dot(alb,vec3(.3,.6,.1)), k=uKC.w*smoothstep(.0,.05,L)*(1.-smoothstep(.45,.7,L)*.5); alb=mix(alb,uKC.rgb*(L*1.5+.012),k); } if(vIB.y<1.) alb*=vec3(.78,.84,.80); /* 大物の 模様は Blender の絵に かいてある（1より 上は 大物、9台は 金のシャケ） */ { float s=smoothstep(.55,.75,vn(vOP*6.+vIB.x*30.)); alb=mix(alb,vec3(.14,.05,.02),s*.4); gR=mix(gR,.7,s*.5); }
 #ifdef GOLD
