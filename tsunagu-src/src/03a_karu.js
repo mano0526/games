@@ -9,4 +9,8 @@ const Karu = {
     const k = 'shadowmap_pars_fragment', s = C[k], a = s.indexOf('shadow = (', s.indexOf('SHADOWMAP_TYPE_PCF_SOFT')), b = s.indexOf('#elif', a); if (a < 0 || b < 0) console.warn('karu shadow'); else C[k] = s.slice(0, a) + 'shadow=mix(mix(texture2DCompare(shadowMap,uv,shadowCoord.z),texture2DCompare(shadowMap,uv+vec2(dx,0.),shadowCoord.z),f.x),mix(texture2DCompare(shadowMap,uv+vec2(0.,dy),shadowCoord.z),texture2DCompare(shadowMap,uv+texelSize,shadowCoord.z),f.x),f.y);\n' + s.slice(b);
   },
 };
-Karu.init();
+// 消えて いる 灯りと、とどかない 所の 灯りの 計算を とばす（どの 機械でも。絵は 1点も 変わらない）。前は 昼でも 灯り 4つぶんを 画面の 全部の 点で 計算して いた
+Karu.akari = () => { const C = T.ShaderChunk, k = 'lights_fragment_begin', s = C[k], a = s.indexOf('getPointLightInfo( pointLight'), e = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );', b = s.indexOf(e, a); if (a < 0 || b < 0) { console.warn('karu akari'); return; } C[k] = s.slice(0, a) + 'if(pointLight.color.r+pointLight.color.g+pointLight.color.b>0.&&(pointLight.distance<=0.||distance(pointLight.position,geometryPosition)<pointLight.distance)){\n' + s.slice(a, b + e.length) + '}' + s.slice(b + e.length); };
+// 面の 向きが 0 に なっても 計算が こわれない ように（こわれた 1点が にじみで 広がり、白や 黒の かたまりに なる）
+{ const C = T.ShaderChunk, k = 'normal_fragment_begin', a = 'vec3 normal = normalize( vNormal );'; if (!C[k].includes(a)) console.warn('karu normal'); C[k] = C[k].replace(a, 'vec3 normal=normalize(vNormal+vec3(0.,0.,1e-6));'); }
+Karu.init(); Karu.akari();
