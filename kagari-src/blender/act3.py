@@ -58,14 +58,14 @@ for x,w,h in AR:arch(x,w,h,SY,ST,.95,.4,9);rail(x-w/2,x+w/2,SY+.35)
 if V=='b':
     for x in(-3.3,3.3,-6.4,6.4):pillar(x,4.5,.5,8,ST)
     for s in(-1,1):gear(s*5.0,4.7,3.4,1.75,30,GD,.1*s);gear(s*6.9,4.85,1.6,1.15,20,BZ,.2);gear(s*3.95,4.9,1.4,.8,14,BZ,.1)
-    bell(0,3.9,4.55,1.35)
-    B=[(0,3.9,6.95)]
+    bell(0,4.4,2.7,1.12)
+    B=[(0,4.4,4.85)]
 else:
     for x in(-2.0,2.0):pillar(x,4.75,.36,7.6,ST)
     for x in(-6.5,6.5):pillar(x,3.7,.5,7.6,ST)
     gear(6.6,4.9,3.3,1.5,26,GD,.1);gear(5.1,5.05,1.35,.95,17,BZ,.25);gear(7.6,4.4,1.1,.8,14,GD,.05);gear(-7.1,4.7,2.5,1.3,22,BZ,.3);gear(-5.95,4.95,.95,.72,13,GD,.0)
     cyl((6.6,3.9,3.3),(6.6,5.6,3.3),.09,IR);cyl((5.1,4.2,1.35),(5.1,5.6,1.35),.07,IR)
-    bell(-1.0,3.2,4.35,1.0);bell(3.35,3.5,4.75,.66);bell(-4.6,3.0,4.95,.58);B=[(-1.0,3.2,6.3),(3.35,3.5,6.03),(-4.6,3.0,6.12)]
+    bell(0,4.7,2.75,.86);bell(4.0,4.8,3.55,.5);bell(-4.0,4.8,3.4,.54);B=[(0,4.7,4.4),(4.0,4.8,4.5),(-4.0,4.8,4.45)]
 # 梁（はり）
 for y in(3.2,1.2,-1):block(0,y,7.05,22,.42,.46,DK,bev=.04,seg=3,j=.02)
 for x in(-7,-3.5,0,3.5,7):block(x,2.6,7.5,.34,9,.36,DK,bev=.03,seg=3,j=.015)
@@ -79,7 +79,7 @@ def rope(x,y,z0,z1,sw=.05):
         for i in range(n):t=i/(n-1);a=t*(z1-z0)*17+k*2.094;s.points[i].co=(x+math.cos(a)*.022+math.sin(t*3.1)*sw,y+math.sin(a)*.022,z1+(z0-z1)*t,1)
     o=bpy.data.objects.new('r',c);S.collection.objects.link(o)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=.075);o=bpy.context.object;o.location=(x,y,z0);o.data.materials.append(RP)
-for x,y,z,s in((-1.55,3.1,1.7,.10),(3.0,3.2,2.1,-.06),(-4.9,2.8,2.3,.05),(5.9,2.4,1.5,.08)):rope(x if V!='b' else x*1.5,y,z,7,s)
+for x,y,z,s in((-1.55,3.1,1.7,.10),(3.0,3.2,2.1,-.06),(-4.9,2.8,2.3,.05),(5.9,2.4,1.5,.08)):rope((x if V!='b' else x*1.5)+(.9 if x<0 and x>-2 else 0),y,z,7,s)
 def ph(n,loc,s=1,rot=0,only=None):return model(n,loc,s,rot,only,('Sphere',))
 LN=((-2.0,4.15,2.75),(2.0,4.15,2.75),(-6.5,3.0,2.5),(6.5,3.0,2.5)) if V!='b' else ((-3.3,3.75,2.8),(3.3,3.75,2.8),(-6.4,3.75,2.6),(6.4,3.75,2.6))
 for x,y,z in LN:torch(x,y,z,120,c=(1,.50,.18))
@@ -94,5 +94,5 @@ for o in S.collection.objects:
     if o.type=='LIGHT':o.visible_glossy=o.data.type=='AREA' or o.data.type=='POINT'
 def sky(t,bg):
     N=t.nodes.new;L=t.links.new;e=N('ShaderNodeTexEnvironment');e.image=bpy.data.images.load(PH+'/h/k07.hdr');c=N('ShaderNodeTexCoord');m=N('ShaderNodeMapping');m.inputs['Rotation'].default_value=(math.radians(26),0,math.radians(-112))
-    L(c.outputs['Generated'],m.inputs[0]);L(m.outputs[0],e.inputs[0]);mx=N('ShaderNodeMix');mx.data_type='RGBA';mx.blend_type='MULTIPLY';mx.inputs[0].default_value=1;L(e.outputs[0],mx.inputs[6]);g=float(os.environ.get('SKY','.55'));mx.inputs[7].default_value=(.50*g,.52*g,1.0*g,1);L(mx.outputs[2],bg.inputs[0])
+    L(c.outputs['Generated'],m.inputs[0]);L(m.outputs[0],e.inputs[0]);mx=N('ShaderNodeMix');mx.data_type='RGBA';mx.blend_type='MULTIPLY';mx.inputs[0].default_value=1;L(e.outputs[0],mx.inputs[6]);g=float(os.environ.get('SKY','.30'));mx.inputs[7].default_value=(.42*g,.54*g,1.0*g,1);L(mx.outputs[2],bg.inputs[0])
 cam();render('a3'+V,sky=sky)

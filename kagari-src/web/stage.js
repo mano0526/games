@@ -1,14 +1,15 @@
 // 舞台：人と敵の姿・動き・火花・カメラ。決まりは知らない
 import {GL,SW,SH,FEET,fxAtlas} from './gl.js';import {rig} from '../art/rig.js';import {HERO} from './heroes.js';import {FOES} from './foeart.js';import {E} from './foes.js';import {LOOK} from './look.js';
 const A='kagari/a/';const lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));const eio=t=>t<.5?2*t*t:1-2*(1-t)*(1-t),eo=t=>1-Math.pow(1-t,3),ei=t=>t*t*t;const hx=c=>[1,3,5].map(i=>Math.pow(parseInt(c.slice(i,i+2),16)/255,1.6)*1.6);
+export const BIG=1.16; // 役者の大きさ（まとめて）
 export const img=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>i.decode?i.decode().then(()=>r(i),()=>r(i)):r(i);i.onerror=()=>j(Error('絵が読めません：'+u));i.src=u});
 export const ST=globalThis.__st={T:0,act:{},P:[],back:[],cam:{x:0,y:0,z:1},ct:{x:0,y:0,z:1},shk:0,stop:0,dim:1,dimT:1,torch:[],fl:[0,0,0,0],hurt:0,q:1,ex:1,mouse:[0,0],slow:1,
  async init(cv){this.gl=new GL(cv);this.gl.cam=this.cam;this.gl.T.fx=this.gl.tex(fxAtlas(),{mip:1});this.meta=await(await fetch(A+'parts.json')).json();this.tx={};this.bgs={}},
  async load(ids){await Promise.all(ids.map(async id=>{if(this.tx[id]||!this.meta[id])return;this.tx[id]={meta:this.meta[id],t:null};const im=await img(A+id+'.webp');this.tx[id].t=this.gl.tex(im,{pm:1,mip:1})}))},
  async bg(n){if(!this.bgs[n]){const b='kagari/bg/'+n;const[f,e,d,j]=await Promise.all([img(b+'_f.webp'),img(b+'_e.webp'),img(b+'_d.webp'),fetch(b+'.json').then(r=>r.json())]);this.bgs[n]={f:this.gl.tex(f),e:this.gl.tex(e),d:this.gl.tex(d),j}}const B=this.bgs[n];this.B=B;this.look=LOOK[n];this.torch=B.j.torch.map((t,i)=>({x:t[0],y:1-t[1],s:t[2],f:1,ph:i*3.7+1,sz:(this.look.fs||54)*(t[3]??1)}));this.tcol=hx('#ffb060')},
  // ---- 役者 ----
- hero(k,ch,x,o={}){const H=HERO[ch];const a={k,ch,H,hero:1,x,x0:x,y:FEET,s:(H.z||.5)*(o.s||1),flip:!!o.flip,ex:'n',pose:{...H.REST},an:null,t:Math.random()*5,sw:0,swv:0,px:x,a:1,w:0,h:0,dn:0,A:this.tx[ch],hw:120};this.act[k]=a;return a},
- foe(k,id,x,o={}){const F=FOES[id],z=(F.z||.5)*(o.s||1);const a={k,id,F,x,x0:x,y:FEET,s:z,t:Math.random()*6,k_:0,h:0,ch:0,a:o.in?0:1,w:0,A:this.tx[F.art||id],hw:F.w*z/2,H_:F.h*z,fm:0,sl:0,in:o.in?0:null};this.act[k]=a;return a},
+ hero(k,ch,x,o={}){const H=HERO[ch];const a={k,ch,H,hero:1,x,x0:x,y:FEET,s:(H.z||.5)*BIG*(o.s||1),flip:!!o.flip,ex:'n',pose:{...H.REST},an:null,t:Math.random()*5,sw:0,swv:0,px:x,a:1,w:0,h:0,dn:0,A:this.tx[ch],hw:120};this.act[k]=a;return a},
+ foe(k,id,x,o={}){const F=FOES[id],z=(F.z||.5)*(F.boss?1:BIG)*(o.s||1);const a={k,id,F,x,x0:x,y:FEET,s:z,t:Math.random()*6,k_:0,h:0,ch:0,a:o.in?0:1,w:0,A:this.tx[F.art||id],hw:F.w*z/2,H_:F.h*z,fm:0,sl:0,in:o.in?0:null};this.act[k]=a;return a},
  top(k){const a=this.act[k];if(!a)return[0,0];return a.hero?[a.x,a.y-1010*a.s]:[a.x,a.y-a.F.h*a.s]},
  mid(k){const a=this.act[k];if(!a)return[SW/2,700];return a.hero?[a.x+10,a.y-520*a.s]:[a.x-(a.F.cx||0)*a.s,a.y-(a.F.my||a.F.h*.5)*a.s]},
  scr(x,y){const c=this.cam;return[(x-1280)*c.z+1280-c.x*2560*c.z,(y-749)*c.z+749-c.y*1440*c.z]},
