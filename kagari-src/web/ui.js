@@ -21,7 +21,7 @@ export const cardEl=(c,o,p)=>el(cardHTML(c,o),p);
 export function cardTips(id,up){const s=new Set(),tx=text(id,up);for(const m of tx.matchAll(/data-k="(\w+)"/g))s.add(m[1]);const L=[];for(const k of s){if(SX[k])L.push([ic('u_'+k,30),SX[k].n,SX[k].tx]);else if(KW[k])L.push(['',KW[k][0],KW[k][1]])}for(const f of C[id].fx)if(f[0]==='add'&&C[f[1]])L.push(['',C[f[1]].n,text(f[1],0).replace(/<br>/g,' ')]);return L.slice(0,5)}
 // ---- 吹き出し ----
 let tip,tipT=null;
-export function showTip(x,y,L,side){if(!tip)tip=el('<div id="tip"></div>',$('#w'));tip.innerHTML=L.map(([i,n,t])=>`<div class="tp">${n?`<b>${i||''}${n}</b>`:''}<p>${t}</p></div>`).join('');tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;let X=side==='l'?x-w-14:side==='c'?x-w/2:x+14;if(X+w>1910)X=x-w-14;if(X<10)X=Math.min(1910-w,x+14);if(X<10)X=10;const Y=Math.max(10,Math.min(1070-h,y));tip.style.left=X+'px';tip.style.top=Y+'px'}
+export function showTip(x,y,L,side){if(!tip)tip=el('<div id="tip"></div>',$('#w'));tip.innerHTML=L.map(([i,n,t])=>`<div class="tpb">${n?`<b>${i||''}${n}</b>`:''}<p>${t}</p></div>`).join('');tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;let X=side==='l'?x-w-14:side==='c'?x-w/2:x+14;if(X+w>1910)X=x-w-14;if(X<10)X=Math.min(1910-w,x+14);if(X<10)X=10;const Y=Math.max(10,Math.min(1070-h,y));tip.style.left=X+'px';tip.style.top=Y+'px'}
 export function hideTip(){if(tip)tip.style.display='none';tipT=null}
 const TIPF={relic:id=>[[ic('r_'+id,34),R[id].n,R[id].tx]],pot:id=>[[ic('p_'+id,34),PO[id].n,PO[id].tx]],st:(k,n)=>[[ic('u_'+k,30),SX[k].n+(n?' '+n:''),SX[k].tx]],kw:k=>[['',KW[k][0],KW[k][1]]],tx:(...a)=>[['',a[0],a.slice(1).join('|')]]};
 export const tipOf=s=>{const[k,...a]=s.split('|');return TIPF[k](...a)};
