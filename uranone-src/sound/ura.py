@@ -9,6 +9,20 @@ def yure(s,P):   # 小節ごとの 大きさの 流れ：[(小節, 倍率)…]�
     xs=np.array([a*s.bpb*s.sp*SR for a,_ in P]); ys=np.array([b for _,b in P])
     for k in s.B:
         f0_=s.B[k]['fx']; s.B[k]['fx']=(lambda x,f=f0_:(f(x) if f else x)*np.interp(np.arange(len(x)),xs,ys)[:,None])
+def nuke(s,L,dep=.5,d=.11,up_=1.25):   # 太鼓が ぬけて 聞こえる：太鼓の 瞬間だけ のびる 音を ひっこめる（まぜる 前に。盛り上がる 所で 太鼓が うもれていた）
+    H=[]; p0=s.put
+    def put(k,x,sec,g=1.):
+        if k in('kd','sn') and g>.45: H.append(sec)
+        p0(k,x,sec,g)
+    s.put=put
+    for k in('kd','sn'): s.B[k]['g']*=up_
+    def f(x):
+        g=np.ones(len(x)); n=int(d*SR); c=1-dep*(1-np.linspace(0,1,n))**1.3
+        for h in H:
+            i=max(0,int(h*SR)); q=min(n,len(g)-i)
+            if q>0: g[i:i+q]=np.minimum(g[i:i+q],c[:q])
+        return x*g[:,None]
+    for k in L: s.B[k]['fx']=f
 def tr(ch,n):   # 和音を 上げる
     r=[]
     for c in ch: r.append('~'.join('/'.join((lambda g:NN[(NM[g[1]]+n)%12]+g[2])(re.match(r'([A-G][#b]?)(.*)$',p)) for p in q.split('/')) for q in c.split('~')))
@@ -30,6 +44,7 @@ def han(s,a,n,k='kd',q='sn'):   # 半分の きざみ（重い）
 def hidden(o):   # 忘れもの番『かえさない』：がらくたの 遊園地。オルゴールが まわりだし、割れた 太鼓で 走る。まん中は 重い 行進
     s=Song('hidden',174,64); buses(s,'a',dict(kd=dict(g=.95),sn=dict(g=.8,rv='room',rg=.16),hh=dict(g=.42,rv='room',rg=.1,p=.2),bs=dict(g=.8),ac=dict(g=.62,rv='room',rg=.15,p=-.3,w=1),gt=dict(g=.62,rv='room',rg=.12,w=1.2),pd=dict(g=.5,rv='big',rg=.4,w=1.2),tk=dict(g=.5,rv='room',rg=.25,p=.35)))
     buses(s,'b',dict(mb=dict(g=.9,rv='hall',rg=.45,dl=.75,dg=.2,p=.15),pn=dict(g=.95,rv='room',rg=.2,p=-.1),cv=dict(g=.6,rv='room',rg=.15,p=.3),st=dict(g=.85,rv='hall',rg=.32,w=1),br=dict(g=.8,rv='hall',rg=.25,p=.1),ch=dict(g=.7,rv='big',rg=.4,w=1.2),cr=dict(g=.42,rv='hall',rg=.25)))
+    nuke(s,('st','br','ch','pd','gt','pn'))
     A=bars('Am Am F E7 Am Am Dm~E7 Am'); B=bars('FM7 G Am Am FM7 G C E7'); C=bars('Am Am Bb Bb F F E7 E7'); A2,B2=tr(A,2),tr(B,2)
     a='5 5|0 8|_ 7#|8 5|10 _|9 8|_ 5|0|6 6|0 8|_ 7|8 6|7# _|9 7#|5 _|0 4#|5 5|0 8|_ 7#|8 5|10 _|12 10|_ 8|0|11 _|10 9|7# 9|_ 11|8 5|3 5|8 _|0'
     b='10|_ 8|_ 10|12|11|_ 9|_ 7|9|8|_|_ 5|8 9|10|_|9 8|7 8|6|_ 8|_ 10|13|12|_ 11|_ 9|11|10|_|_ 12|_|11|9|7#|_'
@@ -51,16 +66,17 @@ def hidden(o):   # 忘れもの番『かえさない』：がらくたの 遊園
     for r in range(4):
         d_=[0,1,-4,-5][r]
         for t_,z,l in((0,45,1.5),(1.5,45,.5),(2,46,1),(3,45,.5),(3.5,45,.5),(4,48,1.5),(5.5,47,.5),(6,46,1),(7,44,1)): s.n('gt',I.gt,128+r*8+t_,z+d_-(12 if z+d_>50 else 0),l*.9,.95,.04); s.n('bs',I.reese,128+r*8+t_,z+d_-12,l*.9,.8,.04)
-    s.mel('ch',I.choir,128,Q('A3','min','8|_|_|_|7#|_|_|_|9b|_|_|_|8|_|9b|_|10|_|_|_|8|_|6|_|7#|_|_|_|9|_|11|_',32),1.,rel=.3); s.mel('cv',I.clav,128,[e for e in Q('A4','min','0|0|5 5|0 8|_|0|0|0|0|0|5 5|0 9b|_|0|0|0|0|0|5 5|0 10|_|0|0|0|0|0|7# 7#|0 11|0|0|0|0',32)],.9)
+    s.mel('ch',I.choir,128,Q('A3','min','8|_|_|_|10|_|8|_|9b|_|_|_|11b|_|9b|_|6|_|8|_|7#|_|6|_|5|_|_|_|7|_|9|11',32),1.,rel=.3); s.mel('cv',I.clav,128,[e for e in Q('A4','min','0|0|5 5|0 8|_|0|0|0|0|0|6 6|0 9b|_|0|0|0|0|0|8 8|0 10|_|0|0|0|0|0|5 5|0 7|0|0|0|0',32)],.9)
     # 息を のむ：こわれた オルゴールと 心臓の 音 → たたみかけ
     s.mel('mb',I.mbox,160,Q('A5','min','3|5|8|_|7|5|6|_|4|6|5|3|2|_|_|_',16),.8,ring=True); s.mel('mb',Det(I.mbox,45),160.5,Q('A4','min','3|5|8|_|7|5|6|_|4|6|5|3|2|_|_|_',16),.5,ring=True); hit(s,'kd',KICK(44,80,9,.1),'x x|0|0|0',160,4,.8); pads(s,'pd',I.dpad,['Am','F','Dm','E7'],45,60,3,.6,160,.8)
     roll(s,'sn',176); bs(s,'bs',I.bass,['A','Bb','C','C#'],'0 0|0 0|0 0|0 0',1,.85,176,.3); s.mel('st',I.vlnt,176,[(69,4),(70,4),(72,4),(73,4)],.9,rel=.1); s.mel('br',I.tb,176,[(57,4),(58,4),(60,4),(61,4)],.8,rel=.1)
     dan(s,[(252,'C#m'),(252.75,'F#7')],I.tps,'br',1.,.35); s.mel('mb',I.mbox,253.5,[(88,.5),(85,1),(76,1)],.8,ring=True)   # ダン ダン。…カラン
-    crs(s,(32,64,96,128,192,224),1.); sws(s,(28,92,188)); yure(s,[(0,.62),(4,.62),(7.9,.85),(8,1.),(31.9,1.),(32,1.08),(39.9,1.05),(40,.62),(44,.6),(47.9,1.05),(48,1.06),(64,1.1)]); return s.render(o,-15)
+    crs(s,(32,64,96,128,192,224),1.); sws(s,(28,92,188)); yure(s,[(0,.62),(4,.62),(7.9,.85),(8,1.),(31.9,1.),(32,1.08),(39.9,1.05),(40,.62),(44,.6),(47.9,1.05),(48,.98),(56,.95),(64,.95)]); return s.render(o,-15)
 
 def limit(o):   # シメキリ『あと 五分』：四つ打ちの 電子の 曲。止まる・走る・8小節ごとに 半音ずつ 上がって せまる
     s=Song('limit',186,64); H=[]; buses(s,'a',dict(kd=dict(g=.98),sn=dict(g=.72,rv='plate',rg=.18),hh=dict(g=.45,p=.15),ty=dict(g=.6,rv='room',rg=.15,p=.35),tk=dict(g=.55,p=-.35,rv='room',rg=.2),ac=dict(g=.6,rv='room',rg=.08,dl=.75,dg=.18),sb=dict(g=.85),pd=dict(g=.42,rv='hall',rg=.3,w=1.3)))
     buses(s,'b',dict(pn=dict(g=.92,rv='plate',rg=.22,w=1),sq=dict(g=.5,rv='plate',rg=.25,dl=.75,dg=.3,p=-.2),ld=dict(g=.66,rv='plate',rg=.22,dl=.75,dg=.22),st=dict(g=.72,rv='hall',rg=.3,w=1),bl=dict(g=.55,rv='hall',rg=.4),cr=dict(g=.42,rv='hall',rg=.2)))
+    nuke(s,('st','pn','sq','ld'),.35)
     P=bars('Bm Bm G A Bm Bm Em F#7'); V=bars('G A Bm D G A F#7 F#7'); R_=bars('GM7 F#m7 Em7 D GM7 F#m7 Em7 F#7')
     BELL=ONE('Percussion/Triangle3-HitM_v1_rr1_Sum.wav' if os.path.exists(f'{VS}/Percussion/Triangle3-HitM_v1_rr1_Sum.wav') else 'Percussion/temp/Triangle3-HitM_v1_rr1_Sum.wav',1.,1.3,.6); TY=['x 0 x x|0 x 0 x|x x 0 x|0 x x 0','x x x 0|x 0 x x|0 x x x|x x 0 0']
     seq=[0,0,12,0,0,3,0,12,0,0,7,0,10,0,12,7]
@@ -91,12 +107,13 @@ def limit(o):   # シメキリ『あと 五分』：四つ打ちの 電子の �
     crs(s,(32,64,96,128,192,224),.9); sws(s,(28,92,188),4)
     for k in('pd','ac'): s.B[k]['fx']=lambda x:s.side(x,H,.2,.65)
     f_=s.B['ld']; 
-    for k in('ld','sq','st','pn'): g_=s.B[k]['fx']; s.B[k]['fx']=(lambda x,g_=g_:_gate(s,g_(x) if g_ else x,[(253.6,256)]))
-    yure(s,[(0,.6),(8,.78),(15,.95),(16,1.),(31.9,1.),(32,.78),(39.9,.74),(40,.6),(44,.6),(47,1.),(48,1.),(56,1.06),(64,1.06)]); return s.render(o,-14.8)
+    for k in('ld','sq','st','pn'): g_=s.B[k]['fx']; s.B[k]['fx']=(lambda x,g_=g_:gate(s,[(253.6,256)])(g_(x) if g_ else x))
+    mix(s,1.35); yure(s,[(0,1.7),(7,1.7),(8,1.),(15,1.),(16,1.),(31.9,1.),(32,.85),(39.9,.85),(40,1.7),(43.9,1.5),(44,1.),(47,1.),(48,1.),(56,1.06),(64,1.06)]); return s.render(o,-14.8)
 
 def maigo(o):   # 迷子の お知らせ『ぴんぽんぱんぽん』：明るい 園内放送が、とつぜん 切れて 暗い 館内に かわる。さいごは ふたつが 重なる
     s=Song('maigo',182,64); buses(s,'a',dict(kd=dict(g=.95),sn=dict(g=.8,rv='room',rg=.15),hh=dict(g=.42,p=.2),bs=dict(g=.82),pd=dict(g=.5,rv='hall',rg=.3,w=1.1),ar=dict(g=.45,rv='plate',rg=.2,p=.3,w=1),gt=dict(g=.66,rv='room',rg=.12,w=1.2)))
     buses(s,'b',dict(gl=dict(g=.7,rv='hall',rg=.35,p=-.2),sq=dict(g=.55,rv='plate',rg=.22,dl=.75,dg=.18),st=dict(g=.75,rv='hall',rg=.28,w=1),fl=dict(g=.7,rv='room',rg=.25,p=.25),mb=dict(g=.9,rv='hall',rg=.5),ch=dict(g=.75,rv='big',rg=.4,w=1.2),cr=dict(g=.4,rv='hall',rg=.2)))
+    nuke(s,('st','sq','ch','pd','gt','gl'))
     A=bars('A F#m D E A F#m D~E A'); B=bars('D E C#m F#m Bm E A A'); K_=bars('Am F Dm E7'); 
     a='5 5|0 6|5 3|0 1|3 3|0 5|3 1|0|6 6|0 8|6 4|0 6|7 7|0 9|7 5|0|5 5|0 6|5 3|0 5|8 8|0 10|8 6|0|6 8|_ 4|7 9|_ 5|8|3 5|8|0'
     b='8|_ 6|4 6|8|9|_ 7|5 7|9|10|_ 9|7 5|_|8|_ 6|3 _|0|6|_ 8|11|9|7|_ 9|12|11|10 _|_ 9|8|_|_|0|5 6|7 _'
@@ -109,7 +126,7 @@ def maigo(o):   # 迷子の お知らせ『ぴんぽんぱんぽん』：明る�
         for i in range(n):
             c=tr(K_,k)[i%4]; z=low(c,1); z=z-12 if z>40 else z
             for t_,d_,l in((0,0,1.5),(1.5,0,.5),(2.5,1,.5),(3,0,1)): s.n('gt',I.gt,(q+i)*4+t_,z+12+d_,l*.9,.95,.04); s.n('bs',I.reese,(q+i)*4+t_,z+d_,l*.9,.85,.04)
-        for i in range(0,n,4): s.mel('ch',I.choir,(q+i)*4,Q('A3','min','8|_|_|7|6|_|_|5|6|_|_|8|7#|_|9|11',16,k),1.,rel=.3); s.mel('gl',Det(I.gl,-60),(q+i)*4+2,Q('A5','maj',Pp+'|0|0|0|0',8,k),.8,ring=True)
+        for i in range(0,n,4): s.mel('ch',I.choir,(q+i)*4,Q('A3','min','8|_|_|7|6|_|_|8|6|_|_|8|7#|_|9|11',16,k),1.,rel=.3); s.mel('gl',Det(I.gl,-60),(q+i)*4+2,Q('A5','maj',Pp+'|0|0|0|0',8,k),.8,ring=True)
     s.mel('gl',I.gl,0,Q('A5','maj',Pp+'|_|0|0|0',8),1.,ring=True); s.mel('gl',I.gl,8,Q('A5','maj','1|3|5|8|_|0|0|0',8),1.,ring=True); pads(s,'pd',I.pad,['A','A','E','E'],57,73,4,.5,0,.6); hit(s,'sn',d_clap,'x|x|x x|x',12,1,1.)
     pop(4,A,8,a); yami(12,4); pop(16,B,8,b,t=1); yami(24,4); pop(28,A,8,a,t=2)
     # だれも いない 館内
@@ -121,11 +138,12 @@ def maigo(o):   # 迷子の お知らせ『ぴんぽんぱんぽん』：明る�
     pop(56,tr(B[:7],3)+tr(B[7:],3),7,b,'C5',2); s.mel('st',I.tp,224,Q('C5','maj',b,32),.75,rel=.1)
     s.mel('gl',I.gl,252,Q('C6','maj','3|1|-3|1',4),1.,ring=True)
     crs(s,(16,64,112,192,224),1.); [s.put('cr',GONG(),s.t(b),.5) for b in(48,96)]; sws(s,(188,),4)
-    yure(s,[(0,.65),(3.9,.7),(4,.92),(11.9,.92),(12,1.12),(15.9,1.12),(16,.95),(23.9,.95),(24,1.12),(27.9,1.12),(28,1.),(35.9,1.),(36,.6),(44,.62),(47.9,1.),(48,1.08),(64,1.08)]); return s.render(o,-14.8)
+    yure(s,[(0,1.2),(3.9,1.1),(4,.92),(11.9,.92),(12,1.12),(15.9,1.12),(16,.95),(23.9,.95),(24,1.12),(27.9,1.12),(28,1.),(35.9,1.),(36,.6),(44,.62),(47.9,1.),(48,1.),(56,.88),(64,.88)]); return s.render(o,-14.8)
 
 def jusan(o):   # 十三時『ない はずの 時間』：1小節 13拍。かぞえる 時計 → 13拍の 機械 → 教会 → 走る ピアノ → 全員で 同じ 節を 打つ
     s=Song('jusan',188,24,13); buses(s,'a',dict(kd=dict(g=1.),sn=dict(g=.9,rv='room',rg=.2),cy=dict(g=.45,rv='room',rg=.12,w=1),gt=dict(g=.8,rv='room',rg=.1,w=1.2),bs=dict(g=.8),tk=dict(g=.65,rv='room',rg=.25,p=.3),pd=dict(g=.6,rv='big',rg=.4,w=1.2)))
     buses(s,'b',dict(og=dict(g=.8,rv='hall',rg=.3,w=1),gs=dict(g=.78,rv='plate',rg=.22,dl=.75,dg=.2),pn=dict(g=.95,rv='room',rg=.2),ch=dict(g=.75,rv='big',rg=.4,w=1.2),bl=dict(g=.85,rv='big',rg=.5),br=dict(g=.8,rv='hall',rg=.25),cr=dict(g=.45,rv='hall',rg=.25)))
+    nuke(s,('og','gs','ch','br','gt','pd'),.6,.13,1.35)
     RF='0 _ 0m 0m|0m 0m 3 _|0m 0m 5 _|3 _ 0 _|0 _ 0m 0m|0m 0m 3 _|0m 0m 6 _|5 _ 3 _|0 _ 0m 0m|7 _ 0m 0m|8 _ 0m 0m|7 _ 5 _|3 _ 2 _'
     def riff(a,L,v=.9,mu=0):
         for i,h_ in enumerate(L):
@@ -154,11 +172,12 @@ def jusan(o):   # 十三時『ない はずの 時間』：1小節 13拍。か�
             t_=(18+i)*13+b; s.n('gt',I.gt,t_,36+z,.45,1.,.03); s.n('bs',I.bass,t_,36+z,.45,.95,.03); s.n('br',I.tbs,t_,48+z,.4,1.,.05); s.n('br',I.tps,t_,60+z,.4,1.,.05); s.n('pn',I.pno,t_,72+z,.4,.9,.06); hit(s,'kd',KICK(52,190,12,.9),'x',t_); hit(s,'sn',SN,'x',t_,1,.8)
     # 20-24：2つ 上の 調で ぜんぶ
     dr(20,4,1); riff(20,[2,2,-2,-3]); X2=Q('C5','min',a,52,2); s.mel('og',I.org,260,X2,1.,leg=.85,rel=.06); s.mel('gs',I.gs,260,X2,1.,leg=.97,rel=.05); s.mel('ch',I.choir,260,X2,.9,rel=.15); s.mel('br',I.tp,260,X2,.7,rel=.1)
-    crs(s,(52,104,156,234,260),1.); sws(s,(152,230),4); s.put('cr',GONG(),s.t(156),.5); yure(s,[(0,.6),(3,.7),(4,.98),(12,1.),(12.01,.72),(16,.75),(18,.95),(18.01,1.1),(24,1.08)]); return s.render(o,-14.8)
+    crs(s,(52,104,156,234,260),1.); sws(s,(152,230),4); s.put('cr',GONG(),s.t(156),.5); yure(s,[(0,1.5),(2,1.6),(3,1.1),(4,.98),(12,.95),(12.01,.72),(16,.95),(18,1.05),(18.01,.98),(20,.84),(24,.84)]); return s.render(o,-14.8)
 
 def encore(o):   # アンコール『もう いっかい』：手拍子で よび出す。五つの 章の 戦いを 早がわり → うその おわり → しずかな ピアノ → 客席ごと 帰ってくる
     s=Song('encore',194,80); H=[]; buses(s,'a',dict(kd=dict(g=.95),sn=dict(g=.8,rv='room',rg=.18),hh=dict(g=.45,rv='room',rg=.1,p=.2),cl=dict(g=.95,rv='hall',rg=.3,w=1.1),bs=dict(g=.8),pd=dict(g=.45,rv='hall',rg=.3,w=1.2),cp=dict(g=.62,rv='room',rg=.2,p=-.2,w=1),gt=dict(g=.5,rv='room',rg=.1,w=1.2)))
     buses(s,'b',dict(pn=dict(g=.95,rv='plate',rg=.22,p=.1),ld=dict(g=.55,rv='plate',rg=.2,dl=.75,dg=.2),st=dict(g=.85,rv='hall',rg=.3,w=1),br=dict(g=.85,rv='hall',rg=.28,p=-.1),mb=dict(g=.7,rv='hall',rg=.3,p=-.3),ch=dict(g=.8,rv='hall',rg=.35,w=1.2),fl=dict(g=.7,rv='room',rg=.25,p=.3),cr=dict(g=.45,rv='hall',rg=.2)))
+    nuke(s,('st','br','ch','pd','ld','mb'))
     E_='x|x|x x|x'   # アン・コー・ルを・よぶ
     A=bars('F#m D E A Bm F#m G#m7b5 C#7'); B=bars('D E C#m F#m D E F#m F#m'); BM=lambda k,sh=0:[(z+sh if z!='-' else z,d) for z,d in dg(k,'min',E5)]
     b='10|_ 9|_ 8|6|7|_ 8|_ 9|11|12|_ 11|_ 9|7|8|_|_ 5|8|10|_ 9|_ 8|13|12|_ 11|_ 9|11|10|_|12|_|8|_|_|_'; bz=lambda k,sh=0:Q(k,'min',b,32,sh)
@@ -193,7 +212,7 @@ def encore(o):   # アンコール『もう いっかい』：手拍子で よ�
     L_=[(304,'F'),(305.5,'G'),(307,'A'),(308.5,'A'),(309,'A'),(310,'A')]; dan(s,L_,I.tps,'br',1.,.5); dan(s,L_,I.tbs,'br',1.,.5); dan(s,L_,I.vlns,'st',1.,.5); [hit(s,'kd',BIG,'x',t_,1,1.2) for t_,_ in L_]; hit(s,'cl',d_clap,E_,312,2,1.)
     crs(s,(16,48,72,96,128,160,163,208,240,272,304,310),.9); sws(s,(204,268),4)
     for k in('bs','pd'): s.B[k]['fx']=lambda x:s.side(x,H,.12,.5)
-    yure(s,[(0,.62),(4,.95),(18,.95),(24,.86),(32,.86),(32.01,1.),(40,1.04),(42,.9),(43,.6),(51,.62),(52,1.02),(60,1.05),(68,1.1),(78,1.1),(80,.62)]); return s.render(o,-14.8)
+    mix(s,1.7); yure(s,[(0,.9),(4,.95),(17.9,1.),(18,1.8),(24,1.8),(31.9,1.7),(32,1.),(40,1.3),(43.5,1.3),(44,3.),(48,2.6),(51,1.2),(52,1.),(60,1.05),(68,1.1),(78,1.1),(80,.62)]); return s.render(o,-14.8)
 NEW='hidden limit maigo jusan encore'.split()
 if __name__=='__main__':
     o=sys.argv[1]
