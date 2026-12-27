@@ -109,6 +109,8 @@ export class Sim {
     let g = this.W.ground(x, z, p.y + 2.2); if (!(g > this.water - .1)) { const b = this.dry(x, z); x = b.x; z = b.z; g = b.y; } const d = Math.hypot(x - p.x, z - p.z), T = .4 + d * .055; this.eg.push({ id: this.id++, x: p.x, y: h, z: p.z, vx: (x - p.x) / T, vz: (z - p.z) / T, vy: (g + .2 - h + .5 * G * T * T) / T, t: 0, T, tx: x, tz: z, g, st: 0 }); }
   // 大行進：1か所から 2列で とぎれずに 来る。22秒ごとに 来る方が かわる
   march(dt, D) { this.mr = (this.mr || 0) - dt; if (this.mr <= 0 || !this.ms) { this.mr = 22; this.ms = this.sp(); this.e('horde', this.ms[0], this.ms[1], 9); } if ((this.mq = (this.mq || 0) - dt) > 0 || this.pt < 8) return; this.mq = .62 / D.rate; if (this.E.filter(e => e.k === 12 && !e.dead).length >= Math.round(D.cap * .85)) return; const s = this.ms, l = Math.hypot(s[0], s[1]) || 1, u = (this.mk = (this.mk || 0) + 1) & 1 ? .75 : -.75; this.spawn(12, s[0] - s[1] / l * u, s[1] + s[0] / l * u); }
+  // 必殺が もどる：夜通しは 4回ごとに 2回・夜明けに 1回、ぬしの夜は 1回
+  refil(s) { if (this.wave % 4 === 0 || this.nu()) s.sp = Math.max(s.sp, this.nu() ? 1 : SPX); else if (this.o.end && this.wave % 10 === 9) s.sp = Math.min(SPX, s.sp + 1); }
   nu() { return this.wave === 3 && !this.o.end; } // ぬしの夜か
   tide0() { this.sg = this.wn = 0; if (this.mod === 6) this.wi = { ...this.wi, tide: ORD[0] }; }
   setT(t) { this.wi = { ...this.wi, tide: t }; this.goal = this.gp(t); this.newL(); }
@@ -197,7 +199,7 @@ export class Sim {
       if (this.pt <= 0) { const ok = this.got >= this.need; this.res.push({ got: this.got, need: this.need, ok: this.nu() ? !!this.bossDead : ok }); if (this.nu()) return this.fin(true, this.bossDead ? 'clear' : 'gone'); if (!ok) return this.fin(false, 'quota'); if (this.wave === 2 && !this.o.end && !this.o.bo) return this.fin(true, 'clear'); this.phase = 'rest'; this.pt = NXT + 4; this.clr(); this.e('clear', this.wave); }
       return;
     }
-    if (this.phase === 'rest' && this.pt <= NXT && !this.nx) { this.nx = 1; this.setW(this.wave + 1); if (this.wave % 4 === 0 || this.nu()) for (const s of this.P) if (!s.net) s.sp = Math.max(s.sp, this.nu() ? 1 : SPX); this.mod = this.modW(); this.tide0(); this.swapW(); this.got = 0; this.goal = this.gp(this.wi.tide); this.newL(); this.e('tide', this.wi.tide, this.nu() ? 1 : 0); for (const s of this.P) { if (s.down) this.revive(s, -1); s.carry = 0; } }
+    if (this.phase === 'rest' && this.pt <= NXT && !this.nx) { this.nx = 1; this.setW(this.wave + 1); for (const s of this.P) if (!s.net) this.refil(s); this.mod = this.modW(); this.tide0(); this.swapW(); this.got = 0; this.goal = this.gp(this.wi.tide); this.newL(); this.e('tide', this.wi.tide, this.nu() ? 1 : 0); for (const s of this.P) { if (s.down) this.revive(s, -1); s.carry = 0; } }
     if (this.phase === 'rest' && this.pt <= 0) { this.nx = 0; this.phase = 'ready'; this.pt = 2.6; }
   }
   // ためし撃ち（o.tr）：時間も 失敗も ない。雑魚の 小さな群れと 大物1ぴきが ずっと 来る。必殺は 5秒で もどる。o.les=大物の番号なら 倒し方講座（その大物だけ）

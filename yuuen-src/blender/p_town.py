@@ -198,6 +198,9 @@ def make(W):
      (1,71.4,10.0,'ticket',dict(c='#d5ddd0',t='teal',aw=('coral','cream'),roof='gab',rm='tile',rc='#a85c42',rh=2.6,h=6.5,ws=3,sgh=1.0,box=1,i='#e0d8b8',m='wall')),
      (1,81.6,9.8,'toy',dict(c='#a9c2b0',t='brown',roof='man',rc='#5a5248',h=6.7,ws=3,gk='toy',aw=('green','cream'),i='#c8b890'))]
     for s,x,w,n,q in S_: shop(W,x,s,w,n,q)
+    m=M() # 入口の 両わきの 壁画
+    for n,z in(('mu_a',-13.3),('mu_b',13.3)): sign(m,n,(24.8-.03,3.35,z),4.35,rotY(-np.pi/2),glow=.20,wear=.12,back=V('plaster','#e8dcc4'),th=.05);m.box((24.66,1.02,z),(.18,.10,7.5),V('oldwood','#8a6a48'),.02);m.box((24.66,5.66,z),(.30,.12,7.7),V('oldwood','#8a6a48'),.02);[W.light((23.6,4.9,z+d),'#ffd9a0',20,7) for d in(-2.3,2.3)];[m.rod((24.7,5.72,z+d),(23.95,5.95,z+d),.018,V('paint','#2a2d30',wear=.2),6) or m.lathe([(0,.10),(.05,.09),(.13,0),(.12,0),(0,.07)],V('paint','teal' if 0 else '#1d6a68',wear=.2),14,(23.92,5.84,z+d)) for d in(-2.3,0,2.3)]
+    W.put(m)
     gate(W)
     # 喫茶の 前の 丸い卓と 日がさ
     for x,z in((57.6,-4.7),(61.2,-4.4),(64.4,-4.8),(42,4.8),(37.6,4.6),(-24,0.),(-41,2.6),(-47,-2.4)):

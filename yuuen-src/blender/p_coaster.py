@@ -73,6 +73,12 @@ def make(W):
         W.put(g)
         for k in range(0,len(i),2):
             p=o[k]+f[k][:,0]*.30+[0,1.03,0];W.bulb(p,0,1,(a+k)%64/64,.04)
+    # 線路に そう 電飾（夜に 走る 光）
+    lo=-9
+    for i in range(N):
+        if q[i]-lo<1.15: continue
+        lo=q[i];c0,f0=C[i],F[i]
+        for sx in(1,-1): W.bulb(c0+f0[:,0]*sx*.66-f0[:,1]*.05,[0,3][int(q[i]//46)%2],4,(q[i]/30)%1,.046)
     # 支柱：下に ほかの 線路が 無い所をさがして 立てる
     t2=KD(C[:,[0,2]]);cols=[];LAST=-99
     def free(x,z,y,i,r=1.75):

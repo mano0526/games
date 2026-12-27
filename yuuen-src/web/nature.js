@@ -11,15 +11,16 @@ export class Grass{
 }
 const VSS=`${Q.CONST}in vec3 position;uniform mat4 viewMatrix,projectionMatrix;out vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`;
 const FSS=`${Q.CONST}#define SHN 4
-${Q.LIB}in vec3 vP;uniform vec3 uHz;uniform vec4 uFw[6];uniform vec3 uFc[6];layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;
+${Q.LIB}${Q.CST}in vec3 vP;uniform vec3 uHz;uniform vec4 uMo;uniform vec4 uFw[6];uniform vec3 uFc[6];layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;
 float wv(vec2 p,float t){return texture(tNz,p*.031+vec2(t*.006,t*.004)).r*1.+texture(tNz,p*.083+vec2(-t*.011,t*.008)).g*.42+texture(tNz,mat2(.8,.6,-.6,.8)*p*.21+vec2(t*.022,-t*.013)).r*.16+texture(tNz,p*.61+vec2(t*.03,t*.041)).r*.05;}
 void main(){vec3 V=normalize(uCam-vP);float d=length(uCam-vP);vec2 p=vP.xz;float e=max(.25,d*.004);float k=1./(1.+d*.006);float h=wv(p,uT),hx=wv(p+vec2(e,0.),uT),hz=wv(p+vec2(0.,e),uT);vec3 N=normalize(vec3(-(hx-h)/e*1.7*k,1.,-(hz-h)/e*1.7*k));if(dot(N,V)<.02)N=normalize(N+V*(.03-dot(N,V)));
- float s=-99.+2.2*sin(p.y*.11)+1.2*sin(p.y*.31+1.);bool bc=p.y<-33.;float dp=bc?pow(clamp((s-p.x)/26.,0.,1.),.75)*8.5-2.3+.0:9.;float sv=1.;{vec4 a;vec3 q;vol(vP+vec3(0.,1.,0.),a,q);sv=p.x>-108.&&p.y>-36.?.12:1.;}
+ float s=-99.+2.2*sin(p.y*.11)+1.2*sin(p.y*.31+1.);bool bc=p.y<-33.;float dp=bc?pow(clamp((s-p.x)/26.,0.,1.),.75)*8.5-2.3+smoothstep(26.,60.,s-p.x)*2.8:9.;float sv=1.;{vec4 a;vec3 q;vol(vP+vec3(0.,1.,0.),a,q);sv=p.x>-108.&&p.y>-36.?.12:1.;}
  float sh=shadow(vP,vec3(0.,1.,0.));float nv=clamp(dot(N,V),0.,1.);float F=.02+.98*pow(1.-nv,5.);F=mix(F,min(F,.55),smoothstep(60.,500.,d)*.6);vec3 R=reflect(-V,N);R.y=abs(R.y);R=normalize(R);vec3 re=env(R,.06+.10*smoothstep(20.,400.,d))*mix(1.,sv,.8);
  vec3 E=irr(vec3(0.,1.,0.))*sv+uSunC*sh*max(uSun.y,0.);vec3 deep=vec3(.006,.040,.050),shal=vec3(.05,.17,.15);vec3 b=mix(shal,deep,1.-exp(-max(dp,0.)*.42))*E*.42;b+=vec3(.01,.10,.08)*uSunC*sh*pow(clamp(dot(-V,uSun)*.5+.5,0.,1.),3.)*clamp(h-.75,0.,.6)*.35;
- vec3 c=mix(b,re,F);{vec3 H=normalize(V+uSun);float ro=.045+.10*(1.-k);float a2=ro*ro;float nh=max(dot(N,H),0.);float D=a2/(PI*pow((nh*nh*(a2-1.)+1.),2.));c+=min(uSunC*sh*D*.05*F*6.,vec3(24.));}
+ vec3 c=mix(b,re,F);{vec3 H=normalize(V+uSun);float ro=.045+.10*(1.-k);float a2=ro*ro;float nh=max(dot(N,H),0.);float D=a2/(PI*pow((nh*nh*(a2-1.)+1.),2.));c+=min(uSunC*sh*D*.05*F*6.,vec3(24.));if(uMo.w>0.){vec3 q=normalize(R*vec3(1.,.30,1.)),m=normalize(uMo.xyz*vec3(1.,.30,1.));float s=max(dot(q,m),0.);c+=vec3(.80,.88,1.)*uMo.w*F*(pow(s,420.)*5.+pow(s,60.)*.35);}}
  // 観覧車の 灯りの 映りこみ：反射した 線が 輪の 面に 当たる所
  if(uNi>.01&&R.x>.02){float t=(-72.-vP.x)/R.x;vec3 q=vP+R*t;float r=length(q.yz-vec2(31.,0.));float a=atan(q.z,q.y-31.);vec3 w=mix(vec3(1.,.55,.2),vec3(.15,.7,1.),.5+.5*sin(a*2.+uT*.4));c+=w*uNi*F*(smoothstep(29.,25.,r)*smoothstep(14.,22.,r)*1.1+.18*smoothstep(28.,20.,r));}
+ if(uNi>.01&&R.x<0.){float a=atan(R.z,-R.x)/1.5708;c+=cl_(a,R.y*.05,1.)*uNi*F*.5+vec3(1.,.66,.34)*cw_(a)*exp(-R.y*9.)*uNi*F*.012;}
  for(int i=0;i<6;i++){if(uFw[i].w<=0.)continue;vec3 q=normalize(uFw[i].xyz-vP);float s=max(dot(normalize(R*vec3(1.,.45,1.)),normalize(q*vec3(1.,.45,1.))),0.);c+=uFc[i]*uFw[i].w*F*(pow(s,90.)*2.2+pow(s,14.)*.18);}
  // あわ
  float n=texture(tNz,p*.12+uT*.01).r,n2=texture(tNz,p*.43-uT*.015).r;float fo=0.;if(bc){float ph=dp*1.6+n*1.6;float w=fract(ph*.5+uT*.10);fo=smoothstep(1.4,.0,dp)*smoothstep(.55,.95,w+(n2-.5)*.7)+smoothstep(.22,.0,dp+(n-.5)*.25);}else if(p.x>-112.){float x=-104.6-p.x;fo=smoothstep(1.5+n*1.5+.5*sin(uT*.8+p.y*.3),.0,x)*smoothstep(.35,.7,n2+.15);}
