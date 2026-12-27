@@ -34,7 +34,7 @@ for k,f in F.items():
     A[y:y+h,x:x+w]=p;ft=np.where(p[-6:-1,:,3].max(0)>0)[0];J[k]=[x,y,w,h,int((ft.min()+ft.max())/2)];x+=w+1;r=max(r,h)
 A=A[:y+r];Image.fromarray(A).save(G+'/../../uranone/r/hero.png',optimize=True);json.dump(J,open(G+'/../../uranone/r/hero.json','w'));print(J,A.shape)
 # ---- 敵：gpt/f_名_4.png（左上 ふつう・右上 攻撃・左下 痛い・右下 なかよし。原寸）→ r/foe2.png・json。名_x_s＝歩く 画面用に ちぢめた物
-TL={};AX={'hebi_n':74,'hebi_atk':92,'hebi_hurt':70,'hebi_nice':78,'kurofuta_nice':128,'kurofuta_n':98,'kurofuta_atk':104,'kurofuta_hurt':112,'hazure_nice':25,'hazure_n':25,'hazure_atk':32,'hazure_hurt':28};SM={'hazure':.62,'hokori':.64,'kyufu':.62,'gabyo':.62,'hebi':.66,'harigane':.62,'ban':.66}
+TL={};AX={'shiori_n':31,'shiori_atk':69,'shiori_hurt':28,'shiori_nice':53,'goji_n':42,'goji_atk':44,'goji_hurt':42,'goji_nice':44,'shimi_n':33,'shimi_atk':34,'shimi_hurt':34,'shimi_nice':36,'oriru_n':38,'oriru_atk':66,'oriru_hurt':54,'oriru_nice':46,'oriru_open':44,'hanko_n':76,'hanko_atk':100,'hanko_hurt':86,'hanko_nice':50,'nuri_n':56,'nuri_atk':112,'nuri_hurt':86,'nuri_nice':54,'shime_n':73,'shime_atk':108,'shime_hurt':78,'shime_nice':61,'hebi_n':74,'hebi_atk':92,'hebi_hurt':70,'hebi_nice':78,'kurofuta_nice':128,'kurofuta_n':98,'kurofuta_atk':104,'kurofuta_hurt':112,'hazure_nice':25,'hazure_n':25,'hazure_atk':32,'hazure_hurt':28};SM={'hazure':.62,'hokori':.64,'kyufu':.62,'gabyo':.62,'hebi':.66,'harigane':.62,'ban':.66,'shiori':.62,'goji':.62,'shimi':.62,'oriru':.62,'hanko':.6,'nuri':.62,'shime':.6}
 F={}
 for fn in sorted(os.listdir(G)):
     if not(fn.startswith('f_') and fn.endswith('_4.png')):continue
@@ -56,8 +56,23 @@ for fn in sorted(os.listdir(G)):
                     if (c[:,3]>0).mean()<.5:continue
                     u,n=np.unique(c[c[:,3]>0],axis=0,return_counts=True);n=n*np.where(u[:,:3].sum(1)<120,1.35,1);o[y,x]=u[n.argmax()]
             F[k+'_'+q+'_s']=o
+# オリヅルを ひらいた 姿（f.st.op）：0点の 答案用紙に もどって もじもじ している。足は ふつうの 姿から
+from PIL import ImageDraw
+def hiraku():
+    I=Image.new('RGBA',(88,86));d=ImageDraw.Draw(I);K=(9,11,50,255);n=Image.fromarray(F['oriru_n']);lg=n.crop((24,76,52,n.height));I.paste(lg,(30,86-lg.height),lg)
+    P=[(6,8),(78,2),(86,64),(66,72),(12,70),(2,40)];d.polygon(P,fill=(255,254,253,255));M=Image.new('L',I.size);ImageDraw.Draw(M).polygon(P,fill=255);L=Image.new('RGBA',I.size);q=ImageDraw.Draw(L)
+    for y in range(14,74,8):q.line((0,y+3,87,y-3),fill=(173,221,255,255))
+    for a in(((6,8),(66,72)),((78,2),(12,70)),((2,40),(86,34)),((42,5),(40,71))):q.line(a[0]+a[1],fill=(114,150,205,255))  # 折り目
+    I.paste(L,(0,0),Image.composite(L.split()[3],Image.new('L',I.size),M));d.polygon([(66,72),(86,64),(68,56)],fill=(173,221,255,255));d.line([(66,72),(68,56),(86,64)],fill=K,width=2)  # めくれた 角
+    d.ellipse((54,8,74,34),outline=(245,49,58,255),width=4)
+    d.rectangle((20,31,49,57),fill=(255,254,253,255))
+    for x in(24,40):d.ellipse((x,34,x+5,44),fill=K);d.point([(x+1,36),(x+2,36),(x+1,37),(x+2,37)],fill=(255,254,253,255))
+    d.line([(22,31),(28,28)],fill=K,width=2);d.line([(41,28),(47,31)],fill=K,width=2)
+    for x in(18,45):d.line([(x,49),(x+2,47)],fill=(255,159,190,255));d.line([(x+3,49),(x+5,47)],fill=(255,159,190,255))
+    d.line([(30,51),(32,49),(34,51),(36,49),(38,51)],fill=K,width=2);d.line(P+P[:2],fill=K,width=2);return np.asarray(I).copy()
+F['oriru_open']=hiraku()
 W=640;x=y=r=0;A=np.zeros((4096,W,4),'uint8');J={}
-NOED={'kurofuta','harigane','ban'}  # もう 明るい ふちが ある 敵
+NOED={'kurofuta','harigane','ban','hanko','nuri','shime'}  # もう 明るい ふちが ある 敵
 F.update(TL)
 for k,f in F.items():
     e=0
