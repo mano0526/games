@@ -8,7 +8,7 @@ const step=()=>p.evaluate(()=>{for(let i=0;i<4;i++)__y.step(1/30)});
 // いま 見えていて、指が 本当に とどく ボタン
 const vis=()=>p.evaluate(()=>[...document.querySelectorAll('#pn.on .bt')].map((e,i)=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,h=x>0&&x<innerWidth&&y>0&&y<innerHeight?document.elementFromPoint(x,y):null;return {i,x,y,t:e.textContent.trim().slice(0,14),ok:!!h&&(e===h||e.contains(h)),dis:e.disabled}}));
 const swipe=async(d,x=W/2)=>{const y0=H/2+d*H*.22;await T('touchStart',[x,y0]);for(let j=1;j<=6;j++){await T('touchMove',[x,y0-d*H*.44*j/6]);await Z(12)}await Z(60);await T('touchEnd');await Z(140)};
-for(const k in SC){if(process.env.SC&&!process.env.SC.split(',').includes(k))continue;await p.evaluate(set);await p.evaluate(SC[k]);await Z(k==='own'||k==='deco'?500:120);const seen=new Map();let n=0;for(;n<14;n++){const v=await vis();for(const q of v)seen.set(q.i,{t:q.t,ok:(seen.get(q.i)?.ok)||q.ok||q.dis});if([...seen.values()].every(q=>q.ok))break;await swipe(1)}
+for(const k in SC){if(process.env.SC&&!process.env.SC.split(',').includes(k))continue;await p.evaluate(set);await p.evaluate(SC[k]);await Z(k==='own'||k==='deco'?500:120);const seen=new Map();let n=0;for(;n<20;n++){const v=await vis();for(const q of v)seen.set(q.i,{t:q.t,ok:(seen.get(q.i)?.ok)||q.ok||q.dis});if([...seen.values()].every(q=>q.ok))break;await swipe(n<9?1:-1)/* 勢いで 通りすぎた 段は 上へ もどって 見る */}
  const miss=[...seen.values()].filter(q=>!q.ok).map(q=>q.t);
  // 閉じる：「もどる・とじる」を 指で。見えなければ 上へ 送る
  let c=null,m=0;for(;m<14&&!c;m++){const v=(await vis()).filter(q=>q.ok&&/^(もどる|とじる|つづける|店に もどる|やめる|また こんど|断る|ことわる|やめておく|今日は いい|いらない|仕入れへ|こんかいは 断る)/.test(q.t));c=v[v.length-1];if(!c)await swipe(-1)}

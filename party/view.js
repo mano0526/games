@@ -4,6 +4,8 @@
 var V3={on:false,last:0,sm:0,hit:0,flash:0,yaw:{}};
 function v3(){return !!(BD.v3&&window.G3&&G3.ok&&G3.has(BD.id))}
 const V3Z=z=>z*(1+.38*clamp((z-.62)/.38,0,1));               // 近よった時は もう一歩 寄る
+// 通行料の 札の 場所：入口の マスの まわりで、どの マスからも いちばん 遠い所（前は 札が マスを かくしていた）
+let GL_=null;function gateLab(g){if(GL_&&GL_.b===BOARD)return GL_.p;let best=null,bs=-1;for(let a=0;a<24;a++)for(const d of[70,88,106]){const x=g.x+Math.cos(a/12*Math.PI)*d*1.15,y=g.y+Math.sin(a/12*Math.PI)*d*.8;let m=1e9;for(const n of BOARD.nodes)m=Math.min(m,Math.hypot(Math.max(0,Math.abs(n.x-x)-52),(n.y-y)*1.25));m=Math.min(m,46)-d*.06;if(m>bs){bs=m;best=[x,y]}}GL_={b:BOARD,p:best};return best}
 function v3xy(x,y,h){return G3.proj(x,y,h===undefined?G3.hAt(x,y):h)}
 // 文字や札を 盤面の 1点に 立てる
 function v3at(c,x,y,h,fn,k=1){const[a,b]=v3xy(x,y,h);if(a<-200||a>W+200||b<-200||b>H+200)return;c.save();c.translate(a,b);const s=clamp(V3Z(cam.z)*k,.5,1.6);c.scale(s,s);fn(c);c.restore()}
@@ -48,7 +50,7 @@ function drawBoard3(c){const dt=clamp(NOW-V3.last,0,.1);V3.last=NOW;const z=V3Z(
  if(window.showVeil)showVeil(c);
  // ---- ここから 2D の 札
  {const n0=BOARD.nodes[0];if(!G.players.some(p=>p.alpha>.1&&Math.hypot(p.wx-n0.x,p.wy-n0.y)<130))v3at(c,n0.x-52,n0.y-14,G3.nh(0),c=>{c.lineWidth=3;c.strokeStyle='#5b3a22';c.beginPath();c.moveTo(-8,0);c.lineTo(-8,-62);c.stroke();rr(c,-10,-64,64,24,6);c.fillStyle=C.red;c.fill();c.lineWidth=2.5;c.strokeStyle='#fff';c.stroke();txt(c,'START',22,-51,{s:14,f:FD,w:400,col:'#fff'})},.9)}
- const gp=NODE(BOARD.bids[0]);v3at(c,gp.x,gp.y,G3.nh(gp.id)+74,c=>{const L_=BD.gateShort+' '+TOLL;c.font=`800 14px ${FB}`;const w_=Math.max(104,c.measureText(L_).width+50);rr(c,-w_/2,-15,w_,30,15);c.fillStyle='rgba(43,33,64,.88)';c.fill();c.lineWidth=2.5;c.strokeStyle='#ffe08a';c.stroke();drawCoin(c,-w_/2+18,0,8);txt(c,L_,10,1,{s:14,col:'#fff'})},.85);
+ const gp=NODE(BOARD.bids[0]),[gx_,gy_]=gateLab(gp);v3at(c,gx_,gy_,G3.nh(gp.id)+4,c=>{const L_=BD.gateShort+' '+TOLL;c.font=`800 14px ${FB}`;const w_=Math.max(104,c.measureText(L_).width+50);rr(c,-w_/2,-15,w_,30,15);c.fillStyle='rgba(43,33,64,.88)';c.fill();c.lineWidth=2.5;c.strokeStyle='#ffe08a';c.stroke();drawCoin(c,-w_/2+18,0,8);txt(c,L_,10,1,{s:14,col:'#fff'})},.85);
  for(const k in G.traps||{}){const n=NODE(+k);v3at(c,n.x+20,n.y+6,G3.nh(n.id),c=>{c.fillStyle='#4a4f5c';c.beginPath();for(let j=0;j<16;j++){const a=j/16*Math.PI*2,r0=j%2?9:15;c.lineTo(Math.cos(a)*r0,Math.sin(a)*r0*.8)}c.closePath();c.fill();c.lineWidth=2;c.strokeStyle='#1d1a28';c.stroke();c.fillStyle=CHARS[P(G.traps[k]).ci].col;ell(c,0,0,6,5);c.fill()})}
  if(G.junc&&G.junc.info){const n=NODE(G.junc.node);G.junc.opts.forEach((o,i)=>{const inf=G.junc.info[i],m=NODE(o),a=Math.atan2(m.y-n.y,m.x-n.x),sel=i===G.junc.sel,toll=isToll(G.junc.node,o);if(!inf)return;const L=[inf.star<99?`★まで ${inf.star}`:'',...inf.seen,toll?`通行料 ${TOLL}コイン`:''].filter(Boolean);if(!L.length)return;const[x,y]=v3xy(n.x+Math.cos(a)*150,n.y+Math.sin(a)*165,G3.nh(n.id)+10),bw=136,bh=L.length*24+14;rr(c,x-bw/2,y-bh/2,bw,bh,12);c.fillStyle=sel?'#fff8dc':'rgba(255,255,255,.86)';c.fill();c.lineWidth=sel?4:2.5;c.strokeStyle=sel?C.gold:'rgba(43,33,64,.7)';c.stroke();L.forEach((l,k)=>txt(c,l,x,y-bh/2+20+k*24,{s:17,col:l==='わな'||l==='ピンチ'?C.redD:l.startsWith('★')?'#b26a00':C.ink}))})}
  if(!G.mapView||1)for(const p of G.players){if(p.alpha<.1||p.fly)continue;const q=S.people[p.i],cur=G.cur===p.i,busy=dp===p;if(busy)continue;const hh=q.h+(q.anim==='win'||q.anim==='hold'||q.anim==='happy'?104:92);const col=CHARS[p.ci].dark;
