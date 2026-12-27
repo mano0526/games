@@ -19,7 +19,7 @@ const FB={hazure:[.8,.9],hokori:[.72,.8],kyufu:[.66,1.32],gabyo:[.8,1.8],hebi:[.
 // 会話：D＝いま 出ている 台詞
 export let D=null;let fast=0;
 const parse=s=>{const o=[];let col=null,sh=0;for(let i=0;i<s.length;i++){const ch=s[i];if(ch==='{'){const m={r:COL.red,g:COL.gold,t:COL.teal,v:COL.vio,s:'sh'}[s[++i]];if(m==='sh')sh=1;else col=m;continue}if(ch==='}'){col=null;sh=0;continue}o.push({ch,col,sh})}return o};
-export function say(who,ex,text,o={}){const w=WHO[who]||WHO.nar;return new Promise(r=>{const m=document.createElement('canvas').getContext('2d'),face=w[1]&&!o.nf,z=32,raw=text.replace(/\{[rgtvs]|\}/g,'');const ls=wrap(m,raw,face?860:1060,z);const cs=parse(text);
+export function say(who,ex,text,o={}){const w=who==='uta'&&G.s?.ch>2?['ウタ',...WHO.uta.slice(1)]:WHO[who]||WHO.nar;return new Promise(r=>{const m=document.createElement('canvas').getContext('2d'),face=w[1]&&!o.nf,z=32,raw=text.replace(/\{[rgtvs]|\}/g,'');const ls=wrap(m,raw,face?860:1060,z);const cs=parse(text);
   D={who,w,ex,ls,cs,n:0,t:0,z,face,r,o,age:D?1:0,hold:0,ch:null,top:o.top??G.dlgTop,raw};duck(.62);sfx('page',{v:.25})})}
 export function choose(opts,o={}){return new Promise(r=>{if(D&&D.keep){D.ch={opts,i:o.i||0,r,t:0,o}}else{D={who:'nar',w:WHO.nar,ex:'n',ls:[],cs:[],n:0,t:0,z:32,face:0,r:()=>{},o:{},age:1,ch:{opts,i:o.i||0,r,t:0,o},keep:1,raw:'',top:G.dlgTop}}})}
 // 言ってから えらばせる
