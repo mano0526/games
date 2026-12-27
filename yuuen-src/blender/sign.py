@@ -94,7 +94,7 @@ shop('coaster',760,190,'coral','cream','うみかぜコースター','d','coaste
 shop('carou',620,160,'plum','gold','メリーゴーラウンド','k','horse')
 shop('kart',760,170,'must','ink','すっとびカート','d','car',ray='#eab843')
 shop('game',620,160,'teal','must','遊技場 あそび番','d','pad',ray='#1c7c7a')
-shop('shoot',420,120,'cream','coral','射的','p','gun');shop('ring',420,120,'cream','teal','わなげ','p','ring')
+shop('kisetsu',420,120,'must','brown','旬の屋台','p',None,'いまだけの 味');shop('shoot',420,120,'cream','coral','射的','p','gun');shop('ring',420,120,'cream','teal','わなげ','p','ring')
 a=A(620,240,'#17131c').t('朧館',.5,.44,150,'k','#c9d3c4',sh='#5a1420',sd=5,sp=30).t('おぼろやかた ― お化け屋敷',.5,.86,26,'k','#a33a3a');add('obake',a)
 def arrow(n,tx,col,d=1): a=A(420,84,col);a.border('cream',5,2,8).t(tx,.5-.05*d,.5,46,'Z','cream',fit=.72);x=.92 if d>0 else .08;a.pl([(x-.045*d,.26),(x+.035*d,.5),(x-.045*d,.74)],'gold');add(n,a)
 for n,t_,k,d in(('a_wheel','大観覧車','navy',-1),('a_coaster','コースター','coral',1),('a_carou','メリーゴーラウンド','plum',-1),('a_kart','カート','#a8741a',1),('a_obake','お化け屋敷','ink',-1),('a_game','遊技場','teal',-1),('a_gate','出入口','green',1),('a_wc','お手洗い','navy',1)): arrow(n,t_,k,d)

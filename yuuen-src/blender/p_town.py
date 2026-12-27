@@ -175,10 +175,11 @@ def gate(W):
     # 外がわの 広場：柵
     f=V('paint',PAL['teal'],wear=.45)
     for s in(1,-1):
-        for z in np.arange(13.6,40,.16): g.rod((x0,.15,s*z),(x0,2.3,s*z),.014,f,5)
-        for y in(.2,1.2,2.2): g.rod((x0,y,s*13.4),(x0,y,s*40),.03,f,6)
-        for z in np.arange(13.6,41,3.2): g.box((x0,1.3,s*z),(.34,2.6,.34),cr,.03);g.ball((x0,2.75,s*z),.2,co,12,8)
-        W.cbox(x0,s*27,.2,13.6,0,3)
+        ze=23.4 if s>0 else 40
+        for z in np.arange(13.6,ze,.16): g.rod((x0,.15,s*z),(x0,2.3,s*z),.014,f,5)
+        for y in(.2,1.2,2.2): g.rod((x0,y,s*13.4),(x0,y,s*ze),.03,f,6)
+        for z in np.arange(13.6,ze+1,3.2): g.box((x0,1.3,s*z),(.34,2.6,.34),cr,.03);g.ball((x0,2.75,s*z),.2,co,12,8)
+        W.cbox(x0,s*(13.4+ze)/2,.2,(ze-13.4)/2+.2,0,3)
     W.cbox(103,0,.3,18,0,4,k=1);W.cbox(103,17,10,.3,0,4,k=1);W.cbox(103,-17,10,.3,0,4,k=1)
     from p_ground import split
     split(W,g);W.put(G,glass=1)

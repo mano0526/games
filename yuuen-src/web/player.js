@@ -7,11 +7,11 @@ export class Player{
  warp(x,z,yaw,y){const p=this.pos;p.set(x,0,z);p.y=y??this.A.walk.floor(x,z,9);this.av.yaw=yaw;this.cy=yaw;this.vy=0;this.g=1;this.av.vx=this.av.vz=0;this.snap=1}
  tick(dt,I){const A=this.A,av=this.av,p=av.pos;this.cy-=I.lx;this.cp=cl(this.cp+I.ly,-1.15,1.25);if(av.mode!=='walk')return this.ride(dt,I);
   // 動き：カメラの 向きが 前
-  const c=Math.cos(this.cy),s=Math.sin(this.cy),m=Math.hypot(I.mx,I.my);const run=I.h.run&&m>.5&&!av.slow;const sp=(run?4.5:1.95)*Math.min(1,m)*(this.aim?.45:1);const wx=(I.my*s-I.mx*c),wz=(I.my*c+I.mx*s);const k=this.g?(m>.05?(run?7:11):13):2.4;const l=m>.05?m:1;av.vx=damp(av.vx,wx/l*sp,k,dt);av.vz=damp(av.vz,wz/l*sp,k,dt);
+  const c=Math.cos(this.cy),s=Math.sin(this.cy),m=Math.hypot(I.mx,I.my);const run=I.h.run&&m>.5&&!av.slow;const sp=(run?av.sw>0?5.7:4.5:1.95)*Math.min(1,m)*(this.aim?.45:1);const wx=(I.my*s-I.mx*c),wz=(I.my*c+I.mx*s);const k=this.g?(m>.05?(run?7:11):13):2.4;const l=m>.05?m:1;av.vx=damp(av.vx,wx/l*sp,k,dt);av.vz=damp(av.vz,wz/l*sp,k,dt);
   const v=Math.hypot(av.vx,av.vz);if(this.aim)av.yaw=ang(av.yaw,this.cy,1-Math.exp(-14*dt));else if(m>.05&&v>.1)av.yaw=ang(av.yaw,Math.atan2(wx,wz),1-Math.exp(-(this.g?11:3)*dt));
   const y0=p.y;A.walk.move(p,av.vx*dt,av.vz*dt,.27);A.crowd?.push(p);A.parade?.push(p);const f=A.walk.floor(p.x,p.z,p.y);
-  if(this.g){if(p.y-f>.42){this.g=0;this.vy=0}else{if(f>p.y+.001)p.y=Math.min(f,p.y+dt*3.2);else p.y=Math.max(f,p.y-dt*3.6)}this.jb=Math.max(0,(this.jb||0)-dt);if(I.d.jump||this.jb>0){this.g=0;this.vy=3.55;av.air=.12;A.au.play('jump',{at:p});this.jb=0}}
-  else{if(I.d.jump)this.jb=.16;this.vy-=11.5*dt;p.y+=this.vy*dt;av.air+=dt;if(this.vy<=0&&p.y<=f){const h=this.vy;p.y=f;this.g=1;av.air=0;av.lh=.22;A.au.play('land',{at:p,v:cl(-h/6,.3,1),k:this.mat(p)});A.in.rumble(.1,.25,50)}}
+  if(this.g){if(p.y-f>.42){this.g=0;this.vy=0}else{if(f>p.y+.001)p.y=Math.min(f,p.y+dt*3.2);else p.y=Math.max(f,p.y-dt*3.6)}this.jb=Math.max(0,(this.jb||0)-dt);if(I.d.jump||this.jb>0){this.g=0;this.vy=av.item==='balloon'?4.7:3.55;av.air=.12;A.au.play('jump',{at:p});this.jb=0}}
+  else{if(I.d.jump)this.jb=.16;this.vy-=(av.item==='balloon'&&this.vy<0?5:11.5)*dt;p.y+=this.vy*dt;av.air+=dt;if(this.vy<=0&&p.y<=f){const h=this.vy;p.y=f;this.g=1;av.air=0;av.lh=.22;A.au.play('land',{at:p,v:cl(-h/6,.3,1),k:this.mat(p)});A.in.rumble(.1,.25,50)}}
   // 足音
   const ph=av.p.ph*2;if(this.g&&v>.4&&Math.floor(ph)!==Math.floor(this.lp||0))A.au.play('step',{at:p,v:run?1:.55,k:this.mat(p)});this.lp=ph;
   if(av.act&&(m>.3||!this.g)&&!['carry'].includes(av.act)&&av.at>.3)av.acd=0;

@@ -1,8 +1,8 @@
 // 乗り物の 動き：時刻だけで 決まる（どの端末でも 同じ）。コースターだけ「いつ 出たか」を みんなで 持つ
-import {T,cl,ss} from './gfx.js';import {SIT,RIDE} from './pose.js';
+import {T,cl,ss} from './gfx.js';import {Kart} from './kart.js';import {SIT,RIDE} from './pose.js';
 const M4=T.Matrix4,V3=T.Vector3;const mv=(x,y,z,ry=0)=>new M4().makeRotationY(ry).setPosition(x,y,z);
 export class Rides{
- constructor(A){this.A=A;const J=A.W.J.meta;this.L={};if(J.wheel)this.L.wheel=this.wheel=new Wheel(A,J.wheel);if(J.coaster)this.L.coaster=this.coaster=new Coaster(A,J.coaster);if(J.carou)this.L.carou=this.carou=new Carou(A,J.carou);this.seats=J.seats||[]}
+ constructor(A){this.A=A;const J=A.W.J.meta;this.L={};if(J.wheel)this.L.wheel=this.wheel=new Wheel(A,J.wheel);if(J.coaster)this.L.coaster=this.coaster=new Coaster(A,J.coaster);if(J.carou)this.L.carou=this.carou=new Carou(A,J.carou);if(J.kart)this.L.kart=this.kart=new Kart(A,J.kart);this.seats=J.seats||[]}
  tick(t,dt){this.t=t;for(const k in this.L)this.L[k].tick(t,dt)}
  seatOf(mode,seat,av){if(mode==='bench'){const s=this.seats[seat>>2];if(!s)return null;const k=(seat&3)-1;const x=s[0]+Math.cos(s[2])*k*.5,z=s[1]-Math.sin(s[2])*k*.5;return{m:mv(x,0,z,s[2]).multiply(mv(0,0,.0)),y:.47,pos:new V3(x,0,z),P:SIT(av.p.t,.47)}}return this.L[mode]?.seatOf(seat,av)}
 }

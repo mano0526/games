@@ -1,6 +1,6 @@
 // 記録：この端末の localStorage（yuuen1）だけ
 const KEY='yuuen1'+(new URLSearchParams(location.search).get('sv')||'');
-const F=()=>({v:1,coin:30,st:{},rec:{},seen:{},cnt:{},prize:{},goal:{},find:{},day:0});
+const F=()=>({v:1,coin:30,st:{},rec:{},seen:{},cnt:{},prize:{},goal:{},find:{},day:0,hat:0});
 export class Save{constructor(){let d={};try{d=JSON.parse(localStorage[KEY]||'{}')||{}}catch(e){}const f=F();for(const k in f)if(typeof d[k]===typeof f[k]&&d[k]!==null&&!Array.isArray(d[k]))f[k]=typeof f[k]==='object'?{...d[k]}:Number.isFinite(d[k])?d[k]:f[k];f.coin=Math.max(0,Math.min(99999,Math.floor(f.coin)));this.d=f}
  put(){try{localStorage[KEY]=JSON.stringify(this.d)}catch(e){}}
  pay(n){if(this.d.coin<n)return false;this.d.coin-=n;this.put();return true}

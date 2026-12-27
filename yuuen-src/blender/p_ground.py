@@ -30,7 +30,7 @@ def make(W):
     flat(G,UU([core,ring,ring2,cring,gut]).intersection(PAVE),V('sett'))
     r=PAVE.difference(UU([core,ring,ring2,cring,gut]));flat(G,mos,V('mosaic'));r=r.difference(mos);flat(G,mid_,V('mosaic'));r=r.difference(mid_)
     pz=UU([PLZ,CAR]).intersection(r);flat(G,pz,V('plaza'));r=r.difference(pz);st=UU([STREET,GATE]).intersection(r);flat(G,st,V('street'));r=r.difference(st);bk=BK.intersection(r).difference(UU([CAR,SP2,HF]));flat(G,bk,V('gravel','#b7a68c'));r=r.difference(bk);flat(G,r,V('street','#eee6da',uv=.9))
-    flat(G,KART,V('asphalt'))
+    flat(G,KART,V('asphalt','#c9cacc'))
     # 木の遊歩道：板は 横むき。下は 海
     D=M();nb=int((99+36)/.18)
     W.put(slab:=M()) if 0 else None
