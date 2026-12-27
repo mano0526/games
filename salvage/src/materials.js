@@ -67,7 +67,12 @@ const LIGHT = /* glsl */`
 const GHOST = 'float gd=length(vViewPosition), gk=(smoothstep(1.7,1.1,gd)*.6+smoothstep(.75,.5,gd)*.45)*uNr; /* 照準の そばを ふさいだ 仲間（uFd＝場所 x z と こさ、uMw＝自分） */ for(int i=0;i<3;i++){ float fd=distance(vW.xz,uFd[i].xy); if(uFd[i].z>.01&&fd<1.3&&fd<distance(vW.xz,uMw)) gk=max(gk,uFd[i].z); } vec2 gq=mod(floor(gl_FragCoord.xy),4.); float gx=mod(gq.x*2.+gq.y*3.,4.)*4.+mod(gq.x+gq.y*2.,4.); if((gx+.5)/16.<gk) discard;';
 // 炉：自分と 重なる所だけ 丸く うすくする（まるごと 消すと 入れる先が わからない）。uMe＝目から見た 自分の 場所と 強さ
 export const HOLE = 'vec3 hP=-vViewPosition, hd=normalize(hP), hq=uMe.xyz-hd*dot(uMe.xyz,hd); hq.y*=.62; float hk=uMe.w*.86*smoothstep(.86,.44,length(hq))*step(length(hP),length(uMe.xyz)-.25); vec2 hb=mod(floor(gl_FragCoord.xy),4.); float hx=mod(hb.x*2.+hb.y*3.,4.)*4.+mod(hb.x+hb.y*2.,4.); if((hx+.5)/16.<hk) discard;';
+// 番傘：ひらいた 傘が 照準の 先を かくすので、まん中だけ 丸く 透かす（見た目だけ。うけ止める 広さは 同じ）
+const KASA = 'float kd=length(vViewPosition), kr=length(vViewPosition.xy/max(.05,vViewPosition.z)), kk=smoothstep(.150,.085,kr)*.94*uNr*step(kd,5.2); vec2 kq=mod(floor(gl_FragCoord.xy),4.); float kx=mod(kq.x*2.+kq.y*3.,4.)*4.+mod(kq.x+kq.y*2.,4.); if((kx+.5)/16.<kk) discard;';
 const SURF = /* glsl */`
+#if defined(KASA)
+ ${KASA}
+#endif
 #if defined(HOLED)
  ${HOLE}
 #elif defined(GEAR)

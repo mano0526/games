@@ -255,7 +255,7 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
    const meP={name,t:DB.now(),j:DB.now()};DB.update(rp('p/'+pid),meP);S.beat=setInterval(()=>{if(S.code)DB.update(rp('p/'+pid),{t:DB.now(),name:NetDB.name.get()})},20000);
    let first=true;
    S.offs.push(DB.on(rp('m'),'value',(k,v)=>{if(!S.code)return;if(!v&&!asHost&&!S.got){if(first){first=false;setTimeout(()=>{if(S.code===code&&!S.got){S.err=`部屋「${code}」が 見つかりませんでした`;leave()}},3000)}return}first=false;S.got=true;S.m=v;
-    const go=v&&v.go;if(go&&!seen(go.n)){if(DB.now()-(go.t||0)>45000){markSeen(go.n)}else if(go.by!==pid&&go.code){markSeen(go.n);S.msg=`${esc(G[go.g]?G[go.g].name:'')} へ 移動します…`;draw();setTimeout(()=>{location.href=NetDB.lobby.joinUrl({g:go.g,code:go.code})+'&hub='+code},400);return}else if(go.by!==pid){S.msg=`ホストが ${esc(G[go.g]?G[go.g].name:'')} の 部屋を つくっています…`}}
+    const go=v&&v.go;if(go&&!seen(go.n)){if(DB.now()-(go.t||0)>45000){markSeen(go.n)}else if(go.by!==pid&&go.code){markSeen(go.n);S.msg=`${esc(G[go.g]?G[go.g].name:'')} へ 移動します…`;draw();setTimeout(()=>{location.href=NetDB.lobby.joinUrl({g:go.g,code:go.code,k:go.k})+'&hub='+code},400);return}else if(go.by!==pid){S.msg=`ホストが ${esc(G[go.g]?G[go.g].name:'')} の 部屋を つくっています…`}}
     draw()}));
    S.offs.push(DB.on(rp('p'),'value',(k,v)=>{S.p=v||{};draw()}));draw()}
   function start(g){if(hostId()!==pid)return;const n=Date.now();markSeen(n);DB.update(rp('m'),{go:{g,n,t:DB.now(),by:pid,code:null},host:pid});S.msg=`${esc(G[g].name)} を ひらいています…`;draw();

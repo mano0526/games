@@ -1,5 +1,5 @@
 // コースの 見た目： 焼いた形（c番号.bin）を 読み、材質・草・木・観客・水・旗を 作る
-import{T,U,Q,patch,tex,texP,canvasTex,ATM,LAND,BASE}from'./gfx.js';
+import{T,U,Q,patch,tex,texP,canvasTex,ATM,LAND,HIDE,BASE}from'./gfx.js';
 import{THEMES}from'./themes.js';
 const TRI=`vec3 dp1=dFdx(vWP),dp2=dFdy(vWP);vec2 du1=dFdx(uvm),du2=dFdy(uvm);vec3 d2p=cross(dp2,wN),d1p=cross(wN,dp1);vec3 TT=d2p*du1.x+d1p*du2.x,BB=d2p*du1.y+d1p*du2.y;float iv=inversesqrt(max(max(dot(TT,TT),dot(BB,BB)),1e-12));TT*=iv;BB*=iv;`;
 const BAKE='amb=vL.rgb*vL.rgb*uRng;sunB=vL.a;';
@@ -48,7 +48,7 @@ export class World{
     let f='';if(o.t){u.tD={value:tex(o.t+'_d')};u.tN={value:tex(o.t+'_n',false)};f=`vec2 uvm=vUv0/${o.s.toFixed(2)};vec3 al=texture2D(tD,uvm).rgb;vec3 a2=texture2D(tD,uvm*.37+vec2(.31,.17)).rgb;al*=mix(1.,dot(a2,vec3(.33))/max(dot(textureLod(tD,uvm,9.).rgb,vec3(.33)),.01),.35);vec3 nx=texture2D(tN,uvm).rgb;diffuseColor.rgb=al*vec3(${(o.c||[1,1,1]).map(v=>(+v).toFixed(3))})${o.x==='road'||o.x==='ice'||o.x==='deck'?'':'*vC.rgb'};rgh=clamp(nx.b*${(o.r||1).toFixed(2)},.05,1.);${TRI}{vec2 q=(nx.rg*2.-1.)*${(o.n||1).toFixed(2)}*(1.-smoothstep(30.,110.,camD)*.7);wN=normalize(wN*sqrt(max(1.-dot(q,q),.05))+TT*q.x+BB*q.y);}`;}
     else f=`diffuseColor.rgb=vec3(${(o.c||[1,1,1]).map(v=>(+v).toFixed(3))})*vC.rgb;`;
     if(o.x&&o.x.startsWith('ads'))u.uAds={value:adsTex()};if(o.x==='banner')u.uBan={value:banTex(this.tr.def.name)};
-    return patch(m,{k:name,vp:VP+'uniform vec3 uBx,uBm;',v:VV,fp:`varying vec4 vC,vL;varying vec2 vUv0;uniform sampler2D tD,tN,uAds,uBan;uniform float uLine,uBulb,uWet,uDri;uniform vec3 uDust,uCb1,uCb2,uWin;`,c:f+(o.x?X[o.x]:''),bake:BAKE,u,a:o.a,ds:o.ds,e:o.e});}
+    return patch(m,{k:name,vp:VP+'uniform vec3 uBx,uBm;',v:VV,fp:`varying vec4 vC,vL;varying vec2 vUv0;uniform sampler2D tD,tN,uAds,uBan;uniform float uLine,uBulb,uWet,uDri;uniform vec3 uDust,uCb1,uCb2,uWin;`,c:(['road','curb','cobble','ice','dirt','deck','dome'].includes(name)?'':HIDE)+f+(o.x?X[o.x]:''),bake:BAKE,u,a:o.a,ds:o.ds,e:o.e});}
   props(){const h=this.h,M={},bm=h.bmin,bx=h.bmax.map((v,i)=>v-bm[i]);this.solid=[];const S=this.tr.S,br=this.tr.br;
     for(const e of h.mats){const g=new T.BufferGeometry(),p=this.B(e.p,Uint16Array);g.setAttribute('position',new T.BufferAttribute(p,4,true));g.attributes.position.itemSize=4;g.setAttribute('normal',new T.BufferAttribute(this.B(e.nr,Int8Array),4,true));g.setAttribute('aU',new T.BufferAttribute(this.B(e.uv,Float32Array),2));let t=this.B(e.t,Uint8Array);
       if(e.m==='road'||e.m==='ice'||e.m==='deck'){t=new Uint8Array(t);const U2=new Float32Array(g.attributes.aU.array),N=S.length;g.setAttribute('aU',new T.BufferAttribute(U2,2));for(let i=0;i<e.n;i++){const x=p[i*4]/65535*bx[0]+bm[0],y=p[i*4+1]/65535*bx[1]+bm[1],z=p[i*4+2]/65535*bx[2]+bm[2];let b=1e9,bi=0;for(let k=0;k<N;k+=2){const d=(S[k].x-x)**2+(S[k].z-z)**2+(S[k].y-y)**2*4;if(d<b){b=d;bi=k;}}
@@ -113,7 +113,7 @@ function pix(im){const c=document.createElement('canvas');c.width=im.width;c.hei
 // ---- 置き物の 材質：頂点色 aC（rgb・a＝合図）。tint で 色を かえる
 const IV=`attribute vec4 iA;attribute vec2 iB;attribute vec4 iL;attribute vec4 aC;varying vec4 vC,vL;varying vec2 vB;varying vec2 vUv0;uniform float uT,uWi;`;
 const IP=`float cy=cos(iA.w),sy=sin(iA.w);mat3 IR=mat3(cy,0.,-sy,0.,1.,0.,sy,0.,cy);vC=aC;vL=iL;vB=iB;vUv0=uv;vec3 P0=position;`;
-export function imat(o){const m=new T.MeshStandardMaterial({roughness:o.r||.7,metalness:o.m||0,side:o.ds?T.DoubleSide:T.FrontSide});return patch(m,{k:o.k,ds:o.ds,u:o.u,vp:IV+(o.vp||''),v:IP+(o.v||'')+'transformed=iA.xyz+IR*(P0*iB.x);objectNormal=normalize(IR*objectNormal);'+(o.v3||''),fp:'varying vec4 vC,vL;varying vec2 vB,vUv0;'+(o.fp||''),c:'diffuseColor.rgb=vC.rgb;'+(o.c||''),bake:BAKE+(o.b||''),e:o.e,dc:o.dc});}
+export function imat(o){const m=new T.MeshStandardMaterial({roughness:o.r||.7,metalness:o.m||0,side:o.ds?T.DoubleSide:T.FrontSide});return patch(m,{k:o.k,ds:o.ds,u:o.u,vp:IV+(o.vp||''),v:IP+(o.v||'')+'transformed=iA.xyz+IR*(P0*iB.x);objectNormal=normalize(IR*objectNormal);'+(o.v3||''),fp:'varying vec4 vC,vL;varying vec2 vB,vUv0;'+(o.fp||''),c:HIDE+'diffuseColor.rgb=vC.rgb;'+(o.c||''),bake:BAKE+(o.b||''),e:o.e,dc:o.dc});}
 // 頂点色つきの 形を つなぐ
 export class Geo{constructor(){this.p=[];this.n=[];this.c=[];this.u=[];this.i=[];}
   add(g,col,mt,a=1){const b=this.p.length/3,P=g.attributes.position,N=g.attributes.normal,uv=g.attributes.uv,v=new T.Vector3(),nm=new T.Matrix3();if(mt)nm.getNormalMatrix(mt);for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);if(mt)v.applyMatrix4(mt);this.p.push(v.x,v.y,v.z);v.fromBufferAttribute(N,i);if(mt)v.applyMatrix3(nm).normalize();this.n.push(v.x,v.y,v.z);const c=typeof col==='function'?col(this.p[this.p.length-3],this.p[this.p.length-2],this.p[this.p.length-1]):col;this.c.push(c[0],c[1],c[2],c[3]==null?a:c[3]);this.u.push(uv?uv.getX(i):0,uv?uv.getY(i):0);}const ix=g.index;if(ix)for(let i=0;i<ix.count;i++)this.i.push(b+ix.getX(i));else for(let i=0;i<P.count;i++)this.i.push(b+i);return this;}
