@@ -1,0 +1,6 @@
+// 家の 場面・見送り・寝る・さいごの 港（その場面だけ すぐ 見る）
+module.exports=async({U,shot})=>{const st=(room,x,y,o,f,e={})=>U(async([room,x,y,o,f,e])=>{const{G,WO,FL}=__u;__u.G.modal=null;G.s=FL.fresh();Object.assign(G.s,o);Object.assign(G.s.f,f);await WO.enter(room,x,y,'u',e);G.fade=0;G.lock=0;await T.raw(.3)},[room,x,y,o,f,e]);
+ const go=async(n,s,t=10)=>{await U(async([s,t])=>{let i=0;while(!((__u.D?.raw||'').includes(s))&&i++<t*20){if(__u.D)__u.K.press('a');await T.raw(.05)}await T.raw(.5)},[s,t]);await shot(n)};
+ await st('d3',430,250,{ch:1,party:['naru','hibiki','shizu'],spk:{hazure:1,hokori:1,kyufu:2,gabyo:1,hebi:1,harigane:1}},{});await U(()=>{__u.miokuri(1)});await U(()=>T.raw(2));await go('a0','うしろに');await go('a1','ぼくの');await go('a2','寄せ書き');await U(()=>T.raw(1));
+ await st('naru',240,240,{ch:1},{back:1,played:1});await U(()=>{const p=__u.R.pl;__u.neiru(p)});await U(()=>T.raw(.25));await shot('b0');await U(()=>T.raw(1));await shot('b1')
+ await st('minato',640,350,{ch:5,party:['naru','hibiki']},{c5:1,c5n:1,c2:1},{five:1});await U(()=>T.raw(1));await go('c0','船が');await U(async()=>{__u.K.press('a');await T.raw(1);__u.K.press('a');await T.raw(2.6)});await shot('c1');await go('c2','タラップを',14);await go('c3','ただいま',14)};

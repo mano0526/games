@@ -8,6 +8,6 @@ module.exports=async({U,shot})=>{
  for(const[w,e,s]of[['naru','n','……うん。'],['hibiki','laugh','あはは！ なに それ、 {gへんなの}！'],['shizu','soft','ぜんまいが すこし 軽く なりました。'],['naru','cry','……ごめん。'],['hibiki','mad','ちょっと！ 聞いてる？'],['shizu','shy','……そう 見えますか。']]){await say(w,e,s,2.5);await shot('s_'+w+'_'+e);await off()}
  await go('street',420,300,'d',2,['naru','hibiki'],V);await shot('street');
  await go('home',300,280,'d',1,['naru'],{});await shot('home');
- await go('market',300,290,'r',1,P3,{});await U(async()=>{__u.G.lock=0;__u.G.ptab=1;__u.FL.pause();await T.raw(.3);__u.K.press('a');await T.raw(.3)});await shot('nakama');
+ await go('market',300,290,'r',1,P3,{});await U(async()=>{__u.G.lock=0;__u.G.ptab=2;__u.FL.pause();await T.raw(.3);__u.K.press('a');await T.raw(.3)});await shot('nakama');
  await U(async()=>{__u.K.press('m');await T.raw(.3);__u.FL.saveMenu();await T.raw(.5);__u.K.press('a');await T.raw(.3)});await shot('kiroku');
 };

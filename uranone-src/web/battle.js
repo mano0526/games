@@ -7,7 +7,7 @@ const HP_=[[446,480],[182,486],[312,410]],FP=[[[1010,470]],[[810,482],[1100,462]
 const CV=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 export const foes=()=>B.f.filter(f=>!f.gone);export const heroes=()=>B.h.filter(h=>h.hp>0);
 export async function battle(o){
-  const s=G.s;B={o,f:[],h:[],tp:Math.min(50,(s.tp0||0)),box:{x:640,y:262,w:0,h:0,a:0},ht:null,b:[],gen:[],ring:[],pop:[],msg:'',mn:0,ph:'in',t:0,turn:0,menu:null,cam:0,dim:0,slow:1,res:{killed:[],spared:[]},key:0,note:null,bub:null,big:null,sel:null,graz:0,hits:0,dark:0,used:{}};
+  const s=G.s;B={o,f:[],h:[],tp:Math.min(50,(s.tp0||0)+[1,2,3,4].filter(i=>s.f['yose'+i]).length*4),box:{x:640,y:262,w:0,h:0,a:0},ht:null,b:[],gen:[],ring:[],pop:[],msg:'',mn:0,ph:'in',t:0,turn:0,menu:null,cam:0,dim:0,slow:1,res:{killed:[],spared:[]},key:0,note:null,bub:null,big:null,sel:null,graz:0,hits:0,dark:0,used:{}};
   s.party.forEach((k,i)=>{const d=HERO[k];B.h.push({k,d,i,n:d.n,hp:Math.max(1,Math.min(s.hp[k],d.hp)),mx:d.hp,x:-260,y:HP_[i][1],hx:HP_[i][0],p:{...POSE.idle},to:'idle',ex:'n',c:CV(360,420),ct:-i*.03,hit:0,a:1,ox:0,cmd:null,tk:0})});
   const fp=FP[o.foes.length-1];o.foes.forEach((D,i)=>{B.f.push({D,k:D.k,n:D.n+(o.foes.filter(q=>q.k===D.k).length>1?'ＡＢＣ'[o.foes.slice(0,i).filter(q=>q.k===D.k).length]:''),hp:D.hp,mx:D.hp,mood:0,x:VW+300,hx:(D.x||fp[i][0]),y:D.y||fp[i][1],sc:D.sc||.82,s:{hurt:0,mood:0,atk:0,ph:0,open:0},c:CV(D.cw||400,D.ch||460),ct:-i*.02,st:{},i,atkm:1,gone:0,a:1,seen:0})});
   S.play(o.bgm||'battle',{fade:.25,sync:0,b:1});await tween(.55,k=>{B.h.forEach(h=>h.x=lerp(-260,h.hx,ss(k)));B.f.forEach(f=>f.x=lerp(VW+300,f.hx,ss(k)));B.dark=k});
@@ -66,12 +66,21 @@ async function doSpare(h,c){let f=c.t;if(f.gone)f=foes()[0];if(!f)return;pose(h,
 export async function spare(f){f.gone=1;f.s.mood=1;f.s.atk=0;sfx('spare');B.res.spared.push(f.k);B.res.gold=(B.res.gold||0)+Math.round((f.D.gold||8)*1.2);for(let i=0;i<22;i++)B.ring.push({p:1,x:f.x+Math.random()*180-90,y:f.y-Math.random()*200*f.sc,vx:Math.random()*60-30,vy:-60-Math.random()*90,t:-Math.random()*.4,T:1.1,c:['#7fe6d2','#ffd87a','#fff'][i%3],k:i%2});await line(typeof f.D.bye==='function'?f.D.bye(f):f.D.bye||`${f.n}は 笑って 帰っていった。`,{hold:.4});if(!f.D.stay)await tween(.45,k=>{f.a=1-k;f.x=f.hx+k*120})}
 export async function kill(f){f.gone=1;B.res.killed.push(f.k);B.res.gold=(B.res.gold||0)+(f.D.gold||8);f.s.hurt=1;sfx('burst');flash('#fff',.25);for(let i=0;i<34;i++)B.ring.push({p:1,x:f.x+Math.random()*160-80,y:f.y-Math.random()*210*f.sc,vx:Math.random()*320-160,vy:-Math.random()*260,g:420,t:0,T:.9+Math.random()*.4,c:['#1d1840','#5a4bb0','#fff','#ff7a80'][i%4],k:2});if(!f.D.stay)await tween(.5,k=>{f.a=1-k});if(f.D.die)await line(f.D.die,{hold:.5})}
 // ---------- 拍に 合わせて 押す：notes[{b 拍, c 色, l 段}] → 0〜1 の できばえ
-export async function rhythm(N,o={}){if(B)B.menu=null;const spb=S.spb(),W=[.055,.115,.19].map(v=>v*(G.set.diff===0?1.5:G.set.diff===2?.85:1));const L=o.lead??Math.max(2,Math.ceil(1.15/spb));let b0=Math.ceil(S.beat())+L;if(o.bar!==0){const m=o.bar||2;b0=Math.ceil(b0/m)*m}
-  const R={N:N.map(n=>({...n,at:b0+n.b,q:null})),o,t:0,b0,a:0};RH.r=R;const last=Math.max(...R.N.map(n=>n.at));
-  await until(()=>{const b=S.beat();R.a=Math.min(1,R.a+G.dt*6);if(I.p.a){const bp=S.beat(I.pt.a),n=R.N.filter(n=>n.q==null).sort((a,c)=>a.at-c.at)[0];I.p.a=0;if(n&&n.at-bp<.9/1){const d=Math.abs(n.at-bp)*spb;if(d<=W[2]||n.at-bp<.6){n.q=d<=W[0]?1:d<=W[1]?.8:d<=W[2]?.5:0;n.ht=0;sfx(n.q>=1?'shine':n.q>.6?'tick':n.q||o.miss?'tock':'miss',{v:.8});if(o.on)o.on(n)}}}
-    for(const n of R.N)if(n.q==null&&(b-n.at)*spb>W[2]+.02){n.q=0;n.ht=0;if(o.on)o.on(n)}
-    if(G.autoR)for(const n of R.N)if(n.q==null&&b>=n.at){n.q=G.autoR;n.ht=0;if(o.on)o.on(n)}
-    return R.N.every(n=>n.q!=null)&&b>last+.5});await sleep(.12);RH.r=null;return R.N.map(n=>n.q)}
+// 音は いま 鳴っている 曲の 和音から（S.harm）。k つきは 旋律（曲の 調に 合わせる）。はねる 曲では 裏の 音符も はねる
+export async function rhythm(N,o={}){if(B)B.menu=null;const spb=S.spb(),W=[.055,.115,.19].map(v=>v*(G.set.diff===0?1.5:G.set.diff===2?.85:1)),m=S.meter(),sw=S.swing();const L=o.lead??Math.max(2,Math.ceil(1.15/spb));let b0=Math.ceil(S.beat())+L;
+  const top=o.bar===0?()=>1:m>7?b=>[0,4,8].includes(b%m):o.bar>=4?b=>b%m===0:m===5?b=>b%5===0||b%5===3:m%2?b=>b%m===0:b=>b%2===0;if(o.at!=null)b0=o.at;else while(!top(b0))b0++;
+  const wp=b=>{const f=((b%1)+1)%1;return sw===.5?b:b-f+(f<=.5?f*2*sw:sw+(f-.5)*2*(1-sw))};
+  const R={N:N.map(n=>({...n,at:wp(b0+n.b),q:null})),o,t:0,b0,a:0,hp:0,run:0,tx:''};RH.r=R;const last=Math.max(...R.N.map(n=>n.at)),sv=S.S.cur?.sv;let nt=Math.ceil(S.beat()+.1);if(N.some(n=>n.k)&&S.S.cur)S.stem(Math.min(sv??1,.35),.3);
+  const ring=n=>{const i=R.N.indexOf(n),v=n.q>=1?.95:n.q>.6?.75:.5;R.hp=1;if(!n.q){R.run=0;R.tx='はずれ';sfx(o.miss?'tock':'miss',{v:.6});if(!(n.k&&o.miss))return}else{R.run++;R.tx=n.q>=1?'ぴったり！':n.q>.6?'いいね':'おしい'}
+    if(n.k){const p=S.deg(n.k);S.pno(p,{v});if(n.q>=1)S.pno(p+12,{v:.3});return}
+    const H=S.harm(n.at),P=[];for(let q=64;q<92;q++)if(H.includes(q%12))P.push(q);const p=P[Math.min(P.length-1,i%6)];S.pno(p,{v:v*.9});if(n.q>=1)S.pno(p+12,{v:.35});sfx('tick',{v:.35});
+    if(n.at===last&&R.N.every(a=>a.q>=1))for(const h of H)S.pno(72+h%12,{v:.5,d:.02})};
+  const done=n=>{n.ht=0;ring(n);if(o.on)o.on(n)};
+  await until(()=>{const b=S.beat();R.a=Math.min(1,R.a+G.dt*6);R.hp=Math.max(0,R.hp-G.dt*5);while(nt<b+.3){if(o.beat)o.beat(nt,(nt-b)*spb,b0);else if(nt<b0&&nt>=b0-2)sfx(nt===b0-1?'tock':'tick',{v:.55,d:Math.max(0,(nt-b)*spb),f:1});nt++}
+    if(I.p.a){const bp=S.beat(I.pt.a),n=R.N.filter(n=>n.q==null).sort((a,c)=>a.at-c.at)[0];I.p.a=0;if(n&&n.at-bp<.9/1){const d=Math.abs(n.at-bp)*spb;if(d<=W[2]||n.at-bp<.6){n.q=d<=W[0]?1:d<=W[1]?.8:d<=W[2]?.5:0;done(n)}}}
+    for(const n of R.N)if(n.q==null&&(b-n.at)*spb>W[2]+.02){n.q=0;done(n)}
+    if(G.autoR)for(const n of R.N)if(n.q==null&&b>=n.at){n.q=G.autoR;done(n)}
+    return R.N.every(n=>n.q!=null)&&b>last+(o.tail||.5)});await sleep(.12);RH.r=null;if(N.some(n=>n.k)&&S.S.cur&&S.S.cur.sv===Math.min(sv??1,.35))S.stem(sv??1,.6);return R.N.map(n=>n.q)}
 const HIT=[[0],[0,.5],[0]];
 async function attack(A){B.ph='atk';B.msg='';const N=[];let b=0;for(const h of A){for(const d of h.d.beat){N.push({b:b+d,h,c:h.d.col})}b+=Math.ceil(h.d.beat[h.d.beat.length-1]+.01)||1;if(b%1)b=Math.ceil(b)}
   A.forEach(h=>pose(h,'wind','angry'));const Q=new Map(A.map(h=>[h,[]]));let run=[];
@@ -149,6 +158,7 @@ function drawBox(c){const b=B.box,x=b.x-b.w/2,y=b.y-b.h/2;c.save();c.globalAlpha
   if(B.lamp&&H){c.save();c.beginPath();c.rect(x,y,b.w,b.h);c.clip();const g=c.createRadialGradient(H.x,H.y,B.lamp*.55,H.x,H.y,B.lamp);g.addColorStop(0,'rgba(2,1,8,0)');g.addColorStop(1,'rgba(2,1,8,.93)');c.fillStyle=g;c.fillRect(x,y,b.w,b.h);c.restore()}c.restore()}
 export function drawRhythm(c){const R=RH.r,b=S.beat(),cx=430,cy=R.o.cy||250,sp=230;c.save();c.globalAlpha*=R.a;const w=760;panel(c,300,cy-62,w,124,{e:COL.vio});c.save();c.beginPath();c.rect(306,cy-58,w-12,116);c.clip();for(let i=-2;i<=2;i++){c.fillStyle='rgba(190,170,255,.35)';c.fillRect(306,cy+i*16-1,w-12,1.6)}
   const b1=Math.floor(b);for(let i=0;i<6;i++){const x=cx+(b1+i+1-b)*sp;c.fillStyle='rgba(255,255,255,.13)';c.fillRect(x-1,cy-48,2,96)}
+  const pk=1-((b%1)+1)%1,gz=R.hp;c.save();c.strokeStyle=gz>0?COL.gold:'#fff';c.globalAlpha=R.a*(.35+.65*Math.max(gz,pk*pk));c.lineWidth=4+gz*5;c.beginPath();c.ellipse(cx,cy,(32+pk*pk*6+gz*8),(26+pk*pk*5+gz*7),-.35,0,7);c.stroke();c.restore();
   for(const n of R.N){const x=cx+(n.at-b)*sp;if(n.q!=null){n.ht+=G.dt;const k=n.ht*4;if(k<1){c.globalAlpha=R.a*(1-k);c.strokeStyle=n.q>=1?COL.gold:n.q?'#fff':R.o.miss?COL.teal:COL.red;c.lineWidth=8*(1-k);c.beginPath();c.arc(cx,cy,30+k*60,0,7);c.stroke();c.globalAlpha=R.a}continue}if(x>1080)continue;c.fillStyle='#fff';c.beginPath();c.ellipse(x,cy,27,21,-.35,0,7);c.fill();c.fillRect(x+20,cy-56,5,54);c.fillStyle=n.c||COL.gold;c.beginPath();c.ellipse(x,cy,21,15,-.35,0,7);c.fill()}
   c.restore();const pl=1+Math.max(0,1-((b%1+1)%1)*4)*.12;c.lineWidth=6;c.strokeStyle='#0a0618';c.beginPath();c.arc(cx,cy,34*pl,0,7);c.stroke();c.lineWidth=3.5;c.strokeStyle='#fff';c.stroke();
   const n=R.N.filter(n=>n.q!=null).pop();if(n&&n.ht<.5)txt(c,n.q>=1?'ぴったり！':n.q>.6?'いい音':n.q?'おしい':R.o.miss||'ミス',cx,cy-78-n.ht*20,34,n.q>=1?COL.gold:n.q?'#fff':R.o.miss?COL.teal:COL.red,'center');if(R.o.title&&R.N.every(n=>n.q==null)){txt(c,R.o.title,700,cy-78,30,'#fff','center')}key(c,'a',cx-12,cy+86,26);c.restore()}

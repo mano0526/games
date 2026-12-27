@@ -1,7 +1,7 @@
 // 大ボス クロフタ（3段階）と かくれた ボス 忘れもの番
 import{G,tween}from'./core.js';import*as S from'./snd.js';import{sfx}from'./snd.js';import{line,rhythm,mood,bubble,pose,heroes,pop}from'./battle.js';import{COL}from'./ui.js';import{clap,w8}from'./data.js';
 const P=Math.PI*2,MEL=[[0,3],[1,5],[2,8],[4,7],[5,5],[6,6]],MEL2=[[0,4],[1,6],[2,5],[3,3],[4,2]];
-const sing=async(f,v,t,M)=>{let i=0;const r=await rhythm(M.map(m=>({b:m[0],k:m[1],c:'#7fe6d2'})),{title:t,bar:4,on:n=>{if(n.q>0)sfx('k'+n.k,{v:.9})}});const q=r.reduce((a,b)=>a+b,0)/r.length;mood(f,Math.round(v*(.35+q*.75)));return q};
+const sing=async(f,v,t,M)=>{let i=0;const r=await rhythm(M.map(m=>({b:m[0],k:m[1],c:'#7fe6d2'})),{title:t,bar:4});const q=r.reduce((a,b)=>a+b,0)/r.length;mood(f,Math.round(v*(.35+q*.75)));return q};
 export const KUROFUTA={k:'kurofuta',n:'クロフタ',boss:1,mg:f=>[.7,.62,.72][f.s.ph],hp:720,atk:23,df:6,gold:120,sc:.78,hh:500,cw:640,ch:600,bx:230,res:.4,lull:10,x:985,y:500,vr:.8,stay:1,
  look:f=>['クロフタ。 閉ざされた ピアノ。 ふたには {g南京錠} が 三重に。\n中から なにかを たたく音が する。 …閉じこめて いるのか、 {g守って} いるのか。','錠は 落ちた。 金色の 弦が むき出しに なって ふるえている。\n怒っている というより {gおびえて} いる。','クロフタは もう 戦っていない。 {t歌いかたを 思い出そうと} している。'][f.s.ph],
  flav:f=>[['黒い ふたの 下で 低い音が 脈を 打っている。','錠前が がちゃりと 鳴った。 中から {gノック} が 返ってきた 気がする。','「帰れ。 ここには 何も ない」'],['弦が 熱い。 曲が 速くなる。 {r息が できない。}','「泣くのは あの子だ。 泣くのは あの子だ」','ふたが つばさの ように はためいている。'],['しずかだ。 弦の あいだから やわらかな 光が もれている。','クロフタの 鍵盤が 一本ずつ おずおずと 沈む。','{tいっしょに 歌えば} 思い出せるかも しれない。']][f.s.ph][(f.st.q=(f.st.q||0)+1)%3],lr:['クロフタの ふたは ひらいたまま。 …まっている。'],

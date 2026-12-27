@@ -1,5 +1,7 @@
 // 歩く 世界：部屋・人・当たり・光。部屋の 中身は rooms（ch1.js など）が 決める
 import{has,foeSpr}from'./foespr.js';import{G,I,PW,PH,W,E,L,w,e,l,img,json,IMG,JS,wait,tween}from'./core.js';import{sfx}from'./snd.js';import{lerp,clamp,ss}from'./draw.js';
+G.bossW=k=>k==='tokimori'&&R.tk?[R.tp,R.tm]:k==='muteki'&&R.mk?[R.mp,R.mm]:null;
+G.calm=k=>R.act.some(a=>a.k===k&&a.calm&&a.vis);
 export const R={id:'',def:null,j:null,act:[],th:[],party:[],cam:{x:0,y:0},pl:null,busy:0,trail:[],fx:[],camF:null,step:0,zoom:1};
 const GAP=30; // 仲間との 間（21だと たてに ならぶと 体が かくれた）
 export const ROOMS={};let HK=null;export const hook=f=>{HK=f};
@@ -44,7 +46,7 @@ export function update(dt,ctl){const p=R.pl,s=G.s;R.enc=Math.max(0,R.enc-dt);
   for(const a of R.act){if(a.path){const q=a.path,dx=q.x-a.x,dy=q.y-a.y,d=Math.hypot(dx,dy),v=q.sp*60*dt;a.mv=1;if(!a.foe&&!a.lock)a.dir=Math.abs(dx)>Math.abs(dy)*1.05?(dx<0?'l':'r'):(dy<0?'u':'d');else if(a.foe&&Math.abs(dx)>1)a.dir=dx<0?'l':'r';if(d<=v){a.x=q.x;a.y=q.y;a.mv=0;a.path=null;q.r()}else{a.x+=dx/d*v;a.y+=dy/d*v;a.ph+=dt*q.sp*6}if(a===p){a.fs=(a.fs||0)+v;if(a.fs>21){a.fs=0;footstep(a)}}}}
   // 物の 中に 立っていたら いちばん 近い 歩ける所へ
   if(ctl&&!p.path&&!free(p.x,p.y,p)){o:for(let r=2;r<60;r+=2)for(let i=0;i<16;i++){const x=p.x+Math.cos(i*Math.PI/8)*r,y=p.y+Math.sin(i*Math.PI/8)*r;if(free(x,y,p)){p.x=x;p.y=y;break o}}}
-  if(ctl&&!p.path){const run=(I.h.b?1:0)^(G.set.run?1:0),v=(run?2.55:1.6)*60*dt;const ix=I.x,iy=I.y;p.mv=0;if(ix||iy){const l=Math.hypot(ix,iy);if(Math.abs(ix)>Math.abs(iy)*1.02)p.dir=ix<0?'l':'r';else if(Math.abs(iy)>Math.abs(ix)*1.02)p.dir=iy<0?'u':'d';const ox=p.x,oy=p.y;if(move(p,ix*v,iy*v)){p.mv=1;const d=Math.hypot(p.x-ox,p.y-oy);p.ph+=d*.105;p.fs=(p.fs||0)+d;if(p.fs>(run?30:22)){p.fs=0;footstep(p)}if(d>.05){R.trail.unshift([p.x,p.y,p.dir]);if(R.trail.length>140)R.trail.pop();R.dist=(R.dist||0)+d}}}else p.ph=0;s.x=p.x;s.y=p.y;s.dir=p.dir}
+  if(ctl&&!p.path){const run=(I.h.b?1:0)^(G.set.run?1:0),v=(run?3.5:2.3)*60*dt;const ix=I.x,iy=I.y;p.mv=0;if(ix||iy){const l=Math.hypot(ix,iy);if(Math.abs(ix)>Math.abs(iy)*1.02)p.dir=ix<0?'l':'r';else if(Math.abs(iy)>Math.abs(ix)*1.02)p.dir=iy<0?'u':'d';const ox=p.x,oy=p.y;if(move(p,ix*v,iy*v)){p.mv=1;const d=Math.hypot(p.x-ox,p.y-oy);p.ph+=d*.09;p.fs=(p.fs||0)+d;if(p.fs>(run?30:22)){p.fs=0;footstep(p)}if(d>.05){R.trail.unshift([p.x,p.y,p.dir]);if(R.trail.length>140)R.trail.pop();R.dist=(R.dist||0)+d}}}else p.ph=0;s.x=p.x;s.y=p.y;s.dir=p.dir}
   // ついてくる 仲間
   for(const a of R.party){if(!a.fol||a.path||a.free)continue;let d=0,want=a.fol*GAP,q=null,px=p.x,py=p.y;for(const t of R.trail){const L=Math.hypot(t[0]-px,t[1]-py);if(d+L>=want){const u=(want-d)/L,dx=px-t[0],dy=py-t[1];q=[px+(t[0]-px)*u,py+(t[1]-py)*u,L>8?(Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):dy<0?'u':'d'):t[2]];break}d+=L;px=t[0];py=t[1]}if(q){const m=Math.hypot(q[0]-a.x,q[1]-a.y);if(m>.4){a.mv=1;a.ph+=m*.105;a.x=q[0];a.y=q[1];a.dir=q[2]}else a.mv=0}else a.mv=0}
   if(R.upd)R.upd(dt,ctl);if(R.def.upd)R.def.upd(dt,ctl);
@@ -65,3 +67,6 @@ export function draw(){const j=R.j,cx=Math.round(R.cam.x),cy=Math.round(R.cam.y)
   for(const q of R.lights||[])light(q[0],q[1],q[2],q[3],q[4]);if(R.def.pl&&p&&p.vis)light(p.x,p.y-20,R.def.pl[0],R.def.pl[1],R.def.pl[2])}
 export function part(o){R.fx.push({t:0,...o,draw(g,cx,cy){g.globalAlpha=Math.max(0,Math.min(1,(this.T-this.t)*3))*(this.a??1);g.fillStyle=this.c;const s=this.s||2;g.fillRect(Math.round(this.x-cx),Math.round(this.y-cy),s,s);g.globalAlpha=1;if(this.gl){e.globalAlpha=Math.max(0,1-this.t/this.T);e.fillStyle=this.c;e.fillRect(Math.round(this.x-cx),Math.round(this.y-cy),s,s);e.globalAlpha=1}}})}
 export function fxTick(dt){for(let i=R.fx.length-1;i>=0;i--){const f=R.fx[i];f.t+=dt;if(f.vx!=null){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=(f.g||0)*dt}if(f.T&&f.t>=f.T)R.fx.splice(i,1)}}
+
+// 帰り道の 光：上から まっすぐ さす（「上！ 光が 開いてる」の 場面）
+export function hikari(x,y){const t0=G.t;R.fx.push({x,y,y0:y,t:0,draw:(g,cx,cy)=>{const k=Math.min(1,(G.t-t0)*1.6),w=Math.round((14+Math.sin(G.t*5)*2)*k),X=x-cx,Y=y-cy;for(const[c,q,a]of[[g,1.7,.22],[g,1,.5],[g,.5,.8],[e,1.4,.5]]){c.globalAlpha=a;c.fillStyle='#fff6d0';c.beginPath();c.moveTo(X-w*q*.6,0);c.lineTo(X+w*q*.6,0);c.lineTo(X+w*q,Y);c.lineTo(X-w*q,Y);c.fill();c.beginPath();c.ellipse(X,Y,w*q,w*q*.32,0,0,7);c.fill()}g.globalAlpha=e.globalAlpha=1}})}

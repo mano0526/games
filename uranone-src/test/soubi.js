@@ -1,0 +1,4 @@
+// 装備の 画面：見える・付けかえ・はずす・お店で 買う（本物の キー）
+module.exports=async({U,shot})=>{await U(async()=>{const{G,WO,FL}=__u;G.modal=null;G.s=FL.fresh();const s=G.s;s.ch=2;s.party=['naru','hibiki','shizu'];s.gear={naru:{atk:5,df:5,n:'締め切りの 万年筆'},shizu:{atk:3,df:3,n:'白い 名札'}};s.own={naru:[{n:'赤い糸の リボン',atk:0,df:2},{n:'金の クリップ',atk:2,df:3}]};s.gold=500;await WO.enter('market',300,290,'r',{});G.fade=0;G.lock=0;FL.pause();await T.raw(.3)});
+ const k=async(...a)=>{for(const q of a){await U(async q=>{__u.K.press(q);await T.raw(.15)},q)}};await k('d');await shot('0');await k('a');await shot('1');await k('a');await k('d');await shot('2');await k('a');await shot('3');console.log(await U(()=>JSON.stringify(__u.G.s.gear)));await k('b','d');await shot('4');await k('b','b');
+ await U(async()=>{await T.raw(.3);__u.FL.shop('shop');await T.raw(.3)});await k('u','u','a');await shot('5');console.log(await U(()=>JSON.stringify([__u.G.s.gear,__u.G.s.own,__u.G.s.gold])))};
