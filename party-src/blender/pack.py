@@ -25,7 +25,7 @@ def put(a):o=sum(len(x) for x in bin_);y=a.tobytes();y+=b'\0'*(-len(y)%4);bin_.a
 def q16(z):return np.clip((z+10)/60*65535,0,65535).astype('uint16')
 M['t']=put(q16(gt))
 # 物：ますに 切って つめる
-TS=128 if q=='hi' else 64 if q=='mid' else 32;G=2 if q!='lo' else 1;C=16  # 1ます＝16×16の あみ
+TS=dict(hi=128,hq=96,mid=64,lo=32)[q];G=2 if q!='lo' else 1;C=16  # 1ます＝16×16の あみ
 tiles=[];PW=w//TS;PH_=-(-h//TS)
 for li,l in enumerate(('P0','P1','P2','P3')):
     if not os.path.exists(f'{src}_{l}.exr'):continue
@@ -36,7 +36,7 @@ for li,l in enumerate(('P0','P1','P2','P3')):
             y,x=j*TS,i*TS
             if al[y:y+TS,x:x+TS].max()<.02:continue
             tiles.append((li,i,j,im[y:y+TS+2*G,x:x+TS+2*G],Zp[y:y+TS+1:TS//C,x:x+TS+1:TS//C]))
-n=len(tiles);P=TS+2*G;cols=int(np.ceil(np.sqrt(n)));cols=min(cols,4096//P if q!='hi' else 8192//P);rows=-(-n//cols);AT=np.zeros((rows*P,cols*P,4),'uint8');tb=np.zeros((n,4),'uint16');zs=np.zeros((n,C+1,C+1),'uint16')
+n=len(tiles);P=TS+2*G;cols=int(np.ceil(np.sqrt(n)));cols=min(cols,(8192 if q in('hi','hq') else 4096)//P);rows=-(-n//cols);AT=np.zeros((rows*P,cols*P,4),'uint8');tb=np.zeros((n,4),'uint16');zs=np.zeros((n,C+1,C+1),'uint16')
 for k,(li,i,j,im,z) in enumerate(tiles):AT[k//cols*P:k//cols*P+P,k%cols*P:k%cols*P+P]=im;tb[k]=(i,j,li,k);zs[k]=q16(z)
 A=Image.fromarray(AT);A.save(f'{out}/p.webp',quality=QL,method=5,alpha_quality=90);A.resize((A.width//2,A.height//2),Image.BOX).save(f'{out}/p2.webp',quality=88,method=5,alpha_quality=90)
 M.update(ts=TS,g=G,c=C,aw=A.width,ah=A.height,cols=cols,n=n,tb=put(tb),zs=put(zs));M.update(json.load(open(f'{S}/w/{b}_h.json')))
