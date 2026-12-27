@@ -11,7 +11,7 @@ const Yoru = {
   next(n) { return YRW.find(r => r[0] > n); },
   // ---- 月の輪：石と しめ綱の 輪。まん中に 月を うつす 水鉢
   build() {
-    for (const o of this.list) { W.scene.remove(o.g, o.beam); o.a.free && o.a.free(); } this.list = []; const N = 7;
+    for (const o of this.list) { W.scene.remove(o.g, o.beam); for (const r of o.ropes) r.geometry.dispose(); o.beam.geometry.dispose(); o.a.free && o.a.free(); } this.list = []; const N = 7;
     for (const I of W.isles) {
       if (!I.joined) continue; const q = I.yr = I.yr || Sos.spot(I, 9001); if (!q) continue; const [x, z] = q, y = W.h(x, z), dir = Math.atan2(I.cx - x, I.cz - z), st = [], R = mulberry(I.d.seed * 7 + 5);
       for (let i = 0; i < N; i++) { const u = dir + .45 + i / (N - 1) * (TAU - .9), X = Math.sin(u) * YR.r, Z = Math.cos(u) * YR.r, s = .72 + R() * .5; st.push({ u, X, Z, s, y: W.h(x + X, z + Z) - y, w: R() * 6 }); }
