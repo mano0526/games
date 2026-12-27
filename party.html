@@ -50,7 +50,7 @@ canvas:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <script src="netdb.js"></script>
 <script src="party/voice.js?v=5"></script>
 <script src="netplay.js?v=2" data-game="party" data-fps="30" data-canvas="#gl,#cv"></script>
-<script src="party/g3d.js?v=9"></script>
+<script src="party/g3d.js?v=10"></script>
 <script>
 'use strict';
 /* ================= 基本 ================= */
@@ -753,10 +753,10 @@ function crowdOffset(p){const group=G.players.filter(q=>!q.hop&&q.node===p.node)
  // 今の番の人は いつも 手前の まん中寄り（見失わないように）
  let ord=group;if(G.cur>=0&&group.includes(P(G.cur))&&n>1){ord=group.filter(q=>q!==P(G.cur));ord.splice(1,0,P(G.cur))}const kk=ord.indexOf(p);return(T[n]||T[1])[Math.max(0,kk)]||[0,0]}
 function updatePlayersBoard(dt){G.shake=Math.max(0,(G.shake||0)-dt);for(const p of G.players){let x,y;if(p.hop){const t=clamp(p.hop.t,0,1);x=lerp(p.hop.fx,p.hop.tx,t);y=lerp(p.hop.fy,p.hop.ty,t)-Math.sin(Math.PI*t)*36}else{const n=NODE(p.node);const o=crowdOffset(p);x=n.x+o[0];y=n.y+o[1]}
- p.wx=p.wx===undefined?x:lerp(p.wx,x,Math.min(1,dt*18));p.wy=p.wy===undefined?y:lerp(p.wy,y,Math.min(1,dt*18));if(p.hop){p.wx=x;p.wy=y}
+ p.wx=p.wx===undefined?x:lerp(p.wx,x,Math.min(1,dt*18));p.wy=p.wy===undefined?y:lerp(p.wy,y,Math.min(1,dt*18));if(p.hop){p.wx=x;p.wy=y}if(p.fly){p.wx=p.fly.x;p.wy=p.fly.y}
  p.jumpT=Math.max(0,(p.jumpT||0)-dt);p.happy=Math.max(0,(p.happy||0)-dt);p.sad=Math.max(0,(p.sad||0)-dt);p.coinFlash=Math.max(0,(p.coinFlash||0)-dt);p.alpha=p.alpha===undefined?1:p.alpha}
  if(cam.follow){cam.tx=cam.follow.wx;cam.ty=cam.follow.wy-30}if(window.v3&&v3()){const z=V3Z(cam.tz),hw=W/2/z,hh=H/2/z/.766;cam.tx=clamp(cam.tx,Math.min(WW/2,hw-110),Math.max(WW/2,WW+110-hw));cam.ty=clamp(cam.ty,Math.min(600,hh-210),Math.max(600,1230-hh))}else{const hw=W/2/cam.tz,hh=H/2/cam.tz;cam.tx=hw*2<WW?clamp(cam.tx,hw,WW-hw):WW/2;cam.ty=hh*2<WH?clamp(cam.ty,hh,WH-hh):WH/2}
- const k=Math.min(1,dt*4.5);cam.x+=(cam.tx-cam.x)*k;cam.y+=(cam.ty-cam.y)*k;cam.z+=(cam.tz-cam.z)*k;
+ const k=Math.min(1,dt*(cam.follow&&cam.follow.fly?9:4.5));cam.x+=(cam.tx-cam.x)*k;cam.y+=(cam.ty-cam.y)*k;cam.z+=(cam.tz-cam.z)*k;
  if(G.dice)for(const b of G.dice.blocks){if(!b.done){b.cyc-=dt;if(b.cyc<=0){b.cyc=.055;let v;const mx=G.dice.mx||(G.dice.p.curse?5:10);do v=randi(1,mx);while(v===b.v&&mx>1);b.v=v}}b.pop=Math.max(0,b.pop-dt*3)}}
 function spaceSymbol(c,x,y,t,f){
  c.fillStyle='rgba(255,255,255,.9)';c.strokeStyle='#fff';
@@ -2874,7 +2874,9 @@ const PLs=t=>t.players||[0,1,2,3];
 
 /* ================= ミニゲームの流れ ================= */
 async function minigamePhase(){overview();await wait(.4);
- let green=G.players.map(p=>p.color==='green');const nb_=G.players.filter(p=>p.color==='blue').length,nr_=G.players.filter(p=>p.color==='red').length,maj_=nb_===nr_?(Math.random()<.5?'blue':'red'):nb_>nr_?'blue':'red',gk_=Math.random()<.52;let cols=G.players.map(p=>p.color==='green'?(gk_?maj_:maj_==='blue'?'red':'blue'):p.color);let sub='止まったマスの 色で チームが きまるよ';
+ let green=G.players.map(p=>p.color==='green');let cols;{// 緑の人の 色：できる 組み合わせを 全部 ならべて、少なくなりがちな 2対2が 出やすい くじ（1対3は 続けて 出にくい）
+  const gi=[0,1,2,3].filter(i=>green[i]),A=[];for(let m=0;m<1<<gi.length;m++){const c=G.players.map(p=>p.color);gi.forEach((i,k)=>c[i]=m>>k&1?'red':'blue');const n=c.filter(x=>x==='blue').length;A.push([c,n%4===0?2.4:n===2?1.5:G.lastForm==='1v3'?.15:.5])}
+  let t=Math.random()*A.reduce((x,y)=>x+y[1],0);cols=A[A.length-1][0];for(const[c,w]of A){t-=w;if(t<=0){cols=c;break}}const n=cols.filter(x=>x==='blue').length;G.lastForm=n%4===0?'ffa':n===2?'2v2':'1v3'}let sub='止まったマスの 色で チームが きまるよ';
  const same=cols.every(c=>c===cols[0]);
  if(G.mgRule===1&&!same&&Math.random()<.4){cols=cols.map(()=>'blue');green=green.map(()=>false);sub='「バトルロイヤル多め」の せっていで 4人戦に なったよ'}
  if(G.mgRule===2){const r=randi(0,2);cols=r===0?['blue','blue','blue','blue']:r===1?shuffle(['blue','blue','red','red']):shuffle(['blue','red','red','red']);green=green.map(()=>false);sub='ランダムで チームが きまったよ'}
@@ -3249,6 +3251,8 @@ function render(){{const h=scene===MGPICK;if(h!==render.h){render.h=h;document.q
 let LAST=performance.now();
 function frame(ts){const dt=Math.min(.05,Math.max(0,(ts-LAST)/1000));LAST=ts;try{step(dt);mgHud();render();if(window.G3&&G3.ok)G3.end(dt)}catch(e){console.error(e)}requestAnimationFrame(frame)}
 buildBoard();renderBoardBG();resize();scene=TITLE;BGM.play('board');SAVE_INFO=loadSave();TITLE.sel=0;
+// ゲームに 出てくる 字を 題名の 間に 全部 読んでおく（はじめて出る 漢字だけ 一瞬 別の 書体に なるため）
+setTimeout(async()=>{try{const L=['party.html',...[...document.scripts].map(s=>s.getAttribute('src')).filter(s=>s&&/^party\//.test(s)&&!/g3d/.test(s))];const t=(await Promise.all(L.map(u=>fetch(u).then(r=>r.text())))).join(''),c=[...new Set(t.match(/[\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef]/g))].join('');for(const f of['400 40px "Dela Gothic One"','800 20px "Zen Maru Gothic"','800 24px "M PLUS Rounded 1c"'])document.fonts.load(f,c).catch(()=>{})}catch(e){}},900);
 if(document.fonts&&document.fonts.load){document.fonts.load('400 40px "Dela Gothic One"').catch(()=>{});document.fonts.load('800 24px "M PLUS Rounded 1c"').catch(()=>{})}
 try{cv.focus()}catch(e){}
 window.__kk={step,render(){mgHud();render();if(window.G3&&G3.ok)G3.end(1/60)},startCPU(turns=10,board=0){setBoard(board);G.mgRule=0;G.players=[0,1,2,3].map(i=>({i,ci:i,human:false,dev:null,coins:10,dc:10,stars:0,items:[],node:0,color:'blue',mgCoins:0,maxCoins:10,haps:0,alpha:1,face:1}));G.maxTurns=turns;G.cpuLv=randi(0,2);G.tempo=.5;G.bonus=true;beginBoard()},get scene(){return scene===TITLE?'title':scene===SETUP?'setup':scene===BOARDSCENE?'board':scene===RESULTSCENE?'results':'mg'},G,MGS,STATS,touch:Input.touch,setup:SETUP,
@@ -3257,8 +3261,8 @@ window.__kk={step,render(){mgHud();render();if(window.G3&&G3.ok)G3.end(1/60)},st
 requestAnimationFrame(frame);
 </script>
 <script src="party/mg.js?v=5"></script>
-<script src="party/view.js?v=8"></script>
-<script src="party/boards.js?v=6"></script>
+<script src="party/view.js?v=9"></script>
+<script src="party/boards.js?v=7"></script>
 <script src="party/talk.js?v=5"></script>
 <script src="party/audio.js?v=5"></script>
 <script src="party/ui.js?v=5"></script>
