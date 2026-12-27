@@ -1,10 +1,11 @@
 // 歩く 世界：部屋・人・当たり・光。部屋の 中身は rooms（ch1.js など）が 決める
-import{G,I,PW,PH,W,E,L,w,e,l,img,json,IMG,JS,wait,tween}from'./core.js';import{sfx}from'./snd.js';import{lerp,clamp,ss}from'./draw.js';
+import{has,foeSpr}from'./foespr.js';import{G,I,PW,PH,W,E,L,w,e,l,img,json,IMG,JS,wait,tween}from'./core.js';import{sfx}from'./snd.js';import{lerp,clamp,ss}from'./draw.js';
 export const R={id:'',def:null,j:null,act:[],th:[],party:[],cam:{x:0,y:0},pl:null,busy:0,trail:[],fx:[],camF:null,step:0,zoom:1};
 export const ROOMS={};let HK=null;export const hook=f=>{HK=f};
 export class Actor{constructor(k,x,y,o={}){Object.assign(this,{k,x,y,dir:'d',mv:0,ph:0,sp:1.5,vis:1,a:1,z:0,solid:1,bl:Math.random()*4,...o});this.foe=!!JS['r/folk.json'].foe[k]}
   draw(g,cx,cy,gl){if(!this.vis||this.a<=0)return;const A=JS['r/folk.json'],T=IMG['r/folk.png'];let m=this.foe?A.foe[this.k]:A.folk[this.k];if(!m)return;const X=Math.round(this.x-cx),Y=Math.round(this.y-cy-this.z);if(X<-60||X>PW+60||Y<-10||Y>PH+130)return;
     g.save();g.globalAlpha=this.a;if(!gl&&this.sh!==0){g.fillStyle='rgba(6,3,20,.34)';g.beginPath();g.ellipse(X,Math.round(this.y-cy)-1,this.foe?m[2]*.3:9,this.foe?5:3.4,0,0,7);g.fill()}
+    if(this.foe&&has(this.k)&&!this.sil){g.translate(X,Y+1);if(this.jit)g.translate(Math.round(Math.random()*2-1),0);if(this.rot)g.translate(0,-20),g.rotate(this.rot),g.translate(0,20);if(this.dir!=='l')g.scale(-1,1);if(this.sc!=null)g.scale(this.sc,this.sc);if(this.sq)g.scale(1+this.sq*.2,1-this.sq*.2);foeSpr(g,this.k,this.calm?'nice':'n',G.t+this.bl,1,1);g.restore();if(this.em&&!gl)emote(g,X,Y-60,this.em,this.emt);return}
     let sx,sy,fl=false;if(this.foe){const kk=this.calm?this.k+'_':this.k;m=A.foe[kk]||m;const f=Math.floor(G.t*5+this.bl)%6;sx=m[0]+f*m[2];sy=m[1];fl=this.dir==='l'}else{const d=this.dir;fl=d==='l';const row=d==='d'?0:d==='u'?2:1;let f=8;if(this.mv)f=Math.floor(this.ph)%8;else if((G.t+this.bl)%3.6<.13)f=9;if(this.fr!=null)f=this.fr;sx=m[0]+f*48;sy=m[1]+row*72}
     g.translate(X,Y);if(this.jit)g.translate(Math.round(Math.random()*2-1),0);if(this.rot)g.translate(0,-20),g.rotate(this.rot),g.translate(0,20);if(fl)g.scale(-1,1);if(this.sc!=null)g.scale(this.sc,this.sc);if(this.sq)g.scale(1+this.sq*.2,1-this.sq*.2);const w_=m[2],h_=m[3],ox=this.foe?w_/2:24,oy=this.foe?h_-4:67;
     if(this.sil){g.filter='brightness(0)'}g.drawImage(T,sx,sy,w_,h_,-ox,-oy,w_,h_);g.restore();
