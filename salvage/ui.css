@@ -316,3 +316,9 @@ body:has(#boss:not([hidden])):has(#les.tu:not([hidden])){& #les.tu{top:calc(6.2*
 /* 負けた時は 荒れを 題の 右に ならべる（下の行が ボタンに かくれていた） */
 @media (orientation:landscape){.hzr.lo{float:right;margin:calc(-5.2*var(--s)) 0 0!important}}
 #msg:has(#ban:not(:empty)) #hint,#msg:has(#low:not(:empty)) #hint{display:none!important}
+/* ぬしの印：ふつうの大物と 見分けが つくように 大きく、字つき */
+#mk .nsb{z-index:4;font:400 calc(1.7*var(--s))/1.1 Dela;color:#ffd58a}#mk .nsb svg{width:calc(5*var(--s));height:calc(5*var(--s))}
+/* 道具の 説明の板は 照準と まん中の 文字に かからない はばまで（長い文は 折り返す） */
+#tool:not(.mini){max-width:39vw;word-break:keep-all;overflow-wrap:anywhere;box-sizing:border-box;padding-right:calc(3*var(--s))}
+/* 練習場：道具の列が 出ている間は キーの案内を 消す（動く 途中で 重なっていた） */
+#trl p{transition:opacity .2s .28s!important}#trl.on p{top:0;opacity:0;transition:none!important}body:has(#trl:not([hidden])) #msg{top:calc(12.5*var(--s))}

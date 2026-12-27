@@ -49,7 +49,7 @@ canvas:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="netdb.js"></script>
 <script src="party/voice.js?v=5"></script>
-<script src="netplay.js?v=2" data-game="party" data-fps="30" data-canvas="#gl,#cv"></script>
+<script src="netplay.js?v=3" data-game="party" data-fps="30" data-canvas="#gl,#cv"></script>
 <script src="party/g3d.js?v=19"></script>
 <script>
 'use strict';
@@ -237,15 +237,26 @@ const Input=(()=>{
  addEventListener('keyup',e=>keys.delete(e.code));
  addEventListener('blur',()=>keys.clear());
  const touch={up:0,down:0,left:0,right:0,a:0,b:0,start:0};
- const IDS=['kb1','kb2','gp0','gp1','gp2','gp3','touch'];
+ const ID0=['kb1','kb2','gp0','gp1','gp2','gp3','touch'],IDN=['n0','n1','n2','n3'];let IDS=ID0,FEED=null; // n0〜n3＝オンラインの 席（操作は 全端末に 同じ物が とどく）
  const blank=()=>({up:0,down:0,left:0,right:0,a:0,b:0,start:0,x:0,y:0});
- const st={};for(const id of IDS)st[id]={cur:blank(),prev:blank(),con:id.startsWith('kb'),rep:{up:0,down:0,left:0,right:0},repF:{},name:''};
+ const st={};for(const id of ID0.concat(IDN))st[id]={cur:blank(),prev:blank(),con:id.startsWith('kb'),rep:{up:0,down:0,left:0,right:0},repF:{},name:''};
  let gpBlocked=false,gpApi=!!navigator.getGamepads;
  function norm(c){const l=Math.hypot(c.x,c.y);if(l>1){c.x/=l;c.y/=l}}
  // キーボードの人が 1人だけなら 左右 どちらの キーでも 動く（したくでは 向きだけ。決定キーは 2人めの 参加に 使う）
  const DK=['up','down','left','right'];
  function soloKB(){const inS=scene===SETUP,L=(inS?SETUP.slots.filter(s=>s).map(s=>s.dev):G&&G.players?G.players.filter(p=>p.human).map(p=>p.dev):[]).filter(d=>d==='kb1'||d==='kb2');return L.length===1?[L[0],inS?DK:[...DK,'a','b']]:null}
- function poll(dt){const so=soloKB();
+ function reps(dt){for(const id of IDS){const s=st[id];for(const d of['up','down','left','right']){const before=s.rep[d];if(s.cur[d])s.rep[d]+=dt;else s.rep[d]=0;
+   const r=s.rep[d];s.repF[d]=!!(s.cur[d]&&!s.prev[d])||(r>.38&&Math.floor((r-.38)/.11)>Math.floor((before-.38)/.11))}}}
+ // この端末の 操作を 1人ぶんに まとめる（オンライン用。押して すぐ 離した分も 1回は 数える）
+ let last=window.matchMedia&&matchMedia('(pointer: coarse)').matches?'touch':'kb1',lp=blank();const B6=['up','down','left','right','a','b'];
+ function local(){const c=blank();let re=0;B6.forEach((k,i)=>{const L=[...KM.kb1[k],...KM.kb2[k]],h=L.some(x=>hit.has(x));if(h||L.some(x=>keys.has(x))){c[k]=1;last='kb1';if(h&&lp[k])re|=1<<i}});
+  let gps=[];try{gps=navigator.getGamepads?navigator.getGamepads():[]}catch(e){}
+  let gx=0,gy=0;for(let i=0;i<4;i++){const g=gps&&gps[i];if(!g||!g.connected)continue;const bt=j=>g.buttons[j]&&(g.buttons[j].pressed||g.buttons[j].value>.5)?1:0;let ax=g.axes[0]||0,ay=g.axes[1]||0;const m=Math.hypot(ax,ay);if(m<.25)ax=ay=0;else{const k=(Math.min(1,m)-.25)/.75/m;ax*=k;ay*=k}
+   const sw=SWAP===2||(SWAP===0&&/nintendo|pro controller|joy-con|057e/i.test(g.id||'')),v={up:bt(12)||ay<-.5,down:bt(13)||ay>.5,left:bt(14)||ax<-.5,right:bt(15)||ax>.5,a:bt(sw?1:0),b:bt(sw?0:1)};for(const k in v)if(v[k]){c[k]=1;last='gp0'}gx+=ax;gy+=ay}
+  for(const k of B6)if(touch[k]){c[k]=1;last='touch'}
+  hit.clear();c.x=gx||c.right-c.left;c.y=gy||c.down-c.up;norm(c);lp=c;let m=0;B6.forEach((k,i)=>{if(c[k])m|=1<<i});return[m|re<<6,Math.round(c.x*100),Math.round(c.y*100)]}
+ function poll(dt){if(FEED){for(let i=0;i<4;i++){const s=st[IDN[i]],f=FEED[i];s.con=!!f;const c=blank();if(f){c.up=f[0]&1;c.down=f[0]>>1&1;c.left=f[0]>>2&1;c.right=f[0]>>3&1;c.a=f[0]>>4&1;c.b=f[0]>>5&1;c.x=f[1]/100;c.y=f[2]/100;const re=f[0]>>6;if(re){s.prev={...s.prev};B6.forEach((k,j)=>{if(re>>j&1)s.prev[k]=0})}}s.cur=c}reps(dt);return}
+  const so=soloKB();
   for(const id of['kb1','kb2']){const m=KM[id],c=blank(),s=st[id];
    for(const k in m){const mg=so&&so[1].includes(k),L=mg?(so[0]===id?KM.kb1[k].concat(KM.kb2[k]):[]):m[k],held=L.some(code=>keys.has(code)),tapped=L.some(code=>hit.has(code));
     c[k]=held||tapped?1:0;if(tapped&&s.prev[k])s.prev={...s.prev,[k]:0}}
@@ -263,11 +274,10 @@ const Input=(()=>{
    }else s.con=false;
    s.cur=c}
   {const c=blank();for(const k in touch)c[k]=touch[k];c.x=c.right-c.left;c.y=c.down-c.up;norm(c);st.touch.cur=c;st.touch.con=true}
-  for(const id of IDS){const s=st[id];for(const d of['up','down','left','right']){const before=s.rep[d];if(s.cur[d])s.rep[d]+=dt;else s.rep[d]=0;
-   const r=s.rep[d];s.repF[d]=!!(s.cur[d]&&!s.prev[d])||(r>.38&&Math.floor((r-.38)/.11)>Math.floor((before-.38)/.11))}}
+  reps(dt)
  }
  function end(){for(const id of IDS)st[id].prev=st[id].cur}
- return{poll,end,touch,IDS,clearEdges(){for(const id of IDS){st[id].prev=st[id].cur;st[id].repF={}}},
+ return{poll,end,touch,get IDS(){return IDS},local,save(){return IDN.map(id=>{const s=st[id];return{c:{...s.cur},r:{...s.rep}}})},load(L){IDN.forEach((id,i)=>{const s=st[id];s.cur={...blank(),...L[i].c};s.prev=s.cur;s.rep={...L[i].r};s.repF={}})},get last(){return last},hits:hit,feed(f){FEED=f},net(on){IDS=on?IDN:ID0;FEED=on?[null,null,null,null]:null;for(const id in st){const s=st[id];s.cur=blank();s.prev=blank();s.rep={up:0,down:0,left:0,right:0};s.repF={}}},clearEdges(){for(const id of IDS){st[id].prev=st[id].cur;st[id].repF={}}},
   pressed:(id,b)=>!!(id&&st[id]&&st[id].cur[b]&&!st[id].prev[b]),
   down:(id,b)=>!!(id&&st[id]&&st[id].cur[b]),
   rep:(id,d)=>!!(id&&st[id]&&st[id].repF[d]),
@@ -280,8 +290,8 @@ const Input=(()=>{
 })();
 const DEVNAME={kb1:'キーボード1',kb2:'キーボード2',gp0:'コントローラー1',gp1:'コントローラー2',gp2:'コントローラー3',gp3:'コントローラー4',touch:'タッチ'};
 const DEVHINT={kb1:'WASD いどう / Space けってい / G もどる',kb2:'矢印 いどう / Enter けってい / 右Shift もどる',gp0:'スティック・十字 / A けってい / B もどる',gp1:'スティック・十字 / A けってい / B もどる',gp2:'スティック・十字 / A けってい / B もどる',gp3:'スティック・十字 / A けってい / B もどる',touch:'画面の ボタン'};
-const aLabel=d=>d==='kb1'?'Space':d==='kb2'?'Enter':'A';
-const bLabel=d=>d==='kb1'?'G':d==='kb2'?'右Shift':'B';
+const aLabel=d=>d&&d[0]==='n'?(d===window.NETME?aLabel(Input.last):'A'):d==='kb1'?'Space':d==='kb2'?'Enter':'A';
+const bLabel=d=>d&&d[0]==='n'?(d===window.NETME?bLabel(Input.last):'B'):d==='kb1'?'G':d==='kb2'?'右Shift':'B';
 const COARSE=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches);
 (function setupPad(){const pad=document.getElementById('pad');if(COARSE)pad.classList.add('on');
  pad.querySelectorAll('button').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();Input.touch[k]=1;b.classList.add('on');initAudio()};const off=e=>{e.preventDefault();Input.touch[k]=0;b.classList.remove('on')};
@@ -290,6 +300,7 @@ cv.addEventListener('pointerdown',e=>{try{cv.focus()}catch(_){}initAudio();
  if(typeof paused!=='undefined'&&paused){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;for(let i=0;i<3;i++){const yy=H/2-20+i*60;if(Math.abs(x-W/2)<170&&Math.abs(y-yy)<26){pauseSel=i;sfx('ok');if(i===0)paused=false;else if(i===2)location.href=(window.NetDB?NetDB.hub.home():'index.html');else{paused=false;goTitle()}return}}return}
  // 自分の番メニューは 項目を 直接 タップで えらべる（マウスでも）
  const u=G.tmenu;if(u&&u.rects){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;const hit=u.rects.find(q=>x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h);
+  if(hit&&SY.on){SY.tap=u.p.dev===window.NETME?hit.k==='back'?20:(hit.k==='sub'?10:1)+hit.j:0;return}
   if(hit){if(hit.k==='sub'){u.isel=hit.j}else if(hit.k==='back'){u.tapB=true}else{u.sel=hit.j}u.tapA=hit.k!=='back';return}}
  if(COARSE){Input.touch.a=1;setTimeout(()=>{Input.touch.a=0},90)}});
 
@@ -852,16 +863,16 @@ function drawOrderUI(c){const u=G.orderUI;c.fillStyle=C.dim;c.fillRect(0,0,W,H);
 
 /* ================= ボードの流れ ================= */
 async function boardMain(gid,resume){
- G.talk=-1;overview();cam.x=cam.tx;cam.y=cam.ty;cam.z=cam.tz;BGM.play('board');if(BD.v3&&window.G3&&G3.ok){let ok=false;const t0=performance.now();G3.board(BD.id).then(()=>ok=true);await until(()=>ok||performance.now()-t0>20000);if(gid!==GAMEID)return}await fadeTo(0,.5);if(gid!==GAMEID)return;
- if(resume){await say(`おかえり！ ターン ${G.turn} / ${G.maxTurns} の はじめから つづけるよ。`);const hs=G.players.filter(p=>p.human).map(p=>`${p.i+1}P：${DEVNAME[p.dev]||'?'}`).join('　');if(hs)await say(`そうさは まえと おなじ ${hs} だよ。`)}else{
+ const qk=resume&&SY.quick;G.talk=-1;overview();if(qk)BGM.play('board');else{cam.x=cam.tx;cam.y=cam.ty;cam.z=cam.tz;BGM.play('board');if(BD.v3&&window.G3&&G3.ok){let ok=false;const t0=performance.now();G3.board(BD.id).then(()=>ok=true);await until(()=>SY.on?SY.go:ok||performance.now()-t0>20000);if(gid!==GAMEID)return}await fadeTo(0,.5);if(gid!==GAMEID)return}
+ if(qk);else if(resume){await say(`おかえり！ ターン ${G.turn} / ${G.maxTurns} の はじめから つづけるよ。`);const hs=G.players.filter(p=>p.human).map(p=>`${p.i+1}P：${DEVNAME[p.dev]||'?'}`).join('　');if(hs)await say(`そうさは まえと おなじ ${hs} だよ。`)}else{
  // 説明は 読ませず すぐ 遊ばせる（前は サイコロまでに 9まいの 会話が あった）。マスの 意味は 止まった時と マップの「マスの いみ」で
  await banner(BD.name,{col:C.blue,sub:`${G.maxTurns}ターンで スターを いちばん 集めた人が 優勝！`,dur:2.2});if(gid!==GAMEID)return;
  await orderRoll();if(gid!==GAMEID)return;
  {const f=BOARD.starCands.filter(i=>{const d=stepsBetween(0,i);return d>6&&d<=20});G.starNode=pick(f.length?f:BOARD.starCands.filter(i=>stepsBetween(0,i)>6))}
  const sn=NODE(G.starNode);await panTo(sn.x,sn.y,1);sfx('star');await say(`さいしょの スターは ここだ！ ${SP()}コインで 買えるよ。 先に たどりつこう！`);
  await boardIntro();}
- let skipHook=!!resume;
- for(G.turn=resume?G.turn:1;G.turn<=G.maxTurns;G.turn++){if(gid!==GAMEID)return;G.bridge=BD.id==='sky'&&G.turn%2===0;if(skipHook)skipHook=false;else await boardTurnHook();if(gid!==GAMEID)return;saveGame();
+ let skipHook=!!resume&&!qk;
+ for(G.turn=resume?G.turn:1;G.turn<=G.maxTurns;G.turn++){if(gid!==GAMEID)return;if(SY.on&&SY.turn())return;G.bridge=BD.id==='sky'&&G.turn%2===0;if(skipHook)skipHook=false;else await boardTurnHook();if(gid!==GAMEID)return;saveGame();
   if(G.maxTurns>=10&&G.turn===G.maxTurns-4)await last5Event();
   overview();await banner(G.turn===G.maxTurns?'さいごの ターン！':`ターン ${G.turn}`,{col:G.turn===G.maxTurns?C.red:C.blue,sub:`のこり ${G.maxTurns-G.turn+1} ターン`,dur:1.4});
   for(const pi of G.order){if(gid!==GAMEID)return;await playerTurn(P(pi))}
@@ -870,7 +881,7 @@ async function boardMain(gid,resume){
  if(gid!==GAMEID)return;G.turn=G.maxTurns;clearSave();sfx('whistle');overview();await banner('ゲーム しゅうりょう！',{col:C.red,dur:1.8});await resultsFlow(gid)}
 const SP=()=>G.starPrice||20;
 const iprice=id=>G.night?Math.ceil(ITEMS[id].price/2):ITEMS[id].price;
-async function boardIntro(){G.bridge=false;/* その盤面が はじめての 時だけ 仕掛けを 1つ */let sb={};try{sb=JSON.parse(localStorage.getItem('kk_bseen')||'{}')}catch(e){}if(sb[BD.id])return;sb[BD.id]=1;try{localStorage.setItem('kk_bseen',JSON.stringify(sb))}catch(e){}
+async function boardIntro(){G.bridge=false;/* その盤面が はじめての 時だけ 仕掛けを 1つ */let sb={};if(SY.on)sb=SY.bs;else try{sb=JSON.parse(localStorage.getItem('kk_bseen')||'{}')}catch(e){}if(sb[BD.id])return;sb[BD.id]=1;if(!SY.on||SY.host)try{localStorage.setItem('kk_bseen',JSON.stringify(sb))}catch(e){}
  if(BOARD.spec.length){const sn=NODE(BOARD.spec[0]);await panTo(sn.x,sn.y,1,.9)}
  if(BD.id==='castle')await say('たいほうマスで 空を とべるよ。 スターの すぐ手前を ねらえるかな？');
  if(BD.id==='island')await say('オレンジの 火山マスに 止まると 火山が ふんか！ 西がわの 青マスと 赤マスが 入れかわるよ。');
@@ -1601,7 +1612,7 @@ MGS.tag={name:'おにごっこ',modes:['1v3'],desc:()=>'1人チームは おに�
    for(const a of g.actors.slice().sort((a,b)=>a.y-b.y)){if(!a.alive){c.globalAlpha=.55;drawActor(c,a,{mood:'dizzy'});c.globalAlpha=1;txt(c,'つかまった',a.x,a.y+18,{s:14,col:'#fff',st:C.ink,sw:4});continue}
     drawActor(c,a,{mood:a.dash>0?'happy':null});
     if(a.oni){glow(c,a.x,a.y-20,62,'255,60,40',.35+.15*Math.sin(NOW*7));const hy=a.y-a.r*2.7;c.fillStyle=C.red;c.lineWidth=3;c.strokeStyle=C.ink;for(const sx of[-1,1]){c.beginPath();c.moveTo(a.x+sx*6,hy+6);c.lineTo(a.x+sx*14,hy-14);c.lineTo(a.x+sx*20,hy+6);c.closePath();c.fill();c.stroke()}txt(c,'おに',a.x,a.y+18,{s:14,col:'#fff',st:C.red,sw:5})}
-    if(P(a.pi).human&&a.cd>0){c.fillStyle='rgba(43,33,64,.5)';rr(c,a.x-20,a.y+30,40,6,3);c.fill();c.fillStyle=C.gold;rr(c,a.x-20,a.y+30,40*(1-a.cd/(a.oni?2.6:3)),6,3);c.fill()}}
+    if(P(a.pi).human&&a.cd>0){c.fillStyle='rgba(43,33,64,.5)';rr(c,a.x-20,a.y+30,40,6,3);c.fill();c.fillStyle=C.gold;rr(c,a.x-20,a.y+30,40*clamp(1-a.cd/(a.oni?2.6:3),0,1),6,3);c.fill()}}
    drawMGTop(c,'おにごっこ',g.time,null,teams);mgTag(c,`にげる人 のこり ${g.actors.filter(a=>!a.oni&&a.alive).length} 人`,'#fff')};
   return g}};
 /* --- ぐるぐるジャンプ：まわる丸太を ジャンプで よける --- */
@@ -1845,7 +1856,7 @@ MGS.count={name:'かぞえてカウント',modes:['ffa','1v1'],desc:()=>'画面�
    if(g.phase==='show'){const vis=g.list.filter(a=>g.t>=a.t0).sort((a,b)=>a.y-b.y);for(const a of vis){const[x,dir,gone]=crossX(a,g.t-a.t0);if(gone||x<-100||x>W+100)continue;drawCritter(c,a.k,x,a.y,a.s,g.t+a.y,dir)}
     for(const[bx,by,bw]of[[250,470,150],[700,330,170],[1060,500,140]]){shade(c,bx,by+16,bw*.62,.45);if(!PR3(c,'bush',0,bx,by+14,bw/4.3))orb(c,bx,by-20,bw/2,'#5ca449')}
     PL.forEach((i,k)=>{const x=W/2+(k-(PL.length-1)/2)*230,y=660,p=P(i),bp=g.bump[i];uiPanel(c,x-96,y-36,192,72,20,mixc(CHARS[p.ci].col,'#ffffff',.16),mixc(CHARS[p.ci].dark,'#201038',.25));drawChar(c,p.ci,x-50,y-8,36,{noShadow:true,jump:bp*8});
-     c.save();c.translate(x+30,y-2);c.scale(1+bp*.25,1-bp*.15);rr(c,-26,-20,52,40,12);c.fillStyle='#d9d4e4';c.fill();c.lineWidth=3;c.stroke();circ(c,0,-20-bp*-6,9);c.fillStyle=C.red;c.fill();c.stroke();c.restore();
+     c.save();c.translate(x+30,y-2);c.scale(1+bp*.25,1-bp*.15);rr(c,-26,-20,52,40,12);c.fillStyle='#d9d4e4';c.fill();c.lineWidth=3;c.stroke();circ(c,0,-20-bp*-6,9);c.fillStyle=C.red;c.fill();c.stroke();if(SY.on&&p.human&&isMine(p))txt(c,''+g.ans[i],0,1,{s:28,f:FD,w:400,col:C.ink});/* じぶんの 数は じぶんの 画面だけに */c.restore();
      if(p.human&&g.t<3)txt(c,`${aLabel(p.dev)}で かぞえる`,x,y-46,{s:13,col:C.ink,st:'#fff',sw:4})});
     const k=Math.max(0,1-g.t/SHOW);mgBar(c,W/2-200,596,400,12,k,C.gold)}
    else{c.fillStyle='rgba(20,10,40,.35)';c.fillRect(0,210,W,350);
@@ -2051,7 +2062,7 @@ MGS.cups={name:'カップのゆくえ',modes:['ffa','1v1'],desc:()=>'ボール�
    if(showBall){shade(c,bx,444,30,.5);PR3(c,'rball',0,bx,420,25)||orb(c,bx,420,25,'#ff4a3d')}
    for(let cup=0;cup<g.n;cup++){const[x,yo]=cupPos(cup);const lift=(showBall&&(g.phase==='show'||true))?g.lift*110:0;const y=440+yo-lift;
     shade(c,x,446+yo*.4,82,.5-Math.min(.3,lift*.003));if(!PR3(c,'cup',0,x,y+14,46)){c.fillStyle=C.red;rr(c,x-60,y-150,120,150,12);c.fill()}}
-   if(g.phase==='pick'||g.phase==='reveal'){const truth=g.pos.indexOf(g.ball);PL.forEach((i,k)=>{const p=P(i);const x=slotX(g.sel[i])+(k-(PL.length-1)/2)*60,y=520;
+   if(g.phase==='pick'||g.phase==='reveal'){const truth=g.pos.indexOf(g.ball);PL.forEach((i,k)=>{if(SY.on&&g.phase==='pick'&&!isMine(P(i)))return;/* ほかの人の 答えは 発表まで 見えない */const p=P(i);const x=slotX(g.sel[i])+(k-(PL.length-1)/2)*60,y=520;
      drawChar(c,p.ci,x,y+30,50,{mood:g.phase==='reveal'?(g.sel[i]===truth?'happy':'sad'):null});if(g.lock[i]&&g.phase==='pick'){txt(c,'OK',x,y+84,{s:17,f:FD,w:400,col:'#fff',st:C.ink,sw:4})}});
     if(g.phase==='pick'){const k=Math.max(0,1-g.pt/6);mgBar(c,W/2-200,690,400,14,k,C.gold);
      txt(c,'ボールは どれ？',W/2,652,{s:34,f:FD,w:400,col:'#fff',st:C.ink,sw:8})}}
@@ -2598,9 +2609,9 @@ MGS.firefly={name:'ほたるがり',modes:['ffa','2v2'],desc:m=>'まっくらな
    for(const a of g.actors.slice().sort((p,q)=>p.y-q.y)){drawActor(c,a);const nx=a.x+a.fx*(a.net>0?55:30),ny=a.y-30+a.fy*(a.net>0?55:30);c.strokeStyle='#8a5a32';c.lineWidth=4;c.beginPath();c.moveTo(a.x,a.y-30);c.lineTo(nx,ny);c.stroke();c.fillStyle='rgba(255,255,255,.35)';circ(c,nx,ny,a.net>0?28:18);c.fill();c.strokeStyle='#fff';c.lineWidth=4;c.stroke();txt(c,''+a.score,a.x,a.y-a.r*4,{s:22,f:FD,w:400,col:'#fff',st:teamCol(teams,a.pi),sw:6})}
    // darkness with lantern holes
    dc.globalCompositeOperation='source-over';dc.clearRect(0,0,W,H);dc.fillStyle=s3?'rgba(8,12,44,.62)':'rgba(6,10,34,.80)';dc.fillRect(0,0,W,H);dc.globalCompositeOperation='destination-out';
-   for(const a of g.actors){const gr=dc.createRadialGradient(a.x,a.y-30,30,a.x,a.y-30,190);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');dc.fillStyle=gr;dc.fillRect(a.x-200,a.y-230,400,400)}
+   for(const a of g.actors){const own=sees(a.pi,teams),R=own?(SY.on?230:190):74;/* オンライン：明るいのは 自分（と 味方）の ちょうちんだけ */const gr=dc.createRadialGradient(a.x,a.y-30,own?30:8,a.x,a.y-30,R);gr.addColorStop(0,own?'rgba(0,0,0,1)':'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');dc.fillStyle=gr;dc.fillRect(a.x-R,a.y-30-R,R*2,R*2)}
    for(const f of g.flies){const gr=dc.createRadialGradient(f.x,f.y,0,f.x,f.y,22);gr.addColorStop(0,'rgba(0,0,0,.9)');gr.addColorStop(1,'rgba(0,0,0,0)');dc.fillStyle=gr;dc.fillRect(f.x-24,f.y-24,48,48)}
-   c.drawImage(dark,0,0);if(s3)for(const[x,y]of[[76,150],[76,400],[76,660],[1204,150],[1204,400],[1204,660],[260,108],[480,104],[800,104],[1020,108]]){const X=x+(x<640?20:-20),f=1+.08*Math.sin(NOW*7+x+y);glow(c,X,y-33,105*f,'255,150,60',.42);glow(c,X,y-33,26,'255,236,190',.95)}if(s3)for(const a of g.actors){glow(c,a.x,a.y-26,175,'255,170,80',.20+.02*Math.sin(NOW*9+a.pi*2),120)}
+   c.drawImage(dark,0,0);if(s3)for(const[x,y]of[[76,150],[76,400],[76,660],[1204,150],[1204,400],[1204,660],[260,108],[480,104],[800,104],[1020,108]]){const X=x+(x<640?20:-20),f=1+.08*Math.sin(NOW*7+x+y);glow(c,X,y-33,105*f,'255,150,60',.42);glow(c,X,y-33,26,'255,236,190',.95)}if(s3)for(const a of g.actors){if(!sees(a.pi,teams)){glow(c,a.x,a.y-26,60,'255,170,80',.18);continue}glow(c,a.x,a.y-26,175,'255,170,80',.20+.02*Math.sin(NOW*9+a.pi*2),120)}
    for(const f of g.flies){const glow=.5+.5*Math.sin(NOW*6+f.ph);mgFly(c,f.x,f.y,f.gold?40:28,f.gold?'255,205,70':'205,255,110',.55+.45*glow);c.fillStyle='#fffde8';circ(c,f.x,f.y,f.gold?6:4.5);c.fill()}
    drawMGTop(c,'ほたるがり',g.time,g.vals(),teams)};
   return g}};
@@ -2907,11 +2918,11 @@ function makeMGScene(key,mode,teams,res,back){const def=MGS[key];const PL=PLs(te
    if((S.ready.every(r=>r)&&S.t>.8)||(!humansIn().length&&S.t>2.2)){S.game=def.create(mode,teams);S.phase='count';S.t=0;BGM.play(mgSong(key))}}
   else if(S.phase==='practice'){S.game.update(dt);if(S.t>.6)for(const p of humansIn())if(Input.pressed(p.dev,'b')&&!S.pend[p.i]){S.pend[p.i]=true;sfx('ok')}if(S.game.done||S.t>20||(S.t>.6&&humansIn().every(p=>S.pend[p.i]))){S.phase='intro';S.t=.45;S.game=null;FX.parts=[];FX.floats=[];BGM.play('board');sfx('back')}}
   else if(S.phase==='count'){const n=3-Math.floor(S.t/.8);if(n!==S.beeped){S.beeped=n;if(n>0)sfx('beep');else sfx('go')}if(S.t>=3*.8+.35){S.phase='play';S.t=0}}
-  else if(S.phase==='play'){S.game.update(dt);const tm=S.game.time;if(typeof tm==='number'&&S.prevT!=null&&tm<S.prevT&&tm>0){if(S.prevT>10&&tm<=10&&!S.game.practice)S.spurt=1.4;if(tm<=5){const sec=Math.ceil(tm);if(sec!==S.lastSec){S.lastSec=sec;sfx('tick')}S.last5=true}}else if(typeof tm==='number'&&tm>5)S.last5=false;S.prevT=tm;if(S.spurt>0)S.spurt-=dt;if(S.game.done){S.last5=false;S.phase='finish';S.t=0;sfx('whistle');S.winners=S.game.winners();S.winners.scores=S.game.scores?S.game.scores():null;if(!S.game.resultVals&&!S.game.vals){try{if(!THUMB.cv){THUMB.cv=document.createElement('canvas');THUMB.cv.width=W;THUMB.cv.height=H}const sv=sfx;sfx=()=>{};S.game.draw(THUMB.cv.getContext('2d'));sfx=sv}catch(e){}}S.winners.vals=S.game.resultVals?S.game.resultVals():S.game.vals?S.game.vals():(MG_LASTVALS&&MG_LASTVALS.some(v=>v!=null)?MG_LASTVALS:scoreFallback(S.winners));if(!S.game.practice)mgRecord(key,PL,S.winners);BGM.play(null)}}
+  else if(S.phase==='play'){S.game.update(dt);const tm=S.game.time;if(typeof tm==='number'&&S.prevT!=null&&tm<S.prevT&&tm>0){if(S.prevT>10&&tm<=10&&!S.game.practice)S.spurt=1.4;if(tm<=5){const sec=Math.ceil(tm);if(sec!==S.lastSec){S.lastSec=sec;sfx('tick')}S.last5=true}}else if(typeof tm==='number'&&tm>5)S.last5=false;S.prevT=tm;if(S.spurt>0)S.spurt-=dt;if(S.game.done){S.last5=false;S.phase='finish';S.t=0;sfx('whistle');S.winners=S.game.winners();S.winners.scores=S.game.scores?S.game.scores():null;if(!S.game.resultVals&&!S.game.vals){try{if(!THUMB.cv){THUMB.cv=document.createElement('canvas');THUMB.cv.width=W;THUMB.cv.height=H}const sv=sfx;sfx=()=>{};(window.SY?SY.out:f=>f)(()=>S.game.draw(THUMB.cv.getContext('2d')))();sfx=sv}catch(e){}}S.winners.vals=S.game.resultVals?S.game.resultVals():S.game.vals?S.game.vals():(MG_LASTVALS&&MG_LASTVALS.some(v=>v!=null)?MG_LASTVALS:scoreFallback(S.winners));if(!S.game.practice)mgRecord(key,PL,S.winners);BGM.play(null)}}
   else if(S.phase==='finish'){if(S.t>1.4){S.phase='result';S.t=0;if(S.winners.length)sfx('fanfare');else sfx('lose')}}
   else if(S.phase==='result'){if(S.t>2.2&&(ownerPressed(-1,'a')||(isAuto(-1)&&S.t>5)||S.t>20)){S.phase='out';fadeTo(1,.35).then(()=>{scene=back||BOARDSCENE;res(S.winners)})}}};
  S.draw=c=>{if(S.phase==='intro'){drawMGIntro(c,def,mode,teams,S);return}
-  S.game.draw(c);drawFx(c,false);
+  if(!(SY.on&&ON.cam(c,S,key))){S.game.draw(c);drawFx(c,false)}
   if(S.phase==='play'&&S.last5){const k=(S.game.time%1);c.save();c.globalAlpha=.25*k;const vg=c.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85);vg.addColorStop(0,'rgba(255,40,40,0)');vg.addColorStop(1,'rgba(255,40,40,1)');c.fillStyle=vg;c.fillRect(0,0,W,H);c.restore()}
   if(S.phase==='play'&&S.spurt>0){const k=Math.min(1,(1.4-S.spurt)*5);c.save();c.globalAlpha=Math.min(1,S.spurt*2);txt(c,'ラストスパート！',W/2,150,{s:46*easeBack(k),f:FD,w:400,col:C.gold,st:C.ink,sw:10});c.restore()}
   if(S.phase==='practice'){const hs=humansIn(),bw=520+hs.length*56;rr(c,W/2-bw/2,H-62,bw,48,24);c.fillStyle=C.ink;c.fill();txt(c,`れんしゅう中（のこり ${Math.max(0,Math.ceil(20-S.t))}秒）　B で おわりOK`,W/2-hs.length*28,H-38,{s:19,col:C.gold});
@@ -3015,7 +3026,7 @@ async function resultsFlow(gid){for(const p of G.players)p.rsay=null;RS.t0=0;awa
    for(const p of ws){p.stars++;burst(250+p.i*260,380,24,[C.gold,'#fff'],{sh:'s',max:300,up:100})}await say(`${ws.map(pname).join('、')}！ スター1こ ゲット！`)}}
  RS.hi=[];await say('それでは…… 優勝は……！');sfx('drum');await wait(2.2);if(gid!==GAMEID)return;
  const rk=ranking();const win=rk.filter(p=>p.rank===1);sfx('fanfare');for(const p of win)charVoice(p.ci);if(window.winShow)await winShow(win);if(gid!==GAMEID)return;RS.mode='podium';RS.t0=0;for(let k=0;k<4;k++)burst(rand(200,1080),rand(80,250),30,[C.gold,C.red,C.blue,C.green,'#fff'],{sh:'r',max:340,g:260,life:2});
- await say(`${win.map(pname).join('と')} の 優勝！ おめでとう！`);RS.showStats=true;if(window.recFinish){recFinish();if(RECO.last){await wait(1.6);RS.card=true;await say(RECO.last.t1>RECO.last.t0?'すごい！ 段が 上がったよ！':'きろくに のこしたよ。')}}
+ await say(`${win.map(pname).join('と')} の 優勝！ おめでとう！`);RS.showStats=true;if(window.recFinish){recFinish();if(RECO.last||SY.on){await wait(1.6);RS.card=true;await say(!SY.on&&RECO.last.t1>RECO.last.t0?'すごい！ 段が 上がったよ！':'きろくに のこしたよ。')}}
  await say('あそんでくれて ありがとう！ また あそぼうね！');if(gid!==GAMEID)return;await fadeTo(1,.5);goTitle()}
 
 /* ================= あそびかた ================= */
@@ -3116,7 +3127,7 @@ const SETUP={slots:[null,null,null,null],row:0,opt:loadOpt(),t:0,mode:'party',fo
    return[['ミニゲーム',MGS[key].name,()=>MG_ORDER.length,'g'],['かたち',MODE_NAME[m],()=>ms.length,'m'],['チーム',to[this.fo.t%to.length],()=>to.length,'t'],['COMのつよさ',['よわい','ふつう','つよい'][o.lv],()=>3,'lv'],['決定ボタン（コントローラー）',['じどう','下のボタン（Xbox式）','右のボタン（Switch式）'][o.swap],()=>3,'swap'],['あそぶ！','',null,null]]}
   return[['ボード',BOARDS[o.board%BOARDS.length].name,()=>BOARDS.length,'board'],['ターン数',TURN_OPTS[o.tn]+(TURN_OPTS[o.tn]===5?'（おためし）':''),()=>TURN_OPTS.length,'tn'],['COMのつよさ',['よわい','ふつう','つよい'][o.lv],()=>3,'lv'],['COMのテンポ',['ふつう','はやい'][o.tempo],()=>2,'tempo'],['ボーナススター',['あり','なし'][o.bonus],()=>2,'bonus'],
    ['ミニゲームの きめかた',['おすすめ（マスの色で きまる）','バトルロイヤル多め','ランダム'][o.mgrule],()=>3,'mgrule'],['決定ボタン（コントローラー）',['じどう','下のボタン（Xbox式）','右のボタン（Switch式）'][o.swap],()=>3,'swap'],['ゲームスタート！','',null,null]]},
- change(d){const r=this.rows()[this.row];if(!r||!r[2])return;const lim=r[2](),key=r[3];if(['g','m','t','n','v'].includes(key)){this.fo[key]=(this.fo[key]+d+lim*10)%lim;if(key==='g'){this.fo.m=0;this.fo.t=0}if(key==='m')this.fo.t=0}else{this.opt[key]=(this.opt[key]+d+lim*10)%lim;SWAP=this.opt.swap;saveOpt(this.opt)}sfx('blip')},
+ change(d){const r=this.rows()[this.row];if(!r||!r[2])return;const lim=r[2](),key=r[3];if(['g','m','t','n','v'].includes(key)){this.fo[key]=(this.fo[key]+d+lim*10)%lim;if(key==='g'){this.fo.m=0;this.fo.t=0}if(key==='m')this.fo.t=0}else{this.opt[key]=(this.opt[key]+d+lim*10)%lim;if(!SY.on)SWAP=this.opt.swap;saveOpt(this.opt)}sfx('blip')},
  update(dt){this.t+=dt;this.warn=Math.max(0,(this.warn||0)-dt);const sl=this.slots;const host=sl.findIndex(s=>s);const allReady=host>=0&&sl.every(s=>!s||s.ready);const rows=this.rows();if(!allReady)MGPICK.open=false;
   for(const id of Input.IDS){if(!Input.connected(id))continue;if(id==='touch'&&!COARSE)continue;const si=sl.findIndex(s=>s&&s.dev===id);
    if(si<0&&this.t>.3&&Input.pressed(id,'start')){sfx('back');MGPICK.open=false;scene=TITLE;return}
@@ -3125,7 +3136,7 @@ const SETUP={slots:[null,null,null,null],row:0,opt:loadOpt(),t:0,mode:'party',fo
    if(this.t>.3&&Input.pressed(id,'start')){sfx('back');MGPICK.open=false;scene=TITLE;return}
    const s=sl[si];
    if(!s.ready){const tk=this.taken(si);const cyc=d=>{const N=CHARS.length;let c0=s.ci;for(let k=0;k<N;k++){c0=(c0+d+N)%N;if(!tk.includes(c0))break}s.ci=c0;charVoice(c0)};
-    if(Input.rep(id,'left'))cyc(-1);if(Input.rep(id,'right'))cyc(1);if(Input.pressed(id,'a')){s.ready=true;sfx('ok');if(sl.every(s=>!s||s.ready))this.row=rows.length-1/* そのまま 決定で 始められる */}else if(Input.pressed(id,'b')){sl[si]=null;sfx('back')}}
+    if(Input.rep(id,'left'))cyc(-1);if(Input.rep(id,'right'))cyc(1);if(Input.pressed(id,'a')){s.ready=true;sfx('ok');if(sl.every(s=>!s||s.ready))this.row=rows.length-1/* そのまま 決定で 始められる */}else if(Input.pressed(id,'b')&&!SY.on){sl[si]=null;sfx('back')}}
    else if(si===host&&allReady&&MGPICK.open){MGPICK.update(id,dt);return}
    else if(si===host&&allReady){const n=rows.length;if(Input.rep(id,'up')){this.row=(this.row+n-1)%n;sfx('blip')}if(Input.rep(id,'down')){this.row=(this.row+1)%n;sfx('blip')}
     if(Input.rep(id,'left'))this.change(-1);if(Input.rep(id,'right'))this.change(1);
@@ -3265,13 +3276,15 @@ requestAnimationFrame(frame);
 </script>
 <script src="party/mg.js?v=17"></script>
 <script src="party/rounds.js?v=3"></script>
-<script src="party/view.js?v=14"></script>
+<script src="party/view.js?v=15"></script>
 <script src="party/boards.js?v=8"></script>
 <script src="party/show.js?v=3"></script>
 <script src="party/talk.js?v=6"></script>
 <script src="party/audio.js?v=5"></script>
-<script src="party/ui.js?v=11"></script>
+<script src="party/ui.js?v=12"></script>
 <script src="party/rec.js?v=5"></script>
-<script src="party/scr.js?v=5"></script>
+<script src="party/scr.js?v=6"></script>
+<script src="party/sync.js?v=1"></script>
+<script>window.ONV=1</script><script type="module" src="party/online.js?v=1"></script>
 
 </body></html>
