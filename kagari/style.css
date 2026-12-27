@@ -108,3 +108,4 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ub.tk .en{color:#9cf8ac}
 #hud.many #pas{left:14px;padding:0 10px;gap:6px}#hud.many #pas small{display:none}
 .evp .t{font-size:29px;line-height:1.7;min-height:0}.evp .li{height:auto;min-height:92px;padding:4px 20px;margin-top:8px}.evp .li span{font-size:27px;line-height:1.35}.evp .li small{font-size:22px;line-height:1.35;margin-top:2px}.evp,.pn p,#tip,.li small,.opb p{word-break:keep-all;overflow-wrap:anywhere}
+.tcamp{position:absolute;left:1149px;top:672px;width:360px;pointer-events:none}
