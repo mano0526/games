@@ -26,8 +26,8 @@ function v3people(){const L=[];for(const p of G.players){const q={id:CHARS[p.ci]
    else if(p.sad>0){q.anim=p.sad>1.6?'cry':'sad';q.face=p.sad>1.6?'c':'s'}
    else if(p.emo){q.anim=p.emo.an;q.face=p.emo.fa}
    else if(G.villain){q.anim='shock';q.face='o'}
-   else if(cur&&G.tmenu){q.anim='think';q.face='u'}
-   else if(cur&&(G.dice||G.customUI)){q.hy=-.30;q.face='a'}
+   else if(cur&&G.tmenu){/* 番が 来た：はじめは 手をふる → あとは きょろきょろ。「考える顔」は 小さいと 怒って 見えた */const m=G.tmenu;m.t0??=NOW;const t=NOW-m.t0;if(t<1.3){q.anim='wave';q.face='h'}else{q.hx=Math.sin(NOW*1.1)*.4;q.hy=-.08}}
+   else if(cur&&(G.dice||G.customUI)){q.hy=-.30;q.face='g'}
    else if(cur&&G.junc){q.anim='think';q.face='u'}
    else{const k=(NOW*.21+p.i*.37)%1;if(!cur&&k<.10){q.anim='wave';q.face='h'}else q.hx=Math.sin(NOW*.7+p.i*2)*.3}}
   if(window.lowG_&&lowG_()&&!p.fly)q.h+=9+Math.sin(NOW*1.9+p.i*1.7)*6;if(p.fly&&p.fly.kind&&p.fly.on){q.h+=22;q.veh=1;q.anim='happy';q.face='h'}if(p.spin)q.yaw=NOW*18;if(p.fly&&p.fly.tum){q.face='c';q.anim='shock'}if(G.cartP===p){q.h=q.g+15;q.anim='happy';q.face='h';if(p.hop)p.cy=q.yaw;else q.yaw=p.cy??q.yaw;const T_=p.ct||(p.ct=[]);if(!T_.length||Math.hypot(T_[0][0]-q.x,T_[0][1]-q.y)>5)T_.unshift([q.x,q.y,q.g,q.yaw]);T_.length=Math.min(T_.length,60);p.ctail=T_}else if(p.ct){p.ct=null;p.ctail=null}

@@ -1157,6 +1157,7 @@ async function last5Event(){overview();G.talk=-1;sfx('fanfare');await banner('�
  else{G.hapToChance=true;await say('?マスに 止まると チャンスタイム！ 波乱の予感…！')}}
 
 /* ================= ミニゲームの共通部品 ================= */
+function hearts2(c,x,y,n,m=2,s=1){for(let h=0;h<m;h++){c.save();c.translate(x+(h-(m-1)/2)*26*s,y);c.scale(s,s);c.fillStyle=h<n?'#ff5a6e':'rgba(30,16,60,.35)';c.beginPath();c.moveTo(0,9);c.bezierCurveTo(-14,-2,-7,-13,0,-5);c.bezierCurveTo(7,-13,14,-2,0,9);c.fill();c.lineWidth=2.5;c.strokeStyle='#fff';c.stroke();c.restore()}}
 function mkActor(pi,x,y){return{pi,ci:P(pi).ci,x,y,vx:0,vy:0,r:26,alive:true,face:1,t:rand(0,5),stun:0,score:0,deadT:0,dvx:0,dvy:0,rot:0}}
 function moveActor(a,inp,sp,dt,ar){let ix=inp.x||0,iy=inp.y||0;const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m}const k=Math.min(1,12*dt);a.vx+=(ix*sp-a.vx)*k;a.vy+=(iy*sp-a.vy)*k;a.x+=a.vx*dt;a.y+=a.vy*dt;
  a.x=clamp(a.x,ar.x+a.r,ar.x+ar.w-a.r);a.y=clamp(a.y,ar.y+a.r,ar.y+ar.h-a.r);if(Math.abs(a.vx)>20)a.face=Math.sign(a.vx);a.t+=dt}
@@ -1288,7 +1289,7 @@ MGS.mash={name:'れんだダッシュ',modes:['ffa','1v1'],desc:m=>m==='1v1'?'1�
     if(P(i).human&&g.fin[i]===null)txt(c,aLabel(P(i).dev)+'れんだ！',60,y,{s:16,col:'#fff',st:C.ink,sw:5})}
    drawMGTop(c,'れんだダッシュ',Math.max(0,22-g.t),null,teams)};
   return g}};
-MGS.quick={name:'はやおしランプ',modes:['ffa','1v1'],desc:m=>(m==='1v1'?'1対1の 早押し勝負！ ':'')+'ランプが みどりに 光ったら すぐ ボタン！ 黄色は フェイク。早く押すと その回は 失格。5回勝負で いちばん 勝った人の 勝ち。',ctl:'おす：A / Space / Enter',
+MGS.quick={name:'はやおしランプ',modes:['ffa','1v1'],desc:m=>(m==='1v1'?'1対1の 早押し勝負！ ':'')+'ランプが みどりに 光ったら すぐ ボタン！ 黄色は フェイク。早く押すと その回は 失格。7回勝負で いちばん 勝った人の 勝ち。',ctl:'おす：A / Space / Enter',
  create(mode,teams){const PL=PLs(teams);const g={round:1,phase:'wait',timer:0,fake:-1,fakeT:0,goT:0,after:0,pts:[0,0,0,0],out:[false,false,false,false],win:-1,done:false,ai:[],plan:[null,null,null,null],msg:''};
   const startRound=()=>{g.phase='wait';g.timer=rand(1.6,4.2);g.fake=g.round>1&&Math.random()<.65?rand(.5,g.timer-.6):-1;g.fakeT=0;g.out=[0,1,2,3].map(i=>!PL.includes(i));g.win=-1;g.plan=[null,null,null,null]};
   startRound();
@@ -1298,7 +1299,7 @@ MGS.quick={name:'はやおしランプ',modes:['ffa','1v1'],desc:m=>(m==='1v1'?'
     if(PL.every(i=>g.out[i])){g.phase='after';g.after=1.4;g.msg='みんな フライング！'}else if(g.timer<=0){g.phase='go';g.goT=0;sfx('go')}}
    else if(g.phase==='go'){g.goT+=dt;const hits=PL.filter(i=>!g.out[i]&&mgIn(g,i).a);
     if(hits.length){const w=pick(hits);g.win=w;g.pts[w]++;g.phase='after';g.after=1.6;g.msg=`${pname(P(w))}！ ${g.goT.toFixed(3)}びょう`;sfx('ok')}else if(g.goT>3){g.phase='after';g.after=1.2;g.msg='だれも おさなかった…'}}
-   else if(g.phase==='after'){g.after-=dt;if(g.after<=0){if(g.round>=5)g.done=true;else{g.round++;g.msg='';startRound()}}}};
+   else if(g.phase==='after'){g.after-=dt;if(g.after<=0){if(g.round>=7)g.done=true;else{g.round++;g.msg='';startRound()}}}};
   g.think=dt=>{const lv=LV();for(const i of PL){if(P(i).human)continue;g.ai[i]={a:false};if(g.out[i])continue;
     if(g.phase==='wait'&&g.fakeT>0&&g.plan[i]===null){g.plan[i]=Math.random()<[.3,.12,.04][lv]?{t:.25}:{t:-1}}
     if(g.phase==='wait'&&g.plan[i]&&g.plan[i].t>0){g.plan[i].t-=dt;if(g.plan[i].t<=0)g.ai[i]={a:true}}
@@ -1308,12 +1309,12 @@ MGS.quick={name:'はやおしランプ',modes:['ffa','1v1'],desc:m=>(m==='1v1'?'
   g.draw=c=>{const st3=window.front3&&front3(c,'stage',560);if(!st3)mgBG(c,'#2b3a67','#141d38');const col=g.phase==='go'?'#4cff7a':g.fakeT>0?'#ffd54a':'#ff4a3d';
    slab(c,622,170,36,390,14,'#5a5470',4);plinth(c,640,556,92,20,10,'#8d86a8','#5a5470');glow(c,640,176,210,g.phase==='go'?'76,255,122':g.fakeT>0?'255,213,74':'255,74,61',.8);orb(c,640,176,86,'#4b4562');orb(c,640,176,66,col);
    txt(c,g.phase==='go'?'いまだ！':g.phase==='wait'?(g.fakeT>0?'……？':'まて…'):g.msg,640,290,{s:g.phase==='after'?30:40,f:FD,w:400,col:'#fff',st:C.ink,sw:8});
-   txt(c,`ラウンド ${g.round} / 3`,640,110,{s:22,col:'#cfd8ff'});
+   hudPill(c,210,22,104,42,'rgba(43,33,64,.94)');txt(c,`${g.round} / 7回`,262,44,{s:20,col:'#fff'});
    if(!st3){c.fillStyle='#6b4b2a';c.fillRect(0,560,W,160);c.fillStyle='#8a6237';for(let x=0;x<W;x+=80)c.fillRect(x,560,74,160)}
    PL.forEach((i,k)=>{const x=640+(k-(PL.length-1)/2)*280,y=540;const out=g.out[i],win=g.win===i;
     slab(c,x-66,y+42,132,40,18,win?'#ffc531':'#4a3b78',7);
     charB(c,P(i).ci,x,y-20,40,{mood:out?'dizzy':win?'happy':null,jump:win?Math.abs(Math.sin(NOW*10))*14:0});
-    for(let k2=0;k2<g.pts[i];k2++)drawStar(c,x-24+k2*24,y-128,11,0,C.gold,2.5);
+    for(let k2=0;k2<g.pts[i];k2++)drawStar(c,x+(k2-(g.pts[i]-1)/2)*24,y-128,11,0,C.gold,2.5);
     if(out)txt(c,'フライング',x,y+62,{s:18,col:C.red});else txt(c,P(i).human?aLabel(P(i).dev):'COM',x,y+63,{s:18,col:win?C.ink:'#fff'})});
    drawMGTop(c,'はやおしランプ',null,mode==='ffa'?g.pts:null,teams)};
   return g}};
@@ -1341,7 +1342,7 @@ MGS.sumo={name:'おしだしずもう',modes:['ffa','2v2','1v1','1v3'],roles:m=>
  ctl:'いどう：スティック / 十字　タックル：A',
  create(mode,teams){const PL=PLs(teams);const CX=640,CY=430,SY=.62;const g={R:270,el:0,dur:30,done:false,ai:[],endT:-1,lastDeath:[]};
   const solo1=mode==='1v3'?teams.groups[0][0]:-1;const TM=mode==='2v2'||mode==='1v3';
-  g.actors=PL.map((i,k)=>{let an=PL.length===2?(k?0:Math.PI):Math.PI/4+k*Math.PI/2;if(mode==='1v3'){const tr=teams.groups[1];an=i===solo1?Math.PI:[-Math.PI/3,0,Math.PI/3][tr.indexOf(i)]}const a=mkActor(i,Math.cos(an)*150,Math.sin(an)*150);a.cd=0;a.dash=0;a.fx=-Math.cos(an);a.fy=-Math.sin(an);a.fall=0;a.m=1;if(i===solo1){a.r=42;a.m=2.4}return a});
+  g.actors=PL.map((i,k)=>{let an=PL.length===2?(k?0:Math.PI):Math.PI/4+k*Math.PI/2;if(mode==='1v3'){const tr=teams.groups[1];an=i===solo1?Math.PI:[-Math.PI/3,0,Math.PI/3][tr.indexOf(i)]}const a=mkActor(i,Math.cos(an)*150,Math.sin(an)*150);a.cd=0;a.dash=0;a.fx=-Math.cos(an);a.fy=-Math.sin(an);a.fall=0;a.m=1;if(i===solo1){a.r=42;a.m=2.75}return a});
   const alive=()=>g.actors.filter(a=>a.alive);const enemy=(a,b)=>!TM||teamOf(teams,a.pi)!==teamOf(teams,b.pi);
   g.update=dt=>{g.el+=dt;if(g.el>15)g.R=Math.max(150,270-(g.el-15)*9);if(g.endT>=0){g.endT-=dt;if(g.endT<=0)g.done=true}if(g.el>=g.dur)g.done=true;
    g.think(dt);
@@ -1642,9 +1643,10 @@ MGS.jump={name:'ぐるぐるジャンプ',modes:['ffa','2v2'],desc:m=>(m==='ffa'
 /* --- おぼえてステップ：矢印の じゅんばんを おぼえて 入力 --- */
 const DIRS4=['up','right','down','left'];
 function drawArrow(c,x,y,dir,s,col){const an={right:0,down:Math.PI/2,left:Math.PI,up:-Math.PI/2}[dir];c.save();c.translate(x,y);c.rotate(an);c.beginPath();c.moveTo(s,0);c.lineTo(0,-s*.8);c.lineTo(0,-s*.35);c.lineTo(-s,-s*.35);c.lineTo(-s,s*.35);c.lineTo(0,s*.35);c.lineTo(0,s*.8);c.closePath();c.fillStyle=col;c.fill();c.lineWidth=Math.max(3,s*.12);c.strokeStyle=C.ink;c.lineJoin='round';c.stroke();c.restore()}
-MGS.memory={name:'おぼえてステップ',modes:['ffa'],desc:()=>'見せられた 矢印の じゅんばんを おぼえて、十字キーで 同じように 入力しよう！ まちがえたら アウト。1回ごとに 1つずつ 長くなるよ。',ctl:'入力：十字キー / スティック / WASD / 矢印',
- create(mode,teams){const g={seq:[],len:3,phase:'show',idx:-1,t:0,done:false,ai:[],round:0,st:[0,1,2,3].map(()=>({pos:0,out:false,okRound:0,flash:0,cpuT:0,doneR:false,bad:0}))};
+MGS.memory={name:'おぼえてステップ',modes:['ffa'],desc:()=>'見せられた 矢印の じゅんばんを おぼえて、十字キーで 同じように 入力しよう！ まちがえると ハートが へる。2つ なくなったら アウト！ 1回ごとに 1つずつ 長くなるよ。',ctl:'入力：十字キー / スティック / WASD / 矢印',
+ create(mode,teams){const g={seq:[],len:3,phase:'show',idx:-1,t:0,done:false,ai:[],round:0,st:[0,1,2,3].map(()=>({pos:0,hp:2,out:false,okRound:0,flash:0,cpuT:0,doneR:false,bad:0}))};
   const newRound=()=>{g.round++;while(g.seq.length<g.len)g.seq.push(pick(DIRS4));g.phase='show';g.idx=-1;g.t=0;for(const s of g.st){s.pos=0;s.doneR=false}};
+  const miss=s=>{s.hp--;s.bad=1;s.ng=g.round;if(s.hp<=0)s.out=true;else s.doneR=true};
   newRound();const stepT=()=>Math.max(.34,.66-g.round*.04);
   g.update=dt=>{g.t+=dt;for(const s of g.st){s.flash=Math.max(0,s.flash-dt);s.bad=Math.max(0,s.bad-dt)}
    if(g.phase==='show'){const k=Math.floor((g.t-.3)/stepT());if(k>=g.seq.length){g.phase='input';g.t=0;sfx('go')}else if(k>=0&&k!==g.idx){g.idx=k;sfx('blip')}}
@@ -1652,8 +1654,8 @@ MGS.memory={name:'おぼえてステップ',modes:['ffa'],desc:()=>'見せられ
     for(const p of G.players){const s=g.st[p.i];if(s.out||s.doneR)continue;let press=null;
      if(p.human){for(const d of DIRS4)if(Input.pressed(p.dev,d)){press=d;break}}
      else{s.cpuT-=dt;if(s.cpuT<=0){s.cpuT=rand(.28,.55)*[1.2,1,.85][lv];const err=[.05,.03,.014][lv]+g.seq.length*[.012,.007,.004][lv];press=Math.random()<err?pick(DIRS4.filter(d=>d!==g.seq[s.pos])):g.seq[s.pos]}}
-     if(press){if(press===g.seq[s.pos]){s.pos++;s.flash=.15;if(p.human)sfx('tick');if(s.pos>=g.seq.length){s.doneR=true;s.okRound=g.round;sfx('ok')}}else{s.out=true;s.bad=1;sfx('lose')}}}
-    if(g.t>lim)for(const s of g.st)if(!s.out&&!s.doneR){s.out=true;s.bad=1}
+     if(press){if(press===g.seq[s.pos]){s.pos++;s.flash=.15;if(p.human)sfx('tick');if(s.pos>=g.seq.length){s.doneR=true;s.okRound=g.round;sfx('ok')}}else{miss(s);sfx('lose')}}}
+    if(g.t>lim)for(const s of g.st)if(!s.out&&!s.doneR)miss(s)
     if(!g.st.some(s=>!s.out&&!s.doneR)){const alive=g.st.filter(s=>!s.out).length;if(alive<=1||g.round>=10){g.phase='end';g.t=0}else{g.phase='between';g.t=0}}}
    else if(g.phase==='between'){if(g.t>1.1){g.len++;newRound()}}
    else if(g.phase==='end'){if(g.t>1.2)g.done=true}};
@@ -1661,20 +1663,20 @@ MGS.memory={name:'おぼえてステップ',modes:['ffa'],desc:()=>'見せられ
   g.winners=()=>{const s=g.scores();const m=Math.max(...s);return[0,1,2,3].filter(i=>s[i]===m)};
   g.draw=c=>{if(!(window.front3&&front3(c,'stage',620))){mgBG(c,'#d7ccf5','#9d8ad8');}slab(c,340,104,600,306,34,'#4a2f8a',14);{const q=c.createRadialGradient(640,250,20,640,250,340);q.addColorStop(0,'#ffffff');q.addColorStop(1,'#e2dcff');rr(c,356,120,568,270,24);c.fillStyle=q;c.fill()}
    txt(c,`ラウンド ${g.round}（${g.seq.length}こ）`,640,146,{s:22,col:'#6d6280'});
-   if(g.phase==='show'){if(g.idx>=0){const pr=((g.t-.3)%stepT())/stepT();if(pr<.8)drawArrow(c,640,280,g.seq[g.idx],90,['#ff6b6b','#4fc3f7','#81c784','#ffc531'][DIRS4.indexOf(g.seq[g.idx])])}
-    for(let k=0;k<g.seq.length;k++){circ(c,640+(k-(g.seq.length-1)/2)*26,386,8);c.fillStyle=k<=g.idx?C.ink:'#d8d0e8';c.fill()}txt(c,'おぼえて！',640,190,{s:30,f:FD,w:400,col:C.red})}
+   if(g.phase==='show'){if(g.idx>=0){const pr=((g.t-.3)%stepT())/stepT();if(pr<.8)drawArrow(c,640,280,g.seq[g.idx],78,['#ff6b6b','#4fc3f7','#81c784','#ffc531'][DIRS4.indexOf(g.seq[g.idx])])}
+    for(let k=0;k<g.seq.length;k++){circ(c,640+(k-(g.seq.length-1)/2)*26,370,8);c.fillStyle=k<=g.idx?C.ink:'#d8d0e8';c.fill()}txt(c,'おぼえて！',640,190,{s:30,f:FD,w:400,col:C.red})}
    else if(g.phase==='input'){txt(c,'入力！',640,250,{s:64,f:FD,w:400,col:C.blueD});const lim=1.8+g.seq.length*.85;rr(c,420,330,440,20,10);c.fillStyle='#e8e0f0';c.fill();rr(c,420,330,440*Math.max(0,1-g.t/lim),20,10);c.fillStyle=C.gold;c.fill()}
    else txt(c,g.phase==='end'?'おしまい！':'つぎは もう1こ ふえるよ',640,270,{s:34,f:FD,w:400,col:C.ink});
    G.players.forEach((p,i)=>{const s=g.st[i],x=200+i*293,y=560;uiPanel(c,x-128,y-66,256,150,24,mixc(CHARS[p.ci].col,'#ffffff',s.out?-.0:.16),mixc(CHARS[p.ci].dark,'#201038',s.out?.6:.25),s.bad>0?'#ff5a4a':s.doneR?'#ffe066':'#fff',s.bad>0||s.doneR?5:3);
-    drawChar(c,p.ci,x-64,y+14,54,{mood:s.out?'dizzy':s.doneR?'happy':null,jump:s.flash>0?10:0});txt(c,pname(p),x+48,y-34,{s:21,f:FD,w:400,col:'#fff',st:C.ink,sw:5});
-    txt(c,s.out?'アウト':s.doneR?'クリア！':g.phase==='input'?`${s.pos} / ${g.seq.length}`:`${s.okRound}ラウンド`,x+40,y,{s:24,f:FD,w:400,col:s.out?'#ff9a8a':s.doneR?'#a8ffb8':'#fff',st:C.ink,sw:5});
+    drawChar(c,p.ci,x-64,y+14,54,{mood:s.out?'dizzy':s.doneR?(s.ng===g.round?'sad':'happy'):null,jump:s.flash>0?10:0});txt(c,pname(p),x+48,y-34,{s:21,f:FD,w:400,col:'#fff',st:C.ink,sw:5});
+    txt(c,s.out?'アウト':s.doneR?(s.ng===g.round?'ざんねん':'クリア！'):g.phase==='input'?`${s.pos} / ${g.seq.length}`:`${s.okRound}ラウンド`,x+40,y,{s:24,f:FD,w:400,col:s.out||(s.doneR&&s.ng===g.round)?'#ff9a8a':s.doneR?'#a8ffb8':'#fff',st:C.ink,sw:5});hearts2(c,x+40,y+60,s.hp);
     if(p.human&&!s.out)txt(c,DEVNAME[p.dev],x+40,y+36,{s:15,col:'#fff'})});
    drawMGTop(c,'おぼえてステップ',null,null,teams)};
   return g}};
 /* --- はたあげゲーム：合図どおりに 十字キー --- */
 MGS.flags={name:'はたあげゲーム',modes:['ffa','1v1'],desc:()=>'「うえ！」「みぎ！」の 合図どおりに 十字キーを すばやく 押そう！ 「…と見せかけて」と「押すな！」に 注意。ハートが なくなったら アウト。',ctl:'入力：十字キー / スティック / WASD / 矢印',
  create(mode,teams){const PL=PLs(teams);const JP={up:'うえ',right:'みぎ',down:'した',left:'ひだり'};
-  const g={n:0,total:14,phase:'pre',t:0,cmd:null,done:false,ai:[],st:[0,1,2,3].map(i=>({hp:PL.includes(i)?3:0,ans:null,ok:0,res:'',pt:0,cpu:null,flag:null}))};
+  const g={n:0,total:18,phase:'pre',t:0,cmd:null,done:false,ai:[],st:[0,1,2,3].map(i=>({hp:PL.includes(i)?4:0,ans:null,ok:0,res:'',pt:0,cpu:null,flag:null}))};
   const newCmd=()=>{g.n++;const r=Math.random(),d=pick(DIRS4);let cmd;
    if(g.n>2&&r<.17)cmd={kind:'no',text:'押すな！'};
    else if(g.n>2&&r<.42){let d2;do d2=pick(DIRS4);while(d2===d);cmd={kind:'fake',text:JP[d]+'…',text2:JP[d]+'…と見せかけて '+JP[d2]+'！',dir:d2,fakeDir:d,reveal:.6}}
@@ -1701,14 +1703,14 @@ MGS.flags={name:'はたあげゲーム',modes:['ffa','1v1'],desc:()=>'「うえ�
   g.winners=()=>{const s=g.scores();const m=Math.max(...PL.map(i=>s[i]));return PL.filter(i=>s[i]===m)};
   g.draw=c=>{if(!(window.front3&&front3(c,'stage',590))){mgBG(c,'#ffe7c2','#ffc27a');}const c0=g.cmd;
    slab(c,300,96,680,150,44,'#fffaf0',9);c.fillStyle='#fffaf0';c.beginPath();c.moveTo(620,248);c.lineTo(660,248);c.lineTo(640,282);c.closePath();c.fill();
-   drawGuide(c,640,330,34);
+   if(!window.drawChar3||!drawChar3(c,'toto',640,330,46,{anim:c0&&g.phase==='cmd'?'wave':'idle',talk:g.phase==='cmd'&&g.t<.5}))drawGuide(c,640,330,34);
    const shown=!c0?'よーい…':(c0.kind==='fake'&&g.t>=c0.reveal)?c0.text2:c0.text;txt(c,shown,640,176,{s:shown.length>10?40:62,f:FD,w:400,col:c0&&c0.kind==='no'?C.red:C.ink});
    if(g.phase==='cmd'&&c0){const rv=c0.kind==='fake'?c0.reveal:0;const k=Math.max(0,1-(g.t-rv)/c0.win);mgBar(c,440,222,400,12,g.t>=rv?k:1,C.gold);}
    PL.forEach((i,k)=>{const s=g.st[i],x=640+(k-(PL.length-1)/2)*290,y=560;const p=P(i);
     c.strokeStyle=C.ink;c.lineWidth=5;const fd=s.flag;const fx=x+(fd==='left'?-88:fd==='right'?88:46),fy=y-(fd==='up'?150:fd==='down'?-4:74);c.beginPath();c.moveTo(x+18,y-40);c.lineTo(fx,fy);c.stroke();
     {const w=Math.sin(NOW*7+k)*3;const q=c.createLinearGradient(fx,0,fx+48,0);q.addColorStop(0,mixc(CHARS[p.ci].col,'#1a1030',.25));q.addColorStop(.5,mixc(CHARS[p.ci].col,'#ffffff',.35));q.addColorStop(1,CHARS[p.ci].col);c.fillStyle=q;c.beginPath();c.moveTo(fx,fy-4);c.quadraticCurveTo(fx+24,fy-10+w,fx+50,fy-2-w);c.lineTo(fx+50,fy+28-w);c.quadraticCurveTo(fx+24,fy+20+w,fx,fy+26);c.closePath();c.fill();orb(c,fx,fy-6,5,'#ffc531')}
     charB(c,p.ci,x,y-6,38,{mood:s.hp<=0?'dizzy':s.res==='ok'?'happy':s.res==='ng'?'sad':null});
-    for(let h=0;h<3;h++){const hx=x-24+h*24,hy=y+50;c.fillStyle=h<s.hp?'#ff5a6e':'rgba(255,255,255,.5)';c.beginPath();c.moveTo(hx,hy+8);c.bezierCurveTo(hx-12,hy-2,hx-6,hy-12,hx,hy-5);c.bezierCurveTo(hx+6,hy-12,hx+12,hy-2,hx,hy+8);c.fill();c.lineWidth=2;c.stroke()}
+    hearts2(c,x,y+50,s.hp,4,.9);
     if(s.res==='ok')txt(c,'○',x+66,y-110,{s:52,f:FD,w:400,col:C.greenD,st:'#fff',sw:6});else if(s.res)txt(c,'×',x+66,y-110,{s:52,f:FD,w:400,col:C.red,st:'#fff',sw:6});
     txt(c,pname(p),x,y+76,{s:18,col:'#fff',st:C.ink,sw:5})});
    drawMGTop(c,'はたあげゲーム',null,null,teams);mgTag(c,`${Math.min(g.n,g.total)} / ${g.total}`,'#fff')};
@@ -1989,7 +1991,7 @@ MGS.tiles={name:'いろタイルにのれ',modes:['ffa','2v2'],desc:m=>m==='ffa'
   for(const a of g.actors)if(!PL.includes(a.pi))a.alive=false;
   const newRound=()=>{g.round++;g.grid=[];const bag=[];for(let k=0;k<COLS*ROWS;k++)bag.push(k%4);shuffle(bag);for(let k=0;k<COLS*ROWS;k++)g.grid.push(bag[k]);
    g.tgt=randi(0,3);const n=g.grid.filter(v=>v===g.tgt).length;if(n<3){let k=0;for(let q=0;q<g.grid.length&&k<3-n;q++)if(g.grid[q]!==g.tgt){g.grid[q]=g.tgt;k++}}
-   g.phase='pick';g.pt=0;g.lim=Math.max(1.15,2.7-g.round*.2);g.plan=[null,null,null,null];sfx('beep')};
+   g.phase='pick';g.pt=0;g.lim=Math.max(1.12,2.9-g.round*.17);g.plan=[null,null,null,null];sfx('beep')};
   newRound();
   const cellAt=(x,y)=>{const cx=Math.floor((x-ar.x)/TW),cy=Math.floor((y-ar.y)/TH);if(cx<0||cy<0||cx>=COLS||cy>=ROWS)return-1;return cy*COLS+cx};
   g.update=dt=>{g.el+=dt;g.pt+=dt;
@@ -2060,16 +2062,16 @@ MGS.cups={name:'カップのゆくえ',modes:['ffa','1v1'],desc:()=>'ボール�
   return g}};
 
 /* --- 4. なわとびジャンプ：回る なわを ジャンプで よける --- */
-MGS.rope={name:'なわとびジャンプ',modes:['ffa'],desc:()=>'まわってくる 大なわを ジャンプで よけよう！ だんだん 速くなるよ。ひっかかったら アウト。さいごまで 残った人の 勝ち。',ctl:'ジャンプ：A / Space / Enter',
- create(mode,teams){const PL=PLs(teams);const GY=520,AIR=.52;const g={el:0,done:false,ai:[],th:Math.PI*.9,w:3.4,air:[0,0,0,0],alive:[0,1,2,3].map(i=>PL.includes(i)),out:[0,0,0,0],lastDeath:[],crosses:0,endT:-1,plan:[null,null,null,null]};
+MGS.rope={name:'なわとびジャンプ',modes:['ffa'],desc:()=>'まわってくる 大なわを ジャンプで よけよう！ だんだん 速くなるよ。ひっかかると ハートが へる。2つ なくなったら アウト。さいごまで 残った人の 勝ち。',ctl:'ジャンプ：A / Space / Enter',
+ create(mode,teams){const PL=PLs(teams);const GY=520,AIR=.52;const g={el:0,done:false,ai:[],th:Math.PI*.9,w:3.4,air:[0,0,0,0],alive:[0,1,2,3].map(i=>PL.includes(i)),hp:[2,2,2,2],hurt:[0,0,0,0],out:[0,0,0,0],lastDeath:[],crosses:0,endT:-1,plan:[null,null,null,null]};
   const xs=i=>W/2+(PL.indexOf(i)-(PL.length-1)/2)*150;
   g.update=dt=>{g.el+=dt;
    if(g.endT>=0){g.endT-=dt;for(const i of PL)if(!g.alive[i])g.out[i]+=dt;if(g.endT<=0)g.done=true;return}
    const sp=g.w*(1+Math.min(2.1,g.el/16))*(g.surge>0?1.3:1);g.surge=Math.max(0,(g.surge||0)-dt);if(Math.random()<dt*.09&&g.el>6)g.surge=1.1;
    const prev=g.th;g.th+=sp*dt;
-   for(const i of PL){if(g.air[i]>0)g.air[i]=Math.max(0,g.air[i]-dt);if(!g.alive[i]){g.out[i]+=dt;continue}const inp=mgIn(g,i);if(inp.a&&g.air[i]<=0){g.air[i]=AIR;sfx('hop')}}
+   for(const i of PL){g.hurt[i]=Math.max(0,g.hurt[i]-dt);if(g.air[i]>0)g.air[i]=Math.max(0,g.air[i]-dt);if(!g.alive[i]){g.out[i]+=dt;continue}const inp=mgIn(g,i);if(inp.a&&g.air[i]<=0){g.air[i]=AIR;sfx('hop')}}
    g.think(sp);
-   if(Math.floor(prev/(Math.PI*2))!==Math.floor(g.th/(Math.PI*2))){g.crosses++;sfx('tick');const died=[];for(const i of PL){if(!g.alive[i])continue;const h=g.air[i]>0?Math.sin(Math.PI*(1-g.air[i]/AIR))*1:0;if(h<.2){g.alive[i]=false;died.push(i);sfx('lose');burst(xs(i),GY-20,10,['#fff',C.gold],{max:180})}}
+   if(Math.floor(prev/(Math.PI*2))!==Math.floor(g.th/(Math.PI*2))){g.crosses++;sfx('tick');const died=[];for(const i of PL){if(!g.alive[i])continue;const h=g.air[i]>0?Math.sin(Math.PI*(1-g.air[i]/AIR))*1:0;if(h<.2){g.hp[i]--;g.hurt[i]=1;if(g.hp[i]<=0){g.alive[i]=false;died.push(i)}sfx('lose');burst(xs(i),GY-20,10,['#fff',C.gold],{max:180})}}
     if(died.length)g.lastDeath=died;const al=PL.filter(i=>g.alive[i]);if(al.length<=1||g.el>40)g.endT=1.2}};
   g.think=sp=>{const lv=LV();const toCross=(Math.PI*2-(g.th%(Math.PI*2)))/sp;for(const i of PL){if(P(i).human||!g.alive[i]){continue}
     if(!g.plan[i]||g.plan[i].c!==g.crosses){g.plan[i]={c:g.crosses,at:AIR*.5+gauss()*[.11,.065,.03][lv]*(1+g.el/14),done:false}}const pl=g.plan[i];
@@ -2081,7 +2083,7 @@ MGS.rope={name:'なわとびジャンプ',modes:['ffa'],desc:()=>'まわって�
    const drawRope=()=>{c.lineCap='round';c.lineWidth=13;c.strokeStyle='#8a2450';c.beginPath();c.moveTo(L,GY-120);c.quadraticCurveTo(W/2,ry(g.th)*2-(GY-120),R,GY-120);c.stroke();c.lineWidth=9;c.strokeStyle='#ff6fb0';c.stroke();c.lineWidth=3;c.strokeStyle='#ffd0e6';c.stroke()};
    for(const x of[L,R]){shade(c,x,GY+4,34,.5);slab(c,x-12,GY-150,24,152,8,'#c08a4a',3,{flat:1});orb(c,x,GY-128,18,'#ffc531')}
    if(!front)drawRope();
-   for(const i of PL){const h=g.air[i]>0?Math.sin(Math.PI*(1-g.air[i]/AIR))*120:0;if(g.alive[i])charB(c,P(i).ci,xs(i),GY-30,30,{jump:h,mood:null});else charB(c,P(i).ci,xs(i),GY-20,30,{mood:'dizzy',rot:.6,alpha:.7})
+   for(const i of PL){const h=g.air[i]>0?Math.sin(Math.PI*(1-g.air[i]/AIR))*120:0;if(g.alive[i])charB(c,P(i).ci,xs(i),GY-30,30,{jump:h,mood:g.hurt[i]>0?'dizzy':null,alpha:g.hurt[i]>0&&Math.sin(NOW*30)>0?.5:1});else charB(c,P(i).ci,xs(i),GY-20,30,{mood:'dizzy',rot:.6,alpha:.7});hearts2(c,xs(i),GY+66,g.hp[i])
     if(P(i).human&&g.alive[i])txt(c,aLabel(P(i).dev),xs(i),GY+40,{s:15,col:'#fff',st:C.ink,sw:4})}
    if(front)drawRope();
    drawMGTop(c,'なわとびジャンプ',null,null,teams);txt(c,`${g.crosses} かい`,W/2,44,{s:30,f:FD,w:400,col:C.gold,st:C.ink,sw:7})};
@@ -2182,7 +2184,7 @@ MGS.mole={name:'もぐらたたき',modes:['ffa','2v2'],desc:m=>'あなから �
 
 /* --- 8. ふうせんパンパン：◀▶を こうごに 押して ポンプ --- */
 MGS.balloon={name:'ふうせんパンパン',modes:['ffa','2v2'],desc:m=>'◀ と ▶ を こうごに 押して ポンプを うごかそう！ 同じ方を つづけて 押しても ふくらまないよ。'+(m==='ffa'?'いちばん 先に ふうせんを わった人の 勝ち。':'チームの 2人で 1つの ふうせんを ふくらませる。先に わったチームの 勝ち。'),ctl:'ポンプ：◀ ▶ を こうごに（A と B でも OK）',
- create(mode,teams){const PL=PLs(teams);const team=mode!=='ffa';const NEED=team?64:40;const g={el:0,done:false,ai:[],last:[0,0,0,0],pump:[0,0,0,0],pk:[0,0,0,0],popT:-1,popped:[],cpuT:[0,0,0,0],side:[0,0,0,0]};
+ create(mode,teams){const PL=PLs(teams);const team=mode!=='ffa';const NEED=team?140:40;const g={el:0,done:false,ai:[],last:[0,0,0,0],pump:[0,0,0,0],pk:[0,0,0,0],popT:-1,popped:[],cpuT:[0,0,0,0],side:[0,0,0,0]};
   const owners=team?teams.groups:PL.map(i=>[i]);const val=o=>o.reduce((s,i)=>s+g.pump[i],0);
   g.update=dt=>{g.el+=dt;if(g.popT>=0){g.popT+=dt;if(g.popT>1.2)g.done=true;return}if(g.el>40){g.done=true;return}
    for(const i of PL){g.pk[i]=Math.max(0,g.pk[i]-dt*5);const p=P(i);let side=0;
@@ -3264,8 +3266,8 @@ window.__kk={step,render(){mgHud();render();if(window.G3&&G3.ok)G3.end(1/60)},st
 requestAnimationFrame(frame);
 </script>
 <script src="party/mg.js?v=9"></script>
-<script src="party/rounds.js?v=2"></script>
-<script src="party/view.js?v=12"></script>
+<script src="party/rounds.js?v=3"></script>
+<script src="party/view.js?v=13"></script>
 <script src="party/boards.js?v=8"></script>
 <script src="party/show.js?v=2"></script>
 <script src="party/talk.js?v=6"></script>
