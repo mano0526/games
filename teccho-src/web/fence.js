@@ -2,7 +2,7 @@
 // plan＝どこに 何を 立てるか（画面なし。どの端末でも 同じ 答え）／FenceView は gear.js
 const HT=3.2,ST=.5;
 // 戦場ごとの 物：c コンテナ／h 鉄板の 仮囲い／s 切り石
-export const KD={port:'c',dock:'h',yard:'c',quarry:'s',slope:'h',pier:'c'};
+export const KD={port:'c',dock:'h',yard:'c',quarry:'s',slope:'h',pier:'c',funa:'h'};
 const TH={c:.24,h:.16,s:.62},LN={c:6.06,h:1.8,s:1.7};
 // 返り値：[{x,z,a 向き(外が +z'), w はば, lo, hi, d 厚み, k 種類, n 番号}]（x,z＝内がわの 面の まん中）
 export function plan(ph,nav,A){const K=KD[ph.C.map]||'h',out=[];if(!A)return out;const [x0,x1,z0,z1]=A,N=nav.N.filter(n=>n.ok);let id=0;

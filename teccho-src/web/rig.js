@@ -70,7 +70,7 @@ const wrap=a=>{while(a>Math.PI)a-=6.2831853;while(a<-Math.PI)a+=6.2831853;return
 export class Body{ // 兵士ひとり
  constructor(g,team,w){this.g=g;this.r=new Rig();const [M,S]=this.ms=skinMats(g,team);M.uniforms.uB.value=this.r.u;this.m=new T.Mesh(g.geo.soldier,M);this.m.frustumCulled=false;g.st.add(this.m);const so=g.geo.soldier;this.hip=D.id.hips;g.bo.add(this);this.s=new T.Mesh(so.lo&&!g.noLod?so.lo[1]:so,S);this.s.frustumCulled=false;g.shD.add(this.s);this.guns={};this.w=null;this.setGun(w);this.ph=0;this.f=[0,1].map(()=>({p:V(),y:0,from:V(),t:1,on:0}));this.cr=0;this.run=0;this.lean=V();this.dead=null;this.pit=0;this.rec=0;this.hy=0;this.rl=0;this.init=0;this.m4=new T.Matrix4();this.flin=0;this.aim=1;this.lo_=new Loco();this.mv=0;this.ac=V();this.S=[V(),V(),V(),V()]/* 撃たれた時の ばね：胸の角度・速さ・頭の角度・速さ */;this.dip=0;this.dv_=0}
  setGun(w){if(this.w===w)return;for(const k in this.guns)this.guns[k].show(false);if(!this.guns[w]){this.guns[w]=new Gun(this.g,w,false);this.guns[w].setLod(this.lod||0)}this.guns[w].show(!!this.vis||this.vis===undefined);this.w=w}
- setLod(l){this.lod=l;const q=this.g.geo.soldier;this.m.geometry=l&&q.lo?q.lo[l-1]:q;for(const k in this.guns)this.guns[k].setLod(l)}
+ setLod(l){this.lod=l;const q=this.g.geo.soldier;if(!this.own)this.m.geometry=l&&q.lo?q.lo[l-1]:q;for(const k in this.guns)this.guns[k].setLod(l)}
  show(v){this.vis=v;this.m.visible=this.s.visible=v;this.guns[this.w].show(v)}
  dispose(){this.g.bo.delete(this);this.m.removeFromParent();this.s.removeFromParent();for(const k in this.guns)this.guns[k].dispose();this.ms.forEach(m=>m.dispose())}
  // 撃たれた：どこに・どっちから で 体の まわり方が かわる。d＝弾の向き、p＝当たった所（世界）、w＝強さ 1くらい
