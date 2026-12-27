@@ -47,6 +47,6 @@ sx={'f':-1,'b':1}[view[0]]
 def area(p,e,sz):
     l=bpy.data.lights.new('a','AREA'); l.energy=e; l.size=sz; q=bpy.data.objects.new('a',l); s.collection.objects.link(q); q.location=p; q.rotation_euler=(mathutils.Vector((0,0,1))-q.location).to_track_quat('-Z','Y').to_euler()
 area((-2.2*-sx*-1,3*sx,2.8),110,2.2); area((2.6,2.6*sx,1.6),45,2.5); area((0,-3*sx,2.6),50,1.5)
-cd=bpy.data.cameras.new('c'); cam=bpy.data.objects.new('c',cd); s.collection.objects.link(cam); s.camera=cam; cd.type='ORTHO'; zc,sc=(.9,1.92) if len(view)==1 else (1.6,.5); cd.ortho_scale=sc; cam.location=(0,6*sx,zc); cam.rotation_euler=(mathutils.Vector((0,0,zc))-cam.location).to_track_quat('-Z','Y').to_euler()
+cd=bpy.data.cameras.new('c'); cam=bpy.data.objects.new('c',cd); s.collection.objects.link(cam); s.camera=cam; cd.type='ORTHO'; zc,sc=(.9,max(1.92,2.12*ax.max())) if len(view)==1 else (1.6,.5); cd.ortho_scale=sc; cam.location=(0,6*sx,zc); cam.rotation_euler=(mathutils.Vector((0,0,zc))-cam.location).to_track_quat('-Z','Y').to_euler()
 s.render.engine='CYCLES'; s.cycles.samples=SPP; s.cycles.use_denoising=True; s.cycles.max_bounces=4; s.render.resolution_x=s.render.resolution_y=RES; s.render.film_transparent=True; s.view_settings.view_transform='AgX'; s.view_settings.look='AgX - Medium High Contrast'; s.render.threads_mode='FIXED'; s.render.threads=2
 s.render.filepath=f'{K}/ref/{view}.png'; bpy.ops.render.render(write_still=True)
