@@ -1243,7 +1243,7 @@ function mgBG(c,top,bot){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(
 const MGS={};
 MGS.coin={name:'コインラッシュ',modes:['ffa','2v2'],desc:m=>m==='ffa'?'ふってくる コインを あつめよう！ 金の大コインは 5枚ぶん。ばくだんに 当たると コインを 落とすよ。いちばん 多く あつめた人の 勝ち。':'チームで コインを あつめよう！ 2人の 合計が 多いチームの 勝ち。ばくだんに 注意！',ctl:'いどう：スティック / 十字 / WASD / 矢印',
  create(mode,teams){const ar={x:140,y:150,w:1000,h:500};const pos=[[260,270],[1020,270],[260,530],[1020,530]];
-  const g={ar,time:25,coins:[],bombs:[],st:0,bt:2.4,ai:[],done:false,actors:[0,1,2,3].map(i=>mkActor(i,pos[i][0],pos[i][1])),tgt:[null,null,null,null],rt:[0,0,0,0]};
+  const g={ar,time:30,coins:[],bombs:[],st:0,bt:2.4,ai:[],done:false,actors:[0,1,2,3].map(i=>mkActor(i,pos[i][0],pos[i][1])),tgt:[null,null,null,null],rt:[0,0,0,0]};
   g.update=dt=>{g.time-=dt;if(g.time<=0){g.time=0;g.done=true;return}
    g.st-=dt;if(g.st<=0&&g.coins.length<18){g.st=.26;g.coins.push({x:rand(ar.x+30,ar.x+ar.w-30),y:rand(ar.y+30,ar.y+ar.h-30),v:Math.random()<.1?5:1,t:0,fly:0})}
    g.bt-=dt;if(g.bt<=0){g.bt=rand(1.1,2.0)*(g.time>10?1:.7);const tg=Math.random()<.5?pick(g.actors):null;g.bombs.push({x:clamp(tg?tg.x+rand(-40,40):rand(ar.x+60,ar.x+ar.w-60),ar.x+40,ar.x+ar.w-40),y:clamp(tg?tg.y+rand(-40,40):rand(ar.y+60,ar.y+ar.h-60),ar.y+40,ar.y+ar.h-40),t:1.1,T:1.1,r:72})}
@@ -1288,7 +1288,7 @@ MGS.mash={name:'れんだダッシュ',modes:['ffa','1v1'],desc:m=>m==='1v1'?'1�
     if(P(i).human&&g.fin[i]===null)txt(c,aLabel(P(i).dev)+'れんだ！',60,y,{s:16,col:'#fff',st:C.ink,sw:5})}
    drawMGTop(c,'れんだダッシュ',Math.max(0,22-g.t),null,teams)};
   return g}};
-MGS.quick={name:'はやおしランプ',modes:['ffa','1v1'],desc:m=>(m==='1v1'?'1対1の 早押し勝負！ ':'')+'ランプが みどりに 光ったら すぐ ボタン！ 黄色は フェイク。早く押すと その回は 失格。3回勝負で いちばん 勝った人の 勝ち。',ctl:'おす：A / Space / Enter',
+MGS.quick={name:'はやおしランプ',modes:['ffa','1v1'],desc:m=>(m==='1v1'?'1対1の 早押し勝負！ ':'')+'ランプが みどりに 光ったら すぐ ボタン！ 黄色は フェイク。早く押すと その回は 失格。5回勝負で いちばん 勝った人の 勝ち。',ctl:'おす：A / Space / Enter',
  create(mode,teams){const PL=PLs(teams);const g={round:1,phase:'wait',timer:0,fake:-1,fakeT:0,goT:0,after:0,pts:[0,0,0,0],out:[false,false,false,false],win:-1,done:false,ai:[],plan:[null,null,null,null],msg:''};
   const startRound=()=>{g.phase='wait';g.timer=rand(1.6,4.2);g.fake=g.round>1&&Math.random()<.65?rand(.5,g.timer-.6):-1;g.fakeT=0;g.out=[0,1,2,3].map(i=>!PL.includes(i));g.win=-1;g.plan=[null,null,null,null]};
   startRound();
@@ -1298,7 +1298,7 @@ MGS.quick={name:'はやおしランプ',modes:['ffa','1v1'],desc:m=>(m==='1v1'?'
     if(PL.every(i=>g.out[i])){g.phase='after';g.after=1.4;g.msg='みんな フライング！'}else if(g.timer<=0){g.phase='go';g.goT=0;sfx('go')}}
    else if(g.phase==='go'){g.goT+=dt;const hits=PL.filter(i=>!g.out[i]&&mgIn(g,i).a);
     if(hits.length){const w=pick(hits);g.win=w;g.pts[w]++;g.phase='after';g.after=1.6;g.msg=`${pname(P(w))}！ ${g.goT.toFixed(3)}びょう`;sfx('ok')}else if(g.goT>3){g.phase='after';g.after=1.2;g.msg='だれも おさなかった…'}}
-   else if(g.phase==='after'){g.after-=dt;if(g.after<=0){if(g.round>=3)g.done=true;else{g.round++;g.msg='';startRound()}}}};
+   else if(g.phase==='after'){g.after-=dt;if(g.after<=0){if(g.round>=5)g.done=true;else{g.round++;g.msg='';startRound()}}}};
   g.think=dt=>{const lv=LV();for(const i of PL){if(P(i).human)continue;g.ai[i]={a:false};if(g.out[i])continue;
     if(g.phase==='wait'&&g.fakeT>0&&g.plan[i]===null){g.plan[i]=Math.random()<[.3,.12,.04][lv]?{t:.25}:{t:-1}}
     if(g.phase==='wait'&&g.plan[i]&&g.plan[i].t>0){g.plan[i].t-=dt;if(g.plan[i].t<=0)g.ai[i]={a:true}}
@@ -1317,22 +1317,23 @@ MGS.quick={name:'はやおしランプ',modes:['ffa','1v1'],desc:m=>(m==='1v1'?'
     if(out)txt(c,'フライング',x,y+62,{s:18,col:C.red});else txt(c,P(i).human?aLabel(P(i).dev):'COM',x,y+63,{s:18,col:win?C.ink:'#fff'})});
    drawMGTop(c,'はやおしランプ',null,mode==='ffa'?g.pts:null,teams)};
   return g}};
-MGS.stop10={name:'ピタリ10びょう',modes:['ffa','1v1'],desc:()=>'心の中で 10秒 かぞえて ボタンで ストップ！ 3秒すぎると 時計が 見えなくなるよ。10.00秒に いちばん 近い人の 勝ち。',ctl:'ストップ：A / Space / Enter',
- create(mode,teams){const PL=PLs(teams);const lv=LV();const g={t:0,st:[0,1,2,3].map(i=>PL.includes(i)?null:-1),tgt:[0,1,2,3].map(()=>10+gauss()*[.7,.35,.14][lv]),reveal:-1,done:false,ai:[]};
+MGS.stop10={name:'ピタリ10びょう',modes:['ffa','1v1'],desc:()=>'心の中で お題の 秒数を かぞえて ボタンで ストップ！ すこし たつと 時計が 見えなくなるよ。いちばん 近い人の 勝ち。お題は 10秒 → 7秒 → 5秒。',ctl:'ストップ：A / Space / Enter',
+ create(mode,teams){const PL=PLs(teams);const lv=LV(),TG=[10,7,5][window.MGR||0];const g={t:0,st:[0,1,2,3].map(i=>PL.includes(i)?null:-1),tgt:[0,1,2,3].map(()=>TG+gauss()*[.7,.35,.14][lv]*TG/10),reveal:-1,done:false,ai:[]};
   g.update=dt=>{if(g.reveal>=0){g.reveal+=dt;if(g.reveal>3.2)g.done=true;return}g.t+=dt;
    for(const i of PL){if(g.st[i]!==null)continue;const hum=P(i).human;if(hum?Input.pressed(P(i).dev,'a'):g.t>=g.tgt[i]){g.st[i]=g.t;if(hum)sfx('hit')}}
-   if(PL.every(i=>g.st[i]!==null)||g.t>=15){for(const i of PL)if(g.st[i]===null)g.st[i]=15;g.reveal=0;sfx('drum')}};
-  g.scores=()=>[0,1,2,3].map(i=>PL.includes(i)?-Math.abs(g.st[i]-10):-1e9);
+   if(PL.every(i=>g.st[i]!==null)||g.t>=TG+4){for(const i of PL)if(g.st[i]===null)g.st[i]=TG+4;g.reveal=0;sfx('drum')}};
+  g.scores=()=>[0,1,2,3].map(i=>PL.includes(i)?-Math.abs(g.st[i]-TG):-1e9);
   g.winners=()=>{const s=g.scores();const m=Math.max(...PL.map(i=>s[i]));return PL.filter(i=>m-s[i]<.0005)};
   g.draw=c=>{if(!(window.front3&&front3(c,'stage',590))){mgBG(c,'#bfe3d6','#7ac2a8');}const cx=640,cy=290;
    slab(c,cx-26,cy-212,52,46,12,'#ef4a3f',5);for(const q of[-1,1]){c.save();c.translate(cx+q*118,cy-138);c.rotate(q*.72);slab(c,-20,-16,40,34,10,'#c9ccda',4);c.restore()}orb(c,cx,cy,176,'#e8b030');{const g2=c.createRadialGradient(cx-50,cy-60,20,cx,cy,156);g2.addColorStop(0,'#ffffff');g2.addColorStop(1,'#dfe4f2');circ(c,cx,cy,154);c.fillStyle=g2;c.fill();c.lineWidth=5;c.strokeStyle='rgba(60,40,20,.45)';c.stroke()}c.strokeStyle='#4a4266';
    for(let k=0;k<60;k++){const a=k/60*Math.PI*2;const r1=k%5?146:132;c.lineWidth=k%5?2:5;c.beginPath();c.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);c.lineTo(cx+Math.cos(a)*152,cy+Math.sin(a)*152);c.stroke()}
-   const vis=g.t<3||g.reveal>=0;const a=(g.t/60)*Math.PI*2*6-Math.PI/2;if(vis){c.lineWidth=6;c.strokeStyle=C.red;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(a)*126,cy+Math.sin(a)*126);c.stroke()}
+   const vis=g.t<TG*.3||g.reveal>=0;const a=(g.t/60)*Math.PI*2*6-Math.PI/2;if(vis){c.lineWidth=6;c.strokeStyle=C.red;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(a)*126,cy+Math.sin(a)*126);c.stroke()}
    txt(c,vis?g.t.toFixed(2):'?.??',cx,cy+60,{s:56,f:FD,w:400,col:vis?C.ink:'#b3aac4'});
    PL.forEach((i,k)=>{const x=640+(k-(PL.length-1)/2)*280,y=560;charB(c,P(i).ci,x,y,36,{mood:g.reveal>1.2&&g.winners().includes(i)?'happy':null});
     slab(c,x-88,y+46,176,50,18,g.st[i]!==null?'#fff2cf':'#4a3b78',7);
-    if(g.reveal>=0&&g.reveal>.4+k*.25){const d=g.st[i]-10;txt(c,g.st[i].toFixed(2),x,y+64,{s:24,f:FD,w:400});txt(c,(d>=0?'+':'')+d.toFixed(2),x,y+86,{s:14,col:Math.abs(d)<.3?C.greenD:C.redD})}
+    if(g.reveal>=0&&g.reveal>.4+k*.25){const d=g.st[i]-TG;txt(c,g.st[i].toFixed(2),x,y+64,{s:24,f:FD,w:400});txt(c,(d>=0?'+':'')+d.toFixed(2),x,y+86,{s:14,col:Math.abs(d)<.3?C.greenD:C.redD})}
     else txt(c,g.st[i]!==null?'ストップ！':(P(i).human?aLabel(P(i).dev)+'でストップ':'…'),x,y+72,{s:19,col:g.st[i]!==null?C.ink:'#fff'})});
+   txt(c,TG+'秒で ストップ！',W/2,cy-44,{s:26,f:FD,w:400,col:C.redD});
    drawMGTop(c,'ピタリ10びょう',null,null,teams)};
   return g}};
 MGS.sumo={name:'おしだしずもう',modes:['ffa','2v2','1v1','1v3'],roles:m=>m==='1v3'?['大きくて おもい！ 3人を おしだせ','3人で ちからを あわせて おしだせ']:['チームで おしだせ','チームで おしだせ'],
@@ -1344,7 +1345,7 @@ MGS.sumo={name:'おしだしずもう',modes:['ffa','2v2','1v1','1v3'],roles:m=>
   const alive=()=>g.actors.filter(a=>a.alive);const enemy=(a,b)=>!TM||teamOf(teams,a.pi)!==teamOf(teams,b.pi);
   g.update=dt=>{g.el+=dt;if(g.el>15)g.R=Math.max(150,270-(g.el-15)*9);if(g.endT>=0){g.endT-=dt;if(g.endT<=0)g.done=true}if(g.el>=g.dur)g.done=true;
    g.think(dt);
-   for(const a of g.actors){if(!a.alive){a.fall+=dt;continue}const inp=mgIn(g,a.pi);a.cd=Math.max(0,a.cd-dt);a.dash=Math.max(0,a.dash-dt);const m=Math.hypot(inp.x||0,inp.y||0);if(m>.2){a.fx=inp.x/m;a.fy=inp.y/m}
+   for(const a of shuffle(g.actors.slice())){if(!a.alive){a.fall+=dt;continue}const inp=mgIn(g,a.pi);a.cd=Math.max(0,a.cd-dt);a.dash=Math.max(0,a.dash-dt);const m=Math.hypot(inp.x||0,inp.y||0);if(m>.2){a.fx=inp.x/m;a.fy=inp.y/m}
     if(inp.a&&a.cd<=0){a.vx=a.fx*640;a.vy=a.fy*640;a.dash=.28;a.cd=1.1;sfx('hop');burst(CX+a.x,CY+a.y*SY,6,['#fff'],{max:120,g:0})}
     if(a.dash<=0){const k=Math.min(1,3.2*dt);a.vx+=((inp.x||0)*250-a.vx)*k;a.vy+=((inp.y||0)*250-a.vy)*k}a.x+=a.vx*dt;a.y+=a.vy*dt;a.t+=dt}
    const al=alive();
@@ -1403,12 +1404,12 @@ MGS.rock={name:'らくせきサバイバル',modes:['ffa','2v2'],desc:m=>m==='ff
    for(const a of g.actors)if(!a.alive&&a.deadT<1.5)drawActor(c,a,{mood:'dizzy',rot:a.rot,noShadow:true});
    c.restore();drawMGTop(c,'らくせきサバイバル',Math.max(0,g.dur-g.el),g.actors.map(a=>a.alive?'○':'×'),teams)};
   return g}};
-MGS.bomb={name:'ばくだんドロップ',modes:['1v3'],desc:()=>'1人チームは 飛行船から ばくだんを 落とせ！ 3人チームは 20秒 にげきれば 勝ち。3人とも つかまったら 1人チームの 勝ち。',ctl:'1人：いどう＋A で ばくだん ／ 3人：いどう',
+MGS.bomb={name:'ばくだんドロップ',modes:['1v3'],desc:()=>'1人チームは 飛行船から ばくだんを 落とせ！ 3人チームは 30秒 にげきれば 勝ち。3人とも つかまったら 1人チームの 勝ち。',ctl:'1人：いどう＋A で ばくだん ／ 3人：いどう',
  create(mode,teams){const ar={x:160,y:180,w:960,h:470};const solo=teams.groups[0][0],run=teams.groups[1];
-  const g={ar,time:20,cur:{x:640,y:415,vx:0,vy:0},cd:.5,bombs:[],flash:[],done:false,ai:[],endT:-1,rt:{},wander:{},actors:run.map((i,k)=>mkActor(i,400+k*240,560))};
+  const g={ar,time:30,cur:{x:640,y:415,vx:0,vy:0},cd:.5,bombs:[],flash:[],done:false,ai:[],endT:-1,rt:{},wander:{},actors:run.map((i,k)=>mkActor(i,400+k*240,560))};
   g.update=dt=>{g.time-=dt;g.cd-=dt;if(g.endT>=0){g.endT-=dt;if(g.endT<=0)g.done=true}if(g.time<=0){g.time=0;g.done=true;return}
    g.think(dt);const si=mgIn(g,solo);const k=Math.min(1,14*dt);g.cur.vx+=(si.x*520-g.cur.vx)*k;g.cur.vy+=(si.y*520-g.cur.vy)*k;g.cur.x=clamp(g.cur.x+g.cur.vx*dt,ar.x,ar.x+ar.w);g.cur.y=clamp(g.cur.y+g.cur.vy*dt,ar.y,ar.y+ar.h);
-   if(si.a&&g.cd<=0&&g.endT<0){g.cd=.6;g.bombs.push({x:g.cur.x,y:g.cur.y,t:.88,T:.88,r:68});sfx('hop')}
+   if(si.a&&g.cd<=0&&g.endT<0){g.cd=.72;g.bombs.push({x:g.cur.x,y:g.cur.y,t:.95,T:.95,r:64});sfx('hop')}
    for(let i=g.bombs.length-1;i>=0;i--){const b=g.bombs[i];b.t-=dt;if(b.t<=0){sfx('boom');g.flash.push({x:b.x,y:b.y,r:b.r,l:.35});burst(b.x,b.y,22,['#ffb347','#ff6b3d','#fff2a8'],{max:320});
      for(const a of g.actors)if(a.alive&&Math.hypot(a.x-b.x,a.y-b.y)<b.r+a.r*.3){a.alive=false;a.dvx=(a.x-b.x)*5;a.dvy=-560;sfx('lose')}g.bombs.splice(i,1)}}
    for(let i=g.flash.length-1;i>=0;i--){g.flash[i].l-=dt;if(g.flash[i].l<=0)g.flash.splice(i,1)}
@@ -1462,7 +1463,7 @@ MGS.dodge={name:'ボールあてバトル',modes:['ffa','2v2'],
   g.update=dt=>{g.el+=dt;if(g.endT>=0){g.endT-=dt;if(g.endT<=0)g.done=true}if(g.el>=g.dur)g.done=true;g.shake=Math.max(0,g.shake-dt);
    const total=g.balls.length+g.fly.length+g.actors.filter(a=>a.alive&&a.hold).length;g.spawn-=dt;if(total<4&&g.spawn<=0){g.spawn=.6;g.balls.push({x:rand(ar.x+80,ar.x+ar.w-80),y:rand(ar.y+60,ar.y+ar.h-60)})}
    g.think(dt);
-   for(const a of g.actors){if(!a.alive){a.deadT+=dt;a.x+=a.dvx*dt;a.y+=a.dvy*dt;a.dvy+=900*dt;a.rot+=dt*8;continue}a.inv=Math.max(0,a.inv-dt);const inp=mgIn(g,a.pi);
+   for(const a of shuffle(g.actors.slice())){if(!a.alive){a.deadT+=dt;a.x+=a.dvx*dt;a.y+=a.dvy*dt;a.dvy+=900*dt;a.rot+=dt*8;continue}a.inv=Math.max(0,a.inv-dt);const inp=mgIn(g,a.pi);
     const m=Math.hypot(inp.x||0,inp.y||0);if(m>.2){a.fx=inp.x/m;a.fy=inp.y/m}
     if(a.kb>0){a.kb-=dt;a.x=clamp(a.x+a.vx*dt,ar.x+a.r,ar.x+ar.w-a.r);a.y=clamp(a.y+a.vy*dt,ar.y+a.r,ar.y+ar.h-a.r);a.vx*=.9;a.vy*=.9}else moveActor(a,inp,a.hold?255:285,dt,ar);
     if(a.hold&&inp.a){a.hold=false;g.fly.push({x:a.x+a.fx*30,y:a.y-20+a.fy*30,vx:a.fx*660,vy:a.fy*660,o:a.pi});sfx('hop')}
@@ -1514,13 +1515,13 @@ MGS.paint={name:'ぬりぬり陣取り',modes:['ffa','2v2','1v3'],roles:m=>m==='
   // 1vs3：1人チームの ペンキは こい（3人チームは 0.45秒 とどまらないと ぬりかえられない）
   const soloO=mode==='1v3'?teamOf(teams,teams.groups[0][0]):-9;
   const prog=new Float32Array(COLS*ROWS);
-  const paint=(k,o)=>{if(k<0)return;if(g.grid[k]!==o){if(g.grid[k]===soloO){prog[k]+=g.dt0||0;if(prog[k]<.45)return}g.grid[k]=o;g.age[k]=0;prog[k]=0}};
+  const paint=(k,o)=>{if(k<0)return;if(g.grid[k]!==o){if(g.grid[k]===soloO){prog[k]+=g.dt0||0;if(prog[k]<.62)return}g.grid[k]=o;g.age[k]=0;prog[k]=0}};
   g.counts=()=>{const cnt=new Array(nOwn).fill(0);for(const v of g.grid)if(v>=0)cnt[v]++;return cnt};
   g.update=dt=>{g.dt0=dt;g.time-=dt;if(g.time<=0){g.time=0;g.done=true;return}g.think(dt);g.shake=Math.max(0,g.shake-dt);
    if(!g.fever&&g.time<=10){g.fever=true;sfx('go');floatText(W/2,H/2,'ラスト10秒！ ふとブラシ！',C.gold,{size:40,dur:1.6});}
    for(let k=0;k<g.age.length;k++)g.age[k]+=dt;
    g.bt-=dt;if(g.bt<=0&&g.balls.length<3){g.bt=rand(2.2,3.6);g.balls.push({x:rand(ar.x+60,ar.x+ar.w-60),y:rand(ar.y+60,ar.y+ar.h-60),t:0})}
-   for(const a of g.actors){a.stun=Math.max(0,a.stun-dt);const inp=a.stun>0?{x:0,y:0,a:false}:mgIn(g,a.pi);a.cd=Math.max(0,a.cd-dt);a.dash=Math.max(0,a.dash-dt);if(inp.a&&a.cd<=0){a.dash=.45;a.cd=2;sfx('hop')}
+   for(const a of shuffle(g.actors.slice())){a.stun=Math.max(0,a.stun-dt);const inp=a.stun>0?{x:0,y:0,a:false}:mgIn(g,a.pi);a.cd=Math.max(0,a.cd-dt);a.dash=Math.max(0,a.dash-dt);if(inp.a&&a.cd<=0){a.dash=.45;a.cd=2;sfx('hop')}
     const big=mode==='1v3'&&a.pi===teams.groups[0][0];moveActor(a,inp,a.stun>0?0:a.dash>0?480:big?350:265,dt,ar);const o=owner(a.pi);
     const R2=big||g.fever?(big&&g.fever?86:big?68:40):18;for(let ox=-R2;ox<=R2;ox+=18)for(let oy=-R2*.7;oy<=R2*.7;oy+=18)paint(cellAt(a.x+ox,a.y-4+oy),o);}
    // dash bump: the other player is stunned briefly
@@ -1571,7 +1572,7 @@ MGS.tag={name:'おにごっこ',modes:['1v3'],desc:()=>'1人チームは おに�
   const pushObs=a=>{for(const o of obs){const dx=a.x-o.x,dy=a.y-o.y,d=Math.hypot(dx,dy)||.01,m=o.r+a.r*.8;if(d<m){a.x+=dx/d*(m-d);a.y+=dy/d*(m-d)}}};
   const avoidObs=(a,dir)=>{let x=dir.x,y=dir.y;for(const o of obs){const dx=a.x-o.x,dy=a.y-o.y,d=Math.hypot(dx,dy)||1;if(d<o.r+70){x+=dx/d*(o.r+70-d)/50;y+=dy/d*(o.r+70-d)/50}}const l=Math.hypot(x,y)||1;return{x:x/l,y:y/l}};
   g.update=dt=>{g.time-=dt;if(g.endT>=0){g.endT-=dt;if(g.endT<=0)g.done=true}if(g.time<=0){g.time=0;g.done=true;return}g.think(dt);
-   for(const a of g.actors){if(!a.alive)continue;const inp=mgIn(g,a.pi);a.cd=Math.max(0,a.cd-dt);a.dash=Math.max(0,a.dash-dt);if(inp.a&&a.cd<=0){a.dash=.3;a.cd=a.oni?2.6:3;sfx('hop')}
+   for(const a of g.actors){if(!a.alive)continue;const inp=mgIn(g,a.pi);a.cd=Math.max(0,a.cd-dt);a.dash=Math.max(0,a.dash-dt);if(inp.a&&a.cd<=0){a.dash=.3;a.cd=a.oni?2.9:2.7;sfx('hop')}
     moveActor(a,inp,a.dash>0?(a.oni?540:520):(a.oni?280:322),dt,ar);pushObs(a)}
    const rs=g.actors.filter(a=>!a.oni&&a.alive);separate(rs);rs.forEach(pushObs);
    if(g.endT<0)for(const a of rs){if(Math.hypot(a.x-oni.x,a.y-oni.y)<a.r+oni.r-6){a.alive=false;sfx('hit');burst(a.x,a.y-30,14,['#fff',C.purple],{max:220});floatText(a.x,a.y-80,'タッチ！',C.gold,{size:26})}}
@@ -1768,9 +1769,9 @@ MGS.hammer={name:'たかい？ひくい？',modes:['1v3'],desc:()=>'1人チー�
    drawMGTop(c,'たかい？ひくい？',g.time,null,teams);mgTag(c,`にげる人 のこり ${g.actors.filter(a=>a.alive).length} 人`,'#fff')};
   return g}};
 /* --- PKまもりきれ（1vs3）：キーパー vs シューター3人 --- */
-MGS.keeper={name:'PKまもりきれ',modes:['1v3'],desc:()=>'1人チームは キーパー！ ↑↓で うごいて シュートを とめよう。3人チームは ↑↓で ねらって Aで シュート。20秒で 4点 入れたら 3人チームの 勝ち。',ctl:'キーパー：↑↓ ／ シューター：↑↓ ねらう・A シュート',
+MGS.keeper={name:'PKまもりきれ',modes:['1v3'],desc:()=>'1人チームは キーパー！ ↑↓で うごいて シュートを とめよう。3人チームは ↑↓で ねらって Aで シュート。30秒で 6点 入れたら 3人チームの 勝ち。',ctl:'キーパー：↑↓ ／ シューター：↑↓ ねらう・A シュート',
  create(mode,teams){const solo=teams.groups[0][0],run=teams.groups[1];const GX=230,GT=190,GB=630,GM=(GT+GB)/2;
-  const g={time:20,done:false,ai:[],goals:0,need:4,kp:{y:GM,vy:0},balls:[],msgT:0,msg:'',shooters:run.map((i,k)=>({pi:i,x:1010,y:290+k*120,aim:GM+(k-1)*120,cd:.8+k*.5,tgt:null}))};
+  const g={time:30,done:false,ai:[],goals:0,need:6,kp:{y:GM,vy:0},balls:[],msgT:0,msg:'',shooters:run.map((i,k)=>({pi:i,x:1010,y:290+k*120,aim:GM+(k-1)*120,cd:.8+k*.5,tgt:null}))};
   g.update=dt=>{g.time=Math.max(0,g.time-dt);g.msgT=Math.max(0,g.msgT-dt);g.think(dt);
    const ki=mgIn(g,solo);const k=Math.min(1,14*dt);g.kp.vy+=((ki.y||0)*520-g.kp.vy)*k;g.kp.y=clamp(g.kp.y+g.kp.vy*dt,GT+40,GB-40);
    for(const s of g.shooters){s.cd-=dt;const inp=mgIn(g,s.pi);s.aim=clamp(s.aim+(inp.y||0)*480*dt,GT+16,GB-16);
@@ -1904,7 +1905,7 @@ MGS.tunnel={name:'えらんでトンネル',modes:['1v3'],desc:()=>'3人チー�
 MGS.pilot={name:'ふたりでそうじゅう',modes:['2v2'],desc:()=>'2人で 1台の ふうせんカーを うごかそう！ 1人目は よこ（◀▶）、2人目は たて（▲▼）だけ 担当。コインを あつめて、合計が 多いチームの 勝ち。かみなり雲に さわると コインを 落とすよ。',ctl:'1人目：◀▶ よこ　2人目：▲▼ たて',
  roles:()=>['左の人：よこ　右の人：たて','左の人：よこ　右の人：たて'],
  create(mode,teams){const ar={x:140,y:150,w:1000,h:500};const lv=LV();
-  const g={ar,time:25,coins:[],clouds:[{x:640,y:260,vx:120,vy:70,r:56},{x:640,y:540,vx:-110,vy:-80,r:56}],st:0,done:false,ai:[],score:[0,0],
+  const g={ar,time:30,coins:[],clouds:[{x:640,y:260,vx:120,vy:70,r:56},{x:640,y:540,vx:-110,vy:-80,r:56}],st:0,done:false,ai:[],score:[0,0],
    car:teams.groups.map((gr,k)=>({x:k?900:380,y:400,vx:0,vy:0,r:36,stun:0,gr,t:0,tg:null,rt:0,want:{x:0,y:0}}))};
   g.update=dt=>{g.time-=dt;if(g.time<=0){g.time=0;g.done=true;return}
    g.st-=dt;if(g.st<=0&&g.coins.length<12){g.st=.4;g.coins.push({x:rand(ar.x+40,ar.x+ar.w-40),y:rand(ar.y+40,ar.y+ar.h-40),v:Math.random()<.12?5:1,t:0,fly:0})}
@@ -1950,12 +1951,12 @@ function drawBomb(c,x,y,r,fuse,t){if(window.PR3&&MG_T&&mgImg('props')){const hot
  const sp=r*.3*(1+Math.sin(t*40)*.3);c.fillStyle=C.gold;drawStar(c,r*.55,-r*1.45,sp,t*6,C.gold,0);c.restore()}
 
 /* --- 1. ばくだんリレー：ばくだんを 押しつけあう --- */
-MGS.hotbomb={name:'ばくだんリレー',modes:['ffa'],desc:()=>'ばくだんを 持っている人は、ほかの人に ぶつかって 押しつけよう！ ばくだんが ばくはつした時に 持っていた人の 負け。それ以外の 全員が 勝ち。',ctl:'いどう：スティック / 十字 / WASD / 矢印',
+MGS.hotbomb={name:'ばくだんリレー',modes:['ffa'],desc:()=>'ばくだんを 持っている人は、ほかの人に ぶつかって 押しつけよう！ ばくはつした時に 持っていた人は だつらく。のこった人で つづけて、さいごの 1人に なった人の 勝ち！',ctl:'いどう：スティック / 十字 / WASD / 矢印',
  create(mode,teams){const ar={x:160,y:150,w:960,h:500};const pos=[[320,280],[960,280],[320,520],[960,520]];const PL=PLs(teams);
-  const g={ar,el:0,done:false,ai:[],actors:[0,1,2,3].map(i=>mkActor(i,pos[i][0],pos[i][1])),holder:pick(PL),cool:[0,0,0,0],fuse:rand(13,19),fuse0:0,boomT:-1,rt:[0,0,0,0],pass:0};
+  const g={ar,el:0,done:false,ai:[],actors:[0,1,2,3].map(i=>mkActor(i,pos[i][0],pos[i][1])),holder:pick(PL),cool:[0,0,0,0],out:[],fuse:rand(11,16),fuse0:0,boomT:-1,rt:[0,0,0,0],pass:0};
   g.fuse0=g.fuse;for(const a of g.actors)if(!PL.includes(a.pi))a.alive=false;
   g.update=dt=>{g.el+=dt;
-   if(g.boomT>=0){g.boomT+=dt;const a=g.actors[g.holder];a.deadT+=dt;a.x+=a.dvx*dt;a.y+=a.dvy*dt;a.dvy+=900*dt;a.rot+=dt*8;if(g.boomT>1.4)g.done=true;return}
+   if(g.boomT>=0){g.boomT+=dt;const a=g.actors[g.holder];a.deadT+=dt;a.x+=a.dvx*dt;a.y+=a.dvy*dt;a.dvy+=900*dt;a.rot+=dt*8;for(const b of g.actors){b.vx*=.8;b.vy*=.8}if(g.boomT>1.4){g.out.push(g.holder);const al=PL.filter(i=>g.actors[i].alive);if(al.length<=1){g.done=true;return}g.holder=pick(al);g.cool=g.cool.map(()=>0);g.cool[g.holder]=.8;g.fuse=g.fuse0=al.length===3?rand(9,13):rand(7,11);g.boomT=-1;const h=g.actors[g.holder];sfx('beep');floatText(h.x,h.y-120,'つぎは ここ！',C.gold,{size:30,dur:1.2})}return}
    g.fuse-=dt;for(const i of PL)g.cool[i]=Math.max(0,g.cool[i]-dt);
    if(g.fuse<=0){const a=g.actors[g.holder];sfx('boom');burst(a.x,a.y-30,30,['#ff9a3c',C.gold,'#5d566a'],{max:360});a.alive=false;a.dvx=rand(-120,120);a.dvy=-560;g.boomT=0;return}
    g.think(dt);
@@ -1968,11 +1969,11 @@ MGS.hotbomb={name:'ばくだんリレー',modes:['ffa'],desc:()=>'ばくだん�
     const dx=a.x-h.x,dy=a.y-h.y,d=Math.hypot(dx,dy)||1;let fx=dx/d,fy=dy/d;const cx=ar.x+ar.w/2,cy=ar.y+ar.h/2;const wall=Math.min(a.x-ar.x,ar.x+ar.w-a.x,a.y-ar.y,ar.y+ar.h-a.y);
     if(wall<110){fx+=(cx-a.x)/300;fy+=(cy-a.y)/300;const sd=dx*(cy-a.y)-dy*(cx-a.x);fx+=-dy/d*.8*Math.sign(sd||1);fy+=dx/d*.8*Math.sign(sd||1)}
     const k=d<[200,280,360][lv]?[.75,.9,1][lv]:.25;g.ai[i]={x:fx*k,y:fy*k}}};
-  g.scores=()=>[0,1,2,3].map(i=>!PL.includes(i)?-1e9:i===g.holder?0:1);
-  g.winners=()=>PL.filter(i=>i!==g.holder);
+  g.scores=()=>[0,1,2,3].map(i=>!PL.includes(i)?-1e9:(g.out.indexOf(i)+1)||PL.length);
+  g.winners=()=>PL.filter(i=>g.actors[i].alive);
   g.draw=c=>{mgBG(c,'#ffd9a0','#ffa86b');drawFloor(c,ar,'ice');
    const as=g.actors.filter(a=>a.alive||a.pi===g.holder&&g.boomT>=0).sort((a,b)=>a.y-b.y);
-   for(const a of as){if(!PL.includes(a.pi))continue;const hold=a.pi===g.holder;drawActor(c,a,{mood:hold&&g.boomT>=0?'dizzy':hold?'sad':null,rot:hold&&g.boomT>=0?a.rot:0,alpha:g.cool[a.pi]>0&&!hold?.6:1});
+   for(const a of as){if(!PL.includes(a.pi)||g.out.includes(a.pi))continue;const hold=a.pi===g.holder;drawActor(c,a,{mood:hold&&g.boomT>=0?'dizzy':hold?'sad':null,rot:hold&&g.boomT>=0?a.rot:0,alpha:g.cool[a.pi]>0&&!hold?.6:1});
     if(hold&&g.boomT<0)drawBomb(c,a.x,a.y-a.r*3.6-8,25,g.fuse/g.fuse0,g.el)}
    if(g.boomT>=0&&g.boomT<.5){c.fillStyle=`rgba(255,240,200,${.6-g.boomT})`;c.fillRect(0,0,W,H)}
    drawMGTop(c,'ばくだんリレー',null,null,teams);
@@ -2205,7 +2206,7 @@ MGS.balloon={name:'ふうせんパンパン',modes:['ffa','2v2'],desc:m=>'◀ �
   return g}};
 
 /* --- 9. たからほりあて：あつい・つめたいを たよりに 宝箱を ほりあてる --- */
-MGS.treasure={name:'たからほりあて',modes:['ffa','2v2'],desc:m=>'すなの 山の 上で Aを 押して ほろう！ ほった あなの 色で 宝箱までの きょりが わかるよ（赤＝あつい、青＝つめたい）。宝箱を 見つけると 1点。3回 くりかえして '+(m==='ffa'?'いちばん 多く 見つけた人の 勝ち。':'チームの 合計で 勝負！'),ctl:'いどう：スティック / 十字 / WASD / 矢印　ほる：A',
+MGS.treasure={name:'たからほりあて',modes:['ffa','2v2'],desc:m=>'すなの 山の 上で Aを 押して ほろう！ ほった あなの 色で 宝箱までの きょりが わかるよ（赤＝あつい、青＝つめたい）。宝箱を 見つけると 1点。5回 くりかえして '+(m==='ffa'?'いちばん 多く 見つけた人の 勝ち。':'チームの 合計で 勝負！'),ctl:'いどう：スティック / 十字 / WASD / 矢印　ほる：A',
  create(mode,teams){const PL=PLs(teams);const ar={x:160,y:150,w:960,h:500};const COLS=8,ROWS=5,SX=ar.w/COLS,SY=ar.h/ROWS;
   const pos=[[ar.x+SX*.5,ar.y+SY*.5],[ar.x+ar.w-SX*.5,ar.y+SY*.5],[ar.x+SX*.5,ar.y+ar.h-SY*.5],[ar.x+ar.w-SX*.5,ar.y+ar.h-SY*.5]];
   const g={ar,el:0,done:false,ai:[],actors:[0,1,2,3].map(i=>mkActor(i,pos[i][0],pos[i][1])),round:0,dug:[],chest:0,found:[0,0,0,0],dig:[0,0,0,0],digAt:[-1,-1,-1,-1],phase:'play',pt:0,finder:-1,tgt:[null,null,null,null]};
@@ -2216,10 +2217,10 @@ MGS.treasure={name:'たからほりあて',modes:['ffa','2v2'],desc:m=>'すな�
   const newRound=()=>{g.round++;g.dug=new Array(COLS*ROWS).fill(false);g.chest=randi(0,COLS*ROWS-1);g.phase='play';g.pt=0;g.finder=-1;g.tgt=[null,null,null,null];g.dig=[0,0,0,0]};
   newRound();
   g.update=dt=>{g.el+=dt;g.pt+=dt;
-   if(g.phase==='show'){if(g.pt>2){if(g.round>=3)g.done=true;else newRound()}return}
+   if(g.phase==='show'){if(g.pt>2){if(g.round>=5)g.done=true;else newRound()}return}
    if(g.pt>25){g.phase='show';g.pt=0;return}
    g.think(dt);
-   for(const a of g.actors){if(!a.alive)continue;const i=a.pi;
+   for(const a of shuffle(g.actors.slice())){if(!a.alive)continue;const i=a.pi;
     if(g.dig[i]>0){g.dig[i]-=dt;a.vx=a.vy=0;if(g.dig[i]<=0){const k=g.digAt[i];if(!g.dug[k]){g.dug[k]=true;if(k===g.chest){g.found[i]++;g.finder=i;g.phase='show';g.pt=0;sfx('fanfare');const[x,y]=cxy(k);burst(x,y,30,[C.gold,'#fff'],{max:300})}else sfx('thud')}}continue}
     const inp=mgIn(g,i);moveActor(a,inp,300,dt,ar);if(inp.a){const k=cell(a.x,a.y);if(k>=0&&!g.dug[k]){g.dig[i]=P(i).human?.45:[.75,.6,.5][LV()];g.digAt[i]=k;sfx('step')}}}
    separate(g.actors.filter(a=>a.alive))};
@@ -2242,14 +2243,14 @@ MGS.treasure={name:'たからほりあて',modes:['ffa','2v2'],desc:m=>'すな�
   return g}};
 
 /* --- 10. けいさんレース：正しい答えの方向を 早押し --- */
-MGS.math={name:'けいさんレース',modes:['ffa','1v1'],desc:()=>'出てきた 計算の 答えを ▲▶▼◀ の 4つから えらんで 早押し！ いちばん早く 正解した人が 1点。まちがえると その問題は もう 答えられないよ。8問で いちばん 点が 多い人の 勝ち。',ctl:'答える：▲ ▶ ▼ ◀',
+MGS.math={name:'けいさんレース',modes:['ffa','1v1'],desc:()=>'出てきた 計算の 答えを ▲▶▼◀ の 4つから えらんで 早押し！ いちばん早く 正解した人が 1点。まちがえると その問題は もう 答えられないよ。10問で いちばん 点が 多い人の 勝ち。',ctl:'答える：▲ ▶ ▼ ◀',
  create(mode,teams){const PL=PLs(teams);const g={el:0,done:false,ai:[],q:0,cur:null,pts:[0,0,0,0],out:[false,false,false,false],phase:'ask',pt:0,winner:-1,cpu:[null,null,null,null]};
   const DIRS=['up','right','down','left'],ARW=['▲','▶','▼','◀'];
   const make=()=>{g.q++;const lvq=g.q;let a,b,op,ans;if(lvq<=2){a=randi(2,9);b=randi(2,9);op='+';ans=a+b}else if(lvq<=4){a=randi(11,49);b=randi(3,9);if(Math.random()<.5){op='+';ans=a+b}else{op='−';ans=a-b}}else if(lvq<=6){a=randi(2,9);b=randi(3,9);op='×';ans=a*b}else{a=randi(12,39);b=randi(11,29);op=Math.random()<.5?'+':'−';if(op==='−'&&b>a)[a,b]=[b,a];ans=op==='+'?a+b:a-b}
    const ch=new Set([ans]);while(ch.size<4){const d=pick([-10,-2,-1,1,2,10,-3,3]);const v=ans+d;if(v>=0)ch.add(v)}const opts=shuffle([...ch]);g.cur={a,b,op,ans,opts,k:opts.indexOf(ans)};g.out=[0,1,2,3].map(i=>!PL.includes(i));g.phase='ask';g.pt=0;g.winner=-1;g.cpu=[null,null,null,null];sfx('beep')};
   make();
   g.update=dt=>{g.el+=dt;g.pt+=dt;
-   if(g.phase==='res'){if(g.pt>1.3){if(g.q>=8)g.done=true;else make()}return}
+   if(g.phase==='res'){if(g.pt>1.3){if(g.q>=10)g.done=true;else make()}return}
    const lv=LV();
    for(const i of PL){if(g.out[i])continue;const p=P(i);let pickd=-1;
     if(p.human){if(g.pt>.25)DIRS.forEach((d,k)=>{if(pickd<0&&Input.pressed(p.dev,d))pickd=k})}
@@ -2272,13 +2273,13 @@ MGS.math={name:'けいさんレース',modes:['ffa','1v1'],desc:()=>'出てき�
 /* --- 11. シルエットあて：だんだん 見えてくる かげは だれ？ --- */
 const SILCACHE={};
 function silhouetteOf(ci){if(SILCACHE[ci])return SILCACHE[ci];const cv2=document.createElement('canvas');cv2.width=cv2.height=320;const g2=cv2.getContext('2d');drawChar(g2,ci,160,175,110,{noShadow:true,t:0});g2.globalCompositeOperation='source-in';g2.fillStyle='#1b1430';g2.fillRect(0,0,320,320);return SILCACHE[ci]=cv2}
-MGS.silhouette={name:'シルエットあて',modes:['ffa','1v1'],desc:()=>'大きく うつった かげが だんだん 小さくなって 全体が 見えてくるよ。だれの かげか わかったら ▲▶▼◀ で 早押し！ まちがえると その問題は もう 答えられない。6問で いちばん 多く 当てた人の 勝ち。',ctl:'答える：▲ ▶ ▼ ◀',
+MGS.silhouette={name:'シルエットあて',modes:['ffa','1v1'],desc:()=>'大きく うつった かげが だんだん 小さくなって 全体が 見えてくるよ。だれの かげか わかったら ▲▶▼◀ で 早押し！ まちがえると その問題は もう 答えられない。8問で いちばん 多く 当てた人の 勝ち。',ctl:'答える：▲ ▶ ▼ ◀',
  create(mode,teams){const PL=PLs(teams);const g={el:0,done:false,ai:[],q:0,cur:null,pts:[0,0,0,0],out:[false,false,false,false],phase:'ask',pt:0,winner:-1,cpu:[null,null,null,null],REV:6};
   const DIRS=['up','right','down','left'],ARW=['▲','▶','▼','◀'];
   const make=()=>{g.q++;const ans=randi(0,CHARS.length-1);const others=shuffle(CHARS.map((_,i)=>i).filter(x=>x!==ans)).slice(0,3);const opts=shuffle([ans,...others]);
    g.cur={ans,opts,k:opts.indexOf(ans),fx:rand(-.3,.3),fy:rand(-.35,.2),rot:rand(-.6,.6)};g.out=[0,1,2,3].map(i=>!PL.includes(i));g.phase='ask';g.pt=0;g.winner=-1;g.cpu=[null,null,null,null];sfx('beep')};
   make();
-  g.update=dt=>{g.el+=dt;g.pt+=dt;if(g.phase==='res'){if(g.pt>1.6){if(g.q>=6)g.done=true;else make()}return}
+  g.update=dt=>{g.el+=dt;g.pt+=dt;if(g.phase==='res'){if(g.pt>1.6){if(g.q>=8)g.done=true;else make()}return}
    const lv=LV();for(const i of PL){if(g.out[i])continue;const p=P(i);let pk=-1;
     if(p.human){if(g.pt>.3)DIRS.forEach((d,k)=>{if(pk<0&&Input.pressed(p.dev,d))pk=k})}
     else{if(!g.cpu[i]){const t=Math.max(1,[3.8,2.9,2.1][lv]+gauss()*.5);const rev=Math.min(1,t/g.REV);const ok=Math.random()<.35+rev*[.6,.75,.9][lv];let v=g.cur.k;if(!ok){v=randi(0,2);if(v>=g.cur.k)v++}g.cpu[i]={t,v}}if(g.pt>=g.cpu[i].t)pk=g.cpu[i].v}
@@ -2300,15 +2301,15 @@ MGS.silhouette={name:'シルエットあて',modes:['ffa','1v1'],desc:()=>'大�
   return g}};
 
 /* --- 12. たいほうよけ（1対3）：1人が たいほうを うち、3人が よける --- */
-MGS.cannon={name:'たいほうよけ',modes:['1v3'],desc:()=>'1人チームは 上の たいほうを ◀▶で ねらって Aで うつ！ 3人チームは 動きまわって 玉を よけよう。25秒 たって 3人チームが 1人でも のこっていたら 3人チームの 勝ち。',ctl:'1人：ねらう ◀▶　うつ A　／　3人：いどう',
+MGS.cannon={name:'たいほうよけ',modes:['1v3'],desc:()=>'1人チームは 上の たいほうを ◀▶で ねらって Aで うつ！ 3人チームは 動きまわって 玉を よけよう。30秒 たって 3人チームが 1人でも のこっていたら 3人チームの 勝ち。',ctl:'1人：ねらう ◀▶　うつ A　／　3人：いどう',
  create(mode,teams){const solo=teams.groups[0][0],trio=teams.groups[1];const ar={x:200,y:250,w:880,h:400};const pos=[[ar.x+200,ar.y+250],[ar.x+440,ar.y+300],[ar.x+680,ar.y+250]];
-  const g={ar,el:0,dur:25,done:false,ai:[],ang:Math.PI/2,cd:0,balls:[],actors:[0,1,2,3].map(i=>mkActor(i,0,0)),alive:[true,true,true,true],lastDeath:[],rt:[0,0,0,0],endT:-1,aimT:null};
+  const g={ar,el:0,dur:30,done:false,ai:[],ang:Math.PI/2,cd:0,balls:[],actors:[0,1,2,3].map(i=>mkActor(i,0,0)),alive:[true,true,true,true],lastDeath:[],rt:[0,0,0,0],endT:-1,aimT:null};
   trio.forEach((i,k)=>{g.actors[i].x=pos[k][0];g.actors[i].y=pos[k][1]});g.actors[solo].alive=false;
   const CX=W/2,CY=150;
   g.update=dt=>{g.el+=dt;if(g.endT>=0){g.endT-=dt;if(g.endT<=0)g.done=true}if(g.el>=g.dur&&g.endT<0){g.endT=.01}
    g.think(dt);const sp=P(solo).human?(()=>{const a=Input.axis(P(solo).dev);return{x:a.x,a:Input.pressed(P(solo).dev,'a')}})():(g.ai[solo]||{x:0,a:false});
    g.ang=clamp(g.ang-sp.x*1.9*dt,Math.PI*.18,Math.PI*.82);g.cd=Math.max(0,g.cd-dt);
-   if(sp.a&&g.cd<=0&&g.endT<0){g.cd=.75;const v=Math.min(830,525+g.el*10);g.balls.push({x:CX+Math.cos(g.ang)*70,y:CY+Math.sin(g.ang)*70,vx:Math.cos(g.ang)*v,vy:Math.sin(g.ang)*v,r:25});sfx('boom');burst(CX+Math.cos(g.ang)*80,CY+Math.sin(g.ang)*80,10,['#fff','#ccc'],{max:140})}
+   if(sp.a&&g.cd<=0&&g.endT<0){g.cd=.85;const v=Math.min(800,515+g.el*9);g.balls.push({x:CX+Math.cos(g.ang)*70,y:CY+Math.sin(g.ang)*70,vx:Math.cos(g.ang)*v,vy:Math.sin(g.ang)*v,r:25});sfx('boom');burst(CX+Math.cos(g.ang)*80,CY+Math.sin(g.ang)*80,10,['#fff','#ccc'],{max:140})}
    for(let k=g.balls.length-1;k>=0;k--){const b=g.balls[k];b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.x<ar.x-60||b.x>ar.x+ar.w+60||b.y>ar.y+ar.h+60){g.balls.splice(k,1);continue}
     for(const i of trio){const a=g.actors[i];if(!a.alive)continue;if(Math.hypot(a.x-b.x,a.y-a.r*.6-b.y)<a.r+b.r-6){a.alive=false;g.alive[i]=false;g.lastDeath=[i];a.dvx=b.vx*.4;a.dvy=-480;a.deadT=0;sfx('lose');burst(a.x,a.y,14,['#fff',C.gold],{max:220})}}}
    for(const i of trio){const a=g.actors[i];if(a.alive)moveActor(a,mgIn(g,i),300,dt,ar);else{a.deadT+=dt;a.x+=a.dvx*dt;a.y+=a.dvy*dt;a.dvy+=900*dt;a.rot+=dt*8}}separate(trio.map(i=>g.actors[i]).filter(a=>a.alive));
@@ -2332,9 +2333,9 @@ MGS.cannon={name:'たいほうよけ',modes:['1v3'],desc:()=>'1人チームは �
   return g}};
 
 /* --- 13. ゆれるイカダ（1対3）：1人が イカダを かたむけ、3人が 落ちないように ふんばる --- */
-MGS.raft={name:'ゆれるイカダ',modes:['1v3'],desc:()=>'1人チームは ◀▶で イカダを かたむけて 3人を 海に 落とそう！ 3人チームは すべらないように 高い方へ 歩いて ふんばれ。25秒で 1人でも のこれば 3人チームの 勝ち。',ctl:'1人：かたむける ◀▶　／　3人：いどう',
+MGS.raft={name:'ゆれるイカダ',modes:['1v3'],desc:()=>'1人チームは ◀▶で イカダを かたむけて 3人を 海に 落とそう！ 3人チームは すべらないように 高い方へ 歩いて ふんばれ。30秒で 1人でも のこれば 3人チームの 勝ち。',ctl:'1人：かたむける ◀▶　／　3人：いどう',
  create(mode,teams){const solo=teams.groups[0][0],trio=teams.groups[1];const RX=340,RW=600,RY=360,RH=170;const ar={x:RX-200,y:RY,w:RW+400,h:RH};
-  const g={el:0,dur:25,done:false,ai:[],tilt:0,actors:[0,1,2,3].map(i=>mkActor(i,0,0)),alive:[true,true,true,true],lastDeath:[],fall:[],rt:[0,0,0,0],endT:-1,plan:0,planT:0};
+  const g={el:0,dur:30,done:false,ai:[],tilt:0,actors:[0,1,2,3].map(i=>mkActor(i,0,0)),alive:[true,true,true,true],lastDeath:[],fall:[],rt:[0,0,0,0],endT:-1,plan:0,planT:0};
   trio.forEach((i,k)=>{const a=g.actors[i];a.x=RX+150+k*150;a.y=RY+40+(k%2)*80});g.actors[solo].alive=false;
   g.update=dt=>{g.el+=dt;if(g.endT>=0){g.endT-=dt;if(g.endT<=0)g.done=true}if(g.el>=g.dur&&g.endT<0)g.endT=.01;
    g.think(dt);const sx=P(solo).human?Input.axis(P(solo).dev).x:(g.ai[solo]||{x:0}).x;const pw=1.25+g.el*.03;g.tilt=clamp(g.tilt+sx*pw*dt,-1,1);
@@ -2379,7 +2380,7 @@ MGS.volley={name:'ビーチバレー',modes:['2v2','1v1'],desc:()=>'◀▶で �
    if(g.phase==='point'){if(g.pt>1.2)newServe();return}
    b.vy+=620*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.x<30){b.x=30;b.vx=Math.abs(b.vx)}if(b.x>W-30){b.x=W-30;b.vx=-Math.abs(b.vx)}
    if(Math.abs(b.x-NX)<22&&b.y>GY-NH-18){b.vx=-b.vx*.8;b.x=NX+Math.sign(b.x-NX||1)*24}
-   if(g.hitCd<=0)for(const i of PL){const p=g.pl[i];const hx=p.x,hy=p.y-50;if(Math.hypot(b.x-hx,b.y-hy)<58){const s=side(i);const tgt=NX-s*rand(150,440);const T=rand(1.05,1.35)-(p.air?.25:0);b.vx=(tgt-b.x)/T;b.vy=-(620*T)/2+(p.air?120:0);g.hitCd=.25;g.last=i;sfx(p.air?'hit':'ok');burst(b.x,b.y,8,['#fff',C.gold],{max:140});break}}
+   if(g.hitCd<=0)for(const i of shuffle(PL.slice())){const p=g.pl[i];const hx=p.x,hy=p.y-50;if(Math.hypot(b.x-hx,b.y-hy)<58){const s=side(i);const tgt=NX-s*rand(150,440);const T=rand(1.05,1.35)-(p.air?.25:0);b.vx=(tgt-b.x)/T;b.vy=-(620*T)/2+(p.air?120:0);g.hitCd=.25;g.last=i;sfx(p.air?'hit':'ok');burst(b.x,b.y,8,['#fff',C.gold],{max:140});break}}
    if(b.y>=GY+10){const s=b.x<NX?0:1;g.score[1-s]++;g.serve=s;g.phase='point';g.pt=0;sfx('whistle');burst(b.x,GY,18,['#f2d593','#fff'],{max:220})}};
   g.think=dt=>{const lv=LV();const b=g.ball;let land=b.x;if(g.phase==='play'){const a=310,disc=b.vy*b.vy+4*a*(GY-60-b.y);const t=disc>0?(-b.vy+Math.sqrt(disc))/(2*a):0;land=clamp(b.x+b.vx*t*[.6,.85,1][lv],40,W-40)}
    for(const i of PL){if(P(i).human)continue;const p=g.pl[i],s=side(i);const mates=PL.filter(j=>side(j)===s);const mySide=(land<NX)===(s<0);
@@ -2538,12 +2539,12 @@ MGS.rhythm={name:'リズムたいこ',modes:['ffa'],desc:()=>'音符が 線に �
 MGS.sushi={name:'回転ずし早取り',modes:['ffa'],desc:()=>'カウンターを 左右に 動いて、上の 注文と 同じ おすしの 前で Aで 取ろう！ 正解 +1、注文どおりで 金のお皿なら +3。ちがうのを 取ると -1で 少し 取れなくなる。注文が 変わると レーンの 向きも 逆に なるよ。',
  ctl:'いどう：スティック / 十字の ◀▶　取る：A（目の前の お皿）',
  create(mode,teams){const KINDS=[{n:'まぐろ',c:'#e2483b'},{n:'たまご',c:'#ffd23a'},{n:'きゅうり巻',c:'#3a9a4a'},{n:'えび',c:'#ff9a6a'},{n:'いくら',c:'#ff6a2a'}];
-  const seatX=[260,520,780,1040];const BY=330;
+  const seatX=shuffle([260,520,780,1040]);const BY=330;
   const g={time:35,done:false,ai:[],plates:[],sp:150,st:0,order:0,ot:5,lock:[0,0,0,0],score:[0,0,0,0],flash:[0,0,0,0],plan:[null,null,null,null]};
   const AY=470,MAR={x:50,y:AY-30,w:W-100,h:60};g.actors=[0,1,2,3].map(i=>mkActor(i,seatX[i],AY));
   g.dir=Math.random()<.5?1:-1;g.belt=0;const newOrder=()=>{g.order=randi(0,KINDS.length-1);g.ot=rand(4.5,6.5);g.dir*=-1;sfx('whistle')};newOrder();
   g.update=dt=>{g.time-=dt;if(g.time<=0){g.time=0;g.done=true;return}g.sp=150+(35-g.time)*5;g.ot-=dt;if(g.ot<=0)newOrder();
-   g.st-=dt;if(g.st<=0){g.st=rand(.42,.7)*150/g.sp;const right=Math.random()<.35,drop=Math.random()<.45;g.plates.push({x:drop?rand(80,W-80):(g.dir>0?-60:W+60),pop:drop?.35:0,k:right?g.order:randi(0,KINDS.length-1),gold:Math.random()<.08})}
+   g.st-=dt;if(g.st<=0){g.st=rand(.42,.7)*150/g.sp;const right=Math.random()<.35,drop=Math.random()<.75;g.plates.push({x:drop?rand(170,W-170):(g.dir>0?-60:W+60),pop:drop?.35:0,k:right?g.order:randi(0,KINDS.length-1),gold:Math.random()<.08})}
    g.belt+=g.sp*dt*g.dir;for(const p of g.plates){p.x+=g.sp*dt*g.dir;p.pop=Math.max(0,(p.pop||0)-dt)}g.plates=g.plates.filter(p=>p.x>-80&&p.x<W+80);
    g.think(dt);
    for(const a of shuffle(g.actors.slice())){const i=a.pi;a.t+=dt;a.happyT=Math.max(0,(a.happyT||0)-dt);g.lock[i]=Math.max(0,g.lock[i]-dt);g.flash[i]=Math.max(0,g.flash[i]-dt);const inp=mgIn(g,i);moveActor(a,{x:inp.x||0,y:0},g.lock[i]>.35?120:330,dt,MAR);a.y=AY;if(!inp.a||g.lock[i]>0)continue;
@@ -2604,11 +2605,11 @@ MGS.firefly={name:'ほたるがり',modes:['ffa','2v2'],desc:m=>'まっくらな
    drawMGTop(c,'ほたるがり',g.time,g.vals(),teams)};
   return g}};
 /* --- ぐるぐるレース：トラック3周 --- */
-MGS.race={name:'ぐるぐるレース',modes:['ffa'],desc:()=>'トラックを 矢印の 向きに 3周しよう！ スティックで 走る方向を きめる。芝生に 出ると おそくなる。金の パネルを ふむと 加速。Aの ジャンプで ぶつかりを よけられる。',
+MGS.race={name:'ぐるぐるレース',modes:['ffa'],desc:()=>'トラックを 矢印の 向きに 4周しよう！ スティックで 走る方向を きめる。芝生に 出ると おそくなる。金の パネルを ふむと 加速。Aの ジャンプで ぶつかりを よけられる。',
  ctl:'いどう：スティック / 十字（走りたい方向へ）　A：ジャンプ（ぶつかりをよける）',
  create(mode,teams){const cx=W/2,cy=430,RX=470,RY=210,TW=90;
   const g={time:60,done:false,ai:[],fin:[],pads:[0,Math.PI]};
-  g.actors=[0,1,2,3].map(i=>{const a=mkActor(i,0,0);a.th=Math.PI/2+.06+(i>>1)*.1;const ln=[.88,1.12][i%2];a.x=cx+Math.cos(a.th)*RX*(1+(ln-1)*TW/RX);a.y=cy+Math.sin(a.th)*RY*(1+(ln-1)*TW/RY*.6);a.lap=0;a.prog=0;a.done=false;a.jz=0;a.jt=0;a.spd=0;a.boost=0;return a});
+  const slot=shuffle([0,1,2,3]);g.actors=[0,1,2,3].map(i=>{const a=mkActor(i,0,0),q=slot[i];a.pace=1;a.pt=0;a.t0=rand(0,6.28);a.th=Math.PI/2+.06+(q>>1)*.1;const ln=[.88,1.12][q%2];a.x=cx+Math.cos(a.th)*RX*(1+(ln-1)*TW/RX);a.y=cy+Math.sin(a.th)*RY*(1+(ln-1)*TW/RY*.6);a.lap=0;a.prog=0;a.done=false;a.jz=0;a.jt=0;a.spd=0;a.boost=0;return a});
   const angOf=a=>Math.atan2((a.y-cy)/RY,(a.x-cx)/RX);const onTrack=a=>{const r=Math.hypot((a.x-cx)/RX,(a.y-cy)/RY);return Math.abs(r-1)<TW/2/((RX+RY)/2)};
   g.actors.forEach(a=>{a.last=angOf(a)});
   g.update=dt=>{g.time-=dt;if(g.time<=0){g.time=0;g.done=true;return}g.think(dt);
@@ -2616,11 +2617,11 @@ MGS.race={name:'ぐるぐるレース',modes:['ffa'],desc:()=>'トラックを �
     const sp=(onTrack(a)||a.jz>0?330:150)*(a.boost>0?1.45:1);moveActor(a,inp,sp,dt,{x:40,y:120,w:W-80,h:H-140});
     for(const pa of g.pads){const px=cx+Math.cos(pa)*RX,py=cy+Math.sin(pa)*RY;if(Math.hypot(a.x-px,a.y-py)<40&&a.boost<=0){a.boost=.9;sfx('go')}}
     const an=angOf(a);let d=an-a.last;if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;a.last=an;a.prog+=d;
-    if(!a.done&&a.prog>=Math.PI*2*3){a.done=true;g.fin.push(a.pi);sfx('fanfare');floatText(a.x,a.y-80,g.fin.length+'位！',C.gold,{size:30});if(g.fin.length===1)g.time=Math.min(g.time,8)}
-    a.lap=Math.min(3,Math.floor(a.prog/(Math.PI*2))+1)}
+    if(!a.done&&a.prog>=Math.PI*2*4){a.done=true;g.fin.push(a.pi);sfx('fanfare');floatText(a.x,a.y-80,g.fin.length+'位！',C.gold,{size:30});if(g.fin.length===1)g.time=Math.min(g.time,8)}
+    a.lap=Math.min(4,Math.floor(a.prog/(Math.PI*2))+1)}
    const al=g.actors.filter(a=>a.jz<=0);separate(al);if(g.fin.length>=4)g.done=true};
-  g.think=dt=>{const lv=LV();for(const a of g.actors){const i=a.pi;if(P(i).human)continue;const an=angOf(a)+[.45,.5,.55][lv];const lane=[1,.98,.96][lv]+Math.sin(NOW*.7+i)*.03;
-    const tx=cx+Math.cos(an)*RX*lane,ty=cy+Math.sin(an)*RY*lane;const s=seek(a,tx,ty,4);const wob=[.5,.2,0][lv];g.ai[i]={x:s.x+rand(-wob,wob),y:s.y+rand(-wob,wob),a:false};
+  g.think=dt=>{const lv=LV();for(const a of g.actors){const i=a.pi;if(P(i).human)continue;const an=angOf(a)+[.45,.5,.55][lv];const lane=[1,.98,.96][lv]+Math.sin(NOW*.7+a.t0)*.03;
+    const tx=cx+Math.cos(an)*RX*lane,ty=cy+Math.sin(an)*RY*lane;const s=seek(a,tx,ty,4);const wob=[.5,.2,0][lv];a.pt-=dt;if(a.pt<=0){a.pt=rand(1.5,3.5);a.pace=rand([.80,.88,.94][lv],1)}g.ai[i]={x:(s.x+rand(-wob,wob))*a.pace,y:(s.y+rand(-wob,wob))*a.pace,a:false};
     if(lv>0){for(const b of g.actors){if(b!==a&&Math.hypot(b.x-a.x,b.y-a.y)<60&&Math.random()<.05)g.ai[i].a=true}}}};
   g.scores=()=>g.actors.map(a=>a.done?1e6-g.fin.indexOf(a.pi):a.prog);
   g.winners=()=>{if(g.fin.length)return[g.fin[0]];let best=null;for(const a of g.actors)if(!best||a.prog>best.prog)best=a;return best?[best.pi]:[]};
@@ -2630,16 +2631,16 @@ MGS.race={name:'ぐるぐるレース',modes:['ffa'],desc:()=>'トラックを �
    for(let k=0;k<8;k++){c.fillStyle=k%2?'#fff':C.ink;c.fillRect(cx-6+(k%2?0:0),cy+RY-TW/2+k*(TW/8),12,TW/8)}
    for(let k=0;k<12;k++){const an=k/12*Math.PI*2+.26;const px=cx+Math.cos(an)*RX,py=cy+Math.sin(an)*RY;const dx=-Math.sin(an)*RX,dy=Math.cos(an)*RY,da=Math.atan2(dy,dx);c.save();c.translate(px,py);c.rotate(da);c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.moveTo(14,0);c.lineTo(-8,-12);c.lineTo(-8,12);c.fill();c.restore()}}
    for(const pa of g.pads){const px=cx+Math.cos(pa)*RX,py=cy+Math.sin(pa)*RY;c.save();c.translate(px,py);c.rotate(pa+Math.PI);glow(c,0,0,52,'255,210,80',.5+.3*Math.sin(NOW*7));slab(c,-28,-24,56,46,12,'#ffc531',4,{flat:1});c.fillStyle=C.red;for(let j=0;j<2;j++){c.beginPath();c.moveTo(-14,-8+j*14);c.lineTo(0,-18+j*14);c.lineTo(14,-8+j*14);c.lineTo(14,-2+j*14);c.lineTo(0,-12+j*14);c.lineTo(-14,-2+j*14);c.fill()}c.restore()}
-   for(const a of g.actors.slice().sort((p,q)=>p.y-q.y)){if(s3&&!a.done&&Math.hypot(a.vx,a.vy)>60){const sp=Math.hypot(a.vx,a.vy),n=a.boost>0?3:1;for(let k=0;k<n;k++)if(Math.random()<(a.boost>0?.9:.35))FX.parts.push({x:a.x-a.vx/sp*30+rand(-9,9),y:a.y-a.vy/sp*22+rand(-4,8),vx:-a.vx*.12+rand(-20,20),vy:-a.vy*.12-rand(5,30),g:-30,life:rand(.2,.42),col:a.boost>0?pick(['#ffd34a','#ff8a2c','#fff2b0']):onTrack(a)?'#d9d6de':pick(['#7fbf45','#b48a55']),r:rand(3,6)*(a.boost>0?1.3:1),sh:'c',rot:0,vr:0})}const mo=a.done||a.boost>0?'happy':null;if(!(s3&&bumper(c,a,a.ci,.74,{up:a.jz,mood:mo}))){c.fillStyle='rgba(0,0,0,.3)';ell(c,a.x,a.y,18,6);c.fill();drawActor(c,{...a,y:a.y-a.jz},{mood:mo})}txt(c,a.done?(g.fin.indexOf(a.pi)+1)+'位':a.lap+'/3',a.x,a.y-a.jz-a.r*3.6,{s:18,f:FD,w:400,col:'#fff',st:teamCol(teams,a.pi),sw:6})}
+   for(const a of g.actors.slice().sort((p,q)=>p.y-q.y)){if(s3&&!a.done&&Math.hypot(a.vx,a.vy)>60){const sp=Math.hypot(a.vx,a.vy),n=a.boost>0?3:1;for(let k=0;k<n;k++)if(Math.random()<(a.boost>0?.9:.35))FX.parts.push({x:a.x-a.vx/sp*30+rand(-9,9),y:a.y-a.vy/sp*22+rand(-4,8),vx:-a.vx*.12+rand(-20,20),vy:-a.vy*.12-rand(5,30),g:-30,life:rand(.2,.42),col:a.boost>0?pick(['#ffd34a','#ff8a2c','#fff2b0']):onTrack(a)?'#d9d6de':pick(['#7fbf45','#b48a55']),r:rand(3,6)*(a.boost>0?1.3:1),sh:'c',rot:0,vr:0})}const mo=a.done||a.boost>0?'happy':null;if(!(s3&&bumper(c,a,a.ci,.74,{up:a.jz,mood:mo}))){c.fillStyle='rgba(0,0,0,.3)';ell(c,a.x,a.y,18,6);c.fill();drawActor(c,{...a,y:a.y-a.jz},{mood:mo})}txt(c,a.done?(g.fin.indexOf(a.pi)+1)+'位':a.lap+'/4',a.x,a.y-a.jz-a.r*3.6,{s:18,f:FD,w:400,col:'#fff',st:teamCol(teams,a.pi),sw:6})}
    drawMGTop(c,'ぐるぐるレース',g.time,g.actors.map(a=>a.done?(g.fin.indexOf(a.pi)+1)+'位':a.lap+'周'),teams)};
   return g}};
 
 /* --- ドッスンよけ（1vs3）：1人は 空から 岩を 落とす。3人は かげを 見て にげる --- */
 MGS.crush={name:'ドッスンよけ',modes:['1v3'],roles:()=>['岩で ぜんいん つぶせ','かげを 見て にげきれ'],
- desc:()=>'1人チームは 岩を 動かして Aで ドッスン！ 3人チームは 地面の かげが こくなったら にげよう。1回 つぶされたら アウト。25秒 だれか のこれば 3人チームの 勝ち。後半は 岩が はやくなる！',
+ desc:()=>'1人チームは 岩を 動かして Aで ドッスン！ 3人チームは 地面の かげが こくなったら にげよう。1回 つぶされたら アウト。30秒 だれか のこれば 3人チームの 勝ち。後半は 岩が はやくなる！',
  ctl:'1人：スティックで 岩を 動かす　A 落とす ／ 3人：スティックで にげる',
  create(mode,teams){const solo=teams.groups[0][0],run=teams.groups[1];const ar={x:150,y:150,w:980,h:520};
-  const g={ar,time:25,done:false,ai:[],endT:-1,rk:{x:ar.x+ar.w/2,y:ar.y+ar.h/2,vx:0,vy:0,st:'move',t:0,cd:.8},R:78,plan:null,react:{}};
+  const g={ar,time:30,done:false,ai:[],endT:-1,rk:{x:ar.x+ar.w/2,y:ar.y+ar.h/2,vx:0,vy:0,st:'move',t:0,cd:.8},R:78,plan:null,react:{}};
   g.actors=run.map((i,k)=>mkActor(i,ar.x+120+k*370,ar.y+ar.h-80));
   const wind=()=>g.time>10?.52:.38;
   g.update=dt=>{g.time-=dt;if(g.endT>=0){g.endT-=dt;if(g.endT<=0)g.done=true}if(g.time<=0){g.time=0;g.done=true;return}g.think(dt);
@@ -2706,7 +2707,7 @@ MGS.hockey={name:'エアホッケー',modes:['1v1','2v2'],roles:m=>['左の ゴ�
      if(p.x<ar.x+PR){if(inGoal){g.sc[1]++;g.flash=1;sfx('fanfare');burst(ar.x,p.y,24,[teams.colors[1],'#fff',C.gold],{max:360});resetPk(0);break}p.x=ar.x+PR;p.vx=Math.abs(p.vx)*.95;sfx('blip')}
      if(p.x>ar.x+ar.w-PR){if(inGoal){g.sc[0]++;g.flash=1;sfx('fanfare');burst(ar.x+ar.w,p.y,24,[teams.colors[0],'#fff',C.gold],{max:360});resetPk(1);break}p.x=ar.x+ar.w-PR;p.vx=-Math.abs(p.vx)*.95;sfx('blip')}
      for(const a of g.actors){const dx=p.x-a.x,dy=p.y-a.y,d=Math.hypot(dx,dy);if(d<PR+MR&&d>0){const nx=dx/d,ny=dy/d;p.x=a.x+nx*(PR+MR);p.y=a.y+ny*(PR+MR);
-       const rvx=p.vx-(a.mvx||0),rvy=p.vy-(a.mvy||0),dot=rvx*nx+rvy*ny;if(dot<0){p.vx-=1.9*dot*nx;p.vy-=1.9*dot*ny}const push=a.dash>0?520:220;p.vx+=nx*push*.25+(a.mvx||0)*.35;p.vy+=ny*push*.25+(a.mvy||0)*.35;if(a.dash>0)sfx('hit');else sfx('tick')}}
+       const rvx=p.vx-(a.mvx||0),rvy=p.vy-(a.mvy||0),dot=rvx*nx+rvy*ny;if(dot<0){p.vx-=1.9*dot*nx;p.vy-=1.9*dot*ny}const push=a.dash>0?520:220;p.vx+=nx*push*.25+(a.mvx||0)*.35;p.vy+=ny*push*.25+(a.mvy||0)*.35;{const v=Math.hypot(p.vx,p.vy),mn=a.dash>0?860:470;if(v<mn&&v>1){p.vx*=mn/v;p.vy*=mn/v}}if(a.dash>0)sfx('hit');else sfx('tick')}}
      p.y=clamp(p.y,ar.y+PR,ar.y+ar.h-PR);if(!(p.y>GY0+PR*.4&&p.y<GY1-PR*.4))p.x=clamp(p.x,ar.x+PR,ar.x+ar.w-PR)}
     p.vx*=Math.pow(.72,dt);p.vy*=Math.pow(.72,dt);{const sp0=Math.hypot(p.vx,p.vy),nearW=p.x<ar.x+70||p.x>ar.x+ar.w-70||p.y<ar.y+70||p.y>ar.y+ar.h-70;if(sp0<90&&nearW){const cx=MX+(p.x<MX?-ar.w*.2:ar.w*.2),cy=ar.y+ar.h/2,dl=Math.hypot(cx-p.x,cy-p.y)||1;p.vx+=(cx-p.x)/dl*260*dt;p.vy+=(cy-p.y)/dl*260*dt}}const s=Math.hypot(p.vx,p.vy),mx=1250;if(s>mx){p.vx*=mx/s;p.vy*=mx/s}}
    if(g.serve<=0&&Math.hypot(p.vx,p.vy)<150){g.stall=(g.stall||0)+dt;if(g.stall>2.5){g.stall=0;g.flip=!g.flip;resetPk(g.flip?1:0);sfx('whistle')}}else g.stall=0;
@@ -2796,7 +2797,7 @@ MGS.pushball={name:'おしだまサッカー',modes:['2v2','1v1'],desc:()=>'大�
   const reset=()=>{g.ball={x:ar.x+ar.w/2,y:cy,vx:0,vy:0,rot:0};g.serve=1.2;g.actors.forEach(a=>{const s=side(a.pi),k=teams.groups[s].indexOf(a.pi),n=teams.groups[s].length;a.x=s?ar.x+ar.w-170:ar.x+170;a.y=ar.y+ar.h*(n===1?.5:(k?.7:.3));a.vx=a.vy=0})};
   g.update=dt=>{if(g.done)return;g.time-=dt;g.flash=Math.max(0,g.flash-dt);if(g.endT>=0){g.endT-=dt;if(g.endT<=0)g.done=true;return}if(g.time<=0){g.time=0;g.done=true;return}g.think(dt);
    const b=g.ball;if(g.serve>0){g.serve-=dt}
-   for(const a of g.actors){a.cd=Math.max(0,a.cd-dt);a.dash=Math.max(0,a.dash-dt);const inp=mgIn(g,a.pi);const m=Math.hypot(inp.x||0,inp.y||0);if(m>.3){a.fx=inp.x/m;a.fy=inp.y/m}
+   for(const a of shuffle(g.actors.slice())){a.cd=Math.max(0,a.cd-dt);a.dash=Math.max(0,a.dash-dt);const inp=mgIn(g,a.pi);const m=Math.hypot(inp.x||0,inp.y||0);if(m>.3){a.fx=inp.x/m;a.fy=inp.y/m}
     if(inp.a&&a.cd<=0){a.dash=.25;a.cd=.85;sfx('hop')}moveActor(a,a.dash>0?{x:a.fx,y:a.fy}:inp,a.dash>0?560:280,dt,ar);
     if(g.serve>0)continue;const dx=b.x-a.x,dy=b.y-(a.y-20),d=Math.hypot(dx,dy);if(d<R+a.r&&d>0){const nx=dx/d,ny=dy/d;const want=a.dash>0?640:260,vn=b.vx*nx+b.vy*ny;if(vn<want){b.vx+=nx*(want-vn);b.vy+=ny*(want-vn)}a.x-=nx*(R+a.r-d)*.5;a.y-=ny*(R+a.r-d)*.5;if(a.dash>0){a.dash=0;sfx('thud')}}}
    separate(g.actors);
@@ -2813,7 +2814,7 @@ MGS.pushball={name:'おしだまサッカー',modes:['2v2','1v1'],desc:()=>'大�
     if(role===1&&!danger){tx=mg+dir*ar.w*.3;ty=clamp(b.y,ar.y+80,ar.y+ar.h-80)}
     else{// ボールの うしろ（ゴールと 反対がわ）に まわりこんで おす
      const gx=og-b.x,gy=cy-b.y,gl=Math.hypot(gx,gy)||1;const ux=gx/gl,uy=gy/gl;const bx=b.x-ux*(R+40),by=b.y-uy*(R+40)+20;const rx=a.x-b.x,ry=a.y-20-b.y,along=rx*ux+ry*uy,lat=rx*(-uy)+ry*ux;const behind=along<-R*.6&&Math.abs(lat)<26;
-     if(behind){tx=b.x+ux*40;ty=b.y+20+uy*40;dash=Math.hypot(b.x-a.x,b.y-a.y+20)<R+80&&Math.random()<[.03,.08,.15][lv]}else{const side2=(a.y<b.y?-1:1);tx=bx+(-uy)*side2*70;ty=by+ux*side2*70;if(Math.hypot(tx-a.x,ty-a.y)<40){tx=bx;ty=by}}}
+     if(behind){tx=b.x+ux*40;ty=b.y+20+uy*40;dash=Math.hypot(b.x-a.x,b.y-a.y+20)<R+80&&Math.random()<[.03,.08,.15][lv]}else{const side2=lat<0?-1:1;tx=bx+(-uy)*side2*70;ty=by+ux*side2*70;if(Math.hypot(tx-a.x,ty-a.y)<40){tx=bx;ty=by}}}
     const sv=seek(a,tx,ty,8),k=[.7,.85,1][lv];g.ai[i]={x:sv.x*k,y:sv.y*k,a:dash};if(dash){const l=Math.hypot(b.x-a.x,b.y-a.y+20)||1;a.fx=(b.x-a.x)/l;a.fy=(b.y+20-a.y)/l}}};
   g.scores=()=>PLs(teams).map(i=>g.sc[side(i)]);g.resultVals=()=>[0,1,2,3].map(i=>PL.includes(i)?g.sc[side(i)]:null);
   // 同点なら ボールが あいての 陣地に ある チームの 勝ち（まん中 ±30 は ひきわけ）
@@ -3262,7 +3263,8 @@ window.__kk={step,render(){mgHud();render();if(window.G3&&G3.ok)G3.end(1/60)},st
  runMG(key,mode,gs){const t=gs?{mode,groups:gs,players:mode==='1v1'?gs.flat():[0,1,2,3],colors:[C.blue,C.red]}:teamsFor(mode,0);return runMinigame(key,mode,t)},setBoard,get BD(){return BD.id}};
 requestAnimationFrame(frame);
 </script>
-<script src="party/mg.js?v=7"></script>
+<script src="party/mg.js?v=8"></script>
+<script src="party/rounds.js?v=2"></script>
 <script src="party/view.js?v=11"></script>
 <script src="party/boards.js?v=8"></script>
 <script src="party/show.js?v=1"></script>
