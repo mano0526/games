@@ -19,7 +19,8 @@ export function keys(){const f=G.s.f,s=G.s,o=[];const p=cn(['back','c2n','c3n','
   n=cn(['ltA','ltB','ltC']);if(n)o.push({n:'手紙の きれはし',c:`${n} / 3`,d:'やぶれた 手紙。 やさしい 字。',i:[f.ltA&&'『ヒビキちゃんは 声が 大きいから、 きっと だいじょうぶ』',f.ltB&&'『メトロノームさんへ。 おやすみ なさい、 って ナルに 言って あげて』',f.ltC&&'もう 一まいは、 インクで にじんで いる。'].filter(Boolean).join('\n')});
   n=cn(['tkA','tkB','tkC']);if(n)o.push({n:'切符の 半券',c:`${n} / 3`,d:'ひばり丸の 帰りの 切符。',i:n<3?'もう 半分は、 船の どこかに ある。':'三枚 そろった。 船の どこかの {gスピーカー} が 鳴った。'});
   n=cn(['mnA','mnB','mnC']);if(n)o.push({n:'なくした 一分',c:`${n} / 3`,d:'小さな 砂時計の 形の、 一分。',i:n<3?'三つ あつめると、 三分 ぶんの 時間に なる。':'三分 そろった。 塔で {r十三回目} の 鐘が 鳴って いる。'});
-  n=cn(['hkA','hkB','hkC']);if(n)o.push({n:'しまわれた はくしゅ',c:`${n} / 3`,d:'たたかれずに しまわれた 拍手。',i:n<3?'耳に あてると、 ぱちぱち 聞こえる。':'三つ そろった。 客席の おくで だれかが 待って いる。'});n=cn(['yose1','yose2','yose3','yose4']);if(n)o.push({n:'みんなの 寄せ書き',c:`${n} / 4`,d:`ゆるした みんなの ひとこと。 はじめの 余韻 ＋${n*4}`,i:[f.yose1&&'ハズレン 『ぼくの 音で 歌うね』',f.yose2&&'シオリヌ 『つづきの ページで 待って います』',f.yose3&&'ミハリ 『点呼 よし。 全員 いる』',f.yose4&&'サラサ 『こんどは 三分より 長く』'].filter(Boolean).join('\n')});return o}
+  n=cn(['hkA','hkB','hkC']);if(n)o.push({n:'しまわれた はくしゅ',c:`${n} / 3`,d:'たたかれずに しまわれた 拍手。',i:n<3?'耳に あてると、 ぱちぱち 聞こえる。':'三つ そろった。 客席の おくで だれかが 待って いる。'});n=cn(['yose1','yose2','yose3','yose4']);if(n)o.push({n:'みんなの 寄せ書き',c:`${n} / 4`,d:`ゆるした みんなの ひとこと。 はじめの 余韻 ＋${n*4}`,i:[f.yose1&&'ハズレン 『ぼくの 音で 歌うね』',f.yose2&&'シオリン 『つづきの ページで 待って います』',f.yose3&&'ミハリ 『点呼 よし。 全員 いる』',f.yose4&&'サラサ 『こんどは 三分より 長く』'].filter(Boolean).join('\n')});return[...reqItem(),...o]}
+import{reqItem}from'./machi.js';
 export const own=k=>{const s=G.s;if(s.gear[k]&&!(s.own?.[k]||[]).some(q=>q.n===s.gear[k].n))wear(k,s.gear[k]);return s.own?.[k]||[]};
 const CT=['アイテム','装備','大事なもの'];
 const list=c=>c===0?G.s.items.map(k=>({k,n:ITEM[k].n,d:ITEM[k].d,i:INFO[k]||'',T:ITEM[k]})):c===1?G.s.party.flatMap(h=>own(h).map(g=>({h,g,n:g.n,d:`${HERO[h].n}用　${gearT(g)}`,i:GI[g.n]||'',on:G.s.gear[h]?.n===g.n}))):keys();

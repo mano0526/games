@@ -24,7 +24,7 @@ const BX=88,BY=228;export function neru(p){p.x=BX;p.y=BY;p.z=34;p.sh=0;p.dir='d'
 export async function neiru(p){p.mv=0;p.dir=p.x>BX?'l':'r';sfx('page',{v:.5});const x=p.x,y=p.y;p.sh=0;await tween(.45,k=>{p.x=lerp(x,BX,k);p.y=lerp(y,BY,k);p.z=lerp(0,34,k)+Math.sin(k*Math.PI)*16});neru(p);await wait(1.5)}
 export async function okiru(p,x=160,y=250){p.fr=8;p.em=null;await wait(.45);p.sq=.5;await tween(.12,k=>{p.sq=.5*k});const q=R.bed;sfx('page',{v:.5});if(q){R.fx=R.fx.filter(z=>z!==q);R.bed=null}p.fr=null;p.dir='r';p.sq=0;await tween(.42,k=>{p.x=lerp(BX,x,k);p.y=lerp(BY,y,k);p.z=lerp(34,0,k)+Math.sin(k*Math.PI)*16});p.z=0;p.sh=1;p.sq=-.6;await tween(.14,k=>{p.sq=-.6*(1-k)});p.sq=0;p.dir='d'}
 const exit=(x,y,w_,h,...a)=>thing(x,y,w_,h,()=>go(...a),{auto:1,re:1});
-const npc=(k,x,y,dir,talk_,o={})=>{const a=add(k,x,y,{dir,src:talk_,...o});a.talk=async()=>{if(!o.nof){face(a,R.pl)}await talk_(a);if(!o.nof)a.dir=dir};return a};
+const npc=(k,x,y,dir,talk_,o={})=>{const a=add(k,x,y,{dir,src:talk_,...o});a.talk=async()=>{if(!o.nof){face(a,R.pl)}await talk_(a);if(o.calm&&G.aizu&&R.act.includes(a))await G.aizu(a);if(!o.nof)a.dir=dir};return a};
 // ================================================================ 町
 ROOMS.naru={night:late,bgm:()=>late()?null:'home',amb:'amb_room',look:()=>late()?nroom:room,pl:[60,'#ffe0b0',.18],next:['home'],in(s,o){R.lights=[];
   if(late()&&!s.f.slept)R.lights.push([88,170,70,'#7f9cff',.4]);
