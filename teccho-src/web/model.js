@@ -1,7 +1,7 @@
 // 役割戦の 人ごとの 体（もらった 立体を tripo/rig.py で 骨に つけた物）。無い人は 今までの 兵士＋服の色の まま
 import * as T from 'three';import * as G from './glsl.js';
-export const MDL=['kairi','nagisa','shion'];   // ある人の 名前（hero.js の k）。teccho/h/名前.* を 置いてから 足す
-const MV_='?v=4';   // 体の 形か 絵を 変えたら 上げる
+export const MDL=['kairi','nagisa','shion','iwato','hibari'];   // ある人の 名前（hero.js の k）。teccho/h/名前.* を 置いてから 足す
+const MV_='?v=5';   // 体の 形か 絵を 変えたら 上げる
 const Q=new Map();
 async function get(g,k){const b=g.base+'h/'+k,[J,B,...I]=await Promise.all([fetch(b+'.json'+MV_).then(r=>r.json()),fetch(b+'.bin'+MV_).then(r=>{if(!r.ok)throw Error(k);return r.arrayBuffer()}),...'cn'.split('').map(c=>new T.TextureLoader().loadAsync(`${b}_${c}.webp${MV_}`))]);
  const o=new T.BufferGeometry(),n=J.n;let p=0;const A=(nm,C,c,use,N)=>{const a=new C(B,p,n*c);p+=a.byteLength;const at=c===4&&use===3?new T.InterleavedBufferAttribute(new T.InterleavedBuffer(a,4),3,0,true):new T.BufferAttribute(a,c,N);if(nm==='si')at.gpuType=T.IntType;o.setAttribute(nm,at)};
