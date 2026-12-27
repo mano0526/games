@@ -32,7 +32,7 @@ export class Com{
     if(n.pl){// 踏み板：番号ごとに わかれて のる
      const pl=s.W.L.plate[n.pl[this.i%n.pl.length]];const ax=pl.p[0]-p.x,az=pl.p[2]-p.z,e=len(ax,az);const op=s.ms.some((m,j)=>s.W.M[j].by?.includes(n.pl[0])&&m.s>20);if(op){this.pw=0;this.n=n.nx}else{if(e>.25){o.x=ax/e*.8;o.z=az/e*.8}return o}}
     // 道の 先へは、仲間が ついて来てから
-    else if(!last){const cr=n.mv!=null&&s.W.M[n.mv].k==='crumb'||p.gm>=0&&s.W.M[p.gm].ring;if(cr)this.w=0;const lag=!cr&&s.P.some(q=>q!==p&&(this.prog?.(q)<n.pg-1));if(lag&&!lead){o.b=0;this.w=Math.max(this.w,2)}
+    else if(!last){const cr=n.k==='slide'||n.mv!=null&&s.W.M[n.mv].k==='crumb'||p.gm>=0&&s.W.M[p.gm].ring;if(cr)this.w=0;const lag=!cr&&s.P.some(q=>q!==p&&(this.prog?.(q)<n.pg-1));if(lag&&!lead){o.b=0;this.w=Math.max(this.w,2)}
       if(this.w>0){this.w--;if(near.some(q=>!q.gr))o.b=B.grab;return o}this.n=n.nx;this.w=L.wait*(.5+this.r());this.aim=null}
     else return o;n=R[this.n];q=this.pos(n);dx=q[0]-p.x;dz=q[2]-p.z;dy=q[1]-p.y;d=len(dx,dz)}
   if(n.pl&&d<6){const pl=s.W.L.plate[n.pl[this.i%n.pl.length]];q=pl.p;dx=q[0]-p.x;dz=q[2]-p.z;dy=q[1]-p.y;d=len(dx,dz);const op=s.ms.some((m,j)=>s.W.M[j].by?.includes(n.pl[0])&&m.s>20);if(op)this.n=n.nx;if(d<.25)return o}
@@ -46,7 +46,7 @@ export class Com{
   if(p.gr&&s.W.wind.length)for(const w of s.W.wind){if(w.up)continue;const X=p.x+ux*2.5,Z=p.z+uz*2.5;if((p.x<w.a[0]||p.x>w.b[0]||p.z<w.a[2]||p.z>w.b[2])&&(X<w.a[0]||X>w.b[0]||Z<w.a[2]||Z>w.b[2])||p.y<w.a[1]||p.y>w.b[1])continue;const f=windF(w,s.t/HZ),nx=windNext(w,s.t/HZ);if(f>0||nx<(this.lv?.9:.25)){if(!(p.gm>=0&&s.W.M[p.gm].k==='crumb')){o.x=o.z=0;o.b=B.grab;return o}}}
   // 氷の すべり台：流れにのって、はしで とぶ
   // 動く床：来るまで ふちで 待つ
-  if(n.mv!=null&&p.gm!==n.mv){const m=s.ms[n.mv],M=s.W.M[n.mv];if((M.k==='mv'||M.k==='osc')&&(d>(M.k==='osc'?3.3:3.6)||dy>1.15||dy<-1.6)&&p.gr){if(this.edge(p,ux,uz,.5)){o.x=o.z=0;if((this.mvw=(this.mvw||0)+1)%420===0)this.aim=null;return o}o.x*=.45;o.z*=.45}if(M.k==='crumb'&&m.s>(M.dl||46)+Math.max(0,s.P.length-2)*26-44&&p.gr&&this.edge(p,ux,uz,.6)){o.x=o.z=0;return o}if(M.k==='gate'&&m.a<.9&&p.gr&&this.edge(p,ux,uz,.6)){o.x=o.z=0;return o}}
+  if(n.mv!=null&&p.gm!==n.mv){const m=s.ms[n.mv],M=s.W.M[n.mv];if((M.k==='mv'||M.k==='osc')&&(d>(M.k==='osc'?3.3:3.6)||dy>1.15||dy<-1.6)&&p.gr){if(this.edge(p,ux,uz,.5)){o.x=o.z=0;if((this.mvw=(this.mvw||0)+1)%420===0)this.aim=null;return o}o.x*=.45;o.z*=.45}if(M.k==='crumb'&&m.s>(M.dl||46)+Math.max(0,s.P.length-2)*46-44&&p.gr&&this.edge(p,ux,uz,.6)){o.x=o.z=0;return o}if(M.k==='gate'&&m.a<.9&&p.gr&&this.edge(p,ux,uz,.6)){o.x=o.z=0;return o}}
   if(p.gm>=0&&(s.W.M[p.gm].k==='mv'||s.W.M[p.gm].k==='osc')&&n.mv!==p.gm&&p.gr&&(dy>1.1||d>(3.95))){const c=this.pos({mv:p.gm});o.x=(c[0]-p.x);o.z=(c[2]-p.z);const e=len(o.x,o.z);if(e<.3){o.x=o.z=0}else{o.x/=e;o.z/=e;o.b=0}return o}
   if(n.k==='lift'){// ふき上げる 風：とびこんで、高く なったら 次へ
    const m=R[n.nx],t=this.pos(m);const high=p.y>t[1]+.7;if(high){this.n=n.nx;this.lf=70}else{const e=p.gr&&this.edge(p,ux,uz,.45);if(e&&near.some(q=>!q.gr&&q.y<p.y-.5)){o.x=o.z=0;return o}if(!p.gr&&d<.8){o.x*=d;o.z*=d}if(e)o.b|=B.jump;o.b|=p.gr?0:B.jump;if(!p.gr&&!p.wnd&&p.y<q[1]-6)this.lost=1;return o}}
