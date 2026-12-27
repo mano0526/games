@@ -7,7 +7,7 @@ export const run={G:null,me:0,net:null,shown:'',
  start(ps,asc,seed){const S=null;const s=seed??(Math.random()*4294967296>>>0);const lk=locked();this.G=Game.make({seed:s,asc:asc||0,ps:ps.map(p=>({...p,lk}))});this.me=0;this.begin();A.s('gong',{r:.9,v:.8});this.save()},
  begin(){F.run=this;this.scored=0;this.newU=null;this.shown='';this.seenMap=0;this.last=null;while(MO.length)MO[0].close();F.close();this.hud();this.show()},
  cont(){const o=loadRun();if(!o)return;this.G=new Game(o.S);this.me=0;this.begin();A.s('start')},
- give(){this.G.S.ph='over';F.close();this.shown='';this.show()},
+ give(){if(!this.G)return;this.G.S.ph='over';F.close();this.shown='';this.show()},
  save(){if(this.net||!this.G)return;const p=this.G.S.ph;if(p==='over'||p==='win')return;saveRun({S:this.G.S})},
  // ---- 操作 ----
  do(a){if(!this.G)return;if(this.net){this.net.send(a);return}this.apply(this.me,a)},
