@@ -1,4 +1,4 @@
-# 登場する 14ひき。part＝{n 名前, f 形, pal [もとの色,色1..4], reg [色1..4の はんい（プラスが内側）], face 顔を描くか}
+# 登場する 14ひきと 案内役・店主。part＝{n 名前, f 形, pal [もとの色,色1..4], reg [色1..4の はんい（プラスが内側）], face 顔を描くか}
 from sdf import *
 HX='#%s'
 B=dict(body=0,chest=1,head=2,earL=3,earR=4,aL=5,hL=6,aR=7,hR=8,lL=9,fL=10,lR=11,fR=12,t1=13,t2=14)
@@ -194,5 +194,40 @@ def make(id):
         hat=lambda P:np.minimum(box(rot(P,(0,1.0,-.02),'y',45),(0,1.025,-.02),(.165,.012,.165),.008),ell(P,(0,.965,-.02),(.15,.06,.14)))
         ts=lambda P:np.minimum(cap(P,(0,1.04,-.02),(.17,1.035,.06),.008),cap(P,(.17,1.035,.06),(.19,.95,.08),.011,.02))
         add('cap',lambda P:hat(rot(P,(0,.97,0),'z',-10)),['#37406e'],[],bone=2);add('tassel',lambda P:ts(rot(P,(0,.97,0),'z',-10)),['#ffd458'],[],bone=2)
+    elif id=='toto':   # 案内役の カモメ（水兵の 帽子と えり）
+        fl=lambda P:ell(rot(P,(.2,.34,0),'z',32),(.205,.235,-.02),(.046,.14,.085))
+        g=base(dict(noarm=1,head=(.345,.305,.31),foot=(.088,.034,.12),body=(.215,.205,.19),leg=.04,cheek=.02))
+        g=[g[0],g[1]]+[(6,lambda P:fl(P*V(-1,1,1))),(8,fl)]+g[2:]+[(13,lambda P:uni(.02,*[cap(P,(x*.4,.15,-.16),(x,.17,-.31),.05,.018) for x in(-.07,0,.07)]))];bf=join(g)
+        wing=lambda P:np.maximum(-fl(mir(P))+.004,-(P[...,1]-.0)*0-9)
+        add('skin',bf,['#ffffff','#f79a2b','#a9b7cc','#4a5470'],[lambda P:np.where(np.abs(P[...,2]+.0)<.2,.088-P[...,1],-1),lambda P:np.maximum(-np.maximum(fl(mir(P))-.012,.19-np.abs(P[...,0])),-np.maximum(ell(P,(0,.30,-.17),(.17,.12,.10)),P[...,2]+.10)),lambda P:-np.minimum(np.maximum(fl(mir(P))-.012,P[...,1]-.155),ell(P,(0,.17,-.33),(.12,.05,.05)))],1)
+        add('beak',lambda P:uni(.02,ell(P,(0,.612,.33),(.062,.036,.10)),sph(P,(0,.598,.415),.026)),['#ffb12e','#e8542a','#c9761a'],[lambda P:-ell(P,(0,.585,.425),(.035,.020,.035)),lambda P:.004-np.abs(P[...,1]-.602+.16*np.abs(P[...,0]))],bone=2)
+        add('collar',lambda P:np.minimum(shell(join([g[0]],.02),.022,lambda P:np.maximum.reduce([P[...,1]-.40,-(P[...,1]-(.30-.07*(P[...,2]<0))),-9+0*P[...,0]]))(P),smax(cap(P,(0,.345,.165),(0,.255,.215),.055,.03),ell(P,(0,.295,.19),(.075,.065,.032)),.01)),['#2c5fc4','#ffffff','#e5423f'],[lambda P:.007-np.abs(np.abs(P[...,1]-(.30-.07*(P[...,2]<0)))-.022),lambda P:-np.maximum(ell(P,(0,.295,.19),(.08,.06,.055)),-(P[...,2]-.165))],bone=1)
+        hat=lambda P:np.minimum(uni(.03,ell(P,(0,1.03,-.02),(.215,.055,.205)),ell(P,(0,.985,-.02),(.17,.06,.165))),etor(P,(0,.955,-.02),.165,.16,.03,1.35))
+        rh=lambda P:rot(P,(0,.96,0),'z',-9)
+        add('hat',lambda P:hat(rh(P)),['#ffffff','#2c5fc4','#ffce3a'],[lambda P:.030-np.abs(rh(P)[...,1]-.957),lambda P:-np.maximum(ell(rh(P),(0,.972,.18),(.038,.040,.05)),-(P[...,2]-.05))],bone=2)
+        rib=lambda P:np.minimum(cap(P,(.10,.945,-.19),(.17,.80,-.30),.016,.026),cap(P,(.12,.945,-.18),(.24,.83,-.27),.016,.026))
+        add('tassel',lambda P:rib(rh(P)),['#2c5fc4'],[],bone=2)
+    elif id=='koro':   # ころころ屋の 店主：タヌキ（ずきん・前かけ・頭の 葉っぱ）
+        ear=lambda P:ell(P,(.25,.90,-.01),(.080,.085,.052))
+        g=base(dict(head=(.37,.295,.31),cheek=.05,body=(.225,.21,.20),arm=.056,hand=.072,leg=.072))+pair(3,4,ear)
+        g[1]=(2,(lambda h:lambda P:smin(h(P),ell(P,(0,.585,.285),(.105,.070,.085)),.03))(g[1][1]))
+        g+=[(13,lambda P:cap(P,(0,.17,-.15),(.05,.17,-.30),.085,.125)),(14,lambda P:cap(P,(.05,.17,-.30),(.10,.27,-.41),.125,.055))];bf=join(g)
+        inn=lambda P:-np.maximum(ell(mir(P),(.25,.90,.045),(.046,.048,.04)),-(P[...,2]-.012))
+        mask=lambda P:-np.maximum(ell(rot(mir(P),(.165,.655,.2),'z',28),(.17,.655,.24),(.135,.105,.16)),-(P[...,2]-.05))
+        tl=lambda P:np.where((P[...,2]<-.17)&(P[...,1]<.44),np.maximum(.028-np.abs(P[...,2]+.25),np.where(P[...,2]<-.41,1.,-1.)*.05),-1)
+        paw=lambda P:np.maximum(.075-P[...,1],np.where(np.abs(P[...,0])>.262,.262-P[...,1],-1))
+        add('skin',bf,['#b98556','#ffe9c8','#6b4632','#ff9f9f'],[lambda P:np.maximum(belly()(P),np.maximum(-ell(P,(0,.575,.30),(.150,.085,.13)),-ell(mir(P),(.135,.80,.24),(.07,.035,.09)))),lambda P:np.maximum(np.maximum(np.minimum(mask(P),ell(P,(0,.575,.30),(.150,.085,.13))),tl(P)),paw(P)),inn],1)
+        b0=join([g[0]],.02)
+        ap=lambda P:np.maximum.reduce([P[...,1]-(.375-.9*np.maximum(np.abs(P[...,0])-.08,0)),-(P[...,1]-.105),-(P[...,2]-.0)])
+        import math
+        def star(P):
+            x=P[...,0];y=P[...,1]-.235;a=np.arctan2(x,y);r=np.hypot(x,y);m=np.abs(((a+math.pi/5)%(2*math.pi/5))-math.pi/5);ax=np.cos(m)*r;ay=np.sin(m)*r;n=np.array([.030*math.sin(math.pi/5),-(.030*math.cos(math.pi/5)-.066)]);n/=np.linalg.norm(n);return -((ax-.066)*n[0]+ay*n[1])
+        add('apron',shell(b0,.017,ap),['#2f9d8c','#ffd347','#ffffff'],[star,lambda P:.010-np.abs(P[...,1]-.128)],bone=0)
+        add('strap',shell(b0,.012,lambda P:np.maximum(np.abs(P[...,1]-.20)-.018,P[...,2]-.01)),['#ffffff'],[],bone=0)
+        hd=g[1][1];band=lambda P:smax(smax(hd(P)-.022,np.abs(P[...,1]-(.865+.16*P[...,2]))-.036,.008),-(hd(P)+.01),.004)
+        kn=lambda P:np.minimum(sph(P,(.0,.80,-.33),.036),np.minimum(cap(P,(0,.80,-.33),(.10,.74,-.40),.018,.040),cap(P,(0,.80,-.33),(-.06,.71,-.40),.018,.040)))
+        add('cap',lambda P:np.minimum(band(P),kn(P)),['#e8483c','#ffffff'],[lambda P:-np.minimum.reduce([sph(P,(math.sin(a)*.36,.865+.16*math.cos(a)*.31,math.cos(a)*.31),.024) for a in np.linspace(-2.2,2.2,13)])],bone=2)
+        lf=lambda P:np.minimum(smax(ell(rot(P,(0,.99,.05),'x',-28),(0,1.075,.05),(.062,.105,.05)),np.abs(rot(P,(0,.99,.05),'x',-28)[...,2]-.05)-.010,.008),cap(P,(0,.955,.05),(0,1.0,.05),.010))
+        add('leaf',lambda P:lf(rot(P,(0,.96,.05),'z',-16)),['#6cc23a','#3f8f2a'],[lambda P:.005-np.abs(rot(P,(0,.96,.05),'z',-16)[...,0])],bone=2)
     return dict(groups=g,parts=P_)
-CAST=['frog','rabbit','bear','penguin','cat','sheep','fox','mouse','panda','seal','hedge','dragon','otter','owl']
+CAST=['frog','rabbit','bear','penguin','cat','sheep','fox','mouse','panda','seal','hedge','dragon','otter','owl','toto','koro']

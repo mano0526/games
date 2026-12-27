@@ -1,10 +1,10 @@
 // 登場する14ひきの 体・塗り（アニメ調）・動き
 import * as T from 'three';
 import { drawFace, FR } from './face.js';
-export const IDS = ['frog', 'rabbit', 'bear', 'penguin', 'cat', 'sheep', 'fox', 'mouse', 'panda', 'seal', 'hedge', 'dragon', 'otter', 'owl'];
+export const IDS = ['frog', 'rabbit', 'bear', 'penguin', 'cat', 'sheep', 'fox', 'mouse', 'panda', 'seal', 'hedge', 'dragon', 'otter', 'owl', 'toto', 'koro']; // toto 案内役・koro ころころ屋の 店主
 const J = [[0, .17, 0], [0, .28, 0], [0, .42, 0], [-.2, .85, 0], [.2, .85, 0], [-.145, .375, 0], [-.225, .305, 0], [.145, .375, 0], [.225, .305, 0], [-.088, .17, 0], [-.095, .075, 0], [.088, .17, 0], [.095, .075, 0], [0, .17, -.14], [.03, .19, -.28], [0, 0, 0]];
 const PA = [-1, 0, 1, 2, 2, 1, 5, 1, 7, 0, 9, 0, 11, 0, 13, 0];
-const SKIN = { frog: '#6cc552', rabbit: '#ffb3cf', bear: '#c98246', penguin: '#ffffff', cat: '#ffc93f', sheep: '#b79be8', fox: '#f4703a', mouse: '#aab6d6', panda: '#40424f', seal: '#86cdec', hedge: '#f7dcb6', dragon: '#2fb8a8', otter: '#9a6a4a', owl: '#fff4e2' };
+const SKIN = { frog: '#6cc552', rabbit: '#ffb3cf', bear: '#c98246', penguin: '#ffffff', cat: '#ffc93f', sheep: '#b79be8', fox: '#f4703a', mouse: '#aab6d6', panda: '#40424f', seal: '#86cdec', hedge: '#f7dcb6', dragon: '#2fb8a8', otter: '#9a6a4a', owl: '#fff4e2', toto: '#ffffff', koro: '#6b4632' };
 export const U = { uL: { value: new T.Vector3(-.45, .75, .55).normalize() }, uKey: { value: new T.Color(1, 1, 1) }, uShade: { value: new T.Color(.70, .62, .86) }, uRim: { value: .28 }, uRes: { value: new T.Vector2(1280, 720) } };
 const VS = `
 attribute vec4 reg; attribute float pid; attribute float ao;
@@ -114,6 +114,8 @@ const WIN = {
   dragon(p, t) { const q = Math.sin(t * 6); p.aL[1] = p.aR[1] = .9; p.fL[1] = p.fR[1] = 1.2; p.h[0] = -.35 + q * .06; p.b[0] = -.12; p.sq = .05 + q * .03; p.t[0] = -.4; p.y = Math.abs(q) * .03; },
   otter(p, t) { p.ry = Math.sin(t * 2.5) * .4; const q = Math.sin(t * 5); p.aL[0] = p.aR[0] = .9; p.fL[1] = p.fR[1] = 1.5 + q * .2; p.b[2] = q * .14; p.h[2] = -q * .1; p.y = Math.abs(q) * .03; },
   owl(p, t) { const q = Math.sin(t * 14); p.aL[1] = p.aR[1] = .9 + q * .6; p.y = .10 + Math.sin(t * 4) * .03; p.lL[0] = p.lR[0] = -.3; p.h[2] = Math.sin(t * 4) * .15; },
+  toto(p, t) { const q = Math.sin(t * 13); p.aL[1] = p.aR[1] = 1. + q * .5; p.y = .07 + Math.sin(t * 5) * .03; p.lL[0] = .3; p.lR[0] = -.2; p.h[2] = Math.sin(t * 5) * .1; },
+  koro(p, t) { const q = Math.abs(Math.sin(t * 6)); p.aR[1] = 1.6; p.fR[1] = .3 + Math.sin(t * 12) * .3; p.aL[1] = .2; p.fL[1] = 1.8; p.y = q * .05; p.b[2] = Math.sin(t * 6) * .08; },
 };
 const tq = new T.Quaternion(), te = new T.Euler();
 export class Chara {

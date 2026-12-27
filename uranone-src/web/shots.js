@@ -1,8 +1,19 @@
 // 弾の 形。白い 芯＋こい ふち＝どの 背景でも 見える
 import{form,ink,line,ell,al,lerp,clamp}from'./draw.js';import{G}from'./core.js';import{heart}from'./ui.js';
-export const SHOT={note:{r:9},eighth:{r:9},dust:{r:9},big:{r:22},pin:{r:7},pencil:{r:7},z:{r:9},ham:{r:16},gold:{r:9},drop:{r:7},star:{r:8},key:{r:10},rest:{r:9},cat:{r:10},heal:{r:9},letter:{r:10},page:{r:14},ribbon:{r:8},plane:{r:9},bite:{r:12},bar:{r:0},stamp:{r:34},wave:{r:8},tag:{r:9},lamp:{r:12},sig:{r:0},plat:{r:0},back:{r:14}};
+export const SHOT={note:{r:9},eighth:{r:9},dust:{r:9},big:{r:22},pin:{r:7},pencil:{r:7},z:{r:9},ham:{r:16},gold:{r:9},drop:{r:7},star:{r:8},key:{r:10},rest:{r:9},cat:{r:10},heal:{r:9},letter:{r:10},page:{r:14},ribbon:{r:8},plane:{r:9},bite:{r:12},bar:{r:0},stamp:{r:34},wave:{r:8},tag:{r:9},lamp:{r:12},sig:{r:0},plat:{r:0},back:{r:14},bubble:{r:9},gull:{r:10},anchor:{r:15},ticket:{r:9},rps:{r:12},cogs:{r:11},cuck:{r:10},memo:{r:10},sand:{r:5},bob:{r:19},zone:{r:0}};
 const K='#0d0720';const C={};
 const D={
+ cogs(c,q){const P=[];for(let i=0;i<32;i++){const a=i/32*6.283,r=i%4<2?17:12.5;P.push([Math.cos(a)*r,Math.sin(a)*r,1])}form(c,P,q.c||'#ffc85a',K,3.6);ell(c,0,0,6,6,K);ell(c,0,0,3,3,'#fff')},
+ cuck(c,q){if(q.flip)c.scale(-1,1);const f=Math.sin(G.t*20+(q.y||0))*6;form(c,[[-16,2],[-26,-4-f],[-12,-8],[-4,-12],[8,-13],[15,-4],[10,8],[-6,11]],'#ffffff',K,4);form(c,[[14,-7],[24,-2],[13,2]],'#ffb13c',K,3);ell(c,7,-5,2.8,3.4,K);form(c,[[-8,-4],[-20,-14-f],[-18,2]],'#c8d8f4',K,3)},
+ memo(c,q){const w=q.nohit;c.globalAlpha*=w?.55:1;form(c,[[-14,-14,1],[14,-14,1],[14,8,1],[8,14,1],[-14,14,1]],w?'#b8a8e8':q.c||'#ffe27a',K,3.6);if(w&&q.T){c.fillStyle=K;const n=Math.max(1,Math.ceil((q.T-q.t)/.5));for(let i=0;i<Math.min(3,n);i++)c.fillRect(-9+i*7,-4,4,9)}else{c.fillStyle='#8a4a6a';for(let i=0;i<3;i++)c.fillRect(-9,-8+i*6,i===2?9:18,2.6)}},
+ sand(c,q){ell(c,0,0,8,8,K);ell(c,0,0,5.6,5.6,q.c||'#ffd87a')},
+ bob(c){ell(c,0,0,25,25,K);ell(c,0,0,21,21,'#e8a83c');ell(c,2,3,14,14,'#ffd87a');ell(c,-7,-8,5,5,'#fff')},
+ zone(c,q){const[w,h]=q.rc;c.fillStyle='rgba(110,140,255,.2)';c.fillRect(-w/2,-h/2,w,h);c.fillStyle='rgba(190,210,255,.4)';for(let i=0;i<7;i++){const u=((G.t*.12+i/7)%1);c.fillRect(-w/2+((i*61)%w),-h/2+u*h,3,9)}c.strokeStyle='rgba(190,210,255,.75)';c.lineWidth=2;c.setLineDash([6,8]);c.strokeRect(-w/2,-h/2,w,h)},
+ bubble(c,q){ell(c,0,0,14,14,K);ell(c,0,0,11,11,q.c||'#9fe0ff');ell(c,1.5,1.5,7,7,'#e8faff');ell(c,-4,-5,3,3,'#fff')},
+ gull(c,q){const f=Math.sin(G.t*14+(q.x||0)*.05)*9;const P=[[-24,-4-f],[-8,-9],[0,-4],[8,-9],[24,-4-f],[10,3],[0,8],[-10,3]];form(c,P,'#ffffff',K,4);ell(c,0,-3,3,2.6,'#ffb13c')},
+ anchor(c,q){c.fillStyle=K;c.fillRect(-5,-240,10,232);c.fillStyle='#9fb0d8';for(let i=0;i<14;i++)c.fillRect(i%2?-3:-1.5,-238+i*16,i%2?6:3,11);for(const[z,o]of[[14,K],[7,'#ffffff']]){ink(c,[[-20,2],[-13,16],[0,22],[13,16],[20,2]],z,o,.8,.8);ink(c,[[0,-20],[0,18]],z,o,1,1)}ell(c,0,-22,7,7,K);ell(c,0,-22,4,4,'#fff')},
+ ticket(c,q){form(c,[[-17,-9,1],[17,-9,1],[17,-3,1],[13,0],[17,3,1],[17,9,1],[-17,9,1],[-17,3,1],[-13,0],[-17,-3,1]],q.c||'#fff3d0',K,3.4,()=>{c.fillStyle='#d8434f';c.fillRect(-9,-5,18,3);c.fillRect(-9,1,12,3)})},
+ rps(c,q){ell(c,0,0,19,19,K);ell(c,0,0,15.5,15.5,'#ffffff');c.fillStyle='#d8434f';if(q.h===0)ell(c,0,0,8,8,'#d8434f');else if(q.h===1){c.save();for(const r of[-.35,.35]){c.rotate(r);c.fillRect(-2.5,-11,5,14);c.rotate(-r)}ell(c,0,5,6,5,'#d8434f');c.restore()}else{for(let i=-1.5;i<2;i++)c.fillRect(i*5-2,-10+Math.abs(i),3.6,12);c.fillRect(-9,0,18,9)}},
  note(c,q){ell(c,0,0,13.5,10.5,K,-.35);ell(c,0,0,10.5,7.6,q.c||'#ffffff',-.35);c.fillStyle=K;c.fillRect(7,-28,7,29);c.fillStyle=q.c||'#fff';c.fillRect(9,-26,3,26)},
  eighth(c,q){D.note(c,q);ink(c,[[10,-26],[20,-18],[20,-8]],9,K,.7,.3);ink(c,[[10,-25],[19,-18],[19,-9]],4.4,q.c||'#fff',.7,.3)},
  dust(c,q){const P=[];for(let i=0;i<14;i++){const a=i/14*6.283,r=i%2?13:9.5;P.push([Math.cos(a)*r,Math.sin(a)*r,1])}form(c,P,q.c||'#e6dff5',K,3.4)},
