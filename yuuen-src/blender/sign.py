@@ -188,11 +188,46 @@ def shop_(n,kind,bg,wood='#8a5f3c'):
     for r in range(3): t=(yy-(.31+.325*r-.29))/.29;sh=np.where((t>0)&(t<1),np.minimum(1,.62+1.3*t),sh)
     im*=sh[...,None];a.im=Image.fromarray(np.clip(im,0,255).astype('u1')).convert('RGBA');add(n,a)
 for n,k,b in(('s_pop','pop','#c8584a'),('s_gift','gift','#3f5f78'),('s_cam','cam','#5f8a84'),('s_cafe','cafe','#7a5238'),('s_toy','toy','#8a6aa8'),('s_info','info','#5f8a6a'),('s_ice','ice','#8ec4d8'),('s_crepe','crepe','#e0b050'),('s_ame','ame','#d88a98'),('s_dog','dog','#b8503c'),('s_tick','tick','#8a7a50')): shop_(n,k,b)
+# 大通りの 入口の 壁画（昼の 海と 観覧車／夜の くじらと 行列）
+def band(a,y0,y1,cs):
+    n=len(cs)-1;Y0,Y1=int(y0*a.h),int(y1*a.h);P=[np.array([int(c(k)[j:j+2],16) for j in(1,3,5)],float) for k in cs]
+    for y in range(Y0,Y1): t=(y-Y0)/(Y1-Y0)*n;k=min(int(t),n-1);q=P[k]*(1-t+k)+P[k+1]*(t-k);a.d.line([0,y,a.w,y],fill=tuple(int(v) for v in q))
+def wheel_(a,x,y,r,rim,cab):
+    X,Y=x*a.w,y*a.h;R=r*a.h;L=lambda p,q,w,k:a.d.line([*p,*q],fill=c(k),width=int(w*S))
+    for i in range(16): t=i*np.pi/8;L((X,Y),(X+R*np.cos(t),Y+R*np.sin(t)),1.6,rim);L((X+R*.62*np.cos(t),Y+R*.62*np.sin(t)),(X+R*np.cos(t+.196),Y+R*np.sin(t+.196)),1,rim)
+    for q,w in((1,4),(.92,2),(.62,2),(.12,6)): a.d.ellipse([X-R*q,Y-R*q,X+R*q,Y+R*q],outline=c(rim),width=int(w*S))
+    for d in(-1,1): a.d.polygon([(X,Y),(X+d*R*.52,Y+R*1.42),(X+d*R*.60,Y+R*1.42),(X+d*4*S,Y)],fill=c(rim))
+    for i in range(16): t=i*np.pi/8;u,v=X+R*np.cos(t),Y+R*np.sin(t);e=R*.072;a.d.rounded_rectangle([u-e,v,u+e,v+e*1.7],int(e*.5),fill=c(cab[i%len(cab)]));a.d.rectangle([u-e*.7,v+e*.35,u+e*.7,v+e*.85],fill=c('cream'))
+def hills(a,y,h,k,ph): X=np.linspace(0,1,160);a.d.polygon([(x*a.w,(y-h*(.5+.32*np.sin(x*5+ph)+.18*np.sin(x*13+ph*2)))*a.h) for x in X]+[(a.w,a.h),(0,a.h)],fill=c(k))
+a=A(780,470,'cream');band(a,0,.72,['#5fb0bd','#a5d2c4','#f3dfae','#f0b77c']);a.o(.27,.52,58,'#fff0c4').o(.27,.52,47,'#ffd98a')
+for x,y,r in((.12,.16,26),(.17,.14,34),(.23,.17,24),(.56,.10,22),(.61,.08,30),(.67,.11,20)): a.o(x,y,r*1.5,'#fbf3df',ry=r*.62)
+hills(a,.70,.16,'#7fae9c',.6);hills(a,.72,.10,'#4f8a80',2.2)
+xs=np.linspace(-.02,.52,90);cy=lambda x:.56-.17*np.sin(x*15.5+.4)*(1-x*.9)
+for x in xs[::5]: a.d.line([x*a.w,cy(x)*a.h,x*a.w,.80*a.h],fill=c('#fbf3df'),width=3*S)
+for d_,w,k in((0,9,'coral'),(.012,3,'#8f2f26')): a.d.line([(x*a.w,(cy(x)+d_)*a.h) for x in xs],fill=c(k),width=w*S,joint='curve')
+wheel_(a,.74,.42,.29,'#fbf3df',['coral','must','teal','pink','navy'])
+a.wave(.78,.012,'#2f8f97',5,.3).wave(.83,.013,'#1f7480',4,1.2).wave(.89,.014,'#175866',5,2.).wave(.95,.012,'#103f4c',4,.6)
+for i in range(26): x,y=rng.random(),rng.uniform(.80,.97);a.d.line([x*a.w,y*a.h,(x+.02)*a.w,y*a.h],fill=c('#9fd6cf'),width=int(1.6*S))
+for x,y,z in((.36,.20,9),(.41,.16,7),(.45,.22,6)): a.d.line([((x-z*.0022)*a.w,(y-.012)*a.h),(x*a.w,y*a.h),((x+z*.0022)*a.w,(y-.012)*a.h)],fill=c('white'),width=int(2.4*S),joint='curve')
+a.pl([(.15,.80),(.27,.80),(.25,.85),(.17,.85)],'#fbf3df').pl([(.205,.60),(.205,.78),(.275,.78)],'white').pl([(.198,.64),(.198,.78),(.150,.78)],'coral')
+a.t('ようこそ 海の そばの 遊園地へ',.5,.93,30,'k','#fff3d4','#103f4c',4).border('#fbf3df',7,5,6);add('mu_a',a)
+a=A(780,470,'#14224a');band(a,0,.80,['#101b40','#1f3268','#3f4a86','#8a6a96']);[a.star(rng.random(),rng.random()*.6,rng.uniform(1.6,5.5),['cream','#ffe7a6','#cfe0ff'][i%3],4,.28) for i in range(90)]
+a.o(.86,.17,40,'#fff2cc').o(.885,.155,34,'#1b2c5e')
+for x,y,r,k in((.13,.22,62,'coral'),(.30,.12,44,'must'),(.66,.15,50,'sky')):
+    for i in range(24): t=i/24*6.283;[a.o(x+np.cos(t)*r*q/780,y+np.sin(t)*r*q/470,.9+1.9*q,k) for q in(.35,.55,.75,.9,1)]
+hills(a,.80,.12,'#26305e',1.4)
+X0=np.linspace(0,1,60);B=[(.20+.50*t,.50-.20*np.sin(np.pi*min(1,t*1.18))**.8) for t in X0];a.d.polygon([(x*a.w,y*a.h) for x,y in B]+[(.70*a.w,.50*a.h)]+[((.70-.50*t)*a.w,(.50+.17*np.sin(np.pi*t)**.7)*a.h) for t in X0],fill=c('#4f86b8'))
+a.d.polygon([((.70-.50*t)*a.w,(.52+.15*np.sin(np.pi*t)**.7)*a.h) for t in X0]+[(x*a.w,(y+.20)*a.h) for x,y in [(.22,.36),(.40,.37),(.60,.34)]],fill=c('#d6e6ea'));a.pl([(.67,.50),(.76,.36),(.72,.29),(.79,.33),(.86,.27),(.83,.37),(.72,.55)],'#4f86b8').o(.29,.49,6,'ink').o(.288,.485,2,'white').pl([(.40,.55),(.47,.70),(.50,.68),(.47,.54)],'#3c6c9c')
+for i in range(5): x=.33+.09*i;a.d.line([x*a.w,.34*a.h,x*a.w,.20*a.h],fill=c('gold'),width=int(1.5*S));a.o(x,.20,8,['coral','must','mint','pink','sky'][i])
+a.pl([(.36,.33),(.56,.33),(.53,.24),(.39,.24)],'coral').pl([(.34,.25),(.58,.25),(.46,.13)],'must').star(.46,.115,12,'cream')
+a.wave(.80,.012,'#233a6c',5,.3).wave(.86,.013,'#1a2d58',4,1.2).wave(.93,.012,'#121f42',5,2.)
+for i in range(13): x=.05+i*.075;a.o(x,.80+.012*np.sin(i*2.),9,'#ffd884').o(x,.80+.012*np.sin(i*2.),5,'#fff4d0');a.d.line([x*a.w,.83*a.h,x*a.w,.90*a.h],fill=c('#ffd884'),width=int(1.4*S))
+a.t('夜は くじらが 空を およぐ',.5,.935,30,'k','#ffe9b8','#0d1735',4).border('#e5c47a',7,5,6);add('mu_b',a)
 # 遊技機の 画面・台
 for i,(bg,k) in enumerate((('#0c1030','pad'),('#200a2a','car'),('#04221f','whale'),('#2a0c0c','ghost'))):
     a=A(200,150,bg);[a.o(rng.random(),rng.random(),rng.uniform(1,2.5),['sky','pink','must','white'][rng.integers(4)]) for _ in range(40)];a.ic(k,.5,.5,80).t(['はじめる','うみみち','くじら撃','おぼろ'][i],.5,.88,20,'d','must');add(f'g{i}',a)
 # 詰める
-Zs=2048;Zh=3584;im=Image.new('RGBA',(Zs,Zh),(128,128,128,0));sky=np.full(Zs,4);T={};hh=0
+Zs=3072;Zh=3584;im=Image.new('RGBA',(Zs,Zh),(128,128,128,0));sky=np.full(Zs,4);T={};hh=0
 for n in sorted(D,key=lambda n:(-D[n].height,-D[n].width)):
     w,h=D[n].size;best=None
     for x in range(4,Zs-w-6,4):

@@ -9,7 +9,7 @@ def path(pts,w):
     q=spline([(x,0,z) for x,z in pts],10);return LineString([(a[0],a[2]) for a in q]).buffer(w/2,cap_style=2)
 PLZ=Point(0,0).buffer(24,64)
 STREET=box(18,-9.15,90,9.15);GATE=box(86,-17,113,17)
-AVE=box(-58,-8.6,-18,8.6);MID=box(-54,-13.6,-27,13.6);WHEEL=box(-95,-23,-54,23)
+AVE=box(-58,-8.6,-18,8.6);MID=UU([box(-54,-13.6,-27,13.6),box(-48,-16.4,-30,-13)]);WHEEL=box(-95,-23,-54,23)
 DECK=box(-104.2,-36,-94,99)
 ST_F=box(-21,-33.2,17,-26.5);NPATH=box(-6.5,-31,4.5,-18)
 SPATH=box(-5,18,5,38);CAR=Point(0,50).buffer(15.5,48)
@@ -34,7 +34,7 @@ def H(x,z):
     c=np.clip((-z-34)/6,0,1)*np.clip((z+92)/4,0,1);h=h*(1-.75*c)
     # まわりの 丘
     o=np.maximum(np.maximum(np.abs(z)-104,x-114),0);h=h+np.clip(o/90,0,1)**1.5*(26+16*nz(x*.25,z*.25,2))+np.clip(o/260,0,1)**2*45*(1+.5*nz(x*.1,z*.1,4))
-    b=np.clip((-z-33)/4,0,1);s=shore(z);sl=np.clip((s-x)/26,0,1);h=np.where(z<-33,h*np.clip((x-s+6)/8,0,1)-b*(sl**.75)*8.5,h)
+    s=shore(z);b=np.maximum(np.clip((-z-33)/4,0,1),np.clip((s-x-2)/8,0,1));sl=np.clip((s-x)/26,0,1);h=np.where(z<-33,h*np.clip((x-s+6)/8,0,1)-b*(sl**.75)*8.5,h)
     h=np.where((z>=-33)&(x<-104.2),-8.5,h);h=np.where((z>104)&(x<-104.2+(z-104)*.2),np.minimum(h,-8.5*np.clip((-104.2+(z-104)*.2-x)/14,0,1)+h*.2),h)
     return h
 SEA=-2.3

@@ -11,7 +11,7 @@
 /* Layout: one column shelf of four game cards; each card = color band + name + how online works */
 :root{
   --bg:#f4f1fb; --ink:#211a33; --mute:#615a75; --card:#ffffff; --line:#d9d2ea; --acc:#ff5a3c;
-  --kagari:#a8431c; --uranone:#5a3fb0; --party:#2fa3d8; --kart:#2048c8; --kitchen:#ef6b3a; --trap:#c9881a; --asobi:#2f8a57; --bomber:#d6453a; --fall:#7a4fd0; --fight:#a02838; --block:#4f9a3a; --hari:#a8791f; --hori:#2c5f7c; --teccho:#8a3f2a; --tsunagu:#b8862e; --gake:#b4521c; --akane:#b8352c; --yonaki:#8f2a1c; --yofuda:#1f5a41; --yuuen:#1c7a86; --salvage:#b4551d;
+  --kagari:#a8431c; --uranone:#5a3fb0; --party:#2fa3d8; --kart:#2048c8; --kitchen:#ef6b3a; --trap:#c9881a; --asobi:#2f8a57; --bomber:#d6453a; --fall:#7a4fd0; --fight:#a02838; --block:#4f9a3a; --hari:#a8791f; --hori:#2c5f7c; --teccho:#8a3f2a; --tsunagu:#b8862e; --gake:#b4521c; --akane:#b8352c; --yonaki:#8f2a1c; --yofuda:#1f5a41; --yuuen:#1c7a86; --tsure:#2b6f92; --salvage:#b4551d;
   --f-d:"Dela Gothic One","M PLUS Rounded 1c","Hiragino Sans",sans-serif;
   --f-b:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
 }
@@ -103,6 +103,11 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
       <p>カードを集めて組みながら、暗い塔を登る。いらない札は火に「くべて」力にかえる。倒れたらはじめから、でも登るほど新しい札が出る。4人のだれで登るかで、戦い方がまるで変わる。2〜4人で力を合わせても登れる。</p>
       <div class="meta"><span class="chip">1〜4人（協力）</span><span class="chip">オンライン・声</span><span class="chip">途中で保存</span></div>
       <a class="play" href="kagari.html">遊ぶ</a></div></li>
+    <li class="game" style="--c:var(--tsure)"><div class="band"></div><div class="body">
+      <h2>連れ登り</h2>
+      <p>鎖で つながれたまま、雲の上の 鐘をめざして 238mを登る。踏んばって、たぐって、引き上げる。岩場・廃墟・氷の坂・風の庭園・空の神殿。チェックポイントは なし。近くの友だちの声ほど 大きく聞こえる。</p>
+      <div class="meta"><span class="chip">1〜4人</span><span class="chip">オンライン・声</span><span class="chip">仲間の強さ3段階</span></div>
+      <a class="play" href="tsure.html">遊ぶ</a></div></li>
     <li class="game" style="--c:var(--yuuen)"><div class="band"></div><div class="body">
       <h2>しおあかり遊園</h2>
       <p>海ぞいの遊園地を歩く、乗る、食べる、撮る。観覧車・コースター・木馬・ゴーカート・お化け屋敷・射的。日が暮れると灯りがともり、行列と花火。友だちの声は近いほど大きく聞こえる。</p>
@@ -110,7 +115,7 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
       <a class="play" href="yuuen.html">遊ぶ</a></div></li>
     <li class="game" style="--c:var(--uranone)"><div class="band"></div><div class="body">
       <h2>ウラノネ</h2>
-      <p>さいごの一音だけが鳴らない町と、忘れられた音が落ちる世界の物語。たおすか、ゆるすかで結末が変わる。音楽と弾よけのRPG（いまは第3章まで）</p>
+      <p>さいごの一音だけが鳴らない町と、忘れられた音が落ちる世界の物語。たおすか、ゆるすかで結末が変わる。音楽と弾よけのRPG（全5章・完結）</p>
       <div class="meta"><span class="chip">1人</span><span class="chip">キーボード・コントローラー・スマホ</span></div>
       <a class="play" href="uranone.html">遊ぶ</a></div></li>
     <li class="game" style="--c:var(--yofuda)"><div class="band"></div><div class="body">
@@ -231,7 +236,7 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
 'use strict';
 // ---- みんなの部屋：ホームで集まって、ホストが えらんだ ゲームへ 全員で 移動する ----
 (function(){const box=document.getElementById('hub');const DB=NetDB.open('hub');const G=NetDB.lobby.GAMES;const LOCAL=NetDB.LOCAL;
-  const COL={kagari:'var(--kagari)',party:'var(--party)',kart:'var(--kart)',kitchen:'var(--kitchen)',trap:'var(--trap)',asobi:'var(--asobi)',bomber:'var(--bomber)',fall:'var(--fall)',fight:'var(--fight)',block:'var(--block)',gake:'var(--gake)',teccho:'var(--teccho)',yonaki:'var(--yonaki)',yofuda:'var(--yofuda)',yuuen:'var(--yuuen)',tsunagu:'var(--tsunagu)'};
+  const COL={kagari:'var(--kagari)',party:'var(--party)',kart:'var(--kart)',kitchen:'var(--kitchen)',trap:'var(--trap)',asobi:'var(--asobi)',bomber:'var(--bomber)',fall:'var(--fall)',fight:'var(--fight)',block:'var(--block)',gake:'var(--gake)',teccho:'var(--teccho)',yonaki:'var(--yonaki)',yofuda:'var(--yofuda)',yuuen:'var(--yuuen)',tsure:'var(--tsure)',tsunagu:'var(--tsunagu)'};
   const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let pid='';try{pid=sessionStorage.getItem('hub_pid')||'';if(!pid){pid='h'+Math.random().toString(36).slice(2,10);sessionStorage.setItem('hub_pid',pid)}}catch(e){pid='h'+Math.random().toString(36).slice(2,10)}
   const S={code:'',m:null,p:{},offs:[],beat:0,err:'',msg:'',got:false};
@@ -276,7 +281,7 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
   draw();if(NetDB.hub.code)enter(NetDB.hub.code,false);
   setInterval(()=>{if(S.code)draw()},15000);})();
 // ---- open rooms (all games) ----
-(function(){const ul=document.getElementById('rooms'),em=document.getElementById('roomsEmpty');const G=NetDB.lobby.GAMES;const C={kagari:'var(--kagari)',party:'var(--party)',kart:'var(--kart)',kitchen:'var(--kitchen)',trap:'var(--trap)',asobi:'var(--asobi)',bomber:'var(--bomber)',fall:'var(--fall)',fight:'var(--fight)',block:'var(--block)',gake:'var(--gake)',teccho:'var(--teccho)',salvage:'var(--salvage)',yonaki:'var(--yonaki)',yofuda:'var(--yofuda)',yuuen:'var(--yuuen)',tsunagu:'var(--tsunagu)'};
+(function(){const ul=document.getElementById('rooms'),em=document.getElementById('roomsEmpty');const G=NetDB.lobby.GAMES;const C={kagari:'var(--kagari)',party:'var(--party)',kart:'var(--kart)',kitchen:'var(--kitchen)',trap:'var(--trap)',asobi:'var(--asobi)',bomber:'var(--bomber)',fall:'var(--fall)',fight:'var(--fight)',block:'var(--block)',gake:'var(--gake)',teccho:'var(--teccho)',salvage:'var(--salvage)',yonaki:'var(--yonaki)',yofuda:'var(--yofuda)',yuuen:'var(--yuuen)',tsure:'var(--tsure)',tsunagu:'var(--tsunagu)'};
   const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   NetDB.lobby.watch(list=>{em.hidden=list.length>0;ul.innerHTML=list.slice(0,12).map(r=>{const full=(r.n||0)>=(r.max||4),busy=r.st&&r.st!=='lobby';
     return`<li style="--c:${C[r.g]}"><span class="dot"></span><span class="t"><b>${esc(G[r.g].name)}</b><small>${esc(r.host||'')}さんの部屋・${r.n||1}/${r.max||4}人・コード ${esc(r.code)}</small></span>${full?'<span class="busy">満員</span>':busy&&(r.g==='kart'||r.g==='trap'||r.g==='asobi'||r.g==='teccho')?'<span class="busy">ゲーム中</span>':`<a href="${NetDB.lobby.joinUrl(r)}">参加</a>`}</li>`;}).join('');});})();

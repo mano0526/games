@@ -1,0 +1,7 @@
+// 負けた時の 助言が 本当の わけと 合うか： PC=143 node whyl.mjs はじめの番号 試合数 [人の動き pro|idle]。さいごの25秒に だれに 倒されたか と、場に のこった 一番 多い大物（前の 助言）を くらべる
+import { Sim, KIND } from './src/sim.js'; import { hz } from './src/diff.js'; import { dealt } from './src/hand.js'; import fs from 'fs'; const L=JSON.parse(fs.readFileSync(new URL('./layout.json',import.meta.url))); const G0=+process.argv[2]||0,n=+process.argv[3]||6,md=process.argv[4]||'pro',T0=Date.now();
+for(let g=G0;g<G0+n&&Date.now()-T0<80000;g++){let q=g*7919+1;Math.random=()=>{q=(q*1664525+1013904223)>>>0;return q/4294967296};const S=new Sim(L,{diff:hz(+process.env.PC||143).join(),human:md==='idle'?[0]:[],sd:g*37+11,wpn:dealt(g*37+11,0)});if(md==='pro')S.P[0].pro=1;let t=0;const D=[],was=[0,0,0,0];let nb=0;
+while(!S.over&&t<420){S.step(1/60,[]);t+=1/60;S.P.forEach((s,i)=>{if(s.down&&!was[i])D.push([t,i,s.dnW|0]);was[i]=s.down?1:0;});S.ev.length=0;}
+if(!S.over||S.over.ok){console.log(g,'○');continue;}
+const c={};for(const [a,,w] of D)if(a>t-25)c[w]=(c[w]||0)+1;const m={};for(const e of S.E)if(!e.dead&&KIND[e.k].big&&![5,9,10].includes(e.k))m[e.k]=(m[e.k]||0)+1;const k=Object.keys(m).sort((a,b)=>m[b]-m[a])[0],o=Object.entries(c).sort((a,b)=>b[1]-a[1]);
+console.log(g,'×',S.over.why,'回',S.wave+1,S.got+'/'+S.need,'床',S.eg.filter(x=>x.st!==9).length,'持',S.P.reduce((a,s)=>a+s.carry,0),'| 前の助言',k,'×',m[k]||0,'| 倒した',o.map(x=>x.join('×')).join(' '),'| 大物',Object.values(m).reduce((a,b)=>a+b,0));}

@@ -1,5 +1,6 @@
 # ミニゲームの 小物 その2（props.py と 同じ 使い方）。EL_＝見おろす 角度（度）。横から 見る 遊び場の 物は 小さい
-import sys
+import sys,math
+import numpy as np
 import props as P0
 from props import *
 from props import _rk
@@ -134,8 +135,20 @@ def bump_(k):
     for q in range(8):a=q/8*6.283+.39;sph(.17,(math.cos(a)*2.24,math.sin(a)*2.24,.02),(1,1,.8),g)
     for e in(-1,1):sph(.24,(e*.82,-1.63,.66),(1,.55,1),flat('hl','#fff3b0',.1));sph(.29,(e*.82,-1.56,.66),(1,.5,1),g)
     star2d(.34,.16,.08,g,(0,-1.80,.72),(math.pi/2-.45,0,0),b=.03)
-P2_=dict(bump=(bump_,16,224,5.0,.35),cup=(lambda k:cup(),1,320,5.6,1.75),rball=(lambda k:redball(),1,128,2.4,0),drum=(lambda k:drum(),1,320,4.6,0),ftree=(lambda k:ftree(),1,512,9.6,3.9),bush=(lambda k:bush_(),1,384,6.6,.9),apple=(lambda k:apple(k),2,128,2.9,.1),bug=(lambda k:bug(),1,128,3.4,.1),snowman=(lambda k:snowman(),1,320,6.6,2.5),boat=(boat,2,512,14,0),machine=(lambda k:machine(),1,512,9.4,2.7),critter=(critter,10,192,4.6,1.35),soccer=(lambda k:soccer(),1,256,2.3,0),fish=(fish,3,224,5.2,0),sushi=(sushi,5,224,4.6,.4),dongara=(dongara,2,512,8.6,.2),storm=(lambda k:storm(),1,256,5.0,.1),bal2=(lambda k:bal2(),1,448,8.4,1.4),raft=(lambda k:raft(),1,1024,33,-.6))
-EL_=dict(bump=40,cup=9,rball=9,drum=32,ftree=6,bush=28,apple=8,bug=8,snowman=32,boat=12,machine=6,critter=22,fish=4,sushi=40,dongara=8,storm=8,bal2=10,soccer=40)
+def troph():   # 優勝の トロフィー
+    g=mat('tg',lambda t:{'Base Color':t.mix(t.ramp(t.noise(1.1,3),.3,.75),srgb('#ffc21e'),srgb('#f7a50e')),'Metallic':.45,'Roughness':.2,'Coat Weight':.6,'Coat Roughness':.06});wd=gloss('tw','#7a2f1c',.25);rd=gloss('tr','#d8322c',.25)
+    obj('t',lathe([(.001,-2.95),(1.32,-2.95),(1.36,-2.85),(1.30,-2.30),(1.18,-2.20),(.001,-2.18)],56),'T',wd);obj('t',lathe([(1.40,-2.98),(1.44,-2.90),(1.40,-2.80),(1.30,-2.78)],56),'T',g)
+    obj('t',lathe([(1.02,-2.20),(1.04,-2.08),(.62,-1.86),(.30,-1.50),(.22,-1.10),(.40,-.98),(.42,-.86),(.24,-.72),(.42,-.46),(1.05,-.12),(1.50,.50),(1.70,1.30),(1.76,2.02),(1.90,2.16),(1.90,2.28),(1.74,2.30),(1.62,2.14),(1.50,1.2),(1.1,.4),(.001,.1)],72),'T',g)
+    obj('t',lathe([(1.735,1.52),(1.79,1.58),(1.80,1.74),(1.745,1.80)],72),'T',rd)
+    for e in(-1,1):
+        pts=[(e*(1.08+.60*a/math.pi+.98*math.sin(a)),0,.62+.72*-math.cos(a)) for a in np.linspace(.12,math.pi-.1,22)]
+        for i in range(len(pts)-1):
+            a,b=pts[i],pts[i+1]
+            for q in range(4):sph(.15,tuple(a[j]+(b[j]-a[j])*q/4 for j in range(3)),m=g)
+        sph(.24,pts[0],m=g);sph(.24,pts[-1],m=g)
+    star2d(.62,.30,.14,flat('ts','#fff3c4',.25),(0,-1.52,.72),(math.pi/2+.30,0,0),b=.04)
+P2_=dict(troph=(lambda k:troph(),1,640,6.8,-.33),bump=(bump_,16,224,5.0,.35),cup=(lambda k:cup(),1,320,5.6,1.75),rball=(lambda k:redball(),1,128,2.4,0),drum=(lambda k:drum(),1,320,4.6,0),ftree=(lambda k:ftree(),1,512,9.6,3.9),bush=(lambda k:bush_(),1,384,6.6,.9),apple=(lambda k:apple(k),2,128,2.9,.1),bug=(lambda k:bug(),1,128,3.4,.1),snowman=(lambda k:snowman(),1,320,6.6,2.5),boat=(boat,2,512,14,0),machine=(lambda k:machine(),1,512,9.4,2.7),critter=(critter,10,192,4.6,1.35),soccer=(lambda k:soccer(),1,256,2.3,0),fish=(fish,3,224,5.2,0),sushi=(sushi,5,224,4.6,.4),dongara=(dongara,2,512,8.6,.2),storm=(lambda k:storm(),1,256,5.0,.1),bal2=(lambda k:bal2(),1,448,8.4,1.4),raft=(lambda k:raft(),1,1024,33,-.6))
+EL_=dict(troph=9,bump=40,cup=9,rball=9,drum=32,ftree=6,bush=28,apple=8,bug=8,snowman=32,boat=12,machine=6,critter=22,fish=4,sushi=40,dongara=8,storm=8,bal2=10,soccer=40)
 P_.update(P2_);P0.EL_.update({k:math.radians(v) for k,v in EL_.items()})
 if __name__=='__main__':
     if sys.argv[1]=='pack':pack(sys.argv[2])
