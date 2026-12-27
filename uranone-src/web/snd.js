@@ -12,7 +12,7 @@ async function loadFx(){const b=await load('fx');if(!b)return;const d=b.getChann
 export const now=()=>ac?ac.currentTime:performance.now()/1000;
 // 曲：n 名前、o.fade 秒、o.b 旋律の 大きさ、o.sync 前の 曲の 小節に そろえる
 export async function play(n,o={}){if(!ac){S.want=[n,o];S.name=n;return}if(n===S.name&&S.cur&&S.cur.n===n&&!o.re){stem(o.b??1,.6);return}S.name=n;const old=S.cur;if(!n){S.cur=null;if(old)stop(old,o.fade??.8);return}
-  const M=SONG[n],tk=S.tk=(S.tk||0)+1;const bs=await Promise.all(M.stems.map(s=>load(n+'_'+s)));if(tk!==S.tk||!bs[0])return;
+  const M=SONG[n],tk=S.tk=(S.tk||0)+1;const bs=await Promise.all(M.stems.map(s=>load(n+'_'+s)));if(tk!==S.tk||!bs[0])return;const U=S.use=[n,...(S.use||[]).filter(q=>q!==n)];while(U.length>8){const q=U.pop();for(const s of SONG[q].stems){delete buf[q+'_'+s];get.delete(q+'_'+s)}}
   let at=ac.currentTime+.06;const f=o.fade??.7;if(old&&o.sync!==0&&old.M.loop){const bt=60/old.M.bpm*(o.sync||old.M.bpb),p=(at-old.t)%bt;at+=bt-p;if(at-ac.currentTime>1.6)at-=Math.floor((at-ac.currentTime-.1)/(60/old.M.bpm))*(60/old.M.bpm)}
   if(old)stop(old,f,at-ac.currentTime);const c={n,M,t:at,g:ac.createGain(),st:[],v:o.v??1};c.g.connect(bg);c.g.gain.setValueAtTime(o.in?0.0001:c.v,at);if(o.in)c.g.gain.linearRampToValueAtTime(c.v,at+o.in);
   bs.forEach((b,i)=>{if(!b)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;if(M.loop){s.loop=true;s.loopStart=PAD;s.loopEnd=PAD+M.len;s.start(at,PAD)}else s.start(at);g.gain.value=i?(o.b??1):1;s.connect(g);g.connect(c.g);c.st.push([s,g])});S.cur=c;if(!M.loop)c.st[0][0].onended=()=>{if(S.cur===c){S.cur=null;S.name='';c.end&&c.end();if(o.then)play(o.then,o.to||{sync:0,in:.4})}}}
