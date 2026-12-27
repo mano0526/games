@@ -27,7 +27,8 @@ for st in list(nx_):
 if addL: L=np.concatenate([LT,np.array(addL)]).ravel(); F=np.concatenate([F,np.array(addF)])
 print('ふさいだ 穴',nh)
 # 1つの 骨だけで 動く 部品（paint/名前.py の 部品わけが ある時。RB＝三角ごとの 骨の名）
-lo,hi=V.min(0),V.max(0); sc=H/(hi[1]-lo[1]); V=(V-[(lo[0]+hi[0])/2,lo[1],(lo[2]+hi[2])/2])*sc
+# TOPF＝背の高い 帽子が ある人：頭の てっぺん ÷ 帽子までの 高さ（帽子の 分だけ 1.8m より 上に 出る。頭の 当たりを ずらさないため）
+lo,hi=V.min(0),V.max(0); sc=H/(hi[1]-lo[1])/float(os.environ.get('TOPF',1)); V=(V-[(lo[0]+hi[0])/2,lo[1],(lo[2]+hi[2])/2])*sc
 # 面の上に 点を まく（点の あらさに よらず 輪切りできる）
 A,B,C=V[F[:,0]],V[F[:,1]],V[F[:,2]]; ar=np.linalg.norm(np.cross(B-A,C-A),axis=1); r=np.random.default_rng(1); i=r.choice(len(F),200000,p=ar/ar.sum()); u,v=r.random((2,200000)); k=u+v>1; u[k]=1-u[k]; v[k]=1-v[k]; Q=A[i]+(B[i]-A[i])*u[:,None]+(C[i]-A[i])*v[:,None]
 def cl(y,h=.02,gap=.016):      # 高さ y の 輪切り → 横に ならぶ かたまり
@@ -81,8 +82,25 @@ def hand(s):
     for tc in np.arange(.40,.80,.01)*HL:
         k=near&(t>tc); e=EU[k[EU].all(1)]; c=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(nU,nU)),directed=False)[1]; ids,n=np.unique(c[k],return_counts=True); C_=[np.where(k&(c==i))[0] for i in ids[n>25]]; C_=[q for q in C_ if t[q].max()>.68*HL and t[q].max()-tc>.18*HL]
         if len(C_)==4: best=(tc,C_); break
+    TC=None
+    if not best:      # 小指が 短く 親指と 見分けられない 手：5本 見つけて、向きが いちばん ちがう 1本を 親指と する
+        def comp_(tc): k=near&(t>tc); e=EU[k[EU].all(1)]; c=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(nU,nU)),directed=False)[1]; ids,n=np.unique(c[k],return_counts=True); return [np.where(k&(c==i))[0] for i in ids[n>18]]
+        for tc in np.arange(.40,.80,.01)*HL:
+            C5=[q for q in comp_(tc) if t[q].max()-tc>.05*HL]
+            if len(C5)!=5: continue
+            tips=[q[np.argmax(t[q])] for q in C5]; TC5=[]
+            for n,ti in enumerate(tips):      # その指だけに なる 一番 低い 切り口まで のばす
+                tk=tc
+                for t2 in np.arange(tc,.30*HL,-.01*HL):
+                    r_=[q for q in comp_(t2) if ti in q]
+                    if not r_ or any(o in r_[0] for o in tips if o!=ti) or len(r_[0])>140: break
+                    C5[n]=r_[0]; tk=t2
+                TC5.append(tk)
+            ax_=[]
+            for q in C5: v_=np.linalg.svd(VU[q]-VU[q].mean(0))[2][0]; ax_.append(v_*np.sign(v_@d))
+            ax_=np.array(ax_); dv=np.array([np.degrees(np.arccos(np.clip(ax_[i]@nz(np.median(np.delete(ax_,i,0),0)),-1,1))) for i in range(5)]); th_=int(np.argmax(dv)); print('5本から 親指',th_,dv.round(0),'切り口',(np.array(TC5)/HL).round(2)); C_=[q for i,q in enumerate(C5) if i!=th_]; TC={id(q):TC5[i] for i,q in enumerate(C5)}; best=(tc,C_); break
     if not best: print('指が 4本に 分かれない（手は 板の まま）',s); return
-    tc,C_=best; cen=np.array([VU[q][t[q]<tc+.012].mean(0) for q in C_]); lat=np.linalg.svd(cen-cen.mean(0))[2][0]; C_=[C_[i] for i in np.argsort(cen@lat)]
+    tc,C_=best; tco=lambda q:TC[id(q)] if TC else tc; cen=np.array([VU[q][t[q]<tco(q)+.012].mean(0) for q in C_]); lat=np.linalg.svd(cen-cen.mean(0))[2][0]; C_=[C_[i] for i in np.argsort(cen@lat)]
     # 親指：4本いがいで、手首から 面づたいに 一番 遠い所
     src_=np.where(near&(np.abs(t)<.012))[0]; g0=dijkstra(GR,directed=False,indices=src_,min_only=True); oth=near.copy(); oth[np.concatenate(C_)]=False; oth&=np.isfinite(g0)&(t<.85*HL)&(t>.2*HL); cc=np.mean([VU[q].mean(0) for q in C_],0)
     # 手のひらの 面から はなれた 出っぱり（横の はし）を 親指の 先の 候補に
@@ -96,7 +114,7 @@ def hand(s):
     f=HL/.165; band=lambda x:VU[np.abs(gt-x*f)<.006].mean(0); JF={}
     TP=[band(.058),band(.030),VU[tip]]; JF[1]=[TP[0]+nz(h+d*.03-TP[0])*.030*f,*TP]
     for n,q in enumerate(C_,2):
-        z=np.linspace(tc,t[q].max(),7); P=[VU[q][(t[q]>=a)&(t[q]<=b)].mean(0) for a,b in zip(z[:-1],z[1:]) if ((t[q]>=a)&(t[q]<=b)).any()]; P=np.array(P); b0=P[0]-nz(P[1]-P[0])*(P[0]@d-h@d-tc+.017*f); P=np.vstack([b0,P,VU[q][np.argmax(t[q])]]); JF[n]=[P[0],polyl(P,.46),polyl(P,.76),P[-1]]
+        tc=tco(q); z=np.linspace(tc,t[q].max(),7); P=[VU[q][(t[q]>=a)&(t[q]<=b)].mean(0) for a,b in zip(z[:-1],z[1:]) if ((t[q]>=a)&(t[q]<=b)).any()]; P=np.array(P); b0=P[0]-nz(P[1]-P[0])*(P[0]@d-h@d-tc+.017*f); P=np.vstack([b0,P,VU[q][np.argmax(t[q])]]); JF[n]=[P[0],polyl(P,.46),polyl(P,.76),P[-1]]
     print('手',s,'長さ %.3f 分かれ目 %.2f'%(HL,tc/HL),'親指の 先',VU[tip].round(3)); HW[s]=(C_,gt,f,JF,near,t); K=JF[3][0]; J['m'+s]=K
     T_['h'+s]=M_(h,K,JF[2][0]-JF[5][0],G('h'+s),G(f'g{s}31'),G(f'g{s}21')-G(f'g{s}51'))
     for n in range(1,6):
