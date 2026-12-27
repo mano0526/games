@@ -45,7 +45,7 @@ export class Role{
  // ウルトの 切りこみ：味方は 左、敵は 右（まん中は ふさがない）
  cut(m,fr){const h=hero(m.hr),E=this.X.$('cut'),d=document.createElement('div');d.className='ct'+(fr?'':' en');d.style.setProperty('--h',h.c);d.innerHTML=`<i></i><div class="fa">${face(m.hr,'y',{v:'70 90 260 190'})}</div><p><small>${fr?'':'敵　'}${h.n}</small><b>${h.u.n}</b><span>「${h.cry}」</span></p>`;for(const o of [...E.children])if(o.classList.contains('en')!==fr)o.remove();E.append(d);setTimeout(()=>d.remove(),2100)}
  // ---- 毎コマ
- step(d,G,bodies){const X=this.X,{g,fx,snd}=X,t=X.t(),me_=G.sk&&!X.demo();if(snd.on){snd.mus_(me_);if(me_)snd.role()}
+ step(d,G,bodies){const X=this.X,{g,fx,snd}=X,t=X.t(),me_=G.sk&&!G.range&&!X.demo();if(snd.on){snd.mus_(me_);if(me_)snd.role()}
   // 床の輪
   const S=G.sk?G.sk.F:[];for(const f of S)if(f.k==='ring'){let o=this.R.get(f);if(!o){o=this.free.pop();if(!o){o=new T.Mesh(this.dg,g.mat(VS,FS,{tD:fx.u.tD,uRs:fx.u.uRs,uNF:fx.u.uNF,uCl:{value:V()},uK:{value:1},uTm:{value:0},uAl:{value:1}},{},BL));o.frustumCulled=false;o.renderOrder=4}g.tr.add(o);o.visible=true;this.R.set(f,o)}const u=o.material.uniforms,fr=!G.me||f.team===G.me.team;o.position.set(f.x,f.y+.03,f.z);const b=cl((f.T-f.t)*5),e=1-(1-b)**3;o.scale.set(f.r*e,1.15,f.r*e);u.uCl.value.set(...(fr?[.16,.95,.75]:[1,.30,.14]));u.uK.value=f.t/f.T;u.uTm.value=t;u.uAl.value=Math.min(1,f.t*2.5);if(d>0&&Math.random()<d*16){const a=rnd(6.283),r=Math.sqrt(Math.random())*f.r*.95;fx.add(1,V(f.x+Math.cos(a)*r,f.y+.05,f.z+Math.sin(a)*r),V(0,rnd(.5,1.1),0),{l:rnd(.7,1.3),s0:.006,st:.03,c:(fr?[.5,3.4,2.6]:[3.4,1,.5]),g:-.2})}}
   for(const [f,o] of this.R)if(!S.includes(f)){o.visible=false;o.removeFromParent();this.free.push(o);this.R.delete(f)}

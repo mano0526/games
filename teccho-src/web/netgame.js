@@ -1,7 +1,7 @@
 // オンラインの 試合：ホストの端末だけが 体力・撃破・得点・時間を 決める。自分の動きと 銃は 自分の端末で すぐ動く。
 // 画面も 通信の方法も 知らない（send(相手,文,速い?) だけ 使う）ので、node だけで 試せる
 import {cl,mix} from './phys.js';import {atts} from './feat.js';import {Man,WP,ALL,ORD,kit3,rpmE} from './game.js';import {GR} from './gear.js';import {BW,BH} from './range.js';import {Tags,Siege} from './modes.js';import {hero,UG} from './hero.js';
-export const NETV=21;
+export const NETV=22;
 const wrap=a=>{while(a>Math.PI)a-=6.2831853;while(a<-Math.PI)a+=6.2831853;return a};const R2=v=>Math.round(v*100)/100,R3=v=>Math.round(v*1000)/1000;const num=(v,d=0,m=1e4)=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<=m?v:d;const vec=(a,m=200)=>Array.isArray(a)&&a.length>=3&&a.slice(0,3).every(v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<=m)?a.slice(0,3):null;
 export const clean=(s,n=10)=>String(s??'').replace(/[<>&"'`\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g,'').trim().slice(0,n);
 // 姿を 数の列に
@@ -46,7 +46,7 @@ export class NetGame{
  tk(k,e){const o={...e};if(k==='zone'||k==='rend')o.t=this.ft(e.t);if(k==='zone')o.was=this.ft(e.was);if(k==='round')o.atk=this.ft(e.atk);if(k==='over')o.win=this.ft(e.win);return o}
  // 試合の中で 出来事が 起きた時（ホスト）。org＝その出来事を 起こした人の 端末（自分では もう 見ている）
  ev(k,e){if(!this.host)return;const G=this.G;
-  if(k==='spawn'){const m=e.m;m.ls=(m.ls||0)+1;const T=this.T.get(m);T&&T.clear();m.hist=[];this.send(null,['s',m.nid,m.ls,R2(m.x),R2(m.y),R2(m.z),R3(m.yaw),m.kit,m.w,m.hpM,m.big?1:0,m.name]);return}
+  if(k==='spawn'){const m=e.m;m.ls=(m.ls||0)+1;const T=this.T.get(m);T&&T.clear();m.hist=[];this.send(null,['s',m.nid,m.ls,R2(m.x),R2(m.y),R2(m.z),R3(m.yaw),m.kit,m.w,m.hpM,m.big?1:0,m.name,m.hr|0]);return}
   if(k==='fire'){this.send(null,['f',this.encF(e)],0,this.org);return}
   const f=FW[k];if(!f)return;if(k==='smack'&&!e.man&&!e.p)return;const d=['e',k,this.enc(this.tk(k,f(e)))];const q=ONLY[k];if(q){for(const m of q(e))if(m&&m.net)this.send(m.pid,d);return}this.send(null,d,0,(k==='throw'||k==='smack'||k==='skill')?this.org:null)}
  encF(e){const B=this.B?this.B():[];const gl=this.gl;this.gl=[];const rc=this.G.range&&this.G.range.R;const tr=this.tr;this.tr=null;return {m:e.m.nid,w:e.w,o:e.o.map(R2),t:tr||undefined,r:rc&&rc.q==='up'?R3(rc.t):undefined,g:gl.length?gl:undefined,h:e.hits.map(h=>{const r=[...h.p.map(R2),R2(h.d)];if(h.man)r.push('m',h.man.nid);else if(h.w&&h.w.bd)r.push('b',h.w.bd.i,R3(h.w.u),R3(h.w.v));else if(h.w&&h.w.wl)r.push('p',h.w.wl.id,...['x','y','z'].map(k=>R2(h.w.n[k])));else if(h.w)r.push(h.w.k[0],h.w.brk?B.indexOf(h.w.brk):-1,...['x','y','z'].map(k=>R2(h.w.n[k])));return r})}}
@@ -81,11 +81,11 @@ export class NetGame{
   if(k==='r'){m.want=1;return}
   if(k==='k'){this.kit(m,d[1]);return}
   if(k==='p'){const p=d[1]&&{x:num(d[1].x,0,46),y:num(d[1].y,0,20),z:num(d[1].z,0,40)};if(m.sup==='m'&&(!p||G.sup.roof(p.x,p.y,p.z)||Math.hypot(p.x-m.x,p.z-m.z)>62))return;G.sup.use(m,p);return}}
- kit(m,k){if(!k||typeof k!=='object')return;if(Array.isArray(k.kit))m.nk=kit3(k.kit);m.nat=k.att&&typeof k.att==='object'?Object.fromEntries(Object.entries(k.att).filter(([w,x])=>ALL.includes(w)&&atts(w).includes(x))):{}}
+ kit(m,k){if(!k||typeof k!=='object')return;if(this.G.sk){this.G.sk.later(m,k.hr,k.rw);return}if(Array.isArray(k.kit))m.nk=kit3(k.kit);m.nat=k.att&&typeof k.att==='object'?Object.fromEntries(Object.entries(k.att).filter(([w,x])=>ALL.includes(w)&&atts(w).includes(x))):{}}
  near(v,p,r){if(Math.hypot(v.x-p[0],v.z-p[2])<r)return 1;for(const h of v.hist)if(Math.hypot(h[1]-p[0],h[3]-p[2])<r&&p[1]>h[2]-.5&&p[1]<h[2]+2.4)return 1;return 0}
  gotC(d){const G=this.G,now=this.now(),k=d[0];
   if(k==='w'){for(const r of d[2]){const m=this.nid.get(r[0]);if(!m)continue;if(m===G.me){if(m.alive&&r[1]===m.ls){m.hp=r[11]}continue}if(r[1]!==m.ls)continue;m.hp=r[11];const T=this.T.get(m);T&&T.push(d[1],now,r)}return}
-  if(k==='s'){const m=this.nid.get(d[1]);if(!m)return;m.kit=d[7];m.w=d[8];m.hpM=d[9];m.big=d[10];m.name=clean(d[11],14);m.ls=d[2];if(m===G.me&&m.nat)m.att=m.nat;m.reset([d[3],d[4],d[5],d[6]]);G.lawN(m);m.hpM=d[9];m.nf=0;const T=this.T.get(m);T&&T.clear();G.ev('spawn',{m});return}
+  if(k==='s'){const m=this.nid.get(d[1]);if(!m)return;m.kit=d[7];m.w=d[8];m.hpM=d[9];m.big=d[10];m.name=clean(d[11],14);m.ls=d[2];if(G.sk&&Number.isInteger(d[12])&&d[12]!==m.hr&&hero(d[12]).k!==hero(m.hr).k)m.hr=d[12];if(m===G.me&&m.nat)m.att=m.nat;m.reset([d[3],d[4],d[5],d[6]]);G.lawN(m);m.hpM=d[9];m.nf=0;const T=this.T.get(m);T&&T.clear();G.ev('spawn',{m});return}
   if(k==='f'){const e=this.decF(d[1]);if(!e||e.m===G.me)return;e.m.fl=G.wp(e.m,e.w).qt?.12:.4;if(!e.m.am[e.w])e.m.am[e.w]={m:0,r:0};if(G.range&&G.range.tally)G.range.tally(e.m,e.hits,1);const w=e.m.w;e.m.w=e.w;G.ev('fire',e);if(e.w==='sg'||e.w==='sn')G.ev('cycle',{m:e.m,w:e.w});e.m.w=w;return}
   if(k==='g'){this.apply(d[1]);return}
   if(k==='n'){this.add(d[1]);return}
