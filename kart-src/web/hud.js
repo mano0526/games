@@ -37,7 +37,7 @@ export function drawHud(k,vp,n,o,dt){const race=o.race,[x,y,w,h]=vp,u=Math.min(w
   if(!race.battle){const r=k.rank;if(r!==U.r){U.up=r<U.r;U.r=r;U.rt=.45;}U.rt=Math.max(0,U.rt-dt);const q=1+Math.sin(U.rt/.45*Math.PI)*.32,rz=118*sc*q,rx=x+m+4*sc,ry=(tch?iy+R+118*sc:y+h-m-4*sc),c=RK[Math.min(r,3)];if(U.rt>0){hc.globalAlpha=U.rt/.45*.5;hc.beginPath();hc.arc(rx+46*sc,ry-42*sc,(1.4-U.rt)*70*sc,0,7);hc.strokeStyle=U.up?'#ffd22e':'#6fa8ff';hc.lineWidth=7*sc;hc.stroke();hc.globalAlpha=1;}hc.save();hc.translate(rx,ry);hc.transform(1,0,-.12,1,0,0);txt(String(r+1),0,0,rz,c,'left');const tw=hc.measureText(String(r+1)).width;txt('位',tw+3*sc,0,38*sc,c,'left');hc.restore();
     if(k.coins!==U.c){U.ct=.25;U.c=k.coins;}U.ct=Math.max(0,U.ct-dt);const cx=tch?ix+R+22*sc:rx,cy=tch?y+m+8*sc:ry-116*sc;pill(cx,cy-12*sc,96*sc,34*sc);icon(hc,'coin',cx+20*sc,cy+5*sc,34*sc*(1+U.ct*1.6));txt(String(k.coins),cx+82*sc,cy+13*sc,24*sc,k.coins>=10?'#ffd22e':'#fff','right',false);}
   // 地図（右下）
-  if(n<=2){const ms=Math.min(tch?h*.34:210*sc,w*.30);minimap(x+w-m-ms*1.05,tch?y+m+58*sc:y+h-m-ms,ms*1.05,ms,k,race);}
+  if(n!==3){const ms=Math.min(tch?h*.34:210*sc,w*.30);minimap(x+w-m-ms*1.05,tch?y+m+58*sc:y+h-m-ms,ms*1.05,ms,k,race);}
   // ドリフトの たまりぐあい（車の 下）
   if(k.drift===2){const c=MT[k.mt+1]||MT[3],bx=x+w/2,by=y+h*.82-bot*.2,bw=150*sc,A=[0,.95,2,3.2];const f=k.mt>=3?1:clamp((k.charge-(A[k.mt]||0))/((A[k.mt+1]||1)-(A[k.mt]||0)),0,1);o.mtA&&0;rrect(bx-bw/2,by,bw,9*sc,5*sc);hc.fillStyle=k.mt?MT[k.mt]:'rgba(14,17,32,.55)';hc.fill();rrect(bx-bw/2,by,Math.max(9*sc,bw*f),9*sc,5*sc);hc.fillStyle=c;hc.fill();rrect(bx-bw/2,by,bw,9*sc,5*sc);hc.lineWidth=2*sc;hc.strokeStyle='rgba(255,255,255,.9)';hc.stroke();}
   // 秒読み
