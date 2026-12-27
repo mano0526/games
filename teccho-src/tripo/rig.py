@@ -161,6 +161,10 @@ for s,(C_,gt,f,JF,near,t) in HW.items():
 W=WU[inv]
 if os.path.exists(OUT+'_rb.json'):
     rb=json.load(open(OUT+'_rb.json')); t0=np.array(rb['i']); nm=rb['n']
+    if 'a' in rb:   # 硬い 服（防弾着・肩当て）と その下：腕の 動きを 胴へ うつす（1＝まったく 腕に つられない）。しないと 腕を 前へ 出した時に 布のように のびる
+        ku=np.zeros(nU); np.maximum.at(ku,inv.ravel()[F[:len(t0)].ravel()],np.repeat(np.array(rb['a']),3)); k_=ku[inv.ravel()]   # 同じ 場所の 点は 同じ 値（ちがうと 縫い目で 裂ける）
+        for b,i in ID.items():
+            if b[0] in 'aewhgs' and b[1:2].isdigit(): q=W[:,i]*k_*(.35 if b[0]=='s' else 1); W[:,i]-=q; W[:,ID['chest']]+=q
     if 'like' in nm:      # 'like'＝帯や ポケットなど：真下の 体と 同じ 動きを 写す（別々に 重みを もらうと 端が 浮く）
         vs=np.unique(F[:len(t0)][t0==nm.index('like')]); ms=np.setdiff1d(np.unique(F[:len(t0)][t0==0]),vs); dd,ix=cKDTree(V[ms]).query(V[vs],k=4); ww=1/(dd+.002)**2; W[vs]=np.einsum('pk,pkn->pn',ww/ww.sum(1,keepdims=True),W[ms][ix])
     for j,b in enumerate(nm):

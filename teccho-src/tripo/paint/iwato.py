@@ -1,5 +1,5 @@
 # イワトの 部品わけ（crease.py 32 の 番号 → 材質）と 塗り。V,F,comp,g,C,X,Y,Z,ax が ある所で exec する
-M=['skin','shirt','band','vest','pad','plate','pouch','flap','strap','metal','hat','belt','pants','pantp','shoe','cuff','sole','watch','glove','led']; I={m:i for i,m in enumerate(M)}
+M=['skin','shirt','vest','pad','plate','pouch','flap','strap','metal','hat','belt','pants','pantp','shoe','cuff','sole','watch','glove','led']; I={m:i for i,m in enumerate(M)}
 PX={'skin':('8a5638','764630',.5,0,500,.05),'shirt':('2b3230','222826',.9,0,1000,.22),'band':('e0ac2c','c3921f',.78,0,900,.25),'vest':('3b4a42','2f3c36',.86,0,900,.3),'pad':('e3ae2e','c08e1f',.55,0,500,.1),'plate':('454c4b','383e3e',.6,0,400,.12),'pouch':('5a5f45','4a4e39',.86,0,900,.3),'flap':('4c513b','3f4331',.86,0,900,.3),'strap':('1e2221','2a2f2d',.8,0,1200,.3),
 'metal':('8b8f94','5d6166',.48,1,300,.06),'hat':('e9b52c','d39c1d',.42,0,300,.05),'belt':('6b4a2c','553920',.65,0,700,.15),'pants':('4d463a','3f392f',.88,0,800,.3),'pantp':('5f5646','4e4739',.88,0,800,.3),'shoe':('6a4526','52351c',.55,0,500,.14),'cuff':('5a3a20','472d18',.6,0,500,.14),'sole':('1c1c1d','272728',.85,0,300,.1),'watch':('17191a','232627',.45,0,300,.06),'glove':('7a5a34','664a2a',.75,0,900,.2),'led':('ffc23c','ffc23c',.3,0,50,0)}
 WEAR=('shoe','cuff','pad','strap','hat')
@@ -38,7 +38,7 @@ _mx=-.002; _ey=[(-.037,1.6055),(.0335,1.607)]
 def HK(n,col,mix,mth,x,y,z,srgb,B):
     ab=mth('ABSOLUTE',mth('SUBTRACT',x,_mx)); lt=lambda v,c:mth('LESS_THAN',v,c); gt=lambda v,c:mth('GREATER_THAN',v,c); an=lambda a,b:mth('MULTIPLY',a,b); band=lambda v,c,h:lt(mth('ABSOLUTE',mth('SUBTRACT',v,c)),h)
     def ell(cx,cz,rx,rz): return mth('ADD',mth('POWER',mth('DIVIDE',mth('SUBTRACT',x,cx),rx),2.),mth('POWER',mth('DIVIDE',mth('SUBTRACT',z,cz),rz),2.))
-    if n=='shirt': col=mix(col,band(ab,.365,.014),srgb('e0ac2c')); col=mix(col,gt(ab,.40),srgb('8a5638'))   # 半そで。腕の 帯から 先は 肌
+    if n=='shirt': col=mix(col,band(ab,.365,.014),srgb('e0ac2c')); col=mix(col,gt(ab,.40),srgb('6c4836'))   # 半そで。腕の 帯から 先は 肌
     if n=='vest':   # 光を はね返す 帯：黄と 銀
         k=gt(y,.06); col=mix(col,an(band(z,1.13,.026),gt(ab,.13)),srgb('e0ac2c')); col=mix(col,an(band(z,1.13,.012),gt(ab,.13)),srgb('c9cdd0'))
     if n=='pants': col=mix(col,band(z,.60,.014),srgb('c9cdd0')); col=mix(col,mth('ADD',band(z,.618,.0045),band(z,.582,.0045)),srgb('e0ac2c'))
@@ -52,5 +52,14 @@ def HK(n,col,mix,mth,x,y,z,srgb,B):
             col=mix(col,an(lt(ell(cx,cz+.0165,.022,.0045),1.),f),srgb('241712')); col=mix(col,an(lt(ell(cx,cz,.0145,.0055),1.),f),srgb('1a100c')); col=mix(col,an(lt(ell(cx,cz-.0003,.0125,.0040),1.),f),srgb('e6e0d8')); col=mix(col,an(lt(ell(cx,cz,.0048,.0044),1.),f),srgb('6b4416')); col=mix(col,an(lt(ell(cx,cz,.0022,.0022),1.),f),srgb('0c0806'))
         B.inputs['Subsurface Weight'].default_value=.1; B.inputs['Subsurface Radius'].default_value=(.012,.005,.003)
     return col
-PRO=dict(led=.3,glove=.75,watch=.45,hat=.42,pad=.55); PCL=dict(glove=.5,hat=.0,pad=.1)
+PRO=dict(led=.3,glove=.75,watch=.45,hat=.42,pad=.55,skin=.55); PCL={k_:.5 for k_ in('shirt','vest','pouch','flap','pants','pantp','glove')}
 def MATFIX(m): return m
+def RIGID(rn):   # ヘルメットと 顔は 頭、時計は 手首の 前。ほかの 小物は 真下の 体と 同じ
+    rn[:]=['','head','like']; r=np.zeros(len(F),int); n=np.bincount(comp)[comp]; r[n<1100]=2; r[np.isin(comp,[0,2,4,11])]=0; r[comp==13]=1; r[(comp==11)&((Z>1.54)|((Z>1.475)&(Y<-.05)))]=1; return r
+TONE=()
+def REP(P,N,mt,g_,c_):   # そでと 腕の 帯・目と 眉・後ろの 反射の 帯・長靴の 後ろ
+    q=np.zeros(len(P)); ss=lambda a,b,x:(lambda u:u*u*(3-2*u))(np.clip((x-a)/(b-a),0,1)); isM=lambda *n:np.isin(mt,[I[a] for a in n]); ab=abs(P[:,0]-_mx)
+    j=isM('shirt'); q[j]=np.maximum(1-ss(.042,.058,abs(ab[j]-.372)),np.where(ab[j]<.33,1,.8*(ab[j]>.40))); s=isM('skin'); q[s]=np.where((abs(P[s,2]-1.611)<.02)&(P[s,1]<-.05)&(ab[s]<.062),1,0)
+    v=isM('vest'); q[v]=(1-ss(.03,.04,abs(P[v,2]-1.13)))*(ab[v]>.11); h=isM('shoe','cuff'); q[h]=ss(-.5,-.1,N[h,1]); return q
+def ARMOFF():   # 防弾着は 胴とだけ 動く。下の シャツも、着の 下に かくれる所は いっしょに
+    a=np.zeros(len(F)); a[comp==4]=1; q=comp==0; u=np.clip((.245-ax[q])/.10,0,1); a[q]=u*u*(3-2*u); return a
