@@ -583,6 +583,19 @@ for i in range(KN): a = i / KN * TW; g.tube([(math.cos(a) * r, math.sin(a) * r, 
 for i in range(KN): a = i / KN * TW; g.tube([(math.cos(a) * .03, math.sin(a) * .03, -.34), (math.cos(a) * .34, math.sin(a) * .34, kz(.34) - .012)], .0035, 'wood', (.80, .56, .32), n=4, scale=.3)
 g.lathe([(.017, -.37), (.036, -.365), (.036, -.32), (.017, -.315)], 'steel', DK, n=20, R=Zr); g.lathe([(.017, -.05), (.040, -.045), (.052, -.010), (.050, .006), (.034, .026), (.019, .034)], 'steel', (.12, .10, .10), n=24, R=Zr)
 g.tube(circ(.55, 96, kz(.55) + .004, 'z'), .0045, 'rope', (.10, .08, .08), n=5, cap=False)
+# --- 間欠泉の 口：ge_b＝岩壁に うめた 鋳物の わくと 暗い 穴（足もとが 原点）、ge_l＝ふた（ちょうつがい＝奥の ふちが 原点。手前 +z へ のびる）
+g = new('ge_b'); IR = (.40, .36, .33)
+g.lathe([(.60, -.10), (.60, .055), (.63, .075), (.70, .075), (.735, .055), (.80, .035), (.86, .0), (.86, -.05)], 'steel', IR, n=36, scale=.6)
+g.lathe([(0, .012), (.60, .012)], 'rubber', (.012, .016, .018), n=30, scale=.6)
+for k in range(8): a = (k + .5) / 8 * TW; g.lathe([(0, 0), (.030, 0), (.028, .016), (.016, .024), (0, .024)], 'steel', (.50, .45, .40), n=8, T=(math.cos(a) * .79, .036, math.sin(a) * .79))
+for s in (-1, 1): g.box((s * .13, .10, -.70), (.05, .10, .10), 'steel', DK, b=.012, scale=.4)
+g = new('ge_l'); LZ = .67; T_ = lambda y=0: (0, y, LZ)
+g.lathe([(0, -.022), (.60, -.022), (.635, -.012), (.645, .010), (.632, .032), (.585, .040), (.565, .026), (0, .034)], 'enam', (.42, .085, .045), n=40, scale=.6, T=T_())
+g.lathe([(.555, .030), (.575, .042), (.592, .041), (.60, .034)], 'enam', (.80, .77, .70), n=40, scale=.5, T=T_())
+for k in range(4): a = k / 4 * math.pi; c_, s_ = math.cos(a), math.sin(a); g.tube([(-c_ * .53, .034, LZ - s_ * .53), (c_ * .53, .034, LZ + s_ * .53)], .020, 'enam', (.36, .07, .04), n=8, scale=.4)
+g.lathe([(0, .03), (.115, .03), (.12, .05), (.105, .066), (0, .07)], 'steel', IR, n=22, scale=.4, T=T_())
+for s in (-1, 1): g.tube([(s * .30 - .07, .035, LZ), (s * .30 - .07, .10, LZ), (s * .30, .125, LZ), (s * .30 + .07, .10, LZ), (s * .30 + .07, .035, LZ)], .016, 'steel', (.52, .47, .42), n=8, scale=.3)
+g.tube([(-.20, .055, -.03), (.20, .055, -.03)], .026, 'steel', DK, n=10, scale=.3); g.box((0, .035, .05), (.16, .03, .18), 'steel', DK, b=.008, scale=.4)
 if __name__ == '__main__':
     from export import geom, packgeo; s = reset(); w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND').inputs[0].default_value = (1, 1, 1, 1)
     M = {}
