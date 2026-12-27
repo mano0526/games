@@ -3005,7 +3005,7 @@ const RESULTSCENE={update(dt){},draw(c){const st3=window.front3&&front3(c,'stage
 function cardStats(c,p,x,y){rr(c,x-110,y,220,150,16);c.fillStyle='rgba(255,248,236,.95)';c.fill();c.lineWidth=4;c.strokeStyle=C.ink;c.stroke();
  txt(c,pname(p),x,y+24,{s:22});drawStar(c,x-58,y+58,15,0,C.gold,2.5);txt(c,'×'+p.stars,x-38,y+59,{s:26,a:'left',f:FD,w:400});drawCoin(c,x+28,y+58,11);txt(c,''+p.coins,x+44,y+59,{s:24,a:'left',f:FD,w:400});
  txt(c,`ミニゲーム ${p.mgCoins}`,x,y+92,{s:15,col:'#6d6280'});txt(c,`最大コイン ${p.maxCoins}`,x,y+112,{s:15,col:'#6d6280'});txt(c,`?マス ${p.haps}回`,x,y+132,{s:15,col:'#6d6280'})}
-async function resultsFlow(gid){for(const p of G.players)p.rsay=null;RS.t0=0;await fadeTo(1,.4);scene=RESULTSCENE;RS.mode='line';RS.hi=[];RS.card=false;RS.showStats=false;G.cur=-1;G.talk=-1;BGM.play('night');FX.parts=[];FX.floats=[];await fadeTo(0,.4);
+async function resultsFlow(gid){for(const p of G.players)p.rsay=null;RS.t0=0;await fadeTo(1,.4);scene=RESULTSCENE;RS.mode='line';RS.win=null;RS.hi=[];RS.card=false;RS.showStats=false;G.cur=-1;G.talk=-1;BGM.play('night');FX.parts=[];FX.floats=[];await fadeTo(0,.4);
  await say('おつかれさま！ それでは けっかを 発表するよ！');
  if(G.bonus){await say('まずは ボーナススターの 発表だ！');
   const bs=[{n:'ミニゲームスター',d:'ミニゲームで いちばん コインを かせいだ人',k:'mgCoins'},{n:'コインスター',d:'ゲーム中に いちばん 多く コインを 持っていた人',k:'maxCoins'},{n:'ハプニングスター',d:'?マスに いちばん 多く 止まった人',k:'haps'}];
@@ -3016,7 +3016,7 @@ async function resultsFlow(gid){for(const p of G.players)p.rsay=null;RS.t0=0;awa
    RS.hi=ws.map(p=>p.i);sfx('star');for(const p of ws)charVoice(p.ci);
    for(const p of ws){p.stars++;burst(250+p.i*260,380,24,[C.gold,'#fff'],{sh:'s',max:300,up:100})}await say(`${ws.map(pname).join('、')}！ スター1こ ゲット！`)}}
  RS.hi=[];await say('それでは…… 優勝は……！');sfx('drum');await wait(2.2);if(gid!==GAMEID)return;
- RS.mode='podium';const rk=ranking();const win=rk.filter(p=>p.rank===1);sfx('fanfare');for(const p of win)charVoice(p.ci);for(let k=0;k<4;k++)burst(rand(200,1080),rand(80,250),30,[C.gold,C.red,C.blue,C.green,'#fff'],{sh:'r',max:340,g:260,life:2});
+ const rk=ranking();const win=rk.filter(p=>p.rank===1);sfx('fanfare');for(const p of win)charVoice(p.ci);if(window.winShow)await winShow(win);if(gid!==GAMEID)return;RS.mode='podium';RS.t0=0;for(let k=0;k<4;k++)burst(rand(200,1080),rand(80,250),30,[C.gold,C.red,C.blue,C.green,'#fff'],{sh:'r',max:340,g:260,life:2});
  await say(`${win.map(pname).join('と')} の 優勝！ おめでとう！`);RS.showStats=true;if(window.recFinish){recFinish();if(RECO.last){await wait(1.6);RS.card=true;await say(RECO.last.t1>RECO.last.t0?'すごい！ 段が 上がったよ！':'きろくに のこしたよ。')}}
  await say('あそんでくれて ありがとう！ また あそぼうね！');if(gid!==GAMEID)return;await fadeTo(1,.5);goTitle()}
 
@@ -3265,14 +3265,14 @@ window.__kk={step,render(){mgHud();render();if(window.G3&&G3.ok)G3.end(1/60)},st
  runMG(key,mode,gs){const t=gs?{mode,groups:gs,players:mode==='1v1'?gs.flat():[0,1,2,3],colors:[C.blue,C.red]}:teamsFor(mode,0);return runMinigame(key,mode,t)},setBoard,get BD(){return BD.id}};
 requestAnimationFrame(frame);
 </script>
-<script src="party/mg.js?v=9"></script>
+<script src="party/mg.js?v=11"></script>
 <script src="party/rounds.js?v=3"></script>
 <script src="party/view.js?v=13"></script>
 <script src="party/boards.js?v=8"></script>
-<script src="party/show.js?v=2"></script>
+<script src="party/show.js?v=3"></script>
 <script src="party/talk.js?v=6"></script>
 <script src="party/audio.js?v=5"></script>
-<script src="party/ui.js?v=7"></script>
+<script src="party/ui.js?v=8"></script>
 <script src="party/rec.js?v=5"></script>
 <script src="party/scr.js?v=5"></script>
 
