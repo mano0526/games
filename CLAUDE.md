@@ -1110,6 +1110,9 @@
 - web/：core.js（決まりだけ。`Game`・状態 `S` は JSON・乱数は 種 `S.r`・操作は `act(席,[…])`）／cards・relics・potions・foes・events・events2（表）／fight・play（戦いの 画面と 演出）／stage・gl（描く）／screens・ui（ほかの画面）／room・link・voice（みんなで）／look.js（階層ごとの 光）。
 - オンライン：`np/kagari/`。部屋主が 操作の 順番を きめ、全員が 同じ計算をする。状態の 要約が ちがえば 渡し直す（`NETV`＝link.js。決まりや 表を 変えて 公開したら 上げる）。決まりの中で `Math.random` や 時刻を 使わない。
 - 試験（`cd kagari-src/test`）：`bal.mjs キャラ[+キャラ] 回数 種 acts=3`（強さ。目安 1人 約25%・2〜4人 約40〜60%）、`full.mjs キャラ 種 出力の頭`（本物のページで 登頂まで。体力は 減らない）、`input.mjs key|pad|touch 出力の頭`（本物の入力）、`net.mjs 人数 出力の頭 [relay]`（`LIVE=1`＝本番の Firebase。たまに）、`back.mjs 旅の数 種`（ぬけ・もどり）、`cls.mjs`（カードの class の ぶつかり）、`play.mjs 出力の頭 幅 高さ 手順.js`（s6 敵・s7 出来事・s8 部屋・s10 キャラ・s11 手札）。
+- 主は 各階2組（くじ）：一 ゴウサ（ため）・ボンボリ（仲間を呼ぶ）、二 ナガレ（札を汚す）・ツヅリ（とげ）、三 オボロ・ヒナタとツクヨ（`twin`＝片方が倒れると もう片方が `x`→`rg2` で 怒る）。目安は 倒れた割合 14〜26%（`bash test/boss.sh 50 種`、約30秒）。敵を 足す所：foes.js の `E`・`ENC` → `art/foes*.js` の 絵 → foeart.js の `Z` → bakepage.js・dexart.js の 一覧 → `bake.mjs parts 名前`・`bake.mjs dexart 名前`。**絵の中で 線や 塗りを 直に 書く時は 必ず `pt(g,名前,g=>…)` の 中で、その `g` を 使う**（外の `g` は 位置を 覚える だけの 物なので、焼きつけで 落ちる）。部品の名前は 焼く時の 姿（k・ch＝0）で 出る物だけ。
+- 主の間の 背景は `a2b`・`a3b`（main.js `bg_`。無ければ ふだんの 背景）。
+- 記憶のもれは `test/leak.mjs 周回`（数が 一定なら よい）。
 - まちがえた事：吹き出しの class `tp` が「型」カードの class `t`+`p` と ぶつかり、型カードだけ 字が 崩れていた（**短い名前を 足す前に `cls.mjs`**）。奥行きの絵を 光る材質で 描くと 全部の面が 照明に なり 14GB使って 落ちる（`emission_sampling='NONE'`）。
 - 縦持ちは 案内だけ（横持ち専用）。未確認：本物のGPUでの 1440p・毎秒60コマ、実機、耳で聞いた音、離れた回線どうし。ユーザーも まだ見ていない。
 
