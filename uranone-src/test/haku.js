@@ -1,0 +1,5 @@
+// 拍あそび：曲ごとの 位置（はね）・鳴る 音の 高さ・伴奏・見た目
+const N='C C# D D# E F F# G G# A A# B'.split(' '),nm=q=>q[0]==='♪'?N[+q.slice(1)%12]+(Math.floor(+q.slice(1)/12)-1):q;
+module.exports=async({U,shot})=>{for(const[song,n]of[['battle',4],['battle2',4],['boss2',4],['mid',4],['black2',4],['stamp',4]]){
+ const r=await U(async([song,n])=>{const{G,S,BT}=__u;G.modal=null;G.lock=1;G.autoR=1;S.S.name=song;S.S.log=[];const P=[0,.5,1,2].slice(0,n);const p=BT.rhythm(P.map(b=>({b,c:'#ffd87a'})),{title:'拍に 合わせて！'});await T.raw(.1);const R=BT.RH?.r;const at=R?R.N.map(q=>+q.at.toFixed(2)):0;for(let i=0;i<14;i++)await T.raw(.4);await p;return{at,log:S.S.log}},[song,n]);console.log(song,JSON.stringify(r.at),r.log.map(nm).join(' '))}
+ await U(async()=>{const{G,S,FL}=__u;S.S.name='';S.S.log=[];FL.rhythmW(6,[3,5,8,7,5,6],{bpm:76,title:'拍に 合わせて 弾く'});await T.raw(4.4)});await shot('1');console.log('弾く',(await U(async()=>{for(let i=0;i<30;i++)await T.raw(.4);return __u.S.S.log})).map(nm).join(' '),await U(()=>!!__u.S.S.vt))};
