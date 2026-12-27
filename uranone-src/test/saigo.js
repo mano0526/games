@@ -1,0 +1,2 @@
+// さいごの 一音の 登場：3人が 会話の 板に かくれないか・ボスの 頭が 切れないか
+module.exports=async({U,shot})=>{await U(async()=>{const{G,WO,FL}=__u;G.modal=null;G.lock=0;G.s=FL.fresh();Object.assign(G.s.f,{c1:1,back:1,c2:1,c3:1,c4:1,c5:1,mdwin:1});G.s.ch=5;G.s.party=['naru','hibiki','shizu'];await WO.enter('u6',500,434,'u',{});G.fade=0;await T.walk(500,418,20,{fight:0,stop:()=>!!__u.D});await T.until(()=>__u.D,60);await T.raw(1)});await shot('a');await U(async()=>{for(let i=0;i<9;i++){__u.K.press('a');await T.raw(.5)}});await shot('b')};

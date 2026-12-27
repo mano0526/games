@@ -1,0 +1,2 @@
+// 寝ている・つかれた 姿（rot）と 頭の上の 印が ずれていないか
+module.exports=async({U,shot})=>{await U(async()=>{const{G,WO,FL}=__u,R=WO.R;G.modal=null;G.s=FL.fresh();G.s.ch=1;G.s.party=['naru','hibiki','shizu'];await WO.enter('d2',300,290,'d',{});G.fade=0;G.lock=1;await T.raw(.2);R.party.forEach((a,i)=>{a.free=1;a.x=240+i*70;a.y=290;a.rot=1.57;a.fr=9});await T.raw(.3)});await shot('r');await U(async()=>{const R=__u.WO.R;R.party.forEach((a,i)=>{a.rot=0;a.fr=null;__u.WO.emo(a,'!?♪'[i],3)});await T.raw(.5)});await shot('e')};
