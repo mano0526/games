@@ -2,7 +2,7 @@
 // 同じ S に 同じ操作を 同じ順で わたせば どの端末でも 同じ結果に なる（くじは S.r の種だけを使う）
 import {C,V,ST,CH,val,cost,has} from './cards.js';import {E,ENC} from './foes.js';import {R} from './relics.js';import {PO} from './potions.js';import {EV} from './events.js';
 export const VER=1,ROWS=13,COLS=6,HANDMAX=10,EMBMAX=5;
-export const HPX=[0,1,1.85,2.65,3.4];
+export const HPX=[0,1,2.3,3.6,5];
 const TIMED=Object.keys(ST).filter(k=>ST[k].t),BAD=Object.keys(ST).filter(k=>ST[k].d);
 const J=x=>JSON.parse(JSON.stringify(x));
 export class Game{
@@ -35,7 +35,7 @@ export class Game{
   const enc=ENC[S.act];S.map={N,at:null,path:[],boss:this.pick('m',enc.b)[0],nm:0,ne:0,le:[],lk:[]};S.vote={};S.ph='map'}
  nexts(){const M=this.S.map;return M.at===null?Object.keys(M.N).map(Number).filter(k=>M.N[k].r===0):M.N[M.at].to}
  // ---- 操作の入口。だめなら false ----
- act(pid,a){const S=this.S,q=S.ps[pid];if(!q||!Array.isArray(a))return false;const m=this['a_'+a[0]];if(!m||!Object.hasOwn(Game.prototype,'a_'+a[0]))return false;if(q.ask.length&&!['ans','emote'].includes(a[0]))return false;return m.call(this,q,...a.slice(1))!==false}
+ act(pid,a){const S=this.S,q=S.ps[pid];if(!q||!Array.isArray(a))return false;const m=this['a_'+a[0]];if(!m||!Object.hasOwn(Game.prototype,'a_'+a[0]))return false;if(q.ask.length&&!['ans','emote'].includes(a[0]))return false;const ok=m.call(this,q,...a.slice(1))!==false;/* 番の途中で だれかが倒れて、のこり全員が 終わっている時 */if(ok&&S.ph==='fight'&&S.F&&!S.F.fin&&S.F.side==='p'&&this.live().length&&this.live().every(p=>p.end))this.tryEnd();return ok}
  a_go(q,k){const S=this.S;if(S.ph!=='map'||!this.nexts().includes(k))return false;S.vote[q.i]=k;this.e('vote',{i:q.i,n:k});this.voted()}
  voted(){const S=this.S;const L=S.ps.filter(p=>!p.gone);if(L.some(p=>S.vote[p.i]==null))return;const v=L.map(p=>S.vote[p.i]);const k=v.every(x=>x===v[0])?v[0]:this.pick('m',v);S.vote={};this.enter(k)}
  enter(k){const S=this.S,M=S.map,n=M.N[k];M.at=k;M.path.push(k);S.floor++;let kind=n.k;this.e('enter',{n:k,kind});
@@ -229,6 +229,8 @@ export class Game{
  a_evok(q){const S=this.S;if(S.ph!=='event'||S.eq.d[q.i].o==null)return false;this.ready(q)}
  hpl(q,n){q.hp=Math.max(1,q.hp-n);this.e('lose',{t:'p'+q.i,n})}
  a_emote(q,n){this.e('emote',{i:q.i,n:n|0})}
+ // もどった人・空いた席に ついた人（部屋主だけが送る）
+ a_back(q,name){if(!q.gone)return false;const S=this.S;q.gone=0;if(typeof name==='string'&&name)q.name=name.replace(/[<>&"'`]/g,'').slice(0,10);q.ask=[];if(q.hp<=0)q.hp=1;q.down=0;if(S.ph==='fight'){const p=S.F.pl[q.i];p.out=0;p.ask=null;p.st={};p.block=0;p.end=0;p.disc.push(...p.hand.splice(0));this.e('back',{i:q.i});if(S.F.side==='p'){p.e=q.en||3;p.cnt=p.na=p.kub=0;p.free=[];this.draw(p,5)}}else if(S.ph==='map')delete S.vote[q.i];else q.rdy=1}
  // 抜けた人・もどった人（部屋主だけが送る）
  a_gone(q){if(q.gone)return false;q.gone=1;const S=this.S;q.ask=[];if(S.ph==='fight'){const p=S.F.pl[q.i];p.ask=null;p.lim=null;p.out=1;p.end=1;this.e('fall',{i:q.i});if(!this.live().length){S.ph='over';this.e('over')}else{const k=this.live().length;this.tryEnd()}}else if(S.ph==='map'){delete S.vote[q.i];if(S.ps.some(p=>!p.gone))this.voted()}else if(S.ps.every(p=>p.rdy||p.gone))this.back()}
 }

@@ -1,7 +1,7 @@
 // 出来事 → 演出。1つずつ 秒を返し、その間は 次へ進まない。たまったら 早送り
 import {F,FIRE,WHITE,BLUE,GREEN,PURP,RED,GOLD,CC} from './fight.js';import {$,$$,el,ic,at,cardEl,pop,banner,toast,A} from './ui.js';import {C,ST as SX,CH} from './cards.js';import {E} from './foes.js';import {R} from './relics.js';import {PO} from './potions.js';import {ST as Z} from './stage.js';import {SET} from './save.js';import {FOES} from './foeart.js';
 const px=k=>{const[x,y]=Z.scr(...Z.mid(k));return[x*.75,y*.75]};const pan=k=>{const a=Z.act[k];return a?(a.x0-1280)/1600:0};const rnd=(a,b)=>a+Math.random()*(b-a);
-const chOf=t=>F.run.G.S.ps[+t.slice(1)].ch;const isMe=t=>t==='p'+F.run.me;
+const chOf=t=>t&&t[0]==='p'?F.run.G.S.ps[+t.slice(1)].ch:'';const isMe=t=>t==='p'+F.run.me;
 const num=(k,t,c)=>{const[x,y]=px(k);pop(x+rnd(-34,34),y+rnd(-50,0),t,c)};
 let word={};const wd=(k,t,c='wd')=>{const[x,y]=px(k);const n=(word[k]=(word[k]||0)+1);pop(x,y-110-((n-1)%4)*36,t,c,1000);setTimeout(()=>word[k]--,500)};
 const pp=(k,s)=>{const u=F.ub[k];if(!u)return;const b=$(s,u);if(b){b.classList.remove('pp');void b.offsetWidth;b.classList.add('pp')}};
@@ -48,12 +48,13 @@ const H={
  die(e){const k='e'+e.i,a=Z.act[k];delete F.d.e[e.i];F.hp();if(a){a.out=0;a.w=1;const[x,y]=Z.mid(k);const big=E[a.id].k;Z.burst(x,y,big?90:40,{jx:a.hw*1.4,jy:a.H_*.6,n:0,c:FIRE,v:500,s:22,g:-520,l:1.1});Z.burst(x,y,big?26:12,{jx:a.hw*1.2,jy:a.H_*.5,n:2,c:[.22,.16,.3],v:260,s:200,g:-90,add:0,l:1});Z.burst(x,y,big?40:16,{n:6,c:[.5,.4,.55],v:800,s:34,g:1700,add:0});if(big){Z.fl=[1,.9,.7,big>1?.8:.4];Z.shake(34*SET.shake);Z.stop=big>1?.22:.12;Z.slowT=big>1?1.1:.35}else Z.stop=.05;A.s(big?'dieb':'die',{p:pan(k)})}setTimeout(()=>{if(F.on&&F.run.G.S.F){F.placeFoes()}},260);return a&&E[a.id].k===2?1.3:.2},
  flee(e){const a=Z.act['e'+e.i];delete F.d.e[e.i];if(a){a.out=0;a.tx=2900;wd('e'+e.i,'逃げた！')}A.s('swing');F.hp();return .4},
  fall(e){const k='p'+e.i,a=Z.act[k],d=F.d.p[e.i];if(d){d.hp=0;d.down=1;d.st={};d.block=0}if(a){a.dn=1;a.an=null}Z.shake(22);Z.fl=[1,.2,.15,.35];A.s('fall');A.duck(.15,2);wd(k,'倒れた…');F.hp();if(F.run.G.S.ps.length>1&&e.i!==F.run.me)toast(`${F.run.G.S.ps[e.i].name}が 倒れた！ 起こすには 種火1つと エネルギー1が いります`);return .8},
+ back(e){const S=F.run.G.S;toast(`${S.ps[e.i].name}が もどってきました`);const a=Z.act['p'+e.i];if(a){a.a=1;a.dn=0}F.sync();F.refresh();return .2},
  aid(e){const a=Z.act['p'+e.j];if(a)a.dn=0;const[x,y]=Z.mid('p'+e.j);Z.burst(x,y+200,50,{jx:200,n:12,c:[2.4,1.2,.4],v:300,s:80,g:-900,l:.9});Z.ring(x,y+100,600,GOLD,.6);A.s('revive');banner('立ち上がれ！','','sm',1000);F.run.top();return .6},
  taunt(e){wd('p'+e.i,'こっちだ！');A.s('taunt');return .2},won(e){A.s('win'+(e.kind==='m'?'':'b'));F.run.G.S.ps.forEach(q=>{if(!q.gone)Z.play('p'+q.i,'win')});if(e.kind==='m')A.duck(.35,1.6);else A.duck(.1,3.6);return e.kind==='m'?.75:1.6},
- over(){Z.slowT=.8;A.m(null);return 1.5},win(){return 1},getc(e){if(e.i===F.run.me&&!F.on)A.s('getc');return 0},getr(e){if(e.i===F.run.me)A.s('getr');F.run.relics();return 0},rdy(){return 0},emote(e){F.run.emote&&F.run.emote(e);return 0}
+ over(){Z.slowT=.8;A.m(null);return 1.5},win(){return 1},getc(e){if(e.i===F.run.me&&!F.on)A.s('getc');return 0},getr(e){if(e.i===F.run.me)A.s('getr');F.run.relics();return 0},rdy(){return 0},emote(){return 0}
 };
 const hexc=h=>[1,3,5].map(i=>Math.pow(parseInt(h.slice(i,i+2),16)/255,1.8)*2.4+.05);
-F.push=function(L){this.dirty=1;if(!this.on){for(const e of L)if(H[e.k]&&['getr','getc','gold','emote','relic'].includes(e.k))H[e.k](e);return}this.q.push(...L)};
+F.push=function(L){L=L.filter(e=>e.k!=='emote'||(F.run.emote(e),0));this.dirty=1;if(!this.on){for(const e of L)if(H[e.k]&&['getr','getc','gold','emote','relic'].includes(e.k))H[e.k](e);return}this.q.push(...L)};
 F.play=function(dt){if(Z.slowT>0){Z.slowT-=dt;Z.slow=.3}else Z.slow=1;const n=this.q.length;const sp=(SET.spd||1)*(n>60?2.2:n>34?1.5:n>18?1.2:1);this.w-=dt*sp;let g=0;while(this.w<=0&&this.q.length&&g++<60){const e=this.q.shift();const f=H[e.k];let w=0;if(f)try{w=f(e)||0}catch(x){console.error('演出',e.k,x);if(window.__dbg)throw x}this.w=Math.max(this.w,0)+w;if(w>0)break}
  if(!this.q.length&&this.w<=0&&this.dirty){this.dirty=0;this.w=0;this.et=0;this.sync();this.refresh();this.run.idle&&this.run.idle()}};
 export {H};
