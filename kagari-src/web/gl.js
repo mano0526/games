@@ -54,7 +54,7 @@ const F_FIN=`#version 300 es
 precision highp float;in vec2 u;out vec4 o;uniform sampler2D t0,t1,tP;uniform float T,uB,uV,uHurt,uSat,uExp,uMix;uniform vec3 uLift,uGain;uniform vec2 uSh;${NO}
 void main(){vec2 q=u+uSh;vec3 c=texture(t0,q).rgb;c+=texture(t1,q).rgb*uB;if(uMix>0.)c=mix(c,texture(tP,u).rgb,uMix);c*=uExp;
  vec3 x=c;c=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,uSat);c=c*uGain+uLift*(1.-l)*(1.-l);c=mix(c,c*c*(3.-2.*c),.22);
- vec2 v=(u-.5)*vec2(1.12,1.);float vg=smoothstep(.30,.86,length(v));c*=1.-vg*uV;c=mix(c,vec3(.55,.03,.05),uHurt*smoothstep(.25,.75,length(v)));c+=(h2(u*vec2(1931.,1117.)+fract(T)*37.)-.5)*.018;o=vec4(c,1.);}`;
+ vec2 v=(u-.5)*vec2(1.12,1.);float vg=smoothstep(.30,.86,length(v));c*=1.-vg*uV;c=mix(c,vec3(.55,.03,.05),min(uHurt,1.)*.62*smoothstep(.42,.92,length(v)));c+=(h2(u*vec2(1931.,1117.)+fract(T)*37.)-.5)*.018;o=vec4(c,1.);}`;
 export class GL{
  constructor(cv){this.cv=cv;const g=this.g=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});if(!g)throw Error('この端末では 絵を出せません（WebGL2）');this.hf=!!(g.getExtension('EXT_color_buffer_float')||g.getExtension('EXT_color_buffer_half_float'));g.getExtension('OES_texture_float_linear');this.P={};for(const[n,v,f]of[['bg',VS,F_BG],['a',V_A,F_A],['ac',VS,F_AC],['p',V_P,F_P],['fl',VS,F_FL],['dn',VS,F_DN],['up',VS,F_UP],['fin',VS,F_FIN]])this.P[n]=this.prog(v,f);
   this.q=g.createVertexArray();g.bindVertexArray(this.q);const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
