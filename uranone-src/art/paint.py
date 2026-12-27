@@ -111,10 +111,10 @@ class Room:
         if wall: s.wall.append([int(v) for v in wall])
     def w_(s,*r): s.wall.append([int(v) for v in r])
     def light(s,x,y,r,c,i=1.,f=0): s.li.append([int(x),int(y),int(r),c,i,f])
-    def night(s,out):   # 夜の 床と 光だけ（物は 昼と 同じ）
-        Image.fromarray(s.b.rgba()).save(f'{out}/{s.n}_n.png',optimize=True); G=s.b.g.copy()
+    def night(s,out,x='_n'):   # 夜の 床と 光だけ（物は 昼と 同じ）
+        Image.fromarray(s.b.rgba()).save(f'{out}/{s.n}{x}.png',optimize=True); G=s.b.g.copy()
         for by,l,bb,t in s.o: m=l.r>=0; G[m]=0; G+=l.g*m[...,None]
-        Image.fromarray(np.clip(G,0,255).astype(np.uint8)).save(f'{out}/{s.n}_n_g.png',optimize=True)
+        Image.fromarray(np.clip(G,0,255).astype(np.uint8)).save(f'{out}/{s.n}{x}_g.png',optimize=True)
     def save(s,out,**ex):
         import json,os
         os.makedirs(out,exist_ok=True); Image.fromarray(s.b.rgba()).save(f'{out}/{s.n}.png',optimize=True); J=dict(w=s.w,h=s.h,wall=s.wall,light=s.li,obj=[],**ex)
