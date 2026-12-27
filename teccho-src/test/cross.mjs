@@ -1,0 +1,4 @@
+// 舟屋の入り江：まん中（x=0）を どの道で 渡ったかと、海に 落ちた 数。 cross.mjs 試合数 種
+import {Game} from '../web/game.js';import fs from 'fs';const [,,N=3,seed=1]=process.argv;let s=+seed*7919+13;Math.random=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};const g=new Game(JSON.parse(fs.readFileSync((process.env.TC||'/home/user/games/teccho')+'/funa.json')));let sea=0,kl=0;const at={};g.ev=(k,e)=>{if(k==='kill'){kl++;if(e.e.y<-.4)sea++;const a=e.e.y>2?'2階':e.e.z<-6?'市場':e.e.z>9?'沖':e.e.z>3?'中':'北の舟屋';at[a]=(at[a]||0)+1}};const C={'市場':0,'渡り廊下':0,'板橋':0,'浮き桟橋':0};
+for(let i=0;i<+N;i++){g.start({n:2,mode:i%2?'zone':'kill',lv:2,time:180,lim:0,demo:1,law:{hr:1,sp:0}});const L=new Map();for(let q=0;q<183*60&&g.st!=='over';q++){g.step(1/60);for(const m of g.men){const o=L.get(m);if(m.alive&&o&&o*m.x<0&&Math.abs(o-m.x)<1)C[m.z<-5?'市場':m.y>2?'渡り廊下':m.z<8?'板橋':'浮き桟橋']++;L.set(m,m.alive?m.x:0)}}}
+console.log('渡った',JSON.stringify(C),'倒れた',kl,'海に 落ちた',sea,'場所',JSON.stringify(at));

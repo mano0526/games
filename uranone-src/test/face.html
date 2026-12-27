@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#8fa0b8"><script type=module>
+import{head,EX}from'../web/face.js';import*as P from'../web/people.js';
+const q=new URLSearchParams(location.search),who=(q.get('w')||'NARU,HIBIKI,SHIZU').split(','),ex=(q.get('x')||'n').split(','),s=+(q.get('s')||.6),W=620*s,H=800*s,col=+(q.get('c')||6);
+const L=[];for(const w of who)for(const e of ex)L.push([w,e]);const c=document.createElement('canvas');c.width=W*Math.min(col,L.length);c.height=H*Math.ceil(L.length/col);document.body.append(c);const g=c.getContext('2d');
+L.forEach(([w,e],i)=>{g.save();g.beginPath();g.rect(W*(i%col),H*(i/col|0),W,H);g.clip();g.translate(W*(i%col)+W/2,H*(i/col|0)+330*s);g.scale(s,s);try{head(g,P[w],e,+(q.get('t')||.5),q.get('k')?+q.get('k'):null)}catch(z){document.title='ERR '+z.stack}g.restore()});if(!document.title)document.title='ok'
+</script>

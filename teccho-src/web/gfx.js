@@ -2,7 +2,7 @@
 import * as T from 'three';import {MeshoptDecoder} from 'meshoptimizer/decoder';
 import * as G from './glsl.js';import * as P from './post.js';import {HARB} from './phys.js';
 // 場所ごとの ファイル：形の名前・光の絵・空・月夜が あるか・月夜の形
-const MF={0:['world','','',1,'night','_n'],1:['dock','_d','_d',1,'dock_n','_dn'],2:['hall','_h','_d',0],3:['yard','_y','_y',1,'yard_n','_yn'],4:['metro','_m','_d',0],5:['quarry','_q','_y',1,'quarry_n','_qn'],6:['slope','_s','',1,'slope_n','_sn']};
+const MF={0:['world','','',1,'night','_n'],1:['dock','_d','_d',1,'dock_n','_dn'],2:['hall','_h','_d',0],3:['yard','_y','_y',1,'yard_n','_yn'],4:['metro','_m','_d',0],5:['quarry','_q','_y',1,'quarry_n','_qn'],6:['slope','_s','',1,'slope_n','_sn'],7:['pier','_p','',0],8:['funa','_f','',0]};
 export const QS=[ // 0軽い 1ふつう 2高い 3最高
  {n:'軽い',tex:.25,ptex:.25,sh:2048,lsh:512,ao:0,ssr:0,vol:8,volS:4,scale:.6,sky:2,lm:2,env:128,low:1,pom:0},
  {n:'ふつう',tex:.5,ptex:.5,sh:4096,lsh:512,ao:1,ssr:1,vol:12,volS:3,scale:.8,sky:2,lm:2,env:256,low:1,pom:1},
@@ -10,7 +10,7 @@ export const QS=[ // 0軽い 1ふつう 2高い 3最高
  {n:'最高',tex:1,ptex:1,sh:8192,lsh:1024,ao:1,ssr:1,vol:28,volS:2,scale:1.25,sky:1,lm:1,env:512,low:0,pom:1}];
 const DIM={cobblestone_floor_08:2,broken_brick_wall:1.8,worn_brick_wall:2,concrete_floor_damaged_01:5,gravel_floor_02:2};
 // 形の データ：ちぢめた物（.gz）を 読む。ほどけない 古いブラウザーは 元のまま
-const FV='?v=30'; // 形の版：形を 作り直したら 上げる（古い 控えと まざらないように）
+const FV='?v=32'; // 形の版：形を 作り直したら 上げる（古い 控えと まざらないように）
 async function binf(p){if(window.DecompressionStream)try{const r=await fetch(p+'.bin.gz'+FV);if(r.ok){const u=new Uint8Array(await r.arrayBuffer());if(u[0]!==31||u[1]!==139)return u.buffer;return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}}catch(e){console.warn('gz',e)}const r=await fetch(p+'.bin'+FV);if(!r.ok)throw Error(p);return r.arrayBuffer()}
 export class Gfx{
  constructor(cv,q,base){this.cv=cv;this.qi=q;this.q=QS[q];this.base=base;const r=this.r=new T.WebGLRenderer({canvas:cv,antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'high-performance'});r.autoClear=false;r.outputColorSpace=T.LinearSRGBColorSpace;r.sortObjects=true;r.setPixelRatio(1);this.gl=r.getContext();this.gl.getExtension('EXT_color_buffer_float');this.gl.getExtension('OES_texture_float_linear');this.aniso=Math.min(8,r.capabilities.getMaxAnisotropy());
@@ -45,7 +45,7 @@ export class Gfx{
  // 形を 読む
  geos(W,bin){const geo=this.geo;const C={f3:[Float32Array,3,0],f2:[Float32Array,2,0],i16:[Int16Array,4,1],u8:[Uint8Array,4,1],u16:[Uint16Array,2,1]};
   for(const m of W.mesh){const g=new T.BufferGeometry();const dec=(o,l,n,st,mode,f)=>{const t=new Uint8Array(n*st);MeshoptDecoder.decodeGltfBuffer(t,n,st,bin.subarray(o,o+l),mode,f);return t};for(const k in m.a){if(k==='bkn')continue;const [o,l,st,f,ty]=m.a[k],[A,c,nz]=C[ty];const u=dec(o,l,m.n,st,'ATTRIBUTES',f);const a=new A(u.buffer);const at=new T.BufferAttribute(a,c,k!=='si'&&!!nz);if(k==='si')at.gpuType=T.IntType;g.setAttribute(k,at)}
-   g.setIndex(new T.BufferAttribute(new Uint32Array(dec(m.i[0],m.i[1],m.i[2],4,'TRIANGLES','NONE').buffer),1));this.bs(g);if(geo[m.name]){let i=2;while(geo[m.name+'~'+i])i++;geo[m.name+'~'+i]=g}else geo[m.name]=g;m.g=g}}
+   g.setIndex(new T.BufferAttribute(new Uint32Array(dec(m.i[0],m.i[1],m.i[2],4,'TRIANGLES','NONE').buffer),1));if(/^corr_/.test(m.name)&&!(W.cfg&&W.cfg.rs)){/* 屋根の 裏の 波板を 5cm 下げる：表と 3.5cmしか 離れておらず、波の 山と 谷が 交差して 点々の 縞が 出ていた（形を 作り直した 場所は cfg.rs＝1） */const p=g.attributes.pos.array,n=g.attributes.nor.array,w=n.length/(p.length/3);for(let i=0;i<p.length/3;i++)if(n[i*w+1]<-11000)p[i*3+1]-=.05}this.bs(g);if(geo[m.name]){let i=2;while(geo[m.name+'~'+i])i++;geo[m.name+'~'+i]=g}else geo[m.name]=g;m.g=g}}
  // 粗い形（頂点は 共用、三角の ならびだけ 別）：geo[名前].lo=[中くらい, 粗い]。読めなければ 元の形のまま
  async lods(){this.bo=new Set();try{const J=await(await fetch(this.base+'lod.json'+FV)).json(),b=new Uint8Array(await binf(this.base+'lod'));for(const n in J){const g=this.geo[n];if(!g)continue;g.lo=J[n].map(([o,l,c])=>{const t=new Uint8Array(c*4);MeshoptDecoder.decodeGltfBuffer(t,c,4,b.subarray(o,o+l),'TRIANGLES','NONE');const q=new T.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(new T.BufferAttribute(new Uint32Array(t.buffer),1));q.boundingSphere=g.boundingSphere;q.boundingBox=g.boundingBox;return q})}}catch(e){console.warn('粗い形',e)}}
  // 兵士ごとに、画面での 大きさで 形を えらぶ。画面の 外なら 本体は 描かない（影は 描く）
@@ -85,7 +85,7 @@ export class Gfx{
   // 空と海
   const sk=new T.Mesh(this.boxG(400),this.mat(G.VS_POS,G.FS_SKY,{tSky:{value:this.tx.sky},uSkyM:{value:15.75},uSkyS:{value:this.W.sky},uSkyV:{value:.5}},{},{side:T.BackSide,depthWrite:false}));sk.renderOrder=90;sk.frustumCulled=false;this.sky=sk;this.st.add(sk);
   const wt=(x0,z0,x1,z1,y,d,n=1)=>{const g=new T.BufferGeometry();const P=[],I=[];for(let j=0;j<=n;j++)for(let i=0;i<=n;i++)P.push(x0+(x1-x0)*i/n,y,z0+(z1-z0)*j/n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i;I.push(a,a+n+1,a+1,a+1,a+n+1,a+n+2)}g.setAttribute('pos',new T.BufferAttribute(new Float32Array(P),3));g.setIndex(I);this.bs(g);const m=new T.Mesh(g,this.mat(G.VS_POS,G.FS_SEA,{},d,{side:T.DoubleSide}));m.renderOrder=80;this.st.add(m);return m};
-  const C=this.C;this.sea=wt(...C.sea,C.map==='dock'?{DOCK:1}:{});this.td=C.tide?wt(...[C.tide[0],C.tide[2],C.tide[1],C.tide[3]],0,{TIDE:1}):null;if(this.td){this.td.visible=false;this.td.frustumCulled=false}}
+  const C=this.C;this.sea=wt(...(C.seav?[...C.seav,C.sea[4]]:C.sea),C.map==='dock'?{DOCK:1}:{});this.td=C.tide?wt(...[C.tide[0],C.tide[2],C.tide[1],C.tide[3]],0,{TIDE:1}):null;if(this.td){this.td.visible=false;this.td.frustumCulled=false}}
  boxG(s){const b=new T.BoxGeometry(s,s,s),g=new T.BufferGeometry();g.setAttribute('pos',b.attributes.position);g.setIndex(b.index);this.bs(g);return g}
  dt(w,h,cmp){const d=new T.DepthTexture(w,h,T.UnsignedIntType);if(cmp){d.compareFunction=T.LessEqualCompare;d.minFilter=d.magFilter=T.LinearFilter}return d}
  bakeLights(){const r=this.r,U=this.U,q=this.q;
