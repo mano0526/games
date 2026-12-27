@@ -2,7 +2,7 @@
 // と、場所（四角）へ 入る口の 数。使い方：TC=置き場 R=はなす広さ PNG=絵の頭 node routes.mjs [戦場,…] [x0,x1,z0,z1,y0,y1]
 import fs from 'fs';import {Phys,Nav} from '../web/phys.js';
 const R=+(process.env.R||2.4);
-for(const mp of(process.argv[2]||'world,dock,yard,metro,quarry,slope,pier').split(',')){const J=JSON.parse(fs.readFileSync((process.env.TC||'/home/user/games/teccho')+`/${mp}.json`)),ph=new Phys(J.col,J.ramp,J.cfg&&J.cfg.map?J.cfg:null),nav=new Nav(ph),N=nav.N,C=ph.C;
+for(const mp of(process.argv[2]||'world,dock,yard,metro,quarry,slope,pier,funa').split(',')){const J=JSON.parse(fs.readFileSync((process.env.TC||'/home/user/games/teccho')+`/${mp}.json`)),ph=new Phys(J.col,J.ramp,J.cfg&&J.cfg.map?J.cfg:null),nav=new Nav(ph),N=nav.N,C=ph.C;
  const inS=(n,L)=>L.some(r=>n.x>r[0]-1&&n.x<r[1]+1&&n.z>r[2]-1&&n.z<r[3]+1&&Math.abs(n.y-(r[4]||0))<1.2),ok=n=>n.ok&&!n.out,A=N.filter(n=>ok(n)&&inS(n,C.sp[0])),Bs=new Set(N.filter(n=>ok(n)&&inS(n,C.sp[1])).map(n=>n.i)),As=new Set(A.map(n=>n.i)),seen=new Set(),out=[],PT=[];let base=0;
  for(let i=0;i<14;i++){const D=new Float64Array(N.length).fill(1e9),P=new Int32Array(N.length).fill(-1),bk=[[]];for(const a of A)if(!seen.has(a.i)){D[a.i]=0;bk[0].push(a.i)}let end=-1;
   for(let b=0;b<bk.length&&end<0;b++)for(const u of bk[b]||[]){if((D[u]*4|0)!==b)continue;if(Bs.has(u)){end=u;break}for(const [e,d] of N[u].e){if(seen.has(e))continue;const w=D[u]+d;if(w<D[e]-1e-9){D[e]=w;P[e]=u;const k=w*4|0;(bk[k]=bk[k]||[]).push(e)}}}
