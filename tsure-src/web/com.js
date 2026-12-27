@@ -6,7 +6,7 @@ export class Com{
  constructor(sim,i,lv=1,seed=1){this.s=sim;this.i=i;this.L=LV[lv];this.lv=lv;this.n=0;this.w=0;this.rs=seed*7919+i*104729|1;this.stuck=0;this.jp=0;this.bd=0}
  r(){this.rs=Math.imul(this.rs^this.rs>>>15,2246822519)+0x9E3779B9|0;let t=this.rs^this.rs>>>13;return (t>>>0)/4294967296}
  // いちばん 近い 道順（高さが 近い物を 大事に）
- find(){const p=this.s.P[this.i],R=this.s.W.L.route;let b=0,s=1e9;R.forEach((n,i)=>{const q=this.pos(n),d=len(q[0]-p.x,(q[1]-p.y)*2.2,q[2]-p.z);if(d<s){s=d;b=i}});return b}
+ find(){const p=this.s.P[this.i],R=this.s.W.L.route;let b=0,s=1e9;const T=this.s.t;R.forEach((n,i)=>{if(this.ban&&this.ban[i]>T)return;const q=this.pos(n),d=len(q[0]-p.x,(q[1]-p.y)*2.2,q[2]-p.z);if(d<s){s=d;b=i}});/* もどり道の とちゅうなら、もう すぎた所へ もどらない */for(let k=0;k<6;k++){const n=R[b],m=R[n.nx];if(!n.alt||n.k||n.mv!=null||!m||m.mv!=null||Math.abs(m.p[1]-p.y)>1.1)break;const ax=m.p[0]-n.p[0],az=m.p[2]-n.p[2],L2=ax*ax+az*az||1,u=((p.x-n.p[0])*ax+(p.z-n.p[2])*az)/L2;if(u<.04)break;b=n.nx}return b}
  pos(n){if(n.mv!=null){const m=this.s.ms[n.mv],o=this.s.W.M[n.mv].off;if(o){const t=rotV(m.q,0,o,0,[0,0,0]);return [m.x+t[0],m.y+t[1],m.z+t[2]]}return [m.x,m.y,m.z]}return n.p}
  // 回る 梁：いま その むきに のびているか（0〜1）
  arm(j,ux,uz){const m=this.s.ms[j],M=this.s.W.M[j],t=rotV(m.q,1,0,0,[0,0,0]);const a=Math.abs(t[0]*ux+t[2]*uz);return M.arm===2?Math.max(a,Math.abs(t[2]*ux-t[0]*uz)):a}
@@ -24,6 +24,8 @@ export class Com{
   if(p.st==='hang'){o.x=-p.wx;o.z=-p.wz;o.b=B.grab|(p.hold>8+L.wait*.4&&p.hold%12<3?B.jump:0);return o}
   if(p.st==='mant'){o.x=-p.wx;o.z=-p.wz;return o}
   if(p.st==='climb'){o.x=-p.wx;o.z=-p.wz;o.b=B.grab;return o}
+  // 下の 段に おりた 仲間が、鎖で 動けない：しばらく 待っても だめなら、こちらから おりる
+  const lw=near.find(q=>q.gr&&q.y<p.y-1.8&&(q.ten>.15||len(q.x-p.x,q.y-p.y,q.z-p.z)>s.o.len*.86));this.dw=p.gr&&lw?(this.dw||0)+1:Math.max(0,(this.dw||0)-2);if(this.dw>280){this.jn=200}if(this.jn>0){this.jn--;const q=near.reduce((a,b)=>b.y<a.y?b:a,near[0]);if(q&&q.y<p.y-1){const e=len(q.x-p.x,q.z-p.z);const w=e<.5;o.x=w?p.x/(len(p.x,p.z)||1):(q.x-p.x)/e;o.z=w?p.z/(len(p.x,p.z)||1):(q.z-p.z)/e;o.b=0;this.lost=1;return o}this.jn=0;this.dw=0;this.lost=1;return o}
   let n=R[this.n],q=this.pos(n);let dx=q[0]-p.x,dz=q[2]-p.z,dy=q[1]-p.y,d=len(dx,dz);
   // ついた？
   if(p.gr&&d<(n.pl?.5:.75)&&Math.abs(dy)<.8&&n.k!=='hook'&&n.k!=='climb'){const last=R[this.n].nx<0;
@@ -44,7 +46,7 @@ export class Com{
   if(p.gr&&s.W.wind.length)for(const w of s.W.wind){if(w.up)continue;const X=p.x+ux*2.5,Z=p.z+uz*2.5;if((p.x<w.a[0]||p.x>w.b[0]||p.z<w.a[2]||p.z>w.b[2])&&(X<w.a[0]||X>w.b[0]||Z<w.a[2]||Z>w.b[2])||p.y<w.a[1]||p.y>w.b[1])continue;const f=windF(w,s.t/HZ),nx=windNext(w,s.t/HZ);if(f>0||nx<(this.lv?.9:.25)){if(!(p.gm>=0&&s.W.M[p.gm].k==='crumb')){o.x=o.z=0;o.b=B.grab;return o}}}
   // 氷の すべり台：流れにのって、はしで とぶ
   // 動く床：来るまで ふちで 待つ
-  if(n.mv!=null&&p.gm!==n.mv){const m=s.ms[n.mv],M=s.W.M[n.mv];if((M.k==='mv'||M.k==='osc')&&(d>(M.k==='osc'?3.3:3.4)||dy>1.15||dy<-1.6)&&p.gr){if(this.edge(p,ux,uz,.5)){o.x=o.z=0;return o}o.x*=.45;o.z*=.45}if(M.k==='crumb'&&m.s>(M.dl||46)+Math.max(0,s.P.length-2)*26-44&&p.gr&&this.edge(p,ux,uz,.6)){o.x=o.z=0;return o}if(M.k==='gate'&&m.a<.9&&p.gr&&this.edge(p,ux,uz,.6)){o.x=o.z=0;return o}}
+  if(n.mv!=null&&p.gm!==n.mv){const m=s.ms[n.mv],M=s.W.M[n.mv];if((M.k==='mv'||M.k==='osc')&&(d>(M.k==='osc'?3.3:3.6)||dy>1.15||dy<-1.6)&&p.gr){if(this.edge(p,ux,uz,.5)){o.x=o.z=0;if((this.mvw=(this.mvw||0)+1)%420===0)this.aim=null;return o}o.x*=.45;o.z*=.45}if(M.k==='crumb'&&m.s>(M.dl||46)+Math.max(0,s.P.length-2)*26-44&&p.gr&&this.edge(p,ux,uz,.6)){o.x=o.z=0;return o}if(M.k==='gate'&&m.a<.9&&p.gr&&this.edge(p,ux,uz,.6)){o.x=o.z=0;return o}}
   if(p.gm>=0&&(s.W.M[p.gm].k==='mv'||s.W.M[p.gm].k==='osc')&&n.mv!==p.gm&&p.gr&&(dy>1.1||d>(3.95))){const c=this.pos({mv:p.gm});o.x=(c[0]-p.x);o.z=(c[2]-p.z);const e=len(o.x,o.z);if(e<.3){o.x=o.z=0}else{o.x/=e;o.z/=e;o.b=0}return o}
   if(n.k==='lift'){// ふき上げる 風：とびこんで、高く なったら 次へ
    const m=R[n.nx],t=this.pos(m);const high=p.y>t[1]+.7;if(high){this.n=n.nx;this.lf=70}else{const e=p.gr&&this.edge(p,ux,uz,.45);if(e&&near.some(q=>!q.gr&&q.y<p.y-.5)){o.x=o.z=0;return o}if(!p.gr&&d<.8){o.x*=d;o.z*=d}if(e)o.b|=B.jump;o.b|=p.gr?0:B.jump;if(!p.gr&&!p.wnd&&p.y<q[1]-6)this.lost=1;return o}}
@@ -63,6 +65,10 @@ export class Com{
   else{if(this.jp-->0)o.b|=B.jump;if(dy>.6||p.y<q[1]-.2)o.b|=B.grab;if(d<.4){o.x*=.2;o.z*=.2}if(p.y<q[1]-4)this.lost=1}
   // ずっと 先へ 行けない：風を よぶ
   if(this.n!==this.ln&&(this.mxn==null||R[this.n].pg>this.mxn)){this.mxn=R[this.n].pg;this.lt=s.t}this.ln=this.n;if(s.t-(this.lt||0)>60*22&&!s.quiet&&!this.human){o.b|=B.home;if(s.t-this.lt>60*22+100){this.lt=s.t;this.mxn=null}}
+  // 仲間と 引っぱり合って 進まない：番号の 大きい方が ゆずって、そばへ よる
+  const tg=near.find(q=>q.i<p.i&&q.gr&&p.gr&&Math.abs(q.y-p.y)<1.2&&len(q.x-p.x,q.z-p.z)>s.o.len*.72);this.tw=tg&&len(p.vx,p.vz)<.8?(this.tw||0)+1:Math.max(0,(this.tw||0)-1);if(this.tw>100){this.tw=0;this.yl=70}if(this.yl>0){this.yl--;const q=s.P[p.i-1];if(q&&p.gr&&len(q.x-p.x,q.z-p.z)>1&&!this.edge(p,(q.x-p.x)/len(q.x-p.x,q.z-p.z),(q.z-p.z)/len(q.x-p.x,q.z-p.z),.5)){const e=len(q.x-p.x,q.z-p.z);o.x=(q.x-p.x)/e;o.z=(q.z-p.z)/e;o.b=B.run;return o}this.yl=0;this.lost=1}
+  // 目あてが とどかない 高さの まま：その 目あては しばらく やめて、ほかの 道を さがす
+  if(p.gr&&dy>1.5&&n.k!=='climb'&&n.k!=='hook'&&n.k!=='lift'&&n.mv==null&&p.gm<0){if((this.no=(this.no||0)+1)>260){this.no=0;(this.ban=this.ban||{})[this.n]=s.t+1500;this.lost=1}}else if(dy<1)this.no=0;
   // 進まない時
   this.stuck=(len(p.vx,p.vz)<.4&&(o.x||o.z)&&p.gr)?this.stuck+1:0;if(this.stuck>50){o.b|=B.jump;if(this.stuck>75){this.stuck=0;this.lost=1}}
   return o}

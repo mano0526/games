@@ -23,7 +23,7 @@ export function z2(M){const R=M.R,P=(t,r,y)=>M.at(t,r,y);M.zone.push({n:'めぐ�
  fl('flA',629,48.8);st(642.5,50.3);
  // ---- 棚1：2人の 踏み板で 橋が 上がる
  shelf(661,50.3,{});{const a=P(654,13.4,50.36),b=P(668,12.6,50.36);M.plate.push({p:a,r:.75},{p:b,r:.75});const i=M.plate.length-2;M.node(P(663,13,50.3),{pl:[i,i+1]});const e=P(688,12.9,50.35);M.mv({k:'gate',piece:[{m:'bmB',s:[1.06,1,1.1]}],p:[e[0],e[1]-3.6,e[2]],q:qy(688),to:[0,3.6,0],T:1.1,T2:2.4,by:[i,i+1],need:2,lock:9,tag:'bridge'},{})}
- {const n=M.last-1;catchL([690],45.4,672.5,13.05,50.3,n)}
+ {const n=M.last-1;catchL([690],45.4,670,13.05,50.3,n)}
  fl('flA',713,50.8);const n2=M.last;
  // ---- 回る 梁：先が 来たら とびのり、まん中を 通って、むこうへ
  const beam=(th,r,y,T,o={})=>{M.mv({k:'rot',piece:[{m:'bmA'},...(o.x?[{m:'bmA',oq:qy(90),o:[0,-.005,0]}]:[])],p:P(th,r,y),q:qy(th),T,ph:o.ph||0,arm:o.x?2:1},{});M.put('hub',P(th,r,y-.17),0,{nc:1});for(const x of[-.25,.25]){const a=th*D;M.put('armA',[Math.sin(a)*(r+.5)+Math.cos(a)*x,y-2.1,Math.cos(a)*(r+.5)-Math.sin(a)*x],th,{nc:1,s:1.2})}};
