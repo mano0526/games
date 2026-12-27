@@ -1,4 +1,4 @@
-# BO=1 ぬしの夜・VOL=共通の音量
+# NI=1 夜通し7回目の 雷雲の大群・BO=1 ぬしの夜・VOL=共通の音量
 # 混戦の 音を 計算で まぜて 測る（実時間で 待たない）：mixs.py 荒れ% 場所 秒 [大事な音の正規表現]。割れないか（山）・大事な音が ほかの音と 曲に 埋もれないか（その音の 一番 出ている 高さで、ほかより 何dB 大きいか。マイナス＝埋もれる）
 import sys, re, json, base64, collections, numpy as np; from shot import *
 pc, st, sec = int(sys.argv[1]), sys.argv[2], int(sys.argv[3]); KEY = sys.argv[4] if len(sys.argv) > 4 and sys.argv[4][0] != '-' else r'^(v(?!10$)\d+|bite|futa|rear|gurgle|bell|deliver|near|hurtb|down|sos|revive|dash)$'
@@ -11,7 +11,7 @@ with sync_playwright() as p:
     else:
         ev = g.evaluate("""async([pc,sec])=>{const m=await import('./salvage/src/com.js'),d=await import('./salvage/src/diff.js'),{SND}=await import('./salvage/src/audio.js');{let r=12345;Math.random=()=>(r=r*16807%2147483647)/2147483647}__sv.V.render=()=>{};__sv.PICK.lv=d.hz(pc);__sv.start(0,%s);const L=[],P=SND.play.bind(SND);let T=-20,on=0;SND.play=(k,p,v=1,a=0)=>{if(on)L.push([T,k,p?[...p]:null,v,a,{...SND.lis},SND.heat||0])};
           __sv.bot=(S,c)=>{const s=S.P[S.me??0],I=m.think(S,s,1/60)||{};if(I.at){const q=Math.atan2(I.at[0]-s.p.x,I.at[2]-s.p.z);c.yaw+=Math.atan2(Math.sin(q-c.yaw),Math.cos(q-c.yaw))*.12}const f=[Math.sin(c.yaw),Math.cos(c.yaw)];return{...I,mx:-((I.mx||0)*f[1]-(I.mz||0)*f[0]),mz:(I.mx||0)*f[0]+(I.mz||0)*f[1]}};
-          for(let i=0;i<(20+sec)*60;i++){on=i>=1200;T=(i-1200)/60;for(const q of __sv.sim.P)q.hp=Math.max(q.hp,50);__sv.step(1/60)}return L}""".replace('__sv.start(0,%s)', 'BO' in __import__('os').environ and "__sv.start(0,3)" or '__sv.start(0,1)'), [pc, sec])
+          for(let i=0;i<(20+sec)*60;i++){on=i>=1200;T=(i-1200)/60;for(const q of __sv.sim.P)q.hp=Math.max(q.hp,50);__sv.step(1/60)}return L}""".replace('__sv.start(0,%s)', 'BO' in __import__('os').environ and "__sv.start(0,3)" or '__sv.start(0,1)' + (";{const S=__sv.sim;S.o.end=1;S.wave=5;S.modW=()=>{S.sm2=3;return 1};S.phase='rest';S.pt=5;S.nx=0}" if 'NI' in __import__('os').environ else '')), [pc, sec])
         EV and json.dump(ev, open(EV, 'w'))
     cnt = collections.Counter(x[1] for x in ev); print('鳴らした 数', len(ev), dict(cnt.most_common(40)))
     q = b.new_context().new_page(); q.on('pageerror', lambda x: e.append(str(x))); q.route('**/blank.html', lambda r: r.fulfill(body='<!DOCTYPE html><title>x</title><script type="importmap">{"imports":{"three":"/salvage/src/three.module.js"}}</script>', content_type='text/html')); base = g.url.split('/salvage.html')[0]

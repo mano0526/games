@@ -32,7 +32,10 @@ for a,f,g in[(0,170,.7),(.10,205,.6),(.20,240,.6),(.33,92,1.6)]:
 put('wall',x);
 t=T(.6);put('wallx',lo(nz(len(t)),1500)*np.exp(-t*8)+np.sin(swf(.6,lambda t:120*np.exp(-t*4)+38))*np.exp(-t*6))
 t=T(.5);put('stake',lo(nz(len(t)),1800)*np.exp(-t*60)+np.sin(swf(.5,lambda t:260*np.exp(-t*14)+60))*np.exp(-t*11)+np.sin(2*np.pi*410*t)*np.exp(-t*26)*.3)
-t=T(2.);put('hisen',lo(nz(len(t)),700)*(.6+.4*lo(nz(len(t)),6)/.02*0+.4*np.sin(2*np.pi*5*t)**2)*env(t,.08,1.9)+hi(nz(len(t)),900)*(R.random(len(t))>.9988)*6*env(t,.05,1.2))
+# 火の帯：ぼうっと ゆれる 燃える音＋ときどき はぜる。前は とびとびの はぜる音だけが 大きく、そろえた 結果 本体が ほぼ 聞こえなかった（−28dB）
+t=T(2.);Q=np.random.default_rng(5);x=lo(Q.standard_normal(len(t)),620);x=x/np.abs(x).max()*(.62+.38*np.sin(2*np.pi*3.1*t+np.sin(2*np.pi*1.3*t)*2))+.35*bp(Q.standard_normal(len(t)),300,1500)/3
+for a in np.sort(Q.random(13))*1.7:n=int(a*SR);q=T(.05);x[n:n+len(q)]+=bp(Q.standard_normal(len(q)),500,2600)*np.exp(-q*130)*(.35+.4*Q.random())
+put('hisen',np.tanh(x*2.4)*np.minimum(1,t/.12)*np.minimum(1,(2-t)/.5))
 def brass(f,L,b=1400,a=.05,d=1.4):t=T(L);p=sum(saw(2*np.pi*f*(1+x)*t+x*99) for x in(-.004,0,.0045));return svf(p,f*1.5+b*env(t,a,d*1.4),.9)*env(t,a,d)
 def mixat(L,P):
     x=np.zeros(int(L*SR))

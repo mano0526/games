@@ -1,11 +1,11 @@
 // オンラインの 試合：ホストの端末だけが 体力・撃破・得点・時間を 決める。自分の動きと 銃は 自分の端末で すぐ動く。
 // 画面も 通信の方法も 知らない（send(相手,文,速い?) だけ 使う）ので、node だけで 試せる
 import {cl,mix} from './phys.js';import {atts} from './feat.js';import {Man,WP,ALL,ORD,kit3,rpmE} from './game.js';import {GR} from './gear.js';import {BW,BH} from './range.js';import {Tags,Siege} from './modes.js';import {hero,UG} from './hero.js';
-export const NETV=19;
+export const NETV=21;
 const wrap=a=>{while(a>Math.PI)a-=6.2831853;while(a<-Math.PI)a+=6.2831853;return a};const R2=v=>Math.round(v*100)/100,R3=v=>Math.round(v*1000)/1000;const num=(v,d=0,m=1e4)=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<=m?v:d;const vec=(a,m=200)=>Array.isArray(a)&&a.length>=3&&a.slice(0,3).every(v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<=m)?a.slice(0,3):null;
 export const clean=(s,n=10)=>String(s??'').replace(/[<>&"'`\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g,'').trim().slice(0,n);
 // 姿を 数の列に
-const row=m=>[m.nid,m.ls||0,Math.round(m.x*100),Math.round(m.y*100),Math.round(m.z*100),Math.round(m.vx*20),Math.round(m.vz*20),Math.round(wrap(m.yaw)*2000),Math.round(m.pitch*2000),(m.alive?1:0)|(m.crouch?2:0)|(m.sprint?4:0)|(m.air?8:0)|(m.adsK>.5||m.in.ads&&m.rl<=0?16:0)|(m.rl>0?32:0)|(m.gh?64:0)|(m.gT>0?128:0)|(m.mlT>.04?256:0)|(m.li?512:0)|(m.vault?1024:0)|(m.ldr?32768:0)|(m.in.fire?2048:0)|(m.sl>0?4096:0)|(m.inv>0?8192:0)|(m.gh&&m.gh.k!=='f'?16384:0),ALL.indexOf(m.w),Math.ceil(m.hp),Math.round((m.blind||0)*10)];
+const row=m=>[m.nid,m.ls||0,Math.round(m.x*100),Math.round(m.y*100),Math.round(m.z*100),Math.round(m.vx*20),Math.round(m.vz*20),Math.round(wrap(m.yaw)*2000),Math.round(m.pitch*2000),(m.alive?1:0)|(m.crouch?2:0)|(m.sprint?4:0)|(m.air?8:0)|(m.adsK>.5||m.in.ads&&m.rl<=0?16:0)|(m.rl>0?32:0)|(m.gh?64:0)|(m.gT>0?128:0)|(m.mlT>.04?256:0)|(m.li?512:0)|(m.vault?1024:0)|(m.ldr?32768:0)|(m.in.fire?2048:0)|(m.sl>0?4096:0)|(m.inv>0?8192:0)|(m.gh&&m.gh.k!=='f'?16384:0)|(m.tlt>.5?65536:m.tlt<-.5?131072:0),ALL.indexOf(m.w),Math.ceil(m.hp),Math.round((m.blind||0)*10)];
 class Track{ // 届いた姿を ためて、少し前の 時刻を なめらかに 見せる
  constructor(d){this.L=[];this.off=null;this.d=d}
  clear(){this.L=[]}
@@ -16,7 +16,7 @@ function pose(G,m,q,dt){ // 列を 人に あてはめる。はじまりの 瞬�
  const {a,b,u,ex}=q;const far=Math.hypot(a[2]-b[2],a[4]-b[4])>300||a[1]!==b[1];const k=far?0:u;const lp=i=>a[i]+(b[i]-a[i])*k;const f=(k>.5?b:a)[9],p=m.nf||0;m.nf=f;
  m.vx=lp(5)/20;m.vz=lp(6)/20;m.x=lp(2)/100+m.vx*ex;m.y=lp(3)/100;m.z=lp(4)/100+m.vz*ex;m.yaw=a[7]/2000+wrap((b[7]-a[7])/2000)*k;m.pitch=lp(8)/2000;
  m.crouch=!!(f&2);m.cr+=((m.crouch?1:0)-m.cr)*(1-Math.exp(-14*dt));m.sprint=!!(f&4);m.air=!!(f&8);m.in.ads=f&16?1:0;m.in.fire=f&2048?1:0;m.li=f&512?1:0;m.vault=f&1024?{}:null;m.ldr=f&32768?{}:null;m.sl=f&4096?.3:0;const w=ALL[a[10]]||'ar';if(w!==m.w){m.w=w;if(!m.am[w])m.am[w]={m:0,r:0};G.ev('switch',{m,w})}const W=G.wp(m);
- m.adsK=cl(m.adsK+(f&16?dt:-dt*1.25)/W.adsT);const on=n=>f&n&&!(p&n);if(on(32)){m.rl=m.rd=w==='sg'?1:W.rel;G.ev('reload',{m,shell:w==='sg'?1:0,emp:0})}else if(f&32){m.rl-=dt;if(m.rl<.02){m.rl=w==='sg'?.5:.02;if(w==='sg')G.ev('shell',{m})}}else m.rl=0;
+ m.adsK=cl(m.adsK+(f&16?dt:-dt*1.25)/W.adsT);m.tlt+=((f&65536?1:f&131072?-1:0)-m.tlt)*(1-Math.exp(-13*dt));const on=n=>f&n&&!(p&n);if(on(32)){m.rl=m.rd=w==='sg'?1:W.rel;G.ev('reload',{m,shell:w==='sg'?1:0,emp:0})}else if(f&32){m.rl-=dt;if(m.rl<.02){m.rl=w==='sg'?.5:.02;if(w==='sg')G.ev('shell',{m})}}else m.rl=0;
  if(f&64){const kk=f&16384?m.spk:'f';if(!m.gh){m.gh={k:kk,t:0};G.ev('pin',{m,k:kk})}else m.gh.t+=dt}else m.gh=null;if(on(128)){m.gT=.44;G.ev('swing',{m})}else m.gT=f&128?Math.max(.05,m.gT-dt):0;if(on(256)){m.mlT=.58;G.ev('swing',{m,ml:1})}else m.mlT=f&256?Math.max(.05,m.mlT-dt):0;
  if(on(4096))G.ev('slide',{m});if(on(1024))G.ev('vault',{m});else if(on(8)&&!m.vault)G.ev('jump',{m});if(p&8&&!(f&8)&&!m.vault)G.ev('land',{m,v:3});m.wd=G.deep(m);G.foot(m,dt)}
 // ホストから みんなへ 知らせる 出来事と、その中身
@@ -93,7 +93,7 @@ export class NetGame{
   if(k==='b'){const m=G.me,p=vec([d[2],d[3],d[4]]);if(p&&m.alive&&d[1]===m.ls){[m.x,m.y,m.z]=p;m.vx=m.vy=m.vz=0}return}
   if(k==='e'){const n=d[1],e=this.tk(n,this.dec(d[2])),me=G.me;if((n==='zone'&&!e.z)||(['work','plant','defuse','blow','open'].includes(n)&&!e.s))return;
    if(n==='hurt'){if(!e.e)return;if(e.e===me){me.hp=Math.max(0,me.hp-e.d);me.lastHit=G.t;me.lastBy=e.by}if(e.by===me&&!e.kill&&!e.boom)return}
-   else if(['skill','ult','raise','found','trapd','wbrk','ulok','rvgo','noeff','down'].includes(n)){if(!G.sk||!(e.m||e.e||n==='wbrk'))return;const S=G.sk;if(e.sl)e.s=e.sl;if(e.g){e.f=e.g;delete e.g;if(n==='trapd'||n==='wbrk')S.F=S.F.filter(f=>f.id!==e.f.id||f.bx)}if(n==='skill'&&e.k==='dash'){const m=e.m;m.dsX=-Math.sin(m.yaw);m.dsZ=-Math.cos(m.yaw)}if(n==='ult')S.ultC(e);if(n==='down'){if(!e.by||!e.e.alive)return;S.lie(e.e,e.by,null)}if(n==='raise'){const m=e.m;m.dn=0;m.rvK=0;m.rvB=null;m.hp=Math.max(m.hp,45);m.dm_=0}if(n==='rvgo')e.m.rvB=e.by;if(n==='found')S.show(e.m,2.5);if(n==='trapd'&&e.f){S.show(e.m,e.f.w==='naru'?3:2);if(e.f.w==='stake')e.m.snT=2}}
+   else if(['skill','ult','raise','found','trapd','wbrk','ulok','rvgo','noeff','down'].includes(n)){if(!G.sk||!(e.m||e.e||n==='wbrk'))return;const S=G.sk;if(e.sl)e.s=e.sl;if(e.g){e.f=e.g;delete e.g;if(n==='trapd'||n==='wbrk')S.F=S.F.filter(f=>f.id!==e.f.id||f.bx)}if(n==='skill'&&e.k==='dash'){const m=e.m;m.dsX=-Math.sin(m.yaw);m.dsZ=-Math.cos(m.yaw)}if(n==='ult')S.ultC(e);if(n==='down'){if(!e.by||!e.e.alive)return;S.lie(e.e,e.by,null)}if(n==='raise'){const m=e.m;m.dn=0;m.rvK=0;m.rvB=null;m.hp=Math.max(m.hp,45);m.dm_=0}if(n==='rvgo')e.m.rvB=e.by;if(n==='found')S.show(e.m,3);if(n==='trapd'&&e.f){S.show(e.m,e.f.w==='naru'?4:2);if(e.f.w==='stake')e.m.snT=2}}
    else if(n==='kill'){if(!e.e)return;e.e.dn=0;e.e.alive=false;e.e.hp=0;e.e.resT=1.6;e.e.want=0;e.e.d++;e.e.streak=0;e.e.vx=e.e.vz=0;if(e.by&&e.by!==e.e){e.by.k++;e.by.streak++;if(e.head)e.by.hs++;if(G.arms&&e.by===me&&e.lad===me.lad&&me.am[me.w]&&!me.knife)me.am[me.w].m=G.wp(me).mag}}
    else if(n==='ladder'){e.m.lad=e.lad;if(e.m===me)me.ladSet()}else if(n==='steal'){if(e.e)e.e.lad=Math.max(0,e.e.lad-1)}
    else if(n==='throw'){G.nd.L.push({...e.g,by:e.m,age:0})}else if(n==='pop'){const g=G.nd.L.find(g=>g.id===e.g.id);e.g.by=g&&g.by;e.g.team=g&&g.team;G.nd.L=G.nd.L.filter(q=>q!==g);G.nd.pop(e.g);return}

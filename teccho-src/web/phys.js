@@ -22,7 +22,7 @@ export class Phys{
  loc(b,x,z){const dx=x-b.x,dz=z-b.z;return [dx*b.c-dz*b.s,dx*b.s+dz*b.c]} // 世界 → 箱の向き
  rampY(x,z,m=0){let h=-9;for(const r of this.R){const dx=x-r.ax,dz=z-r.az;const t=dx*r.dx+dz*r.dz,s=Math.abs(-dx*r.dz+dz*r.dx);if(s<r.w+m&&t>-.05&&t<r.l+.25)h=Math.max(h,r.ay+(r.by-r.ay)*cl(t/r.l))}return h}
  ramps(x,z){const o=[];for(const r of this.R){const dx=x-r.ax,dz=z-r.az;const t=dx*r.dx+dz*r.dz,s=Math.abs(-dx*r.dz+dz*r.dx);if(s<r.w&&t>-.05&&t<r.l+.25)o.push(r.ay+(r.by-r.ay)*cl(t/r.l))}return o}
- inSea(x,z){const s=this.C.sea;return x>s[0]&&z>s[1]&&x<s[2]&&z<s[3]}
+ inSea(x,z){const s=this.C.sea,i=this.C.inl;/* inl＝入り江（岸の 中へ 入りこむ 海） */return x>s[0]&&z>s[1]&&x<s[2]&&z<s[3]||!!i&&x>i[0]&&z>i[1]&&x<i[2]&&z<i[3]}
  ground(x,z,y,r=.22,st=.45){let h=this.inSea(x,z)?-9:0;for(const b of this.near(x,z)){if(!b.on||b.hi>y+st||b.hi<=h)continue;const [u,w]=this.loc(b,x,z);if(Math.abs(u)<b.hx+r&&Math.abs(w)<b.hz+r)h=b.hi}for(const q of this.ramps(x,z))if(q<=y+st+.1&&q>h)h=q;return h}
  // 動かす：o={x,y,z}, r=半径, h=身長。押し戻して 当たった物を返す
  push(o,r,h,st=.45){let hit=null;for(let it=0;it<3;it++){let any=0;for(const b of this.near(o.x,o.z)){if(!b.on||b.hi<=o.y+st||b.lo>=o.y+h-.12)continue;/* 頭が すこし 触れただけの 天井は 横へ 押さない（前は これで 壁の むこうへ 抜けた） */const [u,w]=this.loc(b,o.x,o.z);const cu=cl(u,-b.hx,b.hx),cw=cl(w,-b.hz,b.hz);let du=u-cu,dw=w-cw;let d=Math.hypot(du,dw);if(d>=r)continue;let nu,nw,p;if(d>1e-5){nu=du/d;nw=dw/d;p=r-d}else{const a=b.hx-Math.abs(u),c=b.hz-Math.abs(w);if(a<c){nu=Math.sign(u)||1;nw=0;p=a+r}else{nu=0;nw=Math.sign(w)||1;p=c+r}}

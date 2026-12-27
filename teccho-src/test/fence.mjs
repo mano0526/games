@@ -1,6 +1,6 @@
 // しきり（人数で せまくなった時の 壁）：外へ 出られないか・「見えない壁」に なっていないか・取り残されないか
 // 使い方：node fence.mjs [world,dock,yard,quarry,slope]
-import fs from 'fs';import {Game} from '../web/game.js';const mps=(process.argv[2]||'world,dock,yard,quarry,slope,pier').split(',');let ng=0;const ok=(n,v,x='')=>{if(!v)ng++;console.log(v?'○':'×',n,x)};const D=1/60;
+import fs from 'fs';import {Game} from '../web/game.js';const mps=(process.argv[2]||'world,dock,yard,quarry,slope,pier,funa').split(',');let ng=0;const ok=(n,v,x='')=>{if(!v)ng++;console.log(v?'○':'×',n,x)};const D=1/60;
 for(const mp of mps){const G=new Game(JSON.parse(fs.readFileSync((process.env.TC||'/home/user/games/teccho')+`/${mp}.json`)));G.ev=()=>{};const ph=G.ph;
  for(const n of[1,2,3]){G.start({n,mode:'kill',lv:0,time:900,lim:0,law:{}});if(!G.ar)continue;const A=G.ar,N=G.nav.N;
   const inn=N.filter(q=>!q.out&&q.ok),iso=N.filter(q=>q.ok&&q.out&&q.x>A[0]+.5&&q.x<A[1]-.5&&q.z>A[2]+.5&&q.z<A[3]-.5);

@@ -185,13 +185,29 @@ void main(){vec3 V=normalize(cameraPosition-vP);float dist=length(cameraPosition
  s.ind=lift(vP+Ng*.05,s.ind);
  #endif
  vec3 es;vec3 c=light(s,es);o0=sane(vec4(c,1.));o1=vec4(oct(N)*.5+.5,ro,clamp(lum(es),0.,1.)*step(ro,.5));}`;
-export const VS_SKIN=/*glsl*/`precision highp float;uniform mat4 viewMatrix,projectionMatrix;uniform vec4 uB[NB*3];uniform vec2 uVf;in vec3 pos;in vec3 nor;in uvec4 si;in vec4 sw;in vec4 pd;out vec3 vP,vN,vR;flat out int vI;out float vAo;
-void main(){vec4 a=vec4(0.),b=vec4(0.),c=vec4(0.);for(int i=0;i<4;i++){int k=int(si[i])*3;a+=uB[k]*sw[i];b+=uB[k+1]*sw[i];c+=uB[k+2]*sw[i];}vec4 p=vec4(pos,1.);vP=vec3(dot(a,p),dot(b,p),dot(c,p));vN=vec3(dot(a.xyz,nor),dot(b.xyz,nor),dot(c.xyz,nor));vR=pos;vI=int(pd.x*255.+.5);vAo=pd.y;vec4 v=viewMatrix*vec4(vP,1.);
+export const VS_SKIN=/*glsl*/`precision highp float;uniform mat4 viewMatrix,projectionMatrix;uniform vec4 uB[NB*3];uniform vec2 uVf;in vec3 pos;in vec3 nor;in uvec4 si;in vec4 sw;
+#ifdef TXB
+in vec2 uv;out vec2 vUv;uniform float uHs;
+#else
+in vec4 pd;
+#endif
+out vec3 vP,vN,vR;flat out int vI;out float vAo;
+void main(){vec4 a=vec4(0.),b=vec4(0.),c=vec4(0.);for(int i=0;i<4;i++){int k=int(si[i])*3;a+=uB[k]*sw[i];b+=uB[k+1]*sw[i];c+=uB[k+2]*sw[i];}
+#ifdef TXB
+vec4 p=vec4(pos*uHs,1.);vUv=uv;vI=5;vAo=1.;
+#else
+vec4 p=vec4(pos,1.);vI=int(pd.x*255.+.5);vAo=pd.y;
+#endif
+vP=vec3(dot(a,p),dot(b,p),dot(c,p));vN=vec3(dot(a.xyz,nor),dot(b.xyz,nor),dot(c.xyz,nor));vR=p.xyz;vec4 v=viewMatrix*vec4(vP,1.);
 #ifdef VM
 v.xy*=uVf.x;
 #endif
 gl_Position=projectionMatrix*v;}`;
-export const FS_SKIN=COMMON+/*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vR;flat in int vI;in float vAo;uniform sampler2D tCl,tKn,tLe;uniform vec3 uCam[4];uniform vec4 uPc[13];uniform float uGm,uHit;uniform vec3 uRm;
+export const FS_SKIN=COMMON+/*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vR;flat in int vI;in float vAo;uniform sampler2D tCl,tKn,tLe;
+#ifdef TXB
+in vec2 vUv;uniform sampler2D tHc,tHn;
+#endif
+uniform vec3 uCam[4];uniform vec4 uPc[13];uniform float uGm,uHit;uniform vec3 uRm;
 vec3 tri(sampler2D t,vec3 p,vec3 n,float s,out vec3 dn){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec3 a=texture(t,p.zy*s).rgb,b=texture(t,p.xz*s).rgb,c=texture(t,p.xy*s).rgb;vec3 r=a*w.x+b*w.y+c*w.z;dn=vec3(0.,a.g-.5,a.r-.5)*w.x+vec3(b.r-.5,0.,b.g-.5)*w.y+vec3(c.r-.5,c.g-.5,0.)*w.z;return r;}
 void main(){vec3 V=normalize(cameraPosition-vP),Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec4 pc=uPc[vI];vec3 alb=pc.rgb;float ro=pc.a,me=0.,tr=0.;vec3 N=Ng,dn=vec3(0.);mat3 T=cot(Ng,vP,vR.xy);
  bool cm=vI==0||vI==10||vI==4;bool ny=vI==1||vI==2;
@@ -200,6 +216,10 @@ void main(){vec3 V=normalize(cameraPosition-vP),Ng=normalize(vN);if(!gl_FrontFac
  if(cm||ny||vI==6||vI==8){vec3 t=vI==8?tri(tKn,vR,rn,9.,dn):vI==6?tri(tLe,vR,rn,7.,dn):tri(tCl,vR,rn,ny?6.:5.,dn);alb*=clamp(1.+(t.b-.5)*(vI==6?4.:11.)+(vn3(vR*31.)-.5)*.22,.45,1.6);float f=smoothstep(7.,1.5,length(cameraPosition-vP));vec3 g=dn.x*dFdx(vR.x)*0.+vec3(0.);
   // 布目：静止時の座標の向きを 今の向きへ
   vec3 px=dFdx(vP),py=dFdy(vP),rx=dFdx(vR),ry=dFdy(vR);float a=dot(rx,rx),b=dot(rx,ry),c=dot(ry,ry),d=max(a*c-b*b,1e-16);vec2 e=vec2(dot(dn,rx),dot(dn,ry));vec2 k=vec2(c*e.x-b*e.y,a*e.y-b*e.x)/d;N=normalize(Ng+(px*k.x+py*k.y)*(vI==6?4.:vI==8?11.:7.)*f);}
+ 
+#ifdef TXB
+{vec3 q=texture(tHc,vUv).rgb,h=texture(tHn,vUv).rgb;alb=pow(q,vec3(2.2));ro=clamp(h.b,.25,1.);vec2 e=h.rg*2.-1.;mat3 U=cot(Ng,vP,vUv);N=normalize(U*vec3(e.x,-e.y,sqrt(max(1.-dot(e,e),.05))));}
+#endif
  if(vI==6){float c1=vn3(vR*46.),c2=vn3(vR*150.);alb*=mix(.55,1.35,c1)*mix(.8,1.15,c2);ro=mix(.82,.97,c2);}
  if(vI==11){ro=.06;}
  if(vI==9){ro=.08;}
