@@ -18,7 +18,7 @@ export const AIM={
  zn:['陣地を 2回 おさえる',(m)=>m.cap>=2,m=>`${m.cap}/2`]};
 const pk=(r,a)=>a[Math.floor(r()*a.length)];
 // 3番ぶん：1番＝いつもの きまりで 短く／2番＝場所を とり合う／3番＝変わった きまり
-export function plan(day){const r=rng(day*7919);for(let i=0;i<5;i++)r();const ms=FL.filter(m=>m!==6||day>=20261228);for(let i=ms.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[ms[i],ms[j]]=[ms[j],ms[i]]}const L=[];
+export function plan(day){const r=rng(day*7919);for(let i=0;i<5;i++)r();const ms=[0,1,3,4,5,6,7].filter(m=>(m!==6||day>=20261228)&&(m!==7||day>=20261230))/* 前の日の 中身が かわらないように、ならびは ここで 決める */;for(let i=ms.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[ms[i],ms[j]]=[ms[j],ms[i]]}const L=[];
  for(let i=0;i<3;i++){const map=ms[i],F=FLD[map],mode=[()=>pk(r,['kill','kill','tag','ffa']),()=>pk(r,['zone','hill','flag','bomb']),()=>pk(r,['kill','kill','duel','arms','ffa'])][i](),mx=Math.min(F.max,4);
   const p=i<2||mode==='duel'||mode==='arms'?(i===1&&r()<.35?pk(r,[1,7]):0):pk(r,[2,3,4,5,6,7,8,9]),law=p?PRES[p][1]:{};
   const n=mode==='ffa'?4:mode==='duel'?pk(r,[1,2]):mode==='flag'?2:mode==='bomb'?3:mode==='arms'?2:Math.min(mx,1+Math.floor(r()*3)+(i===0&&r()<.5?0:0));

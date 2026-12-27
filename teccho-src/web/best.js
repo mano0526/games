@@ -1,5 +1,5 @@
 // この試合の 一番：ずっと 直前10秒を 書きとめておき、いちばん 良い撃破の 場面だけを 残す（画面なし）
-const KEY=['x','y','z','vx','vy','vz','yaw','pitch','crouch','sprint','sl','mlT','gT','rl','rd','w','air','alive','adsK','li','cr'];
+const KEY=['x','y','z','vx','vy','vz','yaw','pitch','crouch','sprint','sl','mlT','gT','rl','rd','w','air','alive','adsK','li','cr','tlt'];
 const NUM=8;// ここまでは 間を なめらかに つなぐ
 export class Best{
  constructor(){this.reset()}
