@@ -39,14 +39,21 @@ export function panel(k){const S=192,c=new OffscreenCanvas(S*2,S*2),g=c.getConte
  washi(g,R,k==='slim'?'#1a1424':'#1e1728',11,S,S,.6);g.save();g.clip(R);const q=g.createRadialGradient(S/2,S/2,30,S/2,S/2,S*.75);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=q;g.fillRect(0,0,S,S);g.restore();gold(g,R,k==='slim'?2.2:4,undefined,[0,0,S,S]);
  if(k!=='slim'){g.strokeStyle=al('#e8b860',.35);g.lineWidth=1.2;g.stroke(rr(14,14,164,164,6));for(let i=0;i<4;i++){g.save();g.translate(S/2,S/2);g.rotate(i*Math.PI/2);g.translate(-S/2,-S/2);const P=new Path2D('M4 4 L44 4 C38 11 29 10 23 15 C17 19 19 29 11 37 L4 44 Z');const m=g.createLinearGradient(0,0,40,40);m.addColorStop(0,'#fff0b8');m.addColorStop(.45,'#c88c3c');m.addColorStop(1,'#6a3c18');g.fillStyle=m;g.fill(P);g.strokeStyle='rgba(20,8,16,.8)';g.lineWidth=1.3;g.stroke(P);g.fillStyle='#5a3214';g.fill(ell(12,12,2.6,2.6));g.restore()}}return c}
 // 地図の巻物（たてに長い 和紙）
-export function scroll(){const W=1100,H=1500,c=new OffscreenCanvas(W,H),g=c.getContext('2d');const r=rng(8);const P=[];for(let i=0;i<=40;i++)P.push([26+r()*9,20+i*(H-40)/40]);for(let i=40;i>=0;i--)P.push([W-26-r()*9,20+i*(H-40)/40]);const Q=path(P);
- g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=24;g.fillStyle='#c8a878';g.fill(Q);g.restore();washi(g,Q,'#d0b488',21,W,H,5,1);g.save();g.clip(Q);
- g.filter='blur(30px)';for(let i=0;i<30;i++){const e=r()<.6;g.fillStyle=al(r()<.6?'#6a4028':'#f0dcb0',.12+r()*.16);g.fill(ell(e?(r()<.5?r()*110:W-r()*110):r()*W,r()*H,60+r()*100,40+r()*120))}g.filter='none';
- // すみ絵の塔と 石段
- g.globalAlpha=.22;for(let k=0;k<7;k++){const y=1420-k*205,w=430-k*34;g.fillStyle='#3a2230';g.beginPath();g.moveTo(W/2-w,y);g.quadraticCurveTo(W/2-w*.8,y-26,W/2-w*.72,y-52);g.lineTo(W/2+w*.72,y-52);g.quadraticCurveTo(W/2+w*.8,y-26,W/2+w,y);g.quadraticCurveTo(W/2,y-22,W/2-w,y);g.fill();g.globalAlpha=.22}g.globalAlpha=1;
- g.filter='blur(18px)';for(let i=0;i<16;i++){g.fillStyle=al('#ead2a4',.5);g.fill(ell(r()*W,r()*H,170+r()*160,16+r()*16))}g.filter='none';
- const q=g.createLinearGradient(0,0,W,0);q.addColorStop(0,'rgba(60,24,12,.5)');q.addColorStop(.09,'rgba(60,24,12,0)');q.addColorStop(.91,'rgba(60,24,12,0)');q.addColorStop(1,'rgba(60,24,12,.5)');g.fillStyle=q;g.fillRect(0,0,W,H);g.restore();
- for(let i=0;i<18;i++){g.save();g.globalCompositeOperation='destination-out';const s=r()<.5;g.fill(ell(s?30:W-30,r()*H,4+r()*10,2+r()*5));g.restore()}return c}
+export function scroll(){const W=1100,H=2050,c=new OffscreenCanvas(W,H),g=c.getContext('2d');const r=rng(8);const P=[];for(let i=0;i<=54;i++)P.push([24+r()*11,20+i*(H-40)/54]);for(let i=54;i>=0;i--)P.push([W-24-r()*11,20+i*(H-40)/54]);const Q=path(P);
+ g.save();g.shadowColor='#000c';g.shadowBlur=22;g.fillStyle='#d8bd8c';g.fill(Q);g.restore();g.save();g.clip(Q);
+ // 紙：筆の払いを 重ねて、のっぺりさせない
+ for(let i=0;i<520;i++){const x=r()*W,y=r()*H,l=80+r()*240;line(g,[[x,y],[x+l*.5,y+(r()-.5)*26],[x+l,y+(r()-.5)*34]],16+r()*46,al(['#e8d2a4','#c8a874','#dcc08c','#b89460'][i%4],.10+r()*.14),{a:.1,b:.05})}
+ for(const s of[0,1]){const q=g.createLinearGradient(s?W:0,0,s?W-190:190,0);q.addColorStop(0,'rgba(74,34,14,.75)');q.addColorStop(1,'rgba(74,34,14,0)');g.fillStyle=q;g.fillRect(0,0,W,H)}
+ for(let i=0;i<9;i++){const x=r()*W,y=r()*H,R=40+r()*90;g.save();g.globalAlpha=.10;g.strokeStyle='#6a3a1c';g.lineWidth=7;g.stroke(ell(x,y,R,R*.94));g.restore()}
+ // 塔の 見取り図（墨）：外の壁・石の目・窓・階の床
+ const I=a=>al('#5a3018',a),L=(p,w,a,o)=>line(g,p,w,I(a),{a:.35,b:.2,...o});const xl=y=>104+(1-y/H)*34,xr=y=>W-104-(1-y/H)*34;
+ for(const f of[xl,xr]){const s=f===xl?-1:1;const p=[];for(let y=150;y<=H-40;y+=95)p.push([f(y)+(r()-.5)*5,y]);L(p,7,.62,{a:.8,b:.9});L(p.map(([x,y])=>[x+s*38,y]),4.5,.5,{a:.8,b:.9});for(let y=170,k=0;y<H-60;y+=34+r()*10,k++){L([[f(y),y],[f(y)+s*38,y+(r()-.5)*5]],3.2,.46);if(k%2)L([[f(y)+s*19,y],[f(y)+s*20,y+32]],2.6,.38)}}
+ for(let y=420,k=0;y<H-120;y+=330,k++){const p=[];for(let i=0;i<=9;i++)p.push([xl(y)+(xr(y)-xl(y))*i/9,y+Math.sin(i*1.7+k)*4+(r()-.5)*3]);L(p,4,.30,{a:.6,b:.6});L(p.map(([x,q])=>[x,q+13]),2.4,.22,{a:.6,b:.6});for(let i=0;i<34;i++){const x=xl(y)+8+r()*(xr(y)-xl(y)-16);if(r()<.6)L([[x,y+15],[x-9,y+27+r()*9]],2,.20)}
+  for(const s of[0,1]){const x=s?xr(y)-62:xl(y)+62,Y=y-150;L([[x-20,Y+44],[x-20,Y],[x,Y-26],[x+20,Y],[x+20,Y+44],[x-20,Y+44]],3.4,.34,{a:1,b:1});L([[x,Y-22],[x,Y+44]],2.2,.28);L([[x-18,Y+12],[x+18,Y+12]],2.2,.28);for(let i=0;i<4;i++)L([[x-16+i*9,Y+40],[x-20+i*10,Y+16]],1.8,.16)}}
+ // てっぺん：のこぎり形の 胸壁と 旗、足もと：岩
+ {const p=[];const y=150,a=xl(y)-44,b=xr(y)+44,n=9;for(let i=0;i<n;i++){const x=a+(b-a)*i/n,w=(b-a)/n;p.push([x,y-(i%2?0:44),1],[x+w,y-(i%2?0:44),1])}line(g,p,6,I(.55),{a:1,b:1});L([[a,y+18],[b,y+18]],5,.5,{a:1,b:1});for(const x of[a+20,b-20]){L([[x,y-44],[x,y-132]],5,.6,{a:1,b:1});g.fillStyle='rgba(150,40,26,.62)';g.fill(path([[x,y-130],[x+44,y-118],[x+34,y-104],[x+50,y-92],[x,y-88]]))}}
+ for(let i=0;i<22;i++){const x=60+i*47,h=18+r()*34;L([[x-26,H-34],[x-14,H-34-h],[x+10,H-40-h],[x+28,H-34]],4,.42)}
+ g.restore();line(g,P.map(p=>p),5,'#3a1a0c',{closed:true});return c}
 // 篝の籠
 export function kago(){const c=new OffscreenCanvas(316,224),g=c.getContext('2d');g.scale(2,2);g.translate(79,8);const I='#4a4458',S='#17101f';
  shape(g,ell(0,12,62,13),{c:'#1a0e14',s:'#0a0408',d:4,ln:3,lc:'#0a0408'});g.save();g.filter='blur(5px)';g.fillStyle='rgba(255,130,40,.75)';g.fill(ell(0,13,50,8));g.restore();

@@ -292,7 +292,7 @@ export function text(id,up,o={}){const d=C[id],num=(x,f)=>{x=V(x,up);if(x&&typeo
   case'add':return `${{h:'手札',p:'山札',c:'捨て札'}[c]}に「${C[a].n}」を ${num(b)}枚加える`;
   case'if':return `${CO[a.k](V(a.n,up))}なら：${b.map(q=>one(q)).join('、')}`;
   case'emb':return `種火+${num(a)}`;case'cp':return `手札の1枚の 写しを 手札に加える`;case'free':return `手札の ${num(a)}枚を このターン コスト0にする`;
-  case'boil':return `相手の${s('poi')}を すぐに ${num(a)}回 効かせる`;case'vial':return `ランダムな小瓶を ${num(a)}本 手札へ`;case'pull':return `山札から 攻撃カードを ${num(a)}枚 手札へ`;case'upr':return `手札の ${num(a)==='99'?'すべて':num(a)+'枚'}を この戦闘の間 強化`;
+  case'boil':return `相手の${s('poi')}を すぐに ${num(a)}回 効かせる`;case'vial':return `ランダムな小瓶を ${num(a)}本 手札へ`;case'pull':return `山札から 攻撃カードを ${num(a)}枚 手札へ`;case'upr':return `手札の ${+a>=99||String(a).includes('99')?'カードを すべて':num(a)+'枚を'} この戦闘の間 強化`;
   case'gold':return `金を ${num(a)}得る`;case'mhp':return `最大体力 +${num(a)}`;case'b0':return `防御 ${num(a)}`;case'cure':return `自分の わるい状態を すべて消す`;case'taunt':return `このターン 敵の攻撃を 味方のぶんも 自分が受ける`;case'tx':return a;default:return k}};
  const L=[];if(V(d.un||0,up))L.push(w('un'));const k1=[];if(has(d,up,'inn'))k1.push(w('inn'));if(has(d,up,'ret'))k1.push(w('ret'));if(has(d,up,'eth'))k1.push(w('eth'));if(k1.length)L.push(k1.join('・'));
  for(const f of d.fx)L.push(one(f)+'。');if(d.end)L.push(`ターンの終わりに 手札にあると ${d.end[1]}ダメージ。`);if(d.tx)L.push(d.tx);if(has(d,up,'ex')&&d.t!=='p')L.push(w('ex')+'。');return L.join('<br>')}
