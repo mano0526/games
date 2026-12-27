@@ -228,13 +228,17 @@ function guide(L){const F=pals(),[C,I]=list1(L,F);const solo=()=>C[0]||I[0]||(si
  const free=t=>!taken.has(gkey(t))||t.k==='open'||t.k==='end',old=q=>q.find(t=>gkey(t)===GS.k&&free(t));/* 2人とも 手ぶらの 時は 上から 順に 1つずつ。仕事が 1つだけなら、うしろの人の 案内は .9秒 おくらせる（同時に 丼を 2つ 出していた） */
  const n=F.filter(o=>o.id<G.pid&&!eyes(o,C)).length,D=C.filter(free),now=sim.svc?sim.svc.t:0;let t=old(C);if(!t&&D.length){t=D[n];if(!t){if(!GS.w||now<GS.w-1)GS.w=now+.9;if(now>=GS.w)t=D[0];else return null}}GS.w=0;t=t||old(I)||I.find(free)||null;GS.k=mk(t);return t}
 // 4日目からは 道しるべが 消える。あとから 買った 品と 道具だけ、使い方を おぼえるまで（2回）、いる時に 指す。数は 端末に 覚える
-const NA={beer:'beer',gyup:'gyoza',rice:'don',abu:'abu'},nq=k=>set.seen?.['n_'+k]||0;
-function naru(t){const k=NA[t.k];if(!k||t.nf||t.k==='beer'&&mine()||t.k==='gyup'&&!sim.pan||t.k==='abu'&&!t.b||nq(k)>2)return;(set.seen||={})['n_'+k]=nq(k)+1;G.saveSet()}
-function narai(L){const S=sim,H=mine(),u=S.s.up;if(!S.svc)return null;const f=(k,q=()=>1)=>L.find(t=>t.k===k&&q(t));
+const FAR=()=>sim.cs.find(c=>c.sit&&c.st==='ask'&&c.seat.i>=8);const NA={beer:'beer',gyup:'gyoza',rice:'don',abu:'abu',out:'far',pot:'ton'},nq=k=>set.seen?.['n_'+k]||0;
+const crewHall=()=>bots.size>0||pals().some(o=>inHall(o.z));
+function naru(t){const k=NA[t.k];if(!k||t.nf||t.k==='beer'&&mine()||t.k==='gyup'&&!sim.pan||t.k==='abu'&&!t.b||t.k==='out'&&!FAR()||t.k==='pot'&&(t.i!==1||sim.s.pots[1].heat>0)||nq(k)>2)return;(set.seen||={})['n_'+k]=nq(k)+1;G.saveSet()}
+function narai(L){const S=sim,H=mine(),u=S.s.up;const f=(k,q=()=>1)=>L.find(t=>t.k===k&&q(t));
+ /* 豚骨の 寸胴は 火が 消えたまま 届く */if(!H&&u.tonkotsu&&S.s.pots[1].heat===0&&nq('ton')<2){const t=f('pot',t=>t.i===1);if(t)return {...t,t:'豚骨の 寸胴に 火を 入れる'}}
+ if(!S.svc)return null;
  if(H){if(!H.b||!SIDE[H.b.type]||nq(H.b.type)>2)return null;return (H.b.type==='beer'&&!S.ready(H.b)&&f('beer'))||f('give')||null}
  if(u.gyoza&&nq('gyoza')<2&&S.pan&&S.pan.t>14.5)return f('gyup')||null;
  for(const b of S.bowls)if(b&&SIDE[b.type]&&nq(b.type)<=2&&S.target(b)){const n=S.needB(b),k=Object.keys(n).find(k=>(b.tops[k]||0)<n[k]&&S.s.stock[k]>0);const t=k?f('top',t=>t.top===k):f('give',t=>t.c===S.target(b))||f('bowl',t=>t.b===b);if(t)return t}
  for(const [k,a]of[['gyoza','gyon'],['beer','beer'],['don','rice']])if(u[k]&&nq(k)<2&&S.s.stock[k]>0&&S.sideFor(k)&&!(k==='gyoza'&&S.pan)){const c=S.sideFor(k),t=f(a);if(t)return {...t,t:`${c.f.n}の ${SIDE[k].n}`}}
+ /* 窓ぎわ・卓・奥の間は 厨房から とどかない */if(nq('far')<=2){const c=FAR();if(inHall(P.z)){const t=c?f('ask',t=>t.c===c):S.cs.some(c=>c.st==='wait')&&nq('far')&&!crewHall()&&f('in');if(t)return t}else if(c&&nq('far')<2&&!crewHall()){const t=f('out');if(t)return {...t,t:`客席へ 出て ${c.f.n}の 注文をきく`}}}
  if(u.abu&&nq('abu')<2)return f('abu',t=>t.b)||null;return null}
 function list1(L,F){const S=sim,H=mine(),C=[],I=[],one=t=>{const r=t?[t]:[];r.one=1;return [r,I]},f=(k,q=()=>1)=>L.find(t=>t.k===k&&q(t)),add=(k,q=()=>1)=>{for(const t of L)if(t.k===k&&q(t)&&!C.some(c=>gkey(c)===gkey(t)))C.push(t)},out=[C,I];const junk=t=>t&&!S.target(H.b)?{...t,t:`いらない 丼。${DX()}で すてる`}:t;/* 前は「置く」と「持つ」を いつまでも 指していた */if(H)return one(H.b?f('give')||junk(f('put')):S.cs.length&&H.d<3&&f('dish')||f('ret'));
  if(!S.svc){if(!kitted(S.s)){for(const q of GEAR)if(S.s.kit[q.k]==null)add('gear',t=>t.g===q.k);return out}if(S.phase==='close'){for(const k of['money','dish','wash','spot'])add(k);if(!C.length)add('end');return out}
