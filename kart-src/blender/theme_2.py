@@ -1,10 +1,12 @@
 # フロストピーク：雪の村から 氷の 頂上へ
 from tlib import *
 def setup(c):
-    c.brmat='ice';fo=follow(c);a=c.a
+    c.brmat='ice';fo=follow(c);a=c.a;gi=[i for i in range(c.N) if a['gap'][i]][3:-3];gt=cKDTree(np.array([(a['x'][i],a['z'][i]) for i in gi]))
     def base(x,z,d):
         f=fo(x,z);far=sstep(30,150,d);h=f+1.2+3.5*fbm(x/34,z/34,4,5)*sstep(2,26,d)+far*(18+44*np.maximum(0,fbm(x/95,z/95,5,8)+.18)+16*np.maximum(0,fbm(x/50,z/50,4,3,ridge=True)))
-        lk=np.hypot((x+18)/36,(z-52)/24)+.12*fbm(x/14,z/14,3,4);h=h*sstep(.85,1.6,lk)+(-2.4)*(1-sstep(.7,1.15,lk));bl=np.where(lk<1.5,8.,13.);return h,bl
+        lk=np.hypot((x+18)/36,(z-52)/24)+.12*fbm(x/14,z/14,3,4);h=h*sstep(.85,1.6,lk)+(-2.4)*(1-sstep(.7,1.15,lk));bl=np.where(lk<1.5,8.,13.)
+        # 空を 飛ぶ所は 深い 谷
+        dg=gt.query(np.stack([np.ravel(x),np.ravel(z)],1))[0].reshape(np.shape(x));cv=1-sstep(9,30,dg+5*fbm(x/16,z/16,4,21));h=h-cv*(13+3*fbm(x/9,z/9,3,8));return h,np.where(cv>.05,5.,bl)
     c.prep(base,-.75,cell=1.7,pad=200);c.allroad()
 def chalet(c,m,x,z,ry,w=8,l=9,h=4.8):
     y=g(c,x,z);m.push((x,y-.2,z),ry);m.box((0,-3,0),(w+.4,4,l+.4),'stonewall',.1);m.box((0,1,0),(w,h-1,l),'planks',.05,tint=(.62,.42,.28));gable(m,w,l,3.6,h,'timber','planks',1.3,.22);m.push((0,.27,0));gable(m,w-.1,l+.1,3.72,h+.12,'snowp',None,1.42,.42,ridge='snowp');m.pop()

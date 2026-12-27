@@ -109,6 +109,7 @@ for k_,(r_,h_,y_) in PRX.items():
 if VV: mesh('trees',np.concatenate(VV),np.concatenate(TT),rgb=L.get('leaf',(.09,.17,.04)))
 if c.wl>-1e8:
     e=900;wm=mesh('water',np.array([(-e,c.wl,-e),(e,c.wl,-e),(-e,c.wl,e),(e,c.wl,e)],float),[(0,2,1),(1,2,3)],rgb=L.get('water',(.04,.10,.11)))
+    if any(c.a['deep']): wm.visible_shadow=False;wm.visible_diffuse=False   # 海の中を 走る所は 光を 通す（深さで 暗く・青くするのは 画面側）
 # 光
 sd_=np.array(L['sun']);sd_=sd_/np.linalg.norm(sd_);lo=bpy.data.lights.new('sun','SUN');lo.energy=1;lo.color=(1,1,1);lo.angle=math.radians(.9);so=bpy.data.objects.new('sun',lo);sc.collection.objects.link(so);so.rotation_euler=Vector((sd_[0],-sd_[2],sd_[1])).to_track_quat('Z','Y').to_euler()
 sk=L['sunc'];mx=max(sk);lo.energy=mx;lo.color=[v/mx for v in sk]

@@ -48,6 +48,12 @@ def build(c,m):
         i=c.I(rg.uniform(.565,.80));sd=rg.choice([-1,1]);lat=ww(c,i)+rg.uniform(.6,18);p,_,_=c.at(i,sd*lat);y=g(c,p[0],p[2])
         if y<-1.6 and free(c,p[0],p[2])>.4 and k<230: coral(m,p[0],y,p[2],k,rg);k+=1
         elif y<-1.6 and free(c,p[0],p[2])>.4 and rg.random()<.5: c.add('kelp',p[0],y-.1,p[2],rg.uniform(0,6),rg.uniform(.7,1.6),rg.uniform(.7,1.2))
+    # 海へ 入る所・出る所： 水面から つき出た 灯りの 柱が 道の はばを 教える
+    for e in range(0,N,2):
+        y=a['y'][e]
+        if y>c.wl+1.0 or y<c.wl-6.5: continue
+        for sd in(-1,1):
+            p,nx,nz=c.at(e,sd*(ww(c,e)+.5));y0=min(p[1],g(c,p[0],p[2]))-1;h=c.wl+1.5-y0;m.push((p[0],y0,p[2]));m.cyl((0,0,0),.16,h,'timber2',9,tint=(.85,.72,.55));m.lathe((0,h-.05,0),[(.3,0),(.34,.1),(.3,.2)],'paint',12,tint=(.9,.16,.06));m.lathe((0,h+.14,0),[(.24,0),(.30,.2),(.22,.42),(0,.5)],'bulb',12,tint=(1,.62,.22));m.pop()
     # しずんだ 船
     i=c.I(.685);p,nx,nz=c.at(i,-(ww(c,i)+9));y=g(c,p[0],p[2]);m.push((p[0],y-.6,p[2]),c.yaw(i)+.5,R=None);m.push((0,0,0),R=rotZ(.35));n=12
     V=[];F=[]

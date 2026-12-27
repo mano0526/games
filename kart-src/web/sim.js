@@ -69,7 +69,7 @@ const COURSES=[
    boxes:[.1,.42,.72],pads:[[.06,0],[.62,-.4],[.88,.3]],ramps:[.68],coins:[.15,.36,.5,.8,.94],arches:[.45,.53],canyonArch:true},
   {name:'フロストピーク',tag:'山登り・頂上は滑る氷の道',theme:'snow',w:11,song:2,support:'solid',wall:'snow',
    pts:[[0,0,0,1,''],[110,0,0,1,''],[195,25,2,1,''],[215,90,5,1,''],[150,125,8,1,''],[80,140,10,1,''],[60,200,13,1,''],[130,240,16,1,''],[220,250,19,1,''],[270,310,22,1.1,'i'],[210,370,24,1.15,'i'],[100,375,24,1.15,'i'],[20,330,23,1.1,'i'],[-30,260,20,1,''],[-110,250,15,1,''],[-170,190,10,1,''],[-150,120,6,1,''],[-190,70,3,1,''],[-150,10,1,1,''],[-70,-10,0,1,'']],
-   boxes:[.1,.46,.78],pads:[[.3,0],[.86,0]],ramps:[.66],coins:[.06,.2,.36,.56,.74],arches:[]},
+   boxes:[.1,.46,.78],pads:[[.3,0],[.86,0]],ramps:[],coins:[.06,.2,.36,.56,.74],arches:[]},
   {name:'ネオンキャッスル',tag:'らせん坂・壁のない高架',theme:'night',w:10.5,song:3,support:'pillar',wall:'neon',
    pts:[[0,0,0,1,''],[100,0,0,1,''],[165,6,1,1,'r'],...helix(232,72,62,-Math.PI/2,Math.PI*2.5,2,18,13,.95,'r'),[150,150,18,.9,'o'],[85,200,18,.9,'o'],[60,270,17,.9,'o'],[-20,305,16,.9,'o'],[-100,275,14,.9,'o'],[-125,195,11,1,'o'],[-170,125,7,1,'r'],[-140,50,3,1,''],[-70,0,0,1,'']],
    boxes:[.1,.4,.72],pads:[[.16,0],[.52,-.35],[.84,0]],ramps:[],coins:[.05,.28,.46,.6,.92],arches:[.04,.08,.12,.9,.94]},
@@ -84,17 +84,17 @@ const COURSES=[
    boxes:[.1,.42,.72],pads:[[.3,0],[.62,0],[.9,0]],ramps:[.47],coins:[.06,.2,.5,.66,.82],arches:[],obs:[[.18,'fire',.85,3.2,0],[.34,'fire',.85,2.8,1],[.78,'fire',.85,3.6,2]],volcano:true},
   {name:'ほしぞらステーション',tag:'月の上の 宇宙基地・切れ目ジャンプ',theme:'space',w:11,song:8,support:'float',wall:'none',
    pts:[[0,0,30,1,'o'],[100,10,30,1,'o'],[180,-30,32,.65,'o'],[270,0,34,1,'o'],[300,80,34,1.3,'o'],[255,150,32,1,'o'],[285,220,30,.7,'o'],[225,295,30,1,'o'],[125,290,31,1,'o'],[65,245,32,1.3,'o'],[-5,285,32,1,'o'],[-95,280,30,.7,'o'],[-155,210,30,1,'o'],[-130,140,31,1,'o'],[-170,70,30,1,'o'],[-110,10,30,1,'o']],
-   boxes:[.12,.42,.74],pads:[[.06,0],[.5,0],[.82,0]],ramps:[.3,.66],gaps:[[.3,9],[.66,9]],coins:[.18,.38,.56,.78,.92],arches:[.02,.98],obs:[[.12,'block',.6,4,0],[.46,'block',.55,3.5,1.6],[.88,'block',.6,4,3]]},
+   boxes:[.12,.42,.74],pads:[[.06,0],[.5,0],[.82,0]],ramps:[.3,.66],gaps:[[.3,9]],glides:[[.66,24]],coins:[.18,.38,.56,.78,.92],arches:[.02,.98],obs:[[.12,'block',.6,4,0],[.46,'block',.55,3.5,1.6],[.88,'block',.6,4,3]]},
 ];
 // コースは元の6割の大きさ（1周30〜35秒）。cut=分かれ道の近道（座標は縮小後）、springs=ジャンプ台
 const COURSE_EXTRA=[
   {tag:'丘と石橋・空からお城へ',springs:[[.2,-.6]],glides:[[.6,24]],obs:[[.27,'hay',.7,5,0],[.34,'hay',.7,4.4,2]],cut:{a:.74,b:.94,kind:'pad',w:5.5,mid:[[86,0]],name:'お城の中を ぬける近道'}},
   {tag:'峡谷・谷をとび越える近道',springs:[[.08,.3]],cut:{a:.33,b:.585,kind:'jump',w:5,mid:[[150,112],[90,120]],name:'谷越えの近道'}},
-  {tag:'山登り・氷をさける尾根道',springs:[[.065,0]],cut:{a:.42,b:.60,kind:'jump',w:4.5,open:true,mid:[[95,190]],name:'尾根の近道'}},
+  {tag:'頂上は滑る氷・空から すべり降りる',glides:[[.69,22]],springs:[[.065,0]],cut:{a:.41,b:.58,kind:'jump',w:4.8,open:true,mid:[],name:'尾根の近道'}},
   {tag:'らせん坂・柵のない細道',springs:[[.935,0]],cut:{a:.565,b:.75,kind:'pad',w:4.5,open:true,mid:[[0,135]],name:'ネオンの細道'}},
   {tag:'海辺・浅瀬の砂州を突っ切る',springs:[[.58,0]],cut:{a:.07,b:.33,kind:'dirt',w:6,mid:[[100,45]],name:'砂州の近道'}},
   {tag:'細い山道・竹林の抜け道',springs:[[.065,0]],cut:{a:.745,b:.955,kind:'pad',w:5,mid:[[-70,55]],name:'竹林の抜け道'}},
-  {tag:'火口・溶岩をとび越える近道',springs:[[.08,0]],cut:{a:.43,b:.57,kind:'jump',w:4.5,open:true,mid:[],name:'溶岩ジャンプ'}},
+  {tag:'火口・溶岩をとび越える近道',springs:[[.08,0]],cut:{a:.42,b:.55,kind:'jump',w:4.8,open:true,mid:[],name:'溶岩ジャンプ'}},
   {tag:'浮島・雲をとび越える近道',springs:[[.62,0]],cut:{a:.395,b:.555,kind:'jump',w:4.5,open:true,mid:[[110,150]],name:'雲の近道'}},
 ];
 COURSES.forEach((c,i)=>{c.sc=.6;c.ysc=.75;Object.assign(c,COURSE_EXTRA[i]);});
@@ -527,7 +527,7 @@ function buildTrack(ci,opts){const def=opts.def||COURSES[ci],S=buildSamples(def,
   let minX=1e9,maxX=-1e9,minZ=1e9,maxZ=-1e9;for(const s of S){minX=Math.min(minX,s.x);maxX=Math.max(maxX,s.x);minZ=Math.min(minZ,s.z);maxZ=Math.max(maxZ,s.z);}
   const P=(i,d,dy)=>{const s=S[(i%N+N)%N];return[s.x+s.nx*d,s.y+(dy||0),s.z+s.nz*d];};const mi=opts.mirror?-1:1;
   const pads=def.pads.map(([f,lat])=>{const i=Math.floor(f*N);return{i,o:lat*S[i].w*.75*mi};});
-  const ramps=def.ramps.map(f=>({i:Math.floor(f*N),L:4,h:1.5}));for(const[f]of(def.glides||[]))ramps.push({i:Math.floor(f*N),L:7,h:3,gl:1});
+  const ramps=def.ramps.filter(f=>!(def.glides||[]).some(g=>g[0]===f)).map(f=>({i:Math.floor(f*N),L:4,h:1.5}));for(const[f]of(def.glides||[]))ramps.push({i:Math.floor(f*N),L:7,h:3,gl:1});
   const springs=(def.springs||[]).map(([f,lat])=>{const i=Math.floor(f*N);return{i,o:lat*S[i].w*.6*mi};});
   const boxes=[];if(!opts.noBoxes)for(const f of def.boxes){const i=Math.floor(f*N);const s=S[i];for(const l of[-.75,-.45,-.15,.15,.45,.75]){const p=P(i,l*s.w);boxes.push({x:p[0],z:p[2],y:s.y,t:0,ph:R()*6});}}
   if(br&&!opts.noBoxes){const s=br.S[Math.min(br.N-FORK-2,Math.round(br.N*.72))];if(s&&!s.gap)boxes.push({x:s.x,z:s.z,y:s.y,t:0,ph:1});}

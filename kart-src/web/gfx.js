@@ -4,9 +4,9 @@ export const Q={px:1,ms:4,sh:2048,grass:1,mb:1,bloom:1,lv:2};// 画質
 export const setQ=l=>{Q.lv=l;Object.assign(Q,[{px:.6,ms:0,sh:1024,grass:0,mb:0,bloom:1},{px:.8,ms:2,sh:1024,grass:.5,mb:1,bloom:1},{px:1,ms:4,sh:2048,grass:1,mb:1,bloom:1},{px:1.5,ms:4,sh:3072,grass:1.4,mb:1,bloom:1}][l]);};
 const V3=(a,b,c)=>new T.Vector3(a,b,c);
 export const U={uT:{value:0},uSun:{value:V3(0,1,0)},uSunC:{value:V3(4,4,3)},uZen:{value:V3(.2,.4,.9)},uHor:{value:V3(.7,.9,1)},uFog:{value:new T.Vector4(.0011,.012,0,1)},uSky:{value:null},uSkR:{value:0},uClA:{value:1},uCS:{value:.45},
-  uLM:{value:null},uAK:{value:1.32},uSM:{value:null},uCT:{value:null},uHT:{value:null},uO:{value:new T.Vector4(0,0,1,1)},uH:{value:new T.Vector4(0,1,0,1)},uRng:{value:2},uNz:{value:null},uWi:{value:1},uCam:{value:V3(0,0,0)},uNt:{value:0},uWl:{value:-1e6},uSea:{value:-1e6},uUw:{value:0},uUwC:{value:V3(.02,.20,.26)}};
+  uLM:{value:null},uAK:{value:1.32},uFil:{value:V3(0,0,0)},uNF:{value:0},uSM:{value:null},uCT:{value:null},uHT:{value:null},uO:{value:new T.Vector4(0,0,1,1)},uH:{value:new T.Vector4(0,1,0,1)},uRng:{value:2},uNz:{value:null},uWi:{value:1},uCam:{value:V3(0,0,0)},uNt:{value:0},uWl:{value:-1e6},uSea:{value:-1e6},uUw:{value:0},uUwC:{value:V3(.02,.20,.26)}};
 // 大気・空・雲の影
-export const ATM=`uniform float uAK,uT,uSkR,uClA,uCS,uNt;uniform vec3 uSun,uSunC,uZen,uHor;uniform vec4 uFog;uniform float uSea,uUw;uniform vec3 uUwC;uniform sampler2D uSky,uNz;
+export const ATM=`uniform vec3 uFil;uniform float uNF;uniform float uAK,uT,uSkR,uClA,uCS,uNt;uniform vec3 uSun,uSunC,uZen,uHor;uniform vec4 uFog;uniform float uSea,uUw;uniform vec3 uUwC;uniform sampler2D uSky,uNz;
 vec3 skyG(vec3 d){float h=max(d.y,0.);vec3 c=mix(uHor,uZen,pow(smoothstep(0.,.75,h),.62));float m=max(dot(d,uSun),0.);c+=uSunC*(.018*pow(m,6.)+.03*pow(m,48.))*(1.-uNt);return d.y<0.?mix(c,uHor*.62,smoothstep(0.,-.35,d.y)):c;}
 vec4 cloudS(vec3 d){float e=max(d.y,0.);float v=pow(asin(clamp(e-.012,0.,1.))/1.5707963,1./1.35);float u=atan(d.x,d.z)/6.2831853+uSkR+uT*.00022;return texture2D(uSky,vec2(u,v));}
 vec3 skyC(vec3 d){vec3 c=skyG(d);if(d.y>0.){vec4 k=cloudS(d);float a=k.a*uClA*smoothstep(0.,.05,d.y);vec3 q=uSunC*k.r*.30+mix(uHor,uZen,.35)*k.g*.62;q=mix(q,c,.55*exp(-d.y*7.));c=mix(c,q,a);}return c;}
@@ -50,7 +50,7 @@ float sunK=cloudSh(vWP);
 sunK*=sunB;
 #endif
 #include <lights_fragment_begin>`).replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
-irradiance+=(amb*uAK+uHor*.055)*3.14159265;
+irradiance+=(max(amb*uAK,mix(amb,uFil,.8))+uHor*.055)*3.14159265;
 #ifndef USE_ENVMAP
 {vec3 rv=reflect(-normalize(cameraPosition-vWP),wN);vec3 sk=mix(skyG(rv),mix(uHor,uZen,.4),rgh*rgh);radiance+=sk*clamp(dot(amb,vec3(.5)),0.,1.)*smoothstep(-.3,.25,rv.y);}
 #endif
