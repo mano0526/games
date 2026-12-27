@@ -163,11 +163,6 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
       <p>ドリフトとアイテムで逆転する、12台のカートレース。海の中や空も走る8コースと、風船バトル。オンラインは声つきで12人まで。</p>
       <div class="meta"><span class="chip">1台で4人・オンライン12人</span><span class="chip">各自の端末で動かす方式</span></div>
       <a class="play" href="kart.html">遊ぶ</a></div></li>
-    <li class="game" style="--c:var(--kitchen)"><div class="band"></div><div class="body">
-      <h2>てんやわんやキッチン</h2>
-      <p>みんなで注文をさばく協力料理ゲーム。</p>
-      <div class="meta"><span class="chip">最大4人</span><span class="chip">リモートプレイ方式</span></div>
-      <a class="play" href="kitchen.html">遊ぶ</a></div></li>
     <li class="game" style="--c:var(--trap)"><div class="band"></div><div class="body">
       <h2>ワナワナ・ラン</h2>
       <p>ワナと足場を置いてから、みんなでゴールへ走るパーティ足場ゲーム。全員ゴールすると点なしなので、ほどよく意地悪に。</p>
@@ -227,7 +222,7 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
     <h2>オンラインは2つの方式があります</h2>
     <ol>
       <li><b>各自の端末で動かす方式</b>（ターボカートGP・ワナワナ・ラン・あそび大全・ドッカン・ひろば・ドロップ・バトル）：それぞれが自分の端末でゲームを動かし、位置だけを送り合います。全員が全画面でなめらかに遊べて、つながりにくい回線でも遊べます。</li>
-      <li><b>リモートプレイ方式</b>（コロコロ島パーティ・てんやわんやキッチン）：ホストの端末だけがゲームを動かし、友達には画面と音が映像で届きます。ホストはPCがおすすめです。学校・会社のWi-Fiや一部のスマホ回線どうしだと、つながらないことがあります（25秒たつと理由が表示されます）。</li>
+      <li><b>リモートプレイ方式</b>（コロコロ島パーティ）：ホストの端末だけがゲームを動かし、友達には画面と音が映像で届きます。ホストはPCがおすすめです。学校・会社のWi-Fiや一部のスマホ回線どうしだと、つながらないことがあります（25秒たつと理由が表示されます）。</li>
     </ol>
     <p><small>いちばん かんたんなのは 上の「みんなの部屋」：ここで集まれば、ホストがゲームを えらぶだけで 全員がそのゲームの同じ部屋に入り、終わったら「ゲーム一覧（ホーム）へ」で ここに もどれます。<br>ゲームごとに部屋をつくる場合：ゲームの「オンライン」→「部屋をつくる」。出てきた4文字のコードか招待リンクを送るか、友達がこのページの「いま開いている部屋」から押せば参加できます。</small></p>
   </section>
@@ -275,7 +270,7 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
     <ul class="mem">${mem.map(([k,q])=>`<li class="${k===pid?'me':''}">${esc(q.name)}${k===host?' <small>ホスト</small>':''}${k===pid?' <small>あなた</small>':''}${present(q)?'':' <small>ゲーム中</small>'}</li>`).join('')}</ul>
     ${S.msg?`<p class="hmsg">${S.msg}</p>`:''}
     <p class="empty">${amHost?'ゲームを えらぶと、部屋の 全員が そのゲームの 同じ 部屋へ 移動します。':'ホストが ゲームを えらぶと、自動で 移動します。'}</p>
-    <div class="hgs">${Object.keys(G).map(g=>`<button class="hg" type="button" data-g="${g}" style="--c:${COL[g]||'#666'}" ${amHost?'':'disabled'}>${esc(G[g].name)}<small>${amHost?'押すと 全員で 移動':'ホストが えらびます'}</small></button>`).join('')}</div>`;
+    <div class="hgs">${Object.keys(G).filter(g=>g!=='kitchen').map(g=>`<button class="hg" type="button" data-g="${g}" style="--c:${COL[g]||'#666'}" ${amHost?'':'disabled'}>${esc(G[g].name)}<small>${amHost?'押すと 全員で 移動':'ホストが えらびます'}</small></button>`).join('')}</div>`;
    box.querySelector('#hlv').onclick=leave;box.querySelector('#hcp').onclick=()=>{const done=()=>{box.querySelector('#hcpm').textContent='コピーしました'};try{navigator.clipboard.writeText(url).then(done,()=>prompt('この リンクを 送ってね',url))}catch(e){prompt('この リンクを 送ってね',url)}};
    box.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>start(b.dataset.g))}
   draw();if(NetDB.hub.code)enter(NetDB.hub.code,false);
