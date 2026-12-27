@@ -127,8 +127,15 @@ def raft():
     w=wood('rf','#c08a4e',.7);r=np.random.RandomState(2);rp=flat('rp','#d8b06a',.9)
     for k in range(12):o=obj('l',lathe([(.001,-4.2),(1.05,-4.2),(1.2,-4.05),(1.22,0),(1.18,4.05),(1.03,4.2),(.001,4.2)],20,wob=.03,seed=k),'T',w,(-13.75+k*2.5,0,-1.1),(math.pi/2,r.uniform(0,6),0));o.scale=(1.03,1,1)
     for y in(-2.7,2.7):bx(30.2,.5,.34,(0,y,.12),m=rp,b=.12);[obj('t',lathe([(1.30,-.3),(1.36,0),(1.30,.3)],16),'T',rp,(-13.75+k*2.5,y,-1.1),(math.pi/2,0,0)) for k in range(12)]
-P2_=dict(cup=(lambda k:cup(),1,320,5.6,1.75),rball=(lambda k:redball(),1,128,2.4,0),drum=(lambda k:drum(),1,320,4.6,0),ftree=(lambda k:ftree(),1,512,9.6,3.9),bush=(lambda k:bush_(),1,384,6.6,.9),apple=(lambda k:apple(k),2,128,2.9,.1),bug=(lambda k:bug(),1,128,3.4,.1),snowman=(lambda k:snowman(),1,320,6.6,2.5),boat=(boat,2,512,14,0),machine=(lambda k:machine(),1,512,9.4,2.7),critter=(critter,10,192,4.6,1.35),soccer=(lambda k:soccer(),1,256,2.3,0),fish=(fish,3,224,5.2,0),sushi=(sushi,5,224,4.6,.4),dongara=(dongara,2,512,8.6,.2),storm=(lambda k:storm(),1,256,5.0,.1),bal2=(lambda k:bal2(),1,448,8.4,1.4),raft=(lambda k:raft(),1,1024,33,-.6))
-EL_=dict(cup=9,rball=9,drum=32,ftree=6,bush=28,apple=8,bug=8,snowman=32,boat=12,machine=6,critter=22,fish=4,sushi=40,dongara=8,storm=8,bal2=10,soccer=40)
+# 丸い 乗り物（レース・ホッケー）：人が まん中に 立つ。色は CHARS の ならび＋青・赤
+BC=['#5cbf4a','#f58fb6','#d98a3d','#3c74d6','#f2c234','#9a73d9','#e8603c','#9aa2b8','#4a4a5c','#74c3e3','#a0673f','#2fb8a8','#9a6a4a','#6d7fd0','#3a7fdc','#e5473c']
+def bump_(k):
+    m=gloss('bm'+str(k),BC[k],.16);rb=flat('rb','#26222e',.75);g=gold();wh=flat('bw','#fff6e8',.35);obj('b',lathe([(1.2,-.55),(1.95,-.52),(2.22,-.30),(2.26,0),(2.10,.24),(1.9,.28),(1.7,.2)],56),'T',rb);obj('b',lathe([(1.98,.14),(1.94,.50),(1.70,.98),(1.42,1.16),(1.24,1.12),(1.18,.8),(1.16,.2),(.001,.16)],56),'T',m);obj('b',lathe([(1.90,.56),(1.95,.62),(1.84,.80),(1.78,.76)],56),'T',wh)
+    for q in range(8):a=q/8*6.283+.39;sph(.17,(math.cos(a)*2.24,math.sin(a)*2.24,.02),(1,1,.8),g)
+    for e in(-1,1):sph(.24,(e*.82,-1.63,.66),(1,.55,1),flat('hl','#fff3b0',.1));sph(.29,(e*.82,-1.56,.66),(1,.5,1),g)
+    star2d(.34,.16,.08,g,(0,-1.80,.72),(math.pi/2-.45,0,0),b=.03)
+P2_=dict(bump=(bump_,16,224,5.0,.35),cup=(lambda k:cup(),1,320,5.6,1.75),rball=(lambda k:redball(),1,128,2.4,0),drum=(lambda k:drum(),1,320,4.6,0),ftree=(lambda k:ftree(),1,512,9.6,3.9),bush=(lambda k:bush_(),1,384,6.6,.9),apple=(lambda k:apple(k),2,128,2.9,.1),bug=(lambda k:bug(),1,128,3.4,.1),snowman=(lambda k:snowman(),1,320,6.6,2.5),boat=(boat,2,512,14,0),machine=(lambda k:machine(),1,512,9.4,2.7),critter=(critter,10,192,4.6,1.35),soccer=(lambda k:soccer(),1,256,2.3,0),fish=(fish,3,224,5.2,0),sushi=(sushi,5,224,4.6,.4),dongara=(dongara,2,512,8.6,.2),storm=(lambda k:storm(),1,256,5.0,.1),bal2=(lambda k:bal2(),1,448,8.4,1.4),raft=(lambda k:raft(),1,1024,33,-.6))
+EL_=dict(bump=40,cup=9,rball=9,drum=32,ftree=6,bush=28,apple=8,bug=8,snowman=32,boat=12,machine=6,critter=22,fish=4,sushi=40,dongara=8,storm=8,bal2=10,soccer=40)
 P_.update(P2_);P0.EL_.update({k:math.radians(v) for k,v in EL_.items()})
 if __name__=='__main__':
     if sys.argv[1]=='pack':pack(sys.argv[2])
