@@ -199,7 +199,7 @@ def fbm(x,y,s,seed=0,oct=4):
     """なめらかな むら（−1〜1くらい）"""
     r=np.random.RandomState(seed);o=np.zeros_like(x,dtype=float);a=1.;tot=0
     for k in range(oct):
-        G=r.rand(257,257)*2-1;u=(x*s*2**k+31.7*k)%256;v=(y*s*2**k+17.3*k)%256;i=u.astype(int);j=v.astype(int);fu=u-i;fv=v-j;fu=fu*fu*(3-2*fu);fv=fv*fv*(3-2*fv)
+        G=r.rand(257,257)*2-1;G[256]=G[0];G[:,256]=G[:,0];u=(x*s*2**k+31.7*k)%256;v=(y*s*2**k+17.3*k)%256;i=u.astype(int);j=v.astype(int);fu=u-i;fv=v-j;fu=fu*fu*(3-2*fu);fv=fv*fv*(3-2*fv)
         o+=a*((G[i,j]*(1-fu)+G[i+1,j]*fu)*(1-fv)+(G[i,j+1]*(1-fu)+G[i+1,j+1]*fu)*fv);tot+=a;a*=.5
     return o/tot*1.6
 def segdist(x,y,segs,w=None):
