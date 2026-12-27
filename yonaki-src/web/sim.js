@@ -43,7 +43,7 @@ export const DECO={cat:{f:'concrete_cat_statue',n:'石の猫',p:2200,k:'t'},duck
  plant:{f:'potted_plant_01',n:'大きい 葉の 鉢',p:3600,k:'f',s:.85,r:.6},pachira:{f:'pachira_aquatica_01',n:'パキラの 鉢',p:4200,k:'f',s:1.25,r:.45},barrel:{f:'wine_barrel_01',n:'酒の 樽',p:3000,k:'f',s:.8},shelf:{f:'wooden_bookshelf_worn',n:'古い 木の 棚',p:7500,k:'f',s:.62},clock:{f:'vintage_grandfather_clock_01',n:'柱時計',p:12000,k:'f',s:.85}};
 Object.assign(DECO,{drf:{it:'drf',n:'ドリンクの 冷蔵庫',p:16000,k:'f',d:'客が 自分で 1本 220円 取っていく。足すのは 店の人',c:3},moni:{it:'moni',n:'注文の 大画面',p:9800,k:'w',d:'伝票と ゆで時間が 映る。順番が 見えて 客も 待てる',c:8},term:{it:'moni',n:'仕入れの 端末',p:26000,k:'w',d:'毎朝 足りない分を 自動で 仕入れる。量は 仕入れの 画面で',c:0}});
 // 仕入れる 物と 目安の数
-export const BUYS=s=>['noodle',...s.tops,...Object.keys(SIDE).filter(k=>s.up[k]),'bone'],/* 仕入れの 目安。評判から 決まる 数と、最近 1日に 使った 数（uz）の 多い方 */TGT=(s,k)=>k==='bone'?1:Math.max(Math.ceil(SIDE[k]?4+s.rep*2:k==='noodle'?8+s.rep*8:6+s.rep*7),Math.min(120,Math.ceil((s.uz?.[k]||0)*1.12+1))),TMN=['切','少なめ','ふつう','多め'],TMK=[0,.7,1,1.4],hasTerm=s=>Array.isArray(s.deco?.term);
+export const SLO=.45,BUYS=s=>['noodle',...s.tops,...Object.keys(SIDE).filter(k=>s.up[k]),'bone'],/* 仕入れの 目安。評判から 決まる 数と、最近 1日に 使った 数（uz）の 多い方 */TGT=(s,k)=>k==='bone'?1:Math.max(Math.ceil(SIDE[k]?4+s.rep*2:k==='noodle'?8+s.rep*8:6+s.rep*7),Math.min(120,Math.ceil((s.uz?.[k]||0)*1.12+1))),TMN=['切','少なめ','ふつう','多め'],TMK=[0,.7,1,1.4],hasTerm=s=>Array.isArray(s.deco?.term);
 // 器：0〜3は はじめから ある。品ごとに えらべる。FAV＝客の 好きな 器（出すと 少し 喜ぶ）
 export const UTU=[['昔ながらの 雷文',0],['朱に 金の線',0],['白磁に 波',0],['黒',0],['青磁の 貫入',24000],['天目',30000],['十草',18000],['藍の 市松',18000],['青海波',26000],['赤絵の 花',34000],['桜ちらし',38000],['金彩の 雲',120000]],UT0={shoyu:0,miso:2,shio:1,tonkotsu:3},FAV={tadokoro:5,kuga:4,mori:6,kenta:8,gouda:11,mitsuko:9,haruka:10,rin:7,saeki:4};
 export const utuOf=(s,t)=>s.uw?.set?.[t]??(OW.isJ(t)?(OW.of(s,t)?.bw??1):UT0[t]??0),utuHas=(s,n)=>n<4||!!s.uw?.own?.includes(n);
@@ -224,8 +224,8 @@ export class Sim{
   if(b.type==='gyoza'){const f=gyOf(b.amt);return [[.05,.55,1,.55,.08][f],['中が まだ 生だよ','もう少し 焼き色が ほしいな','パリッと いい音！','すこし 焼きすぎかな','こげてるよ…'][f]]}
   const n=SIDE.don.need;let v=1;for(const k in n)v-=Math.max(0,n[k]-(b.tops[k]||0))*.33;return [cl(v-(1-b.temp)*.3),v>=.9?'これこれ。汁と 合うんだ':'具が 足りないよ']}
  serveSide(b,c){c=c||this.target(b);if(!c||c.sdg||(c.st!=='wait'&&c.st!=='eat'))return 'nocust';if(c.o.sd!==b.type)return 'wrong';const [v,w]=this.sideV(b);const fr=this.bowls.includes(b)?0:this.pass.includes(b)?1:2;this.takeOut(b);if(this.sel===b)this.sel=null;c.side=b;c.sdg={v:Math.round(v*100)/100};if(c.st==='wait')c.wait=Math.max(0,c.wait-c.pat*.12);else c.eatT=Math.max(c.eatT,c.t+7);this.e('side',{c,b,v,line:w,fr});return 0}
- nextSoup(pot){return this.bowls.find(b=>b&&MENU[b.type]&&b.amt>0&&b.soup<=0&&MENU[b.type].pot===pot)||null}
- nextNd(){return this.bowls.filter(b=>b&&b.soup>0&&!b.nd).sort((a,b)=>a.temp-b.temp)[0]||null}
+ nextSoup(pot){/* 途中で 寸胴が 空に なった・早く はなした 丼（SLO より 少ない）は つぎ足せる。前は 少しでも 入ると つぎ足せず、出せも しない 丼が のこった */return this.bowls.filter(b=>b&&MENU[b.type]&&b.amt>0&&b.soup<SLO&&MENU[b.type].pot===pot).sort((a,b)=>b.soup-a.soup)[0]||null}
+ nextNd(){return this.bowls.filter(b=>b&&b.soup>.2&&!b.nd).sort((a,b)=>a.temp-b.temp)[0]||null}
  pourSoup(b,pot,a){const p=this.s.pots[pot];a=Math.min(a,p.w);if(a<=0)return;const t=b.soup+a;b.q=(b.q*b.soup+p.q*(1-p.sc*.25)*a)/t;b.soup=t;b.temp=1;p.w-=a/(1+.24*(this.hc()-1));this.e('soup',{b})}
  lift(i,shake,to){const h=this.holes[i];if(!h)return null;const kc=this.cs.find(c=>c.kaeo&&c.st==='wait');const b=to&&this.bowls.includes(to)&&!to.nd&&to.soup>0?to:this.nextNd();if(!b&&!kc)return null;this.holes[i]=null;if(this.s.dg?.z==='fuka')h.t+=.8;const nd={t:h.t,wet:cl(1-shake),f:firmOf(h.t)};
   if(kc&&(!b||kc.wait/kc.pat>.7)){this.kaeServe(kc,nd);return {kae:kc}}b.nd=nd;if(h.mm)b.mm=1;this.e('noodle',{b});return {b}}
