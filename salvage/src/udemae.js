@@ -8,6 +8,8 @@ export const UDE = [
 // いまの 途中：[番号, いま, めあて]。まだ できていなくて、この出港で まだ のぞみが ある物だけ、近い順に 3つ（中断の画面に 出す）
 const PG = [x => [x.c.nr, 6], x => [x.c.mx, 15], x => [x.s.b, 25], x => [x.s.d, 45], x => [x.s.r, 5], x => x.f && x.d >= 4 && !x.c.sp, x => x.f && x.d >= 4 && !x.c.bm, x => x.f && x.d >= 5 && !x.c.sp && !x.c.bm, x => x.f && x.d >= 4 && x.a.every(s => !s.dn), x => x.f && x.d >= 5 && x.q > 0 && [x.t, x.q * 2], x => x.f && x.d >= 7 && !x.s.dn, 0, 0, x => !x.d && x.w > 0 && [x.w, 9], x => x.f && x.d >= 11 && !x.s.dn];
 export const udg = (R, x) => PG.map((f, i) => { if (!f || (R.u || {})[i]) return 0; const v = f(x); return v === true ? [i, 0, 0, .55] : v && v[0] > 0 && v[0] < v[1] ? [i, v[0], v[1], v[0] / v[1]] : 0; }).filter(Boolean).sort((a, b) => b[3] - a[3]).slice(0, 3);
+// 夜明け：夜通しの 9回目・19回目…を こえた 数。場所ごとに 見た 夜明け（1人・みんな どちらでも）
+export const DWN = 100, dwn = n => Math.floor(((n | 0) + 1) / 10), dwp = (R, j) => Math.max(dwn(R.best['N' + j]), dwn(R.best['MN' + j]));
 export const udn = R => Object.keys(R.u || {}).length;
 // 新しく できた物の 番号
 export function ude(R, x) { const o = []; UDE.forEach((q, i) => { if (!(R.u || {})[i] && q[2]({ ...x, R })) { R.u = { ...(R.u || {}), [i]: 1 }; o.push(i); } }); return o; }

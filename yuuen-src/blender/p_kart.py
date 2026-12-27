@@ -106,12 +106,21 @@ def make(W):
     sign(g,'kart',(x0-3.95,3.35,z0),.95,rotY(-np.pi/2),.9,back=tl)
     for z in np.linspace(-6.4,6.4,18): W.bulb((x0-3.95,3.02,z0+z),0,0,0,.04);W.bulb((x0+3.95,3.02,z0+z),0,0,0,.04)
     split(W,g);W.light((x0,2.8,z0-3),'#ffd9a0',40,10);W.light((x0,2.8,z0+3),'#ffd9a0',40,10)
+    PO=[]
     for i in range(0,n,int(24/(L/n))):
         if Y[i]>.1: continue
         for o in ((-1,1)[i//30%2],):
             p=at(o*(TW+1.5))[i]
             if min(((X-p[0])**2+(Z-p[2])**2))**.5<TW+1.1: continue
-            m=M();m.rod((0,0,0),(0,4.6,0),.05,wh,8);m.box((0,4.62,.3),(.34,.10,.62),tl,.02);m.box((0,4.56,.34),(.26,.03,.48),lamp,.005);W.put(m,p,basis([-R[i,0]*o,0,-R[i,1]*o]));W.light((p[0]-R[i,0]*o*1.,4.4,p[2]-R[i,1]*o*1.),'#ffe6c0',70,15,1.)
+            m=M();m.rod((0,0,0),(0,4.6,0),.05,wh,8);m.box((0,4.62,.3),(.34,.10,.62),tl,.02);m.box((0,4.56,.34),(.26,.03,.48),lamp,.005);W.put(m,p,basis([-R[i,0]*o,0,-R[i,1]*o]));W.light((p[0]-R[i,0]*o*1.,4.4,p[2]-R[i,1]*o*1.),'#ffe6c0',150,19,1.);PO.append((i,o))
+    # 囲いの 上の 色電球：流れる 光
+    for o in(-1,1):
+        e=at(o*(TW+.42));lo=-9.
+        for i in range(n):
+            if i*(L/n)-lo<1.05: continue
+            lo=i*(L/n);p=e[i]
+            if min(((np.delete(X,range(max(0,i-14),min(n,i+15)))-p[0])**2+(np.delete(Z,range(max(0,i-14),min(n,i+15)))-p[2])**2))**.5<TW+.3: continue
+            W.bulb((p[0],p[1]+.70,p[2]),[0,1,3,2][int(lo//16)%4],2,(lo/24)%1,.036)
     car(W)
     r3=lambda a:np.round(a,3).tolist();W.meta['kart']=dict(L=round(L,3),W=TW,X=r3(X),Y=r3(Y),Z=r3(Z),K=np.round(cv,4).tolist(),B=B)
 def car(W):
