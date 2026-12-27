@@ -9,7 +9,7 @@ def path(pts,w):
     q=spline([(x,0,z) for x,z in pts],10);return LineString([(a[0],a[2]) for a in q]).buffer(w/2,cap_style=2)
 PLZ=Point(0,0).buffer(24,64)
 STREET=box(18,-9.15,90,9.15);GATE=box(86,-17,113,17)
-AVE=box(-58,-8.6,-18,8.6);MID=box(-54,-13.6,-27,13.6);WHEEL=box(-95,-23,-54,23)
+AVE=box(-58,-8.6,-18,8.6);MID=UU([box(-54,-13.6,-27,13.6),box(-48,-16.4,-30,-13)]);WHEEL=box(-95,-23,-54,23)
 DECK=box(-104.2,-36,-94,99)
 ST_F=box(-21,-33.2,17,-26.5);NPATH=box(-6.5,-31,4.5,-18)
 SPATH=box(-5,18,5,38);CAR=Point(0,50).buffer(15.5,48)
