@@ -15,7 +15,7 @@ export class UI{
  rem(){const w=innerWidth,h=innerHeight;const p=w<h;document.documentElement.style.fontSize=Math.max(p?11:9.5,Math.min(p?w/34:w/84,h/46))+'px';document.body.classList.toggle('pt',p)}
  get cur(){return this.st[this.st.length-1]}
  // 画面を ひらく。o.back＝もどる
- open(e,o={for(const q of e.querySelectorAll('.pn'))if(q.querySelectorAll('.row').length>8)q.classList.add('lng');}){const c=this.cur;if(c)c.e.classList.add('off');const s={e,...o};e.classList.add('scr');this.r.append(e);this.st.push(s);this.focus(e.querySelector('.m')||e.querySelector('button:not(:disabled)'),1);this.wait=.18;return s}
+ open(e,o={}){for(const q of e.querySelectorAll('.pn'))if(q.querySelectorAll('.row').length>8)q.classList.add('lng');const c=this.cur;if(c)c.e.classList.add('off');const s={e,...o};e.classList.add('scr');this.r.append(e);this.st.push(s);this.focus(e.querySelector('.m')||e.querySelector('button:not(:disabled)'),1);this.wait=.18;return s}
  swap(e,o){const s=this.st.pop();s?.e.remove();return this.open(e,o)}
  close(){const s=this.st.pop();s?.e.remove();const c=this.cur;if(c){c.e.classList.remove('off');this.focus(c.f&&c.e.contains(c.f)?c.f:c.e.querySelector('.m,button'),1)}this.wait=.18;return c}
  clear(){while(this.st.length)this.st.pop().e.remove();this.foc=null}

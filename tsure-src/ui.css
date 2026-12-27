@@ -45,3 +45,4 @@
 @media (max-height:460px) and (orientation:landscape){.ttl h1{top:2.4rem;font-size:7.4rem}.ttl h1 small{margin-top:.7rem}.ttl .mn{bottom:1.6rem;gap:.15rem}.seat .im{height:9rem}.pn{padding:1.3rem 2.2rem}.pn>.bts{bottom:-1.3rem}}
 
 .lng .row{padding:.32rem 1.1rem;font-size:1.42rem}.lng h2{margin-bottom:.4rem}.pn.lng{padding-top:1.2rem}
+.rm .pn>.row{padding:.4rem 1.1rem}.rm .seats{margin-bottom:.6rem}@media (max-height:760px) and (orientation:landscape){.rm .pn{padding-top:1.1rem}}
