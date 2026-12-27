@@ -92,10 +92,10 @@ const COURSE_EXTRA=[
   {tag:'峡谷・谷をとび越える近道',springs:[[.08,.3]],cut:{a:.33,b:.585,kind:'jump',w:5,mid:[[150,112],[90,120]],name:'谷越えの近道'}},
   {tag:'頂上は滑る氷・空から すべり降りる',glides:[[.69,22]],springs:[[.065,0]],cut:{a:.41,b:.58,kind:'jump',w:4.8,open:true,mid:[],name:'尾根の近道'}},
   {tag:'らせん坂・柵のない細道',springs:[[.935,0]],cut:{a:.565,b:.75,kind:'pad',w:4.5,open:true,mid:[[0,135]],name:'ネオンの細道'}},
-  {tag:'海辺・浅瀬の砂州を突っ切る',springs:[[.58,0]],cut:{a:.07,b:.33,kind:'dirt',w:6,mid:[[100,45]],name:'砂州の近道'}},
+  {tag:'桟橋から 海の中へ・砂州の近道',springs:[[.58,0]],cut:{a:.07,b:.33,kind:'dirt',w:6,mid:[[100,45]],name:'砂州の近道'}},
   {tag:'細い山道・竹林の抜け道',springs:[[.065,0]],cut:{a:.745,b:.955,kind:'pad',w:5,mid:[[-70,55]],name:'竹林の抜け道'}},
   {tag:'火口・溶岩をとび越える近道',springs:[[.08,0]],cut:{a:.42,b:.55,kind:'jump',w:4.8,open:true,mid:[],name:'溶岩ジャンプ'}},
-  {tag:'浮島・雲をとび越える近道',springs:[[.62,0]],cut:{a:.395,b:.555,kind:'jump',w:4.5,open:true,mid:[[110,150]],name:'雲の近道'}},
+  {tag:'月の基地・割れ目を とび越える',springs:[[.62,0]],cut:{a:.395,b:.555,kind:'jump',w:4.5,open:true,mid:[[110,150]],name:'月面の近道'}},
 ];
 COURSES.forEach((c,i)=>{c.sc=.6;c.ysc=.75;Object.assign(c,COURSE_EXTRA[i]);});
 // ============ spline ============
@@ -320,7 +320,7 @@ function stepKart(k,inp,dt){const tr=race.track;const racing=race.phase==='race'
   if(k.drift===2){if(!inp.drift||sp<8||!ctl){if(k.mt>0&&ctl){k.stat.mt+=k.mt;boost(k,[0,.6,1.1,1.7][k.mt]*(k.st?k.st.mtMul:1),[0,1,1.04,1.1][k.mt]);if(k.human){sfx('boost');k.popT=.7;k.popTxt=['','ミニターボ！','スーパーミニターボ！','ウルトラミニターボ！'][k.mt];}kRumble(k,.2*k.mt,.5,90+k.mt*60);}k.drift=0;k.charge=0;k.mt=0;}
     else{k.charge+=dt*(.75+.8*Math.max(0,inp.steer*k.ddir));const lv=k.charge>3.2?3:k.charge>2.0?2:k.charge>.95?1:0;if(lv>k.mt){k.mt=lv;if(k.human)sfx('mt',lv);}
       const sc=[0,[.3,.6,1],[1,.55,.15],[.85,.35,1]][k.mt];if(sc&&Math.random()<.7)for(const sd of[-1,1])part(k.x-Math.sin(k.yaw)*1.2+Math.cos(k.yaw)*sd*.9,k.y+.3,k.z-Math.cos(k.yaw)*1.2-Math.sin(k.yaw)*sd*.9,(Math.random()-.5)*3,2+Math.random()*2,(Math.random()-.5)*3,.22,sc,.13,1);}}
-  let turn;if(k.onIce&&k.drift!==2){/* ice: less grip */}if(k.drift===2){const s=clamp(inp.steer*k.ddir,-1,1);turn=k.ddir*lerp(.38,1.42,(s+1)/2)*base*.9;}else turn=k.steerSm*base*turnF;
+  let turn;if(k.onIce&&k.drift!==2){/* ice: less grip */}if(k.drift===2){const s=clamp(inp.steer*k.ddir,-1,1);turn=k.ddir*lerp(k.assist?-.15:.38,1.42,(s+1)/2)*base*.9;}else turn=k.steerSm*base*turnF;
   if(k.onIce)turn*=.82+.08*k.st.ice;if(!k.grounded&&k.drift!==1)turn*=k.gl?.78:k.sub?.8:.45;if(k.sub)turn*=.94;if(k.spinT>0)turn=0;
   k.yaw-=turn*dt*(k.speed<0?-1:1);
   const vis=k.yaw+(k.drift===2?-k.ddir*.42:0);k.visYaw+=angDiff(k.visYaw,vis)*Math.min(1,dt*10);
@@ -464,7 +464,7 @@ function stepRace(dt){race.flash=Math.max(0,race.flash-dt);if(race.blast){race.b
   if(race.phase==='intro'){race.introT+=dt;if(race.introT>=race.introLen)race.phase='count';}
   else if(race.phase==='count'){const prev=race.cd;race.cd-=dt;const b=Math.ceil(race.cd);if(b<race.lastBeep&&b>=1&&b<=3){race.lastBeep=b;sfx('count',false);}
     if(race.cd<=0){race.phase='race';sfx('count',true);for(const k of race.karts){const p=k.human?k.startPress:(Math.random()<race.cc.drift*.55?1.8:Math.random()<.5?1.2:Math.random()<.08?2.3:null);
-        if(p!==null&&p!==undefined&&(k.human?H.input(k).accel:true)){if(p>2.08){k.burnT=1.1;if(k.human){sfx('burn');k.popT=1;k.popTxt='早すぎ！';}}else if(p>1.55){boost(k,1.4,1.12);if(k.human){sfx('boost');k.popT=1;k.popTxt='ロケットスタート！';}}else if(p>.9){boost(k,.6,1);if(k.human){sfx('boost');k.popT=.8;k.popTxt='スタートダッシュ';}}}}}}
+        if(p!==null&&p!==undefined&&(k.human?H.input(k).accel:true)){if(p>2.5){/* 始めから おしっぱなし： ふつうに 出る（損も 得も なし） */}else if(p>2.08){k.burnT=.9;if(k.human){sfx('burn');k.popT=1;k.popTxt='早すぎ！';}}else if(p>1.55){boost(k,1.4,1.12);if(k.human){sfx('boost');k.popT=1;k.popTxt='ロケットスタート！';}}else if(p>.9){boost(k,.6,1);if(k.human){sfx('boost');k.popT=.8;k.popTxt='スタートダッシュ';}}}}}}
   else race.t+=dt;
   {let hb=-1e9,hw=1e9;for(const k of race.karts)if((k.human||k.remote)&&!k.finished){hb=Math.max(hb,k.prog);hw=Math.min(hw,k.prog);}race.hBest=hb>-1e9?hb:null;race.hWorst=hw<1e9?hw:null;}
   for(const k of race.karts){if(k.remote)continue;let inp=k.auto?(race.battle?aiBattle(k):aiInput(k)):H.input(k);if(!k.auto&&k.assist)inp=applyAssist(k,inp);if(k.rocketT>0&&race.phase==='race')inp=rocketInput(k);stepKart(k,inp,dt);if(k.burnT>0&&Math.random()<.3)part(k.x-Math.sin(k.yaw)*1.6,k.y+.6,k.z-Math.cos(k.yaw)*1.6,(Math.random()-.5)*2,2.5,(Math.random()-.5)*2,.6,[.35,.35,.38],.4,0);}
@@ -493,6 +493,7 @@ function applyAssist(k,inp){const o=Object.assign({},inp);o.accel=!inp.brake;if(
   const st=kS(k);const edge=Math.abs(k.lastD||0)/st.w;const aim=steerTo(k,0);const ahead=aheadS(k,10);
   const fr=forkRel(k),br=race.track.br;if(fr!==null&&fr>-8&&fr<FORK+6&&Math.sign(inp.steer)===br.side&&Math.abs(inp.steer)>.3)return o;
   const danger=st.open||ahead.open||st.gap||ahead.gap;
+  if(k.drift===1)return o;if(k.drift===2){o.steer=clamp(steerTo(k,clamp(inp.steer,-1,1)*.4)*1.7,-1,1);return o;}// ドリフト中も 道の 中に おさめる（おした 方へ すこし よる）
   if(edge>.6||(danger&&edge>.35))o.steer=clamp(inp.steer*.45+aim*.75,-1,1);else o.steer=clamp(inp.steer+aim*(Math.abs(inp.steer)<.15?.6:.15),-1,1);
   return o;}
 function nearestFoe(k,cone){let best=null,bd=1e9;const fx=Math.sin(k.yaw),fz=Math.cos(k.yaw);for(const o of race.karts){if(o===k||o.out)continue;const dx=o.x-k.x,dz=o.z-k.z;const d=Math.hypot(dx,dz);

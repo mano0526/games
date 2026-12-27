@@ -8,12 +8,12 @@ const ITM=['dash','ball','homing','trap','star','thunder','bomb','missile','coin
 const IT_MODEL={hay:'o_hay',crab:'o_crab',fire:'o_fire',block:'o_block',snowball:'o_snow',rocket:'i_rocket'};
 export class Stage{
   constructor(g){this.g=g;this.fx=null;this.rigs=[];this.t=0;this.cams=[];this.shk=[];this.own=[];}
-  async load(race,ci,prog=()=>{}){this.dispose();this.race=race;const g=this.g,tr=this.tr=race.track;this.grp=new T.Group();g.scene.add(this.grp);this.fx=new FX(this.grp);
-    const w=this.w=new World(g,ci,tr);await w.load(x=>prog(x*.7));if(this.dead)return;U.uLM.value&&0;g.env();
-    const names=[...ITM.map(n=>'i_'+n),...new Set(tr.obs.map(o=>IT_MODEL[o.type]).filter(Boolean)),'i_rocket'];const ms=await Promise.all(names.map(n=>loadM(n).catch(()=>null)));this.im={};names.forEach((n,i)=>this.im[n]=ms[i]);prog(.8);
-    const sets=await Promise.all(race.karts.map(k=>loadRig(k.charIdx,k.frame)));race.karts.forEach((k,i)=>{const r=new Rig(k.charIdx,k.frame,sets[i],g.envT);r.root.scale.setScalar(KS);this.grp.add(r.root);r.k=k;this.rigs.push(r);k._r=r;this.save(k);r.f={sp:0,y:0};});prog(.95);
+  async load(race,ci,prog=()=>{}){this.dispose();this.ok=0;const my=this.ln,CK=()=>{if(this.ln!==my)throw new Error('とりやめ');};this.race=race;const g=this.g,tr=this.tr=race.track;this.grp=new T.Group();g.scene.add(this.grp);this.fx=new FX(this.grp);
+    const w=this.w=new World(g,ci,tr);await w.load(x=>prog(x*.7));if(this.ln!==my){w.dispose();CK();}g.env();
+    const names=[...ITM.map(n=>'i_'+n),...new Set(tr.obs.map(o=>IT_MODEL[o.type]).filter(Boolean)),'i_rocket'];const ms=await Promise.all(names.map(n=>loadM(n).catch(()=>null)));this.im={};CK();names.forEach((n,i)=>this.im[n]=ms[i]);prog(.8);
+    const sets=await Promise.all(race.karts.map(k=>loadRig(k.charIdx,k.frame)));CK();race.karts.forEach((k,i)=>{const r=new Rig(k.charIdx,k.frame,sets[i],g.envT);r.root.scale.setScalar(KS);this.grp.add(r.root);r.k=k;this.rigs.push(r);k._r=r;this.save(k);r.f={sp:0,y:0};});prog(.95);
     this.uI=lightU();this.uI.kA.value.set(.5,.55,.7);this.uI.kG.value.set(.3,.3,.2);this.uI.kC1.value.set('#fff');this.mI=kartMatC(this.uI,g.envT);this.own.push(this.mI);this.pool={};
-    this.road();this.boxes();this.skid();if(race.battle)this.bals();prog(1);return this;}
+    this.road();this.boxes();this.skid();if(race.battle)this.bals();prog(1);this.ok=1;return this;}
   save(k){k._p=[k.x,k.y,k.z,k.visYaw,k.yaw];}
   // ---- 道の上の物： ジャンプ台・ダッシュ板・ばね
   road(){const tr=this.tr,G={p:[],u:[],i:[],k:[]},Sn=(B,i)=>B?B.S[clamp(i,0,B.N-1)]:tr.S[(i%tr.N+tr.N)%tr.N];
@@ -143,5 +143,5 @@ export class Stage{
   draw(V,dt,al=1){const g=this.g;this.w.update(dt,this.t);this.cams.length=Math.min(this.cams.length,V.length);const views=V.map((v,i)=>{const c=this.cam(i,v.k,v.asp,dt,al,V.length);c.updateMatrixWorld();const d=this._d||(this._d=new T.Vector3());c.getWorldDirection(d);const l=Math.hypot(d.x,d.z)||1;const it=this.race.phase==='intro';const cx=it?c.position.x+d.x*20:v.k.x,cz=it?c.position.z+d.z*20:v.k.z;
       return{cam:c,rc:v.rc,cut:c.userData.cut,sh:[cx-d.x/l*8,it?c.position.y-4:v.k.y,cz-d.z/l*8,d.x/l,d.z/l],pre:q=>{this.w.cull(q);}};});
     U.uEx&&0;this.fx.flush();g.frame(views,dt);}
-  dispose(){for(const r of this.rigs)r.dispose();this.rigs=[];for(const o of this.own)o.dispose();this.own=[];if(this.w){this.w.dispose();this.w=null;}if(this.fx){this.fx.g.dispose();this.fx.m.material.dispose();this.fx=null;}if(this.grp){this.grp.removeFromParent();this.grp=null;}this.bx=this.bq=this.co=null;this.pool={};this.cams=[];this.shk=[];this._bl=null;}
+  dispose(){this.ln=(this.ln||0)+1;this.ok=0;for(const r of this.rigs)r.dispose();this.rigs=[];for(const o of this.own)o.dispose();this.own=[];if(this.w){this.w.dispose();this.w=null;}if(this.fx){this.fx.g.dispose();this.fx.m.material.dispose();this.fx=null;}if(this.grp){this.grp.removeFromParent();this.grp=null;}this.bx=this.bq=this.co=null;this.pool={};this.cams=[];this.shk=[];this._bl=null;}
 }
