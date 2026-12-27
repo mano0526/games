@@ -37,3 +37,21 @@ def HK(n,col,mix,mth,x,y,z,srgb,B):
     if n=='cap':      # 前の 小さな 印（青緑の 十字では なく しずく＋波＝碇の 町の 救護班）
         fr=lt(y,-.02); col=mix(col,an(fr,lt(ell(_mx,1.745,.017,.017),1.)),srgb('1f8b88')); col=mix(col,an(fr,an(lt(ell(_mx,1.745,.012,.012),1.),band(mth('ADD',z,mth('MULTIPLY',mth('SINE',mth('MULTIPLY',x,420.)),.002)),1.744,.0022))),srgb('eceeec'))
     return col
+# mat.py 用：粗さ・布/金属・1つの 骨だけで 動く 部品
+PRO=dict(cap=.86,eye=.12,lash=.6,brow=.8,case=.42); PCL=dict(cap=.5,brow=.5)
+def RIGID(rn):
+    rn[:]=['','chest','l1','head']; r=np.zeros(len(F),int); r[np.isin(comp,[43,44])|np.isin(g,[264,266,267,279])|np.isin(comp,np.unique(comp[np.isin(g,[264,266,267,279])]))]=1
+    r[np.isin(comp,np.unique(comp[np.isin(g,[36,41,48,50,54,143,412])]))&(comp!=18)]=2
+    br=np.isin(g,[232,231,233,210,271,275]); r[(((Z>1.592)|((Z>1.545)&(Y<-.04)&(ax<.07))|np.isin(comp,[39,42]))&~br)]=3; return r
+# repaint.py 用：Tripo が まちがえた 所（後ろの 上着・背中の 医療パック・靴の 後ろ・帽子の 印）
+TONE=()   # 白と 青緑が まざる 上着などに 使うと 白が 桃色に なる
+def REP(P,N,mt,g_,c_):
+    q=np.zeros(len(P)); ss=lambda a,b,x:(lambda u:u*u*(3-2*u))(np.clip((x-a)/(b-a),0,1)); isM=lambda *n:np.isin(mt,[I[a] for a in n]); ab=abs(P[:,0])
+    pk=np.isin(c_,[43,44])|np.isin(c_,np.unique(comp[np.isin(g,[264,266,267,279])])); q[pk]=1
+    tor=isM('jacket','shirt','strap','patch','trim')&(P[:,2]>1.10)&(P[:,2]<1.52)&~pk; q[tor]=ss(-.25,.15,N[tor,1])
+    slv=isM('jacket')&(ab>.16); q[slv]=np.maximum(q[slv],ss(-.55,-.15,N[slv,1])); e=isM('jacket')&(ab<=.16)&(P[:,2]<1.285)&(P[:,1]>-.09); q[e]=np.maximum(q[e],ss(-.6,-.2,N[e,1]))
+    sh=isM('shoe','lace','sole'); q[sh]=ss(-.75,-.35,N[sh,1]); d=np.hypot(P[:,0]-_mx,P[:,2]-1.745); cp=isM('cap')&(P[:,1]<0); q[cp]=np.maximum(q[cp],1-ss(.019,.024,d[cp]))
+    w=isM('pants')&(P[:,2]>1.02)&(P[:,1]>-.05); q[w]=np.maximum(q[w],ss(-.35,.1,N[w,1])); return q   # 顔は さわらない（鼻の 横の 黒い すじは 絵でなく 形の 影）
+def MATFIX(m): m[(m==I['skin'])&(ax>.560)]=I['trim']; return m   # 手ぶくろは 布
+def REPC(a,mt):   # 髪に 肌や 茶色が まざった 所
+    q=np.zeros(len(a)); h=mt==I['hair']; q[h]=np.clip((a[h,0]-a[h,2]*.62)/.06,0,1); return q

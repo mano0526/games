@@ -31,9 +31,16 @@ for n in M:
         col=mix(col,mth('MULTIPLY',bl(.003,1.562,.027,.010),.75),srgb('b0604c')); col=mix(col,mth('MULTIPLY',bl(-.045,1.585,.03,.025),.25),srgb('d07050')); col=mix(col,mth('MULTIPLY',bl(.05,1.585,.03,.025),.25),srgb('d07050')); B.inputs['Subsurface Weight'].default_value=.12; B.inputs['Subsurface Radius'].default_value=(.012,.005,.003)
     L(col,B.inputs['Base Color'])
     if bs: n2=t.nodes.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=fs; L(tc.outputs['Position'],n2.inputs['Vector']); bu=t.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=bs; bu.inputs['Distance'].default_value=.0012; L(n2.outputs['Fac'],bu.inputs['Height']); L(bu.outputs['Normal'],B.inputs['Normal'])
+    if os.environ.get('BAKE'): em=t.nodes.new('ShaderNodeEmission'); L(col,em.inputs[0]); L(em.outputs[0],[a for a in t.nodes if a.type=='OUTPUT_MATERIAL'][0].inputs[0])
     me.materials.append(q)
 me.polygons.foreach_set('material_index',m.astype('i4')); me.polygons.foreach_set('use_smooth',np.ones(len(F),bool)); me.update()
 bpy.context.view_layer.objects.active=o; o.select_set(True)
+if os.environ.get('BAKE'):   # BAKE=もらった.glb：この 塗りを その UV の 絵に 焼く（場所/bk.png）
+    bpy.ops.import_scene.gltf(filepath=os.environ['BAKE']); q=[a for a in bpy.data.objects if a.type=='MESH' and a!=o][0]; u=np.zeros(len(q.data.loops)*2); q.data.uv_layers.active.data.foreach_get('uv',u); lv=np.zeros(len(q.data.loops),int); q.data.loops.foreach_get('vertex_index',lv); me.uv_layers.new(name='u'); me.uv_layers[0].data.foreach_set('uv',u); q.hide_render=True; me.update()
+    im=bpy.data.images.new('b',RES,RES); im.colorspace_settings.name='sRGB'
+    for x in me.materials: a=x.node_tree.nodes.new('ShaderNodeTexImage'); a.image=im; x.node_tree.nodes.active=a
+    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; wm=o.modifiers.new('w','WELD'); wm.merge_threshold=2e-5; s.render.engine='CYCLES'; s.cycles.samples=SPP; s.view_settings.view_transform='Standard'
+    bpy.ops.object.bake(type='EMIT',margin=6); im.filepath_raw=K+'/bk.png'; im.file_format='PNG'; im.save(); print('焼いた'); sys.exit()
 w=o.modifiers.new('w','WELD'); w.merge_threshold=2e-5; sb=o.modifiers.new('e','EDGE_SPLIT'); sb.split_angle=math.radians(38)
 wd=bpy.data.worlds.new('w'); s.world=wd; wd.use_nodes=True; wd.node_tree.nodes['Background'].inputs[0].default_value=(.9,.95,1,1); wd.node_tree.nodes['Background'].inputs[1].default_value=.55
 sx={'f':-1,'b':1}[view[0]]
