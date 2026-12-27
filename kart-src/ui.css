@@ -36,3 +36,4 @@ header{margin-bottom:1rem}header h2{display:inline-block;font-size:2.5rem;backgr
 .pt .on2{grid-template-columns:1fr}.pt .mb{grid-template-columns:repeat(4,1fr)}
 .pt #ui.t{background:linear-gradient(0deg,rgba(255,196,0,.97) 0 62%,rgba(255,196,0,0) 62.1%);align-content:end;justify-items:center}.pt .ttl{width:100%}.pt .cs,.pt .cup{grid-template-columns:1fr 1fr}.pt .res{grid-template-columns:1fr}.pt .rc,.pt .hw{grid-template-columns:1fr}.pt .hw .it{grid-template-columns:repeat(3,1fr)}.pt .sel.n1 .cols{align-items:flex-end;justify-content:center;padding:0}.pt .bt{grid-template-columns:1fr}.pt .ls .adj{grid-template-columns:9rem 1.4rem 1fr 1.4rem}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+.bb2{display:flex;gap:.8rem;flex-wrap:wrap}.hw.one{grid-template-columns:1fr}.hw.one p{flex-wrap:wrap}

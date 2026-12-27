@@ -151,7 +151,7 @@ else:
     gy,gx=np.gradient(Hx,c.cell);nn=np.stack([-gx,np.ones_like(gx),-gy],-1);nn/=np.linalg.norm(nn,axis=-1,keepdims=True);nl=cv2.resize(np.maximum(nn@sd_,.05).astype(np.float32),LR);ST=np.clip(dr.max(-1)*math.pi/(mx*nl),0,1)
     LT=cv2.bilateralFilter(LT.astype(np.float32),7,.25,2.2);LT=cv2.GaussianBlur(LT,(0,0),.7)
 if not q0:# 物の 中に うまって 見えない 面を のぞく
-    kp=(LV.reshape(T,9).max(1)>1e-6)|(SV.reshape(T,3).max(1)>1e-3)|np.isin(TM,[mats.index(m_) for m_ in('road','cobble','dirt','deck','ice','curb','neon') if m_ in mats]);log('見えない面',int((~kp).sum()),'/',T);k3=np.repeat(kp,3)
+    kp=(LV.reshape(T,9).max(1)>1e-6)|(SV.reshape(T,3).max(1)>1e-3)|np.isin(TM,[mats.index(m_) for m_ in('road','cobble','dirt','deck','ice','curb','neon',*(('trim','gold') if ci==100 else ())) if m_ in mats]);log('見えない面',int((~kp).sum()),'/',T);k3=np.repeat(kp,3)
     TV,TU,TM,TC,fnu=TV[kp],TU[kp],TM[kp],TC[kp],fnu[kp];CN,LV,SV=CN[k3],LV[k3],SV[k3];T=len(TV)
 # 同じ点の 光は ならす
 key=np.concatenate([np.round(TV.reshape(-1,3)*400),np.round(CN*12)],1).astype(np.int32);_,g=np.unique(key,axis=0,return_inverse=True);g=g.ravel();n=np.bincount(g);LV=np.stack([np.bincount(g,LV[:,z])/n for z in range(3)],1)[g];SV=(np.bincount(g,SV)/n)[g]
@@ -162,6 +162,8 @@ cv2.imwrite(f'{OUT}/c{ci}_lm.webp',enc(LT)[...,::-1],[cv2.IMWRITE_WEBP_QUALITY,8
 cd=c.clear(c.gx,c.gz);wear=np.clip((1-sstep(-.6,1.8,sd))*.9+.5*sstep(.25,.6,fbm(c.gx/7,c.gz/7,4,50))*(1-sstep(2,30,cd)),0,1)
 ctl=th.control(c,Hx,cd,sd,wear) if hasattr(th,'control') else np.stack([wear,np.clip(.5+.7*fbm(c.gx/30,c.gz/30,4,60),0,1),np.clip(1-sstep(c.wl+.25,c.wl+1.6,Hx),0,1) if c.wl>-1e8 else Hx*0,np.clip(sstep(.2,1.6,sd)*(1-wear*.8)*sstep(c.wl+.5,c.wl+1.6,Hx),0,1)],-1)
 if hasattr(c,'castle'): x0,x1,z0,z1=c.castle;isc=(c.gx>x0-1)&(c.gx<x1+1)&(c.gz>z0-1)&(c.gz<z1+1);ctl[isc]=(0,.5,0,0);c.cob=isc
+# 橋の つけ根など： 道の 高さに 近い 地面には 草を はやさない（草が 道の上へ つき出るため）
+if ci<100: d_,i_=c.T2.query(np.stack([c.gx.ravel(),c.gz.ravel()],1),k=1);ry_=np.concatenate([c.a['y'],c.b['y']] if c.br else [c.a['y']])[i_];rw_=c.R2[i_];ok_=((d_-rw_)>.6)|(ry_-Hx.ravel()>1.3);ctl[...,3]*=ok_.reshape(Hx.shape)
 cv2.imwrite(f'{OUT}/c{ci}_ct.png',(ctl[...,[2,1,0,3]]*255).astype(np.uint8))
 h16=np.clip((Hx-Hx.min())/(np.ptp(Hx)+1e-9)*65535,0,65535).astype(np.uint16)
 # 置き物の 光： 足もとの 明るさ
@@ -187,7 +189,7 @@ for k_,v in c.inst.items():
     a=np.array(v,np.float32);l,s_=samp(a[:,0],a[:,2]);hdr['inst'][k_]={'n':len(a),'a':add(a),'l':add(np.c_[enc(l),(s_*255).astype(np.uint8)])}
 # 走る人の まわりの 光： 道の上 1m の 箱の明るさ（上・下・左右前後）は 実行時に 地形の光から 作る。トンネルなどは extra で
 # 道の上の 光： 橋の上などは 地面の光では 暗くなるので、道の面から
-rm=np.isin(TM,[mats.index(m_) for m_ in('road','ice','deck','cobble','dirt') if m_ in mats]);rt=cKDTree(TV[rm].mean(1));rl_=LV.reshape(T,3,3)[rm].mean(1);rs_=SV.reshape(T,3)[rm].mean(1)
+rm=np.isin(TM,[mats.index(m_) for m_ in('road','ice','deck','cobble','dirt',*(('metalp',) if ci==101 else ())) if m_ in mats]);rt=cKDTree(TV[rm].mean(1));rl_=LV.reshape(T,3,3)[rm].mean(1);rs_=SV.reshape(T,3)[rm].mean(1)
 def rl(A):
     q=np.stack([A['x'],A['y'],A['z']],1);_,i=rt.query(q,k=6);return np.round(np.c_[rl_[i].mean(1),rs_[i].mean(1)],3).ravel().tolist()
 hdr['rl']=rl(c.a);hdr['brl']=rl(c.b) if c.br else None

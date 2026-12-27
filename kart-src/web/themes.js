@@ -14,4 +14,6 @@ const TH={0:{light:{ex:1.0},curb:RW},
   gx:`{float g=smoothstep(9.,-.2,vWP.y-uWl);float cv=texture2D(uNz,p*.045+vWP.y*.03).g*.7+texture2D(uNz,p*.13).r*.3;float cr=1.-smoothstep(0.,.018,abs(cv-.5));emi+=vec3(1.7,.27,.02)*cr*g*smoothstep(.42,.65,n1*.6+g*.4)*1.7*(1.-dm)+vec3(.65,.085,.005)*pow(smoothstep(2.6,0.,vWP.y-uWl),2.)*.8;vec2 cq=p-vec2(-168.,126.);float cr_=length(cq);if(cr_<112.){float an=atan(cq.x,cq.y);float w=abs(fract(an*.795+(n2-.5)*.35+n1*.3)-.5)*cr_;float rv=smoothstep(3.6,1.0,w+n3*1.6)*smoothstep(112.,80.,cr_);emi+=lavaC(p*1.6+vec2(uT*1.5),3.)*rv*1.1+vec3(1.4,.2,.015)*smoothstep(8.,2.,w)*.10*smoothstep(112.,60.,cr_)+vec3(3.,.7,.07)*smoothstep(15.,8.,cr_);}}`},
 7:{dustc:[.62,.62,.66],bitc:[.6,.6,.64],curb:[[.78,.80,.86],[.10,.30,.75]],dust:[.13,.14,.19],noGrass:1,bulb:1.5,win:[.5,.8,1.2],ground:{grass:'moon_dusted_02',grass2:'moon_04',dirt:'moon_04',rock:'moon_04',gc:[1.05,1.05,1.12],g2c:[1.0,1.0,1.08],dc:[.9,.9,.98],rc:[.95,.95,1.05],gs:9},farh:{h:50,b:4,sd:2.2},
   mats:{road:{t:'concrete_wall_006',s:6,n:.35,c:[.62,.68,.86],r:.75},rockwall:{t:'moon_04',s:9,c:[1.0,.95,1.1]}},make:'space'}};
+// 風船バトルの ひろば
+TH[100]=Object.assign({},TH[1],{gx:'',drift:.4});TH[101]=Object.assign({},TH[3],{fill:[.12,.11,.20],wet:0});
 export const THEMES=TH;

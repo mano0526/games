@@ -13,7 +13,7 @@ export class Stage{
     const names=[...ITM.map(n=>'i_'+n),...new Set(tr.obs.map(o=>IT_MODEL[o.type]).filter(Boolean)),'i_rocket'];const ms=await Promise.all(names.map(n=>loadM(n).catch(()=>null)));this.im={};names.forEach((n,i)=>this.im[n]=ms[i]);prog(.8);
     const sets=await Promise.all(race.karts.map(k=>loadRig(k.charIdx,k.frame)));race.karts.forEach((k,i)=>{const r=new Rig(k.charIdx,k.frame,sets[i],g.envT);r.root.scale.setScalar(KS);this.grp.add(r.root);r.k=k;this.rigs.push(r);k._r=r;this.save(k);r.f={sp:0,y:0};});prog(.95);
     this.uI=lightU();this.uI.kA.value.set(.5,.55,.7);this.uI.kG.value.set(.3,.3,.2);this.uI.kC1.value.set('#fff');this.mI=kartMatC(this.uI,g.envT);this.own.push(this.mI);this.pool={};
-    this.road();this.boxes();this.skid();prog(1);return this;}
+    this.road();this.boxes();this.skid();if(race.battle)this.bals();prog(1);return this;}
   save(k){k._p=[k.x,k.y,k.z,k.visYaw,k.yaw];}
   // ---- 道の上の物： ジャンプ台・ダッシュ板・ばね
   road(){const tr=this.tr,G={p:[],u:[],i:[],k:[]},Sn=(B,i)=>B?B.S[clamp(i,0,B.N-1)]:tr.S[(i%tr.N+tr.N)%tr.N];
@@ -44,6 +44,20 @@ export class Stage{
     this.sg.setDrawRange(0,i*6);this.sp.needsUpdate=this.sa.needsUpdate=true;}
   // 使い回しの 物（アイテム・じゃま物）
   obj(name){const L=this.pool[name]||(this.pool[name]={a:[],n:0});if(L.n<L.a.length){const o=L.a[L.n++];o.visible=true;return o;}const h=this.im[name];if(!h)return null;const o=new T.Mesh(Object.values(h.g)[0][0],this.mI);o.castShadow=o.receiveShadow=true;this.grp.add(o);L.a.push(o);L.n++;return o;}
+  // ---- 風船バトル： 車の うしろに ひもで つないだ 風船（ばねで おくれて ついてくる）
+  bals(){const n=this.rigs.length*3,pr=[];for(let i=0;i<=22;i++){const t=i/22*Math.PI,r=Math.sin(t)*.5*(1-.13*Math.cos(t)*-1);pr.push(new T.Vector2(Math.max(0,t>2.9?.05:r),-Math.cos(Math.PI-t)*.60));}pr.push(new T.Vector2(.10,-.70),new T.Vector2(0,-.68));
+    const flip=pr.map(p=>new T.Vector2(p.x,p.y)).reverse(),g=new T.LatheGeometry(flip,24);g.computeVertexNormals();
+    const m=new T.ShaderMaterial({uniforms:U,vertexShader:'attribute vec3 iC;varying vec3 vN,vWP,vC,vL;void main(){vec4 w=instanceMatrix*vec4(position,1.);vWP=w.xyz;vC=iC;vL=position;vN=normalize(mat3(instanceMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
+      fragmentShader:`varying vec3 vN,vWP,vC,vL;${ATM}void main(){vec3 V=normalize(cameraPosition-vWP),N=normalize(vN);if(dot(N,V)<0.)N=-N;float nl=dot(N,uSun),nv=max(dot(N,V),0.),f=pow(1.-nv,3.);vec3 am=mix(uHor*.42,uZen*.55+uHor*.4,N.y*.5+.5)+uFil*1.6+.10*uNt;vec3 L=am+uSunC*(.30*smoothstep(-.55,1.,nl));vec3 c=vC*L*(.80+.35*(1.-nv));c+=vC*vC*uSunC*.10*pow(max(dot(-V,uSun)*.5+.5,0.),3.);vec3 R=reflect(-V,N);c+=skyC(R)*(.05+.5*f)+uSunC*pow(max(dot(R,uSun),0.),220.)*2.2+vec3(.9,.95,1.)*smoothstep(.93,.97,dot(N,normalize(V+vec3(.25,.9,.1))))*.35;gl_FragColor=vec4(fogIt(c,vWP,cameraPosition),0.);}`});
+    this.ba=new T.InstancedMesh(g,m,n);const C=new Float32Array(n*3);this.bp=[];this.rigs.forEach((r,i)=>{const c=new T.Color(r.k.ch.col).convertSRGBToLinear();for(let j=0;j<3;j++){const q=i*3+j;const a=Math.max(c.r,c.g,c.b,.05),h=.75/a;C[q*3]=Math.min(1,c.r*h+.02);C[q*3+1]=Math.min(1,c.g*h+.02);C[q*3+2]=Math.min(1,c.b*h+.02);this.bp.push({r,j,p:null,v:[0,0,0],s:1,al:1});}});g.setAttribute('iC',new T.InstancedBufferAttribute(C,3));
+    const sg=new T.CylinderGeometry(.013,.013,1,5);sg.translate(0,.5,0);const sm=new T.MeshBasicMaterial({color:'#e9e4da'});this.bs=new T.InstancedMesh(sg,sm,n);for(const o of[this.ba,this.bs]){o.frustumCulled=false;o.renderOrder=6;this.grp.add(o);}this.ba.castShadow=true;this.own.push(g,m,sg,sm);}
+  balStep(dt){const O=[[-1.12,1.62],[1.12,1.62],[.30,2.62]],m=this._m,q=this._q,v=this._v,sc=this._s,up=this._up||(this._up=new T.Vector3(0,1,0)),d=this._d||(this._d=new T.Vector3());const st=Math.min(dt,.05),T0=this.t;
+    this.bp.forEach((b,i)=>{const k=b.r.k,rt=b.r.root,sh=b.r.sh||1,fx=Math.sin(k.yaw),fz=Math.cos(k.yaw),x=rt.position.x,y=rt.position.y,z=rt.position.z,o=O[b.j];const ax=x-fx*1.05*sh,ay=y+.75*sh,az=z-fz*1.05*sh;
+      const tx=x-fx*1.25*sh+fz*o[0]*sh+Math.sin(T0*1.7+i*2)*.05,ty=y+o[1]*sh+Math.sin(T0*2.3+i)*.05,tz=z-fz*1.25*sh-fx*o[0]*sh;if(!b.p||Math.hypot(b.p[0]-tx,b.p[2]-tz)>5)b.p=[tx,ty,tz],b.v=[0,0,0];
+      // 車と いっしょに 動く分は すぐ、のこりの ずれは ばねで
+      if(b.lx!=null){const mx=(x-b.lx)*.93,mz=(z-b.lz)*.93;if(Math.hypot(mx,mz)<4){b.p[0]+=mx;b.p[2]+=mz;}}b.lx=x;b.lz=z;const t=[tx,ty,tz];for(let a=0;a<3;a++){b.v[a]+=((t[a]-b.p[a])*70-b.v[a]*7)*st;b.p[a]+=b.v[a]*st;}
+      const alive=b.j<k.balloons&&!(k.out&&k.outT>1.2);if(!alive&&b.al){b.al=0;const c=this.ba.geometry.attributes.iC.array,C=[c[i*3]*1.3,c[i*3+1]*1.3,c[i*3+2]*1.3];for(let n=0;n<16;n++){const a=R()*TAU,e=rr(-1,1.4);this.fx.add({t:P.leaf,x:b.p[0],y:b.p[1],z:b.p[2],vx:Math.cos(a)*rr(3,7),vy:e*4+2,vz:Math.sin(a)*rr(3,7),l:rr(.5,.9),s:rr(.08,.2),c:C,g:9,lit:1,rv:9});}this.fx.add({t:P.ring,x:b.p[0],y:b.p[1],z:b.p[2],vx:0,vy:0,vz:0,l:.22,s:.3,s1:1.5,c:[1.8,1.8,1.8],ad:1});}else if(alive)b.al=1;
+      const s=b.al&&rt.visible?.56*sh:.0001;d.set(b.p[0]-ax,b.p[1]-ay,b.p[2]-az);const l=d.length()||1;d.divideScalar(l);q.setFromUnitVectors(up,d);m.compose(v.set(b.p[0],b.p[1],b.p[2]),q,sc.setScalar(s));this.ba.setMatrixAt(i,m);m.compose(v.set(ax,ay,az),q,sc.set(b.al&&rt.visible?1:.0001,Math.max(.0001,(l-.38*sh)*(b.al?1:0)),b.al?1:.0001));this.bs.setMatrixAt(i,m);});this.ba.instanceMatrix.needsUpdate=this.bs.instanceMatrix.needsUpdate=true;}
   // ---- 1コマ： al＝計算の 刻みの あいだ（0〜1）
   update(dt,al=1){const race=this.race,fx=this.fx;this.t+=dt;const T0=this.t;for(const n in this.pool){for(const o of this.pool[n].a)o.visible=false;this.pool[n].n=0;}
     for(const r of this.rigs)this.kart(r,dt,al);
@@ -55,7 +69,7 @@ export class Stage{
       if(h.type==='homing'&&sp>3&&R()<.6)fx.add({t:P.spark,x:h.x,y:h.y,z:h.z,vx:-h.vx*.1+rr(-1,1),vy:rr(.5,2),vz:-h.vz*.1+rr(-1,1),l:.3,s:.12,c:[2.5,.4,.2],ad:1,st:.06});if(h.type==='ball'&&sp>3&&R()<.35)fx.add({t:P.spark,x:h.x,y:h.y-.2,z:h.z,vx:rr(-2,2),vy:rr(1,3),vz:rr(-2,2),l:.25,s:.07,c:[1.6,2.4,1.4],ad:1,st:.05,g:9});if(h.type==='bomb'){fx.now(P.glow,h.x+.15,h.y+.78,h.z,.35+R()*.2,[3,1.6,.5],.9);if(R()<.5)fx.add({t:P.spark,x:h.x+.15,y:h.y+.75,z:h.z,vx:rr(-2,2),vy:rr(1,4),vz:rr(-2,2),l:.25,s:.06,c:[3,2,.6],ad:1,st:.05,g:9});}}
     if(race.blast&&race.blast!==this._bl){this._bl=race.blast;this.boom(race.blast.x,race.blast.y||0,race.blast.z);}
     if(race.flash>0&&!(this._fl>0))this.zap=1;this._fl=race.flash;this.zap=Math.max(0,(this.zap||0)-dt*2.4);
-    this.skids();fx.step(dt);}
+    if(this.ba)this.balStep(dt);this.skids();fx.step(dt);}
   kart(r,dt,al){const k=r.k,p=k._p,fx=this.fx,rt=r.root;let x=lerp(p[0],k.x,al),y=lerp(p[1],k.y,al),z=lerp(p[2],k.z,al);const jump=Math.abs(k.x-p[0])+Math.abs(k.z-p[2])>6;if(jump){x=k.x;y=k.y;z=k.z;}const vy=p[3]+angDiff(p[3],k.visYaw)*al,yw=p[4]+angDiff(p[4],k.yaw)*al;
     const st=S.kS(k),sh=r.sh=lerp(r.sh==null?1:r.sh,k.shrinkT>0?.52:1,1-Math.exp(-dt*9)),sq=r.sq=lerp(r.sq==null?1:r.sq,k.squashT>0?.32:1,1-Math.exp(-dt*(k.squashT>0?30:7)));rt.position.set(x,y,z);
     const pT=k.grounded?-Math.atan(st.slope*Math.cos(vy-st.yaw)):clamp(-(k.vy||0)*.022,-.38,.42)*(k.gl?.4:1);r.pt=lerp(r.pt||0,pT,1-Math.exp(-dt*(k.grounded?14:6)));const dr=k.drift===2;r.rl=lerp(r.rl||0,dr?k.ddir*.055:0,1-Math.exp(-dt*9));
