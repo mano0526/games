@@ -1,5 +1,5 @@
 // 音：録音の束・声・6枚重ねの 曲・風。大きさは ここだけで きめる
-const LV={f0:.20,f1:.16,f2:.22,f3:.20,f4:.18,f5:.20,f8:.20,land:.40,landH:.80,jump:.22,cha:.16,chT:.62,chr:.34,chd:.3,grab:.34,mant:.24,slip:.42,hook:.55,plate:.55,gate:.75,crack:.50,fallB:.65,thud:.72,bell:.60,call:.42,ui:.26,ok:.40,back:.34,tick:.18,step2:.34,gust:.5,bird:.10};
+const LV={f0:0.28,f1:0.22,f2:0.31,f3:0.28,f4:0.31,f5:0.26,f8:0.28,land:.40,landH:.80,jump:0.33,cha:0.19,chT:.62,chr:.34,chd:.3,grab:.34,mant:0.34,slip:0.76,hook:0.69,plate:.55,gate:.75,crack:.50,fallB:.65,thud:.72,bell:1.14,call:1.01,ui:.26,ok:.40,back:.34,tick:.18,step2:.34,gust:0.95,bird:.10};
 const FT=[ 'f0','f3','f2','f1','f4','f5','f1','f3','f8','f1' ];
 const ST=['p','a','s','m','t','h'],L0=.3,LN=96;
 export class Au{
