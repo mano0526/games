@@ -1,8 +1,10 @@
 // ミニゲームの 絵（Blender で 描いた 遊び場と 小物）。作り方は party-src/blender/arena.py・props.py
 // 読めない時は 何も しないで false を 返す（前からの 絵が 出る）
-var MG_V=5;
+var MG_V=9;
 var MG_I={};var MG_T=null;
-function mgImg(n){let i=MG_I[n];if(!i){i=MG_I[n]=new Image();i.decoding='async';i.src='party/m/'+n+'.webp?v='+MG_V;i.onload=()=>{i.ok=1};i.onerror=()=>{i.bad=1}}return i.ok?i:null}
+function mgImg(n){let i=MG_I[n];if(!i){i=MG_I[n]=new Image();i.decoding='async';i.src='party/m/'+n+'.webp?v='+MG_V;i.onload=()=>{const f=()=>{i.ok=1};i.decode?i.decode().then(f,f):f()};i.onerror=()=>{i.bad=1}}return i.ok?i:null}
+// 場所の 絵は 題名の あと 1まいずつ 静かに 読んで おく（始まった 一瞬だけ 無地に なるのを ふせぐ）
+const MG_ALL=['a_beach','a_castle','a_farm','a_field','a_hockey','a_ice','a_night','a_park','a_quarry','a_race','a_ruins','a_volcano','f_meadow','f_sea','f_shore','f_sky','f_stage','f_sushiya','f_tunnel'];addEventListener('load',()=>setTimeout(function go(){const n=MG_ALL.find(n=>!MG_I[n]);if(!n||navigator.connection&&navigator.connection.saveData)return;mgImg(n);const i=MG_I[n];let t=0;const w=setInterval(()=>{if(i.ok||i.bad||++t>150){clearInterval(w);go()}},200)},4000));
 fetch('party/m/props.json?v='+MG_V).then(r=>r.json()).then(j=>{MG_T=j;mgImg('props')}).catch(()=>{});
 // ---- やわらかい 影・光（1回だけ 作る）
 var MG_S={};

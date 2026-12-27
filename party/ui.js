@@ -20,7 +20,9 @@ function uiLogo(c,x,y,k){c.save();c.translate(x,y);c.scale(k,k);const L=[...'コ
  const T=[...'パーティ'];T.forEach((ch,i)=>{const px=(i-1.5)*122+6,b=Math.sin(NOW*2.2+i*.8)*5,s=i===3?112:138;c.save();c.translate(px,146+b+(i===3?12:0));c.rotate([-.05,.02,-.02,.06][i]);
   c.font=`400 ${s}px ${FD}`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.save();c.shadowColor='rgba(10,6,30,.55)';c.shadowBlur=16;c.shadowOffsetY=9;c.lineWidth=30;c.strokeStyle='#fff';c.strokeText(ch,0,0);c.restore();c.lineWidth=17;c.strokeStyle='#b3261e';c.strokeText(ch,0,0);const g=c.createLinearGradient(0,-s*.45,0,s*.45);g.addColorStop(0,'#fff3a0');g.addColorStop(.5,'#ffcf2e');g.addColorStop(1,'#ff9a1a');c.fillStyle=g;c.fillText(ch,0,0);c.restore()});c.restore()}
 const TITLE_SUB={party:'すごろくで スターを あつめろ！',free:'すきな ミニゲームを えらんで あそぶ',cup:'先に きめた回数 かった人が ゆうしょう',surv:'1人用。まけるまで どこまで いける？',online:'はなれた 友だちと あそぶ',help:'あそびかた・マスの いみ',home:'ほかの ゲームへ',resume:'とちゅうの すごろくを つづける'};
-TITLE.draw=function(c){UI3.ox=-170;const on=uiWorld(c,[0,10,3,13,6,1]);if(!on)uiBack(c,'park');
+// 立体が できるまでは 同じ 場所の 絵を 見せて、できたら とけるように かわる
+function uiPoster(c,on){if(on){UI3.pf=UI3.pf===undefined?-1:Math.max(-1,UI3.pf-DT/.7);if(UI3.pf<=0)return}else UI3.pf=1;const I=mgImg('title');if(!I){if(!on){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b86d6');g.addColorStop(1,'#0d5fa8');c.fillStyle=g;c.fillRect(0,0,W,H)}return}c.save();c.globalAlpha=on?UI3.pf:1;c.drawImage(I,0,0,W,H);c.restore()}
+TITLE.draw=function(c){UI3.ox=-170;uiPoster(c,uiWorld(c,[0,10,3,13,6,1]));
  {const g=c.createLinearGradient(700,0,1280,0);g.addColorStop(0,'rgba(20,12,44,0)');g.addColorStop(1,'rgba(20,12,44,.55)');c.fillStyle=g;c.fillRect(700,0,580,H);const q=c.createLinearGradient(0,470,0,H);q.addColorStop(0,'rgba(20,12,44,0)');q.addColorStop(1,'rgba(20,12,44,.55)');c.fillStyle=q;c.fillRect(0,470,W,H-470)}
  uiLogo(c,410,132,1);
  // 手前に ならぶ 顔ぶれ（14ひきが 5ひきずつ 入れかわる）
@@ -31,7 +33,7 @@ TITLE.draw=function(c){UI3.ox=-170;const on=uiWorld(c,[0,10,3,13,6,1]);if(!on)ui
  txt(c,'▲▼ えらぶ　　A / Space / Enter'+(COARSE?' / タップ':'')+'　けってい',410,672,{s:18,col:'#fff',st:C.ink,sw:5});txt(c,gpStatus(),410,699,{s:14,col:'#fff',st:C.ink,sw:4})};
 // ---- したく
 var UI_BTH={};function uiBoardPic(id){let i=UI_BTH[id];if(!i){i=UI_BTH[id]=new Image();i.src='party/m/b_'+id+'.webp?v='+MG_V;i.onload=()=>{i.ok=1}}return i.ok?i:null}
-SETUP.draw=function(c){const MODE=this.mode,FREE=MODE==='free';UI3.ox=0;if(!(MODE==='party'&&uiWorld(c,null)))uiBack(c,{free:'beach',cup:'castle',surv:'volcano',party:'park'}[MODE]||'park');c.fillStyle='rgba(22,14,48,.46)';c.fillRect(0,0,W,H);
+SETUP.draw=function(c){const MODE=this.mode,FREE=MODE==='free';UI3.ox=0;if(MODE==='party')uiPoster(c,uiWorld(c,null));else uiBack(c,{free:'beach',cup:'castle',surv:'volcano'}[MODE]||'park');if(MODE==='party')for(const b of BOARDS)uiBoardPic(b.id);c.fillStyle='rgba(22,14,48,.46)';c.fillRect(0,0,W,H);
  const sl=this.slots,host=sl.findIndex(s=>s),allReady=host>=0&&sl.every(s=>!s||s.ready);const hd={free:'ミニゲーム',cup:'ミニゲーム大会',surv:'サバイバル',party:'パーティ'}[MODE]||'パーティ';
  txt(c,hd,48,42,{s:32,a:'left',f:FD,w:400,col:'#fff',st:C.ink,sw:8});const step=!allReady?(host<0?0:1):2;
  [['1','さんか'],['2','キャラを きめる'],['3','ルールを きめて スタート']].forEach(([n,s],i)=>{const x=262+[0,118,316][i],on=i===step;circ(c,x,42,17);c.fillStyle=on?C.gold:'rgba(255,255,255,.28)';c.fill();c.lineWidth=2.5;c.strokeStyle='#fff';c.stroke();txt(c,n,x,43,{s:19,f:FD,w:400,col:on?C.ink:'#fff'});txt(c,s,x+26,43,{s:18,a:'left',col:on?'#ffe08a':'#fff',st:C.ink,sw:4})});
@@ -115,7 +117,7 @@ function uiBeam(c,x,y,k=1){c.save();c.globalCompositeOperation='lighter';const g
 RESULTSCENE.draw=function(c){if(!front3(c,'stage',592))mgBG(c,'#2a2a5e','#141533');const GY=560;
  if(RS.mode==='line'){c.fillStyle=`rgba(14,6,34,${RS.hi.length?.42:.16})`;c.fillRect(0,0,W,H);for(const p of G.players)if(RS.hi.includes(p.i))uiBeam(c,250+p.i*260,GY);
   G.players.forEach((p,i)=>{const x=250+i*260,hi=RS.hi.includes(i);shade(c,x,GY,58,.6);drawChar(c,p.ci,x,GY-62,64,{noShadow:true,mood:hi?'happy':null,jump:hi?Math.abs(Math.sin(NOW*6))*26:0});cardStats(c,p,x,150)});RS.t0=0}
- else{RS.t0=RS.t0||NOW;const T=NOW-RS.t0,order=ranking(),posX={1:W/2,2:W/2-262,3:W/2+262,4:W/2+500},hs={1:190,2:128,3:84,4:0},used={};uiBeam(c,W/2,GY-190,.8+.2*Math.sin(NOW*4));
+ else{RS.t0=RS.t0||NOW;const T=NOW-RS.t0,order=ranking(),posX={1:W/2,2:W/2-262,3:W/2+262,4:W/2+500},hs={1:190,2:128,3:84,4:0},used={};uiBeam(c,W/2,GY-190*clamp(easeBack(clamp((T-.54)/.5,.01,1)),0,1.06),.8+.2*Math.sin(NOW*4));
   const tie=order.filter(p=>p.rank===1).length;[...order].reverse().forEach(p=>{const n0=used[p.rank]=(used[p.rank]||0)+1;let x=posX[p.rank];const same=order.filter(q=>q.rank===p.rank).length;if(same>1)x+=(n0-1-(p.rank===1?(same-1)/2:0))*(p.rank===1?200:p.rank===2?-200:200);if(p.rank===2&&same>2)x+=100;
    const rise=easeBack(clamp((T-(4-p.rank)*.18)/.5,.01,1)),h=(hs[p.rank]||0)*Math.min(rise,1.06),co=[['#ffe680','#f0a21a'],['#f4f7ff','#a9b3cf'],['#f7c08a','#b8662c']][p.rank-1];
    if(h>0){c.fillStyle='rgba(10,4,24,.45)';ell(c,x,GY+2,112,16);c.fill();const g=c.createLinearGradient(0,GY-h,0,GY);g.addColorStop(0,co[0]);g.addColorStop(1,co[1]);c.fillStyle=g;c.beginPath();c.moveTo(x-92,GY-h);c.lineTo(x+92,GY-h);c.lineTo(x+92,GY);c.quadraticCurveTo(x,GY+22,x-92,GY);c.fill();const s=c.createLinearGradient(x-92,0,x+92,0);s.addColorStop(0,'rgba(60,20,40,.35)');s.addColorStop(.25,'rgba(255,255,255,.30)');s.addColorStop(.6,'rgba(255,255,255,0)');s.addColorStop(1,'rgba(60,20,40,.40)');c.fillStyle=s;c.fill();
@@ -123,7 +125,7 @@ RESULTSCENE.draw=function(c){if(!front3(c,'stage',592))mgBG(c,'#2a2a5e','#141533
    const y=GY-h-(p.rank===1?72:62);if(p.rank===1)drawCharPose(c,p.ci,x,y,74);else drawChar(c,p.ci,x,y,62,{noShadow:true,mood:p.rank===4?'sad':null});
    if(RS.showStats){const w=164,yy=GY-h+(p.rank===4?22:34);hudPill(c,x-w/2,yy,w,38,'rgba(38,28,66,.94)');orb(c,x-w/2-8,yy+19,23,['#f0b020','#b4bdd6','#cf7a3c','#7d72a0'][p.rank-1]);txt(c,p.rank+'',x-w/2-8,yy+21,{s:26,f:FD,w:400,col:'#fff',st:C.ink,sw:5});drawStar(c,x-52,yy+18,13,0,C.gold,2);txt(c,'×'+p.stars,x-35,yy+20,{s:21,a:'left',f:FD,w:400,col:'#fff'});drawCoin(c,x+22,yy+19,11);txt(c,''+p.coins,x+38,yy+20,{s:20,a:'left',f:FD,w:400,col:'#fff'})}
    if(T>1.1){p.rsay=p.rsay||talkLine(p.ci,p.rank===1?'c':p.rank===4?'n':'g');const k=easeBack(clamp((T-1.1-(p.rank-1)*.35)/.25,.01,1));if(p.rsay&&T>1.1+(p.rank-1)*.35)talkBubble(c,x,y-(p.rank===1?104:88),p.rsay,CHARS[p.ci].dark,k)}})}
- if(RS.card&&window.recCard)recCard(c);drawFx(c,false);drawBanners(c);drawDialog(c)};
+ if(RS.win)drawWinShow(c);if(RS.card&&window.recCard)recCard(c);drawFx(c,false);drawBanners(c);drawDialog(c)};
 // ---- 声の 位置（voice.js から よばれる）：だれが どのキャラを 動かしているか → 画面の どこか
 function uiSeat(k,g){const d=k!=='h'&&g&&g.pad?'gp'+g.pad.index:null,V=window.NPVoice;if(d)return G.players.find(p=>p.dev===d)||null;const vp=new Set();if(V)for(const q in V.spk){const u=V.spk[q].g;if(u&&u.pad)vp.add('gp'+u.pad.index)}return G.players.find(p=>p.human&&!vp.has(p.dev))||null}
 function uiSpot(p){const g=scene&&scene.game;if(g){const a=(g.actors||[]).find(a=>a.pi===p.i);if(a&&Number.isFinite(a.x)&&a.x>=0&&a.x<=W&&a.y>0&&a.y<H)return{x:a.x,y:a.y-70};return{x:200+p.i*293,y:470}}
