@@ -248,6 +248,8 @@
 - **1本 30秒〜1分（ユーザーの 決まり。2026-12-27 に 測ったら 6〜20秒の 物が 20種 あった）**：`party/rounds.js` の `MGR_T` が `MGS.名.create` を 外から 包む。need＝先に N本／sum＝合計／tie＝引き分けの時だけ「さいごの 勝負」。爆弾リレーは 最後の1人まで。ミニゲームを 足したら `node party-src/test/mgwin.js "名:形式,…" 100`（長さ・組ごとの 勝ち・引き分け）で 測る。**コマの 長さは 1/60 で（1/30 だと COMが 下手に なり、タワーが 13秒と 出た）。**
 - **席の 不公平**：`for(const a of g.actors)` で「先に 拾う・上から ぬる」と、番号の 小さい（大きい）人が いつも 得を する（ボール当ては 82%、レースは 1番と4番が 0勝だった）。取り合う 所は `shuffle(g.actors.slice())`、始めの 場所も くじ。
 - 専用の 遊び場：party-src/blender/arena2.py（race・hockey・night。画面の点と ぴったり、`scene3(c,名)` で 貼る）、丸い乗り物は props2.py の `bump`→mg.js `bumper`。ペンキ `paintWet`・ケーキの塔 `cake`・つなひきの 印 `tugZone` も mg.js。描く側の 試験は mgdraw.js（全形式）・rounds.js（何本勝負の 絵）。
+- 案内役トト `toto` と 店主 `koro`（タヌキ）も 14ひきと 同じ 作り（party-src/chars/cast.py → make.py → slim.mjs → party/c/、顔は face.js、動きは chara.js の `WIN`）。`drawChar3(c,'toto',…)` のように 名前で 描ける。スターを 買った時は show.js の `starShow`（大きな 見せ場。帯で キャラを かくさない）。
+- オンラインの 絵が 届くか＝`party-src/test/net.js`（コマを 間引かないと 重くて 時間切れに なる）、立体が 使えない 機械＝`nogl.js`。
 - 音：party-src/sound（songs.py・sfx.py・check.py。VSCO 2 CE）→ party/s/。
 - 試験の時は 先に `await G3.board(BD.id)` を待つ（待たずに 時間だけ進めると「とまった」と 出る）。声・3Dの オンラインは 同じ機械の中だけで 確認。未確認：本物のGPUの速さ、離れた回線、実機、耳で聞いた音。
 

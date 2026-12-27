@@ -58,7 +58,7 @@ function drawBoard3(c){const dt=clamp(NOW-V3.last,0,.1);V3.last=NOW;const z=V3Z(
  for(const f of FX.floats){if(!f.world)continue;if(f.oy===undefined){f.ox=f.x;f.oy=f.y;f.h0=G3.hAt(f.x,f.y+60)}const k=f.t/f.dur;const[x,y]=v3xy(f.x,f.y+60,f.h0+96);c.globalAlpha=k>.75?(1-k)/.25:1;const pop=k<.12?easeBack(k/.12):1;txt(c,f.text,x,y-easeOut(Math.min(1,k*1.6))*46,{s:f.size*1.15*pop,f:FD,w:400,col:f.col,st:C.ink,sw:8})}c.globalAlpha=1;
  if(G.aim)drawAim3(c);
  if(!G.mapView){drawHUD(c);v3dice(c);drawTurnMenu(c)}else{rr(c,W/2-200,H-70,400,46,23);c.fillStyle=C.ink;c.fill();const p=G.cur>=0?P(G.cur):null;txt(c,`マップ　${p?aLabel(p.dev):'A'}：もどる`,W/2,H-47,{s:20,col:'#fff'});drawLegend(c)}
- if(G.orderUI)drawOrderUI(c);drawFx(c,false);drawOverlay(c);drawBanners(c);drawDialog(c)}
+ if(G.orderUI)drawOrderUI(c);if(window.drawStarShow)drawStarShow(c);drawFx(c,false);drawOverlay(c);drawBanners(c);drawDialog(c)}
 function v3dice(c){if(G.dice){const p=G.dice.p,[x,y]=v3xy(p.wx,p.wy,G3.nh(p.node)+122);const s=V3Z(cam.z);if(G.dice.total)txt(c,'合計 '+G.dice.total,x,y-62*s,{s:36,f:FD,w:400,col:C.gold,st:C.ink,sw:9});
   if(p.human&&!G.dice.blocks[G.dice.k].done)keyHint(c,x,y-56*s,`${aLabel(p.dev)}：たたく${G.dice.allowMenu&&G.dice.k===0?'　'+bLabel(p.dev)+'：もどる':''}`)}
  if(G.customUI){const p=G.customUI.p,[x,y]=v3xy(p.wx,p.wy,G3.nh(p.node)+122),s=V3Z(cam.z);c.fillStyle=C.gold;c.strokeStyle=C.ink;c.lineWidth=3;for(const k of[-1,1]){c.beginPath();c.moveTo(x+k*66*s,y);c.lineTo(x+k*46*s,y-15);c.lineTo(x+k*46*s,y+15);c.closePath();c.fill();c.stroke()}if(p.human)keyHint(c,x,y-56*s,'◀▶でえらぶ　'+aLabel(p.dev)+'：けってい')}
@@ -80,7 +80,7 @@ async function kingEvent(p){sfx('fanfare');overview();await banner('王さまの
  const v=Math.min(10,P(top.i).coins);await say(`王さま「1位の ${pname(P(top.i))}よ、${pname(P(low.i))}に ${v}コイン わけてあげなさい」`,{owner:p.i});if(v>0){changeCoins(P(top.i),-v);P(top.i).sad=1.2;changeCoins(P(low.i),v);P(low.i).happy=1.5}await wait(.7);followPlayer(p)}
 /* ---- 2D の 場面の キャラ（ミニゲーム・札・題名）も 立体の 絵に */
 const MOOD3={happy:['happy','h'],sad:['sad','s'],dizzy:['dizzy','d'],win:['win','g'],cry:['cry','c'],angry:['angry','a'],shock:['shock','o'],think:['think','u']};
-function drawChar3(c,ci,x,y,s,o){const G_=window.G3;if(!G_||!G_.ok)return false;const id=CHARS[ci].id;const m=c.getTransform(),k=Math.hypot(m.a,m.b),cell=G_.CELL*s*1.93;let[an,fa]=MOOD3[o.mood]||['idle','n'];if(o.anim)an=o.anim;if(o.face)fa=o.face;const jump=o.jump||0,sp=o.sp||0;
+function drawChar3(c,ci,x,y,s,o){const G_=window.G3;if(!G_||!G_.ok)return false;const id=typeof ci==='string'?ci:CHARS[ci].id;const m=c.getTransform(),k=Math.hypot(m.a,m.b),cell=G_.CELL*s*1.93;let[an,fa]=MOOD3[o.mood]||['idle','n'];if(o.anim)an=o.anim;if(o.face)fa=o.face;const jump=o.jump||0,sp=o.sp||0;
  if(!o.mood&&!o.anim){if(jump>16)an='hop';else if(sp>150)an='run';else if(sp>30)an='walk'}
  let yaw=o.yaw;if(yaw===undefined){const lx=o.lx||0,ly=o.ly||0,q=Math.hypot(lx,ly);yaw=sp>30&&q>.08?Math.atan2(lx,ly):lx*.75}
  const r=G_.sprite(id,cell*k,{anim:an,face:fa,yaw,k:o.k??.5,t:o.t,talk:o.talk,hx:o.hx},c===ctx&&o.t===undefined);if(!r)return false;

@@ -95,7 +95,7 @@ function drawMGIntro(c,def,mode,teams,S){const key=MG_ORDER.find(k=>MGS[k]===def
 // ---- 会話の 枠
 function drawDialog(c){if(!DLG)return;const x=250,y=562,w=780,h=140,sp=DLG.spk;uiPanel(c,x,y,w,h,26);
  // 話している 人は 枠から とび出す
- if(typeof sp==='number'){c.save();shade(c,x+76,y+118,52,.4);drawChar(c,P(sp).ci,x+76,y+60,62,{noShadow:true,talk:DLG.n<DLG.text.length});c.restore()}else drawPortrait(c,sp,x+76,y+68,56);
+ if(typeof sp==='number'){c.save();shade(c,x+76,y+118,52,.4);drawChar(c,P(sp).ci,x+76,y+60,62,{noShadow:true,talk:DLG.n<DLG.text.length});c.restore()}else{const id=sp==='shop'?'koro':sp==='villain'?null:'toto',tk=DLG.n<DLG.text.length;if(id)shade(c,x+76,y+118,52,.4);if(!id||!window.drawChar3||!drawChar3(c,id,x+76,y+60,62,{noShadow:true,talk:tk,anim:/！/.test(DLG.text)&&tk?'wave':'idle',face:/たりない|いっぱい|こまった|ざんねん|かなかった/.test(DLG.text)?'s':'n',yaw:.35}))drawPortrait(c,sp,x+76,y+68,56)}
  c.font=`400 20px ${FD}`;const nm=spkName(sp),nw=c.measureText(nm).width+40;uiGold(c,x+140,y-20,nw,38,19);txt(c,nm,x+140+nw/2,y,{s:20,f:FD,w:400,col:C.ink});
  c.font=`800 25px ${FB}`;const full=uiWrap(c,DLG.text,w-190);let n=Math.floor(DLG.n);full.slice(0,3).forEach((l,i)=>{const t=l.slice(0,Math.max(0,n));n-=l.length;txt(c,t,x+152,y+46+i*34,{s:25,a:'left',col:'#fff'})});
  if(DLG.n>=DLG.text.length&&DLG.need&&!DLG.choices){const b=Math.abs(Math.sin(NOW*5))*5;c.fillStyle=C.gold;c.beginPath();c.moveTo(x+w-42,y+h-32+b);c.lineTo(x+w-20,y+h-32+b);c.lineTo(x+w-31,y+h-18+b);c.closePath();c.fill()}

@@ -50,7 +50,7 @@ canvas:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <script src="netdb.js"></script>
 <script src="party/voice.js?v=5"></script>
 <script src="netplay.js?v=2" data-game="party" data-fps="30" data-canvas="#gl,#cv"></script>
-<script src="party/g3d.js?v=13"></script>
+<script src="party/g3d.js?v=14"></script>
 <script>
 'use strict';
 /* ================= 基本 ================= */
@@ -957,7 +957,7 @@ async function starEvent(p){sfx('star');const sp=SP();
  const c=await choose(`${sp}コインで スターを 買う？`,['買う！','やめておく'],{owner:p.i,cpu:()=>0});
  if(c!==0){await say('また きてね！',{owner:p.i});return}
  changeCoins(p,-sp);p.stars++;p.happy=2.5;sfx('fanfare');burst(p.wx,p.wy-60,30,[C.gold,'#fff7b0','#fff'],{world:true,sh:'s',max:320,up:120});G.starGet={p,t:0};if(window.V3)V3.flash=.6;
- await banner('スター ゲット！',{col:C.goldD,dur:1.9});G.starGet=null;await moveStar(p);followPlayer(p);await wait(.5)}
+ if(window.starShow)await starShow(p);else await banner('スター ゲット！',{col:C.goldD,dur:1.9});G.starGet=null;await moveStar(p);followPlayer(p);await wait(.5)}
 const SHOPLIST=['double','triple','custom','mini','warp','pipe','steal_coin','steal_star','curse','trap'];
 async function shopEvent(p){if(G.fastHop)return;if(p.items.length>=3){if(p.human&&!p.shopFullSaid){p.shopFullSaid=true;await say('ころころ屋だよ！ …でも もちものが いっぱい（3こ）だね。アイテムを 使ってから また きてね。',{owner:p.i,spk:'shop'})}return}p.shopFullSaid=false;if(!SHOPLIST.some(id=>iprice(id)<=p.coins))return;
  const c0=await choose(`ころころ屋だよ！${G.night?' 今夜は はんがく！':''} アイテム 買っていく？`,['よる','よらない'],{owner:p.i,spk:'shop',cpu:()=>(p.coins>=iprice('double')+SP()||(p.coins<SP()&&p.coins>=8&&Math.random()<.5)||G.night&&p.coins>=10)?0:1});
@@ -3263,14 +3263,14 @@ window.__kk={step,render(){mgHud();render();if(window.G3&&G3.ok)G3.end(1/60)},st
  runMG(key,mode,gs){const t=gs?{mode,groups:gs,players:mode==='1v1'?gs.flat():[0,1,2,3],colors:[C.blue,C.red]}:teamsFor(mode,0);return runMinigame(key,mode,t)},setBoard,get BD(){return BD.id}};
 requestAnimationFrame(frame);
 </script>
-<script src="party/mg.js?v=8"></script>
+<script src="party/mg.js?v=9"></script>
 <script src="party/rounds.js?v=2"></script>
-<script src="party/view.js?v=11"></script>
+<script src="party/view.js?v=12"></script>
 <script src="party/boards.js?v=8"></script>
-<script src="party/show.js?v=1"></script>
+<script src="party/show.js?v=2"></script>
 <script src="party/talk.js?v=6"></script>
 <script src="party/audio.js?v=5"></script>
-<script src="party/ui.js?v=5"></script>
+<script src="party/ui.js?v=7"></script>
 <script src="party/rec.js?v=5"></script>
 <script src="party/scr.js?v=5"></script>
 
