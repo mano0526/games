@@ -2,6 +2,15 @@
 :root{--bg:#10181a;--pn:#182326;--tx:#ece6d6;--mu:#a3aba4;--ac:#e8b04a;--ln:#33413f}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.85 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif}main{max-width:900px;margin:0 auto;padding:40px 18px 90px}h1{font:600 34px/1.3 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;margin:0 0 6px}h2{font:600 23px/1.4 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;margin:0 0 4px}.go{display:inline-block;margin:16px 12px 0 0;padding:9px 22px;background:var(--ac);color:#1b1606;text-decoration:none;font-weight:700}.go.s{background:none;color:var(--tx);border:1px solid var(--ln)}article{border-top:1px solid var(--ln);margin-top:44px;padding-top:26px}time{color:var(--ac);font-size:14px}img{width:100%;height:auto;display:block;margin:16px 0 4px;background:var(--pn)}figcaption,.mu{color:var(--mu);font-size:14px}figure{margin:0}details{margin:14px 0}summary{cursor:pointer;color:var(--ac);padding:8px 0}ul{padding-left:1.3em;margin:12px 0}li{margin:5px 0}h3{font-size:16px;margin:22px 0 0;color:var(--ac)}
 </style></head><body><main><h1>ツナグ島 更新の記録</h1><p class="mu">新しいものが 上。時刻は 日本時間です。</p><a class="go" href="tsunagu.html">遊ぶ</a><a class="go s" href="index.html">ゲーム一覧へ</a>
 <!--NEW-->
+<article id="v61"><time>12月27日 10:11</time><h2>第61版：弱い 機械では、絵 1回の 時間が 約半分に</h2><figure><img src="tsunagu-log/v61_kuraberu.webp" alt="左が 前の版、右が この版。草原と 砂の島" width="1280" height="720" loading="lazy"><figcaption>左が 前の版、右が この版（いちばん 軽い 画質）。右の方が 半分の 時間で 描けています。</figcaption></figure>
+<h3>変えた 所</h3><ul>
+<li>かかっている 時間の 約7割は、1点ずつの「光と 質感の 計算」でした。弱い 機械では、ざらざらの 面で ほとんど 見えない てかりや 映りこみを はぶき、むら模様と 影の ふちも 少ない 回数で 出します。</li>
+<li>絵を 描く 装置（GPU）が 使われて いない 時は、ふちを ならす 処理も 止めます。</li>
+<li>葉と 岩は、結果が 同じに なる むだな 計算を けずりました（どの 機械でも）。</li>
+<li>スマホ・内蔵の 描画装置・前に 低い 画質まで 下がった 機械で、自動で 働きます。自分で「中」「高」を えらんだ 時は 働きません。</li></ul>
+<h3>確かめたこと</h3><ul><li>GPUの ない 試験の 機械で、前の版と 交互に 2回ずつ：いちばん 軽い 画質 約1070→約550ミリ秒、「低」約1130→約560ミリ秒。</li><li>6つの 島と 毛の ある シマモノを 絵で 見て、大きな 崩れが ない こと。始まり・綱引き・保存・拠点・ヌシ・洞・海・火の山・ともだちの 試験で 不具合 0。</li></ul>
+<h3>変わって 見える 所</h3><p>岩の ひびの 形と、土の 粒の ならびが 少し ちがいます。</p>
+<h3>まだ 確かめていないこと</h3><p>本物の GPU や スマホで どれだけ 速く なるかは 測れていません。</p></article>
 <article id="v60"><time>12月27日 08:54</time><h2>第60版：1コマごとの むだな 命令を へらした</h2><figure><img src="tsunagu-log/v60_onaji.webp" alt="左が 前の版、右が 今の版の 草原と 主人公" width="1280" height="720" loading="lazy"><figcaption>左：前の版　右：今の版。見た目は 変えていない。</figcaption></figure>
 <h3>変えた 所</h3><ul><li>木や 岩を 描くたびに、形の わたし方を 毎回 はじめから つけ直していた。1度 おぼえたら 使い回すように した。</li><li>影を 作る ためだけの 木を、ふつうの 絵の 時にも「0本 描く」準備を していた。これを やめた。</li><li>島の人の 上着の 塗り方を、人ごとに 組み立てていた（7とおり）のを 1とおりに した。始めた 直後の 固まりが その分 へった。</li></ul>
 <h3>確かめたこと</h3><ul><li>1コマの 命令（画質「低」）：点の わたし直し 1233回 → 5回、データの つなぎ直し 1020回 → 106回。</li><li>始めて さいしょの 1コマ：約3.0〜3.7秒 → 約0.9秒（GPUの ない 機械で、前の版と 交互に）。</li><li>6つの 島×3つの 向きで、描き方を 変える 前と 後の 絵が ほぼ 1点も ちがわない。影も 残っている。</li><li>最初の仲間・綱引き・保存・拠点・ヌシ・ともだち・スマホの 始め方・洞・島の人・雪おとし：不具合 0。</li></ul>
