@@ -62,7 +62,10 @@ t=T(1.9);fm=150+45*np.sin(2*np.pi*.7*t)+np.cumsum(R.standard_normal(len(t)))*.05
 add('thud',rv(sn(55,.9,.15)*1.6+lp(N(.9),400)*dc(.9,.06)*2,.04,big),.8);t=T(1.5)
 add('sting',rv(mixn(*[(0,one(f'Percussion/susCymb1-hitstick_fff_rr1.wav',1.8)*.5)],*[(0,st(np.sign(np.sin(2*np.pi*f*t*(1+.004*np.sin(40*t))))*np.exp(-t/.5)*.16)) for f in(622,659,932,988,1397)],(0,sn(62,1.5,.3)*1.2)),.03),.85)
 add('groan',rv(bp(np.sign(np.sin(np.cumsum(2*np.pi*(78+14*np.sin(2*np.pi*.6*t)+6*np.sin(2*np.pi*5*t))/SR)))*.5+N(1.5)*.1,200,900)*np.sin(np.pi*t/1.5),.04),.5);add('chain',rv(one('Miscellania Raw/Misc 1/chain_grind.wav',1.6),.02),.42);add('glass',rv(one('Miscellania Raw/Misc 1/glass_break2.wav',1.5),.02),.6)
-t=T(2.2);add('breath',bp(N(2.2),400,1700)*(np.sin(np.pi*np.clip(t/.9,0,1))**2+.7*np.sin(np.pi*np.clip((t-1.1)/1.0,0,1))**2),.3);add('heart',mixn((0,sn(52,.3,.06)),(.20,sn(46,.3,.07)*.8)),.7);add('laugh',rv(sum(np.concatenate([np.zeros(int(i*.16*SR)),np.sign(np.sin(2*np.pi*(430-i*18)*T(.11)+3*np.sin(2*np.pi*7*T(.11))))*np.sin(np.pi*T(.11)/.11),np.zeros(int((6-i)*.16*SR))])[:int(1.07*SR)] for i in range(6)),.05) if 0 else st(N(.01)*0+1e-6),.01)
+t=T(2.2);add('breath',bp(N(2.2),400,1700)*(np.sin(np.pi*np.clip(t/.9,0,1))**2+.7*np.sin(np.pi*np.clip((t-1.1)/1.0,0,1))**2),.3);add('heart',mixn((0,sn(52,.3,.06)),(.20,sn(46,.3,.07)*.8)),.7);t_=T(.62);f_=np.interp(t_,[0,.12,.35,.62],[560,760,690,430]);ph_=2*np.pi*np.cumsum(f_)/SR;mw=sum(np.sin(ph_*k)*np.interp(t_,[0,.2,.62],[.4/k**2,1/k**1.1,.3/k**1.8]) for k in range(1,9))*np.interp(t_,[0,.05,.3,.62],[0,1,.8,0]);add('meow',rv(bp(mw,350,4200),.01),.42)
+add('purr',lp(N(1.6),420)*np.clip(np.sin(2*np.pi*24*T(1.6)),0,1)**1.5*np.sin(np.pi*T(1.6)/1.6)**.5,.4)
+add('page',mixn((0,bp(N(.24),1200,8000)*np.sin(np.pi*T(.24)/.24)**2*(.6+.4*R.random(int(.24*SR)))),(.17,bp(N(.05),500,3000)*dc(.05,.01))),.3)
+add('laugh',rv(sum(np.concatenate([np.zeros(int(i*.16*SR)),np.sign(np.sin(2*np.pi*(430-i*18)*T(.11)+3*np.sin(2*np.pi*7*T(.11))))*np.sin(np.pi*T(.11)/.11),np.zeros(int((6-i)*.16*SR))])[:int(1.07*SR)] for i in range(6)),.05) if 0 else st(N(.01)*0+1e-6),.01)
 add('drip',rv(np.sin(2*np.pi*(900*T(.1)+2400*T(.1)**2))*dc(.1,.02),.06,big),.3);add('knock',rv(mixn(*[(i*.19,wd(210,.12)*1+sn(130,.12,.03)) for i in range(3)]),.02),.6)
 # まとめ
 X=[np.zeros((4410,2))];M={};tt=4410
