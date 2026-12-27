@@ -1,5 +1,5 @@
 // 役割戦の 見た目：わざの 札・ウルトの 切りこみ・ダウン・印・光（決まりは hero.js）。main.js から X（道具の 一覧）を うけとる
-import {dress,dressArms} from './model.js';import * as T from 'three';import * as GL from './glsl.js';import {cl,mix,rnd} from './phys.js';import {HERO,hero,DN,UG} from './hero.js';import {gunMat} from './rig.js';import {pack} from './gear.js';import {VOW} from './vo.js';import {face} from './face.js';
+import {dress,dressArms} from './model.js';import * as T from 'three';import * as GL from './glsl.js';import {cl,mix,rnd} from './phys.js';import {HERO,hero,DN,UG} from './hero.js';import {gunMat} from './rig.js';import {pack} from './gear.js';import {VOW} from './vo.js';import {face,faceLoad} from './face.js';faceLoad();
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 // わざの 絵（24×24・線）
 const LN='fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"';
@@ -97,5 +97,5 @@ const PAL=[{cam:[[.050,.056,.070],[.030,.034,.044],[.30,.095,.030],[.020,.022,.0
  {cam:[[.115,.14,.115],[.07,.09,.075],[.52,.36,.045],[.15,.17,.14]],pc:{4:[.85,.58,.06,.55],2:[.06,.055,.045,.7]}},
  {cam:[[.50,.48,.45],[.34,.34,.36],[.05,.12,.27],[.58,.13,.22]],pc:{4:[.92,.16,.32,.6],2:[.045,.09,.19,.7]}}];
 // えらぶ 札と 右の 説明
-export const heroCard=(i,j,on)=>`<button class="kd hro${on?' on':''}" data-v="${j}" style="--h:${HERO[i].c}">${face(i,on?'s':'n',{v:'60 60 280 250'})}<b>${HERO[i].n}</b><small>${HERO[i].ro}</small></button>`;
+export const heroCard=(i,j,on)=>`<button class="kd hro${on?' on':''}" data-v="${j}" style="--h:${HERO[i].c}">${face(i,on?'s':'n',{v:'20 38 360 290'})}<b>${HERO[i].n}</b><small>${HERO[i].ro}</small></button>`;
 export const heroSide=(i,c,kb)=>{const h=HERO[i],r=(q,s,t)=>`<div class="hs_${s==='u'?' ul':''}">${icon(q)}<p><b>${q.n}</b><small>${t}</small><br>${q.ds}</p>${kb(s)}</div>`;return `<div class="hrf" style="--h:${h.c}">${face(i,'s',{v:'20 10 360 330'})}<h3>${h.n}<small>${h.ro}型</small></h3><i class="vow">声 VOICEVOX：${VOW[h.k]}</i></div><p class="lw">${h.tip}${c?`<small class="hrc">${c.p}戦 ${c.w}勝・撃破 ${c.k}・ウルト ${c.un}回</small>`:''}</p>${r(h.a,'a',h.a.cd?h.a.cd+'秒ごと':'')}${r(h.b,'b',h.b.ch?'1つの 命で '+h.b.ch+'回':h.b.cd+'秒ごと')}${r(h.u,'u','ウルト')}`};
