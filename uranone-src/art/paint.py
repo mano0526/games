@@ -17,6 +17,7 @@ for n,*c in [
  # 闇の世界
  ('dstone','#0a0818','#1a1634','#302a58','#50488a','#8078b8'),('ivory','#3c3458','#7a6e94','#b8aec4','#e4dce0','#fffaf0'),('ebony','#04030a','#0a0816','#141026','#242040','#4a4478'),('paper','#4a4060','#8a7c94','#c4b4b4','#ecdcc8','#fffae8'),
  ('dgrass','#0c1430','#142850','#1c4870','#2c7c94','#6cd0c4'),('violet','#180c30','#34185c','#5c3090','#905cc4','#d0a0f0'),('dred','#1c0818','#4a1230','#8a2444','#cc4c5c','#ff9c84'),('dgold','#2a1420','#5c3428','#a06830','#dca448','#fff0a0'),('dteal','#061c28','#0c3c48','#187070','#40b0a0','#b0f4dc'),('dblue','#080c28','#121c50','#20388c','#4068c8','#90b8ff'),('void','#04030c','#070616','#0c0a22','#141030','#1c1640')]: ramp(n,*c)
+NZ=.1; VAR=.42; TONE='light'   # 平らな 塗り：むらを おさえ、段を そろえる
 BAY=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16-.47
 def rnd(s): return np.random.default_rng(abs(int(s))+(1000 if s<0 else 0))
 def noise(w,h,sc,seed=0,oc=3):
@@ -24,9 +25,14 @@ def noise(w,h,sc,seed=0,oc=3):
     for k in range(oc):
         s=max(1.01,sc/2**k); sx,sy=(s if np.isscalar(s) else s),s; gw,gh=int(w/sx)+3,int(h/sy)+3; g=R.random((gh,gw)); X=np.arange(w)/sx; Y=np.arange(h)/sy; ix=X.astype(int); iy=Y.astype(int); fx=X-ix; fy=(Y-iy)[:,None]; fx=fx*fx*(3-2*fx); fy=fy*fy*(3-2*fy)
         o+=a*((g[iy][:,ix]*(1-fx)+g[iy][:,ix+1]*fx)*(1-fy)+(g[iy+1][:,ix]*(1-fx)+g[iy+1][:,ix+1]*fx)*fy); t+=a; a*=.5
-    return o/t*2-1
+    return (o/t*2-1)*NZ
 def noise2(w,h,sx,sy,seed=0):   # たて よこ ちがう 目の むら
     n=noise(max(2,int(w/sx*8)+2),max(2,int(h/sy*8)+2),8,seed,2); iy=np.minimum((np.arange(h)/sy*8).astype(int),n.shape[0]-1); ix=np.minimum((np.arange(w)/sx*8).astype(int),n.shape[1]-1); return n[iy][:,ix]
+def tone(L):   # 町＝くすんだ 色、闇の世界＝あざやかで 暗い 色
+    g=(L*[.3,.59,.11]).sum(-1,keepdims=True); k=.8 if TONE=='light' else 1.42; o=g+(L-g)*k
+    if TONE=='light': o=o*[.97,.96,1.0]
+    else: o=255*np.clip(o/255,0,1)**1.12
+    return np.clip(o,0,255)
 class Lay:
     def __init__(s,w,h): s.w,s.h=w,h; s.r=np.full((h,w),-1,np.int16); s.l=np.zeros((h,w),np.float32); s.g=np.zeros((h,w,3),np.float32); s.R=rnd(1)
     def _c(s,x,y,w,h):
@@ -65,16 +71,16 @@ class Lay:
         if ok: m=s.r[A]>=0; s.g[A][m]=hx(c)*k
     # ---- 手ざわり
     def brick(s,x,y,w,h,rp,bw=12,bh=6,lv=4,var=.9,mort=1.4,seed=0,g=0):
-        Y,X=np.mgrid[0:int(h),0:int(w)]; row=Y//bh; X2=X+(row%2)*(bw//2)+((row*37+seed)%5); col=X2//bw; R=rnd(seed+int(x)+int(y)*3).random((row.max()+1,col.max()+1)); id_=R[row,col]; l=lv+(id_-.5)*2*var; fx=X2%bw; fy=Y%bh; l=l+np.where(fy==0,.7,0)+np.where(fx==1,.4,0)-np.where(fy==bh-2,.35,0); l=np.where((fy==bh-1)|(fx==0),lv-mort+(id_-.5)*.4,l)+noise(int(w),int(h),22,seed+5)*.6+np.linspace(-g/2,g/2,int(h))[:,None]; s.put(x,y,np.ones(l.shape,bool),rp,l)
+        Y,X=np.mgrid[0:int(h),0:int(w)]; row=Y//bh; X2=X+(row%2)*(bw//2)+((row*37+seed)%5); col=X2//bw; R=rnd(seed+int(x)+int(y)*3).random((row.max()+1,col.max()+1)); id_=R[row,col]; l=lv+(id_-.5)*2*var*VAR; fx=X2%bw; fy=Y%bh; l=l+np.where(fy==0,.7,0)+np.where(fx==1,.4,0)-np.where(fy==bh-2,.35,0); l=np.where((fy==bh-1)|(fx==0),lv-mort+(id_-.5)*.4,l)+noise(int(w),int(h),22,seed+5)*.6+np.linspace(-g/2,g/2,int(h))[:,None]; s.put(x,y,np.ones(l.shape,bool),rp,l)
     def plank(s,x,y,w,h,rp,pw=9,lv=4,hor=True,var=.7,seed=0,seam=46,g=0):
-        w,h=int(w),int(h); Y,X=np.mgrid[0:h,0:w]; A,B=(Y,X) if hor else (X,Y); k=A//pw; R=rnd(seed+int(x)+int(y)*5); o=R.integers(0,seam,k.max()+1)[k]; e=(B+o)//seam; id_=R.random((k.max()+1,e.max()+1))[k,e]; gr=noise2(w,h,26,2.4,seed+3) if hor else noise2(w,h,2.4,26,seed+3); l=lv+(id_-.5)*2*var+gr*.75; f=A%pw; l=l+np.where(f==0,.6,0); l=np.where(f==pw-1,lv-1.9,l); l=np.where((B+o)%seam==0,lv-1.5,l); l=l+np.linspace(-g/2,g/2,h)[:,None]; s.put(x,y,np.ones(l.shape,bool),rp,l)
+        w,h=int(w),int(h); Y,X=np.mgrid[0:h,0:w]; A,B=(Y,X) if hor else (X,Y); k=A//pw; R=rnd(seed+int(x)+int(y)*5); o=R.integers(0,seam,k.max()+1)[k]; e=(B+o)//seam; id_=R.random((k.max()+1,e.max()+1))[k,e]; gr=noise2(w,h,26,2.4,seed+3) if hor else noise2(w,h,2.4,26,seed+3); l=lv+(id_-.5)*2*var*VAR+gr*.75; f=A%pw; l=l+np.where(f==0,.6,0); l=np.where(f==pw-1,lv-1.9,l); l=np.where((B+o)%seam==0,lv-1.5,l); l=l+np.linspace(-g/2,g/2,h)[:,None]; s.put(x,y,np.ones(l.shape,bool),rp,l)
         nail=((B+o)%seam==3)&(f==pw//2); s.put(x,y,nail,rp,lv-1.6)
     def cobble(s,x,y,w,h,rp,cs=11,lv=4,var=.8,seed=0,sq=.68,mask=None,gap=1.5):
         w,h=int(w),int(h); Y,X=np.mgrid[0:h,0:w].astype(float); cy=cs*sq; gi=(Y//cy).astype(int); gj=(X//cs).astype(int); R=rnd(seed+11); H,W=gi.max()+3,gj.max()+3; jx=R.random((H,W)); jy=R.random((H,W)); lv_=R.random((H,W)); b1=np.full((h,w),1e9); b2=b1.copy(); id_=np.zeros((h,w)); dx1=np.zeros((h,w)); dy1=np.zeros((h,w))
         for a in(-1,0,1):
             for b in(-1,0,1):
                 i=np.clip(gi+a+1,0,H-1); j=np.clip(gj+b+1,0,W-1); px=(gj+b+.2+.6*jx[i,j])*cs; py=(gi+a+.2+.6*jy[i,j])*cy; dx=(X-px); dy=(Y-py)/sq; d=np.hypot(dx,dy); c=d<b1; b2=np.where(c,b1,np.minimum(b2,d)); id_=np.where(c,lv_[i,j],id_); dx1=np.where(c,dx,dx1); dy1=np.where(c,dy,dy1); b1=np.where(c,d,b1)
-        l=lv+(id_-.5)*2*var-(dx1*.6+dy1)*.16+noise(w,h,30,seed)*.5; l=np.where(b2-b1<gap,lv-1.7+(id_-.5)*.5,l); s.put(x,y,np.ones((h,w),bool) if mask is None else mask,rp,l)
+        l=lv+(id_-.5)*2*var*VAR-(dx1*.6+dy1)*.16+noise(w,h,30,seed)*.5; l=np.where(b2-b1<gap,lv-1.7+(id_-.5)*.5,l); s.put(x,y,np.ones((h,w),bool) if mask is None else mask,rp,l)
     def grass(s,x,y,w,h,rp='grass',lv=3.6,seed=0,mask=None,den=.05,fl=()):
         w,h=int(w),int(h); l=lv+noise(w,h,34,seed,3)*1.3+noise(w,h,4,seed+1,2)*.45; m=np.ones((h,w),bool) if mask is None else mask; s.put(x,y,m,rp,l); R=rnd(seed+2); n=int(w*h*den)
         for a,b,c,q in zip(R.integers(0,w,n),R.integers(2,h,n),R.random(n),R.integers(-1,2,n)):
@@ -99,7 +105,7 @@ class Lay:
     def outline(s,k=.8):
         a=s.r>=0; p=np.pad(a,1); nb=p[:-2,1:-1]|p[2:,1:-1]|p[1:-1,:-2]|p[1:-1,2:]; o=nb&~a; s.r[o]=RAMP['ink']; s.l[o]=k
     def rgba(s,dith=.42):
-        L=np.array(RL); D=np.tile(BAY,(s.h//4+1,s.w//4+1))[:s.h,:s.w]; i=np.clip(np.round(s.l+D*dith),0,7).astype(int); r=np.maximum(s.r,0); c=L[r,i]; o=np.zeros((s.h,s.w,4),np.uint8); o[...,:3]=np.clip(c,0,255); o[...,3]=(s.r>=0)*255; return o
+        L=tone(np.array(RL)); dith=0; D=np.tile(BAY,(s.h//4+1,s.w//4+1))[:s.h,:s.w]; i=np.clip(np.round(np.round(s.l/1.5)*1.5+.01),0,7).astype(int); r=np.maximum(s.r,0); c=L[r,i]; o=np.zeros((s.h,s.w,4),np.uint8); o[...,:3]=np.clip(c,0,255); o[...,3]=(s.r>=0)*255; return o
 import os; FONT=os.path.join(os.path.dirname(__file__),'DotGothic16.ttf')
 class Room:
     def __init__(s,name,w,h): s.n=name; s.w,s.h=w,h; s.b=Lay(w,h); s.o=[]; s.wall=[]; s.li=[]

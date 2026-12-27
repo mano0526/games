@@ -6,6 +6,7 @@ if __name__=='__main__':
     from multiprocessing import Pool
     n=sys.argv[2:] or list(A)
     def go(k):
+        paint.TONE='dark' if k in dark.ALL or (k in paper.ALL and k not in('plaza','lib')) else 'light'
         A[k]().save(sys.argv[1])
         if k in('street','naru','home','hall','music','gate'): town.NIGHT=1; A[k]().night(sys.argv[1]); town.NIGHT=0
         if k in('plaza','lib'): town.NIGHT=1; A[k]().night(sys.argv[1]); town.NIGHT=0

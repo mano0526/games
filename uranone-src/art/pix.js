@@ -5,7 +5,7 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 function vote(big,w,h,out,alpha=.5){ // big: ImageData (w*Q,h*Q)
   const d=big.data,W=w*Q,o=out.data;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const m=new Map();let n=0;for(let j=0;j<Q;j++)for(let i=0;i<Q;i++){const k=((y*Q+j)*W+x*Q+i)*4;if(d[k+3]<128)continue;n++;const c=(d[k]>>3)<<10|(d[k+1]>>3)<<5|d[k+2]>>3;const e=m.get(c);if(e){e[0]++;e[1]+=d[k];e[2]+=d[k+1];e[3]+=d[k+2]}else m.set(c,[1,d[k],d[k+1],d[k+2]])}
     if(n<Q*Q*alpha)continue;let b=null;for(const e of m.values())if(!b||e[0]>b[0])b=e;const q=(y*w+x)*4;o[q]=b[1]/b[0];o[q+1]=b[2]/b[0];o[q+2]=b[3]/b[0];o[q+3]=255}}
-function outline(im,w,h,k=.32){const s=new Uint8ClampedArray(im.data),o=im.data,A=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&s[(y*w+x)*4+3]>0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(A(x,y))continue;let r=0,g=0,b=0,n=0;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]])if(A(x+i,y+j)){const q=((y+j)*w+x+i)*4;r+=s[q];g+=s[q+1];b+=s[q+2];n++}if(n){const q=(y*w+x)*4;o[q]=r/n*k*.85+10;o[q+1]=g/n*k*.75+6;o[q+2]=b/n*k+22;o[q+3]=255}}}
+function outline(im,w,h,k=.1){const s=new Uint8ClampedArray(im.data),o=im.data,A=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&s[(y*w+x)*4+3]>0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(A(x,y))continue;let r=0,g=0,b=0,n=0;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]])if(A(x+i,y+j)){const q=((y+j)*w+x+i)*4;r+=s[q];g+=s[q+1];b+=s[q+2];n++}if(n){const q=(y*w+x)*4;o[q]=r/n*k*.85+10;o[q+1]=g/n*k*.75+6;o[q+2]=b/n*k+22;o[q+3]=255}}}
 /* 設定：H 髪3色（明・中・暗）、st 髪型、T 上着2色、P 下2色、B くつ、k 大きさ */
 const SK=['#ffe2cf','#eeb49c','#c77f6c'];
 export const FOLK={
