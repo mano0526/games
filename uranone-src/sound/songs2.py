@@ -145,7 +145,29 @@ def lib(o):   # 図書館：しずかすぎる。ページを めくる よう�
     ch=bars('Fm9 DbM7 Bbm7 C7sus Fm9 DbM7 Gm7b5 C7 Ab Eb/G Bbm7 Fm Db Ab/C Gm7b5 C7'); comp_(s,'e',I.ep,ch,'x-------',53,69,4,.4,.5,3.4,rel=.6,roll=.05); pads(s,'pd',I.dpad,ch,48,64,3,.5,0,1.2); s.dr('tk',lambda:d_tick(f=1500),'x---x---x---x---',.7,.25,0,16)
     s.mel('mb',I.mbox,0,dg('F5','min',[(3,1),(5,1),(8,2),(0,4),(7,1),(5,1),(6,2),(0,4),(3,1),(5,1),(8,2),(0,2),(6,1),(5,1),(4,2),(2,2),(0,4)]),.55); s.mel('vc',I.vc,32,dg('F3','min',[(3,3),(2,1),(2,4),(4,3),(3,1),(1,4),(6,3),(5,1),(5,4),(4,2),(2,2),(5,4)]),.42,rel=.7,swell=.1)
     return s.render(o,-22)
-ALL2='ink raft inn battle2 stamp black1 black2 black3 sis lib'.split()
+W2_=lambda a:[(x,d*2) for x,d in a]   # もとの 長さに のばす
+def limit(o):   # シメキリ：とまらない 時計。タイプの 音・弦・ピアノ。五時のうたが 速くなって 追いかけてくる
+    s=Song('limit',186,48)
+    for k,a in dict(kd=dict(g=.8),dr=dict(g=.62,rv='room',rg=.12),bs=dict(g=.7),pd=dict(g=.36,rv='hall',rg=.3,w=1.2),tk=dict(g=.42,rv='room',rg=.2,p=.35),lh=dict(g=.6,rv='plate',rg=.15,p=-.15)).items(): s.bus(k,'a',**a)
+    for k,a in dict(pn=dict(g=.85,rv='plate',rg=.25,p=.1),ld=dict(g=.45,rv='plate',rg=.2,dl=.75,dg=.25),st=dict(g=.72,rv='hall',rg=.32,w=1),br=dict(g=.5,rv='hall',rg=.3),cr=dict(g=.35,rv='hall',rg=.2)).items(): s.bus(k,'b',**a)
+    A=bars('Bm G Em F#7 Bm G A F#7'); B=bars('G D/F# Em7 Bm~A G D/F# Em7 Bm/F#~F#7'); C=bars('Em Em Bm Bm C#m7b5 C#m7b5 F#7 F#7'); ch=A+A+B+A+C+B; H=[]
+    for i in range(48):
+        if 32<=i<36: H.append(i*4); s.put('kd',d_kick(1,50,180,10,.8),s.t(i*4),.8); continue
+        for h in(0,1,2,3) if i%4==3 else (0,1.5,2.5): s.put('kd',d_kick(1,50,180,10,.8),s.t(i*4+h),1.); H.append(i*4+h)
+    s.dr('tk',lambda:d_hat(),'x-o-x-o-x-o-x-o-',.7,.25,0,48); s.dr('tk',lambda:d_tick(),'x---x---x---x---',1.,.25,0,48); s.dr('dr',lambda:d_snare(tone=215,dk=17),'----x-------x--g',1.,.25,0,32); s.dr('dr',lambda:d_snare(tone=215,dk=17),'----x-------x-gg',1.,.25,144,12); s.dr('dr',lambda:d_snare(tone=260,dk=30),'x-x-x-x-xxxxxxxx',.6,.25,156,1)
+    bassl(s,'bs',I.reese,ch,'0--0--0-0--0-2-0',.95,.25,.6,1); pads(s,'pd',I.pad,ch,54,71,4,.5,0,.4); arp(s,'lh',I.pno,ch,[0,2,1,2,3,2,1,2],47,66,4,.62,.5,.4)
+    q=lambda L:[(a,d*.5) for a,d in L]
+    a=[(3,.5),(5,.5),(8,1),(7,.5),(5,.5),(6,1),(4,.5),(6,.5),(5,1),(3,.5),(2,1.5),(3,.5),(5,.5),(8,1),(7,.5),(5,.5),(6,1),(8,.5),(9,.5),(10,1),(9,.5),(8,.5),('7#',1)]   # 五時のうた（倍の 速さ）
+    s.mel('pn',I.pno,0,dg('B4','min',a+a),.75,ring=True); s.mel('pn',I.pno,32,dg('B5','min',a+a),.75,ring=True); s.mel('ld',I.lead,32,dg('B4','min',a+a),.8)
+    for b,k in((64,'B4'),(160,'B5')): s.mel('st',I.vln,b,dg(k,'min',W2_(a)),.85,rel=.2); s.mel('st',I.vla,b,dg('B4','min',W2_(a)),.75,rel=.2)
+    s.mel('pn',I.pno,64,dg('B5','min',[(1,.5),(3,.5),(6,.5),(3,.5)]*4+[(1,.5),(3,.5),(5,.5),(3,.5)]*4),.45,rel=.1)
+    s.mel('pn',I.pno,96,dg('B5','min',a+a),.8,ring=True); s.mel('br',I.hn,96,dg('B3','min',[(1,2),(3,2),(6,4),(4,4),('7#',4),(1,2),(3,2),(6,4),(7,4),('7#',4)]),.7,rel=.2)
+    s.mel('pn',I.pno,128,dg('B5','min',[(8,2),(7,2),(6,2),(4,2),(5,2),(6,2),(5,4),(4,1),(5,1),(4,1),(2,1),(4,2),(2,2),('7#',4),(0,4)]),.6,ring=True)
+    s.mel('ld',I.lead,160,dg('B4','min',W2_(a)),.8)
+    for b in(0,32,64,96,144,160): s.put('cr',crash()(),s.t(b),.9)
+    s.put('cr',swell(s.sp*4),s.t(156),1); s.B['bs']['fx']=lambda x:s.side(x,H,.1,.5); s.B['pd']['fx']=lambda x:s.side(x,H,.2,.55)
+    return s.render(o,-15)
+ALL2='ink raft inn battle2 stamp black1 black2 black3 sis lib limit'.split()
 if __name__=='__main__':
     o=sys.argv[1]; J={}
     for k in sys.argv[2:] or ALL2: J[k]=globals()[k](o); json.dump(J[k],open(f'{o}/{k}.json','w'))
