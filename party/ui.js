@@ -57,7 +57,7 @@ SETUP.draw=function(c){const MODE=this.mode,FREE=MODE==='free';UI3.ox=0;if(!(MOD
  const hp=host>=0?sl[host]:null;if(MGPICK.open&&hp&&allReady){MGPICK.draw(c,hp.dev);return}
  txt(c,!hp?'まずは 1人 さんかしてね（あいた席には COMが 入ります）':!allReady?'全員が OK！に なると ルールを きめられます':`${host+1}P（${DEVNAME[hp.dev]}）：▲▼ えらぶ　◀▶ かえる　${aLabel(hp.dev)} けってい${FREE?'　（ミニゲームの行で けってい＝一覧）':''}`,W/2,679,{s:18,col:'#fff',st:C.ink,sw:5});txt(c,'Esc / START：タイトルへ もどる',W/2,704,{s:14,col:'#fff',st:C.ink,sw:4})};
 // ---- 盤面の 札（顔は 札から とび出す）
-function hudCards(c,pos){G.players.forEach((p,i)=>{const[x,y]=pos[i],ch=CHARS[p.ci],cur=G.cur===i;p.dc+=(p.coins-p.dc)*Math.min(1,DT*9);if(Math.abs(p.coins-p.dc)<.5)p.dc=p.coins;c.save();c.translate(x,y);if(cur)c.translate(0,Math.sin(NOW*5)*2);
+function hudCards(c,pos){window.HUDP=pos;G.players.forEach((p,i)=>{const[x,y]=pos[i],ch=CHARS[p.ci],cur=G.cur===i;p.dc+=(p.coins-p.dc)*Math.min(1,DT*9);if(Math.abs(p.coins-p.dc)<.5)p.dc=p.coins;c.save();c.translate(x,y);if(cur)c.translate(0,Math.sin(NOW*5)*2);
  if(cur){c.save();c.shadowColor='#ffe066';c.shadowBlur=22;rr(c,-3,-3,236,98,24);c.fillStyle='#ffd84a';c.fill();c.restore()}
  uiPanel(c,0,0,230,92,20,'rgba(46,34,78,.94)','rgba(28,20,52,.96)',cur?'#ffe066':'#fff',cur?4:3);c.save();rr(c,1.5,1.5,227,89,19);c.clip();const g=c.createLinearGradient(0,0,86,92);g.addColorStop(0,mixc(ch.col,'#ffffff',.35));g.addColorStop(1,ch.dark);c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.lineTo(86,0);c.lineTo(68,92);c.lineTo(0,92);c.fill();c.restore();
  drawChar(c,p.ci,38,46,31,{noShadow:true,mood:p.happy>0?'happy':p.sad>0?'sad':null,yaw:i%2?-.2:.2});
@@ -95,7 +95,7 @@ function drawMGIntro(c,def,mode,teams,S){const key=MG_ORDER.find(k=>MGS[k]===def
 // ---- 会話の 枠
 function drawDialog(c){if(!DLG)return;const x=250,y=562,w=780,h=140,sp=DLG.spk;uiPanel(c,x,y,w,h,26);
  // 話している 人は 枠から とび出す
- if(typeof sp==='number'){c.save();shade(c,x+76,y+118,52,.4);drawChar(c,P(sp).ci,x+76,y+60,62,{noShadow:true,talk:DLG.n<DLG.text.length});c.restore()}else drawPortrait(c,sp,x+76,y+68,56);
+ if(typeof sp==='number'){c.save();shade(c,x+76,y+118,52,.4);drawChar(c,P(sp).ci,x+76,y+60,62,{noShadow:true,talk:DLG.n<DLG.text.length});c.restore()}else{const id=sp==='shop'?'koro':sp==='villain'?null:'toto',tk=DLG.n<DLG.text.length;if(id)shade(c,x+76,y+118,52,.4);if(!id||!window.drawChar3||!drawChar3(c,id,x+76,y+60,62,{noShadow:true,talk:tk,anim:/！/.test(DLG.text)&&tk?'wave':'idle',face:/たりない|いっぱい|こまった|ざんねん|かなかった/.test(DLG.text)?'s':'n',yaw:.35}))drawPortrait(c,sp,x+76,y+68,56)}
  c.font=`400 20px ${FD}`;const nm=spkName(sp),nw=c.measureText(nm).width+40;uiGold(c,x+140,y-20,nw,38,19);txt(c,nm,x+140+nw/2,y,{s:20,f:FD,w:400,col:C.ink});
  c.font=`800 25px ${FB}`;const full=uiWrap(c,DLG.text,w-190);let n=Math.floor(DLG.n);full.slice(0,3).forEach((l,i)=>{const t=l.slice(0,Math.max(0,n));n-=l.length;txt(c,t,x+152,y+46+i*34,{s:25,a:'left',col:'#fff'})});
  if(DLG.n>=DLG.text.length&&DLG.need&&!DLG.choices){const b=Math.abs(Math.sin(NOW*5))*5;c.fillStyle=C.gold;c.beginPath();c.moveTo(x+w-42,y+h-32+b);c.lineTo(x+w-20,y+h-32+b);c.lineTo(x+w-31,y+h-18+b);c.closePath();c.fill()}
