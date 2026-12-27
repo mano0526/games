@@ -1,6 +1,6 @@
 // ページの 中で 動く 試験役。T.run(秒)：時間を 進める（会話は 自動で 送る）
 {const U=__u,{G,I,R,K}=U;const DT=1/60;let pick=null;window.T={log:[],
- where:()=>({room:R.id,x:R.pl&&Math.round(R.pl.x),y:R.pl&&Math.round(R.pl.y),lock:G.lock,B:!!U.B,ph:U.B?.ph,D:U.D&&(U.D.raw||U.D.ch?.opts),modal:!!G.modal,fade:G.fade,q:G.q.length,party:G.s?.party,f:G.s&&Object.keys(G.s.f).join()}),
+ where:()=>({room:R.id,x:R.pl&&Math.round(R.pl.x),y:R.pl&&Math.round(R.pl.y),lock:G.lock,B:!!U.B,ph:U.B?.ph,menu:U.B?.menu?.type,turn:U.B?.turn,last:T.log.slice(-4),D:U.D&&(U.D.raw||U.D.ch?.opts),modal:!!G.modal,fade:G.fade,q:G.q.length,party:G.s?.party,f:G.s&&Object.keys(G.s.f).join()}),
  async raw(s){for(let i=0;i<s*60;i++){U.step(DT);for(let k=0;k<3;k++)await 0;if(i%40===39)await new Promise(r=>setTimeout(r,0))}},
  choice(d){const c=T.ch&&T.ch(d.ch.opts,d);return c??(T.def||0)},
  // 1こま：会話や えらぶ所を 自動で

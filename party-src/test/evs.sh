@@ -1,0 +1,3 @@
+# 仕掛けを コマごとに：evs.sh 名 盤面 "JS" 間 → shots/名_0..5
+S=/tmp/claude-0/s/237935810361/scratchpad; cd $S; G='FADE=0;draw(1)'
+timeout 150 node t/b.js shots/$1 1280x720 "0:const ix=BOARDS.findIndex(b=>b.id==='$2');setBoard(ix);await G3.board('$2');__kk.startCPU(10,ix);await S(8);GAMEID++;await S(3);DLG=null;FADE=0;FADET=0;G.turn=3;G.players.forEach((p,i)=>{p.coins=20+i*3;p.node=(i*13+3)%BOARD.N;if(i==1&&BD.id==='snow')p.node=BOARD.nodes.find(n=>n.slope&&n.y<400).id;const n=NODE(p.node);p.wx=n.x;p.wy=n.y;p.fly=null;p.hop=null;p.alpha=1});G.starNode=BOARD.starCands[2];const p=P(0);G.cur=0;followPlayer(p);$3;await S(${5:-$4});$G" "1:await S($4);$G" "2:await S($4);$G" "3:await S($4);$G" "4:await S($4);$G" "5:await S($4);$G" > w/$1.log 2>&1; grep -v " ms *$" w/$1.log | cut -c1-300

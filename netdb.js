@@ -95,7 +95,8 @@
     yonaki: { name: '夜鳴き軒', url: 'yonaki.html', join: 'room' },
     tsunagu: { name: 'ツナグ島', url: 'tsunagu.html', join: 'room' },
     yofuda: { name: '夜札', url: 'yofuda.html', join: 'room' },
-    kagari: { name: '篝ノ塔', url: 'kagari.html', join: 'room' }
+    kagari: { name: '篝ノ塔', url: 'kagari.html', join: 'room' },
+    yuuen: { name: 'しおあかり遊園', url: 'yuuen.html', join: 'room' }
   };
   var lobby = {
     GAMES: GAMES,
