@@ -115,6 +115,8 @@ const Art = {
   weapon(k, t) { const m = new T.Mesh(this.weaponGeo(k, t), t >= 2 ? MAT.metal : MAT.wood); m.castShadow = true; return m; },
   get propMat() { return MAT.wood; },
   // 動く部品つきの 置物（建物・宝箱）
+  // 世界から はずした 物の 骨の 絵を 片づける。宝箱や 拾い物を 消しても 残って いて、海へ 1回 もぐるたびに 22まい たまって いた。片づけた 後で また 出しても、描く 時に 作り直される
+  sks: [], soji() { this.sks = this.sks.filter(([g, sk]) => { if (!sk.boneTexture) return true; let p = g; while (p.parent) p = p.parent; if (p.isScene) return true; sk.dispose(); return false; }); if (this.sks.length > 600) this.sks = this.sks.filter(([g, sk]) => sk.boneTexture || g.parent); },
   thing(key, f, mat) { let m = this.props[key]; if (!m) { const b = new Bld(key.length); f(b); m = this.props[key] = new Model(b); } const a = m.inst(mat || MAT.bld); a.mesh.receiveShadow = true; return a; }
 };
 const MAT = {
@@ -141,6 +143,6 @@ class Model { // 骨つきの ひな形。inst() で 1匹ぶん つくる
     const bs = this.bones.map(o => { const b = new T.Bone(); b.name = o.n; return b; }), map = {}, root = bs[0];
     this.bones.forEach((o, i) => { const p = this.bones[o.p]; if (i) { bs[o.p].add(bs[i]); bs[i].position.set(o.x - p.x, o.y - p.y, o.z - p.z); } map[o.n] = bs[i]; bs[i].userData.r = bs[i].position.clone(); });
     const g = new T.Group(); g.add(root); g.updateMatrixWorld(true); const sk = new T.Skeleton(bs), m = new T.SkinnedMesh(this.geo, mat || MAT.toon); m.bind(sk, new T.Matrix4()); m.castShadow = true; m.frustumCulled = false; g.add(m);
-    return { g, b: map, mesh: m, h: this.h, list: bs, free() { sk.dispose(); } };
+    Art.sks.push([g, sk]); return { g, b: map, mesh: m, h: this.h, list: bs, free() { sk.dispose(); } };
   }
 }
