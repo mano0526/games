@@ -22,3 +22,4 @@ for(let d=0;d<days;d++){if(s.hb?.go&&s.hb.d===s.day-1)console.log('花火 結果
 if(globalThis.IC_)for(const k in IC_){const a=IC_[k];console.log('市',k,a[0]+'回','払',a[1]/a[0]|0,'上乗せ',a[2]/a[0]|0,'杯',(a[3]/a[0]).toFixed(1))}
 
 if(process.env.IDLE){console.log('やることが 無い 8秒以上（日,部,いつから,何秒,客）');IDL.forEach(x=>console.log(x.join(' ')))}
+if(process.env.SAVE)(await import('node:fs')).writeFileSync(process.env.SAVE,JSON.stringify(s)); // 記録を 書き出す（nagai.js で 画面を 見る）
