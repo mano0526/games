@@ -30,9 +30,10 @@ ed_=np.sort(np.concatenate([vv_[:,[0,1]],vv_[:,[1,2]],vv_[:,[2,0]]]),1);ku,ii_,c
 FLAT=[mi[m_] for m_ in('road','cobble','dirt','deck','ice','curb') if m_ in mi];bad=(vol<-.004*are**1.5)[lb]&~np.isin(TM,FLAT);log('裏がえし',int(bad.sum()),'/',len(TV),'かたまり',int((vol<-.004*are**1.5).sum()),'/',nc_)
 TV[bad]=TV[bad][:,::-1];TU[bad]=TU[bad][:,::-1]
 # 長い 辺を 割る（同じ辺は 同じ所で 割れるので すき間は できない）
-LM=3.2;BIG=np.array([m in('road','cobble','castle','white','bridge','stonewall','plaster','concrete','roofblue','roofred','roofslate','awning','rockwall','deck','ice','dirt','glassw','facade') for m in mats])
+from scipy.spatial import cKDTree
+tk_=cKDTree(np.stack([c.a['x'],c.a['z']],1));mf_=mi.get('facade',-1);BIG=np.array([m in('road','cobble','castle','white','bridge','stonewall','plaster','concrete','roofblue','roofred','roofslate','awning','rockwall','deck','ice','dirt','glassw','facade','lavarock','icem','metalp','sandst','snowp') for m in mats])
 for it in range(7):
-    e=np.linalg.norm(TV[:,[1,2,0]]-TV,axis=2);far=TV[:,:,1].max(1)<-1.5;b=(e>LM)&~far[:,None]&BIG[TM][:,None];cnt=b.sum(1)
+    e=np.linalg.norm(TV[:,[1,2,0]]-TV,axis=2);mV=(TV+TV[:,[1,2,0]])/2;dt_=tk_.query(mV[...,[0,2]].reshape(-1,2))[0].reshape(e.shape);LM=np.where(dt_<30,3.2,np.where(dt_<70,7.,16.));LM=np.where((TM==mf_)[:,None],np.maximum(LM,11.),LM);far=TV[:,:,1].max(1)<-1.5;b=(e>LM)&~far[:,None]&BIG[TM][:,None];cnt=b.sum(1)
     if not cnt.any(): break
     o=[(TV[cnt==0],TU[cnt==0],TM[cnt==0],TC[cnt==0])];mV=(TV+TV[:,[1,2,0]])/2;mU=(TU+TU[:,[1,2,0]])/2
     def put(i,tri):
@@ -68,7 +69,7 @@ log('法線')
 # ---- 地形
 Hx=c.H.copy();sdw=None
 from scipy.spatial import cKDTree
-P=c.P;d,i=c.tree.query(np.stack([c.gx.ravel(),c.gz.ravel()],1),k=6);isb=c.K[i]<0;wv=np.where(isb,c.b['w'][np.clip(-1-c.K[i],0,None)] if c.br else 0,c.a['w'][np.clip(c.K[i],0,None)]);sd=(d-wv).min(1).reshape(Hx.shape);Hx-=.32*sstep(-.2,-1.7,sd)
+P=c.P;d,i=c.tree.query(np.stack([c.gx.ravel(),c.gz.ravel()],1),k=min(6,len(c.P)));d=d.reshape(len(c.gx.ravel()),-1);i=i.reshape(d.shape);isb=c.K[i]<0;wv=np.where(isb,c.b['w'][np.clip(-1-c.K[i],0,None)] if c.br else 0,c.a['w'][np.clip(c.K[i],0,None)]);sd=(d-wv).min(1).reshape(Hx.shape);Hx-=.32*sstep(-.2,-1.7,sd)
 np.save(f'{W}/H{ci}.npy',Hx)
 import bpy
 from mathutils import Vector
@@ -149,7 +150,7 @@ else:
     gy,gx=np.gradient(Hx,c.cell);nn=np.stack([-gx,np.ones_like(gx),-gy],-1);nn/=np.linalg.norm(nn,axis=-1,keepdims=True);nl=cv2.resize(np.maximum(nn@sd_,.05).astype(np.float32),LR);ST=np.clip(dr.max(-1)*math.pi/(mx*nl),0,1)
     LT=cv2.bilateralFilter(LT.astype(np.float32),7,.25,2.2);LT=cv2.GaussianBlur(LT,(0,0),.7)
 if not q0:# 物の 中に うまって 見えない 面を のぞく
-    kp=(LV.reshape(T,9).max(1)>1e-6)|(SV.reshape(T,3).max(1)>1e-3)|np.isin(TM,[mats.index(m_) for m_ in('road','cobble','dirt','deck','ice','curb') if m_ in mats]);log('見えない面',int((~kp).sum()),'/',T);k3=np.repeat(kp,3)
+    kp=(LV.reshape(T,9).max(1)>1e-6)|(SV.reshape(T,3).max(1)>1e-3)|np.isin(TM,[mats.index(m_) for m_ in('road','cobble','dirt','deck','ice','curb','neon') if m_ in mats]);log('見えない面',int((~kp).sum()),'/',T);k3=np.repeat(kp,3)
     TV,TU,TM,TC,fnu=TV[kp],TU[kp],TM[kp],TC[kp],fnu[kp];CN,LV,SV=CN[k3],LV[k3],SV[k3];T=len(TV)
 # 同じ点の 光は ならす
 key=np.concatenate([np.round(TV.reshape(-1,3)*400),np.round(CN*12)],1).astype(np.int32);_,g=np.unique(key,axis=0,return_inverse=True);g=g.ravel();n=np.bincount(g);LV=np.stack([np.bincount(g,LV[:,z])/n for z in range(3)],1)[g];SV=(np.bincount(g,SV)/n)[g]
@@ -175,7 +176,7 @@ bmin=TV.min((0,1));bmax=TV.max((0,1));hdr['bmin']=bmin.tolist();hdr['bmax']=bmax
 cell=70;ctr=TV.mean(1);ck=np.floor((ctr[:,0]-bmin[0])/cell).astype(int)*64+np.floor((ctr[:,2]-bmin[2])/cell).astype(int);nv=0
 for m_ in range(len(mats)):
     for k_ in np.unique(ck[TM==m_]):
-        s_=np.where((TM==m_)&(ck==k_))[0];cn=(s_[:,None]*3+np.arange(3)).ravel();p=np.round((TV.reshape(-1,3)[cn]-bmin)/(bmax-bmin)*65535).astype(np.uint16);nr=np.round(CN[cn]*127).astype(np.int8);u=TU.reshape(-1,2)[cn];u=u-np.floor(u.min(0)/24)*24 if mats[m_] not in('road','cobble','curb','deck','dirt','ice','ads','banner') else u
+        s_=np.where((TM==m_)&(ck==k_))[0];cn=(s_[:,None]*3+np.arange(3)).ravel();p=np.round((TV.reshape(-1,3)[cn]-bmin)/(bmax-bmin)*65535).astype(np.uint16);nr=np.round(CN[cn]*127).astype(np.int8);u=TU.reshape(-1,2)[cn];u=u-np.floor(u.min(0)/24)*24 if mats[m_] not in('road','cobble','curb','deck','dirt','ice','ads','banner','facade') else u
         li=np.c_[enc(LV[cn]),(SV[cn]*255).astype(np.uint8)];tc=np.c_[np.clip(np.repeat(TC[s_],3,0)*255,0,255).astype(np.uint8),np.zeros(len(cn),np.uint8)]
         rec=np.c_[p,np.zeros(len(cn),np.uint16)].astype(np.uint16).view(np.uint8).reshape(-1,8);rec=np.c_[rec,nr.view(np.uint8),np.zeros(len(cn),np.uint8)[:,None],u.astype(np.float32).view(np.uint8).reshape(-1,8),tc,li]
         un,fi,inv=np.unique(rec.view([('',np.uint8)]*rec.shape[1]).ravel(),return_index=True,return_inverse=True);r=rec[fi];nv+=len(r);inv=inv.ravel()
@@ -184,6 +185,11 @@ for m_ in range(len(mats)):
 for k_,v in c.inst.items():
     a=np.array(v,np.float32);l,s_=samp(a[:,0],a[:,2]);hdr['inst'][k_]={'n':len(a),'a':add(a),'l':add(np.c_[enc(l),(s_*255).astype(np.uint8)])}
 # 走る人の まわりの 光： 道の上 1m の 箱の明るさ（上・下・左右前後）は 実行時に 地形の光から 作る。トンネルなどは extra で
+# 道の上の 光： 橋の上などは 地面の光では 暗くなるので、道の面から
+rm=np.isin(TM,[mats.index(m_) for m_ in('road','ice','deck','cobble','dirt') if m_ in mats]);rt=cKDTree(TV[rm].mean(1));rl_=LV.reshape(T,3,3)[rm].mean(1);rs_=SV.reshape(T,3)[rm].mean(1)
+def rl(A):
+    q=np.stack([A['x'],A['y'],A['z']],1);_,i=rt.query(q,k=6);return np.round(np.c_[rl_[i].mean(1),rs_[i].mean(1)],3).ravel().tolist()
+hdr['rl']=rl(c.a);hdr['brl']=rl(c.b) if c.br else None
 hj=json.dumps(hdr,separators=(',',':')).encode();hj+=b' '*((-len(hj))%4);raw=struct.pack('<4sI',b'KART',len(hj))+hj+b''.join(blob)
 open(f'{OUT}/c{ci}.bin.gz','wb').write(gzip.compress(raw,7));log('点',nv,'素',len(raw)//1000,'KB 縮',os.path.getsize(f'{OUT}/c{ci}.bin.gz')//1000,'KB')
 if os.environ.get('SAVE'): bpy.ops.wm.save_as_mainfile(filepath=f'{W}/c{ci}.blend')

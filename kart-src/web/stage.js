@@ -1,6 +1,6 @@
 // レースの 画面： コース・車・アイテム・効果・カメラ（計算は sim.js）
 import{T,U,Q,ATM,patch,canvasTex,tex}from'./gfx.js';
-import{World}from'./world.js';import{Rig,loadRig}from'./rig.js';import{loadM,lightU,kartMatC}from'./model.js';import{FX,P}from'./fx.js';import*as S from'./sim.js';
+import{World}from'./world.js';import'./world2.js';import{Rig,loadRig}from'./rig.js';import{loadM,lightU,kartMatC}from'./model.js';import{FX,P}from'./fx.js';import*as S from'./sim.js';
 const{clamp,lerp,angDiff,STEP}=S;const R=Math.random,rr=(a,b)=>a+(b-a)*R(),TAU=Math.PI*2;
 export const KS=1.16;// 車の 大きさ
 const MTC=[[1,1,1],[.25,.62,1],[1,.50,.10],[.86,.30,1]];

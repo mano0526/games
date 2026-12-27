@@ -40,12 +40,13 @@ class Course:
             for j in range(len(s.b['x'])):
                 if s.b['gap'][j] or s.bbridge[j]: continue
                 P.append((s.b['x'][j],s.b['z'][j]));Yv.append(s.b['y'][j]);Wv.append(s.b['w'][j]+s.b['off'][j]);K.append(-1-j)
+        P=P or [(1e5,1e5)];Yv=Yv or [0];Wv=Wv or [1];K=K or [0]
         s.P=np.array(P);s.Yv=np.array(Yv);s.Wv=np.array(Wv);s.K=np.array(K);s.tree=cKDTree(s.P)
         x0,x1,z0,z1=a['x'].min()-pad,a['x'].max()+pad,a['z'].min()-pad,a['z'].max()+pad;s.cell=cell
         s.nxg=int((x1-x0)/cell)+1;s.nzg=int((z1-z0)/cell)+1;s.x0,s.z0=x0,z0;s.base=base;s.blend=blend;s.wl=wl
         gx,gz=np.meshgrid(x0+np.arange(s.nxg)*cell,z0+np.arange(s.nzg)*cell);s.gx,s.gz=gx,gz;s.H,s.Dm=s.height(gx,gz)
     def near(s,x,z,k=8):
-        sh=np.shape(x);q=np.stack([np.ravel(x),np.ravel(z)],1);d,i=s.tree.query(q,k=k);sd=d-s.Wv[i];return sd.reshape(sh+(k,)),s.Yv[i].reshape(sh+(k,)),i.reshape(sh+(k,))
+        sh=np.shape(x);q=np.stack([np.ravel(x),np.ravel(z)],1);d,i=s.tree.query(q,k=min(k,len(s.P)));k=min(k,len(s.P));d=d.reshape(-1,k);i=i.reshape(-1,k);sd=d-s.Wv[i];return sd.reshape(sh+(k,)),s.Yv[i].reshape(sh+(k,)),i.reshape(sh+(k,))
     def height(s,x,z):
         sd,y,i=s.near(x,z,12);dm=sd.min(-1);w=1/(np.maximum(sd-sd.min(-1,keepdims=True),0)+.35)**3;yr=(w*y).sum(-1)/w.sum(-1)
         h0,bl=s.base(x,z,dm);t=sstep(.6,bl if bl is not None else s.blend,dm);h=yr*(1-t)+h0*t

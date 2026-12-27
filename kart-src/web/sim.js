@@ -12,7 +12,7 @@ function shade(c,f){return[Math.min(1,c[0]*f),Math.min(1,c[1]*f),Math.min(1,c[2]
 function mixc(a,b,t){return[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];}
 const STEP=2,OFF=7,LAPS=3;
 const CUPS=[{name:'ひまわりカップ',courses:[0,1,2,3]},{name:'いなずまカップ',courses:[4,5,6,7]}];
-const THEME_JA={grass:'草原',desert:'砂漠',snow:'雪山',night:'夜の街',beach:'海辺',autumn:'紅葉',lava:'火山',sky:'空中庭園'};
+const THEME_JA={grass:'草原',desert:'砂漠',snow:'雪山',night:'夜の街',beach:'海辺',autumn:'紅葉',lava:'火山',space:'宇宙'};
 const CHARS=[
   {name:'ハヤテ',id:'hayate',col:'#e5402a',acc2:'#ffffff',cls:1,st:{spd:3,acc:3,hnd:3,wgt:3},say:'まけずぎらいの 赤い風'},
   {name:'モモ',id:'momo',col:'#ff7fb5',acc2:'#fff3a8',cls:0,st:{spd:2,acc:4.5,hnd:4,wgt:1.5},say:'出足ばつぐん うさみみ娘'},
@@ -73,8 +73,8 @@ const COURSES=[
   {name:'ネオンキャッスル',tag:'らせん坂・壁のない高架',theme:'night',w:10.5,song:3,support:'pillar',wall:'neon',
    pts:[[0,0,0,1,''],[100,0,0,1,''],[165,6,1,1,'r'],...helix(232,72,62,-Math.PI/2,Math.PI*2.5,2,18,13,.95,'r'),[150,150,18,.9,'o'],[85,200,18,.9,'o'],[60,270,17,.9,'o'],[-20,305,16,.9,'o'],[-100,275,14,.9,'o'],[-125,195,11,1,'o'],[-170,125,7,1,'r'],[-140,50,3,1,''],[-70,0,0,1,'']],
    boxes:[.1,.4,.72],pads:[[.16,0],[.52,-.35],[.84,0]],ramps:[],coins:[.05,.28,.46,.6,.92],arches:[.04,.08,.12,.9,.94]},
-  {name:'サンセットビーチ',tag:'海沿い・桟橋・浅瀬',theme:'beach',w:11,song:5,support:'pillar',wall:'rope',
-   pts:[[0,0,1,1,''],[120,-15,1,1,''],[210,10,1,1,'o'],[265,80,1,1.1,'o'],[240,160,1,1.1,'o'],[175,185,2,.62,'ok'],[110,215,3,.6,'ok'],[95,280,3,.6,'ok'],[40,330,1.5,1,'o'],[-50,320,.6,1.1,'s'],[-120,270,.6,1.1,'s'],[-120,190,1,1,''],[-175,120,1,1,''],[-130,40,1,1,''],[-60,-5,1,1,'']],
+  {name:'サンセットビーチ',tag:'海沿い・桟橋・サンゴの 海の中',theme:'beach',sea:.1,w:11,song:5,support:'pillar',wall:'rope',
+   pts:[[0,0,1,1,''],[120,-15,1,1,''],[210,10,1,1,'o'],[265,80,1,1.1,'o'],[240,160,1,1.1,'o'],[175,185,2,.62,'ok'],[110,215,3,.6,'ok'],[95,280,3,.6,'ok'],[40,330,1.2,1,''],[-40,322,-8,1.12,''],[-112,276,-9,1.12,''],[-122,196,-2,1.05,''],[-175,120,1,1,''],[-130,40,1,1,''],[-60,-5,1,1,'']],
    boxes:[.12,.44,.78],pads:[[.3,0],[.88,-.3]],ramps:[.22],coins:[.06,.26,.5,.62,.85],arches:[],obs:[[.62,'crab',.75,5,0],[.66,'crab',.75,5,3.14],[.95,'crab',.7,4.5,2]],lighthouse:.33},
   {name:'もみじ街道',tag:'細い山道・吊り橋・鳥居',theme:'autumn',w:10,song:6,support:'pillar',wall:'wood',
    pts:[[0,0,0,1,''],[80,0,0,1,''],[150,-30,2,1,''],[220,0,4,1,''],[240,70,6,.9,''],[195,125,8,.85,''],[225,195,10,.85,''],[170,255,10,.8,'rk'],[90,240,9,.8,'rk'],[40,185,7,.9,''],[-30,205,5,1,''],[-90,262,4,1,''],[-170,235,3,1,''],[-200,150,2,1,''],[-155,95,1,1,''],[-160,35,0,1,''],[-90,-10,0,1,'']],
@@ -82,7 +82,7 @@ const COURSES=[
   {name:'マグマ火山',tag:'溶岩の上・火口へ登る',theme:'lava',w:11,song:7,support:'solid',wall:'rock',
    pts:[[0,0,3,1,''],[110,-10,3,1,''],[200,30,4,1,'o'],[230,110,7,1,'o'],[190,190,10,1,'o'],[100,230,13,1,'o'],[0,220,16,1,'o'],[-70,165,19,.9,'o'],[-40,95,21,.85,'o'],[40,100,21,.85,'o'],[70,40,17,1,''],[20,-60,12,1,''],[-80,-80,8,1,''],[-160,-30,5,1,''],[-150,50,3,1,''],[-80,40,3,1,''],[-60,5,3,1,'']],
    boxes:[.1,.42,.72],pads:[[.3,0],[.62,0],[.9,0]],ramps:[.47],coins:[.06,.2,.5,.66,.82],arches:[],obs:[[.18,'fire',.85,3.2,0],[.34,'fire',.85,2.8,1],[.78,'fire',.85,3.6,2]],volcano:true},
-  {name:'スカイガーデン',tag:'浮島・切れ目ジャンプ',theme:'sky',w:11,song:8,support:'float',wall:'none',
+  {name:'ほしぞらステーション',tag:'月の上の 宇宙基地・切れ目ジャンプ',theme:'space',w:11,song:8,support:'float',wall:'none',
    pts:[[0,0,30,1,'o'],[100,10,30,1,'o'],[180,-30,32,.65,'o'],[270,0,34,1,'o'],[300,80,34,1.3,'o'],[255,150,32,1,'o'],[285,220,30,.7,'o'],[225,295,30,1,'o'],[125,290,31,1,'o'],[65,245,32,1.3,'o'],[-5,285,32,1,'o'],[-95,280,30,.7,'o'],[-155,210,30,1,'o'],[-130,140,31,1,'o'],[-170,70,30,1,'o'],[-110,10,30,1,'o']],
    boxes:[.12,.42,.74],pads:[[.06,0],[.5,0],[.82,0]],ramps:[.3,.66],gaps:[[.3,9],[.66,9]],coins:[.18,.38,.56,.78,.92],arches:[.02,.98],obs:[[.12,'block',.6,4,0],[.46,'block',.55,3.5,1.6],[.88,'block',.6,4,3]]},
 ];
@@ -112,6 +112,7 @@ function buildSamples(def,mirror){const sc=def.sc||1,ys=def.ysc||1;const pts=def
     const fl=def.pts[p.seg][4]||'';const open=fl.includes('o');const w=def.w*p.wm;
     S.push({x:p.x,z:p.z,y:p.y,tx,tz,nx:-tz,nz:tx,yaw:Math.atan2(tx,tz),w,fl,open,off:open?3:(fl.includes('c')?2.5:(def.off||7)),ice:fl.includes('i'),water:fl.includes('s'),deep:fl.includes('u'),tun:fl.includes('t'),wood:fl.includes('k'),rail:fl.includes('r'),canyon:fl.includes('c'),gap:false,slope:0});}
   for(let i=0;i<N;i++)S[i].slope=(S[(i+1)%N].y-S[(i-1+N)%N].y)/(2*STEP);
+  if(def.sea!=null)for(const q of S)if(q.y<def.sea-1){q.deep=true;q.open=false;q.off=def.off||7;}
   for(const[f,len]of(def.gaps||[])){const g0=Math.floor(f*N)+5;for(let j=0;j<len;j++)S[(g0+j)%N].gap=true;}
   for(const[f,len]of(def.glides||[])){const g0=Math.floor(f*N)+7;for(let j=0;j<len;j++){S[(g0+j)%N].gap=true;S[(g0+j)%N].fly=true;}}
   return S;}
