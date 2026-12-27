@@ -30,7 +30,9 @@ tiles=[];PW=w//TS;PH_=-(-h//TS)
 for li,l in enumerate(('P0','P1','P2','P3')):
     if not os.path.exists(f'{src}_{l}.exr'):continue
     p=rd(f'{src}_{l}.exr');al=p['rgba'][...,3];c=p['rgba'][...,:3]/np.maximum(al,1e-4)[...,None];sol=al>.35;Z=world(np.minimum(p['z'],400),h,w)
-    ix=ND.distance_transform_edt(~sol,return_distances=False,return_indices=True);c=np.where(sol[...,None],c,c[ix[0],ix[1]]);Z=Z[ix[0],ix[1]];c=expo(c);im=np.dstack([np.clip(c,0,1),np.clip(al,0,1)]);im=(im*255+.5).astype('uint8');im=np.pad(im,((G,TS+G),(G,TS+G),(0,0)),mode='edge');Zp=np.pad(Z,((0,TS+1),(0,TS+1)),mode='edge');Zp=ND.median_filter(Zp,5 if q!='lo' else 3)
+    ix=ND.distance_transform_edt(~sol,return_distances=False,return_indices=True);c=np.where(sol[...,None],c,c[ix[0],ix[1]])
+    # 奥行き：ふちの点は うしろの物の値が まざる（輪かくが 横に さける）ので、1〜3点 内がわの値で うめる
+    e_=dict(hi=3,hq=3,mid=2,lo=1)[q];er=ND.binary_erosion(al>.97,iterations=e_);zs_=er|(sol&~ND.binary_dilation(er,iterations=e_*2+1));iz=ND.distance_transform_edt(~zs_,return_distances=False,return_indices=True);Z=Z[iz[0],iz[1]];c=expo(c);im=np.dstack([np.clip(c,0,1),np.clip(al,0,1)]);im=(im*255+.5).astype('uint8');im=np.pad(im,((G,TS+G),(G,TS+G),(0,0)),mode='edge');Zp=np.pad(Z,((0,TS+1),(0,TS+1)),mode='edge');Zp=ND.median_filter(Zp,5 if q!='lo' else 3)
     for j in range(PH_):
         for i in range(PW):
             y,x=j*TS,i*TS

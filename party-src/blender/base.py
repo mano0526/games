@@ -49,6 +49,10 @@ def planks(ids,z,m,w=3.0,c='T',step=.56,posts=True,rail=None):   # 木の 橋：
             for s_ in(-1,1):obj('pp',lathe([(.17,-5),(.17,.42),(.13,.50),(.001,.52)],10),c,m,(x/U-math.sin(a)*w*.5*s_,-y/U+math.cos(a)*w*.5*s_,zz))
 def heights():return [round((max(nz[i],G(*N[i][:2]))-.02+.165)*U,1) for i in range(len(N))]
 def finish(**k):
+    for m in bpy.data.materials:   # 葉の おくが 真っ黒に ならないように 芯を うっすら 光らせる
+        if m.name.startswith('core') and m.use_nodes:
+            for b in m.node_tree.nodes:
+                if b.type=='BSDF_PRINCIPLED':c=tuple(b.inputs['Base Color'].default_value);b.inputs['Emission Color'].default_value=c;b.inputs['Emission Strength'].default_value=.30
     json.dump(dict(h=heights(),**k),open(f'{S}/w/{BID}_h.json','w'))
     if 'tmp' in COL:bpy.context.scene.collection.children.unlink(COL.pop('tmp'))
 def go():

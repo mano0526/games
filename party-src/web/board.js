@@ -20,7 +20,7 @@ float star(vec2 q,float d,float s){vec2 i=floor(q),f=fract(q)-.5;float k=h2(i);i
 vec3 back(vec2 x){ vec2 q=x-uC*.55; float n=fb(q*.0024+vec2(uT*.004,0.)),m=fb(q*.0046+vec2(9.,3.)-uT*.005); vec3 c=mix(vec3(.022,.018,.085),uW1*.55,smoothstep(.30,.70,n)); c+=uW2*pow(smoothstep(.42,.86,n*.6+m*.5),1.6)*.75; c+=vec3(.95,.30,.62)*pow(smoothstep(.50,.90,m),2.)*.38; c+=vec3(.12,.42,.85)*pow(smoothstep(.48,.88,fb(q*.0031+21.)),2.)*.42;
  c+=vec3(.75,.85,1.)*(star(q*.030,.70,.10)*.7+star(q*.013+40.,.80,.075)*1.5+star((x-uC*.40)*.0072+80.,.86,.055)*2.6);
  vec2 g=(x-uG.xy)*vec2(1.,1.18)/uG.z; float r=length(g),a=atan(g.y,g.x); float arm=.5+.5*sin(a*2.+log(r+.03)*5.2+uT*.35); float dt=fb(vec2(a*2.6+log(r+.05)*4.+uT*.10,r*7.)); float body=smoothstep(1.08,.10,r); float w=body*(.14+pow(arm,2.2)*(.35+.9*dt));
- c+=mix(vec3(.45,.30,1.),vec3(.35,.85,1.),smoothstep(.9,.2,r))*w*1.05; c+=vec3(1.,.55,.85)*w*pow(arm,5.)*.42; c+=vec3(1.,.92,.78)*(exp(-r*r*62.)*1.7+exp(-r*8.)*.42)*(.94+.06*sin(uT*1.7)); c+=vec3(1.)*star(g*46.+vec2(uT*.02,0.),.80,.16)*body*.9; return c; }
+ c+=mix(vec3(.45,.30,1.),vec3(.35,.85,1.),smoothstep(.9,.2,r))*w*.72; c+=vec3(1.,.55,.85)*w*pow(arm,5.)*.24; c+=vec3(1.,.92,.78)*(exp(-r*r*95.)*1.0+exp(-r*9.)*.20)*(.94+.06*sin(uT*1.7)); c+=vec3(1.)*star(g*46.+vec2(uT*.02,0.),.80,.16)*body*.9; return c; }
 #else
 vec3 back(vec2 x){ vec2 q=x-uC*.30; float n=fb(q*.0042+vec2(uT*.010,uT*.004)),m=fb(q*.0105+vec2(-uT*.014,3.)); float d=n*.62+m*.46; float d2=fb((q+vec2(9.,-14.))*.0042+vec2(uT*.010,uT*.004))*.62+fb((q+vec2(9.,-14.))*.0105+vec2(-uT*.014,3.))*.46; vec3 c=mix(uW1,uW2,smoothstep(.2,.7,n)); float k=smoothstep(.40,.62,d); float l=clamp(.62+(d-d2)*5.5,0.,1.); c=mix(c,mix(vec3(.62,.74,.95),vec3(1.,.99,.96),l),k*.94); return c; }
 #endif`;
@@ -158,4 +158,4 @@ vec4 w=modelMatrix*vec4(transformed,1.);w.xyz-=uO;float d=max(0.,w.y-uH)*.72;w.x
     this.post.render(this.sc, this.cam, { t: S.t, vx: this.vx, vy: this.vy, dim: S.dim || 0, warm: S.warm || 0, fl: S.flash || 0, q: this.q }); return true;
   }
 }
-Board3.v = 2; const tv = V(), tc = new T.Color();
+Board3.v = 3; const tv = V(), tc = new T.Color();

@@ -8,7 +8,7 @@ def HF(x,y):
     d=dmain(x,y);i=inside(x,y);out=np.where(i<0,120+smooth(320,120,y)*60,64)+fbm(x,y,.011,3)*np.where(i<0,44,12)+fbm(x,y,.04,14,3)*7;e=out-d;top=2.5+fbm(x,y,.006,5,3)*.4+smooth(70,170,d)*np.where(i<0,1.2,0)
     for a,b,r in CR_:q=np.hypot(x-a,(y-b))/r;top=top-1.0*smooth(1.0,.45,q)+.55*np.exp(-((q-1.08)/.16)**2)
     z=-3+(top+3)*smooth(-20,14,e)
-    for a,b,r,h in((1262,560,66,2.8),(560,560,58,2.6),(-200,250,90,4),(-170,1050,110,4),(2060,1120,110,4),(2110,330,80,4),(900,1290,90,3),(-40,-220,110,4),(1000,-160,120,4),(1900,-160,110,4),(480,-240,80,4)):
+    for a,b,r,h in((1790,330,86,3.2),(1262,560,66,2.8),(560,560,58,2.6),(-200,250,90,4),(-170,1050,110,4),(2060,1120,110,4),(2110,330,80,4),(900,1290,90,3),(-40,-220,110,4),(1000,-160,120,4),(1900,-160,110,4),(480,-240,80,4)):
         ee=r-np.hypot(x-a,(y-b)*1.15)+fbm(x,y,.02,int(abs(a))%97)*24;z=np.maximum(z,-3+(3+h)*smooth(-22,18,ee))
     return z,dict(path=smooth(31.5,29.5,d),near=smooth(80,30,d))
 L,nz=land(HF,2.2,skip=BI,fix=2.5);B_.L=L
@@ -48,7 +48,7 @@ for i,(x,y,a,s,c) in enumerate(((640,60,.0,1.0,rd),(1080,40,.1,1.1,bl),(1430,60,
     hab(x,y,a,s,'P0' if i%2 else 'P1',c,i)
 for k,i in enumerate(J['shops']):x,y=ND[i];stall(x/U,-(y-74)/U,G(x,y-74),0,'P1','#7a4be0' if k==0 else '#ff5a9a','#f2f0ff');KEEP.append((x,y-74,70))
 # ---- ロケット
-rx,ry=1770,330;z=G(rx,ry);put=putter(rx,ry,z,0,1.,'P0');put(lathe([(3.2,-2),(3.2,.25),(2.9,.45),(.001,.45)],8),gy);put(torus(2.6,.09),cy,(0,0,.47))
+rx,ry=1790,330;z=G(rx,ry);put=putter(rx,ry,z,0,1.,'P0');put(lathe([(3.2,-2),(3.2,.25),(2.9,.45),(.001,.45)],8),gy);put(torus(2.6,.09),cy,(0,0,.47))
 put(lathe([(.95,1.5),(1.45,2.4),(1.62,4.4),(1.50,6.6),(1.12,8.2),(.62,9.4)],44),wh);put(lathe([(.63,9.38),(.36,10.1),(.10,10.7),(.12,10.9),(.001,11.1)],36),rd);put(lathe([(1.60,3.6),(1.64,4.2),(1.64,4.4),(1.60,4.9)],44),rd);put(lathe([(.95,1.5),(.75,.8),(.98,.55)],32),gy)
 put(torus(.62,.13),yl,(0,-1.50,6.3),(math.pi/2-.06,0,0));put(lathe([(.60,0),(.45,.12),(.001,.18)],28),dome,(0,-1.46,6.3),(math.pi/2-.06,0,0))
 for k in range(3):
@@ -77,7 +77,7 @@ for x,y,a in((1620,1010,.5),(300,200,-.3),(970,1080,.2)):
     if G(x,y)>1. and clear(x,y,2.,30) and free(x,y,0):rover(x,y,a,'P0')
 # ---- 惑星（うかぶ）
 def planet(x,y,z,r,c1,c2,c,ring=None,band=1):
-    m=mat('pl'+c1,lambda t:(lambda q:{'Base Color':t.mix(t.ramp(t.noise(.9/r*2,6,.6),.44,.60),srgb(c1),srgb(c2)),'Roughness':.55,'Normal':bump(t,t.noise(3/r*2,6),.25,.2)})(0));put=putter(x,y,z,0,1.,c);put(ball(r,56),m)
+    m=mat('pl'+c1,lambda t:(lambda q:{'Base Color':t.mix(t.ramp(t.noise(.9/r*2,6,.6),.44,.60),srgb(c1),srgb(c2)),'Roughness':.55,'Normal':bump(t,t.noise(3/r*2,6),.25,.2)})(0));put=putter(x,y,z,0,1.,c);put(ball(r,56),m);KEEP.append((x,y,r*U*2.3))
     if ring:
         v=[];f=[];k=72
         for i in range(k):a=i/k*6.283;v+=[(math.cos(a)*r*1.35,math.sin(a)*r*1.35,0),(math.cos(a)*r*1.95,math.sin(a)*r*1.95,0)]
@@ -108,8 +108,15 @@ for m in bpy.data.materials:
     if m.name.startswith('rock_moss'):
         t=NT(m.node_tree)
         for b in [n for n in t.n if n.type=='BSDF_PRINCIPLED']:i=b.inputs['Base Color'];c=i.links[0].from_socket if i.is_linked else tuple(i.default_value)[:3];t.set(b,'Base Color',t.mix(.75,c,srgb('#7d6cc8')))
-q=poisson(120,(-380,2260,-440,1400),70,lambda x,y:G(x,y)<-2.2,31);r=np.random.RandomState(5);pt=P3(q)
-if len(q):pt[:,2]=r.uniform(.6,2.6,len(q));scatter('as',pt,r.uniform(0,6.28,(len(q),3)),r.uniform(.35,1.3,len(q)),r.randint(0,4,len(q)),RK,'P1')
+q=poisson(80,(-380,2260,-440,1400),90,lambda x,y:G(x,y)<-2.2 and dpath(np.array([float(x)]),np.array([float(y)]))[0]>70 and clear(x,y,3.2,40) and free(x,y,0),31);r=np.random.RandomState(5);pt=P3(q)
+if len(q):pt[:,2]=r.uniform(.6,2.6,len(q));AS=[]
+for k in range(5):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4,radius=1.);o=bpy.context.object;me=o.data.copy();bpy.data.objects.remove(o);co=np.empty(len(me.vertices)*3,np.float32);me.vertices.foreach_get('co',co);co=co.reshape(-1,3);rk_=np.random.RandomState(k+50);d_=np.ones(len(co))
+    for _ in range(9):q_=rk_.normal(size=3);q_/=np.linalg.norm(q_);w_=np.arccos(np.clip(co@q_,-1,1))/rk_.uniform(.35,.7);d_+=-.17*smooth(1.,.5,w_)+.06*np.exp(-((w_-1.1)/.18)**2)
+    d_+=.10*np.sin(co[:,0]*3+k)*np.sin(co[:,1]*2.6+k*2);co=co*d_[:,None]*np.array([1,rk_.uniform(.7,.95),rk_.uniform(.7,.9)]);me.vertices.foreach_set('co',co.astype(np.float32).ravel());me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));me.materials.clear();me.materials.append(mat('astr',lambda t:{'Base Color':t.mix(t.ramp(t.noise(1.4,5),.35,.7),srgb('#8f86c8'),srgb('#c3b4ec')),'Roughness':.85,'Normal':bump(t,t.noise(3,6),.5,.12)}));AS.append(me)
+RK_=RK;RK=AS
+scatter('as',pt,r.uniform(0,6.28,(len(q),3)),r.uniform(.25,1.0,len(q)),r.randint(0,5,len(q)),RK,'P1')
+RK=RK_
 q=poisson(60,(60,1800,40,1140),80,lambda x,y:ok(x,y,1.2,20),37);spread('rk',q,RK,(.3,.6),30,'T',-.2)
 # ---- 光る ポール（道ぞい）
 for i in range(2,J['N'],4):
@@ -117,7 +124,7 @@ for i in range(2,J['N'],4):
     if clear(x,y,2.4,14) and free(x,y,-10):put=putter(x,y,G(x,y),0,1.,'P0');put(lathe([(.24,-.3),(.22,.15),(.08,.3),(.07,1.9),(.16,2.0)],12),wh);put(ball(.26,20),[cy,pk,vi][i%3],(0,0,2.25));put(torus(.34,.035,28,6),wh,(0,0,2.25),(.5,.2,0))
 # ---- ワープの 門
 for i in J['spec']:
-    x,y=ND[i];put=putter(x,y-44,G(x,y-44),0,1.,'P1')
+    x,y=ND[i];put=putter(x,y-46,G(x,y-46),0,.8,'P1')
     if i in BI:continue
     put(torus(1.55,.17),gy,(0,0,1.65),(math.pi/2,0,0));put(torus(1.55,.07),vi,(0,-.17,1.65),(math.pi/2,0,0));put(lathe([(1.45,0),(.001,.01)],36),mat('swirl',lambda t:{'Base Color':srgb('#5a2fd0'),'Roughness':.3,'Emission Color':t.mix(t.ramp(t.noise(1.6,4),.35,.65),srgb('#5a2fe0'),srgb('#e0a0ff')),'Emission Strength':1.1}),(0,0,1.65),(math.pi/2,0,0));put(boxm(2.2,1.0,.35,-.1),gy,bv=.06)
 print('森',flush=True)

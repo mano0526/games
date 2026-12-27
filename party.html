@@ -50,7 +50,7 @@ canvas:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <script src="netdb.js"></script>
 <script src="party/voice.js?v=5"></script>
 <script src="netplay.js?v=2" data-game="party" data-fps="30" data-canvas="#gl,#cv"></script>
-<script src="party/g3d.js?v=5"></script>
+<script src="party/g3d.js?v=7"></script>
 <script>
 'use strict';
 /* ================= 基本 ================= */
@@ -371,7 +371,7 @@ const BOARDS=[
   J:[1130,195],M:[860,985],bc:[[1120,400],[1040,610],[900,790]],
   LP:'BBBRBBHBBIBBBXBBRBBHBCBBBIBBBRBBHBBDBBPBBIBBBRBBHBCBB',BP:'HBRBBCBHBRB',
   sc:[.10,.28,.47,.66,.88],shops:[.20,.76],spec:'cannon',specPts:[[1655,600],[300,930]],specBranch:[]},
- {id:'island',name:'コロコロ島',sub:'火山の ふんかで 青マスと 赤マスが 入れかわる島',bg:SEA,gate:'近道ゲート',gateShort:'近道',
+ {id:'island',name:'コロコロ島',sub:'火山の ふんかで 青マスと 赤マスが 入れかわる島',bg:SEA,gate:'近道ゲート',gateShort:'近道',v3:1,
   wp:[[330,330],[620,190],[960,170],[1290,230],[1540,380],[1610,640],[1470,880],[1150,980],[800,990],[480,900],[260,700],[230,480]],
   J:[960,175],M:[810,985],bc:[[950,330],[905,520],[880,740]],
   LP:'BBBRBBHBBIBBXBBBRBBHBCBBBIBBBRBBHBBDBBPBBIBBBRBBHBCBB',BP:'RBBHBBPBBCBR',
@@ -2872,7 +2872,7 @@ const PLs=t=>t.players||[0,1,2,3];
 
 /* ================= ミニゲームの流れ ================= */
 async function minigamePhase(){overview();await wait(.4);
- let green=G.players.map(p=>p.color==='green');let cols=G.players.map(p=>p.color==='green'?(Math.random()<.5?'blue':'red'):p.color);let sub='止まったマスの 色で チームが きまるよ';
+ let green=G.players.map(p=>p.color==='green');const nb_=G.players.filter(p=>p.color==='blue').length,nr_=G.players.filter(p=>p.color==='red').length,maj_=nb_===nr_?(Math.random()<.5?'blue':'red'):nb_>nr_?'blue':'red',gk_=Math.random()<.52;let cols=G.players.map(p=>p.color==='green'?(gk_?maj_:maj_==='blue'?'red':'blue'):p.color);let sub='止まったマスの 色で チームが きまるよ';
  const same=cols.every(c=>c===cols[0]);
  if(G.mgRule===1&&!same&&Math.random()<.4){cols=cols.map(()=>'blue');green=green.map(()=>false);sub='「バトルロイヤル多め」の せっていで 4人戦に なったよ'}
  if(G.mgRule===2){const r=randi(0,2);cols=r===0?['blue','blue','blue','blue']:r===1?shuffle(['blue','blue','red','red']):shuffle(['blue','red','red','red']);green=green.map(()=>false);sub='ランダムで チームが きまったよ'}
@@ -3255,7 +3255,7 @@ window.__kk={step,render(){mgHud();render();if(window.G3&&G3.ok)G3.end(1/60)},st
 requestAnimationFrame(frame);
 </script>
 <script src="party/mg.js?v=5"></script>
-<script src="party/view.js?v=5"></script>
+<script src="party/view.js?v=6"></script>
 <script src="party/boards.js?v=6"></script>
 <script src="party/talk.js?v=5"></script>
 <script src="party/audio.js?v=5"></script>

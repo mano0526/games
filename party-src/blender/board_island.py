@@ -2,20 +2,20 @@
 from base import *
 import base as B_
 J,N,ND,SEG,LP,R=setup('island',9);VX,VY=590,600   # 火山
-LV=[((VX+18,VY+30),(VX+70,VY+130),(VX+30,VY+215),(VX+75,VY+300)),((VX-40,VY-10),(VX-120,VY+70),(VX-150,VY+150))]   # 溶岩の 流れ
+LV=[((VX+22,VY+38),(VX+84,VY+140),(VX+50,VY+225),(VX+95,VY+290)),((VX-40,VY-10),(VX-120,VY+70),(VX-150,VY+150))]   # 溶岩の 流れ
 def curve(P_,n=24):
     P_=np.array(P_,float);t=np.linspace(0,len(P_)-1,n);from scipy.interpolate import CubicSpline;return CubicSpline(np.arange(len(P_)),P_)(t)
 LC=[curve(p) for p in LV];LS=[(tuple(c[i]),tuple(c[i+1])) for c in LC for i in range(len(c)-1)]
 def HF(x,y):
     e=inside(x,y)+92+fbm(x,y,.010,3)*46+fbm(x,y,.05,4,2)*6;top=2.0+fbm(x,y,.005,5,3)*.5+.7*smooth(20,140,e)+2.2*smooth(330,80,np.hypot((x-1230)*.9,(y-380)*1.2))
-    d=np.hypot(x-VX,(y-VY)*1.08);rg=fbm(x,y,.016,41,4);rd_=np.abs(fbm(np.arctan2(y-VY,x-VX)*60+500,d*.35+80,.09,43,3));con=13.5*np.maximum(0,1-d/215)**1.25*(1+.10*rg)-rd_*1.1*smooth(215,120,d)*smooth(20,60,d)
-    con=np.minimum(con,9.6+.35*fbm(x,y,.06,44));cr=smooth(46,30,d);con=con*(1-cr)+(8.0)*cr;top=top+np.maximum(con,0)
-    z=-3+(top+3)*smooth(-52,34,e);dl=segdist(x,y,LS)[0]+fbm(x,y,.05,45,2)*4;lv=smooth(15,8,dl)*(d>26);bk=smooth(30,16,dl)*(1-smooth(16,8,dl));z=np.where(d>30,z-.55*lv+.30*bk,z)
+    d=np.hypot(x-VX,(y-VY)*1.08);rg=fbm(x,y,.016,41,4);rd_=np.abs(fbm(np.arctan2(y-VY,x-VX)*60+500,d*.35+80,.09,43,3));con=19*np.maximum(0,1-d/262)**1.3*(1+.10*rg)-rd_*1.1*smooth(262,150,d)*smooth(26,70,d)
+    con=np.minimum(con,13.2+.35*fbm(x,y,.06,44));cr=smooth(56,38,d);con=con*(1-cr)+(11.2)*cr;top=top+np.maximum(con,0)
+    z=-3+(top+3)*smooth(-52,34,e);dl=segdist(x,y,LS)[0]+fbm(x,y,.05,45,2)*4;lv=smooth(20,11,dl)*(d>34);bk=smooth(36,20,dl)*(1-smooth(20,11,dl));z=np.where(d>38,z-.55*lv+.30*bk,z)
     # まん中右の 入り江
     q=np.hypot((x-1210)/190,(y-690)/96)+fbm(x,y,.012,21,3)*.16;lg=smooth(1.18,.80,q);z=z*(1-lg)+np.minimum(z,-1.7)*lg
     for a,b,r in((-160,330,130),(-200,860,90),(2020,300,140),(2090,930,110),(1900,1290,90),(120,1260,80),(1000,-330,150),(420,-420,110),(1580,-300,120),(1240,1330,70)):
         ee=r-np.hypot(x-a,(y-b)*1.15)+fbm(x,y,.02,int(abs(a))%97)*26;z=np.maximum(z,-3+(4.6+r*.016)*smooth(-32,34,ee))
-    dp=dpath(x,y);fire=np.maximum(lv*smooth(-.3,.3,z),smooth(36,27,d));return z,dict(path=smooth(31.5,28.5,dp+fbm(x,y,.09,11,2)*2.2),near=smooth(80,30,dp),lava=fire,volc=smooth(230,150,d+rg*26),e=np.clip(e/200,0,1))
+    dp=dpath(x,y);fire=np.maximum(lv*smooth(-.3,.3,z),smooth(45,35,d));return z,dict(path=smooth(31.5,28.5,dp+fbm(x,y,.09,11,2)*2.2),near=smooth(80,30,dp),lava=fire,volc=smooth(285,200,d+rg*26),e=np.clip(e/200,0,1))
 L,nz=land(HF,2.0);B_.L=L
 def ground(t):
     p=t.attr('path');lv=t.attr('lava');vo=t.attr('volc');sp=t.new('ShaderNodeSeparateXYZ');t.set(sp,0,t.pos());z=sp.outputs[2];nz_=t.nz()
@@ -87,16 +87,16 @@ for x,y in((700,850),(1000,450),(1140,540),(1560,560),(400,320),(1310,970),(520,
 B_1=asset('Barrel_01','Barrel_01');CR=asset('wooden_crate_01','wooden_crate_01')
 for x,y,a,m in((1360,600,.3,B_1),(1372,612,1.,B_1),(1345,615,.4,CR),(1040,900,0,CR),(1470,560,1,B_1)):
     if clear(x,y,1.2,14):obj('b',m,'P0',None,P(x,y,G(x,y)),(0,0,a),1.35)
-okp=lambda x,y,h=6.:G(x,y)>1.0 and G(x,y,L.M['path'])<.1 and G(x,y,L.M['volc'])<.15 and G(x,y,L.M['lava'])<.05 and L.slope(np.array([float(x)]),np.array([float(y)]))[0]<1.1 and clear(x,y,h,46) and free(x,y,24)
-p=poisson(170,(60,1800,40,1130),62,lambda x,y:okp(x,y) and dpath(np.array([float(x)]),np.array([float(y)]))[0]>50,11);spread('pal',p,PL,(.80,1.10),13,tilt=.05)
-q=poisson(260,(-420,2280,-560,1420),58,lambda x,y:G(x,y)>1.0 and inside(np.array([float(x)]),np.array([float(y)]))[0]<-60,18);spread('pf',q,PL,(.9,1.3),19)
+okp=lambda x,y,h=6.:G(x,y)>1.0 and G(x,y,L.M['path'])<.1 and G(x,y,L.M['volc'])<.15 and G(x,y,L.M['lava'])<.05 and L.slope(np.array([float(x)]),np.array([float(y)]))[0]<1.1 and clear(x,y,8.6,84) and free(x,y,38)
+p=poisson(80,(60,1800,40,1130),84,lambda x,y:okp(x,y) and dpath(np.array([float(x)]),np.array([float(y)]))[0]>50,11);spread('pal',p,PL,(.80,1.10),13,tilt=.05)
+q=poisson(260,(-420,2280,-560,1420),58,lambda x,y:G(x,y)>1.0 and inside(np.array([float(x)]),np.array([float(y)]))[0]<-60 and clear(x,y,9.5,95),18);spread('pf',q,PL,(.9,1.3),19)
 core=flat('core','#2f5a22',.9);BU=[bush(10+i,leafmat('lb%d'%i,*c,.38,.5),core) for i,c in enumerate((('#86c93c','#4f9a32'),('#5cc05a','#2f8a4a'),('#b8d64a','#86b838')))]
-b=poisson(260,(80,1760,60,1120),32,lambda x,y:okg(x,y) and clear(x,y,1.2,16) and free(x,y,6) and dpath(np.array([float(x)]),np.array([float(y)]))[0]>42,23);spread('bsh',b,BU,(.7,1.25),24)
+b=poisson(170,(80,1760,60,1120),32,lambda x,y:okg(x,y) and fbm(np.array([float(x)]),np.array([float(y)]),.011,66,3)[0]>-.02 and clear(x,y,1.2,16) and free(x,y,6) and dpath(np.array([float(x)]),np.array([float(y)]))[0]>42,23);spread('bsh',b,BU,(.55,1.5),24)
 RK=[asset('rock_moss_set_01',f'rock_moss_set_01_rock0{k}',.6,.5,1.2) for k in(2,3,4,6)];b=poisson(110,(-380,2260,-260,1400),58,lambda x,y:-1.6<G(x,y)<1.1 or (G(x,y,L.M['volc'])>.4 and G(x,y,L.M['lava'])<.02 and clear(x,y,1.5,20) and R.rand()<.6),29);spread('rk',b,RK,(.4,1.1),30,'T',-.35);print('木',len(p),len(q),flush=True)
 wm=stone('gst','#c9b08a',.6,.35);q=ND[J['bids'][0]]
 for sx in(-1,1):
     x,y=q[0]+sx*52,q[1];z=G(x,y);bev(obj('gp',boxm(1.1,1.0,2.7,-.4,.88,.9),'P1',wm,P(x,y,z)),.10);bev(obj('gc',boxm(1.3,1.2,.28,2.25),'P1',wm,P(x,y,z)),.06)
     for ex_ in(-.22,.22):obj('ge',lathe([(.001,-.02),(.13,0),(.001,.06)],12),'P1',mat('geye',lambda t:{'Base Color':srgb('#ff8a1e'),'Emission Color':srgb('#ff8a1e'),'Emission Strength':3.}),P(x,y,z)+Vector((ex_,-.52,1.55)),(math.pi/2,0,0))
     obj('gf',lathe([(.17,2.5),(.34,2.8),(.20,3.3),(.02,3.8)],10),'P1',mat('flame',lambda t:{'Base Color':srgb('#ff8a1e'),'Emission Color':srgb('#ffa030'),'Emission Strength':5.}),P(x,y,z))
-finish(w1='#0f8fc8',w2='#5fe6d8',pet='#ff9a3c',crater=[VX,VY,round(8.2*U,1)]);sun();world();camera()
+finish(w1='#0f8fc8',w2='#5fe6d8',pet='#ff9a3c',crater=[VX,VY,round(11.4*U,1)]);sun();world();camera()
 if __name__=='__main__':go()
