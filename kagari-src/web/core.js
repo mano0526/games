@@ -10,7 +10,7 @@ export class Game{
  static make(o){ // o={seed,asc,ps:[{ch,name,un:[解放ずみ]}]}
   const s=o.seed>>>0;const S={v:VER,seed:s,asc:o.asc||0,act:0,floor:0,uid:1,r:{m:s^0x51f1,f:s^0xa7c3,c:s^0x3b29,x:s^0x9d17},ph:'map',ps:[],vote:{},seen:[],stat:{kill:0,elite:0,boss:0},pool:o.pool||null};
   const G=new Game(S);
-  S.ps=o.ps.map((p,i)=>{const c=CH[p.ch];const q={i,ch:p.ch,name:p.name||c.n,hp:c.hp,mhp:c.hp,gold:99,deck:[],rl:[],po:[],pm:3,emb:3,en:3,rare:-3,rm:0,ask:[],st:{dmg:0,cards:0,kube:0,taken:0}};if(S.asc>=2)q.hp=Math.floor(q.hp*.9);if(S.asc>=6)q.pm=2;for(const id of c.deck)q.deck.push({u:S.uid++,id,up:0});if(S.asc>=9)q.deck.push({u:S.uid++,id:'kizu',up:0});q.rl.push({id:c.relic,n:0});if(p.lk&&p.lk.length)q.lk=p.lk;return q});
+  S.ps=o.ps.map((p,i)=>{const c=CH[p.ch];const q={i,ch:p.ch,name:p.name||c.n,hp:c.hp,mhp:c.hp,gold:99,deck:[],rl:[],po:[],pm:3,emb:3,en:3,rare:-3,rm:0,ask:[],st:{dmg:0,cards:0,kube:0,taken:0}};if(S.asc<0)q.emb=5;if(S.asc>=2)q.hp=Math.floor(q.hp*.9);if(S.asc>=6)q.pm=2;for(const id of c.deck)q.deck.push({u:S.uid++,id,up:0});if(S.asc>=9)q.deck.push({u:S.uid++,id:'kizu',up:0});q.rl.push({id:c.relic,n:0});if(p.lk&&p.lk.length)q.lk=p.lk;return q});
   G.mkmap();if(o.gift){S.ph='event';S.eq={id:'okuri',d:{}};for(const q of S.ps)S.eq.d[q.i]={s:0,o:null,r:G.ri('c',0,9999)}}return G}
  // ---- くじ ----
  rnd(s){let t=S_add(this.S.r,s);t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
@@ -183,7 +183,7 @@ export class Game{
   if(k==='split'){const h=e.hp;e.hp=0;this.e('die',{i:e.i,sp:1});for(const id of d.split){const x=this.spawn(id);x.hp=x.mhp=Math.max(1,h)}}else if(m.sum)for(const id of m.sum)if(this.foes().length<(d.max||4))this.spawn(id);
   if(d.form&&!e.fm&&k===d.form.arm||(d.form&&e.cg==null))e.cg=Math.round((d.form.need+(e.ph||0)*d.form.plus)*HPX[Math.max(1,this.S.ps.filter(q=>!q.gone).length)]);
   if(e.fm){const L=d.form.mv.slice(5).split(',');if(e.lp>=L.length){e.fm=0;e.lp=0;e.cg=null;delete e.st.thorn;this.e('form',{i:e.i,on:0})}}}
- dmg(e,k){const m=E[e.id].mv[k];if(!m||!m.a)return null;let [n,x]=m.a;const d=E[e.id];const kk=d.k||0;if(this.S.asc>=[8,8,10][kk])n=Math.round(n*1.12);if(m.grow)n+=m.grow*(e.gw||0);return [n,x||1]}
+ dmg(e,k){const m=E[e.id].mv[k];if(!m||!m.a)return null;let [n,x]=m.a;const d=E[e.id];const kk=d.k||0;if(this.S.asc>=[8,8,10][kk])n=Math.round(n*1.12);if(this.S.asc<0)n=Math.max(1,Math.round(n*.65));if(m.grow)n+=m.grow*(e.gw||0);return [n,x||1]}
  intent(e,p){const m=E[e.id].mv[e.mv];if(!m)return {};const o={k:[]};if(m.a){const [n,x]=this.dmg(e,e.mv);o.d=this.calc(e,p,n);o.x=x;o.k.push('atk')}if(m.zz)o.k.push('zz');if(m.b)o.k.push('blk');if(m.m)o.k.push('buf');if(m.s||m.add||m.burn||m.steal)o.k.push('deb');if(m.sum||m.split)o.k.push('sum');if(m.h)o.k.push('heal');if(m.run)o.k.push('run');o.tx=m.tx;return o}
  over(mid){const S=this.S;if(S.ph!=='fight')return true;if(this.foes().length)return false;if(mid)return true;const F=S.F;if(F.fin)return true;if(F.pl.some(p=>p.lim&&p.ask)){for(const p of F.pl){p.ask=null}}F.fin=1;
   for(const q of S.ps)if(q.down&&!q.gone){q.down=0;q.hp=Math.max(1,Math.ceil(q.mhp*.15));this.e('heal',{t:'p'+q.i,n:q.hp})}
