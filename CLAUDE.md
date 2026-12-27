@@ -252,6 +252,8 @@
 - 案内役トト `toto` と 店主 `koro`（タヌキ）も 14ひきと 同じ 作り（party-src/chars/cast.py → make.py → slim.mjs → party/c/、顔は face.js、動きは chara.js の `WIN`）。`drawChar3(c,'toto',…)` のように 名前で 描ける。スターを 買った時は show.js の `starShow`（大きな 見せ場。帯で キャラを かくさない）。
 - オンラインの 絵が 届くか＝`party-src/test/net.js`（コマを 間引かないと 重くて 時間切れに なる）、立体が 使えない 機械＝`nogl.js`。
 - **公開した後は、その記録が `origin/main` に 入ったかを `git merge-base --is-ancestor` で 見る**（公開の 命令が 途中で 切れて 一時用の 枝に 残り、次の 保存が 丸ごと 外れたのに「公開した」と 思っていた。2026-12-27）。
+- **はじめの3分（2026-12-27）**：`party-src/test/first3.js 絵の頭 Space,Space 回数 コマ`＝題名から キーだけで 進めて 撮る。これで ①サイコロまでに 会話が 9まい（→ 2まい。仕掛けの 説明は その盤面が はじめての 時だけ `kk_bseen`）②1人で Space で 入ると 矢印が 効かない（→ `soloKB`＝キーボードが 1人だけなら どちらの キーも）③Space を おし続けても 始まらない（→ 決定すると カーソルが スタートへ）を 見つけた。説明の 文を 足さない。キーの 試験は `kb.js`。
+- 盤面の札の絵 `party/m/b_名.webp` と 題名の ポスター `title.webp` は `node party-src/test/thumbs.js 置き場 名前…|title` で 立体から 撮る（**盤面の 絵を 入れかえたら 撮り直す**。前は 6つが 昔の 平らな 絵、海と 宇宙は 青一色の まま 公開していた）。
 - 音：party-src/sound（songs.py・sfx.py・check.py。VSCO 2 CE）→ party/s/。
 - 試験の時は 先に `await G3.board(BD.id)` を待つ（待たずに 時間だけ進めると「とまった」と 出る）。声・3Dの オンラインは 同じ機械の中だけで 確認。未確認：本物のGPUの速さ、離れた回線、実機、耳で聞いた音。
 
