@@ -12,6 +12,9 @@ def _noise(n,sd=11): return np.random.default_rng(sd).standard_normal(n)
 def boom(v=1,r=1.): x=one('Percussion/BDrumNewhit_v6_rr1_Sum.wav',2.2,r); return x
 def bars(ch): return [c for c in ch.replace('|',' ').split()]
 def hf(c,f): p=c.split('~'); return p[int(f*len(p))]   # f＝小節の中の 0〜1
+def fif(c,o):   # 低音の 上に のせる 音＝和音の 中で いちばん 5度に 近い 物（F# の 上に C# の ような 外れた 音を 出さない）
+    b=low(c,o); ps=chord(c)[2]; return min((b+k for k in range(3,11) if (b+k)%12 in ps),key=lambda z:abs(z-b-7))
+def LH(c,o,lo_,hi_,n,oct_=0): b=low(c,o); return [b,fif(c,o)]+([b+12] if oct_ else [])+voi(c,lo_,hi_,n)
 def comp_(s,k,ins,ch,pat,lo_,hi_,n=4,v=.5,step=.5,dur=.45,start=0,rel=.12,ring=False,roll=0.):   # 和音を きざむ
     for i,c in enumerate(ch):
         for j,q in enumerate(pat):
@@ -56,9 +59,9 @@ def title(o):   # 題名：静かな ピアノ。あとから 弦
     s.bus('rh',rv='hall',rg=.3,p=.08); s.bus('lh',rv='hall',rg=.25,p=-.12,g=.8); s.bus('st',rv='hall',rg=.45,g=.5,w=1); s.bus('vc',rv='hall',rg=.4,p=.3,g=.55); s.bus('gl',rv='hall',rg=.6,g=.25,p=-.3); s.bus('pd',g=.26,rv='big',rg=.4,w=1.2)
     CA=bars('Cadd9 Em7 Fadd9 G7sus Cadd9 Em7 Dm7 G7'); CB=bars('Fadd9 G7/B~C Dm7 C/G~G7'); ch=CA+CA+CB+bars('Fadd9 E7 Am7 G7sus')+bars('Cadd9 Am7 Fadd9 G7sus')
     for i,c in enumerate(ch):   # 左手：分散和音
-        b=low(c,2); V=[b,b+7,b+12]+[z for z in voi(c,55,72,3)]; pt=[0,1,2,3,4,3,5,3] if i>=8 else [0,1,2,4]
+        VV=lambda f:LH(hf(c,f),2,55,72,3,1); V=VV(0); pt=[0,1,2,3,4,3,5,3] if i>=8 else [0,1,2,4]
         if i>=8:
-            for j,q in enumerate(pt): s.n('lh',P,i*4+j*.5,V[q%len(V)],1.2,.33+.05*(j==0),.6,True)
+            for j,q in enumerate(pt): V=VV(j/8); s.n('lh',P,i*4+j*.5,V[q%len(V)],1.2,.33+.05*(j==0),.6,True)
         else:
             for j,q in enumerate(pt): s.n('lh',P,i*4+j,V[q%len(V)],2,.3,.8,True)
     TH=dg('C5','maj',A1+A2+NOEND)
@@ -68,7 +71,7 @@ def title(o):   # 題名：静かな ピアノ。あとから 弦
     s.mel('rh',P,64,dg('C5','maj',B1),.62,ring=True,swell=.15); s.mel('rh',P,80,dg('C5','maj',[(6,1.5),(7,.5),(8,1),(5,1),('5#',1),(7,1),(9,2),(8,3),(7,1),(6,2),(5,2)]),.66,ring=True)
     s.mel('rh',P,96,dg('C5','maj',[(3,1),(5,1),(8,2),(0,4),(3,1),(5,1),(8,1),(7,1),(5,4)]),.42,ring=True)
     pads(s,'st',I.vln,ch[8:],64,79,3,.35,32,1.); pads(s,'st',I.vla,ch[8:],55,67,2,.35,32,1.)
-    for i,c in enumerate(ch[8:]): s.n('vc',I.vc,32+i*4,low(c,2),4,.45,.7)
+    for i,c in enumerate(ch[8:]): [s.n('vc',I.vc,32+i*4+h*4/len(c.split('~')),low(cc,2),4/len(c.split('~')),.45,.7) for h,cc in enumerate(c.split('~'))]
     s.mel('vc',I.vc,64,dg('C4','maj',[(4,3),(3,1),(5,2),(3,2),(4,2),(2,2),(5,4)]),.5,rel=.5); s.mel('st',I.vln,80,dg('C6','maj',[(1,4),(-7,4),(1,4),(1,2),(-7,2)]),.3,rel=.8)
     s.mel('gl',I.gl,48,dg('C6','maj',A1),.3,ring=True); s.mel('gl',I.mbox,98,'C6:1 E6:1 G6:2 -:4 B5:1 D6:1',.4); pads(s,'pd',I.pad,ch,48,64,3,.4,0,1.)
     return s.render(o,-19)
@@ -87,7 +90,7 @@ def town(o):   # 町：明るく はねる。五時のうたを 早口に した
     s.mel('ml',I.cl,96,dg('F4','maj',m1[:-4]+[(1,1),(3,.5),(5,.5),(8,1),(9,1),(10,4)]),.75,leg=.86,rel=.08); s.mel('m2',I.fl,96,dg('F5','maj',m1[:-4]+[(1,1),(3,.5),(5,.5),(8,1),(9,1),(10,4)]),.55,leg=.86,rel=.08)
     s.mel('m2',I.solo,128,dg('F4','maj',[(6,1),(8,1),(10,2),('4#',1),(6,1),(9,2),(5,1),(7,1),(9,2),(10,1.5),(9,.5),(8,2),(8,1),(6,1),(4,1),(6,1),(8,1),(6,1),('4#',2),(5,1),(3,.5),(5,.5),(8,2),(7,2),(2,1),(-7,1)]),.6,rel=.2)
     comp_(s,'p',P,ch,'-x-x-x-x',56,71,3,.42,.5,.3)
-    for i,c in enumerate(ch): b=low(c,2); s.n('p',P,i*4,b,.6,.5); s.n('p',P,i*4+2,b+7 if '/' not in c else b,.6,.42)
+    for i,c in enumerate(ch): b=low(c,2); s.n('p',P,i*4,b,.6,.5); s.n('p',P,i*4+2,low(hf(c,.5),2) if '~' in c else fif(c,2),.6,.42)
     bassl(s,'ba',I.cbp,ch,'0-2n',.75,1,.8,1); bassl(s,'sb',I.sub,ch,'0-2-',.6,1,.7,1)
     arp(s,'pz',I.vlnp,ch[:16],[0,None,2,1,None,3,2,None],67,84,4,.55,.5,.3); arp(s,'pz',I.vlap,ch[16:],[None,1,2,None,3,None,1,2],60,77,4,.5,.5,.3,64)
     s.dr('dr',KICK(52,110,9,.3),'x-----o-x-------',.7,.25,0,40); s.dr('dr',lambda:d_clap()*.5+one('Percussion/Snare2-HitNS_v1_rr1_Sum.wav',.3).mean(1)[:len(d_clap())]*.0 if False else d_snare(tone=210,dk=24)*.6,'----x-------x---',.6,.25,32,32); s.dr('dr',lambda:d_tick(f=1300)*.8,'----x-------x---',.6,.25,0,8)
@@ -147,7 +150,7 @@ def market(o):   # 忘れもの市：電子の はねる 小さな楽団
     s.mel('vn',I.vln,64,dg('G4','min',B1),.7,rel=.15); s.mel('vn',I.vln,80,dg('G4','min',B1),.8,rel=.15); s.mel('cl',I.cl,80,dg('G3','min',[(1,2),(3,2),(3,2),(5,2),(4,2),(6,2),(5,2),(4,2)]),.6,rel=.1); s.mel('gl',I.gl,66,'G6:.5 F6:.5 Eb6:1 -:2 D6:.5 C6:.5 Bb5:1 -:2 G6:.5 A6:.5 Bb6:1 A6:2',.5,ring=True)
     s.mel('cl',I.cls,96,dg('G5','har',[({'7#':7}.get(a,a),d) for a,d in q]),.75,leg=.6,rel=.06); s.mel('pz',I.vlnp,96,dg('G4','har',[({'7#':7}.get(a,a),d) for a,d in q]),.75,leg=.6,rel=.1); s.mel('bn',I.bns,112,'G3:1 D3:.5 G3:.5 Bb3:1 G3:1',.7)
     comp_(s,'cp',I.pno,ch,'-x-x-x-x',55,70,3,.5,.5,.18); comp_(s,'pz',I.vlap,ch[16:24],'x--x--x-',60,75,3,.6,.5,.2,64)
-    for i,c in enumerate(ch): b=low(c,1); s.n('tu',I.tu,i*4,b,.5,.75,.08); s.n('tu',I.tu,i*4+2,b+7 if b+7<50 else b-5,.5,.65,.08)
+    for i,c in enumerate(ch): b=low(c,1); d=hf(c,.5); f=low(d,1) if '~' in c else fif(c,1); s.n('tu',I.tu,i*4,b,.5,.75,.08); s.n('tu',I.tu,i*4+2,f if f<50 else f-12,.5,.65,.08)
     bassl(s,'sb',I.sub,ch,'0-2-',.7,1,.45,1); H=four(s,'dr',0,32,KICK(48,130,8,.5),.75)
     s.dr('dr',lambda:d_clap(),'----x-------x---',.55,.25,0,32); s.dr('dr',lambda:d_hat(op=1),'--x---x---x---x-',.3,.25,32,24); s.dr('dr',lambda:st(one('VSCO 1 Percussion/varWood/wood_click2_mp.wav',.15)),'x--x--x---x-x---',.4,.25,0,32)
     s.dr('dr',lambda:one('Percussion/Ratchet1-Crank_v1_Sum.wav',.4) if os.path.exists(f'{VS}/Percussion/Ratchet1-Crank_v1_Sum.wav') else d_tick(),'------------x---',.3,.25,28,1)
@@ -247,8 +250,8 @@ def boss3(o):   # 黒蓋 3：ほんとうの うた。短調の中から 長調�
     for k,a in dict(pn=dict(g=.95,rv='hall',rg=.28,p=.08),st=dict(g=.8,rv='hall',rg=.35,w=1),vc=dict(g=.7,rv='hall',rg=.3,p=-.2),ch=dict(g=.45,rv='big',rg=.5,w=1.2),br=dict(g=.55,rv='hall',rg=.3),gl=dict(g=.24,rv='big',rg=.4,p=.35),cr=dict(g=.35,rv='big',rg=.2)).items(): s.bus(k,'b',**a)
     A=bars('Ab Gm7 Fm7 G7sus Ab Bb Cm7 G7'); M=bars('Cadd9 Em7 Fadd9 G7sus Cadd9 Em7 Fadd9 G7sus'); B=bars('Fadd9 G7/B~C Dm7 C/G~G7 Fadd9 G7/B~C Dm7 C/G~G7'); ch=A+M+B+M
     for i,c in enumerate(ch):
-        b=low(c,2); V=[b,b+7]+voi(c,52,70,4)
-        for j,q in enumerate([0,1,2,3,4,3,5,3]*2): s.n('lh',I.pno,i*4+j*.25,V[q%len(V)],.7,.45+(.12 if j%8==0 else 0),.35,True)
+
+        for j,q in enumerate([0,1,2,3,4,3,5,3]*2): V=LH(hf(c,j/16),2,52,70,4); s.n('lh',I.pno,i*4+j*.25,V[q%len(V)],.7,.45+(.12 if j%8==0 else 0),.35,True)
     bassl(s,'bs',I.sub,ch,'0--00-2-',.8,.5,.9,1); pads(s,'pd',I.pad,ch,52,69,4,.5,0,.8)
     s.dr('kd',KICK(42,120,5.5,.35),'x-----x-x-------',.85,.25,32,24); s.dr('dr',lambda:d_snare(tone=150,dk=9),'--------x-------',.85,.25,32,24); s.dr('dr',lambda:d_hat(),'o-o-o-o-o-o-o-o-',.4,.25,64,16)
     s.mel('pn',I.pno,0,dg('C5','min',[(3,1),(5,1),(8,2),(7,1),(5,1),(4,2),(4,1),(6,1),(5,1),(3,1),(4,2),(5,2),(3,1),(5,1),(8,2),(9,1),(7,1),(9,2),(10,1),(8,1),(7,1),(5,1),(7,2),(5,2)]),.65,ring=True,swell=.1)

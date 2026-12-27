@@ -44,4 +44,10 @@ const Lane = {
   }
 }; Lane.boot(); if (document.hidden) Lane.hid = 1;
 // 弱い 機械か（絵を 半分の 大きさで 読む）。スマホ・GPUなし・前に とても軽い画質まで 下がった・記憶が 足りなくなった
-const WEAK = (() => { try { if (/[?&]fine=1/.test(location.search)) return false; /* 試験用 */ const s = store.get('set', {}), v = store.get('gfxat', null); if (COARSE || s.gfx === 'lite' || store.get('lost', 0) || v && v.i < 3) return true; const c = document.createElement('canvas').getContext('webgl2'); if (!c) return true; const e = c.getExtension('WEBGL_debug_renderer_info'), n = String(c.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : c.RENDERER)), l = c.getExtension('WEBGL_lose_context'); l && l.loseContext(); return SOFT.test(n); } catch (e) { return true; } })();
+// 絵を 描く 装置の 名前を 先に しらべる（GPUが 使われて いないかは、絵の 窓を 作る 前に 知りたい）。'' は 描けない
+const GPUN = (() => { try { const c = document.createElement('canvas').getContext('webgl2'); if (!c) return ''; const e = c.getExtension('WEBGL_debug_renderer_info'), n = String(c.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : c.RENDERER)), l = c.getExtension('WEBGL_lose_context'); l && l.loseContext(); return n || '?'; } catch (e) { return ''; } })();
+const WEAK = (() => { if (/[?&]fine=1/.test(location.search)) return false; /* 試験用 */ const s = store.get('set', {}), v = store.get('gfxat', null); return !!(COARSE || s.gfx === 'lite' || store.get('lost', 0) || v && v.i < 3 || !GPUN || SOFT.test(GPUN)); })();
+// KARU＝弱い 機械（GPUなし・スマホ・内蔵の 描画装置・前に 低い 画質まで 下がった）。光の 計算を かんたんな 式に かえる（ひらいた 時に きまる）。自分で 中・高を えらんだ 人には かけない
+const TSUYOI = /rtx|gtx|radeon (rx|pro)|apple m\d|\barc\b.*[ab]\d{3}/i;
+const KARU = (() => { if (/[?&](karu=0|fine=1)/.test(location.search)) return false; if (!GPUN || SOFT.test(GPUN)) return true; const s = store.get('set', {}), v = store.get('gfxat', null); if (s.gfx && s.gfx !== 'auto') return /^(low|lite)$/.test(s.gfx); return !!(COARSE || store.get('lost', 0) || (v ? v.i < 6 : !TSUYOI.test(GPUN))); })();
+const NOAA = SOFT.test(GPUN) && !/[?&]aa=1/.test(location.search); // GPUなしでは、ふちを 4つの点で ならすと 塗る 仕事が 何割も ふえる

@@ -50,7 +50,7 @@ canvas:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <script src="netdb.js"></script>
 <script src="party/voice.js?v=5"></script>
 <script src="netplay.js?v=2" data-game="party" data-fps="30" data-canvas="#gl,#cv"></script>
-<script src="party/g3d.js?v=5"></script>
+<script src="party/g3d.js?v=7"></script>
 <script>
 'use strict';
 /* ================= 基本 ================= */
@@ -371,7 +371,7 @@ const BOARDS=[
   J:[1130,195],M:[860,985],bc:[[1120,400],[1040,610],[900,790]],
   LP:'BBBRBBHBBIBBBXBBRBBHBCBBBIBBBRBBHBBDBBPBBIBBBRBBHBCBB',BP:'HBRBBCBHBRB',
   sc:[.10,.28,.47,.66,.88],shops:[.20,.76],spec:'cannon',specPts:[[1655,600],[300,930]],specBranch:[]},
- {id:'island',name:'コロコロ島',sub:'火山の ふんかで 青マスと 赤マスが 入れかわる島',bg:SEA,gate:'近道ゲート',gateShort:'近道',
+ {id:'island',name:'コロコロ島',sub:'火山の ふんかで 青マスと 赤マスが 入れかわる島',bg:SEA,gate:'近道ゲート',gateShort:'近道',v3:1,
   wp:[[330,330],[620,190],[960,170],[1290,230],[1540,380],[1610,640],[1470,880],[1150,980],[800,990],[480,900],[260,700],[230,480]],
   J:[960,175],M:[810,985],bc:[[950,330],[905,520],[880,740]],
   LP:'BBBRBBHBBIBBXBBBRBBHBCBBBIBBBRBBHBBDBBPBBIBBBRBBHBCBB',BP:'RBBHBBPBBCBR',
@@ -381,7 +381,7 @@ const BOARDS=[
   J:[700,192],M:[1500,900],bc:[[850,400],[1050,560],[1300,760]],
   LP:'BBBRBBHBBIBBBXBBRBBHBCBBBKBBIBBRBBDBBHBBPBBBIBBRBBB',BP:'HBRBBCBHBRB',
   sc:[.10,.30,.50,.66,.90],shops:[.20,.58],spec:'coaster',specPts:[[1610,690],[480,920]],specBranch:[]},
- {id:'snow',name:'ふわふわ雪山',sub:'なだれと スターの ねだんが かわる 雪山',bg:'#dce9f5',gate:'リフト',gateShort:'リフト',
+ {id:'snow',name:'ふわふわ雪山',sub:'なだれと スターの ねだんが かわる 雪山',bg:'#dce9f5',gate:'リフト',gateShort:'リフト',v3:1,
   wp:[[300,980],[240,700],[380,420],[640,220],[960,150],[1280,210],[1540,400],[1620,720],[1460,980],[1100,1050],[700,1060]],
   J:[265,860],M:[1540,400],bc:[[600,720],[900,580],[1220,470]],
   LP:'BBBRBBHBBIBBBXBBRBBHBBCBBBIBBRBBDBBHBBPBBBIBBRBBBH',BP:'BRBBHBRBBCBRB',
@@ -413,7 +413,7 @@ function buildBoard(){const def=BD,wp=def.wp;
  for(let k=1;k<=m;k++){const[x,y]=polyAt(bi,k*bi.L/(m+1));const id=nodes.length;nodes.push({id,x,y,type:'blue',next:[],branch:true});bids.push(id)}
  for(let k=0;k<bids.length;k++)nodes[bids[k]].next=[k<bids.length-1?bids[k+1]:M];
  nodes[J].next=[(J+1)%N,bids[0]];
- const map={B:'blue',R:'red',H:'happening',I:'item',P:'pinch',C:'chance',X:'battle',D:'duel',K:'coaster',A:'avalanche',Q:'quicksand',W:'wind',N:'cannon'};
+ const map={B:'blue',R:'red',H:'happening',I:'item',P:'pinch',C:'chance',X:'battle',D:'duel',K:'coaster',A:'avalanche',Q:'quicksand',W:'wind',N:'cannon'},SPT=['coaster','avalanche','volcano','quicksand','wind','cannon','ship','hole'];
  for(let i=1;i<N;i++)nodes[i].type=map[def.LP[i%def.LP.length]]||'blue';nodes[0].type='start';
  bids.forEach((id,k)=>nodes[id].type=map[def.BP[k%def.BP.length]]||'blue');
  const base=def.id==='snow'?near(290,930):0;
@@ -422,10 +422,10 @@ function buildBoard(){const def=BD,wp=def.wp;
  const sc=def.sc.map(claim);const shops=def.shops.map(claim);
  shops.forEach(i=>nodes[i].type='shop');sc.forEach(i=>nodes[i].type='blue');
  const bm=bids[Math.floor(bids.length/2)];nodes[bm].type='blue';
- for(const id of[J,M,base,bids[0]])if(['shop','battle','duel','coaster','avalanche','volcano','quicksand','wind','cannon'].includes(nodes[id].type))nodes[id].type='blue';
+ for(const id of[J,M,base,bids[0]])if(['shop','battle','duel',...SPT].includes(nodes[id].type))nodes[id].type='blue';
  for(const nd of nodes){nd.west=def.id==='island'&&nd.x<540;nd.slope=def.id==='snow'&&nd.y<520}
  const ex=new Set([0,J,M,(J+1)%N,base,bids[0],...sc,bm,...shops]);
- for(const nd of nodes)if(['volcano','coaster','avalanche','quicksand','wind','cannon'].includes(nd.type)&&nd.type!==def.spec)nd.type='blue';
+ for(const nd of nodes)if(SPT.includes(nd.type)&&nd.type!==def.spec)nd.type='blue';
  const spec=[];
  for(const[px,py]of def.specPts){let vi=near(px,py),gg=0;while(ex.has(vi)&&gg++<N)vi=(vi+1)%N;nodes[vi].type=def.spec;ex.add(vi);spec.push(vi)}
  for(const k of def.specBranch){let vb=bids[Math.min(k,bids.length-1)];if(ex.has(vb))vb=bids[Math.min(k+1,bids.length-1)];if(!ex.has(vb)){nodes[vb].type=def.spec;ex.add(vb);spec.push(vb)}}
@@ -731,7 +731,7 @@ function drawHUD(c){const pos=[[16,16],[W-246,16],[16,H-108],[W-246,H-108]];rank
   c.fillStyle=p.color==='blue'?C.blue:p.color==='red'?C.red:C.green;circ(c,210,77,8);c.fill();c.lineWidth=2;c.strokeStyle=C.ink;c.stroke();
   c.restore()});
  rr(c,W/2-110,14,220,46,23);c.fillStyle=C.ink;c.fill();txt(c,`ターン ${Math.min(G.turn,G.maxTurns)} / ${G.maxTurns}`,W/2,38,{s:22,f:FD,w:400,col:'#fff'});
- const notes=[];if(G.coinMul>1)notes.push(['青・赤マス 2ばい',C.red]);if(G.hapToChance)notes.push(['?マス→チャンス',C.red]);if(G.flip)notes.push(['西エリア 青⇔赤',C.orangeD]);if(G.night)notes.push(['夜：?→チャンス・ショップ半額','#2a2f6b']);if(SP()!==20)notes.push([`スター ${SP()}コイン`,'#4a7fc0']);
+ const notes=[];if(G.coinMul>1)notes.push(['青・赤マス 2ばい',C.red]);if(G.hapToChance)notes.push(['?マス→チャンス',C.red]);if(G.flip)notes.push(['西エリア 青⇔赤',C.orangeD]);if(window.lowG_&&lowG_())notes.push(['むじゅうりょく：サイコロ +1','#5a3fd0']);if(G.night)notes.push(['夜：?→チャンス・ショップ半額','#2a2f6b']);if(SP()!==20)notes.push([`スター ${SP()}コイン`,'#4a7fc0']);
  notes.forEach(([s,col],k)=>{rr(c,W/2-110,64+k*30,220,26,13);c.fillStyle=col;c.fill();txt(c,s,W/2,77+k*30,{s:14,col:'#fff'})});
  // ★までの道のり（原作の「スターまで あと○マス」）。画面の外にあるときは 画面のはしに矢印
  let ny=64+notes.length*30;
@@ -764,6 +764,9 @@ function spaceSymbol(c,x,y,t,f){
  else if(t==='red'){c.fillStyle='#fff';rr(c,x-11,y-3,22,6,3);c.fill()}
  else if(t==='happening')txt(c,'?',x,y+1,{s:22,f:FD,w:400,col:'#fff'});
  else if(t==='chance')txt(c,'!',x,y+1,{s:22,f:FD,w:400,col:'#fff'});
+ else if(t==='ship'){c.fillStyle='#fff';c.beginPath();c.moveTo(x-11,y+2);c.lineTo(x+11,y+2);c.lineTo(x+7,y+9);c.lineTo(x-7,y+9);c.closePath();c.fill();c.fillRect(x-1.2,y-11,2.4,12);c.beginPath();c.moveTo(x+2.5,y-10);c.lineTo(x+10,y-.5);c.lineTo(x+2.5,y-.5);c.fill();c.beginPath();c.moveTo(x-2.5,y-7);c.lineTo(x-8,y-.5);c.lineTo(x-2.5,y-.5);c.fill()}
+ else if(t==='hole'){c.strokeStyle='#fff';c.lineCap='round';for(let j=0;j<3;j++){c.beginPath();for(let k=0;k<=14;k++){const a=j*2.094+k*.17,r=2+k*.72,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;c.lineWidth=3;k?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()}}
+ else if(t==='shell'){c.fillStyle='#fff';c.beginPath();c.moveTo(x,y+9);for(let k=0;k<=5;k++){const a=Math.PI*(1.06+k*.176),px=x+Math.cos(a)*11,py=y+3+Math.sin(a)*11;c.lineTo(px,py)}c.closePath();c.fill();c.strokeStyle=f;c.lineWidth=1.6;for(let k=1;k<5;k++){const a=Math.PI*(1.06+k*.176);c.beginPath();c.moveTo(x,y+8);c.lineTo(x+Math.cos(a)*9.5,y+3+Math.sin(a)*9.5);c.stroke()}}
  else if(t==='quicksand'){c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();for(let k=0;k<26;k++){const a=k*.5,r=1+k*.42;const px=x+Math.cos(a)*r*1.3,py=y+Math.sin(a)*r*.8;k?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()}
  else if(t==='wind'){c.strokeStyle='#fff';c.lineWidth=2.5;c.lineCap='round';for(const[dy,w]of[[-5,14],[0,18],[5,11]]){c.beginPath();c.moveTo(x-10,y+dy);c.lineTo(x-10+w,y+dy);c.stroke()}c.beginPath();c.arc(x+8,y-7,3,Math.PI*.5,Math.PI*2.1);c.stroke()}
  else if(t==='lucky'){c.fillStyle='#fff';for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;c.save();c.translate(x+Math.cos(a)*4.5,y+Math.sin(a)*3.2);c.rotate(a);ell(c,0,0,5.5,4);c.fill();c.restore()}c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(x,y+2);c.quadraticCurveTo(x+3,y+7,x+7,y+8);c.stroke()}
@@ -874,6 +877,8 @@ async function boardIntro(){G.bridge=false;const gt=NODE(BOARD.bids[0]);await pa
  if(BD.id==='park')await say('コースターマスに 止まると ジェットコースターで 一気に 先へ すすめるよ。 それに 3ターンごとに 昼と夜が 入れかわって、夜は ?マスが チャンスマスに、ショップが はんがくに なるんだ。');
  if(BD.id==='desert')await say('茶色の りゅうさマスに 止まると すなに しずんで 4マス もどされる！ それに 3ターンごとに すなあらしが きて、スターが べつの 場所へ にげちゃうよ。');
  if(BD.id==='sky')await say('にじの はしは 1ターンおきにしか かからない！ かかっていない ターンは 通れないよ。 水色の 風マスに 止まると、ほかの みんなが 3マス うしろへ ふきとばされる！');
+ if(BD.id==='sea')await say('船マスに 止まると ほかの みなとへ いけるよ。 南の 浜の マスは 大漁で 6コイン！ でも 大波が くると 8コイン おとしちゃう。 どっちを とる？');
+ if(BD.id==='space')await say('むらさきの 穴に 止まると、べつの 穴へ ワープ！ それに 3ターンごとに 無重力に なって、みんなの サイコロが 1こ ふえるよ。');
  if(BD.id==='snow')await say('なだれマスに 止まると なだれが おきて、山の上に いる人は ふもとまで 流されちゃう。 それに スターの ねだんが 2ターンごとに かわるよ。');
  const bt=BOARD.nodes.find(n=>n.type==='battle');if(bt){await panTo(bt.x,bt.y,1,.8)}
  await say('赤むらさきの バトルマスは 全員で コインの うばいあい、灰色の けっとうマスは 1対1の 勝負だよ！')}
@@ -974,7 +979,8 @@ async function landEvent(p){const n=NODE(p.node);
  const tr=G.traps[p.node];if(tr!=null&&tr!==p.i){const o=P(tr);delete G.traps[p.node];STATS.trap++;sfx('lose');burst(p.wx,p.wy-20,14,['#7a5230',C.gold],{world:true});await say(`わなだ！ ${pname(o)}の しかけた わなに かかった！`,{owner:p.i});const v=Math.min(10,p.coins);if(v>0){changeCoins(p,-v);changeCoins(o,v)}p.sad=1.2;await wait(.4)}
  const t=effType(n);
  if((t==='blue'||t==='red')&&Math.random()<.04)await hiddenBlock(p);
- if(t==='blue'){p.color='blue';changeCoins(p,3*G.coinMul);p.happy=1;await wait(.7)}
+ if(window.SPEV_&&SPEV_(t)){if(t!=='shell')p.color='green';await SPEV_(t)(p)}
+ else if(t==='blue'){p.color='blue';changeCoins(p,3*G.coinMul);p.happy=1;await wait(.7)}
  else if(t==='red'){p.color='red';changeCoins(p,-3*G.coinMul);p.sad=1;await wait(.7)}
  else{p.color='green';if(t==='happening'){p.haps++;await happeningEvent(p)}else if(t==='item')await itemSpace(p);else if(t==='lucky')await luckySpace(p);else if(t==='chance')await chanceTime(p);else if(t==='pinch')await pinchEvent(p);
   else if(t==='volcano')await eruption(p);else if(t==='coaster')await coasterEvent(p);else if(t==='avalanche')await avalancheEvent(p);else if(t==='quicksand')await quicksandEvent(p);else if(t==='wind')await windEvent(p);else if(t==='cannon')await cannonEvent(p);else if(t==='battle')await battleEvent(p);else if(t==='duel')await duelEvent(p)}}
@@ -1034,7 +1040,7 @@ async function turnPick(p,used){const u={p,sel:0,sub:-1,isel:0,t:0,used};G.tmenu
 async function rollPhase(p){let mode={count:1},used=false,skip=false;
  if(!p.human){const it=cpuItemPlan(p);if(it){mode=await useItem(p,it);used=true}}
  for(;;){if(p.human&&!skip){const r=await turnPick(p,used);if(r!=='dice'){if(r&&r.used){mode=r.mode;used=true;skip=true}continue}}skip=false;
-  if(mode.custom)return await customDie(p);const r=await rollDice(p,mode.count,p.human,mode.max);if(r==='menu')continue;return r}}
+  if(mode.custom)return await customDie(p);const r=await rollDice(p,mode.count+(window.lowG_&&lowG_()?1:0),p.human,mode.max);if(r==='menu')continue;return r}}
 function drawTurnMenu(c){const u=G.tmenu;if(!u)return;const p=u.p,col=CHARS[p.ci].col;const x=COARSE?160:30,w=230,bh=54,y0=H-130-3*(bh+8)-44;u.rects=[];
  rr(c,x-8,y0-8,w+16,3*(bh+8)+52,18);c.fillStyle='rgba(43,33,64,.82)';c.fill();txt(c,`${pname(p)} の ばん`,x+w/2,y0+12,{s:18,f:FD,w:400,col:'#fff'});
  const L=[['dice','サイコロ'],['item',`アイテム（${p.items.length}）`],['map','マップ']];
@@ -1090,7 +1096,7 @@ async function moveStar(p){const old=G.starNode;const cands=BOARD.starCands.filt
   await until(()=>{f.t=Math.min(1,f.t+DT/D);const e=f.t<.5?2*f.t*f.t:1-Math.pow(-2*f.t+2,2)/2;f.x=lerp(o.x,n.x,e);f.gy=lerp(o.y,n.y,e);if(window.v3&&v3()){f.gh=lerp(G3.nh(o.id),G3.nh(n.id),e);f.up=Math.sin(Math.PI*f.t)*Math.min(230,dist*.3)}f.y=lerp(o.y,n.y,e)-26-Math.sin(Math.PI*f.t)*Math.min(260,dist*.35);cam.tx=f.x;cam.ty=f.y;cam.tz=lerp(.85,.7,Math.sin(Math.PI*f.t));if(Math.random()<.5)burst(f.x,f.y,1,[C.gold,'#fff'],{world:true,max:60,g:0});return f.t>=1});
   G.starFly=null}
  await panTo(n.x,n.y,1,o?.35:1.0);sfx('star');burst(n.x,n.y-26,18,[C.gold,'#fff'],{world:true,sh:'s'});await say('スターは ここに おひっこし！',{owner:p?p.i:-1});if(p)followPlayer(p)}
-async function eruption(p){const vx=585,vy=470;await panTo(vx,vy+60,.8,.8);G.shake=1.4;sfx('boom');await wait(.25);sfx('boom');
+async function eruption(p){const e3=window.v3&&v3(),vx=e3?590:585,vy=e3?600:470;await panTo(vx,vy+(e3?-40:60),.8,.8);G.shake=1.4;if(e3)V3.er=2;sfx('boom');await wait(.25);sfx('boom');
  for(let k=0;k<4;k++)burst(vx,vy-10,18,['#ff6b3d','#ffb347','#fff2a8','#5d566a'],{world:true,up:420,max:300,g:700,life:1.4});
  await wait(.9);G.flip=!G.flip;STATS.erupt++;sfx('evil');
  await say(`火山が ふんか！ 西がわの 青マスと 赤マスが ${G.flip?'入れかわった':'元に もどった'}！`,{owner:p.i});
@@ -2866,7 +2872,7 @@ const PLs=t=>t.players||[0,1,2,3];
 
 /* ================= ミニゲームの流れ ================= */
 async function minigamePhase(){overview();await wait(.4);
- let green=G.players.map(p=>p.color==='green');let cols=G.players.map(p=>p.color==='green'?(Math.random()<.5?'blue':'red'):p.color);let sub='止まったマスの 色で チームが きまるよ';
+ let green=G.players.map(p=>p.color==='green');const nb_=G.players.filter(p=>p.color==='blue').length,nr_=G.players.filter(p=>p.color==='red').length,maj_=nb_===nr_?(Math.random()<.5?'blue':'red'):nb_>nr_?'blue':'red',gk_=Math.random()<.52;let cols=G.players.map(p=>p.color==='green'?(gk_?maj_:maj_==='blue'?'red':'blue'):p.color);let sub='止まったマスの 色で チームが きまるよ';
  const same=cols.every(c=>c===cols[0]);
  if(G.mgRule===1&&!same&&Math.random()<.4){cols=cols.map(()=>'blue');green=green.map(()=>false);sub='「バトルロイヤル多め」の せっていで 4人戦に なったよ'}
  if(G.mgRule===2){const r=randi(0,2);cols=r===0?['blue','blue','blue','blue']:r===1?shuffle(['blue','blue','red','red']):shuffle(['blue','red','red','red']);green=green.map(()=>false);sub='ランダムで チームが きまったよ'}
@@ -3249,7 +3255,8 @@ window.__kk={step,render(){mgHud();render();if(window.G3&&G3.ok)G3.end(1/60)},st
 requestAnimationFrame(frame);
 </script>
 <script src="party/mg.js?v=5"></script>
-<script src="party/view.js?v=5"></script>
+<script src="party/view.js?v=6"></script>
+<script src="party/boards.js?v=6"></script>
 <script src="party/talk.js?v=5"></script>
 <script src="party/audio.js?v=5"></script>
 <script src="party/ui.js?v=5"></script>
