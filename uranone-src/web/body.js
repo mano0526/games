@@ -1,5 +1,5 @@
 // 戦いの 全身。姿勢＝角度の 表（0＝まっすぐ下、＋＝前〔右〕）。姿勢どうしを まぜて 動かす。
-import {path,fill,ink,line,clip,ell,lg,rg,mix,al,lerp,form,TAU} from './draw.js';
+import {Z,path,fill,ink,line,clip,ell,lg,rg,mix,al,lerp,form,TAU} from './draw.js';
 import {head,EX} from './face.js';
 import {NARU,HIBIKI,SHIZU} from './people.js';
 const V=(p,a,l)=>[p[0]+Math.sin(a)*l,p[1]+Math.cos(a)*l];
@@ -9,7 +9,7 @@ function tube(c,P,w,b,s,l,o={}){ // P 3点（肩・ひじ・手首）
   const M=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)],Q=[[A,n0,w[0]],[M(A,B,.5),n0,(w[0]+w[1])/2*1.03],[B,n1,w[1]],[M(B,C,.45),n2,lerp(w[1],w[2],.4)*1.04],[C,n2,w[2]]];
   for(const[p,k,h]of Q){L.push([p[0]+k[0]*h,p[1]+k[1]*h]);R.push([p[0]-k[0]*h,p[1]-k[1]*h])}
   L[4][2]=1;R[4][2]=1;const pts=[...L,...R.reverse()];const p=form(c,pts,b,l,o.lw||6,()=>{const S=Q.map(([p,k,h])=>[p[0]+k[0]*h*.25,p[1]+k[1]*h*.25]),T=Q.map(([p,k,h])=>[p[0]+k[0]*h*1.3,p[1]+k[1]*h*1.3]).reverse();fill(c,[...S,...T],s);o.in&&o.in(Q)});return p}
-function fist(c,p,a,s=1,col='#ffe6d6',sh='#f3bca9',l='#a8604f'){c.save();c.translate(p[0],p[1]);c.rotate(-a);c.scale(s,s);form(c,[[-24,-10],[-27,14],[-18,38],[4,44],[24,34],[28,12],[22,-10]],col,l,5,()=>fill(c,[[-30,10],[-20,20],[-10,40],[-30,50,1]],sh));for(const y of[8,19,30])ink(c,[[6,y],[27,y-1]],4,l,.2,.6);form(c,[[-14,-2],[-4,4],[4,16],[2,25],[-8,22],[-18,12]],col,l,4);c.restore()}
+function fist(c,p,a,s=1,col='#ffe6d6',sh='#f3bca9',l='#a8604f'){if(Z.on){form(c,[[p[0]-30,p[1]+12],[p[0],p[1]-20],[p[0]+30,p[1]+12],[p[0],p[1]+44]],col,l,3);return}c.save();c.translate(p[0],p[1]);c.rotate(-a);c.scale(s,s);form(c,[[-24,-10],[-27,14],[-18,38],[4,44],[24,34],[28,12],[22,-10]],col,l,5,()=>fill(c,[[-30,10],[-20,20],[-10,40],[-30,50,1]],sh));for(const y of[8,19,30])ink(c,[[6,y],[27,y-1]],4,l,.2,.6);form(c,[[-14,-2],[-4,4],[4,16],[2,25],[-8,22],[-18,12]],col,l,4);c.restore()}
 export const POSE={
  idle:{lean:.02,hd:0,an:[-.18,.5],af:[.35,.75],ln:[-.16,-.02],lf:[.2,.04],wa:0.9,y:0},
  ready:{lean:.1,hd:-.04,an:[-.5,1.25],af:[.7,1.1],ln:[-.34,-.1],lf:[.42,-.12],wa:0.65,y:26},
@@ -62,8 +62,8 @@ const FIG={
 export const FIGS=FIG;
 export function figure(c,k,p,t=0,x='n',tk=null,o={}){
   const F=FIG[k],br=Math.sin(t*2.2+(F.D.ph||0)*9),sw=Math.sin(t*1.8)*8+(p.lean||0)*-60,hip=[0,560];
-  c.save();c.translate(p.x||0,(p.y||0)+br*3);
-  const hn=[-46,572],hf=[46,566],kn=V(hn,p.ln[0],250),fn=V(kn,p.ln[0]+p.ln[1],250),kf=V(hf,p.lf[0],246),ff=V(kf,p.lf[0]+p.lf[1],246);
+  const zz=Z.on,LL=zz?165:250,HS=zz?1.42:1;c.save();c.translate(p.x||0,(p.y||0)*(zz?.7:1)+br*3+(zz?166:0));
+  const hn=[-46,572],hf=[46,566],kn=V(hn,p.ln[0],LL),fn=V(kn,p.ln[0]+p.ln[1],LL),kf=V(hf,p.lf[0],LL-4),ff=V(kf,p.lf[0]+p.lf[1],LL-4);
   const leg=(a,b,d,far)=>{const q=far?.86:1,P=F.pt,S=F.sock;
     tube(c,[a,b,d],[58*q,43*q,34*q],S?S[0]:P[0],S?S[1]:P[1],P[2]);
     if(S){const m=[lerp(a[0],b[0],.62),lerp(a[1],b[1],.62)];tube(c,[a,[lerp(a[0],m[0],.5),lerp(a[1],m[1],.5)],m],[62*q,60*q,58*q],P[0],P[1],P[2])}
@@ -83,9 +83,9 @@ export function figure(c,k,p,t=0,x='n',tk=null,o={}){
   c.save();TR();F.tail(c,t,sw);c.restore();
   leg(hf,kf,ff,true);leg(hn,kn,fn,false);
   c.save();TR();
-  c.save();c.translate(4,190);c.rotate((p.hd||0));c.translate(-4,-190);F.D.back(c,t,{});c.restore();
+  c.save();c.translate(4,190);c.rotate((p.hd||0));c.scale(HS,HS);c.translate(-4,-190);F.D.back(c,t,{});c.restore();
   fill(c,[[-46,110,1],[-44,200],[-60,240,1],[66,240,1],[46,200],[46,110,1]],SKN[1]);line(c,[[-45,130],[-45,206]],5,SKN[2]);line(c,[[46,130],[46,204]],5,SKN[2]);
   F.torso(c,t);
-  c.save();c.translate(4,190);c.rotate((p.hd||0));c.translate(-4,-190+br*2);head(c,F.D,x,t,tk,{noback:1,noneck:1,nobody:1});c.restore();
+  c.save();c.translate(4,190);c.rotate((p.hd||0));c.scale(HS,HS);c.translate(-4,-190+br*2);head(c,F.D,x,t,tk,{noback:1,noneck:1,nobody:1});c.restore();
   arm(sN,p.an,false);
   c.restore();c.restore()}

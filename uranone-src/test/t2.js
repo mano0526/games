@@ -1,6 +1,6 @@
 // 闇の 世界の 通し。ST=spare|kill
 module.exports=async({p,U,shot})=>{const st=process.env.ST||'spare';await require('./t1.js')({p,U,shot:async()=>{}});
- await U(s=>{T.st=s;__u.G.autoR=.85;T.mod=m=>{if(m.t>.5)__u.K.press(m.L?'a':'b')}},st);
+ await U(s=>{T.st=s;__u.G.autoR=.85;T.mod=m=>{if(m.t>.5)__u.K.press(m.L?'a':'b')}},st);await U(d=>{T.ch=o=>o.findIndex(q=>/すこし 休む|^ねる/.test(q))>=0?o.findIndex(q=>/すこし 休む|^ねる/.test(q)):o.some(q=>/^音 [①②③]/.test(q))?Math.random()*3|0:Math.min(d,o.length-1)},+(process.env.DEF||0));
  await U(async()=>{await T.walk(870,250,40,{fight:0});await T.until(()=>__u.B&&__u.B.menu,60);await T.raw(1)});await shot('01cmd');
  await U(async()=>{await T.fight({stop:B=>__u.BT.RH.r&&__u.BT.RH.r.N.some(n=>n.q!=null)})});await shot('02rh');
  await U(async()=>{await T.fight({stop:B=>B.ph==='en'&&B.b.length>5})});await shot('03en');
@@ -27,5 +27,5 @@ module.exports=async({p,U,shot})=>{const st=process.env.ST||'spare';await requir
  await U(async()=>{await T.walk(28,340);await T.until(()=>__u.R.id==='hall'&&T.idle(),20)});await shot('29hall');await U(async()=>{await T.walk(28,250);await T.until(()=>__u.R.id==='gate'&&T.idle(),200)});await shot('30gate');
  await U(async()=>{await T.walk(500,492);await T.until(()=>__u.R.id==='street'&&T.idle(),20);await T.walk(1200,300)});await shot('31street');await U(async()=>{await T.walk(128,256);await T.face('u');__u.K.press('a');await T.until(()=>__u.R.id==='home'&&T.idle(),20)});await shot('32home');
  await U(async()=>{await T.walk(300,246);await T.face('u');__u.K.press('a');await T.raw(.3);await T.until(T.idle,200);await T.walk(530,140);await T.face('u');__u.K.press('a');await T.raw(.3);await T.until(T.idle,100);await T.walk(680,120);await T.until(()=>__u.R.id==='naru'&&T.idle(),20)});await shot('33room');
- await U(async()=>{T.mod=null;await T.walk(90,240);await T.face('u');__u.K.press('a');await T.until(()=>__u.G.end,200);await T.raw(12)});await shot('34end');await U(async()=>{T.mod=m=>{if(__u.G.end)__u.I.bot={a:1}};await T.until(()=>__u.G.title,120)});await U(()=>T.raw(2));await shot('35title');
+ await U(async()=>{T.mod=null;await T.walk(90,240);await T.face('u');__u.K.press('a');await T.until(()=>__u.G.end,200);await T.raw(12)});await shot('34end');await U(async()=>{T.mod=m=>{if(__u.G.end)__u.I.bot={a:1}};T.ch=()=>1;await T.until(()=>__u.G.title,120)});await U(()=>T.raw(2));await shot('35title');
  require('fs').writeFileSync(process.env.LOG||'/dev/null',(await U(()=>T.log)).join('\n'));console.log('台詞',await U(()=>T.log.length))};

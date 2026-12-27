@@ -2,7 +2,7 @@
 import {path,fill,ink,line,clip,ell,lg,rg,mix,al,lerp,clamp,form,TAU,rng} from './draw.js';
 const S=Math.sin,C=Math.cos;
 // 敵の目：そろえた 形（大きい目・白い光2つ）
-function ey(c,x,y,r,col,s,t,o={}){
+export function ey(c,x,y,r,col,s,t,o={}){
   const L='#241a38';if(s.hurt>.1){ink(c,[[x-r,y-r*.6],[x+r*.5,y,1],[x-r,y+r*.6]],r*.3,L,.4,.4);return}
   if(s.mood>=1&&!o.nh){ink(c,[[x-r,y+r*.35],[x,y-r*.5],[x+r,y+r*.35]],r*.34,L,.3,.3);return}
   const b=(t*.23+x*.013)%1,k=(o.o??1)*(b>.97?Math.abs((b-.985)/.015):1);
@@ -10,8 +10,8 @@ function ey(c,x,y,r,col,s,t,o={}){
   ell(c,(o.gx||0)*r,r*.06,r*.66,r*.84,mix(col,'#120a24',.55));ell(c,(o.gx||0)*r,r*.1,r*.55,r*.72,lg(c,0,-r,0,r,mix(col,'#120a24',.3),col,mix(col,'#ffffff',.55)));ell(c,(o.gx||0)*r,0,r*.26,r*.36,'#160d2a');c.fillStyle='rgba(60,40,110,.28)';c.fillRect(-r,-r*1.2,r*2,r*.62);c.restore();
   ell(c,(o.gx||0)*r-r*.24,-r*.3,r*.2,r*.25,'#fff');ell(c,(o.gx||0)*r+r*.2,r*.4,r*.1,r*.12,'#fff');
   ink(c,[[-r*1.02,-r*.1*k],[-r*.55,-r*.98*k],[r*.3,-r*1.14*k],[r*1.08,-r*.28*k]],r*.27,L,.4,.4);if(o.br!=null)ink(c,[[-r*.8,-r*1.5-o.br*r*.4],[r*.8,-r*1.5+o.br*r*.4]],r*.24,L,.4,.2);c.restore()}
-const blush=(c,x,y,r,a=.5)=>ell(c,x,y,r,r*.55,rg(c,x,y,0,r,`rgba(255,120,130,${a})`,'rgba(255,120,130,0)'));
-const shad=(c,w)=>{ell(c,0,4,w,w*.17,'rgba(8,4,26,.42)')};
+export const blush=(c,x,y,r,a=.5)=>ell(c,x,y,r,r*.55,rg(c,x,y,0,r,`rgba(255,120,130,${a})`,'rgba(255,120,130,0)'));
+export const shad=(c,w)=>{ell(c,0,4,w,w*.17,'rgba(8,4,26,.42)')};
 /* 1. ハズレン：拍に のれない 八分音符。根っこが 足 */
 function hazure(c,t,s){
   const b=Math.abs(S(t*3.3))*(1-s.hurt),off=S(t*3.3+1.1)*.09;shad(c,70);c.save();c.translate(0,-b*16);c.rotate(off);

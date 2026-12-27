@@ -280,7 +280,7 @@ export const turn=(a,b,k)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if
 // 操作の 入口：友だちの 端末から 来た値を ここで 全部 たしかめる（こわれた値で 店を こわさない）
 const has=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k),int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b,idq=v=>v==null||Number.isFinite(v)||typeof v==='string'&&v.length<40;
 const TY={s:(S,v)=>int(v,0,S.seats.length-1),h:(S,v)=>int(v,0,5),p:(S,v)=>int(v,0,1),m:(S,v)=>has(MENU,v),k:(S,v)=>v==='noodle'||v==='bone'||has(TOP,v)||has(SIDE,v),u:(S,v)=>has(UP,v),d:(S,v)=>has(DECO,v),g:(S,v)=>DGU.isDg(v),t:(S,v)=>has(TOP,v),i:(S,v)=>idq(v),n:(S,v)=>Number.isFinite(v),N:(S,v)=>v==null||Number.isFinite(v),x:(S,v)=>typeof v==='string'&&v.length<200,o:(S,v)=>!!v&&typeof v==='object'&&!Array.isArray(v),a:()=>true};
-const SIG={take:'i',collect:'s',clear:'s',pick:'s',drop:'h',bowl:'mi',amt:'in',abu:'in',pour:'ipn',rice:'i',beer:'i',gyup:'i',foam:'in',lift:'hni',top:'tiN',serve:'ii',pass:'i',grab:'i',trash:'i',wipe:'i',yobu:'',ocha:'i',fuku:'s',kiza:'',nuku:'',momi:'',heat:'p',skim:'p',water:'p',bone:'p',buy:'kn',up:'u',dogu:'g',hire:'x',spray:'n',toss:'i',gear:'xN',own:'o',ownup:'',dbuy:'d',deco:'da',tm:'n',art:'xa',ban:'x',ichi:'x',rule:'xn',yoya:'n',machi:'x',utu:'mn',hanabi:'n',sip:'x',bet:'n'};
+const SIG={take:'i',collect:'s',clear:'s',pick:'s',drop:'h',bowl:'mi',amt:'in',abu:'in',pour:'ipn',rice:'i',beer:'i',gyup:'i',foam:'in',lift:'hni',top:'tiN',serve:'ii',pass:'i',grab:'i',trash:'i',dump:'h',wipe:'i',yobu:'',ocha:'i',fuku:'s',kiza:'',nuku:'',momi:'',heat:'p',skim:'p',water:'p',bone:'p',buy:'kn',up:'u',dogu:'g',hire:'x',spray:'n',toss:'i',gear:'xN',own:'o',ownup:'',dbuy:'d',deco:'da',tm:'n',art:'xa',ban:'x',ichi:'x',rule:'xn',yoya:'n',machi:'x',utu:'mn',hanabi:'n',sip:'x',bet:'n'};
 const sane=(S,n,a)=>Array.isArray(a)&&[...(SIG[n]||'')].every((t,i)=>TY[t](S,a[i]));
 const ok=v=>v?0:'gone';const B=(S,id)=>S.findB(id),C=(S,id)=>S.cust(id);
 export const OPS={
@@ -304,6 +304,7 @@ export const OPS={
  top:(S,p,k,b,n)=>{const q=B(S,b);if(!q)return 'gone';q.w=p;if(n&&(q.tops[k]||0)>=n)return q;return S.top(k,q)},
  serve:(S,p,b,c)=>{const q=B(S,b),w=C(S,c);if(!q||!w)return 'gone';return S.serve(q,w)},
  pass:(S,p,b)=>{const q=B(S,b);if(q)q.w=p;return q?S.toPass(q):'gone'},grab:(S,p,b)=>{const q=B(S,b);if(q)q.w=p;return q?S.grab(p,q):'gone'},put:(S,p)=>S.put(p),
+ /* ゆですぎた 麺を すてる（すてられないと 釜が ふさがる） */dump:(S,p,i)=>{if(!S.holes[i])return 'gone';S.holes[i]=null;S.e('dump',{i});return 0},
  trash:(S,p,b)=>{const q=B(S,b);if(!q)return 'gone';S.trash(q);return 0},wash:S=>ok(S.wash1()),wipe:(S,p,id)=>{const q=S.spots.find(x=>x.id===id);if(!q)return 'gone';S.wipe(q);return 0},
  heat:(S,p,i)=>{S.heat(i);return 0},skim:(S,p,i)=>{S.skim(i);return 0},water:(S,p,i)=>{S.water(i);return 0},bone:(S,p,i)=>S.bone(i),simmer:(S,p)=>{S.sm=(S.sm??3);if(S.sm<1||S.svc)return 'no';S.sm--;S.simmer(60);return 0},
  buy:(S,p,k,n)=>S.svc?'no':S.buy(k,Math.min(60,Math.max(1,n|0))),up:(S,p,k)=>ok(S.upgrade(k)),hire:(S,p,id)=>S.hire(id),
