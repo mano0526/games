@@ -6,7 +6,7 @@ export class Game{
  constructor(A,test){Object.assign(A,{test,sv:new Save(),set:loadSet(KEY0),peers:new Map,extra:[]});this.A=A;A.in=new Input(A);A.ui=new UI(A);A.au=new Audio_(A);A.wake=()=>A.au.wake();A.walk=new Walk(A);A.game=this;
   A.me=new Player(A,new Avatar(A,A.set.ch));A.crowd=new Crowd(A,A.G.q.crowd??34);A.com=new RideCom(A,A.G.q.com??14);this.t=0;this.tm=0;A.mode='title';A.playing=()=>A.mode==='play';A.nextEv=()=>this.nextEv();this.cr=new CoRide(A,this);A.R.tick(0,0);A.me.warp(64,0,-Math.PI/2);this.things=this.mkThings();this.kt=new KartRide(A,this);this.fair=new Fair(A,this);A.clerks=new Clerks(A,this);A.gh=new Ghost(A,this);A.book=new Book(A,this);A.lamps=new Lamps(A);A.fw=new Fire(A,this);A.parade=new Parade(A,this);A.water=new Water(A);A.extra.push(A.fw,A.parade,new Mau(A));A.room=new Room(A,this)}
  // 時こく：15:30 から はじまる。22時で 翌日の 10時へ
- hour(t=this.t){return this.tm?[0,13,17.15,20][this.tm]:10+(((t/HS+5.5)%12)+12)%12}
+ hour(t=this.t){if(this.A.mode==='title')return 17.62;return this.tm?[0,13,17.15,20][this.tm]:10+(((t/HS+5.5)%12)+12)%12}
  get day(){return Math.floor(this.t/HS/12+5.5/12)}
  nextEv(){const h=this.A.h;if(this.tm)return'';const E=[[19,'ひかりの行列'],[20.5,'海の花火']];for(const[q,n]of E)if(h<q+.0&&h>q-3.6)return`${Math.floor(q)}:${q%1?'30':'00'} ${n}`;return''}
  // ---- 題名
@@ -45,7 +45,7 @@ export class Game{
   this.cr.host(dt);R.tick(t,dt);A.gr.tick();ui.tick(I);const me=A.me,av=me.av;const J=ui.modal?{...I,mx:0,my:0,lx:0,ly:0,d:{},h:{}}:I;
   if(A.mode==='title'){this.titleCam(dt)}else{this.play(dt,J,I);if(!this.cam(dt))me.tick(dt,J)}
   av.tick(dt,A.G.cam);A.crowd.tick(t,dt);A.com.tick(t,dt);for(const x of A.extra)x.tick(t,dt);A.lamps.tick();A.room?.tick?.(dt);if((this.sf=(this.sf||0)+dt)>.6){this.sf=0;this.seatFix()}A.au.tick(dt);this.chat(dt);if(A.mode==='play')ui.hud();this.names()}
- titleCam(dt){const A=this.A,c=A.G.cam;this.tc=(this.tc||0)+dt;const k=this.tc*.012;c.up.set(0,1,0);c.position.set(17-Math.sin(k)*3,2.0+Math.sin(k*.7)*.25,8.5+Math.cos(k)*1.2);c.lookAt(-60,14.5,-3);c.fov=innerWidth<innerHeight?72:52;A.me.av.pos.set(9.4,0,9.0);A.me.av.yaw=.95;A.me.av.p.u.uNear.value=0;A.me.av.lk=[.2,-.1];if(!this.t1){A.G.re=1;this.t1=1}}
+ titleCam(dt){const A=this.A,c=A.G.cam;this.tc=(this.tc||0)+dt;const k=this.tc*.012;c.up.set(0,1,0);const pt=innerWidth<innerHeight;c.position.set(-34.2+Math.sin(k)*1.6,1.42+Math.sin(k*.7)*.12,2.6+Math.sin(k*.6)*.8);c.lookAt(-78,pt?15:13.6,pt?0:9.5);c.fov=pt?80:62;A.me.av.pos.set(-37.7,0,pt?1.9:.98);A.me.av.yaw=1.28;A.me.av.p.u.uNear.value=0;A.me.av.lk=[.2,-.1];if(!this.t1){A.G.re=1;this.t1=1}}
  play(dt,J,I){const A=this.A,ui=A.ui,me=A.me,av=me.av,p=av.pos,R=A.R;if(I.d.menu&&!ui.modal&&!this.mini){this.menu();return}if(ui.modal){if(av.mode==='wheel')this.wheel(dt,J);else if(av.mode==='coaster')this.cr.tick(dt,J);else if(av.mode==='kart'){if(!this.kt.sw)this.kt.tick(dt,J)}else if(av.mode!=='walk'&&av.mode!=='bench')this.ride2?.(dt,J);ui.prompt(null);return}if(A.book.ph){A.book.shoot(dt,J,I);return}if(this.mini){$('#hint').style.opacity=0;this.mini.tick(dt,J);return}
   if(av.mode==='walk'||av.mode==='bench')this.fair.walk(dt,J);if(J.d.emo)this.emo();if(J.num>=0&&J.num<EMO.length&&!this.rd)this.act(J.num);if(J.d.map)this.map?.();if(J.d.photo)this.photo?.();if(J.d.mic)A.room?.mic?.();if(J.d.ping)A.room?.ping?.();
   $('#hint').style.opacity=av.mode==='walk'?1:0;
