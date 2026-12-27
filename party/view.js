@@ -30,13 +30,14 @@ function v3people(){const L=[];for(const p of G.players){const q={id:CHARS[p.ci]
    else if(cur&&(G.dice||G.customUI)){q.hy=-.30;q.face='a'}
    else if(cur&&G.junc){q.anim='think';q.face='u'}
    else{const k=(NOW*.21+p.i*.37)%1;if(!cur&&k<.10){q.anim='wave';q.face='h'}else q.hx=Math.sin(NOW*.7+p.i*2)*.3}}
+  if(window.lowG_&&lowG_()&&!p.fly)q.h+=9+Math.sin(NOW*1.9+p.i*1.7)*6;if(p.fly&&p.fly.kind&&p.fly.on){q.h+=22;q.veh=1;q.anim='happy';q.face='h'}if(p.spin)q.yaw=NOW*18;
   L.push(q)}return L}
 function v3fxGround(p){if(p.oy===undefined){p.ox=p.x;p.oy=p.y;p.h0=G3.hAt(p.x,p.y)}return p}
 function drawBoard3(c){const dt=clamp(NOW-V3.last,0,.1);V3.last=NOW;const z=V3Z(cam.z);
  const key=[G.starFly?-1:G.starNode,G.flip,G.night,G.hapToChance].join();const nd=BOARD.nodes.map(n=>({id:n.id,x:n.x,y:n.y,key:n.id===G.starNode&&!G.starFly?'star':n.type==='shop'?'shop':effType(n)}));G3.nodes(nd,BD.id+key,spaceTile);
  const S={t:NOW,x:cam.x,y:cam.y,z,sx:0,sy:0,people:v3people(),parts:[],dice:[],arrows:[]};V3.S=S;
  if(G.shake>0){const a=Math.min(1,G.shake)*9;S.sx=(Math.sin(NOW*61)+Math.sin(NOW*37))*a*.5;S.sy=Math.sin(NOW*53)*a*.6}
- V3.flash=Math.max(0,V3.flash-dt*3.2);S.flash=V3.flash*.55;S.dim=V3.dim=lerp(V3.dim||0,G.villain?1:0,Math.min(1,dt*5));
+ V3.flash=Math.max(0,V3.flash-dt*3.2);S.flash=V3.flash*.55;S.erupt=V3.er=Math.max(0,(V3.er||0)-dt*.5);S.dim=V3.dim=lerp(V3.dim||0,G.villain?1:0,Math.min(1,dt*5));
  if(G.starFly){const f=G.starFly;S.star={x:f.x,y:f.gy??f.y,h:(f.gh??60)+(f.up??0),fly:1}}else if(G.starNode>=0){const n=NODE(G.starNode);S.star={x:n.x,y:n.y,h:G3.nh(n.id)}}
  if(G.starGet){const g=G.starGet;g.t+=dt;const p=g.p,e=easeBack(Math.min(1,g.t*2.2));S.hold={x:p.wx,y:p.wy+2,h:G3.nh(p.node)+lerp(190,104,Math.min(1,g.t*2)),s:23*e,r:Math.max(0,1-g.t)*14+Math.sin(NOW*3)*.4};if(G.starNode===p.node&&!G.starFly)S.star=null}
  if(G.cur>=0&&!P(G.cur).fly){const p=P(G.cur);S.ring={x:p.wx,y:p.hop?S.people[p.i].y:p.wy,h:S.people[p.i].g,col:CHARS[p.ci].col}}

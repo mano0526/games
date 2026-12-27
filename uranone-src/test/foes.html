@@ -1,0 +1,4 @@
+<!doctype html><style>@font-face{font-family:DotGothic16;src:url(/uranone-src/art/DotGothic16.ttf)}body{margin:0;background:#3a3160}</style><canvas id=c width=1500 height=1080></canvas><script type=module>
+import{FOE}from'/uranone-src/web/foes.js';import'/uranone-src/web/foes2.js';await document.fonts.load('30px DotGothic16');const c=document.getElementById('c').getContext('2d');
+const D=(k,x,y,s,o)=>{c.save();c.translate(x,y);c.scale(s,s);FOE[k](c,1.3,{hurt:0,mood:0,atk:0,ph:0,...o});c.restore()};
+['shiori','goji','shimi','oriru'].forEach((k,i)=>{D(k,110+i*250,300,.85);D(k,1000+(i%2)*260,(i>1?540:250),.7,{mood:1})});D('hanko',210,820,.95);D('hanko',600,820,.95,{atk:1,mood:1});for(let i=0;i<3;i++)D('nuri',250+i*500,1060+0*i,.62,{ph:i,atk:i===1?1:0});document.title='ok'</script>
