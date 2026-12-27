@@ -1,5 +1,5 @@
 // 出来事 → 演出。1つずつ 秒を返し、その間は 次へ進まない。たまったら 早送り
-import {F,FIRE,WHITE,BLUE,GREEN,PURP,RED,GOLD,CC} from './fight.js';import {$,$$,el,ic,at,cardEl,pop,banner,toast,A} from './ui.js';import {C,ST as SX,CH} from './cards.js';import {E} from './foes.js';import {R} from './relics.js';import {PO} from './potions.js';import {ST as Z} from './stage.js';import {SET} from './save.js';import {FOES} from './foeart.js';
+import {F,FIRE,WHITE,BLUE,GREEN,PURP,RED,GOLD,CC} from './fight.js';import {$,$$,el,ic,at,cardEl,pop,banner,toast,A} from './ui.js';import {C,ST as SX,CH} from './cards.js';import {E} from './foes.js';import {R} from './relics.js';import {PO} from './potions.js';import {ST as Z} from './stage.js';import {SET,PROF,saveProf} from './save.js';import {FOES} from './foeart.js';
 const px=k=>{const[x,y]=Z.scr(...Z.mid(k));return[x*.75,y*.75]};const pan=k=>{const a=Z.act[k];return a?(a.x0-1280)/1600:0};const rnd=(a,b)=>a+Math.random()*(b-a);
 const chOf=t=>t&&t[0]==='p'?F.run.G.S.ps[+t.slice(1)].ch:'';const isMe=t=>t==='p'+F.run.me;
 const num=(k,t,c)=>{const[x,y]=px(k);pop(x+rnd(-34,34),y+rnd(-50,0),t,c)};
@@ -15,7 +15,7 @@ function strike(src,t,ev,cd){const[x,y]=Z.mid(t);const p=Math.min(1,(ev.n+ev.b)/
   Z.burst(x,y,20+p*30,{al:1,len:3.6,s:15,c,v:1000+p*600,dir:foe?0:Math.PI,sp:2.6});A.s(ch==='iwane'?'blunt':ch==='tobari'?'cardhit':p>.6?'cutb':'cut',{p:pan(t),r:1.06-p*.16})}
  if(p>.7)Z.fl=[1,.85,.6,.32];Z.shake((7+p*26)*S);Z.stop=.035+p*.075;Z.hit(t,p);if(!foe&&isMe(t))Z.hurt=Math.min(1,.45+p*.7)}
 const H={
- fight(e){const S=F.run.G.S;if(!S.F)return 0;if(e.kind==='b'){const b=S.F.es[0];A.s('gong');banner(E[b.id].n,E[b.id].sub||'この階の主','boss',2400);Z.shake(14);return 1.5}if(e.kind==='e'){A.s('gong',{r:1.2,v:.7});banner('強敵','','en_',1300);return .8}A.s('start');return .25},
+ fight(e){const S=F.run.G.S;if(!S.F)return 0;for(const x of S.F.es)(PROF.met??={})[x.id]=1;saveProf();if(e.kind==='b'){const b=S.F.es[0];A.s('gong');banner(E[b.id].n,E[b.id].sub||'この階の主','boss',2400);Z.shake(14);return 1.5}if(e.kind==='e'){A.s('gong',{r:1.2,v:.7});banner('強敵','','en_',1300);return .8}A.s('start');return .25},
  turn(e){F.et=0;for(let i=0;i<F.d.p.length;i++){const d=F.d.p[i],S=F.run.G.S;if(!d.st.keep&&e.t>1)d.block=S.ps[i].ch==='iwane'?Math.min(d.block,Math.max(12,d.block>>1)):0}if(e.t>1)banner('自分の番',e.t+'ターンめ','sm',900);A.s('myturn',{v:.7});F.sync();setTimeout(()=>F.refresh(),0);return e.t>1?.3:.05},
  eturn(){F.et=1;banner('敵の番','','sm en_',800);A.s('foeturn',{v:.6});F.hp();F.refresh();return .42},
  end(e){if(e.i===F.run.me)A.s('click',{v:.4});F.refresh();return 0},unend(){F.refresh();return 0},

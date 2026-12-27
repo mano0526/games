@@ -2,7 +2,7 @@
 // 決まりの計算は 全員が同じ物を動かす。操作は 部屋主が 番号を付けて 全員へ配り、ずれたら 部屋主の状態で 上書きする
 import {$,$$,el,ic,btn,esc,toast,modal,MO,A,cardList,at,hideTip} from './ui.js';
 import {Net,NETV,MAXN,clean,open} from './link.js';import {Voice} from './voice.js';import {Game} from './core.js';import {C,CH} from './cards.js';import {R} from './relics.js';
-import {ST as Z} from './stage.js';import {F} from './fight.js';import {Sc,ASC,ascN,ACTN} from './screens.js';import {PROF,saveProf,myName,pid} from './save.js';import {locked} from './unlock.js';
+import {ST as Z} from './stage.js';import {F} from './fight.js';import {Sc,ASC,ascN,ACTN} from './screens.js';import {PROF,saveProf,myName,pid} from './save.js';import {locked} from './unlock.js';import {INK} from './ink.js';
 export const SIGN=['まかせて！','守りを たのむ','待って','この番で たたみかけよう','たすけて！','ありがとう','ごめん','いいね！'];
 const CHS=['igusa','shikimi','tobari','iwane'];const LS='kg_net';
 const rdSave=()=>{try{const o=JSON.parse(localStorage.getItem(LS));return o&&o.S&&o.S.ps&&o.S.v===new Game(o.S).S.v&&o.S.ps.length>1?o:null}catch{return null}};
@@ -48,7 +48,9 @@ export class Room{
   else{G=Game.make({seed:Math.random()*4294967296>>>0,gift:1,asc:this.asc,ps:L.map(p=>({ch:p.ch,name:p.name,lk:p.id==='H'?locked():this.M.get(p.id).lk}))});L.forEach(p=>{const m=this.M.get(p.id);if(m)m.seat=p.seat})}
   PROF.last=this.ch;PROF.lasc={...PROF.lasc,[this.ch]:this.asc};saveProf();this.old=null;this.n=0;this.ph='run';this.push();this.run.G=G;for(const id of this.M.keys())this.sync(id);this.enter(G,me)}
  enter(G,me){const run=this.run;this.ph='run';for(const k in Z.act)delete Z.act[k];run.net=this;run.G=G;run.me=me;run.begin();this.save()}
- sync(id){const m=this.M.get(id);if(m&&m.seat!=null&&m.seat>=0)this.net.send(id,['S',{S:this.run.G?this.run.G.S:null,n:this.n,me:m.seat}])}
+ sync(id){const m=this.M.get(id);if(m&&m.seat!=null&&m.seat>=0)this.net.send(id,['S',{S:this.run.G?this.run.G.S:null,n:this.n,me:m.seat}]);if(m&&this.run.G){this.run.inkOn();for(const a in INK.a)for(const s in INK.a[a])for(let i=0,L=INK.a[a][s];i<L.length;i+=600)this.net.send(id,['D',['p',+a,s,L.slice(i,i+600)]])}}
+ // 地図の線：自分 → 部屋主 → みんな。だれの線かは 部屋主が 席で たしかめる
+ ink(o){if(this.host)this.net.send(null,['D',o]);else this.net.send('H',['d',o])}
  // 途中の状態を のこす（だれの端末からでも 続きを開ける）
  save(){const S=this.run.G&&this.run.G.S;if(!S)return;if(S.ph==='over'||S.ph==='win'){dropNet();return}const now=performance.now();if(now-(this.svT||-9e9)<1500&&S.floor===this.svF)return;this.svT=now;this.svF=S.floor;try{localStorage.setItem(LS,JSON.stringify({S,me:this.run.me,ids:S.ps.map((_,i)=>i===this.run.me?pid():this.host?[...this.M.values()].find(m=>m.seat===i)?.p||'':'')}))}catch{}}
  // ---- 操作 ----
@@ -65,11 +67,13 @@ export class Room{
    if(k==='c'&&this.ph==='room'){const o=m[1]||{};if(!this.old&&CHS.includes(o.ch))q.ch=o.ch;q.rd=o.rd?1:0;if(q.rd)A.s('pick');this.push();this.draw()}
    else if(k==='a'&&this.ph==='run'){const a=m[1];if(!okA(a)||a[0]==='gone'||a[0]==='back'||this.go(q.seat,a)===false)this.net.send(p,['x'])}
    else if(k==='need'&&this.ph==='run')this.sync(p);
+   else if(k==='d'&&this.ph==='run'){run.inkOn();if(INK.op(m[1],q.seat)){for(const o of this.M.keys())if(o!==p)this.net.send(o,['D',m[1]]);INK.all();INK.save()}}
    else if(k==='vb'){const o=String(m[1]);if(this.M.has(o)&&this.vo.relay(p,o)){this.net.send(p,['vr',o]);this.net.send(o,['vr',p])}}
    return}
   if(k==='R'){const r=m[1]||{};if(!Array.isArray(r.L))return;this.L=r.L.slice(0,MAXN).map(p=>({id:String(p.id),name:clean(p.name),ch:CHS.includes(p.ch)?p.ch:'igusa',rd:p.rd?1:0,seat:p.seat|0,host:p.host?1:0}));this.asc=Math.max(-1,Math.min(10,r.asc|0));this.old=r.old&&Array.isArray(r.old.ps)?{f:r.old.f|0,ps:r.old.ps.filter(q=>CHS.includes(q.ch)).map(q=>({ch:q.ch,name:clean(q.name)}))}:null;const me=this.mine();if(me)this.ch=me.ch;if(this.ph==='wait'){this.ph='room';A.s('start')}if(this.ph==='room')this.draw();else if(this.ph==='run')run.top()}
   else if(k==='S'){const o=m[1]||{};if(!o.S||!Array.isArray(o.S.ps)||!o.S.ps[o.me|0])return;this.n=o.n|0;this.ask_=0;if(this.ph==='run'&&run.G){const w=run.shown;run.G=new Game(o.S);run.me=o.me|0;run.asking=0;F.close();run.shown='';run.hud();run.show()}else{PROF.last=this.ch;saveProf();A.s('gong',{r:.9,v:.8});this.enter(new Game(o.S),o.me|0)}}
   else if(k==='A'){if(this.ph!=='run'||this.ask_)return;const[,n,i,a,h]=m;if(n<=this.n)return;if(n!==this.n+1||run.apply(i,a)===false)return this.need();this.n=n;if(sum(run.G.S)!==h)return this.need();if(i===run.me)this.wa=0;this.save()}
+  else if(k==='D'){if(this.ph==='run'){run.inkOn();if(INK.op(m[1])){INK.all();INK.save()}}}
   else if(k==='x'){this.wa=0;A.s('nope');F.unfly();run.asking=0;if(!F.on)run.show()}
   else if(k==='vr'){const q=this.vo.P.get(String(m[1]));if(q&&!q.ok){q.rl=1;q.bad=0;this.vch()}}}
  need(){if(this.ask_)return;this.ask_=1;this.re=(this.re||0)+1;console.warn('ずれ：状態を もらい直す');this.net.send('H',['need'])}
