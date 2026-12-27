@@ -11,7 +11,7 @@
 /* Layout: one column shelf of four game cards; each card = color band + name + how online works */
 :root{
   --bg:#f4f1fb; --ink:#211a33; --mute:#615a75; --card:#ffffff; --line:#d9d2ea; --acc:#ff5a3c;
-  --uranone:#5a3fb0; --party:#2fa3d8; --kart:#2048c8; --kitchen:#ef6b3a; --trap:#c9881a; --asobi:#2f8a57; --bomber:#d6453a; --fall:#7a4fd0; --fight:#a02838; --block:#4f9a3a; --hari:#a8791f; --hori:#2c5f7c; --teccho:#8a3f2a; --tsunagu:#b8862e; --gake:#b4521c; --akane:#b8352c; --yonaki:#8f2a1c; --yofuda:#1f5a41; --yuuen:#1c7a86; --salvage:#b4551d;
+  --kagari:#a8431c; --uranone:#5a3fb0; --party:#2fa3d8; --kart:#2048c8; --kitchen:#ef6b3a; --trap:#c9881a; --asobi:#2f8a57; --bomber:#d6453a; --fall:#7a4fd0; --fight:#a02838; --block:#4f9a3a; --hari:#a8791f; --hori:#2c5f7c; --teccho:#8a3f2a; --tsunagu:#b8862e; --gake:#b4521c; --akane:#b8352c; --yonaki:#8f2a1c; --yofuda:#1f5a41; --yuuen:#1c7a86; --tsure:#2b6f92; --salvage:#b4551d;
   --f-d:"Dela Gothic One","M PLUS Rounded 1c","Hiragino Sans",sans-serif;
   --f-b:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
 }
@@ -98,6 +98,16 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
     <p class="empty" id="roomsEmpty">今は開いている部屋がありません。だれかが部屋をつくると、ここに出ます（押すだけで参加できます）。</p>
   </section>
   <ul class="shelf">
+    <li class="game" style="--c:var(--kagari)"><div class="band"></div><div class="body">
+      <h2>篝ノ塔</h2>
+      <p>カードを集めて組みながら、暗い塔を登る。いらない札は火に「くべて」力にかえる。倒れたらはじめから、でも登るほど新しい札が出る。4人のだれで登るかで、戦い方がまるで変わる。2〜4人で力を合わせても登れる。</p>
+      <div class="meta"><span class="chip">1〜4人（協力）</span><span class="chip">オンライン・声</span><span class="chip">途中で保存</span></div>
+      <a class="play" href="kagari.html">遊ぶ</a></div></li>
+    <li class="game" style="--c:var(--tsure)"><div class="band"></div><div class="body">
+      <h2>連れ登り</h2>
+      <p>鎖で つながれたまま、雲の上の 鐘をめざして 238mを登る。踏んばって、たぐって、引き上げる。岩場・廃墟・氷の坂・風の庭園・空の神殿。チェックポイントは なし。近くの友だちの声ほど 大きく聞こえる。</p>
+      <div class="meta"><span class="chip">1〜4人</span><span class="chip">オンライン・声</span><span class="chip">仲間の強さ3段階</span></div>
+      <a class="play" href="tsure.html">遊ぶ</a></div></li>
     <li class="game" style="--c:var(--yuuen)"><div class="band"></div><div class="body">
       <h2>しおあかり遊園</h2>
       <p>海ぞいの遊園地を歩く、乗る、食べる、撮る。観覧車・コースター・木馬・ゴーカート・お化け屋敷・射的。日が暮れると灯りがともり、行列と花火。友だちの声は近いほど大きく聞こえる。</p>
@@ -153,21 +163,6 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
       <p>ドリフトとアイテムで逆転する、12台のカートレース。海の中や空も走る8コースと、風船バトル。オンラインは声つきで12人まで。</p>
       <div class="meta"><span class="chip">1台で4人・オンライン12人</span><span class="chip">各自の端末で動かす方式</span></div>
       <a class="play" href="kart.html">遊ぶ</a></div></li>
-    <li class="game" style="--c:var(--kitchen)"><div class="band"></div><div class="body">
-      <h2>てんやわんやキッチン</h2>
-      <p>みんなで注文をさばく協力料理ゲーム。</p>
-      <div class="meta"><span class="chip">最大4人</span><span class="chip">リモートプレイ方式</span></div>
-      <a class="play" href="kitchen.html">遊ぶ</a></div></li>
-    <li class="game" style="--c:var(--trap)"><div class="band"></div><div class="body">
-      <h2>ワナワナ・ラン</h2>
-      <p>ワナと足場を置いてから、みんなでゴールへ走るパーティ足場ゲーム。全員ゴールすると点なしなので、ほどよく意地悪に。</p>
-      <div class="meta"><span class="chip">最大4人</span><span class="chip">各自の端末で動かす方式</span><span class="chip">1台でもOK</span></div>
-      <a class="play" href="trap.html">遊ぶ</a></div></li>
-    <li class="game" style="--c:var(--asobi)"><div class="band"></div><div class="body">
-      <h2>あそび大全</h2>
-      <p>大富豪・7ならべ・神経衰弱・リバーシ・五目ならべ・マンカラ・ルドー・ヨット・チャイニーズチェッカー・チェッカー・ヘックスなど21ゲーム。2〜4人で遊べるテーブルゲーム集。手札は自分の端末にだけ見えます。</p>
-      <div class="meta"><span class="chip">2〜4人</span><span class="chip">各自の端末で動かす方式</span><span class="chip">1台でもOK</span></div>
-      <a class="play" href="asobi.html">遊ぶ</a></div></li>
     <li class="game" style="--c:var(--bomber)"><div class="band"></div><div class="body">
       <h2>ドッカン・ひろば</h2>
       <p>爆弾でブロックをこわして強くなり、相手を火に巻きこむ対戦アクション。先に2本取った人の勝ち。氷・ベルト・ワープのある6つの舞台と8人のキャラ。COMは3段階、友だちとオンラインでも。</p>
@@ -216,8 +211,8 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
   <section class="how">
     <h2>オンラインは2つの方式があります</h2>
     <ol>
-      <li><b>各自の端末で動かす方式</b>（ターボカートGP・ワナワナ・ラン・あそび大全・ドッカン・ひろば・ドロップ・バトル）：それぞれが自分の端末でゲームを動かし、位置だけを送り合います。全員が全画面でなめらかに遊べて、つながりにくい回線でも遊べます。</li>
-      <li><b>リモートプレイ方式</b>（コロコロ島パーティ・てんやわんやキッチン）：ホストの端末だけがゲームを動かし、友達には画面と音が映像で届きます。ホストはPCがおすすめです。学校・会社のWi-Fiや一部のスマホ回線どうしだと、つながらないことがあります（25秒たつと理由が表示されます）。</li>
+      <li><b>各自の端末で動かす方式</b>（ターボカートGP・ドッカン・ひろば・ドロップ・バトル）：それぞれが自分の端末でゲームを動かし、位置だけを送り合います。全員が全画面でなめらかに遊べて、つながりにくい回線でも遊べます。</li>
+      <li><b>リモートプレイ方式</b>（コロコロ島パーティ）：ホストの端末だけがゲームを動かし、友達には画面と音が映像で届きます。ホストはPCがおすすめです。学校・会社のWi-Fiや一部のスマホ回線どうしだと、つながらないことがあります（25秒たつと理由が表示されます）。</li>
     </ol>
     <p><small>いちばん かんたんなのは 上の「みんなの部屋」：ここで集まれば、ホストがゲームを えらぶだけで 全員がそのゲームの同じ部屋に入り、終わったら「ゲーム一覧（ホーム）へ」で ここに もどれます。<br>ゲームごとに部屋をつくる場合：ゲームの「オンライン」→「部屋をつくる」。出てきた4文字のコードか招待リンクを送るか、友達がこのページの「いま開いている部屋」から押せば参加できます。</small></p>
   </section>
@@ -226,7 +221,7 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
 'use strict';
 // ---- みんなの部屋：ホームで集まって、ホストが えらんだ ゲームへ 全員で 移動する ----
 (function(){const box=document.getElementById('hub');const DB=NetDB.open('hub');const G=NetDB.lobby.GAMES;const LOCAL=NetDB.LOCAL;
-  const COL={party:'var(--party)',kart:'var(--kart)',kitchen:'var(--kitchen)',trap:'var(--trap)',asobi:'var(--asobi)',bomber:'var(--bomber)',fall:'var(--fall)',fight:'var(--fight)',block:'var(--block)',gake:'var(--gake)',teccho:'var(--teccho)',yonaki:'var(--yonaki)',yofuda:'var(--yofuda)',yuuen:'var(--yuuen)',tsunagu:'var(--tsunagu)'};
+  const COL={kagari:'var(--kagari)',party:'var(--party)',kart:'var(--kart)',kitchen:'var(--kitchen)',trap:'var(--trap)',asobi:'var(--asobi)',bomber:'var(--bomber)',fall:'var(--fall)',fight:'var(--fight)',block:'var(--block)',gake:'var(--gake)',teccho:'var(--teccho)',yonaki:'var(--yonaki)',yofuda:'var(--yofuda)',yuuen:'var(--yuuen)',tsure:'var(--tsure)',tsunagu:'var(--tsunagu)'};
   const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let pid='';try{pid=sessionStorage.getItem('hub_pid')||'';if(!pid){pid='h'+Math.random().toString(36).slice(2,10);sessionStorage.setItem('hub_pid',pid)}}catch(e){pid='h'+Math.random().toString(36).slice(2,10)}
   const S={code:'',m:null,p:{},offs:[],beat:0,err:'',msg:'',got:false};
@@ -245,7 +240,7 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
    const meP={name,t:DB.now(),j:DB.now()};DB.update(rp('p/'+pid),meP);S.beat=setInterval(()=>{if(S.code)DB.update(rp('p/'+pid),{t:DB.now(),name:NetDB.name.get()})},20000);
    let first=true;
    S.offs.push(DB.on(rp('m'),'value',(k,v)=>{if(!S.code)return;if(!v&&!asHost&&!S.got){if(first){first=false;setTimeout(()=>{if(S.code===code&&!S.got){S.err=`部屋「${code}」が 見つかりませんでした`;leave()}},3000)}return}first=false;S.got=true;S.m=v;
-    const go=v&&v.go;if(go&&!seen(go.n)){if(DB.now()-(go.t||0)>45000){markSeen(go.n)}else if(go.by!==pid&&go.code){markSeen(go.n);S.msg=`${esc(G[go.g]?G[go.g].name:'')} へ 移動します…`;draw();setTimeout(()=>{location.href=NetDB.lobby.joinUrl({g:go.g,code:go.code})+'&hub='+code},400);return}else if(go.by!==pid){S.msg=`ホストが ${esc(G[go.g]?G[go.g].name:'')} の 部屋を つくっています…`}}
+    const go=v&&v.go;if(go&&!seen(go.n)){if(DB.now()-(go.t||0)>45000){markSeen(go.n)}else if(go.by!==pid&&go.code){markSeen(go.n);S.msg=`${esc(G[go.g]?G[go.g].name:'')} へ 移動します…`;draw();setTimeout(()=>{location.href=NetDB.lobby.joinUrl({g:go.g,code:go.code,k:go.k})+'&hub='+code},400);return}else if(go.by!==pid){S.msg=`ホストが ${esc(G[go.g]?G[go.g].name:'')} の 部屋を つくっています…`}}
     draw()}));
    S.offs.push(DB.on(rp('p'),'value',(k,v)=>{S.p=v||{};draw()}));draw()}
   function start(g){if(hostId()!==pid)return;const n=Date.now();markSeen(n);DB.update(rp('m'),{go:{g,n,t:DB.now(),by:pid,code:null},host:pid});S.msg=`${esc(G[g].name)} を ひらいています…`;draw();
@@ -265,13 +260,13 @@ h1{font-family:var(--f-d);font-weight:400;font-size:clamp(30px,7vw,46px);line-he
     <ul class="mem">${mem.map(([k,q])=>`<li class="${k===pid?'me':''}">${esc(q.name)}${k===host?' <small>ホスト</small>':''}${k===pid?' <small>あなた</small>':''}${present(q)?'':' <small>ゲーム中</small>'}</li>`).join('')}</ul>
     ${S.msg?`<p class="hmsg">${S.msg}</p>`:''}
     <p class="empty">${amHost?'ゲームを えらぶと、部屋の 全員が そのゲームの 同じ 部屋へ 移動します。':'ホストが ゲームを えらぶと、自動で 移動します。'}</p>
-    <div class="hgs">${Object.keys(G).map(g=>`<button class="hg" type="button" data-g="${g}" style="--c:${COL[g]||'#666'}" ${amHost?'':'disabled'}>${esc(G[g].name)}<small>${amHost?'押すと 全員で 移動':'ホストが えらびます'}</small></button>`).join('')}</div>`;
+    <div class="hgs">${Object.keys(G).filter(g=>!['kitchen','trap','asobi'].includes(g)).map(g=>`<button class="hg" type="button" data-g="${g}" style="--c:${COL[g]||'#666'}" ${amHost?'':'disabled'}>${esc(G[g].name)}<small>${amHost?'押すと 全員で 移動':'ホストが えらびます'}</small></button>`).join('')}</div>`;
    box.querySelector('#hlv').onclick=leave;box.querySelector('#hcp').onclick=()=>{const done=()=>{box.querySelector('#hcpm').textContent='コピーしました'};try{navigator.clipboard.writeText(url).then(done,()=>prompt('この リンクを 送ってね',url))}catch(e){prompt('この リンクを 送ってね',url)}};
    box.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>start(b.dataset.g))}
   draw();if(NetDB.hub.code)enter(NetDB.hub.code,false);
   setInterval(()=>{if(S.code)draw()},15000);})();
 // ---- open rooms (all games) ----
-(function(){const ul=document.getElementById('rooms'),em=document.getElementById('roomsEmpty');const G=NetDB.lobby.GAMES;const C={party:'var(--party)',kart:'var(--kart)',kitchen:'var(--kitchen)',trap:'var(--trap)',asobi:'var(--asobi)',bomber:'var(--bomber)',fall:'var(--fall)',fight:'var(--fight)',block:'var(--block)',gake:'var(--gake)',teccho:'var(--teccho)',salvage:'var(--salvage)',yonaki:'var(--yonaki)',yofuda:'var(--yofuda)',yuuen:'var(--yuuen)',tsunagu:'var(--tsunagu)'};
+(function(){const ul=document.getElementById('rooms'),em=document.getElementById('roomsEmpty');const G=NetDB.lobby.GAMES;const C={kagari:'var(--kagari)',party:'var(--party)',kart:'var(--kart)',kitchen:'var(--kitchen)',trap:'var(--trap)',asobi:'var(--asobi)',bomber:'var(--bomber)',fall:'var(--fall)',fight:'var(--fight)',block:'var(--block)',gake:'var(--gake)',teccho:'var(--teccho)',salvage:'var(--salvage)',yonaki:'var(--yonaki)',yofuda:'var(--yofuda)',yuuen:'var(--yuuen)',tsure:'var(--tsure)',tsunagu:'var(--tsunagu)'};
   const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   NetDB.lobby.watch(list=>{em.hidden=list.length>0;ul.innerHTML=list.slice(0,12).map(r=>{const full=(r.n||0)>=(r.max||4),busy=r.st&&r.st!=='lobby';
     return`<li style="--c:${C[r.g]}"><span class="dot"></span><span class="t"><b>${esc(G[r.g].name)}</b><small>${esc(r.host||'')}さんの部屋・${r.n||1}/${r.max||4}人・コード ${esc(r.code)}</small></span>${full?'<span class="busy">満員</span>':busy&&(r.g==='kart'||r.g==='trap'||r.g==='asobi'||r.g==='teccho')?'<span class="busy">ゲーム中</span>':`<a href="${NetDB.lobby.joinUrl(r)}">参加</a>`}</li>`;}).join('');});})();

@@ -1,0 +1,2 @@
+// 手札が 6・8・10枚の時
+export default async({p})=>{await p.waitForTimeout(500);await p.run(60);await p.shot('u_title');for(const n of[7,10]){await p.evaluate(n=>{__k.run.start([{ch:'tobari',name:'a'}],0,5);const G=__k.run.G,S=G.S;G.fight(['maki'],'e');const P=S.F.pl[0];while(P.hand.length<n)P.hand.push({u:S.uid++,id:P.hand[0].id,up:0});G.ev=[];__k.run.shown='';__k.run.show()},n);await p.waitForTimeout(1200);await p.run(50);await p.idle();if(n===10){await p.keyboard.press('ArrowRight');await p.keyboard.press('ArrowRight');await p.run(20)}await p.shot('u_'+n)}}

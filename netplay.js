@@ -775,7 +775,7 @@
       wake();
       var j = (QS.get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
       if (j.length === 4) { this.show(j); if (window.NetDB && NetDB.hub && NetDB.hub.code) { var me = this; setTimeout(function () { var jb = me.modal && me.modal.querySelector('[data-npa=join]'); if (jb) jb.click(); }, 300); } }
-      else if (QS.get('hh') === '1' && window.NetDB && NetDB.hub && NetDB.hub.code) { var self = this; setTimeout(function () { self.show(); var hb = self.modal && self.modal.querySelector('[data-npa=host]'); if (hb) hb.click(); }, 400); }
+      else if (QS.get('hh') === '1' && GAME !== 'party' && window.NetDB && NetDB.hub && NetDB.hub.code) { var self = this; setTimeout(function () { self.show(); var hb = self.modal && self.modal.querySelector('[data-npa=host]'); if (hb) hb.click(); }, 400); }
     },
     close: function () { if (this.roomsOff) { this.roomsOff(); this.roomsOff = null; } if (this.modal) { this.modal.remove(); this.modal = null; } this.open = false; },
     card: function (html) {
@@ -826,7 +826,7 @@
       if (window.NetDB && NetDB.lobby) {
         if (UI.roomsOff) UI.roomsOff();
         UI.roomsOff = NetDB.lobby.watch(function (list) {
-          var mine = list.filter(function (r) { return r.g === GAME && (!Host.room || r.code !== Host.room.code); });
+          var mine = list.filter(function (r) { return r.g === GAME && r.k !== 2 && (!Host.room || r.code !== Host.room.code); });
           rl.innerHTML = '';
           if (!mine.length) { rl.innerHTML = '<div class="np-note">いまは ありません。「部屋を作る」で つくれます。</div>'; return; }
           mine.slice(0, 6).forEach(function (r) {

@@ -1,0 +1,2 @@
+// カードの種類・つき物の class が、ほかの見た目の名前と ぶつかっていないか
+import fs from 'fs';const css=fs.readFileSync(new URL('../web/style.css',import.meta.url),'utf8');let ng=0;for(const c of['ta','ts','tp','tx_','tc','r0','r1','r2','r3','r9','up'])for(const m of css.matchAll(new RegExp('(^|[},\\s])\\.'+c+'(?=[\\s{,:.>])[^{]*\\{','gm')))if(!/\.cd/.test(m[0])){ng++;console.log('ぶつかり',m[0].trim().slice(0,80))}console.log(ng?'× '+ng:'○ class');

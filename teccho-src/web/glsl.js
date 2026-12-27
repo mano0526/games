@@ -218,14 +218,23 @@ void main(){vec3 V=normalize(cameraPosition-vP),Ng=normalize(vN);if(!gl_FrontFac
   vec3 px=dFdx(vP),py=dFdy(vP),rx=dFdx(vR),ry=dFdy(vR);float a=dot(rx,rx),b=dot(rx,ry),c=dot(ry,ry),d=max(a*c-b*b,1e-16);vec2 e=vec2(dot(dn,rx),dot(dn,ry));vec2 k=vec2(c*e.x-b*e.y,a*e.y-b*e.x)/d;N=normalize(Ng+(px*k.x+py*k.y)*(vI==6?4.:vI==8?11.:7.)*f);}
  
 #ifdef TXB
-{vec3 q=texture(tHc,vUv).rgb,h=texture(tHn,vUv).rgb;alb=pow(q,vec3(2.2));ro=clamp(h.b,.25,1.);vec2 e=h.rg*2.-1.;mat3 U=cot(Ng,vP,vUv);N=normalize(U*vec3(e.x,-e.y,sqrt(max(1.-dot(e,e),.05))));}
+vec3 hm=texture(tHn,vUv).rgb;{alb=pow(texture(tHc,vUv).rgb,vec3(2.2));ro=hm.r;me=smoothstep(.75,.95,hm.g);float cl_=smoothstep(.25,.45,hm.g)*(1.-me);
+ vec3 t=tri(tCl,vR,rn,5.5,dn);float f0=smoothstep(9.,1.5,length(cameraPosition-vP)),sk=1.-smoothstep(.02,.2,hm.g),n1=vn3(vR*9.+3.),n2=vn3(vR*vec3(38.,26.,38.)),n3=vn3(vR*130.),n4=vn3(vR*vec3(520.,340.,520.));
+  // 布：色むら・こすれ・織り目。くぼみに よごれ。肌や ゴムは ごく弱く
+  alb*=mix(1.+(n2-.5)*.10+(n3-.5)*.12*f0,clamp(1.+(t.b-.5)*9.+(n1-.5)*.42+(n2-.5)*.38+(n3-.5)*.34*f0+(n4-.5)*.42*f0,.4,1.6),cl_);alb*=mix(1.,.62,smoothstep(.75,.25,hm.b)*mix(.35,1.,n1)*(cl_*.7+.3));alb=mix(alb,alb*.55+dot(alb,vec3(.3))*vec3(.9,.85,.75),smoothstep(.62,.80,n1*.6+n2*.4)*.30*cl_);ro=mix(ro,min(1.,ro+.12),sk*step(.45,ro));alb*=mix(1.,.86,sk);
+  {float hh=(n2*.0016+n3*.00055*f0+n4*.00022*f0)*mix(.18,1.,cl_);vec3 px=dFdx(vP),py=dFdy(vP);float hx=dFdx(hh),hy=dFdy(hh);vec3 r1=cross(py,Ng),r2=cross(Ng,px);float dt=dot(px,r1);Ng=normalize(Ng*max(abs(dt),1e-12)-sign(dt)*(hx*r1+hy*r2)*f0);}
+  float f=smoothstep(7.,1.5,length(cameraPosition-vP))*cl_;vec3 px=dFdx(vP),py=dFdy(vP),rx=dFdx(vR),ry=dFdy(vR);float a=dot(rx,rx),b=dot(rx,ry),c=dot(ry,ry),d=max(a*c-b*b,1e-16);vec2 e=vec2(dot(dn,rx),dot(dn,ry));vec2 k=vec2(c*e.x-b*e.y,a*e.y-b*e.x)/d;N=normalize(Ng+(px*k.x+py*k.y)*9.*f);cm=cm||cl_>.5;}
 #endif
  if(vI==6){float c1=vn3(vR*46.),c2=vn3(vR*150.);alb*=mix(.55,1.35,c1)*mix(.8,1.15,c2);ro=mix(.82,.97,c2);}
  if(vI==11){ro=.06;}
  if(vI==9){ro=.08;}
  float dirt=vn3(vR*6.)*smoothstep(.75,.0,vR.y)*.7+smoothstep(.55,.8,vn3(vR*14.))*.25;alb=mix(alb,vec3(.075,.062,.048),dirt*.5*step(.5,float(vI!=9&&vI!=11)));
  float up=max(Ng.y,0.);float w=uWet*(.35+.65*up)*(vI==6?.25:1.);alb*=mix(1.,.66,w*.8);ro=mix(ro,ro*(cm||ny||vI==8?.90:.66),w);if(cm||vI==8)ro=max(ro,.9);
- Sf s;s.P=vP;s.N=N;s.Ng=Ng;s.V=V;s.F0=vec3(vI==5||vI==3?.045:.035);s.alb=alb;s.rough=clamp(ro,.05,1.);s.ao=mix(.35,1.,vAo*vAo);s.trans=vI==7?.5:0.;s.ind=lift(vP,probe(vP,N));vec3 es;vec3 c=light(s,es);
+ Sf s;s.P=vP;s.N=N;s.Ng=Ng;s.V=V;s.F0=vec3(vI==5||vI==3?.045:.035);s.alb=alb;s.rough=clamp(ro,.05,1.);s.ao=mix(.35,1.,vAo*vAo);
+#ifdef TXB
+ s.ao=mix(.3,1.,hm.b);s.F0=mix(vec3(.04),alb*1.6,me);s.alb*=1.-me;
+#endif
+ s.trans=vI==7?.5:0.;s.ind=lift(vP,probe(vP,N));vec3 es;vec3 c=light(s,es);
  // 布の けばの光
  if(cm||ny||vI==8)c+=alb*s.ind*pow(1.-max(dot(N,V),0.),3.)*.9*s.ao;
  {float dc=length(cameraPosition-vP);float rk=smoothstep(4.,20.,dc);c+=uRm*pow(1.-max(dot(Ng,V),0.),mix(4.,2.4,rk))*mix(.16,1.,rk);} // 敵の ふち（設定で 消せる）

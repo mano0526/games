@@ -4,7 +4,7 @@
  async raw(s){for(let i=0;i<s*60;i++){U.step(DT);for(let k=0;k<3;k++)await 0;if(i%40===39)await new Promise(r=>setTimeout(r,0))}},
  choice(d){const c=T.ch&&T.ch(d.ch.opts,d);return c??(T.def||0)},
  // 1こま：会話や えらぶ所を 自動で
- async tick(){for(let i=0;G.ld&&i<500;i++)await new Promise(r=>setTimeout(r,10));const d=U.D;if(d){if(d.ch&&d.n>=d.cs.length){const w=T.choice(d);if(d.ch.i===w){if(d.ch.t>.2){T.log.push('▶'+d.ch.opts[w]);K.press('a')}}else if(d.ch.t>.1&&Math.random()<.5)K.press('d')}else if(!d.keep){if(d.raw&&T.last!==d.raw){T.last=d.raw;T.log.push(`${d.who}:${d.raw}`)}K.press('a')}}else if(G.modal&&T.mod)T.mod(G.modal);U.step(DT);for(let k=0;k<3;k++)await 0;T.n=(T.n||0)+1;if(T.n%30===0)await new Promise(r=>setTimeout(r,0))},
+ async tick(){for(let i=0;G.ld&&i<500;i++)await new Promise(r=>setTimeout(r,10));const d=U.D;if(d){if(d.ch&&d.n>=d.cs.length){const w=T.choice(d);if(d.ch.i===w){if(d.ch.t>.2){T.log.push('▶'+d.ch.opts[w]);K.press('a')}}else if(d.ch.t>.1&&Math.random()<.5)K.press('d')}else if(!d.keep){if(d.raw&&T.last!==d.raw){T.last=d.raw;T.log.push(`${d.who}:${d.raw}`)}K.press('a')}}else if(G.modal&&T.mod)T.mod(G.modal);U.step(DT);for(let k=0;k<3;k++)await 0;T.n=(T.n||0)+1;if(T.n%24===0)U.draw();if(T.n%30===0)await new Promise(r=>setTimeout(r,0))},
  async run(s){for(let i=0;i<s*60;i++)await T.tick()},
  async until(f,s=60,n=''){for(let i=0;i<s*60;i++){if(f())return true;if(f===T.idle&&U.B?.menu){await T.fight();continue}await T.tick()}throw Error('時間切れ '+n+' '+JSON.stringify(T.where()))},
  idle:()=>!G.lock&&!U.D&&!G.modal&&!U.B&&!G.fade,
@@ -15,7 +15,7 @@
  async use(x,y,d,s=60){const r=await T.walk(x,y);if(r==='moved')return;await T.face(d);if(!U.WO.near)throw Error('調べられない '+x+','+y+' '+JSON.stringify(T.where()));K.press('a');await T.tick();await T.tick();await T.until(T.idle,s,'use')},
  // 戦い：T.st='spare'|'kill'|'mix'
  async fight(o={}){const st=o.st||T.st||'spare';G.autoR=T.rq??.8;const seen=T.seen=T.seen||{};let tm=0;while(U.B&&tm++<60*60*12){const B=U.B,m=B.menu;if(G.fade>.1&&U.D){await T.tick();continue}if(m&&m.t>.09){const h=m.h;if(m.type==='cmd'){const F=B.f.filter(f=>!f.gone);let w;const rd=F.find(f=>f.ready);const hurt=B.h.find(q=>q.hp<q.mx*.4);if(st==='kill')w=h.k==='shizu'&&hurt&&B.tp>=26?2:h.k==='hibiki'&&B.tp>=36?2:0;else if(rd)w=h.k==='naru'?4:5;else if(h.k==='shizu'&&hurt&&B.tp>=26)w=2;else w=1;if(hurt&&h.k==='naru'&&G.s.items.length&&B.turn%2)w=3;if(m.i===w)K.press('a');else K.press('r')}
-     else if(m.type==='list'){let w=0;const ti=m.o.title;if(ti==='余韻を つかう'){w=0}else if(ti!=='道具'){const n=m.list.length;const k=m.o.mood.k;const a=T.act?T.act(m,B):null;w=a??(n>1?1+((B.turn-1)%(n-1)):0)}w=Math.min(w,m.list.length-1);if(m.i===w)K.press('a');else K.press('r')}
+     else if(m.type==='list'){let w=0;const ti=m.o.title;if(ti==='余韻を つかう'){w=0}else if(ti!=='道具'){const n=m.list.length;const k=m.o.mood.k;const a=T.act?T.act(m,B):null;w=a??(n>1?1+((B.turn-1)%(n-1)):0)}w=Math.min(w,m.list.length-1);if(m.i===w)K.press('a');else K.press(m.i>>1!==w>>1?'d':'r')}
      else if(m.type==='tg'){let w=0;if(m.k==='ally'){let b=9;m.l.forEach((q,i)=>{if(q.hp/q.mx<b){b=q.hp/q.mx;w=i}})}else{const r=m.l.findIndex(q=>q.ready);w=Math.max(0,B.menu.o.mood&&r>=0?r:0)}if(m.i===w)K.press('a');else K.press('r')}}
      else if(!m&&!U.D&&B.ph!=='en'&&tm%8===0&&!U.BT.RH.r)K.press('a');
      if(B.ht&&B.ph==='en')T.dodge(B);else I.bot=null;await T.tick();if(o.stop&&o.stop(B))return}I.bot=null},

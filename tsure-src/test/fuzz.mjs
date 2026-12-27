@@ -1,0 +1,10 @@
+// でたらめ操作：値の こわれ・外へ とぶ・控えの ずれ・はねる を さがす：node fuzz.mjs 種 人数 秒
+import fs from 'fs';import {World,Sim,B} from '../web/sim.js';import {build} from '../web/level.js';import {pack,unpack,good} from '../web/roll.js';
+const [,,sd='1',n='3',sec='60']=process.argv;const kd=process.env.KIT||process.env.S+'/kit',kit={};for(const f of fs.readdirSync(kd))if(f.endsWith('.json'))Object.assign(kit,JSON.parse(fs.readFileSync(kd+'/'+f)));const L=build(kit,{}),W=new World(L);let q=+sd*7919+1;const R=()=>{q=Math.imul(q^q>>>15,2246822519)+0x9E3779B9|0;return ((q^q>>>13)>>>0)/4294967296};
+const s=new Sim(W,{n:+n,chain:1}),s2=new Sim(W,{n:+n,chain:1});const I=Array.from({length:+n},()=>({x:0,z:0,b:0}));const Z={};const add=(k,t)=>{const o=Z[k]??=[0,t];o[0]++};let far=0,D=[];const bits=[B.jump,B.grab,B.pull,B.call,B.run];
+for(let f=0;f<+sec*60;f++){if(f%600===0){const r=L.route.filter(r=>!r.alt)[R()*L.route.filter(r=>!r.alt).length|0];s.P.forEach((p,i)=>{p.x=r.p[0]+i*.3;p.y=r.p[1]+.1;p.z=r.p[2];p.vx=p.vy=p.vz=0;p.st='air'});s.links();s.go=1}
+ I.forEach((v,i)=>{if(R()<.05){const a=R()*6.283;const l=R()<.2?0:1;I[i]={...v,x:Math.cos(a)*l,z:Math.sin(a)*l}}if(R()<.12){I[i]={...I[i],b:I[i].b^bits[R()*bits.length|0]}}});s.step(I);s.ev=[];
+ s.P.forEach((p,i)=>{for(const k of['x','y','z','vx','vy','vz','yaw'])if(!Number.isFinite(p[k]))add('こわれ '+k,s.t);if(Math.hypot(p.x,p.z)>60||p.y<-12||p.y>262)add('外',`t${s.t} ${p.x.toFixed(1)},${p.y.toFixed(1)},${p.z.toFixed(1)}`);if(p.vy>19)add('はねた '+p.st,`t${s.t} vy${p.vy.toFixed(0)} y${p.y.toFixed(1)}`)});for(const c of s.C)for(let k=0;k<c.x.length;k++)if(!Number.isFinite(c.x[k])){add('鎖 こわれ',s.t);break}
+ if(f%97===0){const a=JSON.parse(JSON.stringify(pack(s,I)));if(!good(a,+n))add('送る形',s.t);unpack(s2,a);for(let k=0;k<6;k++)s2.step(I);D.push(s2)&&(D=[s2]);var chk=[f+6,s2.P.map(p=>[p.x,p.y,p.z])]}
+ if(chk&&f===chk[0]){const d=Math.max(...s.P.map((p,i)=>Math.hypot(p.x-chk[1][i][0],p.y-chk[1][i][1],p.z-chk[1][i][2])));far=Math.max(far,d)}}
+console.log(`種${sd} ${n}人 ${sec}秒`,Object.keys(Z).length?JSON.stringify(Z):'異常なし','最後の高さ',s.best.toFixed(0));
