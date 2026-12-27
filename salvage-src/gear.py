@@ -340,6 +340,32 @@ for i in range(7): z = .46 + i * .052; g.lathe([(.030 - .002 * i, -.01), (.020, 
 for i in range(8): a_ = -2.4 + i * .7; z = .12 + .05 * (i % 4); R_ = float(cl_(z / .82)); g.tube([(math.sin(a_) * R_ * .66, -.05 + math.cos(a_) * R_ * .95, z), (math.sin(a_) * (R_ * .74 + .070), -.05 + math.cos(a_) * (R_ * 1.08 + .070), z + .03)], [.034, .003], 'chitin', (.84, .34, .18), n=7)
 g = new('c_fing'); fy_ = lambda z: .075 * math.sin(max(0, min(1, z)) * math.pi) - .05 * z; fs_ = sm_([0, .012, .028, .18, .5, .82, .94, 1], [.004, .050, .080, .098, .080, .048, .028, .005]); limb(g, fy_, fs_, .46, .80, 1.05, (.58, .16, .09), 0, .66, 30, 18, .035, 4.); limb(g, fy_, fs_, .46, .80, 1.05, DT_, .655, 1., 30, 10, .02, 4.)
 for i in range(5): z = .10 + i * .07; g.lathe([(.004, -.050), (.018, -.034), (.026, .012)], 'chitin', (2.6, 2.3, 1.9), n=8, T=(0, .075 * math.sin(z / .46 * math.pi) - .05 * z / .46 - .066, z))
+g = new('c_biku')  # 大ガニの せなかの 魚籠（びく）：竹あみ。中の 雑魚の 尾が はみ出す。弱い所。原点＝まん中、口は 上
+bk_ = lambda t: .205 + .085 * math.sin(max(0, min(1, t)) * math.pi * .86) - .055 * max(0, t - .72) / .28; BM = (1.05, .74, .36)
+for i in range(28):  # たての 竹（内と 外を 交互に）
+    a_ = i / 28 * TW; g.tube([(math.sin(a_) * (bk_(t) + .008 * (-1) ** (i + j)), -.24 + .48 * t, math.cos(a_) * (bk_(t) + .008 * (-1) ** (i + j)) * .86) for j, t in enumerate(np.linspace(0, 1, 12))], .0125, 'wood', tuple(np.array(BM) * (.82 + .3 * ((i * 7) % 5) / 5)), n=5, scale=.2)
+for j in range(11):  # 横の 竹
+    t = .04 + j * .092; g.tube([(math.sin(a_) * (bk_(t) + .010 * math.cos(a_ * 14 + j * math.pi)), -.24 + .48 * t, math.cos(a_) * (bk_(t) + .010 * math.cos(a_ * 14 + j * math.pi)) * .86) for a_ in np.linspace(0, TW, 57)], .0115, 'wood', tuple(np.array(BM) * (.9 + .25 * (j % 3) / 3)), n=5, scale=.2, cap=False)
+g.lathe([(0, -.235), (.20, -.235), (.225, -.10), (.272, .02), (.262, .12), (.215, .13), (0, .13)], 'beam', (.30, .24, .18), n=26, scale=.5)  # 中の 暗がり
+for y, r, w in ((.245, .222, .024), (-.235, .208, .022)): g.tube(circ(r, 34, y) * np.array([1, 1, .86]), w, 'rope', (.80, .60, .38), n=8, scale=.12, cap=False)
+cb_ = lambda x, y, z: (x, .955 * (y - .10) - .2955 * (z + .66), .2955 * (y - .10) + .955 * (z + .66))  # カニの 体の 座標 → 魚籠の 座標（main.js の crab() の 置き方と 組）
+for s in (-1, 1):  # 甲羅に かける 縄（面に そわせる）
+    sh_ = lambda x, z: .315 * max(0, 1 - (x / .64) ** 2 - (z / .52) ** 2) ** .42 + .012
+    g.tube([cb_(s * .17, .27, -.56), cb_(s * .19, .27, -.47)] + [cb_(s * (.19 + .05 * math.sin((z + .4) * 4)), sh_(.21, z), z) for z in np.linspace(-.38, .40, 12)], .020, 'rope', (.72, .54, .36), n=8, scale=.12); g.tube([cb_(s * .26, .04, -.58), cb_(s * .40, .06, -.44), cb_(s * .52, .07, -.26), cb_(s * .61, .05, -.04)], .018, 'rope', (.72, .54, .36), n=8, scale=.12)
+for a_, r, ln, tw_ in ((.4, .09, .17, .3), (2.3, .11, .21, 1.4), (4.2, .10, .15, 2.4), (5.4, .06, .23, .9)):  # 尾びれ
+    X_, Z_ = math.sin(a_) * r, math.cos(a_) * r * .86; dx, dz = math.sin(a_) * .10, math.cos(a_) * .10; g.tube([(X_, .10, Z_), (X_ + dx * .5, .10 + ln * .6, Z_ + dz * .5), (X_ + dx, .10 + ln, Z_ + dz)], [.050, .030, .016], 'chitin', (.95, .80, .72), n=9, scale=.3)
+    c_, s_ = math.cos(tw_), math.sin(tw_)
+    for q in (-1, 1): g.grid(6, 5, lambda u, v, q=q: (X_ + dx + c_ * q * (.010 + v * (.030 + .075 * u)) , .10 + ln - .015 + u * .125 - .03 * v * (1 - u), Z_ + dz + s_ * q * (.010 + v * (.030 + .075 * u))), 'chitin', (1.05, .62, .50), uvs=(1, 1), twosided=True)
+g = new('taru')  # ヤグラの 樽：杉の 板 18まい・竹の たが 4本・ふた。高さ .56、原点＝底
+tr_ = lambda t: .40 + .055 * math.sin(t * math.pi); r3_ = np.random.default_rng(61)
+for i in range(18):
+    a0, a1 = i / 18 * TW + .010, (i + 1) / 18 * TW - .010; k_ = r3_.uniform(.72, 1.12); g.grid(3, 8, lambda u, v, a0=a0, a1=a1: (math.sin(a0 + (a1 - a0) * u) * tr_(v), .56 * v, math.cos(a0 + (a1 - a0) * u) * tr_(v)), 'wood', (.86 * k_, .60 * k_, .42 * k_), uvs=(.16, .56))
+g.lathe([(.36, .012), (.394, .012), (.446, .28), (.394, .548), (.36, .548)], 'beam', (.22, .18, .15), n=36, scale=.5)  # すき間の 暗がり
+for y0 in (.055, .155, .405, .505):
+    for q in (-.012, .012): g.tube(np.array([(math.sin(t_) * (tr_(y0 / .56) + .010), y0 + q + .004 * math.sin(t_ * 9 + q * 200), math.cos(t_) * (tr_(y0 / .56) + .010)) for t_ in np.linspace(0, TW, 46)]), .0135, 'wood', (1.25, .92, .42), n=6, scale=.14, cap=False)
+for y0, R_ in ((.528, None), (.030, rotX(math.pi))): g.lathe([(0, 0), (.372, 0)], 'wood', (.80, .58, .40), n=32, scale=.6, R=R_, T=(0, y0, 0))
+for q in (-.2, .0, .2): g.box((q, .532, 0), (.006, .004, .70 if q == 0 else .60), 'beam', (.2, .16, .13), b=.001)
+g.box((0, .545, 0), (.70, .026, .075), 'wood', (.92, .66, .46), b=.006, scale=.4)
 g = new('h_float')  # ガラスの浮き玉：結び目のある あみ
 g.lathe([(0, -.030)] + [(math.cos(a_) * .130, .10 + math.sin(a_) * .130) for a_ in np.linspace(-1.5, 1.5, 22)] + [(0, .230)], 'gglass', (1, 1, 1), n=40)
 for s in (-1, 1):
