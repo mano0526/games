@@ -1,6 +1,6 @@
 // ミニゲームの 絵（Blender で 描いた 遊び場と 小物）。作り方は party-src/blender/arena.py・props.py
 // 読めない時は 何も しないで false を 返す（前からの 絵が 出る）
-var MG_V=10;
+var MG_V=12;
 var MG_I={};var MG_T=null;
 function mgImg(n){let i=MG_I[n];if(!i){i=MG_I[n]=new Image();i.decoding='async';i.src='party/m/'+n+'.webp?v='+MG_V;i.onload=()=>{const f=()=>{i.ok=1};i.decode?i.decode().then(f,f):f()};i.onerror=()=>{i.bad=1}}return i.ok?i:null}
 // 場所の 絵は 題名の あと 1まいずつ 静かに 読んで おく（始まった 一瞬だけ 無地に なるのを ふせぐ）
