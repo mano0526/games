@@ -2,7 +2,7 @@
 import * as T from 'three';import {MeshoptDecoder} from 'meshoptimizer/decoder';
 import * as G from './glsl.js';import * as P from './post.js';import {HARB} from './phys.js';
 // 場所ごとの ファイル：形の名前・光の絵・空・月夜が あるか・月夜の形
-const MF={0:['world','','',1,'night','_n'],1:['dock','_d','_d',1,'dock_n','_dn'],2:['hall','_h','_d',0],3:['yard','_y','_y',1,'yard_n','_yn'],4:['metro','_m','_d',0],5:['quarry','_q','_y',1,'quarry_n','_qn'],6:['slope','_s','',1,'slope_n','_sn'],7:['pier','_p','',0]};
+const MF={0:['world','','',1,'night','_n'],1:['dock','_d','_d',1,'dock_n','_dn'],2:['hall','_h','_d',0],3:['yard','_y','_y',1,'yard_n','_yn'],4:['metro','_m','_d',0],5:['quarry','_q','_y',1,'quarry_n','_qn'],6:['slope','_s','',1,'slope_n','_sn'],7:['pier','_p','',0],8:['funa','_f','',0]};
 export const QS=[ // 0軽い 1ふつう 2高い 3最高
  {n:'軽い',tex:.25,ptex:.25,sh:2048,lsh:512,ao:0,ssr:0,vol:8,volS:4,scale:.6,sky:2,lm:2,env:128,low:1,pom:0},
  {n:'ふつう',tex:.5,ptex:.5,sh:4096,lsh:512,ao:1,ssr:1,vol:12,volS:3,scale:.8,sky:2,lm:2,env:256,low:1,pom:1},
@@ -10,7 +10,7 @@ export const QS=[ // 0軽い 1ふつう 2高い 3最高
  {n:'最高',tex:1,ptex:1,sh:8192,lsh:1024,ao:1,ssr:1,vol:28,volS:2,scale:1.25,sky:1,lm:1,env:512,low:0,pom:1}];
 const DIM={cobblestone_floor_08:2,broken_brick_wall:1.8,worn_brick_wall:2,concrete_floor_damaged_01:5,gravel_floor_02:2};
 // 形の データ：ちぢめた物（.gz）を 読む。ほどけない 古いブラウザーは 元のまま
-const FV='?v=31'; // 形の版：形を 作り直したら 上げる（古い 控えと まざらないように）
+const FV='?v=32'; // 形の版：形を 作り直したら 上げる（古い 控えと まざらないように）
 async function binf(p){if(window.DecompressionStream)try{const r=await fetch(p+'.bin.gz'+FV);if(r.ok){const u=new Uint8Array(await r.arrayBuffer());if(u[0]!==31||u[1]!==139)return u.buffer;return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}}catch(e){console.warn('gz',e)}const r=await fetch(p+'.bin'+FV);if(!r.ok)throw Error(p);return r.arrayBuffer()}
 export class Gfx{
  constructor(cv,q,base){this.cv=cv;this.qi=q;this.q=QS[q];this.base=base;const r=this.r=new T.WebGLRenderer({canvas:cv,antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'high-performance'});r.autoClear=false;r.outputColorSpace=T.LinearSRGBColorSpace;r.sortObjects=true;r.setPixelRatio(1);this.gl=r.getContext();this.gl.getExtension('EXT_color_buffer_float');this.gl.getExtension('OES_texture_float_linear');this.aniso=Math.min(8,r.capabilities.getMaxAnisotropy());
@@ -85,7 +85,7 @@ export class Gfx{
   // 空と海
   const sk=new T.Mesh(this.boxG(400),this.mat(G.VS_POS,G.FS_SKY,{tSky:{value:this.tx.sky},uSkyM:{value:15.75},uSkyS:{value:this.W.sky},uSkyV:{value:.5}},{},{side:T.BackSide,depthWrite:false}));sk.renderOrder=90;sk.frustumCulled=false;this.sky=sk;this.st.add(sk);
   const wt=(x0,z0,x1,z1,y,d,n=1)=>{const g=new T.BufferGeometry();const P=[],I=[];for(let j=0;j<=n;j++)for(let i=0;i<=n;i++)P.push(x0+(x1-x0)*i/n,y,z0+(z1-z0)*j/n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i;I.push(a,a+n+1,a+1,a+1,a+n+1,a+n+2)}g.setAttribute('pos',new T.BufferAttribute(new Float32Array(P),3));g.setIndex(I);this.bs(g);const m=new T.Mesh(g,this.mat(G.VS_POS,G.FS_SEA,{},d,{side:T.DoubleSide}));m.renderOrder=80;this.st.add(m);return m};
-  const C=this.C;this.sea=wt(...C.sea,C.map==='dock'?{DOCK:1}:{});this.td=C.tide?wt(...[C.tide[0],C.tide[2],C.tide[1],C.tide[3]],0,{TIDE:1}):null;if(this.td){this.td.visible=false;this.td.frustumCulled=false}}
+  const C=this.C;this.sea=wt(...(C.seav?[...C.seav,C.sea[4]]:C.sea),C.map==='dock'?{DOCK:1}:{});this.td=C.tide?wt(...[C.tide[0],C.tide[2],C.tide[1],C.tide[3]],0,{TIDE:1}):null;if(this.td){this.td.visible=false;this.td.frustumCulled=false}}
  boxG(s){const b=new T.BoxGeometry(s,s,s),g=new T.BufferGeometry();g.setAttribute('pos',b.attributes.position);g.setIndex(b.index);this.bs(g);return g}
  dt(w,h,cmp){const d=new T.DepthTexture(w,h,T.UnsignedIntType);if(cmp){d.compareFunction=T.LessEqualCompare;d.minFilter=d.magFilter=T.LinearFilter}return d}
  bakeLights(){const r=this.r,U=this.U,q=this.q;
