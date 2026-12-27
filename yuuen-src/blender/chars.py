@@ -53,8 +53,13 @@ def hand(p):
 def leg(p,r=1.,add=0.,b='f'):
     q=mir(p);h,k,f=J['legL'],J['shinL'],J['footL'];return sU(.03,seg(q,h,k,(.068 if b=='f' else .066)*r+add,.0445*r+add),seg(q,k+V(0,.0,0),k*.62+f*.38+V(0,0,-.010),.0435*r+add,.0455*r+add),seg(q,k*.62+f*.38+V(0,0,-.010),f,.0430*r+add,.0275*r+add))
 def neckf(p): return seg(p,V(0,1.28,-.012),V(0,1.40,-.008),.040,.036)
-def folds(p,a=.0035,f=60.,s=0.): # 布の しわ：関節に 斜めに 寄る
-    x,y,z=p[...,0],p[...,1],p[...,2];return a*(np.sin(y*f+np.sin(x*23+s)*1.5+z*31)*np.sin(x*17-z*21+y*9+s*2))
+def folds(p,a=.0035,f=60.,s=0.,y0=0.): # 布の しわ：ひじは 輪に つまり、すそは たてに 落ち、わきから ななめに 引かれる
+    q=mir(p);x,y,z=p[...,0],p[...,1],p[...,2];A,E,C=J['armL'],J['foreL'],J['handL'];rd=lambda h:(1-np.abs(np.sin(h)))**2-.23
+    u=(q-A)@nrm(C-A);el=ln(E-A);v=(q-A)@nrm(np.cross(nrm(C-A),V(0,0,1)));arm_=np.clip((q[...,0]-.150)/.05,0,1);e=np.exp(-((u-el)/.062)**2)+.55*np.exp(-((u-ln(C-A))/.05)**2)
+    r1=rd(u*78+v*26+z*30+np.sin(z*40+s)*.7)*e*arm_
+    lo=np.clip((1.10-y)/.16,0,1)*np.clip((y-y0-.03)/.04,0,1);r2=rd(np.arctan2(z,x)*7+y*9+np.sin(y*21+s)*.5)*lo*(1-arm_);r3=rd((y-1.20)*46+q[...,0]*70)*np.exp(-(((q[...,0]-.112)/.034)**2+((y-1.17)/.05)**2))*(1-arm_*.6)
+    lg=np.clip((.80-y)/.05,0,1);r4=rd(y*70+z*34+np.sin(x*50)*.6)*(np.exp(-((y-.48)/.07)**2)+.6*np.exp(-((y-.13)/.05)**2))*lg
+    return -a*1.15*(r1*(1-lg)+r2*.75*(1-lg)+r3*.8+r4)
 def ring(p,y,T,w=.012,h=.012,add=0.,sx=1.): T=np.array(T);return loft(p,np.array([(y-h,*(np.interp(y,T[:,0],T[:,k]) for k in(1,2,3))),(y+h,*(np.interp(y,T[:,0],T[:,k]) for k in(1,2,3)))]),sx,w+add)
 # --- 服：名前→[(形, 色の番号, 重みの くせ, ますの 細かさ)]。色 0 はだ 1 髪 2 上着 3 下 4 くつ 5 さし色 6 白 7 髪かざり 8 上着の下 9 こい色
 def cloth(st,b):
@@ -63,12 +68,12 @@ def cloth(st,b):
     sleeve=lambda t0,t1,r,ad:(lambda p:_sl(p,t0,t1,r,ad))
     def _sl(p,t0,t1,r,ad): # 肩からの 長さ t（0〜1 ひじ、2 手首）
         q=mir(p);a,e,c=J['armL'],J['foreL'],J['handL'];X=np.array([a-V(.03,-.004,0),e,c]);d1=nrm(e-a);d2=nrm(c-e)
-        d=seg(q,a,a+(e-a)*min(t1,1),.0405*r+ad,.034*r+ad+(.012 if t1<1 else 0))
+        d=seg(q,a,a+(e-a)*min(t1,1),.0375*r+ad,.034*r+ad+(.008 if t1<1 else 0))
         if t1>1: d=su(d,seg(q,e,e+(c-e)*(t1-1),.034*r+ad,.0275*r+ad*1.25),.012)
         end=a+(e-a)*t1 if t1<=1 else e+(c-e)*(t1-1);dd=d1 if t1<=1 else d2;d=smx(d,(q-end)@dd-.002,.006);hole=seg(q,end-dd*.0,end+dd*.05,(.030 if t1<=1 else .0235)*r+ad*.8,(.034 if t1<=1 else .026)*r+ad);return smx(d,-hole,.004)
     def top(t1,ad=.010,y0=.90,flare=0.,col=2,neck=.052,r=1.05,wr=.003,vn=0.):
         def f(p):
-            y=p[...,1];Tq=T.copy();Tq[:,1]+=ad+flare*np.clip((1.02-Tq[:,0])/.12,0,1);Tq[:,2]+=ad+flare*np.clip((1.02-Tq[:,0])/.12,0,1);d=loft(p,Tq[(Tq[:,0]>=y0-.02)]);d=np.maximum(d,y0-y);s=_sl(p,0,t1,r,ad*.8);d=su(d,s,.035);d=d+folds(p,wr,55);nk=seg(p,V(0,1.30,.0),V(0,1.42,.02+vn),neck,neck+.012);d=smx(d,-nk,.008)
+            y=p[...,1];Tq=T.copy();Tq[:,1]+=ad+flare*np.clip((1.02-Tq[:,0])/.12,0,1);Tq[:,2]+=ad+flare*np.clip((1.02-Tq[:,0])/.12,0,1);d=loft(p,Tq[(Tq[:,0]>=y0-.02)]);d=np.maximum(d,y0-y);s=_sl(p,0,t1,r,ad*.8);d=su(d,s,.026);d=d+folds(p,wr,55,0.,y0);nk=seg(p,V(0,1.30,.0),V(0,1.42,.02+vn),neck,neck+.012);d=smx(d,-nk,.008)
             if vn: d=smx(d,-seg(p,V(0,1.33,.07),V(0,1.33-vn*2.2,.13),.034,.004),.006)
             hem=loft(p,Tq[:3]*[1,.9,.9,1]);hh=loft(p-V(0,y0-.86-.03,0),np.array([(.80,.10,.075,0),(.89,.128,.092,0)]),1,ad*.2);return smx(d,-hh,.006)
         return f
@@ -77,9 +82,9 @@ def cloth(st,b):
         def f(p):
             y=p[...,1];t=np.clip((y1-y)/(y1-y0),0,1);a=np.arctan2(p[...,2],p[...,0]);w=(r0+(r1-r0)*t**.85)*(1+.0*a);w=w+pl*t*np.sin(a*14)*.5+(.010*np.sin(a*5+1)*t if not pl else 0);rr=np.sqrt(p[...,0]**2+(p[...,2]/(.80+.14*t))**2);d=(rr-w)*.72;d=np.abs(d)-.0045;return smx(d,np.maximum(y-y1,y0-y),.004)
         return f
-    def pants(y0,ad=.012,r=1.05,fl=0.):
+    def pants(y0,ad=.012,r=1.05,fl=0.,hp=.007):
         def f(p):
-            q=mir(p);y=p[...,1];Tq=T.copy();Tq[:,1:3]+=.007;d=loft(p,Tq[Tq[:,0]<=.985]);k,ft,h=J['shinL'],J['footL'],J['legL'];l=sU(.03,seg(q,h,k,.071*r+ad*.4,.052*r+ad),seg(q,k,ft,.052*r+ad,(.040+fl)*r+ad));d=su(d,l,.03);d=d+folds(p,.0025,48,1.)*np.clip((.62-np.abs(y-.47)*2.),.2,1);end=smx(d,y0-y,.005);ho=seg(q,V(ft[0]+(k[0]-ft[0])*(y0-ft[1])/(k[1]-ft[1]),y0,0),V(ft[0],y0-.05,-.0),.040*r+ad*.8 if y0>.3 else (.034+fl)*r+ad*.8,.045*r+ad);return smx(end,-ho,.004)
+            q=mir(p);y=p[...,1];Tq=T.copy();Tq[:,1:3]+=hp;d=loft(p,Tq[Tq[:,0]<=.985]);k,ft,h=J['shinL'],J['footL'],J['legL'];l=sU(.03,seg(q,h+V(-.006 if hp<.01 else 0,0,0),k,(.063 if hp<.01 else .070)*r+ad*.4,.052*r+ad),seg(q,k,ft,.052*r+ad,(.040+fl)*r+ad));d=su(d,l,.03);d=d+folds(p,.0025,48,1.)*np.clip((.62-np.abs(y-.47)*2.),.2,1);end=smx(d,y0-y,.005);ho=seg(q,V(ft[0]+(k[0]-ft[0])*(y0-ft[1])/(k[1]-ft[1]),y0,0),V(ft[0],y0-.05,-.0),.040*r+ad*.8 if y0>.3 else (.034+fl)*r+ad*.8,.045*r+ad);return smx(end,-ho,.004)
         return f
     def shoes(h=.105,sole=.018):
         def f(p):
@@ -100,29 +105,32 @@ def cloth(st,b):
         def f(p):
             y=p[...,1];x=np.abs(p[...,0]);d=np.abs(sU(.03,loft(p,T,1,.020),arm(p,1.,add=.012)))-.0035;xi=np.clip((y-1.175)*.46,0,1);fr=np.maximum(np.maximum(xi-x,x-xi-.052*np.clip((y-1.165)/.05,0,1)),1.175-y);bk=np.maximum(x-.112,1.175-y);z=p[...,2]+.002;rg=np.where(z>0,fr,bk);d=smx(d,rg,.003);return np.maximum(d,-seg(p,V(0,1.28,-.0),V(0,1.42,.01),.049,.062))
         add(f,5,'',.0045,False)
-    if st=='sailor': top(.62,.012,.915,.006);add(top(.62,.012,.905,.006),2);add(skirt(.955,.60,.112,.205,.030),3,'skirt',.0055);sailor();tie(7);socks(.36,9);shoes()
+    if st=='sailor': top(.62,.012,.915,.006);add(top(.62,.009,.905,.017),2);add(skirt(.955,.60,.112,.205,.030),3,'skirt',.0055);sailor();tie(7);socks(.36,9);shoes()
     elif st=='hood':
-        add(top(1.92,.022,.845,.010,r=1.22,wr=.0045),2);add(pants(.40,.016,1.15),3);socks(.17);shoes(.12)
-        add(lambda p:smx(np.abs(sU(.02,ell(p,V(0,1.285,-.055),(.098,.052,.068)),seg(mir(p),V(.045,1.29,.02),V(.012,1.262,.078),.024,.016)))-.006,-seg(p,V(0,1.33,-.02),V(0,1.42,.0),.060,.075),.006),2,'chest',.005,False);add(lambda p:np.minimum(seg(mir(p),V(.022,1.262,.096),V(.026,1.16,.114),.0032,.0036),ell(mir(p),V(.026,1.155,.115),(.0055,.010,.0055))),6,'chest',.0035,False);add(lambda p:np.maximum(np.abs(loft(p,T,1,.031))-.004,np.maximum(np.maximum(np.abs(p[...,1]-.97)-.055,np.abs(p[...,0])-.085+.3*np.maximum(p[...,1]-.97,0)),-p[...,2])),5,'spine',.0045,False)
-    elif st=='dress': add(top(.42,.010,.98,.0,r=1.12,neck=.056),2);add(skirt(1.035,.50,.100,.245,.0),2,'skirt',.006);band(1.03,5,.016,.014);collar(6,.058);boots(.24);socks(.30)
-    elif st=='tee': add(top(.70,.017,.86,.010,r=1.25,wr=.004),2);add(pants(.092,.014,1.05,.004),3);shoes(.10);band(.862,5,.024,.006) if 0 else 0
+        add(top(1.92,.016,.845,.022,r=1.04,wr=.0060),2);add(pants(.40,.016,1.15),3);socks(.17);shoes(.12)
+        add(lambda p:smx(np.abs(sU(.02,ell(p,V(0,1.285,-.055),(.098,.052,.068)),seg(mir(p),V(.045,1.29,.02),V(.012,1.262,.078),.024,.016)))-.006,-seg(p,V(0,1.33,-.02),V(0,1.42,.0),.060,.075),.006),2,'chest',.005,False);add(lambda p:np.minimum(seg(mir(p),V(.022,1.262,.096),V(.026,1.16,.114),.0032,.0036),ell(mir(p),V(.026,1.155,.115),(.0055,.010,.0055))),6,'chest',.0035,False);add(lambda p:np.maximum(np.abs(loft(p,T,1,.039))-.004,np.maximum(np.maximum(np.abs(p[...,1]-.97)-.055,np.abs(p[...,0])-.085+.3*np.maximum(p[...,1]-.97,0)),-p[...,2])),5,'spine',.0045,False)
+    elif st=='dress': add(top(.42,.009,.98,.0,r=1.0,neck=.056),2);add(skirt(1.035,.50,.100,.245,.0),2,'skirt',.006);band(1.03,5,.016,.014);collar(6,.058);boots(.24);socks(.30)
+    elif st=='tee': add(top(.70,.011,.86,.022,r=1.05,wr=.0055),2);add(pants(.092,.014,1.05,.004),3);shoes(.10);band(.862,5,.024,.006) if 0 else 0
     elif st=='jacket':
-        add(top(.6,.008,.90,.0,col=8),8);jk=top(1.95,.024,.90,.010,r=1.2,wr=.0045,neck=.058);add(lambda p:smx(jk(p),-np.maximum(np.abs(p[...,0])-.034-.10*np.clip(1.28-p[...,1],0,.4)*0-.045*np.clip((p[...,1]-1.12)/.16,0,1),-p[...,2]+.02),.006),2);add(pants(.092,.010,1.02),3);shoes(.12);collar(5,.064);band(.905,5,.026,.018,.0)
+        add(top(.6,.008,.90,.0,col=8),8);jk=top(1.95,.017,.90,.008,r=1.03,wr=.0062,neck=.058);add(lambda p:smx(jk(p),-np.maximum(np.abs(p[...,0])-.034-.10*np.clip(1.28-p[...,1],0,.4)*0-.045*np.clip((p[...,1]-1.12)/.16,0,1),-p[...,2]+.02),.006),2);add(pants(.092,.010,1.02),3);shoes(.12);collar(5,.064);band(.905,5,.026,.018,.0)
     elif st=='overall':
-        add(top(1.55,.012,.90,.0,r=1.15,wr=.004,col=8),8);add(pants(.16,.020,1.12,.008),3);add(lambda p:np.maximum(np.maximum(np.abs(loft(p,T,1,.021))-.004,np.maximum(np.maximum(.96-p[...,1],p[...,1]-1.205),np.abs(p[...,0])-.082)),-p[...,2]),3,'chest',.0045,False);add(lambda p:np.minimum(np.maximum(np.maximum(np.abs(loft(p,T,1,.022))-.004,np.abs(np.abs(p[...,0])-.066)-.0125),1.18-p[...,1]),ell(mir(p),V(.066,1.19,.112),(.010,.010,.006))),3,'chest',.0045,False);add(lambda p:ell(mir(p),V(.066,1.192,.120),(.008,.008,.005)),5,'chest',.003,False);boots(.18)
+        add(top(1.55,.009,.90,.0,r=1.0,wr=.0052,col=8),8);add(pants(.16,.016,1.08,.008,.017),3);add(lambda p:np.maximum(np.maximum(np.abs(loft(p,T,1,.021))-.004,np.maximum(np.maximum(.96-p[...,1],p[...,1]-1.205),np.abs(p[...,0])-.082)),-p[...,2]),3,'chest',.0045,False);add(lambda p:np.minimum(np.maximum(np.maximum(np.abs(loft(p,T,1,.022))-.004,np.abs(np.abs(p[...,0])-.066)-.0125),1.18-p[...,1]),ell(mir(p),V(.066,1.19,.112),(.010,.010,.006))),3,'chest',.0045,False);add(lambda p:ell(mir(p),V(.066,1.192,.120),(.008,.008,.005)),5,'chest',.003,False);boots(.18)
     elif st=='yukata':
-        add(top(1.55,.012,.90,.0,r=1.35,wr=.003,vn=.045),2);add(lambda p:_yu(p),2,'',.0055)
+        add(top(1.55,.011,.90,.0,r=1.12,wr=.004,vn=.045),2);add(lambda p:_yu(p),2,'',.0055)
         def _yu(p): q=mir(p);a,e,c=J['armL'],J['foreL'],J['handL'];m=(a*.35+e*.65);d=np.abs((q-m)@nrm(np.cross(nrm(c-a),V(0,0,1)))-0)-.0;ax=nrm(c-a);u=(q-a)@ax;v=(q-a)@V(0,-1,0);dn=nrm(V(0,-1,0)-ax*(V(0,-1,0)@ax));w=(q-a)@dn;t=(q-a)[...,2];return smx(np.maximum(np.abs(u-.27)-.105,np.maximum(np.abs(w-.085)-.085,np.abs(t+.012)-.030)),-1e3*np.ones_like(u),.01)*.9
-        add(lambda p:smx(loft(p,smooth([(.10,.118,.105,0),(.40,.120,.112,.004),(.70,.136,.118,.0),(.90,.142,.108,-.006),(1.0,.115,.09,0)]))+folds(p,.002,30),-loft(p,smooth([(.06,.105,.092,0),(.2,.105,.092,0)])),.006),2,'skirt',.0065);band(1.045,5,.020,.052);band(1.045,7,.025,.010);add(lambda p:sU(.02,ell(mir(p),V(.055,1.075,-.128),(.055,.036,.022)),ell(p,V(0,1.07,-.135),(.022,.026,.022)),ell(mir(p),V(.035,1.00,-.125),(.024,.055,.012))),5,'spine',.005,False);add(lambda p:np.maximum(np.minimum(seg(p,V(.045,1.315,.02),V(-.028,1.10,.112),.012,.014),seg(p,V(-.045,1.315,.02),V(.02,1.12,.108),.012,.014)),-1),6,'chest',.004,False)
+        add(lambda p:smx(loft(p,smooth([(.10,.124,.108,0),(.40,.134,.117,.004),(.70,.152,.125,.0),(.90,.156,.117,-.006),(1.0,.115,.09,0)]))+folds(p,.002,30),-loft(p,smooth([(.06,.105,.092,0),(.2,.105,.092,0)])),.006),2,'skirt',.0065);band(1.045,5,.020,.052);band(1.045,7,.025,.010);add(lambda p:sU(.02,ell(mir(p),V(.055,1.075,-.128),(.055,.036,.022)),ell(p,V(0,1.07,-.135),(.022,.026,.022)),ell(mir(p),V(.035,1.00,-.125),(.024,.055,.012))),5,'spine',.005,False);add(lambda p:np.maximum(np.minimum(seg(p,V(.045,1.315,.02),V(-.028,1.10,.112),.012,.014),seg(p,V(-.045,1.315,.02),V(.02,1.12,.108),.012,.014)),-1),6,'chest',.004,False)
         def geta(p): q=mir(p);x0=J['footL'][0];return np.minimum(np.maximum(np.maximum(np.abs(q[...,0]-x0)-.044,np.abs(p[...,2]-.022)-.112),np.abs(p[...,1]-.026)-.008),np.maximum(np.maximum(np.abs(q[...,0]-x0)-.042,np.abs(np.abs(p[...,2]-.02)-.045)-.010),np.abs(p[...,1]-.010)-.012))
         add(geta,4,'',.005,False);add(lambda p:seg(mir(p),V(.084,.052,.082),V(.052,.062,.0),.006,.006),5,'',.004,False)
     elif st=='cardi':
-        add(top(.6,.008,.93,.0,col=8),8);jk=top(1.98,.021,.83,.014,r=1.15,wr=.004,neck=.062);add(lambda p:smx(jk(p),-np.maximum(np.abs(p[...,0])-.030-.05*np.clip((p[...,1]-1.10)/.2,0,1),-p[...,2]+.02),.006),2);add(skirt(.965,.44,.110,.190,.0),3,'skirt',.0055);collar(6,.056);tie(5);socks(.40,6);shoes(.09)
+        add(top(.6,.008,.93,.0,col=8),8);jk=top(1.98,.015,.83,.021,r=1.0,wr=.0055,neck=.062);add(lambda p:smx(jk(p),-np.maximum(np.abs(p[...,0])-.030-.05*np.clip((p[...,1]-1.10)/.2,0,1),-p[...,2]+.02),.006),2);add(skirt(.965,.44,.110,.190,.0),3,'skirt',.0055);collar(6,.056);tie(5);socks(.40,6);shoes(.09)
     return L,cut
 # --- 面にする
 def mesh(f,lo,hi,h,chunk=48):
     n=np.ceil((hi-lo)/h).astype(int)+1;ax=[lo[i]+np.arange(n[i])*h for i in range(3)];D=np.empty(n,'f4')
-    for i in range(0,n[0],chunk): g=np.stack(np.meshgrid(ax[0][i:i+chunk],ax[1],ax[2],indexing='ij'),-1);D[i:i+chunk]=f(g)
+    # あらい ますで 先に 見て、面の 近くだけ 細かく 計算する
+    m=4;nc=-(-n//m);cx=[lo[i]+(np.arange(nc[i])*m+(m-1)/2)*h for i in range(3)];gc=np.stack(np.meshgrid(*cx,indexing='ij'),-1);dc=f(gc);from scipy.ndimage import maximum_filter,minimum_filter
+    near=(np.abs(dc)<m*h*2.2)|((maximum_filter(dc,3)>0)&(minimum_filter(dc,3)<0));D[:]=np.repeat(np.repeat(np.repeat(dc,m,0),m,1),m,2)[:n[0],:n[1],:n[2]];nf=np.repeat(np.repeat(np.repeat(near,m,0),m,1),m,2)[:n[0],:n[1],:n[2]];k=np.argwhere(nf)
+    for i in range(0,len(k),400000): q=k[i:i+400000];D[q[:,0],q[:,1],q[:,2]]=f((lo+q*h)[None])[0]
     if D.min()>0 or D.max()<0: return np.zeros((0,3)),np.zeros((0,3)),np.zeros((0,3),int)
     v,t,_,_=marching_cubes(D,0.,spacing=(h,)*3);v=v+lo;e=h*.5;N=np.stack([f(v+V(*(e*(j==k) for k in range(3))))-f(v-V(*(e*(j==k) for k in range(3)))) for j in range(3)],1);return v,nrm(N),t[:,::-1]
 def boxof(f,h0=.02):
@@ -201,6 +209,11 @@ def hair(st,seed):
     return [np.concatenate(x) for x in(P,N_,F,U,I,W)]
 CH=[ # 名前、体つき、背、服、髪、種
  ('nagi','f',1.00,'sailor','bob',1),('riku','m',1.08,'hood','short',2),('mio','f',.97,'dress','twin',3),('haru','m',1.10,'jacket','wolf',4),('kana','f',1.02,'overall','pony',5),('sena','m',1.04,'tee','curl',6),('yuzu','f',.99,'yukata','bun',7),('shiori','f',1.04,'cardi','long',8)]
+def smoo(v,F,n): # ちぢまない ならし（Taubin）
+    from scipy.sparse import coo_matrix,diags
+    E=np.r_[F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]];A=coo_matrix((np.ones(len(E)),(E[:,0],E[:,1])),shape=(len(v),)*2).tocsr();A=((A+A.T)>0).astype(float);D=diags(1/np.maximum(np.asarray(A.sum(1)).ravel(),1))@A
+    for _ in range(n): v=v+.55*(D@v-v);v=v-.57*(D@v-v)
+    return v
 def build(a):
     global LOD
     a,LOD=a;n,b,s,st,hs,sd=a;t0=time.time();CL,cut=cloth(st,b);out=[]
@@ -209,15 +222,21 @@ def build(a):
         d=sU(.018,loft(p,T),neckf(p));d=su(d,arm(p,1. if b=='f' else 1.12),.03);d=su(d,leg(p,1.,0,b),.02);d=su(d,hand(p),.010);x=mir(p);d=su(d,ell(x,V(.084,.032,.045),(.034,.028,.070)),.02);return d
     def skinc(p):
         d=skin(p);
-        for f in cut: d=np.maximum(d,-(f(p)+.0035))
+        for f in cut: d=np.maximum(d,-(f(p)+.0006))
         return d
+    # 内がわの 服は 外の 服の 中で けずる（つき出さない）
+    OUT=[f for f,c,w,h in CL if c==2 and w!='skirt']
+    def under(f): return lambda p:np.maximum(f(p),-(np.minimum.reduce([g(p) for g in OUT])+.0006))
+    if st in('hood','tee','jacket','cardi'): CL=[((under(f) if c==8 or (c==3 and w=='') else f),c,w,h) for f,c,w,h in CL]
+    fine=lambda h:h*(.62 if h>=.005 else .8)
     parts=[(skinc,0,'',.0055),(head,10,'head',.0036)]+CL
     for f,c,w,h in parts:
         bx=boxof(f)
         if bx is None: continue
-        v,N,F=mesh(f,bx[0],bx[1],h)
+        h=fine(h) if c!=10 else h;v,N,F=mesh(f,bx[0],bx[1],h)
         if not len(v): continue
-        q=dict(target_reduction=((.88 if c!=10 else .80) if not LOD else (.968 if c!=10 else .95)))
+        if c!=10: v=smoo(v,F,6)
+        q=dict(target_reduction=((.95 if c!=10 else .80) if not LOD else (.987 if c!=10 else .95)))
         v2,F2=FS.simplify(v.astype('f4'),F.astype('u4'),**q,agg=4);e=.0012;g=lambda p:f(p);N=nrm(np.stack([g(v2+V(e,0,0))-g(v2-V(e,0,0)),g(v2+V(0,e,0))-g(v2-V(0,e,0)),g(v2+V(0,0,e))-g(v2-V(0,0,e))],1));cr=np.cross(v2[F2[:,1]]-v2[F2[:,0]],v2[F2[:,2]]-v2[F2[:,0]]);bad=(cr*N[F2].sum(1)).sum(1)<0;F2=F2.astype(int);F2[bad]=F2[bad][:,::-1]
         # 小さな 切れはしを 捨てる
         from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components as CCo

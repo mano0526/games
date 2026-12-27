@@ -23,7 +23,7 @@ def booth(W,x,z,ry,w,d,c1,c2,sg,back='#7a4a34',shelf=(),cy=.94,h=2.95):
     with g.at((0,h+.02,.02)): awning(g,w+.24,1.05,.42,c1,c2,n if n%2 else n+1)
     quad(g,[(-w/2,h,0),(w/2,h,0),(w/2,h+.35,-d),(-w/2,h+.35,-d)],(0,1,.1),Mt('canvas',PAL.get(c1,c1)));quad(g,[(-w/2,h-.02,0),(w/2,h-.02,0),(w/2,h+.33,-d),(-w/2,h+.33,-d)],(0,-1,-.1),Mt('canvas',PAL.get(c2,c2)))
     # 看板：波形の 板の 上に
-    sw=min(w-.3,2.9);xs=np.linspace(-sw/2-.35,sw/2+.35,25);pr=[(a,h+.18) for a in xs]+[(a,h+1.12+.24*np.cos(a/(sw/2+.35)*np.pi/2)) for a in xs[::-1]];g.extr(pr,-.03,.03,tr,.012);sign(g,sg,(0,h+.72,.045),.82,None,.95,.15);W.bulbs_on([W2((a,b,.05)) for a,b in pr[25:]],.17,(0,3),3,.04)
+    sw=min(w-.3,2.9);xs=np.linspace(-sw/2-.35,sw/2+.35,25);pr=[(a,h+.18) for a in xs]+[(a,h+1.12+.24*np.cos(a/(sw/2+.35)*np.pi/2)) for a in xs[::-1]];g.extr(pr,-.03,.03,tr,.012);sign(g,sg,(0,h+.72,.045),.82,None,.55,.15);W.bulbs_on([W2((a,b,.05)) for a,b in pr[25:]],.17,(0,3),3,.04)
     W.bulbs_on([W2((-w/2,h-.03,.04)),W2((w/2,h-.03,.04))],.22,0,0,.032)
     for i,(y,zz) in enumerate(shelf): g.box((0,y-.02,zz),(w-.3,.04,.30),wd,.006);g.box((0,y-.07,zz+.13),(w-.3,.09,.02),pt(c1,.3),.004)
     split_=M();split_.add(g,T,R);split(W,split_)

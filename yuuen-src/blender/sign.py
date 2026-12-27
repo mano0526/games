@@ -128,12 +128,71 @@ def shelf(n,kind,bg):
             else: a.pl([(x,y),(x+w,y),(x+w,y-h),(x,y-h)],k);a.pl([(x+w*.15,y-h*.35),(x+w*.85,y-h*.35),(x+w*.85,y-h*.7),(x+w*.15,y-h*.7)],'cream');a.star(x+w/2,y-h*.52,w*110,k)
             x+=w+rng.uniform(.004,.02)
     im=np.array(a.im.convert('RGB')).astype('f4');g=np.linspace(0,1,im.shape[0])[:,None];sh=.55+.45*np.abs(np.sin((g*3.03+.05)*np.pi))**.5;a.im=Image.fromarray(np.clip(im*sh[...,None],0,255).astype('u1')).convert('RGBA');add(n,a)
-shelf('s_box','box','#3a2a22');shelf('s_toy','toy','#2f2a3a');shelf('s_jar','jar','#4a2a30')
+# 店ごとの 棚：奥の 板・3段・その店の 品物
+def shop_(n,kind,bg,wood='#8a5f3c'):
+    a=A(480,300,bg);R=np.random.default_rng(len(kind)*31+7);P=a.pl;al=a.w/a.h
+    for i in range(12): P([(i/12,0),(i/12+.004,0),(i/12+.004,1),(i/12,1)],'#00000022' if 0 else wood)
+    def box(x,y,w,h,k,lid=None): P([(x,y),(x+w,y),(x+w,y-h),(x,y-h)],k);P([(x+w*.86,y),(x+w,y),(x+w,y-h),(x+w*.86,y-h)],'#00000000' if 0 else lid or k)
+    def ball(x,y,r,k,hi='white'): a.o(x,y,r*480,k);a.o(x-r*.3,y-r*.35*al,r*480*.24,hi)
+    def jar(x,y,w,h,k,lid='must'): box(x,y,w,h,'#dfeae6');[a.o(x+w*R.uniform(.15,.85),y-h*R.uniform(.06,.80),w*480*.10,k) for _ in range(30)];box(x+w*.08,y-h,w*.84,.03,lid);P([(x+w*.12,y-.02),(x+w*.2,y-.02),(x+w*.2,y-h*.9),(x+w*.12,y-h*.9)],'#ffffff')
+    def bottle(x,y,w,h,k): box(x,y,w,h*.66,k);P([(x,y-h*.66),(x+w,y-h*.66),(x+w*.66,y-h*.82),(x+w*.34,y-h*.82)],k);box(x+w*.34,y-h*.8,w*.32,h*.2,'cream');box(x,y-h*.16,w,h*.28,'cream');a.o(x+w/2,y-h*.30,w*480*.2,k)
+    def frame(x,y,w,h,ic,k): box(x,y,w,h,'gold');box(x+w*.07,y-h*.07,w*.86,h*.86,k);a.ic(ic,x+w/2,y-h/2,int(min(w*480,h*300)*.66))
+    def bear(x,y,r,k): ball(x,y-r*al,r,k,k);ball(x,y-r*2.5*al,r*.78,k,k);[a.o(x+q*r*.62,y-r*3.15*al,r*480*.30,k) for q in(-1,1)];[a.o(x+q*r*.28,y-r*2.6*al,r*480*.10,'ink') for q in(-1,1)];a.o(x,y-r*2.3*al,r*480*.20,'cream');a.o(x,y-r*.9*al,r*480*.5,'cream')
+    def cup(x,y,w,k): P([(x,y-.09),(x+w,y-.09),(x+w*.82,y),(x+w*.18,y)],k);a.o(x+w*1.05,y-.05,w*480*.22,k);a.o(x+w*1.05,y-.05,w*480*.11,bg);P([(x-w*.15,y),(x+w*1.15,y),(x+w*1.1,y-.015),(x-w*.1,y-.015)],'white')
+    def tub(x,y,w,h,k): [P([(x+w*(.10+.8*i/6),y),(x+w*(.10+.8*(i+1)/6),y),(x+w*(i+1)/6,y-h),(x+w*i/6,y-h)],k if i%2 else 'white') for i in range(6)];[a.o(x+w*R.uniform(.05,.95),y-h-R.uniform(-.01,.045),w*480*.13,['#fff2c8','#ffe6a0'][i%2]) for i in range(14)]
+    cl=['coral','teal','must','navy','pink','mint','plum','sky','orange']
+    for r in range(3):
+        y=.31+.325*r;P([(0,y),(1,y),(1,y+.030),(0,y+.030)],'#b98a58');P([(0,y+.030),(1,y+.030),(1,y+.05),(0,y+.05)],'#3a2416');x=.02
+        while x<.95:
+            k=cl[R.integers(9)];z=R.random();w=.07;g=.018
+            if kind=='pop': 
+                if r==1: jar(x,y,w,.18,['#fff2c8','#c8803a','#e8b0b8','#9ac07a'][int(x*14)%4],'coral')
+                else: tub(x,y,w,.16+.02*(int(x*13)%2),['coral','coral','sky'][r])
+            elif kind=='gift':
+                if r==0 and z<.6: w=.12;frame(x,y,w,.23,['wheel','coaster','whale','horse'][R.integers(4)],['sky','cream','pink','mint'][R.integers(4)])
+                elif z<.5: ball(x+w/2,y-.075,w*.42,'#bfe4ee');P([(x+.005,y),(x+w-.005,y),(x+w-.012,y-.035),(x+.012,y-.035)],'brown')
+                else: w=.085;box(x,y,w,.11,k);box(x,y-.11,w,.03,'gold');a.star(x+w/2,y-.055,13,'cream')
+            elif kind=='cam':
+                if r<2: w=.13+.05*(z>.5);frame(x,y,w,.25,['wheel','coaster','whale','horse','stamp'][R.integers(5)],['sky','navy','cream','pink','must'][R.integers(5)])
+                else: w=.10;box(x,y,w,.11,'ink');box(x+w*.3,y-.11,w*.4,.03,'ink');a.o(x+w/2,y-.055,w*480*.33,'#8a8a90');a.o(x+w/2,y-.055,w*480*.22,'#20303c');box(x,y-.075,w*.16,.02,'coral')
+            elif kind=='cafe':
+                if r==0: w=.062;jar(x,y,w,.19,['#4a2a1a','#7a4a2a','#2a1a12'][R.integers(3)],'brown')
+                elif r==1: w=.075;cup(x,y,w*.72,['white','teal','coral','cream'][int(x*13)%4])
+                else: w=.13;P([(x+.01,y-.02),(x+w-.01,y-.02),(x+w-.01,y-.10),(x+.01,y-.10)],['#fff4e4','#7a4428','#f2b8c0'][int(x*8)%3]);[a.o(x+.02+.022*i,y-.115,7,'coral') for i in range(5)];P([(x,y),(x+w,y),(x+w,y-.02),(x,y-.02)],'white')
+            elif kind=='toy':
+                if z<.42: w=.10;bear(x+w/2,y,.036,['#c89058','pink','sky','cream','lav'][R.integers(5)])
+                elif z<.6: ball(x+w/2,y-.055,w*.45,k)
+                elif z<.8: w=.075;box(x,y,w,.10,k);box(x+.012,y-.10,w-.024,.07,'must');[a.o(x+w*q,y-.14,4,'ink') for q in(.35,.65)];box(x+w*.45,y-.17,.008,.03,'coral')
+                else: w=.09;box(x,y,w,.17,k);a.star(x+w/2,y-.085,20,'cream')
+            elif kind=='info':
+                if r==0: w=.16;frame(x,y,w,.25,['wheel','horse','whale','coaster'][int(x*6)%4],'cream')
+                else: w=.066;box(x,y,w,.19,['cream','mint','sky','pink','must'][R.integers(5)]);a.ic(['wheel','coaster','horse','whale'][R.integers(4)],x+w/2,y-.12,24);box(x+.01,y-.03,w-.02,.012,'navy')
+            elif kind=='ice':
+                if r==1: w=.12;frame(x,y,w,.24,'whale',['sky','mint','pink'][int(x*8)%3])
+                else: w=.05;bottle(x,y,w,.24,['coral','sky','green','must','plum','pink'][int(x*16)%6])
+            elif kind=='crepe':
+                if r==0: jar(x,y,w,.17,['coral','must','plum','orange'][int(x*12)%4],'cream')
+                else: w=.13;[a.o(x+.02+.022*(i%5)+.01*(i//5),y-.055-.035*(i//5),7.5,['coral','must','green'][(int(x*7)+r)%3]) for i in range(12)];P([(x,y-.045),(x+w,y-.045),(x+w*.9,y),(x+w*.1,y)],'#c89a5c')
+            elif kind=='ame':
+                q=['#c81f2a','#5a2a80','#d8425a','#e8902a','#3a8a5a'][(int(x*15)+r)%5]
+                if r==2: jar(x,y,w,.18,q,'pink')
+                else: w=.056;box(x+w*.44,y,.007,.13,'cream');ball(x+w/2,y-.16,w*.44,q)
+            elif kind=='dog':
+                if r==0: w=.05;bottle(x,y,w,.24,['#8fd0c8','coral','must'][int(x*16)%3])
+                elif r==1: w=.115;P([(x,y),(x+w,y),(x+w*.94,y-.075),(x+w*.06,y-.075)],'#d89a52');P([(x-.004,y-.055),(x+w+.004,y-.055),(x+w,y-.095),(x+.002,y-.095)],'#a83c22')
+                else: tub(x,y,w,.13,'must')
+            elif kind=='tick':
+                w=.23;box(x,y,w,.24,['navy','teal','coral','plum'][(int(x*4)+r)%4]);box(x+.01,y-.018,w-.02,.204,'cream');a.ic(['wheel','coaster','horse','whale'][(int(x*4)+r)%4],x+.05,y-.12,44);[box(x+.10,y-.05-.05*q,.11,.018,['navy','coral'][q%2]) for q in range(4)]
+            x+=w+g+R.uniform(0,.008)
+    im=np.array(a.im.convert('RGB')).astype('f4');yy=np.linspace(0,1,im.shape[0])[:,None];sh=np.ones_like(yy)
+    for r in range(3): t=(yy-(.31+.325*r-.29))/.29;sh=np.where((t>0)&(t<1),np.minimum(1,.62+1.3*t),sh)
+    im*=sh[...,None];a.im=Image.fromarray(np.clip(im,0,255).astype('u1')).convert('RGBA');add(n,a)
+for n,k,b in(('s_pop','pop','#c8584a'),('s_gift','gift','#3f5f78'),('s_cam','cam','#5f8a84'),('s_cafe','cafe','#7a5238'),('s_toy','toy','#8a6aa8'),('s_info','info','#5f8a6a'),('s_ice','ice','#8ec4d8'),('s_crepe','crepe','#e0b050'),('s_ame','ame','#d88a98'),('s_dog','dog','#b8503c'),('s_tick','tick','#8a7a50')): shop_(n,k,b)
 # 遊技機の 画面・台
 for i,(bg,k) in enumerate((('#0c1030','pad'),('#200a2a','car'),('#04221f','whale'),('#2a0c0c','ghost'))):
     a=A(200,150,bg);[a.o(rng.random(),rng.random(),rng.uniform(1,2.5),['sky','pink','must','white'][rng.integers(4)]) for _ in range(40)];a.ic(k,.5,.5,80).t(['はじめる','うみみち','くじら撃','おぼろ'][i],.5,.88,20,'d','must');add(f'g{i}',a)
 # 詰める
-Zs=2048;Zh=3072;im=Image.new('RGBA',(Zs,Zh),(128,128,128,0));sky=np.full(Zs,4);T={};hh=0
+Zs=2048;Zh=3584;im=Image.new('RGBA',(Zs,Zh),(128,128,128,0));sky=np.full(Zs,4);T={};hh=0
 for n in sorted(D,key=lambda n:(-D[n].height,-D[n].width)):
     w,h=D[n].size;best=None
     for x in range(4,Zs-w-6,4):

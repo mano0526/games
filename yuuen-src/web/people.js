@@ -6,20 +6,32 @@ void main(){ivec4 I=ivec4(aI+.5);vec4 r0=vec4(0.),r1=r0,r2=r0;for(int i=0;i<4;i+
  vK=int(aS.x*255.+.5);vec3 n=aN.xyz;if(vK==10)n=normalize(mix(n,normalize(vec3(position.x,(position.y-1.45)*.55,position.z+.06)),.80));vec4 p=vec4(position,1.);vec3 w=vec3(dot(r0,p),dot(r1,p),dot(r2,p));n=normalize(vec3(dot(r0.xyz,n),dot(r1.xyz,n),dot(r2.xyz,n)));vF=normalize(vec3(r0.z,r1.z,r2.z));
  vP=(modelMatrix*vec4(w,1.)).xyz;vN=normalize(mat3(modelMatrix)*n);vF=mat3(modelMatrix)*vF;if(uOl>0.){float d=length(vP-uCam);vec3 on=normalize(mat3(modelMatrix)*vec3(dot(r0.xyz,aN.xyz),dot(r1.xyz,aN.xyz),dot(r2.xyz,aN.xyz)));vP+=on*(vK==10?.55:1.)*min(.0007+d*.00042,.006);}vL=position;vS=aS.yzw;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
 const FH=(o)=>`${Q.CONST}#define SHN 6
-${Q.LIB}in vec3 vP,vN,vL,vF;in vec3 vS;flat in int vK;uniform vec3 uPa[12];uniform sampler2D tFc;uniform vec2 uFx;uniform float uNear;layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;
-void main(){${`if(uNear>0.&&ign(gl_FragCoord.xy)<uNear)discard;`}int k=vK;vec3 al=uPa[k==10?0:min(k,11)];al*=al;al=mix(vec3(dot(al,vec3(.3,.6,.1))),al,k==10||k==0?1.:.80);vec3 V=normalize(uCam-vP),N=normalize(vN);if(!gl_FrontFacing)N=-N;vec4 va;vec3 vd;vol(vP,va,vd);
+${Q.LIB}in vec3 vP,vN,vL,vF;in vec3 vS;flat in int vK;uniform vec3 uPa[12];uniform sampler2D tFc;uniform vec2 uFx;uniform float uNear;uniform int uPt;layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;
+// 服の がら（立ち姿の 場所から 計算する。形を かえなくても 服ごとに ちがって 見える）
+float ln_(float x,float w){float f=fwidth(x)+.0004;return 1.-smoothstep(w-f,w+f,abs(x));}
+vec3 gara(int k,vec3 al){float y=vL.y,an=atan(vL.x,vL.z),ax=abs(vL.x);vec3 wh=vec3(.90,.87,.80);
+ if(uPt==0){if(k==3)al=mix(al,wh,max(ln_(y-.632,.005),ln_(y-.650,.0022))*.95);if(k==9)al=mix(al,wh,ln_(y-.335,.004));}
+ else if(uPt==1){if(k==2){if(y<.882&&ax<.165)al*=.80+.20*smoothstep(-.4,.4,sin(an*70.));if(ax<.150)al=mix(al,wh,max(ln_(y-1.075,.010),ln_(y-1.043,.004))*.95);}if(k==3)al=mix(al,wh,ln_(an-1.57,.05)*0.+max(ln_(y-.425,.004),0.)*.8);}
+ else if(uPt==2){if(k==2){float t=max(ln_(y-.545,.007),ln_(y-.570,.0025));vec2 q=vec2(y>1.03?vL.x*24.:an*4.6,y*21.);q.x+=.5*mod(floor(q.y),2.);vec2 d=fract(q)-.5;float r=length(d*vec2(1.,1.));float f=fwidth(q.y)*.9;t=max(t,(1.-smoothstep(.15-f,.15+f,r))*step(.59,y)*.9*smoothstep(.6,.2,f));al=mix(al,wh,t);}}
+ else if(uPt==3){if(k==8)al=mix(al,vec3(.045,.08,.17),ln_(fract(y*21.)-.5,.17)*step(y,1.27));if(k==2){al=mix(al,vec3(.80,.52,.10),max(ln_(y-1.150,.0)*0.,0.));}}
+ else if(uPt==4){if(k==8)al=mix(al,wh,ln_(fract(y*26.)-.5,.20));if(k==3)al=mix(al,vec3(.75,.42,.10),ln_(fract(y*90.)-.5,.3)*(ln_(ax-.147,.0012)*step(y,.86)+ln_(y-1.188,.0)*0.));}
+ else if(uPt==5){if(k==2&&ax<.150){float w=.010*sin(vL.x*62.);al=mix(al,wh,max(max(ln_(y-1.130-w,.009),ln_(y-1.098-w,.0045)),ln_(y-1.074-w,.002)));}if(k==3)al=mix(al,vec3(.02,.20,.28),ln_(y-.112,.004));}
+ else if(uPt==6){if(k==2){vec2 q=vec2(an*1.75+(ax>.17?vL.z*9.:0.),y*9.);q.x+=.5*mod(floor(q.y),2.);vec2 id=floor(q),d=(fract(q)-.5)*vec2(1.,1.);float h=fract(sin(dot(id,vec2(12.98,78.2)))*43758.5);d-=vec2(h-.5,fract(h*7.)-.5)*.3;float a=atan(d.y,d.x)+h*6.,r=length(d);float R=.25*(.72+.28*abs(cos(a*2.5)));float f=fwidth(q.y);float t=1.-smoothstep(R-f,R+f,r);vec3 c=h>.55?wh:h>.25?vec3(.78,.28,.36):vec3(.80,.60,.20);c=mix(c,vec3(.80,.55,.12),1.-smoothstep(.05-f*.5,.05+f*.5,r));al=mix(al,c,t*smoothstep(.5,.2,f));}}
+ else if(uPt==7){if(k==3){float u=an*3.4,v=y*13.;float a=ln_(fract(u)-.5,.16),b=ln_(fract(v)-.5,.16);al*=1.-.34*(a+b)*.8;al=mix(al,wh,max(ln_(fract(u)-.12,.025),ln_(fract(v)-.12,.025))*.55);}if(k==2)al*=.90+.10*smoothstep(-.6,.6,sin((ax>.17?dot(vL.xy,vec2(.55,.8)):an*.13)*620.)*smoothstep(1.,.3,fwidth(ax>.17?dot(vL.xy,vec2(.55,.8)):an*.13)*200.));}
+ return al;}
+void main(){${`if(uNear>0.&&ign(gl_FragCoord.xy)<uNear)discard;`}int k=vK;vec3 al=uPa[k==10?0:min(k,11)];al*=al;${o?'':'if(k!=0&&k!=10&&k!=1)al=gara(k,al);'}al=mix(vec3(dot(al,vec3(.3,.6,.1))),al,k==10||k==0?1.:.80);vec3 V=normalize(uCam-vP),N=normalize(vN);if(!gl_FrontFacing)N=-N;vec4 va;vec3 vd;vol(vP,va,vd);
 ${o?` vec3 E=irr(vec3(0.,.6,0.))*va.a+uSunC*.18+va.rgb*uLa*.6;al=k==10||k==0?vec3(.30,.10,.07):al*.16+vec3(.012,.006,.010);o0=vec4(al*E/PI*1.3,0.);o1=vec4(oct(N),.9,.5);`:`
  vec3 sha=k==0||k==10?vec3(.93,.70,.66):k==1?vec3(.72,.66,.80):vec3(.74,.70,.82);float ao=vS.x;
  if(k==10&&vF.x*vF.x<2.){vec2 u=vec2(vL.x/.19+.5,1.-(vL.y-1.350)/.19);if(vL.z>.015&&u.x>.01&&u.x<.99&&u.y>.01&&u.y<.99){vec4 f=texture(tFc,(uFx+u)*.25);vec3 q=f.rgb/max(f.a,.001);q*=q;al=mix(al,q,f.a*smoothstep(.015,.03,vL.z));sha=mix(sha,vec3(.82,.78,.86),f.a);}}
  if(k==10||k==0)al*=mix(vec3(1.),vec3(1.03,.90,.87),smoothstep(.62,.25,ao)*.6);
  float nl=dot(N,uSun);float sh=shadow(vP+V*.03,N);if(k==10)sh=mix(sh,smoothstep(.0,.6,sh),1.);float hd=(k==1?(vS.y-.5)*.10+(vS.z-.5)*.10:0.)+(ao-1.)*.42;float lt=smoothstep(-.02,.10,nl+hd+.03)*sh;
  vec3 Nf=normalize(mix(N,vec3(0.,1.,0.),.55));vec3 amb=irr(Nf)*mix(.35,1.,va.a)+uBou*.35;if(k==1)al*=mix(vec3(1.),vec3(.66,.62,.74),smoothstep(.72,1.,vS.z)*.8);vec3 c=al*mix(sha,vec3(1.),lt)*(amb*.92+uSunC*lt*.62)/PI;
- float ld=clamp(length(vd),0.,1.);vec3 lq=vd/max(ld,.02);float l2=smoothstep(-.10,.22,dot(N,lq)+hd*.8+.05);vec3 lE=va.rgb*uLa;c+=al*mix(sha*.62,vec3(1.),l2)*lE*mix(.8,1.,ld)/PI*1.05;
+ float ld=clamp(length(vd),0.,1.);vec3 lq=vd/max(ld,.02);float l2=smoothstep(-.10,.22,dot(N,lq)+hd*.8+.05);vec3 lE=va.rgb*uLa;c+=al*mix(sha*.62,vec3(1.),l2)*lE*mix(.8,1.,ld)/PI*.68;
  for(int i=0;i<uDN;i++){vec4 p=uDL[i*2];vec3 q=p.xyz-vP;float r=dot(q,q);float w=clamp(1.-r/(p.w*p.w),0.,1.);if(w>0.){q/=sqrt(r);c+=al*smoothstep(-.05,.18,dot(N,q)+hd)*uDL[i*2+1].rgb*w*w/(r+.3)/PI;}}
  c+=al*uFl*(.4+.6*smoothstep(-.1,.15,dot(N,uFlD)))/PI;vec3 Et=amb+uSunC*sh*.8+lE;
  if(k==1){float an=atan(vL.x,vL.z+.012);float b=vL.y-1.530+.0045*sin(an*37.)+.0035*sin(an*71.)+(vS.z-.5)*.016-.012*dot(V,vec3(0.,1.,0.));float g=smoothstep(.011,.006,abs(b))*smoothstep(.1,.55,dot(N,V))*step(vL.y,1.60);c+=(al*1.6+.05)*g*Et*.11;}
  float fr=pow(1.-clamp(dot(N,V),0.,1.),3.2);float bk=clamp(dot(-V,uSun)*.5+.6,0.,1.);c+=(al*.7+.06)*fr*(uSunC*sh*bk*.42+lE*.22+irr(N)*.12*va.a)*smoothstep(.2,.6,ao);
- if(k==4||k==5){vec3 H=normalize(V+uSun);c+=uSunC*sh*.10*smoothstep(.94,.965,dot(N,H));}
+ if(k==4||k==5){vec3 H=normalize(V+uSun);float sp=max(dot(N,H),0.);c+=uSunC*sh*(.035*pow(sp,26.)+.03*pow(sp,90.));}
  o0=vec4(c,0.);o1=vec4(oct(N),.75,.5);`}}`;
 let BL=[],BP=[],BO=[],HD=null,BASE='';const IX={};
 export async function peopleInit(base){BASE=base;const J=HD=await fetch(base+'p/ch.json').then(r=>r.json());J.bones.forEach((b,i)=>{IX[b[0]]=i;BL.push(b[0]);BP.push(b[1]);BO.push(new V3(b[2],b[3],b[4]))})}
@@ -42,7 +54,7 @@ function ik(a,c,l1,l2,h){const d=c.clone().sub(a);let L=d.length();const m=(l1+l
 function frame(d,h){const y=d.clone().normalize(),z=h.clone().addScaledVector(y,-h.dot(y)).normalize(),x=new V3().crossVectors(y,z);return new Qn().setFromRotationMatrix(new M4().makeBasis(x,y,z))}
 export class Person{
  constructor(A,key,o={}){this.A=A;this.key=key;const C=CAST[key];this.C=C;this.o=o;this.B=new Float32Array(NB*12);this.bn=Array.from({length:NB*3},()=>new T.Vector4);this.lq=Array.from({length:NB},()=>new Qn);this.wp=Array.from({length:NB},()=>new V3);this.wq=Array.from({length:NB},()=>new Qn);this.root=new T.Group;this.root.matrixAutoUpdate=false;this.pos=v(0,0,0);this.yaw=0;this.hipY=0;this.ph=0;this.t=Math.random()*9;this.ex='n';this.hw=new V3;this.hvel=[0,0,0,0];this.hang=[0,0,0,0];this.bt=1+Math.random()*3;this.talk=0;this.s=HD.ch[key].s*(o.s||1);
-  const pa=(o.pal||C.pal).concat(['#ffffff','#ffffff']).map(c=>new T.Color(c).convertLinearToSRGB()).map(c=>v(c.r,c.g,c.b));pa.length=12;const u=this.u={uBn:{value:this.bn},uPa:{value:pa},tFc:{value:faceTex(key,C.f)},uFx:{value:new T.Vector2},uOl:{value:0},uNear:{value:0}};
+  const pa=(o.pal||C.pal).concat(['#ffffff','#ffffff']).map(c=>new T.Color(c).convertLinearToSRGB()).map(c=>v(c.r,c.g,c.b));pa.length=12;const u=this.u={uBn:{value:this.bn},uPa:{value:pa},tFc:{value:faceTex(key,C.f)},uFx:{value:new T.Vector2},uOl:{value:0},uPt:{value:o.pt??Object.keys(CAST).indexOf(key)},uNear:{value:0}};
   this.ready=Promise.all([geoOf(key+(o.low?'_l':'')),geoOf(key+'_l')]).then(([g,gl])=>{this.gg=[g,gl];const m=mat({vs:VH,fs:FH(0),u,side:T.DoubleSide}),d=dmat({vsd:VH,fsd:`${Q.CONST}out vec4 o;void main(){o=vec4(1.);}`,u});const a=this.mesh=new T.Mesh(g,m);A.G.add(a,{par:this.root,dm:d,sh:o.sh??1});const b=this.line=new T.Mesh(g,mat({vs:VH,fs:FH(1),u:{...u,uOl:{value:1}},side:T.BackSide}));A.G.add(b,{par:this.root,sh:0});a.frustumCulled=b.frustumCulled=false;this.dead&&this.free()});A.G.sc.add(this.root)}
  free(){this.dead=1;for(const m of[this.mesh,this.line])if(m){this.A.G.rm(m);m.material.dispose()}this.A.G.sc.remove(this.root)}
  set vis(b){this.root.visible=b}get vis(){return this.root.visible}
