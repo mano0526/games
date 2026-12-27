@@ -1,7 +1,7 @@
 import {Gfx,T,gunz,QUAL} from './gfx.js';import {World,K} from './sim.js';import {Play} from './play.js';import {Input,KEYS,KN} from './input.js';import {EX} from './face.js';import {CH} from './char.js';import {Au} from './audio.js';import {Talk} from './talk.js';import {UI,$,el,esc,tm,COL,keyN} from './ui.js';import {SET,REC,put} from './save.js';import {VO} from './lines.js';import {windF} from './sim.js';import {Guide} from './guide.js';import {Com,progress} from './com.js';
 const Q=new URLSearchParams(location.search),TEST=Q.get('test');const cv=$('#c'),fd=$('#fd');
 const soft=(()=>{try{const g=document.createElement('canvas').getContext('webgl2'),e=g.getExtension('WEBGL_debug_renderer_info');return /swiftshader|llvmpipe|software/i.test(e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'')}catch(e){return false}})();
-const mob=matchMedia('(pointer:coarse)').matches;
+const mob=Q.has('touch')||matchMedia('(pointer:coarse)').matches;
 const q0=Q.get('q')!=null?+Q.get('q'):SET.q>=0?SET.q:mob||soft?0:2;
 const g=new Gfx(cv,q0),inp=new Input(cv),au=new Au('tsure/'),ui=new UI(au,inp);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
