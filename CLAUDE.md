@@ -250,6 +250,7 @@
 - 専用の 遊び場：party-src/blender/arena2.py（race・hockey・night。画面の点と ぴったり、`scene3(c,名)` で 貼る）、丸い乗り物は props2.py の `bump`→mg.js `bumper`。ペンキ `paintWet`・ケーキの塔 `cake`・つなひきの 印 `tugZone` も mg.js。描く側の 試験は mgdraw.js（全形式）・rounds.js（何本勝負の 絵）。
 - 案内役トト `toto` と 店主 `koro`（タヌキ）も 14ひきと 同じ 作り（party-src/chars/cast.py → make.py → slim.mjs → party/c/、顔は face.js、動きは chara.js の `WIN`）。`drawChar3(c,'toto',…)` のように 名前で 描ける。スターを 買った時は show.js の `starShow`（大きな 見せ場。帯で キャラを かくさない）。
 - オンラインの 絵が 届くか＝`party-src/test/net.js`（コマを 間引かないと 重くて 時間切れに なる）、立体が 使えない 機械＝`nogl.js`。
+- **公開した後は、その記録が `origin/main` に 入ったかを `git merge-base --is-ancestor` で 見る**（公開の 命令が 途中で 切れて 一時用の 枝に 残り、次の 保存が 丸ごと 外れたのに「公開した」と 思っていた。2026-12-27）。
 - 音：party-src/sound（songs.py・sfx.py・check.py。VSCO 2 CE）→ party/s/。
 - 試験の時は 先に `await G3.board(BD.id)` を待つ（待たずに 時間だけ進めると「とまった」と 出る）。声・3Dの オンラインは 同じ機械の中だけで 確認。未確認：本物のGPUの速さ、離れた回線、実機、耳で聞いた音。
 
