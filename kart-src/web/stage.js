@@ -142,7 +142,7 @@ export class Stage{
     else{const u=(t-.66)/.34,ue=1-(1-u)**3;c.userData.cut=this._sh!==9;this._sh=9;const h=this.race.humans[0]||this.race.karts[0],f0=Math.sin(h.yaw),f1=Math.cos(h.yaw),yw=h.yaw+Math.PI+(1-ue)*2.6,D=lerp(9,5.75,ue);c.position.set(h.x+Math.sin(yw)*D,h.y+lerp(1.1,2.35,ue),h.z+Math.cos(yw)*D);c.lookAt(h.x+f0*4.2*ue,h.y+1.18,h.z+f1*4.2*ue);c.fov=lerp(46,60,ue);}c.updateProjectionMatrix();}
   // views: [{k,rc}]（rc は 左下が 原点の 0〜1）
   draw(V,dt,al=1){const g=this.g;this.w.update(dt,this.t);this.cams.length=Math.min(this.cams.length,V.length);const views=V.map((v,i)=>{const c=this.cam(i,v.k,v.asp,dt,al,V.length);c.updateMatrixWorld();const d=this._d||(this._d=new T.Vector3());c.getWorldDirection(d);const l=Math.hypot(d.x,d.z)||1;const it=this.race.phase==='intro';const cx=it?c.position.x+d.x*20:v.k.x,cz=it?c.position.z+d.z*20:v.k.z;
-      return{cam:c,rc:v.rc,cut:c.userData.cut,sh:[cx-d.x/l*8,it?c.position.y-4:v.k.y,cz-d.z/l*8,d.x/l,d.z/l],pre:q=>{this.w.cull(q);}};});
+      return{cam:c,rc:v.rc,cut:c.userData.cut,sh:[cx-d.x/l*8,it?c.position.y-4:v.k.y,cz-d.z/l*8,d.x/l,d.z/l],pre:q=>{this.w.cull(q);U.uMe.value.set(v.k.x,v.k.y+.75,v.k.z,it||this.nh?0:1);}};});
     U.uEx&&0;this.fx.flush();g.frame(views,dt);}
   dispose(){this.ln=(this.ln||0)+1;this.ok=0;for(const r of this.rigs)r.dispose();this.rigs=[];for(const o of this.own)o.dispose();this.own=[];if(this.w){this.w.dispose();this.w=null;}if(this.fx){this.fx.g.dispose();this.fx.m.material.dispose();this.fx=null;}if(this.grp){this.grp.removeFromParent();this.grp=null;}this.bx=this.bq=this.co=null;this.pool={};this.cams=[];this.shk=[];this._bl=null;}
 }

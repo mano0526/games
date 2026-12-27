@@ -4,7 +4,7 @@ export const Q={px:1,ms:4,sh:2048,grass:1,mb:1,bloom:1,lv:2};// 画質
 export const setQ=l=>{Q.lv=l;Object.assign(Q,[{px:.6,ms:0,sh:1024,grass:0,mb:0,bloom:1},{px:.8,ms:2,sh:1024,grass:.5,mb:1,bloom:1},{px:1,ms:4,sh:2048,grass:1,mb:1,bloom:1},{px:1.5,ms:4,sh:3072,grass:1.4,mb:1,bloom:1}][l]);};
 const V3=(a,b,c)=>new T.Vector3(a,b,c);
 export const U={uT:{value:0},uSun:{value:V3(0,1,0)},uSunC:{value:V3(4,4,3)},uZen:{value:V3(.2,.4,.9)},uHor:{value:V3(.7,.9,1)},uFog:{value:new T.Vector4(.0011,.012,0,1)},uSky:{value:null},uSkR:{value:0},uClA:{value:1},uCS:{value:.45},
-  uLM:{value:null},uAK:{value:1.32},uFil:{value:V3(0,0,0)},uNF:{value:0},uSM:{value:null},uCT:{value:null},uHT:{value:null},uO:{value:new T.Vector4(0,0,1,1)},uH:{value:new T.Vector4(0,1,0,1)},uRng:{value:2},uNz:{value:null},uWi:{value:1},uCam:{value:V3(0,0,0)},uNt:{value:0},uWl:{value:-1e6},uSea:{value:-1e6},uUw:{value:0},uUwC:{value:V3(.02,.20,.26)}};
+  uLM:{value:null},uAK:{value:1.32},uFil:{value:V3(0,0,0)},uNF:{value:0},uMe:{value:new T.Vector4(0,0,0,0)},uSM:{value:null},uCT:{value:null},uHT:{value:null},uO:{value:new T.Vector4(0,0,1,1)},uH:{value:new T.Vector4(0,1,0,1)},uRng:{value:2},uNz:{value:null},uWi:{value:1},uCam:{value:V3(0,0,0)},uNt:{value:0},uWl:{value:-1e6},uSea:{value:-1e6},uUw:{value:0},uUwC:{value:V3(.02,.20,.26)}};
 // 大気・空・雲の影
 export const ATM=`uniform vec3 uFil;uniform float uNF;uniform float uAK,uT,uSkR,uClA,uCS,uNt;uniform vec3 uSun,uSunC,uZen,uHor;uniform vec4 uFog;uniform float uSea,uUw;uniform vec3 uUwC;uniform sampler2D uSky,uNz;
 vec3 skyG(vec3 d){float h=max(d.y,0.);vec3 c=mix(uHor,uZen,pow(smoothstep(0.,.75,h),.62));float m=max(dot(d,uSun),0.);c+=uSunC*(.018*pow(m,6.)+.03*pow(m,48.))*(1.-uNt);return d.y<0.?mix(c,uHor*.62,smoothstep(0.,-.35,d.y)):c;}
@@ -14,6 +14,8 @@ vec3 fogIt(vec3 c,vec3 w,vec3 cam){vec3 v=w-cam;float L=length(v);if(uUw>.5){vec
 float caus(vec3 w){vec2 p=w.xz+uSun.xz/max(uSun.y,.2)*(uSea-w.y);float a=texture2D(uNz,p*.060+uT*.012).r+texture2D(uNz,p*.047-uT*.010+.3).g;float b=texture2D(uNz,p*.13+uT*.02).b+texture2D(uNz,p*.11-uT*.017+.6).a;return .45+1.9*pow(1.-min(1.,abs(a-1.)*5.),3.)+.9*pow(1.-min(1.,abs(b-1.)*4.),2.);}
 float cloudSh(vec3 w){if(w.y<uSea-.1)return mix(1.,caus(w),smoothstep(.1,1.5,uSea-w.y))*exp((w.y-uSea)*.05);vec2 p=(w.xz-uSun.xz/max(uSun.y,.2)*w.y)/330.+uT*vec2(.0052,.0031);float n=texture2D(uNz,p*.31).r*.62+texture2D(uNz,p*.83).g*.38;return 1.-uCS*smoothstep(.50,.64,n);}
 `;
+// カメラと 自分の車の 間に 入った 物（柱・木・看板）を 網目に ぬく。uMe＝車の まん中と 入／切
+export const HIDE=`if(uMe.w>.5&&camD<9.){vec3 a_=uMe.xyz-cameraPosition,b_=vWP-cameraPosition;float t_=dot(a_,b_)/dot(a_,a_);if(t_>0.&&t_<.93){float r_=length(b_-a_*t_);float h_=1.-smoothstep(mix(.35,.95,t_),mix(.75,1.6,t_),r_);h_*=1.-smoothstep(.8,.93,t_);if(fract(dot(floor(gl_FragCoord.xy),vec2(.7548,.5698)))<h_*uMe.w*1.02)discard;}}`;
 export const LAND=`uniform sampler2D uLM,uSM,uHT,uCT;uniform vec4 uO,uH;uniform float uRng,uWl;
 vec2 luv(vec2 p){return (p-uO.xy)*uO.zw;}
 vec3 lmap(vec2 p){vec3 s=texture2D(uLM,luv(p)).rgb;return s*s*uRng;}
@@ -36,7 +38,7 @@ vec3 transformed=vec3(position);
 ${o.v||''}`).replace('#include <begin_vertex>','').replace('#include <worldpos_vertex>',`vec4 worldPosition=modelMatrix*vec4(transformed,1.);
 vWP=worldPosition.xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);${o.v2||''}`);
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vWP;varying vec3 vWN;
+varying vec3 vWP;varying vec3 vWN;uniform vec4 uMe;
 ${ATM}${LAND}${o.fp||''}`).replace('#include <map_fragment>',`
 vec3 wN=normalize(vWN);if(!gl_FrontFacing&&${o.ds?1:0}==1)wN=-wN;float rgh=roughness,mtl=metalness;vec3 emi=vec3(0.);float camD=length(vWP-cameraPosition);
 ${o.c||''}`).replace('#include <color_fragment>','').replace('#include <roughnessmap_fragment>','float roughnessFactor=rgh;').replace('#include <metalnessmap_fragment>','float metalnessFactor=mtl;')

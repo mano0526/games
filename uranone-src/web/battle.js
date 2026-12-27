@@ -81,7 +81,7 @@ async function strike(h,q){let f=h.cmd.t;if(!f||f.gone)f=foes().find(x=>x.hp>0);
   await sleep(.12);pose(h,'follow');await sleep(.1);if(f.hp<=0&&!f.gone){if(f.D.phase&&await f.D.phase(f,B)){}else if(!f.D.nokill)await kill(f)}else if(f.D.phase)await f.D.phase(f,B);await tween(.2,k=>{h.x=lerp(x1,x0,ss(k))});pose(h,'idle','n')}
 // ---------- 敵の 番
 async function enemyTurn(){B.ph='en';B.msg='';const A=foes();const al_=heroes();B.tg=A[0].D.boss?al_:[al_[Math.random()*al_.length|0]];const cv=al_.find(h=>h.cv);if(cv)B.tg=[cv];
-  B.hint='';B.lamp=0;let T=[];for(const f of A){const t=f.D.turn(f,B);if(t)T.push([f,t])}const sayer=A[(B.turn)%A.length],ln=sayer.D.say&&(typeof sayer.D.say==='function'?sayer.D.say(sayer,B):sayer.D.say[(B.turn+sayer.i)%sayer.D.say.length]);
+  B.hint='';B.lamp=0;let T=[];for(const f of A){const t=f.D.turn(f,B);if(t)T.push([f,t])}const sayer=A[(B.turn)%A.length];let ln=sayer.D.say;if(typeof ln==='function')ln=ln(sayer,B);if(Array.isArray(ln))ln=ln[(B.turn+sayer.i)%ln.length];
   if(T.some(q=>q[1].mode)){T=[T.find(q=>q[1].mode)]}const main=T[0]?.[1]||{};B.hint=main.hint||'';B.dif=G.set.diff;const bx=main.box||[290,220];B.box={x:640,y:main.by||258,w:20,h:20,a:0};B.ht={x:640,y:(main.by||258)+20,inv:0,vx:0,vy:0,mode:main.mode||0};sfx('open',{v:.5});B.h.forEach(h=>h.hp>0&&h.cmd?.c==='guard'&&pose(h,'guard','angry'));
   const op=tween(.3,k=>{B.dim=k;B.box.a=k;B.box.w=lerp(20,bx[0],ss(k));B.box.h=lerp(20,bx[1],ss(k))});if(ln)await Promise.all([op,bubble(sayer,ln,.9)]);else await op;
   B.b=[];B.gen=[];const b0=Math.ceil(S.beat()+.35);let len=0;for(const[f,t]of T){f.s.atk=.5;B.gen.push({f,g:t.g(f,B,ctx(f)),nb:b0});len=Math.max(len,t.len||12)}B.end=b0+len*(T.length>1?.85:1);B.wt=0;B.lose=0;
