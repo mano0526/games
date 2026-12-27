@@ -1,5 +1,5 @@
 // 部屋と つなぐ仕組み：WebRTC（9秒で だめなら Firebase で中継）。置き場は np/kagari/r/{コード}/ の下だけ
-export const NETV=1,MAXN=4;
+export const NETV=2,MAXN=4;
 export const clean=(s,n=10)=>String(s??'').replace(/[<>&"'`\\\u0000-\u001f]/g,'').trim().slice(0,n);
 export const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
 // 鍵を 先に 作っておく（混んだ機械で 用意が 間に合わず、直接 つながらないことが あった）
