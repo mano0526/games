@@ -60,12 +60,12 @@ export class Stage{
     const st=S.kS(k),sh=r.sh=lerp(r.sh==null?1:r.sh,k.shrinkT>0?.52:1,1-Math.exp(-dt*9)),sq=r.sq=lerp(r.sq==null?1:r.sq,k.squashT>0?.32:1,1-Math.exp(-dt*(k.squashT>0?30:7)));rt.position.set(x,y,z);
     const pT=k.grounded?-Math.atan(st.slope*Math.cos(vy-st.yaw)):clamp(-(k.vy||0)*.022,-.38,.42)*(k.gl?.4:1);r.pt=lerp(r.pt||0,pT,1-Math.exp(-dt*(k.grounded?14:6)));const dr=k.drift===2;r.rl=lerp(r.rl||0,dr?k.ddir*.055:0,1-Math.exp(-dt*9));
     let flip=0,tw=0,rlx=0;if(k.trick){const t=clamp(k.trickT/.5,0,1),e=1-(1-t)**2;const kk=k.trickK||0;if(kk===0)flip=-e*TAU;else if(kk===1)tw=e*TAU;else if(kk===2)rlx=e*TAU;else tw=-e*TAU;}
-    rt.rotation.set(r.pt,vy+k.spinA+tw,r.rl,'YXZ');const c=r.body;rt.scale.set(KS*sh,KS*sh*sq,KS*sh);if(flip||rlx){c.rotation.order='XYZ';}
+    rt.rotation.set(r.pt,vy+k.spinA+tw,r.rl,'YXZ');rt.scale.set(KS*sh,KS*sh*sq,KS*sh);
     r.flip=flip;r.rlx=rlx;const sp=Math.abs(k.speed),ac=(k.speed-(r.ps==null?k.speed:r.ps))/Math.max(dt,.004);r.ps=k.speed;r.ac=lerp(r.ac||0,clamp(ac,-40,40),1-Math.exp(-dt*8));const yr=angDiff(r.py==null?k.yaw:r.py,k.yaw)/Math.max(dt,.004);r.py=k.yaw;r.yr=lerp(r.yr||0,yr,1-Math.exp(-dt*8));
     if(k.stat&&r.th0!==k.stat.used){if(r.th0!=null)r.thr=.0001;r.th0=k.stat.used;}if(r.thr>0){r.thr+=dt/.42;if(r.thr>=1)r.thr=0;}
     if(k._hit>0)k._hit-=dt;const fin=k.finished,win=fin?(k.rank<4?1:2):0;
     const o={st:clamp(-k.steerSm,-1,1),sp:k.speed,dr:dr?-k.ddir:0,bo:k.boostT>0,tr:k.trick?[k.trickK||0,clamp(k.trickT/.55,0,1)]:0,hit:k.spinT>0||k.squashT>0,air:!k.grounded,gl:k.gl,win,lean:clamp(-k.steerSm*.6+(dr?-k.ddir*.5:0),-1,1),look:k.lookB,yr:r.yr,ac:r.ac,brake:k.speed>3&&r.ac<-12,thr:r.thr||0,rough:k.offroad&&k.grounded,burn:k.burnT>0,vy:k.vy};
-    r.car(o,dt);if(flip||rlx){c.rotation.x+=flip;c.rotation.z+=rlx;const cy=.62;c.position.y+=cy-cy*Math.cos(flip+rlx);c.position.z-=cy*Math.sin(flip);c.position.x+=cy*Math.sin(rlx);}else{c.position.x=c.position.z=0;}
+    r.car(o,dt);if(flip||rlx){/* 技： 車ごと 腰の高さを 中心に 回す */rt.rotation.x+=flip;rt.rotation.z+=rlx;const v=this._pv||(this._pv=new T.Vector3()),cy=.62*KS*sh;v.set(0,cy,0).applyEuler(rt.rotation);rt.position.x-=v.x;rt.position.y+=cy-v.y;rt.position.z-=v.z;}
     const cam=this.cams[0],d=cam?Math.hypot(cam.position.x-x,cam.position.z-z)*(this.cams.length>2?2:1):0;r.d=d;if(d<70||((this._n=(this._n||0)+1)%3)===0)r.pose(o,d<70?dt:dt*3);
     r.lodTo(d>(Q.lv>1?13:8)?1:0,Q.lv>0&&d<30);
     // 光
@@ -76,7 +76,7 @@ export class Stage{
     // 持っている物・まわりの 甲羅
     const fxx=Math.sin(yw),fzz=Math.cos(yw);const sx=fzz,sz=-fxx;if(k.holding&&k.item){const n=S.TRI[k.item]||k.item,b=this.obj('i_'+n);if(b){const D=2.05*sh;b.position.set(x-fxx*D,y+.12,z-fzz*D);b.rotation.set(0,yw+(n==='trap'?0:this.t*6),0);b.scale.setScalar(sh*1.05);}}
     if(k.orb&&k.orb.n>0)for(let i=0;i<k.orb.n;i++){const a=k.orbA+i/k.orb.n*TAU,b=this.obj('i_'+k.orb.ty);if(!b)break;b.position.set(x+Math.cos(a)*2.05*sh,y+.15,z+Math.sin(a)*2.05*sh);b.rotation.set(0,this.t*8,0);b.scale.setScalar(sh);}
-    if(k.rocketT>0){const b=this.obj('i_rocket');if(b){b.position.set(x,y+.1,z);b.rotation.set(r.pt,vy,Math.sin(this.t*30)*.03,'YXZ');b.scale.setScalar(1.05);}c.visible=false;for(const w of r.w)w.g.visible=false;}else if(!c.visible){c.visible=true;for(const w of r.w)w.g.visible=true;}
+    if(k.rocketT>0){const b=this.obj('i_rocket');if(b){b.position.set(x,y+.1,z);b.rotation.set(r.pt,vy,Math.sin(this.t*30)*.03,'YXZ');b.scale.setScalar(1.05);}r.body.visible=false;for(const w of r.w)w.g.visible=false;}else if(!r.body.visible){r.body.visible=true;for(const w of r.w)w.g.visible=true;}
     this.kfx(r,k,x,y,z,fxx,fzz,sx,sz,sp,sh,dt,vy);}
   kfx(r,k,x,y,z,fx_,fz_,sx,sz,sp,sh,dt,vy){const fx=this.fx,T0=this.t,near=r.d<60;if(!near&&r.d>140)return;const rate=n=>R()<n*dt*(near?1:.4);const Fx=Math.sin(vy),Fz=Math.cos(vy),Sx=Fz,Sz=-Fx;const w=r.mk.w,W=(sd,b)=>[x+Sx*sd*w[2]*KS*sh+Fx*w[3]*KS*sh-Fx*b,y,z+Sz*sd*w[2]*KS*sh+Fz*w[3]*KS*sh-Fz*b];
     // ドリフト： けむり＋火花（色で ためぐあいが 分かる）
