@@ -1,6 +1,6 @@
 // 弾の 形。白い 芯＋こい ふち＝どの 背景でも 見える
 import{form,ink,line,ell,al,lerp,clamp}from'./draw.js';import{G}from'./core.js';import{heart}from'./ui.js';
-export const SHOT={note:{r:9},eighth:{r:9},dust:{r:9},big:{r:22},pin:{r:7},pencil:{r:7},z:{r:9},ham:{r:16},gold:{r:9},drop:{r:7},star:{r:8},key:{r:10},rest:{r:9},cat:{r:10},heal:{r:9},letter:{r:10},page:{r:14},ribbon:{r:8},plane:{r:9},bite:{r:12},bar:{r:0},stamp:{r:34},wave:{r:8},tag:{r:9},lamp:{r:12}};
+export const SHOT={note:{r:9},eighth:{r:9},dust:{r:9},big:{r:22},pin:{r:7},pencil:{r:7},z:{r:9},ham:{r:16},gold:{r:9},drop:{r:7},star:{r:8},key:{r:10},rest:{r:9},cat:{r:10},heal:{r:9},letter:{r:10},page:{r:14},ribbon:{r:8},plane:{r:9},bite:{r:12},bar:{r:0},stamp:{r:34},wave:{r:8},tag:{r:9},lamp:{r:12},sig:{r:0},plat:{r:0},back:{r:14}};
 const K='#0d0720';const C={};
 const D={
  note(c,q){ell(c,0,0,13.5,10.5,K,-.35);ell(c,0,0,10.5,7.6,q.c||'#ffffff',-.35);c.fillStyle=K;c.fillRect(7,-28,7,29);c.fillStyle=q.c||'#fff';c.fillRect(9,-26,3,26)},
@@ -26,6 +26,11 @@ Object.assign(D,{
  ribbon(c){form(c,[[-22,-6,1],[18,-6,1],[18,6,1],[-22,6,1],[-15,0,1]],'#ff5f78',K,3.4,()=>{c.fillStyle='#b8264a';c.fillRect(-24,1,46,6)});ell(c,14,0,3,3,'#fff')},
  plane(c){form(c,[[22,0,1],[-18,-13,1],[-10,0,1],[-18,13,1]],'#fdf7ff',K,3.4,()=>{c.fillStyle='#b9b2de';c.beginPath();c.moveTo(24,0);c.lineTo(-10,0);c.lineTo(-20,14);c.fill()})},
  bite(c,q){if(q.flip)c.scale(-1,1);const o=.35+.3*Math.abs(Math.sin(G.t*14+q.y));c.beginPath();c.moveTo(0,0);c.arc(0,0,14,o,6.283-o);c.closePath();c.lineJoin='round';c.strokeStyle=K;c.lineWidth=7;c.stroke();c.fillStyle='#dfe9fb';c.fill();ell(c,1,-7,2.6,3,K)}});
+Object.assign(D,{
+ // 合図の 弾：青＝とまれ（二本線の しるし）／橙＝すすめ（矢じりの しるし）
+ sig(c,q){const[w,h]=q.rc;if(q.coffee){c.fillStyle='#f4efff';c.fillRect(-w/2,-h/2-3,w,3);c.fillStyle='#5a3020';c.fillRect(-w/2,-h/2,w,h);c.fillStyle='#8f5836';for(let i=0;i<9;i++)c.fillRect(-w/2+i*w/9+Math.sin(G.t*2+i)*8,-h/2+4+(i%3)*5,18,3);return}const k=q.q===1,col=k?'#4aa8ff':'#ff9a2e';c.fillStyle=K;c.fillRect(-w/2-3,-h/2-3,w+6,h+6);c.fillStyle=col;c.fillRect(-w/2,-h/2,w,h);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-w/2,-h/2,3,h);const L=Math.max(w,h),n=Math.max(1,L/46|0),dx=w>h?w/n:0,dy=w>h?0:h/n;c.fillStyle='#fff';for(let i=0;i<n;i++){const x=dx*(i-(n-1)/2),y=dy*(i-(n-1)/2);if(k){c.fillRect(x-6,y-8,4,16);c.fillRect(x+2,y-8,4,16)}else for(const o of[-6,1]){c.beginPath();c.moveTo(x+o,y-8);c.lineTo(x+o+7,y);c.lineTo(x+o,y+8);c.fill()}}},
+ plat(c,q){const[w,h]=q.rc;c.fillStyle=K;c.fillRect(-w/2-3,-h/2-3,w+6,h+6);c.fillStyle='#8f7bff';c.fillRect(-w/2,-h/2,w,h);c.fillStyle='#e6dcff';c.fillRect(-w/2,-h/2,w,3)},
+ back(c){const s=1+.1*Math.sin(G.t*9);c.scale(s,s);ell(c,0,0,21,21,'rgba(127,230,210,.35)');ell(c,0,0,15,15,K);ell(c,0,0,12,12,'#7fe6d2');c.fillStyle=K;c.beginPath();c.moveTo(-1,-8);c.lineTo(9,0);c.lineTo(-1,8);c.fill();c.fillRect(-8,-2.5,9,5)}});
 const inkBar=(c,w,h,fl,k,sd)=>{const W=fl===2?w:w*k,H=fl===2?h*k:h,x=fl===1?w/2-W:-w/2,y=fl===2?-h/2:-h/2;c.fillStyle='#f4efff';c.fillRect(x-3,y-3,W+6,H+6);c.fillStyle='#0c0818';c.fillRect(x,y,W,H);c.fillStyle='#2c2450';for(let i=0;i<4;i++){const u=(i+.5)/4;if(fl===2)c.fillRect(x+W*u,y,2,H*(.6+.4*((sd+i)%3)/2));else c.fillRect(x+(fl===1?W*(1-(.6+.4*((sd+i)%3)/2)):0),y+H*u,W*(.6+.4*((sd+i)%3)/2),2)}};
 export function drawShot(c,b,B){let a=clamp(b.a);const fading=b.life&&b.life-b.t<.18?(b.life-b.t)/.18:1;c.save();c.globalAlpha*=a*clamp(fading);
   if(b.k==='bar'){const[w,h]=b.rc;c.translate(b.x,b.y);if(b.t<b.tw){const f=.16+.16*Math.sin(b.t*26);c.fillStyle=`rgba(255,80,100,${f})`;c.fillRect(-w/2,-h/2,w,h);c.strokeStyle='rgba(255,120,136,.85)';c.lineWidth=2;c.setLineDash([9,7]);c.strokeRect(-w/2,-h/2,w,h)}else inkBar(c,w,h,b.fl||0,Math.min(1,(b.t-b.tw)*14+.25),Math.round(b.y));c.restore();return}

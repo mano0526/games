@@ -1,7 +1,7 @@
 // 音：曲・効果音・海は 作っておいた物（salvage-src/sound/ で作る。snd/）を 鳴らす。読みこむまで・読めない時は その場の合成（下の switch と seq）
 import { SET } from './input.js'; import { clamp, rnd } from './util.js';
 let C = null, OUT, SFX, BGM, AMB, REV, NB, PB, DUK, UW, WET; const now = () => C.currentTime; const gv = () => { try { const v = parseFloat(localStorage.getItem('gm_vol')); return v >= 0 ? v : 1; } catch { return 1; } };
-const CG = { gurgle: 1.6, rear: 1.4, v14: 1.6, v7: 1.25, v1: 1.5, v2: 1.5, bite: 1.2 }; // 埋もれやすい 合図だけ 少し 大きく（mixs.py で 測って 決めた）
+const CG = { gurgle: 1.6, rear: 1.4, v14: 2, v7: 1.25, v1: 1.5, v2: 1.5, bite: 1.2 }; // 埋もれやすい 合図だけ 少し 大きく（mixs.py で 測って 決めた）
 const SMALL = /^(step|splat|slop|splash|dive|rise|wind|hit|kill|snarl|throw|fire\d+b?)$/, CUE = /^(v(?!10$)\d+|bell|horn|hurtb|near|bite|futa|rear|gurgle|dash)$/;
 export const SND = {
   init() {
