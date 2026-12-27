@@ -1,0 +1,8 @@
+// node mgwin.js "bomb:1v3,…" 回数 ：COM同士で 勝った組・遊ぶ長さ（まん中・最小・最大）。1対3は 1人チームの 勝つ割合（目安 .35〜.55）。名前だけなら 全形式
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage();let er=0;p.on('pageerror',e=>{er++;console.log('PAGEERROR',e.message,(e.stack||'').split('\n').slice(1,3).join(' | '))});
+await p.addInitScript(()=>{window.requestAnimationFrame=f=>1});await p.goto('http://127.0.0.1:8801/party.html?np=local',{waitUntil:'load'});
+for(const q of process.argv[2].split(',')){const[k,m0]=q.split(':');for(const m of m0?[m0]:await p.evaluate(k=>MGS[k].modes,k)){const r=await p.evaluate(([k,m,N])=>{sfx=()=>{};
+ G.players=[0,1,2,3].map(i=>({i,ci:[0,3,10,13][i],human:false,dev:null,coins:10,dc:10,stars:0,items:[],node:0,color:'blue',mgCoins:0,maxCoins:10,haps:0,alpha:1,face:1}));G.cpuLv=1;const T=[],w=[0,0,0,0];let draw=0,one=0;
+ for(let n=0;n<N;n++){const gr=m==='ffa'?[[0],[1],[2],[3]]:m==='1v1'?[[0],[1]]:m==='2v2'?[[0,1],[2,3]]:[[n%4],[0,1,2,3].filter(i=>i!==n%4)];const te={mode:m,groups:gr,players:gr.flat(),colors:['#3a7fdc','#e5473c']};const g=MGS[k].create(m,te);let t=0;while(!g.done&&t<150){NOW+=1/60;g.update(1/60);t+=1/60;FX.parts.length=0;FX.floats.length=0}T.push(t);const W=g.winners();if(!W.length)draw++;else gr.forEach((q,j)=>{if(q.some(i=>W.includes(i)))w[j]++});if(W.length&&g.resultVals)g.resultVals()}
+ T.sort((a,b)=>a-b);return `${T[T.length>>1].toFixed(0)}秒（${T[0].toFixed(0)}〜${T[T.length-1].toFixed(0)}） 組ごとの勝ち ${w.map(v=>(v/N).toFixed(2)).join(' ')} 引き分け ${draw}`},[k,m,+(process.argv[3]||20)]).catch(e=>'×'+e.message);console.log(k,m,r)}}
+if(er)console.log('エラー',er);await b.close()})()
