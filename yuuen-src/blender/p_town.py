@@ -18,7 +18,7 @@ def window(g,G,x,y,w,h,fr,z=0,lit=.5,cur=None,n=(2,2),sill=True,arch=0):
 def shop(W,x,s,w,n,st):
     nm_=n
     # 店 1けん。x＝まん中、s＝+1 南がわ / -1 北がわ、w＝はば
-    g=M();G=M();q=st;h1=3.35;h=q.get('h',6.6);bc=PAL.get(q['c'],q['c']);wl=V(q.get('m','plaster'),bc,wear=q.get('w',.35));tr=V('paint',PAL.get(q['t'],q['t']),wear=.42);tr2=V('paint',PAL.get(q.get('t2','cream'),'#efe2c8'),wear=.4);D=q.get('d',8.6);R=np.random.default_rng(int(x*7+s*3+900))
+    g=M();G=M();q=st;h1=3.35;h=q.get('h',6.6);bc=PAL.get(q['c'],q['c']);wl=V(q.get('m','plaster'),bc,wear=q.get('w',.15));tr=V('paint',PAL.get(q['t'],q['t']),wear=.42);tr2=V('paint',PAL.get(q.get('t2','cream'),'#efe2c8'),wear=.4);D=q.get('d',8.6);R=np.random.default_rng(int(x*7+s*3+900))
     dw=1.15;dx=q.get('door',-w/2+1.25);wx0,wx1=(dx+dw/2+.45,w/2-.55) if dx<0 else (-w/2+.55,dx-dw/2-.45);open_=q.get('open',False)
     hs=[(wx0,wx1,1.02 if open_ else .62,2.62),(dx-dw/2,dx+dw/2,.0,2.45)]
     # 1階：板ばりの 前面
@@ -35,8 +35,8 @@ def shop(W,x,s,w,n,st):
     if not open_:
         for i in range(1,m_): g.box((a+(b-a)*i/m_,(y0+y1)/2,-.02),(.055,y1-y0,.08),tr2,.01)
         g.box(((a+b)/2,y1-.42,-.02),(b-a,.045,.07),tr2,.01);quad(G,[(a,y0,-.03),(b,y0,-.03),(b,y1,-.03),(a,y1,-.03)],(0,0,1),V('marble'))
-    iw=V('wallpaper',PAL.get(q.get('i','cream'),q.get('i','#e8d8b8')));zz=-2.4;lx,rx=-w/2+.2,w/2-.2
-    quad(g,[(lx,0,zz),(rx,0,zz),(rx,h1-.25,zz),(lx,h1-.25,zz)],(0,0,1),iw);quad(g,[(lx,0,zz),(lx,0,-.2),(lx,h1-.25,-.2),(lx,h1-.25,zz)],(1,0,0),iw);quad(g,[(rx,0,zz),(rx,0,-.2),(rx,h1-.25,-.2),(rx,h1-.25,zz)],(-1,0,0),iw);quad(g,[(lx,.02,zz),(rx,.02,zz),(rx,.02,-.2),(lx,.02,-.2)],(0,1,0),V('oak','#b89878'));quad(g,[(lx,h1-.25,zz),(rx,h1-.25,zz),(rx,h1-.25,-.2),(lx,h1-.25,-.2)],(0,-1,0),V('plaster','#d8ccb4'))
+    iw=V('planks',PAL.get(q.get('i','cream'),q.get('i','#e8d8b8')),wear=.03);zz=-2.4;lx,rx=-w/2+.2,w/2-.2
+    quad(g,[(lx,0,zz),(rx,0,zz),(rx,h1-.25,zz),(lx,h1-.25,zz)],(0,0,1),iw);quad(g,[(lx,0,zz),(lx,0,-.2),(lx,h1-.25,-.2),(lx,h1-.25,zz)],(1,0,0),iw);quad(g,[(rx,0,zz),(rx,0,-.2),(rx,h1-.25,-.2),(rx,h1-.25,zz)],(-1,0,0),iw);quad(g,[(lx,.02,zz),(rx,.02,zz),(rx,.02,-.2),(lx,.02,-.2)],(0,1,0),V('oak','#b89878'));quad(g,[(lx,h1-.25,zz),(rx,h1-.25,zz),(rx,h1-.25,-.2),(lx,h1-.25,-.2)],(0,-1,0),V('planks','#efe6d2',wear=.03))
     sh=q.get('sh') or {'pop':'s_pop','miya':'s_gift','cam':'s_cam','kissa':'s_cafe','toy':'s_toy','info':'s_info','ice':'s_ice','crepe':'s_crepe','ame':'s_ame','dog':'s_dog','ticket':'s_tick'}[nm_];k=int((rx-lx)/2.3)
     for i in range(k): X=lx+(rx-lx)*(i+.5)/k;sign(g,sh,(X,1.62,zz+.32),1.42,glow=.33,wear=0,back=V('darkwood'),th=.28);g.box((X,.45,zz+.3),(2.2,.86,.55),V('darkwood','#c0a080'),.02)
     if open_:

@@ -118,7 +118,7 @@ void main(){vec3 V=normalize(uCam-vP);float dist=length(uCam-vP);vec3 Ng=normali
 #ifdef GROUND
  s.gl=1.;{float w=uWet*smoothstep(.46,.66,texture(tNz,vP.xz*.045+.2).r+(.35-a.a)*.25);s.al*=1.-.45*w;s.ro=mix(s.ro,.07,w);s.N=normalize(mix(N,Ng,w*.9));}
 #endif
- float sh=shadow(vP,Ng);if(sg.a>0.)s.em=s.al*(uNi*.88+.17)*vC.r*2.2;vec3 c=light(s,V,sh);
+ float sh=shadow(vP,Ng);if(sg.a>0.)s.em=s.al*(uNi*.66+.27)*vC.r*2.2;vec3 c=light(s,V,sh);
 #ifdef GLASS
  float f=.04+.96*pow(1.-clamp(dot(s.N,V),0.,1.),5.);vec3 R=reflect(-V,Ng);vec4 va;vec3 vd;vol(vP,va,vd);vec3 e=env(R,.03)*mix(1.,va.a,.6);if(R.y<0.)e=mix(e,uBou*.3,smoothstep(0.,-.2,R.y));e+=spec(Ng,V,uSun,vec3(.04),.06)*uSunC*sh*.3+va.rgb*uLa*.05;float dirt=.03+.08*m3.g;o0=vec4(e*f+irr(Ng)*.02*dirt*va.a,clamp(f+dirt,0.,1.));return;
 #endif
