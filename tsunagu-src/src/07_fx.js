@@ -73,7 +73,21 @@ const Fx = {
     for (let j = 0, i = 0; j <= M; j++) for (let k = 0; k <= N; k++, i++) { const u = k / N * TAU, s = Math.sin(u), o = Math.cos(u), f = j / M * 1.06; q[i * 2] = s * f; q[i * 2 + 1] = o * f; const X = s * f * r, Z = o * f * r; p[i * 3] = X; p[i * 3 + 2] = Z; p[i * 3 + 1] = (fl ? 0 : clamp(W.h(x + X, z + Z, y + 1.2) - y, -r * f * 1.3 - .1, r * f * 1.3 + .1)) + .1; if (j < M && k < N) { const b = i + N + 1; ix.push(i, b, i + 1, i + 1, b, b + 1); } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('aP', new T.BufferAttribute(q, 2)); g.setIndex(ix); const m = new T.Mesh(g, this.ringM(c)); m.material.uniforms.R.value = r; m.position.set(x, y, z); m.renderOrder = 3; m.userData.fxq = 1; m.frustumCulled = false; this.scene.add(m); const o = { g: m, r, t, T: t, cb }; this.rings.push(o); return o; },
   // 戦いで 使う 効果の 塗り方を、始まる前の 幕の 間に 組み立てる ための 見本（はじめて たたいた 瞬間に つっかえていた）
-  junbi(g) { const p = P.pos, q = new T.Group(); for (const k in EL) { const m = new T.Mesh(this.elG(k), this.elMat(k)); m.scale.setScalar(.01); q.add(m); } q.position.set(p.x, p.y + .5, p.z); g.add(q); this.wave(p.x, p.y, p.z, .02, '#fff', .05); this.slash(p, 0, .02); const o = this.ring(p.x, p.y, p.z, .02, .05); o.g.material.uniforms.a.value = .01; },
+  // 夜・雨・月の 輪・見はりの 目・とびうつりの 印・シマモノの 影 … はじめて 出た 瞬間に 組み立てて いた 物の 見本。同じ 塗り方は 1つだけ
+  mihon(g) {
+    const p = P.pos, q = new T.Group(), had = new Set(), one = new T.Matrix4(); q.position.set(p.x, p.y + .4, p.z); q.scale.setScalar(.01); g.add(q);
+    const put = (o, m) => { const c = o.isSprite ? new T.Sprite(m) : new T.Mesh(o.geometry, m); c.frustumCulled = false; c.renderOrder = o.renderOrder || 0; c.receiveShadow = !!o.receiveShadow; q.add(c); };
+    if (!Lamp.g) Lamp.make(); put(Lamp.a.mesh, Lamp.a.mesh.material); put(Lamp.m, Lamp.m.material); { const m = Wx.mesh(); m.geometry.instanceCount = Math.min(m.geometry.instanceCount, 1); put(m, m.material); } if (Yoru.list[0]) put(Yoru.list[0].beam, Yoru.list[0].bm);
+    Kake.ring(); put(Kake.r1, Kake.r1.material); { const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3)); G.setAttribute('color', new T.Float32BufferAttribute(new Array(12).fill(0), 4)); put({ geometry: G }, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide })); }
+    // 影：葉の ゆれなど 専用の 物は 1つずつ。ふつうの 物は three.js が 影の 塗り方を 全部で 1つ 使い回し、「骨の ある・なし」が 入れかわった 時の 裏・絵で 選び直す → 骨なし・骨ありを かわるがわる 落とさせて、組み合わせを 出しきる
+    let bone; const kg = o => {
+      const m = o.material; if (o.isSkinnedMesh && !bone) bone = o; if (!o.isMesh || !o.castShadow || !m || Array.isArray(m) || !o.isInstancedMesh || !o.count) return; const d = o.customDepthMaterial, k = [d ? d.customProgramCacheKey() : '', !!o.instanceColor, m.side, !!m.map].join(); if (had.has(k)) return; had.add(k);
+      const c = new T.InstancedMesh(o.geometry, m, 1); o.getMatrixAt(0, one); one.setPosition(0, 0, 0); c.setMatrixAt(0, one); if (o.instanceColor) c.setColorAt(0, _mhc); if (d) c.customDepthMaterial = d; sh(c); };
+    const sh = c => { c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; q.add(c); };
+    const L = []; W.scene.traverse(o => L.push(o)); for (const c of g.children) if (c !== q) c.traverse(o => L.push(o)); L.forEach(kg);
+    const G1 = new T.PlaneGeometry(1, 1), wh = Art._wh && Art._wh[0]; if (bone) for (const map of wh ? [null, wh] : [null]) for (const side of [T.FrontSide, T.DoubleSide]) { const m = new T.MeshBasicMaterial({ side, map }), c = new T.SkinnedMesh(bone.geometry, m); m.colorWrite = m.depthWrite = false; sh(new T.Mesh(G1, m)); c.bind(bone.skeleton, bone.bindMatrix); sh(c); }
+  },
+  junbi(g) { this.mihon(g); const p = P.pos, q = new T.Group(); for (const k in EL) { const m = new T.Mesh(this.elG(k), this.elMat(k)); m.scale.setScalar(.01); q.add(m); } q.position.set(p.x, p.y + .5, p.z); g.add(q); this.wave(p.x, p.y, p.z, .02, '#fff', .05); this.slash(p, 0, .02); const o = this.ring(p.x, p.y, p.z, .02, .05); o.g.material.uniforms.a.value = .01; },
   wave(x, y, z, r, c = '#fff', t = .35) { const m = new T.Mesh(this.waveG, this.waveM(c)); m.position.set(x, y + .25, z); this.lean(m, x, y, z); this.scene.add(m); this.temp.push({ m, l: 0, L: t, f(m, k) { m.scale.setScalar(.2 + r * (1 - Math.pow(1 - k, 3))); m.material.opacity = 1 - k; } }); },
   slash(pos, yaw, r, c = '#fff', tilt = 0) { const g = new T.RingGeometry(r * .5, r, 20, 1, 0, 2.3); const m = new T.Mesh(g, this.slashM(c, r)); m.position.copy(pos); m.position.y += .95; m.rotation.order = 'YXZ'; m.rotation.set(-Math.PI / 2 + tilt, yaw, 0); m.rotation.z = -2.75; this.scene.add(m); this.temp.push({ m, l: 0, L: .16, own: 1, f(m, k) { m.material.opacity = (1 - k) * .85; m.scale.setScalar(.85 + k * .3); } }); },
   shot(o) { const m = new T.Mesh(this.elG(o.el), this.elMat(o.el)); m.scale.setScalar(o.r || .22); m.position.copy(o.pos); this.scene.add(m); o.m = m; o.life = o.life || 2.2; this.shots.push(o); return o; },
@@ -105,3 +119,5 @@ const Fx = {
   hide(i) { this.o.position.set(0, -99, 0); this.o.scale.setScalar(.0001); this.o.updateMatrix(); this.im.setMatrixAt(i, this.o.matrix); this.imL.setMatrixAt(i, _m0); },
   clear() { this.shots.forEach(s => this.scene.remove(s.m)); this.shots = []; this.rings.forEach(r => { this.scene.remove(r.g); r.g.geometry.dispose(); r.g.material.dispose(); }); this.rings = []; }
 };
+
+const _mhc = new T.Color(1, 1, 1);
