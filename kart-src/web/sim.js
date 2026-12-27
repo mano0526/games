@@ -472,9 +472,9 @@ function stepRace(dt){race.flash=Math.max(0,race.flash-dt);if(race.blast){race.b
   if(race.phase==='race'){kartCollisions();orbs(dt);pickups();slipstream(dt);stepHaz(dt);
     if(race.cfg.mode==='ta'){const k=race.karts[0];if(!k.finished)while(race.rec.length/4*.05<=race.t)race.rec.push(Math.round(k.x*10)/10,Math.round(k.y*10)/10,Math.round(k.z*10)/10,Math.round(k.visYaw*100)/100);}}
   computeRanks();
-  if(race.battle){if(race.phase==='race'){const alive=race.karts.filter(k=>!k.out);if(alive.length<=1||race.t>=race.timeLimit||race.humans.every(h=>h.out)){race.endT+=dt;if(race.endT>3)H.end();}}}
+  if(race.battle){if(!race.net&&race.phase==='race'){const alive=race.karts.filter(k=>!k.out);if(alive.length<=1||race.t>=race.timeLimit||race.humans.every(h=>h.out)){race.endT+=dt;if(race.endT>3)H.end();}}}
   else if(!race.net&&race.phase==='race'&&race.humans.every(h=>h.finished)){race.endT+=dt;if(race.endT>4.5)H.end();}
-  if(race.t>900)H.end();}
+  if(!race.net&&race.t>900)H.end();}
 
 function stepObs(dt){const tr=race.track;const T=race.phase==='race'?race.t:0;for(const o of tr.obs){const s=tr.S[o.i];const ph=T*Math.PI*2/o.per+o.ph;const lat=Math.sin(ph)*o.amp*s.w;
     o.x=s.x+s.nx*lat;o.z=s.z+s.nz*lat;o.yaw=s.yaw;o.y=s.y+(o.type==='fire'?.8+6*Math.abs(Math.sin(ph*2)):0);o.spin=ph*3;

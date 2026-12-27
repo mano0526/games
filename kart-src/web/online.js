@@ -9,7 +9,7 @@ export function pack(k){const f=(k.grounded?F.gr:0)|(k.drift===2?F.dr:0)|(k.ddir
 const okRow=d=>Array.isArray(d)&&typeof d[0]==='string'&&d[0].length<24&&d.slice(1,16).every(Number.isFinite);
 const okL=L=>(Array.isArray(L)?L.slice(0,4):[]).map(p=>({char:int(p&&p.char,0,CHARS.length-1),frame:int(p&&p.frame,0,1e6)}));
 export class Online{
-  constructor(u){this.u=u;this.net=new Net({msg:(p,m)=>this.got(p,m),join:()=>{},left:(p,w)=>this.left(p,w),end:w=>this.over(w)});this.R=null;this.me={L:[{char:0,frame:0}],n:'プレイヤー'};this.vo=new Voice({me:()=>this.net.me,sig:(id,d)=>this.sig(id,d),where:id=>this.where(id),ear:()=>this.ear()});this.ra=null;addEventListener('pagehide',()=>this.net.leave());}
+  constructor(u){this.u=u;this.net=new Net({msg:(p,m)=>this.got(p,m),join:()=>{},left:(p,w)=>this.left(p,w),end:w=>this.over(w)});this.net.slack=()=>this.ra&&(!this.ra.at||this.now()<this.ra.at+5000);this.R=null;this.me={L:[{char:0,frame:0}],n:'プレイヤー'};this.vo=new Voice({me:()=>this.net.me,sig:(id,d)=>this.sig(id,d),where:id=>this.where(id),ear:()=>this.ear()});this.ra=null;addEventListener('pagehide',()=>this.net.leave());}
   get on(){return!!this.R;}get host(){return!!this.net.host;}get code(){return this.net.code;}get pid(){return this.net.me;}
   now(){return this.net.db.now();}
   humans(R=this.R){return Object.values(R.P).reduce((a,p)=>a+p.L.length,0);}
@@ -43,7 +43,7 @@ export class Online{
   // ---- レースを 始める（部屋主）
   startRace(next){const R=this.R,s=R.set,cup=s.mode>0&&s.mode<=CUPS.length?CUPS[s.mode-1]:null,bat=s.mode>CUPS.length;let gp=null;if(cup)gp=next&&R.race&&R.race.gp?{i:R.race.gp.i+1,pts:R.gp||{}}:{i:0,pts:{}};if(!next)R.gp=null;
     const hs=[];for(const[pid,p]of Object.entries(R.P).sort((a,b)=>a[1].t-b[1].t))p.L.forEach((q,i)=>hs.push({rid:pid+(i?'~'+i:''),char:q.char,frame:q.frame,n:p.n+(p.L.length>1?' '+(i+1):'')}));
-    let cp=[];const want=Math.max(0,Math.min(bat?8:12,s.cpu?s.n:0)-hs.length);if(gp&&gp.i>0)cp=R.race.grid.filter(g=>g.rid[0]==='-').slice(0,Math.max(0,12-hs.length));else{const us=new Set(hs.map(h=>h.char));cp=this.u.cpu(want,us).map((c,i)=>({rid:'-c'+i,char:c.char,frame:c.frame}));}
+    let cp=[];const want=Math.max(0,Math.min(12,s.cpu?s.n:0)-hs.length);if(gp&&gp.i>0)cp=R.race.grid.filter(g=>g.rid[0]==='-').slice(0,Math.max(0,12-hs.length));else{const us=new Set(hs.map(h=>h.char));cp=this.u.cpu(want,us).map((c,i)=>({rid:'-c'+i,char:c.char,frame:c.frame}));}
     let grid=[...cp,...hs];if(gp&&gp.i>0)grid.sort((a,b)=>(gp.pts[b.rid]||0)-(gp.pts[a.rid]||0));else if(!gp)grid=[...cp,...hs.sort((a,b)=>this.ptOf(b.rid)-this.ptOf(a.rid))];
     R.race={id:Math.random().toString(36).slice(2,9),battle:bat,course:cup?cup.courses[gp.i]:s.course,arena:s.arena,cc:s.cc,cpuLv:Math.max(0,s.cpu-1),grid,gp};R.st='race';for(const p of Object.values(R.P))p.ok=false;R.P[this.pid].ok=true;this.share();this.begin(R.race);}
   ptOf(rid){const p=this.R.P[rid.split('~')[0]];return p?p.pts:0;}
@@ -60,12 +60,12 @@ export class Online{
     if(r.phase==='race')r.t=Math.max(r.t,(now-ra.at)/1000);// タイムと 仕掛けは 全員 同じ 時計
     const rt=now-clamp(ra.dl+75,110,450);for(const k of r.karts)if(k.remote)this.put(k,ra.buf[k.rid],rt,dt);
     if(this.host&&r.phase==='race'){const H=r.karts.filter(k=>k.human||k.netHuman);let done;if(r.battle){const al=r.karts.filter(k=>!k.out);done=al.length<=1||r.t>=r.timeLimit||H.every(k=>k.out);}else{if(!ra.first&&H.some(k=>k.finished))ra.first=r.t;done=H.every(k=>k.finished)||ra.first&&r.t>ra.first+30;}
-      if(done){ra.endT+=dt;if(ra.endT>(r.battle?3:4)){S.computeRanks();const O=r.order.map(k=>[k.rid,k.finished?k.ftime:0,k.out?1:0,k.balloons||0]);this.net.send(null,['end',ra.id,O]);this.end(O);}}}}
+      if(done){ra.endT+=dt;if(ra.endT>(r.battle?3:4)){S.computeRanks();let pt=0;const O=r.order.map(k=>[k.rid,pt=r.battle?0:k.finished?k.ftime:Math.max(pt+.12,r.t+Math.max(.3,(3*r.track.N-k.prog)*S.STEP/27)),k.out?1:0,k.balloons||0]);this.net.send(null,['end',ra.id,O]);this.end(O);}}}}
   put(k,B,rt,dt){if(!B||!B.length)return;let a=B[0],b=B[B.length-1],ex=0;if(rt>b.t){ex=Math.min(.3,(rt-b.t)/1000);a=b;}else for(let i=B.length-2;i>=0;i--)if(B[i].t<=rt){a=B[i];b=B[i+1];break;}
     const u=b.t>a.t?clamp((rt-a.t)/(b.t-a.t),0,1):1,A=a.d,D=b.d,yaw=A[4]+S.angDiff(A[4],D[4])*u,f=D[8],r=S.race,N=r.track.N,jump=Math.hypot(D[1]-A[1],D[3]-A[3])>14;const uu=jump?1:u;
     k.x=lerp(A[1],D[1],uu)+Math.sin(yaw)*D[5]*ex;k.y=lerp(A[2],D[2],uu);k.z=lerp(A[3],D[3],uu)+Math.cos(yaw)*D[5]*ex;k.visYaw=k.yaw=yaw;k.speed=D[5];k.prog=lerp(A[6],D[6],u);k.idx=((Math.round(D[6])%N)+N)%N;k.lapMax=k.lap=D[7];
     k.grounded=!!(f&F.gr);k.drift=f&F.dr?2:0;k.ddir=f&F.dl?-1:1;k.boostT=f&F.bo?.1:0;k.starT=f&F.st?.1:0;k.shrinkT=f&F.sh?.1:0;const sp=f&F.sp?.1:0;if(sp&&!(k.spinT>0))k.hitT=.4;else k.hitT=Math.max(0,(k.hitT||0)-dt);k.spinT=sp;k.rocketT=f&F.ro?.1:0;k.trick=!!(f&F.tr);k.trickT=D[14];k.respawnT=f&F.rs?.1:0;k.falling=!!(f&F.fa);k.gl=f&F.gl?1:0;k.inWater=!!(f&F.wa);k.squashT=f&F.sq?.1:0;k.offroad=!!(f&F.off);
-    if(f&F.fi&&!k.finished){k.finished=true;k.ftime=D[9];}if(f&F.ou&&!k.out){k.out=true;k.outT=r.t;}k.coins=D[10];const bi=D[11];if(bi>=0&&r.track.br){k.br=r.track.br;k.bi=clamp(bi,0,k.br.N-1);}else k.br=null;k.spinA=D[12];k.mt=D[13];k.steerSm=D[15];
+    if(f&F.fi&&!k.finished){k.finished=true;k.ftime=D[9];}if(f&F.ou&&!k.out){k.out=true;k.outT=r.t;for(const h of r.humans)if(!h.out){h.msg=(k.netName||k.ch.name)+' 脱落！';h.msgT=1.6;}}k.coins=D[10];const bi=D[11];if(bi>=0&&r.track.br){k.br=r.track.br;k.bi=clamp(bi,0,k.br.N-1);}else k.br=null;k.spinA=D[12];k.mt=D[13];k.steerSm=D[15];
     const h=IT[D[16]];k.holding=!!(f&F.ho&&h);k.item=k.holding?h:null;const o=D[17];if(Array.isArray(o)&&S.ITEMS[o[0]]){k.orb=k.orb||{};k.orb.ty=o[0];k.orb.n=int(o[1],1,5,1);}else k.orb=null;if(r.battle)k.balloons=int(D[18],0,9);
     k._p[0]=k.x;k._p[1]=k.y;k._p[2]=k.z;k._p[3]=k.visYaw;k._p[4]=k.yaw;}
   // ---- できごと
