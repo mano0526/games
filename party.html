@@ -50,7 +50,7 @@ canvas:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <script src="netdb.js"></script>
 <script src="party/voice.js?v=5"></script>
 <script src="netplay.js?v=2" data-game="party" data-fps="30" data-canvas="#gl,#cv"></script>
-<script src="party/g3d.js?v=7"></script>
+<script src="party/g3d.js?v=9"></script>
 <script>
 'use strict';
 /* ================= 基本 ================= */
@@ -376,7 +376,7 @@ const BOARDS=[
   J:[960,175],M:[810,985],bc:[[950,330],[905,520],[880,740]],
   LP:'BBBRBBHBBIBBXBBBRBBHBCBBBIBBBRBBHBBDBBPBBIBBBRBBHBCBB',BP:'RBBHBBPBBCBR',
   sc:[.13,.40,.55,.82,.93],shops:[.29,.76],spec:'volcano',specPts:[[255,640]],specBranch:[2]},
- {id:'park',name:'にじいろ遊園地',sub:'3ターンごとに 昼と夜が 入れかわる 遊園地',bg:'#e8d9bf',gate:'ジェットパス',gateShort:'ジェット',
+ {id:'park',name:'にじいろ遊園地',sub:'3ターンごとに 昼と夜が 入れかわる 遊園地',bg:'#e8d9bf',gate:'ジェットパス',gateShort:'ジェット',v3:1,
   wp:[[300,260],[700,190],[1150,210],[1550,290],[1620,560],[1500,900],[1100,980],[700,960],[330,880],[210,560]],
   J:[700,192],M:[1500,900],bc:[[850,400],[1050,560],[1300,760]],
   LP:'BBBRBBHBBIBBBXBBRBBHBCBBBKBBIBBRBBDBBHBBPBBBIBBRBBB',BP:'HBRBBCBHBRB',
@@ -386,12 +386,12 @@ const BOARDS=[
   J:[265,860],M:[1540,400],bc:[[600,720],[900,580],[1220,470]],
   LP:'BBBRBBHBBIBBBXBBRBBHBBCBBBIBBRBBDBBHBBPBBBIBBRBBBH',BP:'BRBBHBRBBCBRB',
   sc:[.14,.34,.52,.70,.88],shops:[.24,.80],spec:'avalanche',specPts:[[960,150],[640,225]],specBranch:[]},
- {id:'desert',name:'すなじまピラミッド',sub:'りゅうさに しずみ、すなあらしで スターが にげる さばく',bg:'#efd29a',gate:'ピラミッドの中',gateShort:'ピラミッド',
+ {id:'desert',name:'すなじまピラミッド',sub:'りゅうさに しずみ、すなあらしで スターが にげる さばく',bg:'#efd29a',gate:'ピラミッドの中',gateShort:'ピラミッド',v3:1,
   wp:[[260,300],[560,200],[920,240],[1260,190],[1580,300],[1640,600],[1520,900],[1180,1000],[820,930],[480,1000],[230,820],[180,560]],
   J:[920,240],M:[820,930],bc:[[930,420],[900,620],[860,780]],
   LP:'BBRBBHBBIBBQBBBRBBHBCBBBIBBQBBRBBDBBPBBXBIBBBRBBHBQCBB',BP:'RBBHBCBRBBB',
   sc:[.12,.32,.50,.68,.88],shops:[.22,.70],spec:'quicksand',specPts:[[1600,450],[480,1000],[200,700]],specBranch:[]},
- {id:'sky',name:'くもの上の にじ島',sub:'にじの はしが 1ターンおきに かかる 空の島',bg:'#9fd3f7',gate:'にじの はし',gateShort:'にじ',
+ {id:'sky',name:'くもの上の にじ島',sub:'にじの はしが 1ターンおきに かかる 空の島',bg:'#9fd3f7',gate:'にじの はし',gateShort:'にじ',v3:1,
   wp:[[300,250],[680,170],[1100,200],[1500,260],[1640,520],[1560,860],[1220,1010],[840,1000],[460,930],[220,700],[200,450]],
   J:[680,172],M:[1220,1010],bc:[[820,400],[960,600],[1100,800]],
   LP:'BBBRBBHBBIBBWBBBRBBHBCBBBIBBRBBWBBDBBPBBXBIBBBRBBHBBCB',BP:'BRBBCBBRBBH',
@@ -857,7 +857,7 @@ async function boardMain(gid,resume){
  await say('青マスは +3コイン、赤マスは -3コイン。 ほかにも いろんなマスが あるよ。 まずは じゅんばんを きめよう！');
  await orderRoll();if(gid!==GAMEID)return;
  await say(`じゅんばんは ${G.order.map(i=>pname(P(i))).join(' → ')} に きまり！`);
- G.starNode=pick(BOARD.starCands.filter(i=>stepsBetween(0,i)>6));
+ {const f=BOARD.starCands.filter(i=>{const d=stepsBetween(0,i);return d>6&&d<=20});G.starNode=pick(f.length?f:BOARD.starCands.filter(i=>stepsBetween(0,i)>6))}
  const sn=NODE(G.starNode);await panTo(sn.x,sn.y,1);sfx('star');await say('さいしょの スターは ここだ！ 先に たどりついて 買っちゃおう！');
  await boardIntro();}
  let skipHook=!!resume;
@@ -1089,7 +1089,9 @@ async function chooseDirection(p,node){const opts=nextOf(node).slice();G.junc={n
  if(isToll(node.id,r)){changeCoins(p,-TOLL);STATS.toll++;await say(`${BD.gate}に 通行料 ${TOLL}コインを はらった！`,{owner:p.i})}
  return r}
 async function passEvent(p,n){if(n.id===G.starNode)await starEvent(p);else if(n.type==='shop')await shopEvent(p)}
-async function moveStar(p){const old=G.starNode;const cands=BOARD.starCands.filter(i=>i!==old&&!G.players.some(q=>q.node===i));G.starNode=pick(cands.length?cands:BOARD.starCands.filter(i=>i!==old));
+// スターの 場所：だれか 1人から 5〜15マス（遠すぎると だれも 買えない 時間が つづく）。さいごの 5ターンは 下の順位の 人に 近い所が 出やすい
+function pickStar(cs){const last=G.turn>G.maxTurns-5,sc=q=>q.stars*1000+q.coins,ord=[...G.players].sort((a,b)=>sc(b)-sc(a)),W=cs.map(i=>{const D=ord.map(q=>stepsBetween(q.node,i)),d=Math.min(...D);if(d<5)return .15;if(d>15)return .1;return last&&D.indexOf(d)>=2?2.2:1});let t=Math.random()*W.reduce((a,b)=>a+b,0);for(let k=0;k<cs.length;k++){t-=W[k];if(t<=0)return cs[k]}return cs[cs.length-1]}
+async function moveStar(p){const old=G.starNode;const cands=BOARD.starCands.filter(i=>i!==old&&!G.players.some(q=>q.node===i));G.starNode=pickStar(cands.length?cands:BOARD.starCands.filter(i=>i!==old));
  const n=NODE(G.starNode),o=old>=0?NODE(old):null;
  if(o){// 古い場所から 新しい場所へ スターが 飛んでいく（カメラも ついていく）
   const f={x:o.x,y:o.y-26,t:0};G.starFly=f;await panTo(o.x,o.y,.85,.5);sfx('star');const D=1.5,dist=Math.hypot(n.x-o.x,n.y-o.y);
@@ -3243,7 +3245,7 @@ function step(dt){NOW+=dt;Input.poll(dt);if(scene===SETUP)THUMB.tick();
  else{FFON=isFF();const n=FFON?3:1;if(scene===BOARDSCENE&&window.comRate){talkTick(dt);if(!FFON)dt=Math.min(.09,dt*comRate())}for(let k=0;k<n;k++){if(k>0)Input.clearEdges();tickAsync(dt);scene.update(dt);updateUI(dt);updateFx(dt)}}
  FADE+=clamp(FADET-FADE,-FADES*dt,FADES*dt);BGM.tick();
  Input.end()}
-function render(){ctx.setTransform(SC*DPR,0,0,SC*DPR,0,0);ctx.clearRect(0,0,W,H);scene.draw(ctx);if(window.voiceDraw)voiceDraw(ctx);if(paused)drawPause(ctx);if(FADE>0){ctx.fillStyle=`rgba(12,10,28,${FADE})`;ctx.fillRect(0,0,W,H)}}
+function render(){{const h=scene===MGPICK;if(h!==render.h){render.h=h;document.querySelectorAll('.tb').forEach(b=>b.style.visibility=h?'hidden':'')}}ctx.setTransform(SC*DPR,0,0,SC*DPR,0,0);ctx.clearRect(0,0,W,H);scene.draw(ctx);if(window.voiceDraw)voiceDraw(ctx);if(paused)drawPause(ctx);if(FADE>0){ctx.fillStyle=`rgba(12,10,28,${FADE})`;ctx.fillRect(0,0,W,H)}}
 let LAST=performance.now();
 function frame(ts){const dt=Math.min(.05,Math.max(0,(ts-LAST)/1000));LAST=ts;try{step(dt);mgHud();render();if(window.G3&&G3.ok)G3.end(dt)}catch(e){console.error(e)}requestAnimationFrame(frame)}
 buildBoard();renderBoardBG();resize();scene=TITLE;BGM.play('board');SAVE_INFO=loadSave();TITLE.sel=0;
@@ -3255,7 +3257,7 @@ window.__kk={step,render(){mgHud();render();if(window.G3&&G3.ok)G3.end(1/60)},st
 requestAnimationFrame(frame);
 </script>
 <script src="party/mg.js?v=5"></script>
-<script src="party/view.js?v=6"></script>
+<script src="party/view.js?v=8"></script>
 <script src="party/boards.js?v=6"></script>
 <script src="party/talk.js?v=5"></script>
 <script src="party/audio.js?v=5"></script>
