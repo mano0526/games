@@ -25,18 +25,20 @@ def put(a):o=sum(len(x) for x in bin_);y=a.tobytes();y+=b'\0'*(-len(y)%4);bin_.a
 def q16(z):return np.clip((z+10)/60*65535,0,65535).astype('uint16')
 M['t']=put(q16(gt))
 # 物：ますに 切って つめる
-TS=128 if q=='hi' else 64 if q=='mid' else 32;G=2 if q!='lo' else 1;C=16  # 1ます＝16×16の あみ
+TS=dict(hi=128,hq=96,mid=64,lo=32)[q];G=2 if q!='lo' else 1;C=16  # 1ます＝16×16の あみ
 tiles=[];PW=w//TS;PH_=-(-h//TS)
 for li,l in enumerate(('P0','P1','P2','P3')):
     if not os.path.exists(f'{src}_{l}.exr'):continue
     p=rd(f'{src}_{l}.exr');al=p['rgba'][...,3];c=p['rgba'][...,:3]/np.maximum(al,1e-4)[...,None];sol=al>.35;Z=world(np.minimum(p['z'],400),h,w)
-    ix=ND.distance_transform_edt(~sol,return_distances=False,return_indices=True);c=np.where(sol[...,None],c,c[ix[0],ix[1]]);Z=Z[ix[0],ix[1]];c=expo(c);im=np.dstack([np.clip(c,0,1),np.clip(al,0,1)]);im=(im*255+.5).astype('uint8');im=np.pad(im,((G,TS+G),(G,TS+G),(0,0)),mode='edge');Zp=np.pad(Z,((0,TS+1),(0,TS+1)),mode='edge');Zp=ND.median_filter(Zp,5 if q!='lo' else 3)
+    ix=ND.distance_transform_edt(~sol,return_distances=False,return_indices=True);c=np.where(sol[...,None],c,c[ix[0],ix[1]])
+    # 奥行き：ふちの点は うしろの物の値が まざる（輪かくが 横に さける）ので、1〜3点 内がわの値で うめる
+    e_=dict(hi=3,hq=3,mid=2,lo=1)[q];er=ND.binary_erosion(al>.97,iterations=e_);zs_=er|(sol&~ND.binary_dilation(er,iterations=e_*2+1));iz=ND.distance_transform_edt(~zs_,return_distances=False,return_indices=True);Z=Z[iz[0],iz[1]];c=expo(c);im=np.dstack([np.clip(c,0,1),np.clip(al,0,1)]);im=(im*255+.5).astype('uint8');im=np.pad(im,((G,TS+G),(G,TS+G),(0,0)),mode='edge');Zp=np.pad(Z,((0,TS+1),(0,TS+1)),mode='edge');Zp=ND.median_filter(Zp,5 if q!='lo' else 3)
     for j in range(PH_):
         for i in range(PW):
             y,x=j*TS,i*TS
             if al[y:y+TS,x:x+TS].max()<.02:continue
             tiles.append((li,i,j,im[y:y+TS+2*G,x:x+TS+2*G],Zp[y:y+TS+1:TS//C,x:x+TS+1:TS//C]))
-n=len(tiles);P=TS+2*G;cols=int(np.ceil(np.sqrt(n)));cols=min(cols,4096//P if q!='hi' else 8192//P);rows=-(-n//cols);AT=np.zeros((rows*P,cols*P,4),'uint8');tb=np.zeros((n,4),'uint16');zs=np.zeros((n,C+1,C+1),'uint16')
+n=len(tiles);P=TS+2*G;cols=int(np.ceil(np.sqrt(n)));cols=min(cols,(8192 if q in('hi','hq') else 4096)//P);rows=-(-n//cols);AT=np.zeros((rows*P,cols*P,4),'uint8');tb=np.zeros((n,4),'uint16');zs=np.zeros((n,C+1,C+1),'uint16')
 for k,(li,i,j,im,z) in enumerate(tiles):AT[k//cols*P:k//cols*P+P,k%cols*P:k%cols*P+P]=im;tb[k]=(i,j,li,k);zs[k]=q16(z)
 A=Image.fromarray(AT);A.save(f'{out}/p.webp',quality=QL,method=5,alpha_quality=90);A.resize((A.width//2,A.height//2),Image.BOX).save(f'{out}/p2.webp',quality=88,method=5,alpha_quality=90)
 M.update(ts=TS,g=G,c=C,aw=A.width,ah=A.height,cols=cols,n=n,tb=put(tb),zs=put(zs));M.update(json.load(open(f'{S}/w/{b}_h.json')))

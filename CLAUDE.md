@@ -225,6 +225,19 @@
 - 便利関数: mkActor/moveActor/separate/drawActor/drawFloor/dodgeDir/seek/mgIn/mgPickWin/aliveWin/drawMGTop（vals に null を入れると表示しない）。
 - テスト: `SETUP.fo.g=MG_ORDER.indexOf(key);SETUP.fo.m=modeIndex;startFree()` を全員COMで最後まで回し、scene.phase が result になるか・pageerror がないか確認。
 
+## パーティ 立体の盤面・音・記録・声（2026-12-26〜）
+- 依頼：「今の盤面と操作を土台に AAA級の 見た目へ」。Unreal は使えない＝「Unreal製」と書かない。商標の名前を 画面に出さない。
+- 画面は 2枚重ね：うしろ `#gl`（three.js の 立体）＋前 `#cv`（文字と札）。立体が使えない時は 前からの 2D で動く。party/ の js は party.html の あとに読み、同じ名前の関数を 差しかえる（const は window に付かない）。直したら `?v=` を上げる。
+- party/：g3d.js（作った結果。ソース party-src/web、`bash party-src/build.sh node_modulesの場所`）・view.js（盤面と札）・boards.js（みなと `sea`・うちゅう `space` の 定義と 仕掛け `SPEV`）・mg.js（ミニゲームの絵）・ui.js・scr.js（画面）・talk.js（台詞と反応）・audio.js（曲 `PA_BD`＝ボード→曲）・rec.js（記録と段位 `kk_rec`）・voice.js（声。部屋主が 全員分を 位置つきで まぜる。netplay.js と つながる）。
+- **盤面の絵**：Blender の 平行投影（50度）を 地面 T と 物 P0〜P3 に分けて 描き、奥行きつきの形に 貼る。`BOARDS` の `v3:1` が 立体。
+  - 手順：`node party-src/blender/nodes.js 作業場所/w/n`（マスの場所。**ボードの形を 変えたら 必ず**）→ `S=作業場所 PH=PolyHaven素材 Q=lo python3 board_名前.py`（試し 約4分）→ `Q=hq`（4608幅、1つ 1時間前後）→ `python3 pack.py 名前 hq party/b/名前` → board.js の `Board3.v` を上げて build。
+  - 共通の部品は base.py（`land`・`discs`・`edges`・`spread`・`planks`・`snowcap`・`clear`＝マスを かくさないか・`KEEP`）、建物と木は kit.py・palm.py。お城だけ board_castle.py が 自前。
+  - 水の かわり：`finish(sky=1)`＝星空と銀河、2＝雲の海（board.js の `SPACE`）。火口 `crater`・灯台 `lh`・風車 `mill`・ふる物 `pet`／`petn`。
+  - 背の高い物（ヤシなど）は 葉の広さも `clear(x,y,高さ,はば)` に入れる（マスが 隠れた）。輪かくが 横に さける時は pack.py の 奥行きの うめ方。
+- 新しい仕掛け：みなと＝船マス（ほかの港へ。★に近い港は 8コイン）・南の浜の青マスは 大漁 +6 だが 大波で −8（落とした分は 引いた人へ）。うちゅう＝ワープ穴・3ターンごとに 無重力（サイコロ +1こ）・りゅうせいぐん（1位に いんせき）。
+- 音：party-src/sound（songs.py・sfx.py・check.py。VSCO 2 CE）→ party/s/。
+- 試験の時は 先に `await G3.board(BD.id)` を待つ（待たずに 時間だけ進めると「とまった」と 出る）。声・3Dの オンラインは 同じ機械の中だけで 確認。未確認：本物のGPUの速さ、離れた回線、実機、耳で聞いた音。
+
 ## block（マイクラ風、2026-11-18〜）
 - 題名は小文字の「block」（ユーザー指定）。もとは Claude の公開ページで作った「カクカク開拓記」。Claude のページ版（1人用だけ。外と通信できない決まりのため）は https://claude.ai/artifact/XdFvApVstmQQfyE8hYy9tm で、同じソースから作る。
 - **作り方**：`cd block-src && python3 build.py` → `dist/block.html`（この置き場用。Firebase の SDK と netdb.js を読みこむ）／`dist/kakukaku.html`（Claude のページ用）／`dist/test.html`・`dist/test_mp.html`（テスト用）。できた `dist/block.html` を置き場の直下の `block.html` にコピーして push。`dist/` は置き場に入れない。
