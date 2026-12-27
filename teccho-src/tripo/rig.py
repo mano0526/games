@@ -134,10 +134,10 @@ for s,(C_,gt,f,JF,near,t) in HW.items():
     for n in range(2,6): i=pal[wh==n-2]; chain(VU[i],n,i,.010)
     for n,q in enumerate(C_,2): chain(VU[q],n,q,.010)
     th=np.where(gt<.082*f)[0]; o_=X[th].copy(); chain(VU[th],1,th,.004); m_=(1-sm_(.058*f,.082*f,gt[th]))[:,None]; X[th]=X[th]*m_+o_*(1-m_)
-    hd=near&(t>.0); e_=EU[hd[EU].all(1)]
+    near_=(np.linalg.norm(VU-J['h'+s]-np.outer(t,nz(J['m'+s]-J['h'+s])),axis=1)<.12)&(t>-.035); hd=near&(t>.0); e_=EU[hd[EU].all(1)]
     for _ in range(2):
         A_=np.zeros_like(X); c=np.zeros(nU); np.add.at(A_,e_[:,0],X[e_[:,1]]); np.add.at(A_,e_[:,1],X[e_[:,0]]); np.add.at(c,e_[:,0],1); np.add.at(c,e_[:,1],1); X=np.where((c>0)[:,None],X*.55+.45*A_/np.maximum(c,1)[:,None],X)
-    k=(near*sm_(-.005,.022,t))[:,None]; WU=WU*(1-k)+X*k
+    k=(near_*sm_(-.030,.030,t))[:,None]; WU=WU*(1-k)+X*k
 W=WU[inv]
 if os.path.exists(OUT+'_rb.json'):
     rb=json.load(open(OUT+'_rb.json')); t0=np.array(rb['i']); nm=rb['n']
