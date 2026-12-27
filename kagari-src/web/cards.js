@@ -101,6 +101,7 @@ add('igusa',[
  ['ig_kaburi','灰かぶり',2,'p',1,'n',[['m','pExA',[3,5]]]],
  ['ig_futatsu','二つ篝',3,'p',1,'n',[['m','pKube',1],['emb',[1,2]]]],
  ['ig_kabau','かばい手',1,'s',1,'f',[['bf',[8,11]]],{co:1}],
+ ['ig_tsuyu','露払い',1,'a',1,'e',[['a',[7,10]],['s','vuln',1],['ba',[3,4]]],{co:1}],
  ['ig_yobi','呼び火',2,'s',1,'f',[['mf','twice',1],['mf','str',[0,1]]],{co:1}],
 ]);
 add('shikimi',[
@@ -143,6 +144,7 @@ add('shikimi',[
  ['sk_doen','毒炎',3,'a',2,'all',[['a',[12,16]],['s','poi',[4,6]]]],
  ['sk_yume','夢見薬',3,'s',[2,1],'n',[['m','ghost',1]],{ex:1}],
  ['sk_kubari','薬くばり',1,'s',1,'f',[['bf',[5,7]],['mf','regen',[2,3]]],{co:1}],
+ ['sk_wakebin','分け瓶',2,'s',1,'n',[['vial',[1,2]],['da',1]],{co:1}],
  ['sk_teate','手当て',2,'s',1,'n',[['ha',[5,8]]],{ex:1,co:1}],
 ]);
 add('vi',[
@@ -191,6 +193,7 @@ add('tobari',[
  ['tb_kiri','切り札',3,'a',2,'e',[['a',[6,8],4]],{ret:[0,1]}],
  ['tb_utsushi','影写し',3,'s',1,'n',[['m','twiceS',[2,3]]],{ex:1}],
  ['tb_watasu','札を回す',1,'s',0,'f',[['df',[2,3]]],{co:1}],
+ ['tb_senaka','背中合わせ',1,'a',1,'e',[['a',[6,9]],['da',1]],{co:1}],
  ['tb_ainote','合いの手',2,'s',1,'f',[['ef',[2,3]]],{co:1,ex:1}],
 ]);
 add('iwane',[
@@ -232,6 +235,7 @@ add('iwane',[
  ['iw_ikinone','息の根',3,'a',2,'e',[['a',[13,16]],['if',{k:'kill'},[['mhp',[3,4]]]]],{ex:1}],
  ['iw_inga','因果の門',3,'p',2,'n',[['m','thorn',[4,6]]]],
  ['iw_enjin','円陣',1,'s',1,'n',[['ba',[6,8]]],{co:1}],
+ ['iw_gouhou','号砲',2,'a',2,'all',[['a',[10,14]],['ba',[6,8]]],{co:1}],
  ['iw_kabau','身がわり',2,'s',2,'n',[['b',[15,20]],['taunt']],{co:1}],
 ]);
 add('mu',[
@@ -254,6 +258,7 @@ add('mu',[
  ['mu_tama','魂しずめ',3,'a',1,'all',[['a',{k:'kub',m:[3,4],b:6}]]],
  ['mu_koe','声かけ',2,'s',0,'n',[['da',[1,2]]],{co:1,ex:1}],
  ['mu_kata','肩を貸す',2,'s',1,'n',[['ba',[7,10]]],{co:1}],
+ ['mu_noroshi','狼煙',3,'s',[1,0],'n',[['ea',1]],{co:1,ex:1}],
  ['mu_ikki','一気呵成',3,'s',1,'n',[['ma','str',[1,2]]],{co:1,ex:1}],
 ]);
 add('x',[
@@ -271,6 +276,19 @@ export const CH={
 };
 export const val=(x,up,env)=>{x=V(x,up);if(x&&typeof x==='object')return V(x.b||0,up)+V(x.m,up)*(env?env(x.k):0);return x};
 export const cost=(d,up)=>V(d.c,up);
+/* 焼き印：1枚に 1つ。良い面と 悪い面が 必ず ひと組。dc＝コスト、add＝攻撃の上乗せ、rep＝くり返し、post＝あとに起きること */
+const nc=d=>[0,1].every(u=>{const c=V(d.c,u);return typeof c==='number'&&c>=0}),nx=d=>d.t!=='p'&&!V(d.ex||0,0);
+export const BR={
+ take:{n:'猛り',a:'攻撃の ダメージ +3',z:'使うと 体力を 2失う',ok:d=>d.t==='a',add:3,post:[['lose',2]]},
+ karu:{n:'軽み',a:'コスト -1',z:'使うと 廃棄',ok:d=>nx(d)&&nc(d)&&V(d.c,1)>0,dc:-1,ex:1},
+ koda:{n:'こだま',g:'響',a:'効果が 2回 起きる',z:'コスト +1',ok:d=>nc(d)&&d.t!=='p',dc:1,rep:1},
+ hota:{n:'蛍火',a:'使うと 種火 +1',z:'使うと 廃棄',ok:d=>nx(d),ex:1,post:[['emb',1]]},
+ kata:{n:'堅固',a:'使うと 防御 6',z:'手札を 1枚 捨てる',ok:d=>d.t!=='p',post:[['b0',6],['dis',1]]},
+ akat:{n:'暁',a:'戦いの始めに 必ず手札に来る',z:'そのターンに 使わないと 廃棄',ok:d=>!V(d.inn||0,1)&&!V(d.ret||0,0),inn:1,eth:1},
+ nago:{n:'名残',a:'使うと カードを 1枚引く',z:'自分に 萎え 1',ok:d=>d.t!=='p',post:[['d',1],['m','weak',1]]}};
+export const brOk=(b,c)=>!c.br&&C[c.id].r!==9&&!!BR[b]&&BR[b].ok(C[c.id]);
+/* カードそのもの（焼き印こみ）の 性質 */
+export const hs=(c,k)=>has(C[c.id],c.up,k)||!!(c.br&&BR[c.br][k]);
 export const has=(d,up,k)=>!!V(d[k]||0,up);
 // ---- 説明文 ----
 const SRC={heat:'熱',blk:'防御',cnt:'このターンに使った枚数',exh:'廃棄した枚数',xn:'廃棄した枚数',hand:'手札の枚数',poi:'相手の毒',disc:'捨て札の枚数',deb:'相手のわるい状態の種類',thorn:'返し',kub:'この戦闘で くべた回数',lost:'この戦闘で失った体力',vial:'この戦闘で使った小瓶の数'};
@@ -285,7 +303,7 @@ export function text(id,up,o={}){const d=C[id],num=(x,f)=>{x=V(x,up);if(x&&typeo
   case'b':return `防御 ${num(a,o.blk)}`;case'ba':return `味方全員に 防御 ${num(a)}`;case'bf':return `味方1人に 防御 ${num(a)}`;
   case's':return `${d.tg==='all'?'敵全体に ':d.tg==='r'?'ランダムな敵に ':''}${s(a)} ${num(b)}`;case'sa':return `敵全体に ${s(a)} ${num(b)}`;
   case'm':return `${s(a)} ${num(b)}`;case'ma':return `味方全員に ${s(a)} ${num(b)}`;case'mf':return `味方1人に ${s(a)} ${num(b)}`;
-  case'd':return `カードを ${num(a)}枚引く`;case'da':return `味方全員が ${num(a)}枚引く`;case'df':return `味方1人が ${num(a)}枚引く`;case'e':return `エネルギー+${num(a)}`;case'ef':return `味方1人に エネルギー+${num(a)}`;
+  case'd':return `カードを ${num(a)}枚引く`;case'da':return `味方全員が ${num(a)}枚引く`;case'df':return `味方1人が ${num(a)}枚引く`;case'e':return `エネルギー+${num(a)}`;case'ef':return `味方1人に エネルギー+${num(a)}`;case'ea':return `味方全員に エネルギー+${num(a)}`;
   case'h':return `体力を ${num(a)}回復`;case'ha':return `味方全員の体力を ${num(a)}回復`;case'lose':return `体力を ${num(a)}失う`;
   case'x':return `手札を ${num(a)}枚 ${w('ex')}`;case'xall':return `手札をすべて ${w('ex')}`;case'xr':return `捨て札から ${num(a)}枚 ${w('ex')}`;case'dis':return `手札を ${num(a)}枚捨てる`;case'back':return `捨て札から ${num(a)}枚を 手札へ`;case'top':return `捨て札から ${num(a)}枚を 山札の上へ`;
   case'zero':return `${s(a)}を すべて失う`;case'dbl':return `${b==='t'?'相手の ':''}${s(a)}を ${V(c||2,up)}倍にする`;

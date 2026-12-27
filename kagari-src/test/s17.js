@@ -1,0 +1,6 @@
+// 贈り物・焼き印・二ノ層の主の間
+export default async({p})=>{const go=f=>p.evaluate(f);
+await go(()=>{const G=__k.run;G.start([{ch:'igusa',name:'a'}],0,5);const S=G.G.S;S.ph='event';S.eq={id:'okuri',d:{0:{s:0,o:null,r:120}}};G.shown='';G.show()});await p.waitForTimeout(500);await p.run(20);await p.shot('g1');
+await go(()=>{const R=__k.run,S=R.G.S;S.eq=null;S.ph='rest';S.rs={0:0};S.bo={0:['take','karu','koda']};S.ps[0].hp=50;R.shown='';R.show()});await p.waitForTimeout(400);await p.run(20);await p.shot('g2');
+await p.locator('[data-a=br]').click();await p.waitForTimeout(300);await p.shot('g3');await p.locator('[data-b=take]').click();await p.waitForTimeout(300);await p.locator('.mo:last-child .cw').first().click();await p.waitForTimeout(200);await p.shot('g4');await p.locator('.mo:last-child [data-ok]').click();await p.waitForTimeout(700);await p.run(10);await p.shot('g5');
+await go(()=>{__k.PROF.tut={a:1,k:1};const R=__k.run,G=R.G,S=G.S;const d=S.ps[0].deck;console.log(JSON.stringify(d.filter(c=>c.br)));d[1].br='koda';d[5].br='kata';d[6].br='karu';d[9].br='hota';S.act=1;S.floor=30;G.fight(['tsuzuri'],'b');R.shown='';G.ev=[];R.show()});await p.waitForTimeout(900);await p.run(60);await p.shot('g6')}

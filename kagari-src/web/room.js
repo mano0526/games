@@ -45,7 +45,7 @@ export class Room{
  // ---- はじめる ----
  start(){const run=this.run,L=this.list();A.s('gong',{r:.9,v:.8});let G,me=0;
   if(this.old){G=new Game(structuredClone(this.old.S));me=this.seat;const S=G.S;for(const m of this.M.values())if(m.seat==null)m.seat=S.ps.findIndex((q,i)=>i!==me&&![...this.M.values()].some(o=>o.seat===i));const on=new Set([me,...[...this.M.values()].map(m=>m.seat)]);const q=S.ps[me];if(q.down||q.gone){q.gone=1;G.act(me,['back',this.name])}S.ps.forEach((q,i)=>{if(i===me)return;if(on.has(i)){if(q.gone)G.act(i,['back',''])}else if(!q.gone)G.act(i,['gone'])});G.ev=[]}
-  else{G=Game.make({seed:Math.random()*4294967296>>>0,asc:this.asc,ps:L.map(p=>({ch:p.ch,name:p.name,lk:p.id==='H'?locked():this.M.get(p.id).lk}))});L.forEach(p=>{const m=this.M.get(p.id);if(m)m.seat=p.seat})}
+  else{G=Game.make({seed:Math.random()*4294967296>>>0,gift:1,asc:this.asc,ps:L.map(p=>({ch:p.ch,name:p.name,lk:p.id==='H'?locked():this.M.get(p.id).lk}))});L.forEach(p=>{const m=this.M.get(p.id);if(m)m.seat=p.seat})}
   PROF.last=this.ch;PROF.lasc={...PROF.lasc,[this.ch]:this.asc};saveProf();this.old=null;this.n=0;this.ph='run';this.push();this.run.G=G;for(const id of this.M.keys())this.sync(id);this.enter(G,me)}
  enter(G,me){const run=this.run;this.ph='run';for(const k in Z.act)delete Z.act[k];run.net=this;run.G=G;run.me=me;run.begin();this.save()}
  sync(id){const m=this.M.get(id);if(m&&m.seat!=null&&m.seat>=0)this.net.send(id,['S',{S:this.run.G?this.run.G.S:null,n:this.n,me:m.seat}])}

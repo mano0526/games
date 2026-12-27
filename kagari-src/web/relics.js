@@ -81,6 +81,8 @@ export const R={
  men:{n:'笑い面',r:6,tx:'番の始めに 力 1。番の始めに 体力を 1 失う。',on:{ts:(G,p)=>{G.st(p,'str',1);G.lose(p,1)}}},
  // ---- 2人から ----
  ito:{n:'赤い糸',r:1,co:1,tx:'戦闘の始めに 味方全員に 防御 6。',on:{fs:(G,p)=>G.live().forEach(x=>G.block(x,6,1))}},
+ hachimaki:{n:'揃いの鉢巻',r:3,co:1,tx:'戦闘の始めに 味方全員が 力 1。',on:{fs:(G,p)=>G.live().forEach(x=>G.st(x,'str',1,x))}},
+ yobiko:{n:'呼子笛',r:2,co:1,tx:'戦闘の最初の番に 味方全員が カードを 1枚多く引く。',on:{fs:(G,p)=>G.live().forEach(x=>G.draw(x,1))}},
  suitou:{n:'分け水筒',r:2,co:1,tx:'戦闘に勝つと ほかの味方の体力を 4 回復する。',on:{fe:(G,p,q)=>G.S.ps.forEach(x=>x!==q&&!x.gone&&G.heal(x,4))}},
  sakazuki:{n:'義兄弟の盃',r:2,co:1,tx:'倒れた味方を起こす時 種火が いらず、体力 55% で 起きる。'},
 };

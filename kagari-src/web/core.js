@@ -1,6 +1,6 @@
 // 進行のすべて。画面も通信も知らない。状態 S は ただの入れ物（JSON）なので、そのまま 保存・送信できる。
 // 同じ S に 同じ操作を 同じ順で わたせば どの端末でも 同じ結果に なる（くじは S.r の種だけを使う）
-import {C,V,ST,CH,val,cost,has} from './cards.js';import {E,ENC} from './foes.js';import {R} from './relics.js';import {PO} from './potions.js';import {EV} from './events.js';
+import {C,V,ST,CH,BR,brOk,hs,val,cost,has} from './cards.js';import {E,ENC} from './foes.js';import {R} from './relics.js';import {PO} from './potions.js';import {EV} from './events.js';
 export const VER=1,ROWS=13,COLS=6,HANDMAX=10,EMBMAX=5;
 export const HPX=[0,1,2.3,3.6,5];
 const TIMED=Object.keys(ST).filter(k=>ST[k].t),BAD=Object.keys(ST).filter(k=>ST[k].d);
@@ -11,7 +11,7 @@ export class Game{
   const s=o.seed>>>0;const S={v:VER,seed:s,asc:o.asc||0,act:0,floor:0,uid:1,r:{m:s^0x51f1,f:s^0xa7c3,c:s^0x3b29,x:s^0x9d17},ph:'map',ps:[],vote:{},seen:[],stat:{kill:0,elite:0,boss:0},pool:o.pool||null};
   const G=new Game(S);
   S.ps=o.ps.map((p,i)=>{const c=CH[p.ch];const q={i,ch:p.ch,name:p.name||c.n,hp:c.hp,mhp:c.hp,gold:99,deck:[],rl:[],po:[],pm:3,emb:3,en:3,rare:-3,rm:0,ask:[],st:{dmg:0,cards:0,kube:0,taken:0}};if(S.asc>=2)q.hp=Math.floor(q.hp*.9);if(S.asc>=6)q.pm=2;for(const id of c.deck)q.deck.push({u:S.uid++,id,up:0});if(S.asc>=9)q.deck.push({u:S.uid++,id:'kizu',up:0});q.rl.push({id:c.relic,n:0});if(p.lk&&p.lk.length)q.lk=p.lk;return q});
-  G.mkmap();return G}
+  G.mkmap();if(o.gift){S.ph='event';S.eq={id:'okuri',d:{}};for(const q of S.ps)S.eq.d[q.i]={s:0,o:null,r:G.ri('c',0,9999)}}return G}
  // ---- くじ ----
  rnd(s){let t=S_add(this.S.r,s);t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
  ri(s,a,b){return a+Math.floor(this.rnd(s)*(b-a+1))}
@@ -44,14 +44,14 @@ export class Game{
   if(kind==='m'){const enc=ENC[S.act],easy=M.nm<(S.act?2:3);const L=(easy?enc.e:enc.h);let o;for(let i=0;i<9;i++){o=this.ri('m',0,L.length-1);if(!M.le.includes((easy?'e':'h')+o))break}M.le.push((easy?'e':'h')+o);if(M.le.length>3)M.le.shift();M.nm++;this.fight(L[o],'m')}
   else if(kind==='e'){const L=ENC[S.act].k;let o=this.ri('m',0,L.length-1);if(M.lk.includes(o))o=(o+1)%L.length;M.lk=[o];this.fight(L[o],'e')}
   else if(kind==='b')this.fight(ENC[S.act].b.find(b=>b[0]===M.boss),'b');
-  else if(kind==='r'){S.ph='rest';S.rs={};for(const q of S.ps){S.rs[q.i]=0;this.trig('rest',q)}}
+  else if(kind==='r'){S.ph='rest';S.rs={};S.bo={};for(const q of S.ps){S.bo[q.i]=this.mix('c',Object.keys(BR).filter(b=>q.deck.some(c=>brOk(b,c)))).slice(0,3);S.rs[q.i]=0;this.trig('rest',q)}}
   else if(kind==='s')this.shop();
   else if(kind==='t'){S.ph='chest';S.ct={};for(const q of S.ps)S.ct[q.i]={r:this.relic(q),g:this.ri('c',22,34),op:0}}}
- back(){const S=this.S;delete S.F;S.rw=S.sh=S.ct=S.rs=S.eq=null;if(S.map.N[S.map.at].k==='b'){S.act++;if(S.act>=ENC.length){S.ph='win';this.e('win');return}for(const q of S.ps){q.hp=S.asc>=5?Math.min(q.mhp,q.hp+Math.ceil((q.mhp-q.hp)*.75)):q.mhp;q.emb=Math.max(q.emb,3)}this.mkmap();this.e('act',{n:S.act});return}S.ph='map';S.vote={}}
+ back(){const S=this.S;delete S.F;S.rw=S.sh=S.ct=S.rs=S.eq=S.bo=null;if(S.map.N[S.map.at]&&S.map.N[S.map.at].k==='b'){S.act++;if(S.act>=ENC.length){S.ph='win';this.e('win');return}for(const q of S.ps){q.hp=S.asc>=5?Math.min(q.mhp,q.hp+Math.ceil((q.mhp-q.hp)*.75)):q.mhp;q.emb=Math.max(q.emb,3)}this.mkmap();this.e('act',{n:S.act});return}S.ph='map';S.vote={}}
  ready(q){const S=this.S;q.rdy=1;this.e('rdy',{i:q.i});if(S.ps.every(p=>p.rdy||p.gone)){for(const p of S.ps)p.rdy=0;this.back()}}
  // ---- 戦闘 ----
  fight(L,kind){const S=this.S;S.ph='fight';S.F={t:0,kind,es:[],pl:[],n:0,side:'p'};const F=S.F;this.e('fight',{kind});for(const id of L)this.spawn(id,1);
-  const al=S.ps.filter(q=>!q.gone);for(const q of S.ps){const p={i:q.i,e:0,block:0,st:{},hand:[],draw:this.mix('f',q.deck.map(c=>({u:c.u,id:c.id,up:c.up}))),disc:[],exh:[],kub:0,nk:0,cnt:0,na:0,vial:0,lost:0,pw:[],end:0,ask:null};if(q.gone)p.out=1;q.down=0;if(q.hp<=0)q.hp=1;p.draw.sort((a,b)=>(has(C[a.id],a.up,'inn')?1:0)-(has(C[b.id],b.up,'inn')?1:0));if(CH[q.ch].st0)for(const k in CH[q.ch].st0)p.st[k]=CH[q.ch].st0[k];F.pl.push(p)}
+  const al=S.ps.filter(q=>!q.gone);for(const q of S.ps){const p={i:q.i,e:0,block:0,st:{},hand:[],draw:this.mix('f',q.deck.map(c=>(c.br?{u:c.u,id:c.id,up:c.up,br:c.br}:{u:c.u,id:c.id,up:c.up}))),disc:[],exh:[],kub:0,nk:0,cnt:0,na:0,vial:0,lost:0,pw:[],end:0,ask:null};if(q.gone)p.out=1;q.down=0;if(q.hp<=0)q.hp=1;p.draw.sort((a,b)=>(hs(a,'inn')?1:0)-(hs(b,'inn')?1:0));if(CH[q.ch].st0)for(const k in CH[q.ch].st0)p.st[k]=CH[q.ch].st0[k];F.pl.push(p)}
   for(const e of F.es)this.plan(e);for(const p of this.live())this.trig('fs',this.q(p),p);this.turn()}
  spawn(id,first){const S=this.S,F=S.F,d=E[id];let h=this.ri('f',d.hp[0],d.hp[1]);const k=d.k||0;if(S.asc>=[3,4,7][k])h=Math.round(h*1.08);for(const q of S.ps)if(q.rl.some(r=>r.id==='oni'))h=Math.round(h*1.1);h=Math.round(h*HPX[Math.max(1,S.ps.filter(q=>!q.gone).length)]);const e={E:1,i:F.n++,id,hp:h,mhp:h,block:0,st:{},mv:null,hs:[],lp:0};for(const [s,n] of d.st||[])e.st[s]=n;F.es.push(e);if(!first){this.e('sum',{i:e.i,id});this.plan(e)}return e}
  live(){return this.F.pl.filter(p=>!p.out&&!this.q(p).down)}
@@ -105,23 +105,23 @@ export class Game{
  vial(p,n){for(let i=0;i<n;i++)this.addCard(p,this.pick('f',['vi_doku','vi_kemu','vi_kitsu']),1,'h')}
  // ---- カード ----
  env(p,t){return k=>({heat:p.st.heat||0,blk:p.block,cnt:p.cnt,exh:p.exh.length,xn:p.xn||0,hand:p.hand.length,poi:t?t.st.poi||0:0,disc:p.disc.length,deb:t?Object.keys(t.st).filter(x=>ST[x].d).length:0,thorn:(p.st.thorn||0)+(p.st.thornT||0),kub:p.nk,lost:p.lost,vial:p.vial})[k]||0}
- cst(p,c){const d=C[c.id];let n=cost(d,c.up);if(n==='X'||n<0)return n;if(c.z||(p.free||[]).includes(c.u))return 0;if(d.t==='a'&&p.st.pCheapA&&p.na===0)n--;if(d.less)n-=d.less==='cnt'?p.cnt:d.less==='lost'?(p.lost>0?1:0):0;return Math.max(0,n)}
+ cst(p,c){const d=C[c.id];let n=cost(d,c.up);if(n==='X'||n<0)return n;if(c.z||(p.free||[]).includes(c.u))return 0;if(c.br&&BR[c.br].dc)n+=BR[c.br].dc;if(d.t==='a'&&p.st.pCheapA&&p.na===0)n--;if(d.less)n-=d.less==='cnt'?p.cnt:d.less==='lost'?(p.lost>0?1:0):0;return Math.max(0,n)}
  can(p,c,){const d=C[c.id];if(V(d.un||0,c.up))return false;const n=this.cst(p,c);if(n!=='X'&&n>p.e)return false;if(p.st.slow&&p.cnt>=p.st.slow)return false;return true}
  a_card(q,u,ti,ai){const S=this.S,F=S.F;if(S.ph!=='fight'||F.side!=='p'||q.down)return false;const p=F.pl[q.i];if(p.end||p.ask||p.out)return false;const ix=p.hand.findIndex(c=>c.u===u);if(ix<0)return false;const c=p.hand[ix],d=C[c.id];if(!this.can(p,c))return false;let t=null;if(d.tg==='e'){t=F.es.find(e=>e.i===ti&&e.hp>0);if(!t)return false}if(d.tg==='f'){const f=F.pl[ai];if(!f||f.out||S.ps[ai].down)return false}
   const n=this.cst(p,c),X=n==='X'?p.e:0;p.e-=n==='X'?p.e:n;p.hand.splice(ix,1);p.cnt++;q.st.cards++;if(d.t==='a')p.na++;
   this.e('play',{i:q.i,u,id:c.id,up:c.up,t:t?t.i:null,a:d.tg==='f'?ai:null});let rep=1;if(d.t==='a'&&p.st.twice){p.st.twice--;if(!p.st.twice)delete p.st.twice;rep++}if(d.t==='s'&&p.st.twiceS){p.st.twiceS--;if(!p.st.twiceS)delete p.st.twiceS;rep++}
-  let ops=[];for(let i=0;i<rep;i++)ops.push(...d.fx,['_rep']);p.xn=0;p.lim={c,t:t?t.i:null,a:ai==null?null:ai,X,ops};this.run(p)}
+  const br=c.br&&BR[c.br];if(br&&br.rep)rep+=br.rep;let ops=[];for(let i=0;i<rep;i++)ops.push(...d.fx,['_rep']);if(br&&br.post)ops.push(...br.post);p.xn=0;p.lim={c,t:t?t.i:null,a:ai==null?null:ai,X,ops};this.run(p)}
  run(p){const S=this.S,L=p.lim;while(p.lim&&L.ops.length){if(S.ph!=='fight'||this.q(p).down)break;const o=L.ops.shift();if(o[0]==='if'){if(this.cond(p,L,o[1]))L.ops.unshift(...o[2])}else this.op(p,L,o);if(p.ask)return}if(p.lim)this.done(p)}
  cond(p,L,o){const n=V(o.n,L.c.up),t=L.t!=null?this.F.es.find(e=>e.i===L.t):null,q=this.q(p);switch(o.k){case'heat':return(p.st.heat||0)>=n;case'half':return q.hp<=q.mhp/2;case'ren':return p.cnt>=n;case'poi':return!!(t&&(t.st.poi||(t.hp<=0&&L.wp)));case'vuln':return!!(t&&t.st.vuln);case'weak':return!!(t&&t.st.weak);case'blk':return p.block>=n;case'atk':return!!(t&&t.hp>0&&E[t.id].mv[t.mv]&&E[t.id].mv[t.mv].a);case'kill':return!!(t&&t.hp<=0);case'noa':return!p.hand.some(c=>C[c.id].t==='a');case'ally':return this.n()>1;case'first':return p.cnt===1;case'deb':return!!(t&&Object.keys(t.st).filter(x=>ST[x].d).length>=n)}return false}
  tgs(p,L){const d=C[L.c.id];if(d.tg==='all')return this.foes();if(d.tg==='r'){const f=this.foes();return f.length?[this.pick('f',f)]:[]}const t=L.t!=null&&this.F.es.find(e=>e.i===L.t);return t&&t.hp>0?[t]:[]}
  op(p,L,o){const up=L.c.up,q=this.q(p),[k,a,b,c]=o;const t0=L.t!=null?this.F.es.find(e=>e.i===L.t):null,ev=this.env(p,t0),nm=x=>val(x,up,ev);const mates=()=>this.live(),al=()=>L.a!=null?this.F.pl[L.a]:p;
   switch(k){
-   case'a':{const x=b?V(b,up):1,n=nm(a),d=C[L.c.id];if(t0&&t0.st.poi)L.wp=1;for(let i=0;i<x;i++){const T=this.tgs(p,L);if(!T.length)break;this.e('swing',{i:p.i,n:i,all:d.tg==='all'?1:0});for(const t of T)this.strike(p,t,n);if(q.down)return}break}
-   case'ax':{const n=nm(a);for(let i=0;i<L.X;i++){this.e('swing',{i:p.i,n:i,all:1});for(const t of this.tgs(p,L))this.strike(p,t,n);if(q.down)return}break}
+   case'a':{const x=b?V(b,up):1,n=nm(a)+(L.c.br&&BR[L.c.br].add||0),d=C[L.c.id];if(t0&&t0.st.poi)L.wp=1;for(let i=0;i<x;i++){const T=this.tgs(p,L);if(!T.length)break;this.e('swing',{i:p.i,n:i,all:d.tg==='all'?1:0});for(const t of T)this.strike(p,t,n);if(q.down)return}break}
+   case'ax':{const n=nm(a)+(L.c.br&&BR[L.c.br].add||0);for(let i=0;i<L.X;i++){this.e('swing',{i:p.i,n:i,all:1});for(const t of this.tgs(p,L))this.strike(p,t,n);if(q.down)return}break}
    case'b':this.block(p,nm(a));break;case'b0':this.block(p,nm(a),1);break;case'ba':for(const x of mates())this.block(x,nm(a)+(x===p?0:0));break;case'bf':this.block(al(),nm(a)+(p.st.dex||0),1);break;
    case's':for(const t of this.tgs(p,L))this.st(t,a,nm(b),p);break;case'sa':for(const t of this.foes())this.st(t,a,nm(b),p);break;
    case'm':this.st(p,a,nm(b),p);break;case'ma':for(const x of mates())this.st(x,a,nm(b),x);break;case'mf':this.st(al(),a,nm(b),al());break;
-   case'd':this.draw(p,nm(a));break;case'da':for(const x of mates())this.draw(x,nm(a));break;case'df':this.draw(al(),nm(a));break;case'e':this.energy(p,nm(a));break;case'ef':this.energy(al(),nm(a));break;
+   case'd':this.draw(p,nm(a));break;case'da':for(const x of mates())this.draw(x,nm(a));break;case'df':this.draw(al(),nm(a));break;case'e':this.energy(p,nm(a));break;case'ef':this.energy(al(),nm(a));break;case'ea':for(const x of mates())this.energy(x,nm(a));break;
    case'h':this.heal(q,nm(a));break;case'hp':this.heal(q,q.mhp*a/100);break;case'ha':for(const x of mates())this.heal(this.q(x),nm(a));break;case'lose':this.lose(p,nm(a));break;
    case'zero':delete p.st[a];this.e('st',{t:tr(p),s:a,n:0,v:0});break;case'dbl':{const x=b==='t'?t0:p;if(x&&x.hp!==0&&x.st[a])this.st(x,a,x.st[a]*(V(c||2,up)-1),x.E?p:x);break}
    case'add':this.addCard(p,a,nm(b),c);break;case'emb':this.ember(q,nm(a));break;case'mhp':this.maxhp(q,nm(a));break;case'gold':this.gold(q,nm(a));break;case'vial':this.vial(p,nm(a));break;
@@ -140,7 +140,7 @@ export class Game{
  want(p,k,n,from,flt){const L=p[from].filter(flt||(()=>true));if(!L.length)return;if(L.length<=n&&k!=='free'){for(const c of L.slice())this.give(p,k,c,from);return}p.ask={k,n,from,ok:L.map(c=>c.u)};this.e('ask',{i:p.i,k,n})}
  give(p,k,c,from){const L=p[from];const ix=L.indexOf(c);if(ix<0)return;if(k==='upr'){c.up=1;this.e('upd',{i:p.i});return}if(k==='free'){(p.free=p.free||[]).push(c.u);return}if(k==='cp'){this.addCard(p,c.id,1,'h');const h=p.hand[p.hand.length-1];if(h.id===c.id)h.up=c.up;return}L.splice(ix,1);if(k==='x'||k==='xr'){p.xn=(p.xn||0)+1;this.exh(p,c)}else if(k==='dis'){p.disc.push(c);this.e('disc',{i:p.i,u:c.u});if(p.st.pDisB)this.block(p,p.st.pDisB,1)}else if(k==='back'){if(p.hand.length<HANDMAX){p.hand.push(c);this.e('draw',{i:p.i,u:c.u,b:1})}else p.disc.push(c)}else if(k==='top')p.draw.push(c)}
  a_pick(q,us){const F=this.F;if(this.S.ph!=='fight'||!F)return false;const p=F.pl[q.i],A=p.ask;if(!A||!Array.isArray(us))return false;us=[...new Set(us)];const need=Math.min(A.n,A.ok.length);if(us.length!==need||us.some(u=>!A.ok.includes(u)))return false;p.ask=null;for(const u of us){const c=p[A.from].find(x=>x.u===u);if(c)this.give(p,A.k,c,A.from)}this.e('picked',{i:q.i});if(p.lim)this.run(p);this.over()}
- done(p){const {c,X}=p.lim,d=C[c.id];p.lim=null;const q=this.q(p);if(d.po)return;if(d.t==='p'){p.pw.push(c.id);this.e('gonep',{i:p.i,u:c.u})}else if(has(d,c.up,'ex')||c.xx)this.exh(p,c);else{p.disc.push(c);this.e('todisc',{i:p.i,u:c.u})}
+ done(p){const {c,X}=p.lim,d=C[c.id];p.lim=null;const q=this.q(p);if(d.po)return;if(d.t==='p'){p.pw.push(c.id);this.e('gonep',{i:p.i,u:c.u})}else if(hs(c,'ex')||c.xx)this.exh(p,c);else{p.disc.push(c);this.e('todisc',{i:p.i,u:c.u})}
   if(q.down||this.S.ph!=='fight')return;if(d.vial){p.vial++;if(p.st.pVialA)this.foes().forEach(e=>this.hurt(e,p.st.pVialA,p,{th:1}))}
   if(d.t==='a'){if(q.ch==='igusa')this.st(p,'heat',1,p);this.trig('atk',q,p,{c})}else if(d.t==='s')this.trig('skl',q,p,{c});else if(d.t==='p')this.trig('pwr',q,p,{c});this.trig('card',q,p,{c});
   if(p.st.pCardB)this.block(p,p.st.pCardB,1);if(p.st.pCardA){const f=this.foes();if(f.length)this.hurt(this.pick('f',f),p.st.pCardA,p,{th:1})}
@@ -161,7 +161,7 @@ export class Game{
    for(const c of p.hand.slice()){const d=C[c.id];if(d.end){this.hurt(p,d.end[1],null,{});if(q.down)break}}if(q.down)continue;
    if(p.st.regen){this.heal(q,p.st.regen);p.st.regen--;if(!p.st.regen)delete p.st.regen}if(p.st.plate)this.block(p,p.st.plate,1);if(p.st.rit)this.st(p,'str',p.st.rit);if(p.st.strT){p.st.str=(p.st.str||0)-p.st.strT;if(!p.st.str)delete p.st.str;delete p.st.strT}
    if(p.st.heat&&!p.st.pKeep){const h=Math.floor(p.st.heat/2);if(h)p.st.heat=h;else delete p.st.heat;this.e('st',{t:tr(p),s:'heat',n:0,v:h})}delete p.st.nodraw;delete p.st.slow;
-   const keep=[];for(const c of p.hand){const d=C[c.id];if(has(d,c.up,'eth')){this.exh(p,c)}else if(has(d,c.up,'ret')||p.st.pRet)keep.push(c);else p.disc.push(c)}p.hand=keep;this.e('dhand',{i:p.i})}
+   const keep=[];for(const c of p.hand){const d=C[c.id];if(hs(c,'eth')){this.exh(p,c)}else if(has(d,c.up,'ret')||p.st.pRet)keep.push(c);else p.disc.push(c)}p.hand=keep;this.e('dhand',{i:p.i})}
   if(this.over())return;
   this.e('eturn',{});
   for(const e of F.es.slice()){if(e.hp<=0||S.ph!=='fight')continue;e.block=0;if(e.st.poi){const x=e.st.poi;e.st.poi--;if(!e.st.poi)delete e.st.poi;this.lose(e,x,{poi:1});if(e.hp<=0)continue}
@@ -205,9 +205,10 @@ export class Game{
   if(k==='ok'){this.ready(q);return}return false}
  // ---- 宝箱・休憩・店 ----
  a_chest(q,k){const S=this.S,c=S.ct&&S.ct[q.i];if(S.ph!=='chest'||!c)return false;if(k==='open'){if(c.op)return false;c.op=1;this.gold(q,c.g);this.addRelic(q,c.r);return}if(k==='ok'){this.ready(q);return}return false}
- a_rest(q,k,x){const S=this.S;if(S.ph!=='rest')return false;if(k==='ok'){if(!S.rs[q.i]&&!q.rl.every(()=>false)&&0)return false;this.ready(q);return}if(S.rs[q.i])return false;
+ a_rest(q,k,x,b){const S=this.S;if(S.ph!=='rest')return false;if(k==='ok'){if(!S.rs[q.i]&&!q.rl.every(()=>false)&&0)return false;this.ready(q);return}if(S.rs[q.i])return false;
   if(k==='heal'){if(q.rl.some(r=>r.id==='juuji'))return false;this.heal(q,q.mhp*.3)}
   else if(k==='up'){const c=q.deck.find(c=>c.u===x);if(!c||c.up||C[c.id].r===9)return false;c.up=1;this.e('upg',{i:q.i,id:c.id})}
+  else if(k==='br'){const c=q.deck.find(c=>c.u===x);if(!c||!S.bo||!(S.bo[q.i]||[]).includes(b)||!brOk(b,c))return false;c.br=b;this.e('brand',{i:q.i,id:c.id,b})}
   else if(k==='fire'){if(q.emb>=this.embmax(q))return false;this.ember(q,3)}
   else if(k==='care'){const o=S.ps[x];if(!o||o===q||o.gone)return false;this.heal(o,o.mhp*.25);this.heal(q,q.mhp*.1);this.e('care',{i:q.i,j:x})}
   else return false;S.rs[q.i]=k}
@@ -224,7 +225,7 @@ export class Game{
  a_ans(q,us){const a=q.ask[0];if(!a||!Array.isArray(us))return false;us=[...new Set(us)];const L=this.askL(q);if(us.length>a.n||us.some(u=>!L.some(c=>c.u===u)))return false;if(a.must&&us.length<Math.min(a.n,L.length))return false;q.ask.shift();for(const u of us){const ix=q.deck.findIndex(c=>c.u===u),c=q.deck[ix];if(a.k==='up'){c.up=1;this.e('upg',{i:q.i,id:c.id})}else if(a.k==='rm'){q.deck.splice(ix,1);this.e('rmc',{i:q.i,id:c.id})}else if(a.k==='tf'){q.deck.splice(ix,1);this.e('rmc',{i:q.i,id:c.id});const r=[1,2,3][Math.min(2,Math.max(0,(C[c.id].r||1)-1))]||1;const L2=[1,2,3].flatMap(r=>this.pool(q.ch,r,q)).filter(x=>x!==c.id);this.addDeck(q,this.pick('c',L2),0)}else if(a.k==='dup'){this.addDeck(q,c.id,c.up)}}}
  // ---- 出来事 ----
  event(){const S=this.S;const L=Object.keys(EV).filter(k=>!S.seen.includes(k)&&(EV[k].act==null||EV[k].act.includes(S.act))&&(!EV[k].if||EV[k].if(S)));if(!L.length)S.seen=[];const k=this.pick('m',L.length?L:Object.keys(EV).filter(k=>EV[k].act==null));S.seen.push(k);S.ph='event';S.eq={id:k,d:{}};for(const q of S.ps)S.eq.d[q.i]={s:0,o:null,r:this.ri('c',0,9999)}}
- evOpts(q){const S=this.S,d=S.eq.d[q.i];return EV[S.eq.id].op.map(o=>({n:o.n,tx:typeof o.tx==='function'?o.tx(q,S):o.tx,ok:!o.if||!!o.if(q,S)}))}
+ evOpts(q){const S=this.S,d=S.eq.d[q.i];return EV[S.eq.id].op.map(o=>({n:typeof o.n==='function'?o.n(q,S):o.n,tx:typeof o.tx==='function'?o.tx(q,S):o.tx,ok:!o.if||!!o.if(q,S)}))}
  a_ev(q,n){const S=this.S;if(S.ph!=='event')return false;const d=S.eq.d[q.i];if(d.o!=null)return false;const o=EV[S.eq.id].op[n];if(!o||(o.if&&!o.if(q,S)))return false;d.t=o.go(this,q)||o.af||'';if(d.t[0]==='↻')d.t=d.t.slice(1);else d.o=n;this.e('evd',{i:q.i,n});if(q.hp<=0){q.hp=1}}
  a_evok(q){const S=this.S;if(S.ph!=='event'||S.eq.d[q.i].o==null)return false;this.ready(q)}
  hpl(q,n){q.hp=Math.max(1,q.hp-n);this.e('lose',{t:'p'+q.i,n})}

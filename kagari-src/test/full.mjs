@@ -1,7 +1,7 @@
 // 本物のページで 1つの旅を 最後まで：node full.mjs キャラ 種 出力の頭 [act=0..2 から] [w h touch]
 import {serve,pw} from '../art/serve.mjs';import {decide,fightTurn,moves} from './think.mjs';import {Game} from '../web/core.js';
 const[ch='igusa',seed='1',out='/tmp/kf',W='960',H='540']=process.argv.slice(2);const s=await serve();const b=await pw.chromium.launch({args:['--autoplay-policy=no-user-gesture-required','--in-process-gpu']});const p=await(await b.newContext({viewport:{width:+W,height:+H}})).newPage();let ng=0;p.on('pageerror',e=>{ng++;console.log('PAGEERROR',e.message,(e.stack||'').split('\n').slice(1,4).join('|').slice(0,300))});p.on('console',m=>{const t=m.text();if((m.type()==='error'||m.type()==='warning')&&!/404|GPU stall|GL Driver/.test(t)){ng++;console.log(m.type(),t.slice(0,300))}});p.on('response',r=>{if(r.status()===404&&!/bg\/a|favicon/.test(r.url()))console.log('404',r.url().replace(/.*:\d+\//,''))});
-await p.goto(`http://127.0.0.1:${s.address().port}/kagari.html?test=1`);await p.waitForFunction('window.__ok');const t0=Date.now();
+await p.goto(`http://127.0.0.1:${s.address().port}/kagari.html?test=1&gift=1`);await p.waitForFunction('window.__ok');const t0=Date.now();
 await p.evaluate(([c,s])=>{__k.run.start([{ch:c,name:'a'}],0,s)},[ch,+seed]);
 // 倒れにくくして 全部の階を見る（見た目と 流れの試験なので）
 await p.evaluate(()=>{window.__go=async(ops)=>{for(const o of ops){__k.run.do(o);for(let i=0;i<40;i++){__k.step(.12);if(i%8===7)await new Promise(r=>setTimeout(r,0));if(!__k.F.on||(!__k.F.q.length&&__k.F.w<=0))break}}for(let i=0;i<4;i++){__k.step(.1);await new Promise(r=>setTimeout(r,0))}return JSON.stringify(__k.run.G.S)}});
