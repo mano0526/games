@@ -22,6 +22,7 @@ export const FOLK={
  kid:{H:['#7c6248','#54402f','#3a2b20'],st:'short',T:['#ffd257','#dc9c34'],P:['#5aa9c8','#3d7e9c'],B:'#d8434f',e:'#5a4634',k:.82},
  girl:{H:['#e8b978','#b98246','#855828'],st:'twin',T:['#f59ab0','#cc6c86'],skirt:['#ffe0e6','#e0b0bc'],P:SK,B:'#d8434f',e:'#7a5a2a',k:.82},
  gramps:{H:['#f2f2f2','#c8c8d0','#9696a4'],st:'cap',T:['#5b7c9c','#40597a'],P:['#6e6656','#50493e'],B:'#3a3030',e:'#5a5048',k:1.04,beard:1,capc:['#c2473f','#8c2f34']},
+ dad:{H:['#7a86a8','#4c5676','#343b58'],st:'man',stub:1,T:['#3f5f8c','#2c4568'],P:['#5a5648','#403c32'],B:'#2a2430',e:'#c98f56',k:1.18,wide:1,hp:1,inn:'#e8ecf4'},
  cop:{H:['#54506a','#383450','#25223a'],st:'cap',T:['#4b68a0','#344c7c'],P:['#2f3a5c','#222a44'],B:'#1d1d2c',e:'#3a4a5a',k:1.14,capc:['#344c7c','#243660'],gold:1}};
 function person(c,D,dir,f,mv){ // dir 0 下 1 横（右向き）2 上。f 0〜7、mv 歩いているか
   const k=D.k||1,P=(pts,col)=>{c.fillStyle=col;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill()},E=(x,y,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()},R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
@@ -59,8 +60,8 @@ function person(c,D,dir,f,mv){ // dir 0 下 1 横（右向き）2 上。f 0〜7�
     E(hx*.4,hy-4.4,10.5,8.6,H2);P([[-7,hy-11.6],[2,hy-13],[6,hy-11],[4,hy-7.4],[-5,hy-7]],H1);
     const fr=D.st;
     if(dir===0){if(fr==='bob')P([[-10,hy-4],[10,hy-4],[9.6,hy-.6],[-9.6,hy-.6]],H2);else P([[-10.4,hy-5],[10.4,hy-5],[9.4,hy+1],[7,hy-2.4],[4.6,hy+.8],[2,hy-2.6],[-1.6,hy+1.2],[-4,hy-2.4],[-7,hy+1],[-9.6,hy-1]],H2);
-      const sd=fr==='bob'||fr==='long'?8.6:fr==='bun'||fr==='cap'||fr==='hat'?2:5;P([[-10.6,hy-5],[-7.6,hy-3],[-8,hy+sd],[-10.2,hy+sd-1]],H2);P([[10.6,hy-5],[7.6,hy-3],[8,hy+sd],[10.2,hy+sd-1]],H3)}
-    else{P([[-10,hy-5],[10.6,hy-5],[10.4,hy-.4],[8,hy-2.4],[5.6,hy+.8],[3.4,hy-2.4],[.6,hy+.6],[-1,hy+3.6],[-3.4,hy+7],[-9.4,hy+(fr==='bob'||fr==='long'?9:6.4)],[-10.6,hy]],H2);P([[-10.6,hy-2],[-6,hy+1],[-5,hy+6],[-9.4,hy+6.4]],H3)}
+      const sd=fr==='bob'||fr==='long'?8.6:fr==='bun'||fr==='cap'||fr==='hat'?2:fr==='man'?-1:5;P([[-10.6,hy-5],[-7.6,hy-3],[-8,hy+sd],[-10.2,hy+sd-1]],H2);P([[10.6,hy-5],[7.6,hy-3],[8,hy+sd],[10.2,hy+sd-1]],H3)}
+    else{P([[-10,hy-5],[10.6,hy-5],[10.4,hy-.4],[8,hy-2.4],[5.6,hy+.8],[3.4,hy-2.4],[.6,hy+.6],[-1,hy+3.6],[-3.4,hy+(fr==='man'?3:7)],[-9.4,hy+(fr==='man'?3.4:fr==='bob'||fr==='long'?9:6.4)],[-10.6,hy]],H2);P([[-10.6,hy-2],[-6,hy+1],[-5,hy+(fr==='man'?2.4:6)],[-9.4,hy+(fr==='man'?3:6.4)]],H3)}
   }
   if(D.st==='bun'){E(dir===1?-7:0,hy-(dir===1?9:13.4),4.4,3.8,H2);E(dir===1?-8:-1,hy-(dir===1?10:14.4),2,1.6,H1)}
   if(D.st==='short'&&!D.wide){P([[-1,hy-12.4],[1.6,hy-16.6],[4.6,hy-16],[2.6,hy-12]],H2)}
@@ -68,6 +69,7 @@ function person(c,D,dir,f,mv){ // dir 0 下 1 横（右向き）2 上。f 0〜7�
   if(D.st==='hat'){P([[-9.4,hy-6],[9.4,hy-6],[9.6,hy-9],[-9.6,hy-9]],'#d5dbe8');E(-3,hy-13,6.4,5.4,'#fff');E(4,hy-13,6.4,5.4,'#e6eaf4');E(0,hy-16,6,4,'#fff')}
   if(D.st==='cap'){E(0,hy-7.6,10.6,6.6,D.capc[0]);P([[1,hy-14],[8,hy-12],[10.6,hy-6],[2,hy-6]],D.capc[1]);if(dir===0)P([[-9,hy-6],[9,hy-6],[7,hy-2.8],[-7,hy-2.8]],D.capc[1]);if(dir===1)P([[2,hy-6.4],[14,hy-4.4],[13,hy-2.8],[2,hy-3.4]],D.capc[1])}
   if(D.key){const x=dir===2?7.4:-7.4;R(x-1,hy-12.6,2,5,'#e0b552');R(x-3,hy-14.6,6,2.4,'#e0b552')}
+  if(D.stub&&dir!==2)P(dir===0?[[-7.6,hy+4.4],[-4,hy+6.6],[4,hy+6.6],[7.6,hy+4.4],[4,hy+9],[-4,hy+9]]:[[-1,hy+5.6],[9,hy+5],[6.4,hy+9],[1,hy+9]],'#d8a894');
   if(D.beard&&dir!==2)P(dir===0?[[-7,hy+4],[7,hy+4],[4,hy+9.6],[0,hy+11],[-4,hy+9.6]]:[[2,hy+4],[9.4,hy+4],[7,hy+10],[2,hy+9]],H1);
   c.restore();return{k,bob:bob+0,hx,hy,lean}}
 function eyes(px,D,dir,g,f,mv,o={}){if(dir===2)return;const k=D.k||1,sx=k>1?1+(k-1)*.7:k+(1-k)*.4,X=v=>Math.round(FX+(v+g.lean)*sx),Y=v=>Math.round(FY+(v+g.bob)*k),dk='#2a2138',ey=D.e;

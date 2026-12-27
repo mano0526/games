@@ -16,6 +16,8 @@ export const FACE = { // ex 目の横位置 ey 高さ w,h 大きさ iris [上,�
   dragon: { lash: 0, ex: .14, ey: 0.687, w: 0.134, h: 0.170, iris: ['#7a3c00', '#ffb52c'], nose: ['n', '#177a72', .625], my: .568, mw: .065, ck: '#ff9f7a', cy: .61, cx: .25, fang: 1, slit: 1 },
   otter: { lash: 0, ex: .138, ey: 0.682, w: 0.121, h: 0.165, iris: ['#2d1a12', '#8a5636'], nose: ['O', '#3b2622', .636], my: .565, mw: .036, ck: '#ff9f85', cy: .60, cx: .25, dots: 1 },
   owl: { ex: .135, ey: 0.682, w: 0.149, h: 0.188, iris: ['#7c3a00', '#ffb226'], nose: null, my: .56, mw: .03, ck: '#ffa9a0', cy: .59, cx: .235, glass: 1 },
+  toto: { lash: 0, ex: .132, ey: 0.697, w: 0.128, h: 0.172, iris: ['#0c3f7a', '#38a4ee'], nose: null, my: .545, mw: .036, ck: '#ffb0a8', cy: .612, cx: .235 },
+  koro: { lash: 0, ex: .148, ey: 0.682, w: 0.126, h: 0.160, iris: ['#3c1d0c', '#d98a2c'], nose: ['O', '#3a2420', .622], my: .562, mw: .046, ck: '#ff9b7a', cy: .60, cx: .27 },
 };
 function eye(g, f, sx, o) {
   const w = f.w * (o.w || 1), h = f.h * (o.h || 1), x = sx * f.ex, y = f.ey;
