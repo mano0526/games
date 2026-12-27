@@ -100,8 +100,8 @@ const Art = {
     const c = look || Game.s.look || {}, who = c.who && Body.f[c.who] ? c.who : 'hero', HG = this._hg || (this._hg = {}), GC = HG[who] || (HG[who] = {}), F = Body.f[who].head, X = Body.tx, bs = F.bones.map(q => { const o = new T.Bone(); o.name = q[0]; return o; }), map = {}; F.bones.forEach((q, i) => { const p = q[1] < 0 ? [0, 0, 0, 0, 0] : F.bones[q[1]]; if (q[1] >= 0) bs[q[1]].add(bs[i]); bs[i].position.set(q[2] - p[2], q[3] - p[3], q[4] - p[4]); map[q[0]] = bs[i]; bs[i].userData.r = bs[i].position.clone(); });
     const g = new T.Group(), sk = new T.Skeleton(bs), ms = [], D2 = T.DoubleSide, hem = F.dim.hem; g.add(bs[0]); g.updateMatrixWorld(true); sk.calculateInverses();
     // 背中の 紋・すその 白い 線・色あせ
-    const nm = (t, s) => ({ normalMap: t, normalScale: new T.Vector2(s, s) });
-    const mk = { skin: rmat(0, { fill: 1, key: 'f', ex: 1, p: { map: X.skin } }), eye: rmat(0, { fill: 1, key: 'f', ex: 2, p: { map: X.eye } }), lash: rmat(0, { fill: 1, key: 'f', ex: 3, p: { map: X.lash, transparent: true, forceSinglePass: true, depthWrite: false, side: D2 } }), cloth: rmat(7, { fill: 1, key: 'f', p: { side: D2 } }), pant: rmat(7, { fill: 1, key: 'f', p: { map: X.pant, side: D2, color: '#a99a80', ...nm(X.pantn, 1.6) } }), coat: rmat(7, { fill: 1, key: 'f', ex: 5, hem, /* すその 高さは 数で わたす（式に 書くと 人ごとに 塗り方を 組み立て直して、始めた 直後に 止まる） */ p: { map: X.coat, side: D2, color: c.coat || '#1c2a3e', ...nm(X.coatn, 1.8) } }), rope: rmat(1, { fill: 1, key: 'f' }), hair: rmat(0, { fill: 1, key: 'f', ex: 4, p: { map: X.hair, alphaTest: .4, side: D2 } }) };
+    const wh = this._wh || (this._wh = [[255, 255, 255], [128, 128, 255]].map(c => { const t = new T.DataTexture(new Uint8Array([...c, 255]), 1, 1); t.needsUpdate = true; return t; })); wh[0].colorSpace = T.SRGBColorSpace; /* 絵の ない 部品にも 白い 1点の 絵を わたす（絵の ある・なしで 塗り方を ふやさない） */ const nm = (t, s) => ({ normalMap: t, normalScale: new T.Vector2(s, s) });
+    const mk = { skin: rmat(0, { fill: 1, key: 'f', ex: 1, p: { map: X.skin } }), eye: rmat(0, { fill: 1, key: 'f', ex: 2, p: { map: X.eye } }), lash: rmat(0, { fill: 1, key: 'f', ex: 3, p: { map: X.lash, transparent: true, forceSinglePass: true, depthWrite: false, side: D2 } }), cloth: rmat(7, { fill: 1, key: 'f', p: { map: wh[0], side: D2, ...nm(wh[1], 0) } }), pant: rmat(7, { fill: 1, key: 'f', p: { map: X.pant, side: D2, color: '#a99a80', ...nm(X.pantn, 1.6) } }), coat: rmat(7, { fill: 1, key: 'f', ex: 5, hem, /* すその 高さは 数で わたす（式に 書くと 人ごとに 塗り方を 組み立て直して、始めた 直後に 止まる） */ p: { map: X.coat, side: D2, color: c.coat || '#1c2a3e', ...nm(X.coatn, 1.8) } }), rope: rmat(1, { fill: 1, key: 'f', p: { map: wh[0] } }), hair: rmat(0, { fill: 1, key: 'f', ex: 4, p: { map: X.hair, alphaTest: .4, side: D2 } }) };
     const SG = GC.skin || (GC.skin = Body.geo('skin', who)); if (!GC._hs) { GC._hs = 1; const PV = SG.attributes.position, EL_ = F.bones.filter(q => q[0] === 'e0' || q[0] === 'e1'), hid = v => EL_.some(q => Math.hypot(PV.getX(v) - q[2], PV.getY(v) - q[3], PV.getZ(v) - q[4]) < .085), X_ = SG.index.array, O = []; for (let i = 0; i < X_.length; i += 3) if (!(hid(X_[i]) && hid(X_[i + 1]) && hid(X_[i + 2]))) O.push(X_[i], X_[i + 1], X_[i + 2]); SG.setIndex(O); } // そでの 下に かくれる ひじの 肌は えがかない（曲げると つきぬけるため）
     for (const k in mk) { const m = new T.SkinnedMesh(k === 'skin' ? SG : GC[k] || (GC[k] = Body.geo(k, who)), mk[k]); m.userData.k = k; m.bind(sk, new T.Matrix4()); m.castShadow = k !== 'lash' && k !== 'eye'; m.receiveShadow = true; m.frustumCulled = false; g.add(m); ms.push(m); }
     const fx = Object.fromEntries(Object.entries(F.ax).map(([k, v]) => [k, new T.Vector3(...v)]));
@@ -115,6 +115,8 @@ const Art = {
   weapon(k, t) { const m = new T.Mesh(this.weaponGeo(k, t), t >= 2 ? MAT.metal : MAT.wood); m.castShadow = true; return m; },
   get propMat() { return MAT.wood; },
   // 動く部品つきの 置物（建物・宝箱）
+  // 世界から はずした 物の 骨の 絵を 片づける。宝箱や 拾い物を 消しても 残って いて、海へ 1回 もぐるたびに 22まい たまって いた。片づけた 後で また 出しても、描く 時に 作り直される
+  sks: [], soji() { this.sks = this.sks.filter(([g, sk]) => { if (!sk.boneTexture) return true; let p = g; while (p.parent) p = p.parent; if (p.isScene) return true; sk.dispose(); return false; }); if (this.sks.length > 600) this.sks = this.sks.filter(([g, sk]) => sk.boneTexture || g.parent); },
   thing(key, f, mat) { let m = this.props[key]; if (!m) { const b = new Bld(key.length); f(b); m = this.props[key] = new Model(b); } const a = m.inst(mat || MAT.bld); a.mesh.receiveShadow = true; return a; }
 };
 const MAT = {
@@ -141,6 +143,6 @@ class Model { // 骨つきの ひな形。inst() で 1匹ぶん つくる
     const bs = this.bones.map(o => { const b = new T.Bone(); b.name = o.n; return b; }), map = {}, root = bs[0];
     this.bones.forEach((o, i) => { const p = this.bones[o.p]; if (i) { bs[o.p].add(bs[i]); bs[i].position.set(o.x - p.x, o.y - p.y, o.z - p.z); } map[o.n] = bs[i]; bs[i].userData.r = bs[i].position.clone(); });
     const g = new T.Group(); g.add(root); g.updateMatrixWorld(true); const sk = new T.Skeleton(bs), m = new T.SkinnedMesh(this.geo, mat || MAT.toon); m.bind(sk, new T.Matrix4()); m.castShadow = true; m.frustumCulled = false; g.add(m);
-    return { g, b: map, mesh: m, h: this.h, list: bs, free() { sk.dispose(); } };
+    Art.sks.push([g, sk]); return { g, b: map, mesh: m, h: this.h, list: bs, free() { sk.dispose(); } };
   }
 }

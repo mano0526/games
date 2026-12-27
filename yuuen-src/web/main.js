@@ -1,6 +1,6 @@
 import {T,U,Gfx,cl,lerp,damp} from './gfx.js';import {World} from './world.js';import {peopleInit,Person,CAST,EX} from './people.js';import * as PO from './pose.js';import {Rides} from './rides.js';import {Grass,Sea} from './nature.js';import {Game} from './game.js';
 const Q=new URLSearchParams(location.search),TEST=Q.get('test')==='1';
-const QL=[{tex:512,an:2,ao:0,cs:0,sc:.75,crowd:18,com:8,far:55},{tex:1024,an:4,ao:1,cs:1,sc:.85,crowd:30,com:12,far:80},{tex:1024,an:8,ao:1,cs:1,sc:1,crowd:44,com:16,far:100}];
+const QL=[{tex:512,an:2,ao:0,cs:0,sc:.75,crowd:24,com:8,far:55},{tex:1024,an:4,ao:1,cs:1,sc:.85,crowd:44,com:12,far:80},{tex:1024,an:8,ao:1,cs:1,sc:1,crowd:64,com:16,far:100}];
 const coarse=matchMedia('(pointer:coarse)').matches;let q0=1;try{const s=JSON.parse(localStorage.yuuen_set||'{}').q;q0=typeof s==='number'?s:+(localStorage.yuuen_aq??(coarse?0:2))}catch(e){}
 const cv=document.getElementById('c');const G=new Gfx(cv,{...QL[Q.get('q')??q0]});const W=new World(G);const A=window.__y={G,W,U,T,ready:0,h:15.5,ql:+(Q.get('q')??q0)};
 let rs=1;const fit=()=>{const d=TEST?1:devicePixelRatio||1,s=Math.min(d,1440/innerHeight)*rs;G.size(Math.round(innerWidth*s),Math.round(innerHeight*s));G.cam.aspect=innerWidth/innerHeight;G.re=1};

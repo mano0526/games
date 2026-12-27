@@ -3,3 +3,5 @@ __pycache__/
 /_view.html
 /_chars.html
 hari-src/node_modules
+kart/dev.js
+kart/icons.js

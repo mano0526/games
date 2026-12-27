@@ -209,4 +209,4 @@ vec4 w=modelMatrix*vec4(transformed,1.);w.xyz-=uO;float d=max(0.,w.y-uH)*.72;w.x
     this.post.render(this.sc, this.cam, { t: S.t, vx: this.vx, vy: this.vy, dim: S.dim || 0, warm: S.warm || 0, fl: S.flash || 0, q: this.q }); CU.uKey.value.setRGB(1, 1, 1); return true;
   }
 }
-Board3.v = 4; const tv = V(), tc = new T.Color();
+Board3.v = 10; const tv = V(), tc = new T.Color();

@@ -2,16 +2,16 @@
 import{G,wait}from'./core.js';import*as S from'./snd.js';import{sfx}from'./snd.js';import{line,mood,bubble,pop,heroes,B as B_}from'./battle.js';import{COL}from'./ui.js';import{FOE_D}from'./data.js';import{KUROFUTA,BAN}from'./boss.js';import{FOE2,NURI}from'./data2.js';
 const P=Math.PI*2,pk=a=>a[Math.random()*a.length|0],sin=Math.sin,cos=Math.cos;
 // ---------- 部品
-const sig=(c,x,y,w,h,q,vx,vy,o={})=>c.add('sig',x,y,vx,vy,{rc:[w,h],q,stay:1,...o});
-const wall=(c,s,q,v,w=30)=>sig(c,s>0?c.x0-30:c.x1+30,c.cy,w,c.y1-c.y0,q,s*v,0,{life:(c.x1-c.x0+60)/v});       // たての 壁が 横ぎる
-const floorW=(c,s,q,v,h=28)=>sig(c,c.cx,s>0?c.y0-28:c.y1+28,c.x1-c.x0,h,q,0,s*v,{life:(c.y1-c.y0+56)/v});    // 横の 壁が 上下に
-const laser=(c,x,y,a,wn=.7,w=8,o={})=>c.add('note',0,0,0,0,{warn:wn,end:wn+.36,life:wn+.6,w,stay:1,c:'#ff8a90',seg:()=>[x-cos(a)*420,y-sin(a)*420,x+cos(a)*420,y+sin(a)*420],...o});
-const bar=(c,x,y,w,h,tw,life,o={})=>c.add('bar',x,y,0,0,{rc:[w,h],tw,nohit:1,stay:1,...o,life:tw+life,upd(b,d){b.nohit=b.t<b.tw||b.t>b.tw+life-.14;if(!b.go&&b.t>=b.tw){b.go=1;c.sfx('swing',{v:.4})}if(o.upd)o.upd(b,d)}});
-const ring=(c,n,gap,a0,R,v,k='note',o={})=>{for(let i=0;i<n;i++){const a=a0+i/n*P;if(i<gap)continue;c.add(k,c.cx+cos(a)*R,c.cy+sin(a)*R,-cos(a)*v,-sin(a)*v,{life:R/v*1.0,...o})}};
-const burst=(c,x,y,n,v,k='star',o={},a0=0)=>{for(let i=0;i<n;i++){const a=a0+i/n*P;c.add(k,x,y,cos(a)*v,sin(a)*v,{...o})}};
-const plat=(c,x,y,w,vx=0,vy=0,o={})=>c.add('plat',x,y,vx,vy,{rc:[w,12],plat:1,nohit:1,under:1,stay:1,...o});
-const hand=(c,L,w0,T,o={})=>{const a0=o.a0??c.r(P);let A=a0;return c.add('note',0,0,0,0,{warn:1,end:T,life:T+.25,w:o.w||7,stay:1,c:o.c||'#ffffff',upd(b,d){if(b.t>1)A+=(typeof w0==='function'?w0(b.t):w0)*d},seg:()=>[c.cx,c.cy,c.cx+cos(A)*L,c.cy+sin(A)*L]})};
-const key=(c,i,n,h,wn,hold)=>{const w=(c.x1-c.x0)/n,x=c.x0+w*(i+.5);return c.add('key',x,c.y1+h/2,0,0,{rc:[w-3,h],warn:wn,ww:w-3,wx:x,stay:1,life:wn+hold+.2,upd(b){const t=b.t-wn,e=t<0?0:Math.min(1,t*9)*(t>hold?Math.max(0,1-(t-hold)*6):1);b.y=c.y1+h/2-h*e;if(t>0&&!b.go){b.go=1;c.sfx('kbad',{v:.25})}}})};
+export const sig=(c,x,y,w,h,q,vx,vy,o={})=>c.add('sig',x,y,vx,vy,{rc:[w,h],q,stay:1,...o});
+export const wall=(c,s,q,v,w=30)=>sig(c,s>0?c.x0-30:c.x1+30,c.cy,w,c.y1-c.y0,q,s*v,0,{life:(c.x1-c.x0+60)/v});       // たての 壁が 横ぎる
+export const floorW=(c,s,q,v,h=28)=>sig(c,c.cx,s>0?c.y0-28:c.y1+28,c.x1-c.x0,h,q,0,s*v,{life:(c.y1-c.y0+56)/v});    // 横の 壁が 上下に
+export const laser=(c,x,y,a,wn=.7,w=8,o={})=>c.add('note',0,0,0,0,{warn:wn,end:wn+.36,life:wn+.6,w,stay:1,c:'#ff8a90',seg:()=>[x-cos(a)*420,y-sin(a)*420,x+cos(a)*420,y+sin(a)*420],...o});
+export const bar=(c,x,y,w,h,tw,life,o={})=>c.add('bar',x,y,0,0,{rc:[w,h],tw,nohit:1,stay:1,...o,life:tw+life,upd(b,d){b.nohit=b.t<b.tw||b.t>b.tw+life-.14;if(!b.go&&b.t>=b.tw){b.go=1;c.sfx('swing',{v:.4})}if(o.upd)o.upd(b,d)}});
+export const ring=(c,n,gap,a0,R,v,k='note',o={})=>{for(let i=0;i<n;i++){const a=a0+i/n*P;if(i<gap)continue;c.add(k,c.cx+cos(a)*R,c.cy+sin(a)*R,-cos(a)*v,-sin(a)*v,{life:R/v*1.0,...o})}};
+export const burst=(c,x,y,n,v,k='star',o={},a0=0)=>{for(let i=0;i<n;i++){const a=a0+i/n*P;c.add(k,x,y,cos(a)*v,sin(a)*v,{...o})}};
+export const plat=(c,x,y,w,vx=0,vy=0,o={})=>c.add('plat',x,y,vx,vy,{rc:[w,12],plat:1,nohit:1,under:1,stay:1,...o});
+export const hand=(c,L,w0,T,o={})=>{const a0=o.a0??c.r(P);let A=a0;return c.add('note',0,0,0,0,{warn:1,end:T,life:T+.25,w:o.w||7,stay:1,c:o.c||'#ffffff',upd(b,d){if(b.t>1)A+=(typeof w0==='function'?w0(b.t):w0)*d},seg:()=>[c.cx,c.cy,c.cx+cos(A)*L,c.cy+sin(A)*L]})};
+export const key=(c,i,n,h,wn,hold)=>{const w=(c.x1-c.x0)/n,x=c.x0+w*(i+.5);return c.add('key',x,c.y1+h/2,0,0,{rc:[w-3,h],warn:wn,ww:w-3,wx:x,stay:1,life:wn+hold+.2,upd(b){const t=b.t-wn,e=t<0?0:Math.min(1,t*9)*(t>hold?Math.max(0,1-(t-hold)*6):1);b.y=c.y1+h/2-h*e;if(t>0&&!b.go){b.go=1;c.sfx('kbad',{v:.25})}}})};
 // もとの 攻撃に 1つ まぜる：1回目 もと・2回目 工夫・3回目 もう1つの もと
 const mix=(D,n)=>{const o=D.turn;D.turn=(f,B)=>{const k=f.st.kn=(f.st.kn||0)+1,sn=f.st.sn;if(k%3===2&&!sn)return n(f,B);const q=Object.create(B);Object.defineProperty(q,'turn',{value:D.boss?k-(k/3|0):k%3===0?2:1});return o(f,q)}};
 // ================================================================ ふつうの 敵
@@ -35,7 +35,7 @@ addPh(KUROFUTA,1,()=>({len:22,box:[330,240],hint:'ふたの 中は まっくら�
 addPh(NURI,0,()=>({len:16,box:[340,230],mode:1,hint:'行が ぬられる！　のこった 行へ',g:function*(f,B,c){let g=2;for(let i=0;i<9;i++){const o=g;do g=Math.max(0,Math.min(4,g+(c.r(5)|0)-2));while(g===o);const two=i<3?(g+2)%5:-1;for(let k=0;k<5;k++)if(k!==g&&k!==two)bar(c,c.cx,c.ln(k),340,30,c.spb*1.5,c.spb*.55,{fl:i%2});if(i%3===1)c.gold(c.cx+c.r(-120,120),c.ln(g),{life:1.6});if(i>3)c.add('letter',c.x1+30,c.ln(g),-235,0,{ch:pk([...'よむな']),life:2.2});if(i===5)c.back(c.x0+26,c.ln(g),{life:1.5});yield 1.7}}}));
 addPh(NURI,1,()=>({len:20,box:[340,240],hint:'青は 「とまれ」　橙は 「すすめ」',g:function*(f,B,c){for(let i=0;i<12;i++){const q=i%2?2:1,s=i%4<2?1:-1;wall(c,s,q,235,30);if(i>4)floorW(c,s,q,170,26);yield .75;const[u,v]=c.aim(i%2?c.x0-40:c.x1+40,c.y0-20,175);c.add('plane',i%2?c.x0-40:c.x1+40,c.y0-20,u,v,{face:1,life:2.6});if(i%5===3)c.gold(c.cx+c.r(-120,120),c.cy+c.r(-80,80));yield .8}}}));
 // ================================================================ 裏ボスの 決まり（3段階＋さいごの がまん くらべ）
-const big=(D,o)=>{const PH=o.ph;D.phase=async(f,B)=>{const s=f.st;s.pz??=0;const m=f.mood>=100,lim=[.66,.33][s.pz]??0;if(s.fin===2)return false;
+export const big=(D,o)=>{const PH=o.ph;D.phase=async(f,B)=>{const s=f.st;s.pz??=0;const m=f.mood>=100,lim=[.66,.33][s.pz]??0;if(s.fin===2)return false;
   if(s.pz<2&&(f.hp<=f.mx*lim||m)){f.hp=Math.min(Math.max(f.hp,Math.round(f.mx*(lim-.02))),Math.round(f.mx*lim));f.mood=0;f.ready=0;f.atkm=1;s.pz++;s.n=-1;B.msg='';S.stem(.2,.3);await wait(.35);for(const l of o.say[s.pz-1])await bubble(f,l,.8);S.stem(1,.2);sfx('burst');G.shake=16*G.set.shake;G.shT=G.shT0=.8;G.flash=.6;G.flashC=o.col[s.pz];B.boxc=o.col[s.pz];if(o.on)await o.on(f,B,s.pz);return true}
   if(s.pz===2&&!s.fin&&(f.hp<=f.mx*.06||m)){f.hp=Math.max(1,Math.min(f.hp,Math.round(f.mx*.06)));f.mood=99;f.ready=0;s.fin=1;s.md=m;B.msg='';for(const l of o.say[2])await bubble(f,l,.9);return true}
   if(f.hp<1)f.hp=1;return true};
