@@ -50,7 +50,7 @@ canvas:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <script src="netdb.js"></script>
 <script src="party/voice.js?v=5"></script>
 <script src="netplay.js?v=2" data-game="party" data-fps="30" data-canvas="#gl,#cv"></script>
-<script src="party/g3d.js?v=17"></script>
+<script src="party/g3d.js?v=18"></script>
 <script>
 'use strict';
 /* ================= 基本 ================= */
@@ -2568,7 +2568,7 @@ MGS.sushi={name:'回転ずし早取り',modes:['ffa'],desc:()=>'カウンター�
    for(const p of g.plates)drawSushi(c,p.x,BY-(p.pop||0)*260,p.k,p.gold);
    for(const s of[-1,1]){const ax=s<0?40:W-40;c.save();c.translate(ax,BY+5);c.scale(g.dir,1);c.fillStyle=C.gold;c.strokeStyle=C.ink;c.lineWidth=3;c.beginPath();c.moveTo(16,0);c.lineTo(-10,-16);c.lineTo(-10,16);c.closePath();c.fill();c.stroke();c.restore()}
    for(const a of g.actors){const n=Math.min(14,g.score[a.pi]),sx=seatX[a.pi];uiPanel(c,sx-84,622,168,74,20);drawChar(c,a.ci,sx-46,656,33,{noShadow:true});for(let j=0;j<n;j++){const py=676-j*6;c.fillStyle=j%5===4?C.gold:'#fff';ell(c,sx+26,py+2,30,8);c.fillStyle='#8f86a8';c.fill();ell(c,sx+26,py,30,8);c.fillStyle=j%5===4?'#ffd24a':'#fdfbff';c.fill();c.lineWidth=2;c.strokeStyle=['#e5473c','#2f86e8','#22b06a','#f08a12'][j%4];ell(c,sx+26,py,24,6);c.stroke()}
-        drawActor(c,a,{mood:g.flash[a.pi]>0?'dizzy':a.happyT>0?'happy':null});txt(c,''+g.score[a.pi],a.x,a.y+46,{s:26,f:FD,w:400,col:'#fff',st:teamCol(teams,a.pi),sw:6});if(g.lock[a.pi]>.35){txt(c,'まって…',a.x,a.y-80,{s:16,col:'#fff',st:C.ink,sw:4})}}
+        drawActor(c,a,{mood:g.flash[a.pi]>0?'dizzy':a.happyT>0?'happy':null});if(g.lock[a.pi]>.35){txt(c,'まって…',a.x,a.y-80,{s:16,col:'#fff',st:C.ink,sw:4})}}
    slab(c,W/2-190,92,380,104,26,'#fff6e0',8);txt(c,'ちゅうもん',W/2-104,144,{s:22,f:FD,w:400,col:C.red});drawSushi(c,W/2+34,142,g.order,false);txt(c,KINDS[g.order].n,W/2+130,144,{s:19});
    drawMGTop(c,'回転ずし早取り',g.time,g.vals(),teams)};
   return g}};
@@ -3263,7 +3263,7 @@ window.__kk={step,render(){mgHud();render();if(window.G3&&G3.ok)G3.end(1/60)},st
  runMG(key,mode,gs){const t=gs?{mode,groups:gs,players:mode==='1v1'?gs.flat():[0,1,2,3],colors:[C.blue,C.red]}:teamsFor(mode,0);return runMinigame(key,mode,t)},setBoard,get BD(){return BD.id}};
 requestAnimationFrame(frame);
 </script>
-<script src="party/mg.js?v=15"></script>
+<script src="party/mg.js?v=16"></script>
 <script src="party/rounds.js?v=3"></script>
 <script src="party/view.js?v=14"></script>
 <script src="party/boards.js?v=8"></script>
