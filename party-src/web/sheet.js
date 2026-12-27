@@ -1,0 +1,8 @@
+// 点検用：ならべて撮る。?w=ids|ex|an&id=frog
+import * as T from 'three'; import { IDS, load, Chara, ANIM, U } from './chara.js'; import { EX } from './face.js';
+const q = new URLSearchParams(location.search), mode = q.get('w') || 'ids', W = +q.get('W') || 1600, H = +q.get('H') || 900; const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); document.body.style.margin = 0; document.body.appendChild(r.domElement); U.uRes.value.set(W, H);
+(async () => { const S = new T.Scene(); S.background = new T.Color('#9fc8dd'); const L = []; const ids = (q.get('id') || IDS.join()).split(',');
+  if (mode === 'ids') ids.forEach(id => L.push([id, q.get('a') || 'idle', q.get('e') || 'n'])); if (mode === 'ex') ids.forEach(id => Object.keys(EX).forEach(e => L.push([id, 'idle', e]))); if (mode === 'an') ids.forEach(id => [...Object.keys(ANIM), 'win'].forEach(a => L.push([id, a, 'n'])));
+  await Promise.all(ids.map(load)); const N = L.length, C = +q.get('c') || Math.ceil(Math.sqrt(N * 1.7)), R = Math.ceil(N / C), hh = 1.62; const cam = new T.OrthographicCamera(-W / H * hh * R / 2, W / H * hh * R / 2, hh * R / 2, -hh * R / 2, .1, 50); cam.position.set(0, 2.2, 10); cam.lookAt(0, 0, 0);
+  const cw = W / H * hh * R / C, ry = (+q.get('ry') || 0) * Math.PI / 180; L.forEach(([id, a, e], i) => { const c = new Chara(id); c.g.position.set((i % C - (C - 1) / 2) * cw, ((R - 1) / 2 - Math.floor(i / C)) * hh - .66, 0); c.g.rotation.y = ry; c.face(e); c.u.uW.value = +q.get('lw') || 1.6; c.pose(a, 0, { t: +q.get('t') || .62, k: +q.get('k') || .5 }); S.add(c.g); });
+  r.render(S, cam); window.ok = r.info.render.triangles; })();

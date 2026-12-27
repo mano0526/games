@@ -1,0 +1,4 @@
+// 盤面のマスの座標を書き出す：node nodes.js 出力の場所（party.html を 8801 で配信しておく）
+const {chromium}=require('playwright');const fs=require('fs');(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto('http://127.0.0.1:8801/party.html',{waitUntil:'domcontentloaded'});await p.waitForTimeout(600);
+for(const id of await p.evaluate(()=>BOARDS.map(b=>b.id))){const r=await p.evaluate(id=>{BD=BOARDS.find(b=>b.id===id);buildBoard();return{id,N:BOARD.N,J:BOARD.J,M:BOARD.M,bids:BOARD.bids,shops:BOARD.shops,spec:BOARD.spec,sc:BOARD.starCands,gate:BOARD.gatePos,nodes:BOARD.nodes.map(n=>[Math.round(n.x*10)/10,Math.round(n.y*10)/10,n.type,n.next])}},id);fs.writeFileSync(process.argv[2]+'/'+id+'.json',JSON.stringify(r));console.log(id,r.N,r.bids.length,r.J,r.M,r.shops.map(i=>r.nodes[i].slice(0,2).join()),r.spec.map(i=>r.nodes[i].slice(0,2).join()))}
+await b.close()})()

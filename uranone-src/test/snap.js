@@ -1,0 +1,2 @@
+// node snap.js "URLの後ろ" 出力 [幅 高さ 待ち]
+const {chromium}=require('playwright');(async()=>{const[,,u,o,w=1400,h=900,z=400]=process.argv;const b=await chromium.launch();const p=await b.newPage({viewport:{width:+w,height:+h}});p.on('pageerror',e=>console.log('PAGEERROR',e.message));p.on('console',m=>m.type()==='error'&&console.log('ERR',m.text()));await p.goto('http://127.0.0.1:8795/'+u);await p.waitForTimeout(+z);console.log(await p.title());await p.screenshot({path:o});await b.close()})()

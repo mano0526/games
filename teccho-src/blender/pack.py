@@ -61,14 +61,14 @@ if not DOCK:
  sj['bones']=[[b[0],b[1],g3(np.array(b[2])).round(5).tolist()] for b in sj['bones']]
 open(f'{S}/raw.bin','wb').write(b''.join(B))
 def L3(p): return [round(p[0],4),round(p[2],4),round(-p[1],4)]
-meta=dict(cfg=J.get('cfg',{}),mesh=M,probe=pr,bones=sj['bones'],parts=parts,sun=L3(J['sun']),sunc=J['sunc'],sky=J['sky'],lamp=[dict(p=L3(l['p']),d=L3(l['d']),c=l['c'],e=l['e'],a=l['a'],k=l['k']) for l in J['lamp']],col=[[*L3(c[:3]),round(c[3],3),round(c[5],3),round(c[4],3),round(c[6],4),c[7]] for c in J['col']],ramp=[[*L3(r[:3]),*L3(r[3:6]),*r[6:]] for r in J['ramp']],brk=[dict(m=b['m'],p=L3(b['p']),a=b['a'],mt=b['parts']) for b in J['brk']],pmetal=json.load(open(f'{S}/pmetal.json')),mats=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/mats.json')))
+meta=dict(cfg={**J.get('cfg',{}),'rs':1},mesh=M,probe=pr,bones=sj['bones'],parts=parts,sun=L3(J['sun']),sunc=J['sunc'],sky=J['sky'],lamp=[dict(p=L3(l['p']),d=L3(l['d']),c=l['c'],e=l['e'],a=l['a'],k=l['k']) for l in J['lamp']],col=[[*L3(c[:3]),round(c[3],3),round(c[5],3),round(c[4],3),round(c[6],4),c[7]] for c in J['col']],ramp=[[*L3(r[:3]),*L3(r[3:6]),*r[6:]] for r in J['ramp']],brk=[dict(m=b['m'],p=L3(b['p']),a=b['a'],mt=b['parts']) for b in J['brk']],pmetal=json.load(open(f'{S}/pmetal.json')),mats=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/mats.json')))
 # 光の絵（X='n' は 月夜）
 def lmpack(X):
     from dn import oidn
     a=np.load(f'{S}/lm{X}.npy'); ok=a.sum(-1)>0; a=oidn(a); LM=float(np.percentile(a[ok].max(-1),99.7)); im=(np.clip(a/LM,0,1)**(1/3)*255).round().astype('u1')
     k=np.ones((3,3),np.uint8); bad=~ok; f=im.copy()
     for _ in range(3): d=cv2.dilate(f*(~bad)[...,None].astype('u1'),k); f[bad]=d[bad]; bad&=~(cv2.dilate((~bad).astype('u1'),k)>0)
-    e={'metro':'_m','quarry':'_q','slope':'_s'}[MP]+('n' if X else '') if MP in('metro','quarry','slope') else '_h' if MP=='hall' else ('_yn' if X else '_y') if MP=='yard' else ('_dn' if X else '_d') if DOCK else '_n' if X else ''; Image.fromarray(f).save(f'{D}/t/lm{e}.avif',quality=84,speed=6,subsampling='4:4:4'); Image.fromarray(cv2.resize(f,(2048,2048),interpolation=cv2.INTER_AREA)).save(f'{D}/t/lm2{e}.avif',quality=82,speed=6,subsampling='4:4:4'); json.dump(LM,open(f'{S}/lmmax{X}.json','w')); print('LM max',X,LM,os.path.getsize(f'{D}/t/lm{e}.avif'))
+    e={'metro':'_m','quarry':'_q','slope':'_s','pier':'_p'}[MP]+('n' if X else '') if MP in('metro','quarry','slope','pier') else '_h' if MP=='hall' else ('_yn' if X else '_y') if MP=='yard' else ('_dn' if X else '_d') if DOCK else '_n' if X else ''; Image.fromarray(f).save(f'{D}/t/lm{e}.avif',quality=84,speed=6,subsampling='4:4:4'); Image.fromarray(cv2.resize(f,(2048,2048),interpolation=cv2.INTER_AREA)).save(f'{D}/t/lm2{e}.avif',quality=82,speed=6,subsampling='4:4:4'); json.dump(LM,open(f'{S}/lmmax{X}.json','w')); print('LM max',X,LM,os.path.getsize(f'{D}/t/lm{e}.avif'))
 if 'nolm' not in sys.argv: [lmpack(X) for X in ('','n') if os.path.exists(f'{S}/lm{X}.npy') and (X or 'n' not in sys.argv)]
 if prn: tn=json.load(open(f'{S}/tod_n.json')); meta['night']=dict(probe=prn,sun=L3(tn['sun']),sunc=[c*tn['e'] for c in tn['c']],sky=tn['sky'],lmmax=json.load(open(f'{S}/lmmaxn.json')) if os.path.exists(f'{S}/lmmaxn.json') else 1)
 meta['lmmax']=json.load(open(f'{S}/lmmax.json')) if os.path.exists(f'{S}/lmmax.json') else 1
