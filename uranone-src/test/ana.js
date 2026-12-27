@@ -1,0 +1,4 @@
+// 音楽室の 床の 穴：コマ送りの 絵
+module.exports=async({U,shot})=>{await U(async()=>{const{G,WO,FL,R}=__u;G.lock=0;G.s=FL.fresh();G.s.party=['naru','hibiki'];Object.assign(G.s.f,{mom1:1,met:1,hallev:1,chime:1});await WO.enter('music',300,340,'u',{});G.fade=0;await T.raw(.3);T.ch=()=>0;R.pl.y=334;await T.face('u');__u.K.press('a');for(let i=0;i<900&&!(__u.R.hole&&__u.R.hole.r>=0);i++){if(__u.D)__u.K.press('a');await T.tick();if(!__u.R.hole&&__u.R.unl&&!window.uu&&__u.D?.ch){window.uu=1;break}}});await shot('0');
+ await U(async()=>{for(let i=0;i<900&&!__u.R.hole;i++){if(i%8===0&&__u.D)__u.K.press('a');await T.tick()}});for(let i=1;i<=12;i++){await U(async i=>{if(i===6||i===7)__u.D&&__u.K.press('a');await T.raw(.3)},i);await shot(String(i))}
+ console.log(await U(async()=>{for(let i=0;i<1500&&__u.R.id!=='d1';i++){if(i%10===0&&__u.D)__u.K.press('a');await T.tick()}return[__u.R.id,__u.R.pl.vis,__u.R.pl.sc,__u.R.pl.a]}))};
