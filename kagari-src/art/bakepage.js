@@ -1,6 +1,6 @@
 // 焼きつけ：人と敵の部品を 1人1まいの絵に つめる。画面側（bake.mjs）から呼ばれる
 import {Rec} from './pt.js';import {rig} from './rig.js';import {EX} from './face.js';
-const MODS={foes:['foes1','foes1b','foes2','foes2b','foes3','foes3b'],hero:['igusa','shikimi','tobari','iwane']};
+const MODS={foes:['foes1','foes1b','foes2','foes2b','foes3','foes3b','foes4'],hero:['igusa','shikimi','tobari','iwane']};
 export async function list(){const L=[];for(const h of MODS.hero){const m=await import('./'+h+'.js').catch(()=>null);if(m&&m.P)L.push('h:'+h)}for(const f of MODS.foes){const m=await import('./'+f+'.js').catch(e=>{if(!/fetch/.test(e.message))throw e});if(m)for(const k in m.FOES)L.push('f:'+f+':'+k)}return L}
 export async function bake(key){const [t,a,b]=key.split(':');const parts={};let sc=.8;const rec=new Rec((n,f)=>{if(!parts[n])parts[n]=f});
  if(t==='h'){const m=await import('./'+a+'.js');sc=m.SC||.84;for(const e in EX)rig(rec,m.P,m.REST,e);for(const p of Object.values(m.POSES||{}))rig(rec,m.P,{...m.REST,...p},'n')}else{const m=await import('./'+a+'.js');const F=m.FOES[b];sc=F.sc||.8;for(const s of[{},{fm:1},{sl:1},{bl:1}])F.f(rec,{t:1,k:0,h:0,ch:0,...s})}
