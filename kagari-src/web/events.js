@@ -1,5 +1,5 @@
 // 未知の出来事。go(G,q) が 結果。if で えらべるかを決める
-import {C} from './cards.js';
+import {C} from './cards.js';import {EV2} from './events2.js';
 const pc=(q,p)=>Math.max(1,Math.floor(q.mhp*p/100));
 const rare=(G,q)=>{const id=G.pick('c',G.pool(q.ch,3,q));G.addDeck(q,id,0);return C[id].n};
 export const EV={
@@ -34,3 +34,5 @@ export const EV={
   {n:'灯を分けてもらう',tx:'種火 +2、体力を 8 回復する。',go(G,q){G.ember(q,2);G.heal(q,8);return'提灯は うれしそうに ゆれて、一回り 小さくなった。'}}]},
 };
 EV.mayoi.op[0].tx='強化ずみのカードを 1枚 得る。';
+
+Object.assign(EV,EV2);

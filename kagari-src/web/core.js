@@ -225,7 +225,7 @@ export class Game{
  // ---- 出来事 ----
  event(){const S=this.S;const L=Object.keys(EV).filter(k=>!S.seen.includes(k)&&(EV[k].act==null||EV[k].act.includes(S.act))&&(!EV[k].if||EV[k].if(S)));if(!L.length)S.seen=[];const k=this.pick('m',L.length?L:Object.keys(EV).filter(k=>EV[k].act==null));S.seen.push(k);S.ph='event';S.eq={id:k,d:{}};for(const q of S.ps)S.eq.d[q.i]={s:0,o:null,r:this.ri('c',0,9999)}}
  evOpts(q){const S=this.S,d=S.eq.d[q.i];return EV[S.eq.id].op.map(o=>({n:o.n,tx:typeof o.tx==='function'?o.tx(q,S):o.tx,ok:!o.if||!!o.if(q,S)}))}
- a_ev(q,n){const S=this.S;if(S.ph!=='event')return false;const d=S.eq.d[q.i];if(d.o!=null)return false;const o=EV[S.eq.id].op[n];if(!o||(o.if&&!o.if(q,S)))return false;d.o=n;d.t=o.go(this,q)||o.af||'';this.e('evd',{i:q.i,n});if(q.hp<=0){q.hp=1}}
+ a_ev(q,n){const S=this.S;if(S.ph!=='event')return false;const d=S.eq.d[q.i];if(d.o!=null)return false;const o=EV[S.eq.id].op[n];if(!o||(o.if&&!o.if(q,S)))return false;d.t=o.go(this,q)||o.af||'';if(d.t[0]==='↻')d.t=d.t.slice(1);else d.o=n;this.e('evd',{i:q.i,n});if(q.hp<=0){q.hp=1}}
  a_evok(q){const S=this.S;if(S.ph!=='event'||S.eq.d[q.i].o==null)return false;this.ready(q)}
  hpl(q,n){q.hp=Math.max(1,q.hp-n);this.e('lose',{t:'p'+q.i,n})}
  a_emote(q,n){this.e('emote',{i:q.i,n:n|0})}
