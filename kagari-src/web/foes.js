@@ -22,7 +22,7 @@ export const E={
  maki:{n:'巻物蛇',hp:[148,156],k:1,mv:{o:{s:[['bind',2],['weak',2]],add:['susu',2,'c']},a:{a:[23,1]},b:{a:[6,3]},c:{b:14,m:[['str',3]]}},first:'o',go:'loop:a,b,c,o,a',sz:1.3},
  suzuri:{n:'硯の巨人',hp:[176,186],k:1,st:[['plate',10]],mv:{c:{m:[['charge',1]],b:10,tx:'力をためている'},a:{a:[34,1]},b:{a:[8,2],add:['susu',1,'h']},d:{s:[['vuln',2],['frail',2]]}},go:'loop:d,b,c,a',sz:1.35},
  kagami:{n:'映し身の鏡',hp:[112,120],k:1,st:[['thorn',3]],mv:{a:{a:[7,3]},b:{s:[['str',-1],['dex',-1]],m:[['str',2]],tx:'力を 映しとる'},c:{a:[18,1],b:12}},first:'b',go:'loop:a,c,a,b',sz:1.25},
- nagare:{n:'沈みの書守 ナガレ',hp:[305,305],k:2,mv:{w:{b:12,add:['susu',2,'c'],s:[['weak',2]],tx:'禁書を ひらく'},t:{a:[8,3]},p:{a:[14,1],s:[['frail',2],['bind',1]]},x:{b:20,m:[['str',2]],tx:'水かさが 増していく'},r:{a:[5,5]},q:{a:[25,1]},s:{a:[10,1],add:['susu',2,'p'],s:[['vuln',2]]}},first:'w',go:'loop:t,p,w',rage:{at:.5,mv:'x',go:'loop:r,s,q'},sz:1.8},
+ nagare:{n:'沈みの書守 ナガレ',hp:[325,325],k:2,mv:{w:{b:12,add:['susu',2,'c'],s:[['weak',2]],tx:'禁書を ひらく'},t:{a:[9,3]},p:{a:[14,1],s:[['frail',2],['bind',1]]},x:{b:20,m:[['str',2]],tx:'水かさが 増していく'},r:{a:[6,5]},q:{a:[29,1]},s:{a:[10,1],add:['susu',2,'p'],s:[['vuln',2]]}},first:'w',go:'loop:t,p,w',rage:{at:.5,mv:'x',go:'loop:r,s,q'},sz:1.8},
  tsuzuri:{n:'針山蜘蛛 ツヅリ',hp:[250,250],k:2,st:[['thorn',3],['plate',10]],mv:{o:{s:[['bind',2],['frail',2]],b:10,tx:'一枚ずつ とじてあげる'},n:{m:[['thorn',2]],b:16,tx:'針を さかだてる'},a:{a:[7,3]},b:{a:[20,1],s:[['bind',2]]},c:{a:[11,1],add:['kizu',1,'c'],s:[['weak',2]]},x:{m:[['str',3],['plate',8]],tx:'糸が ぜんぶ ほどけた'}},first:'o',go:'loop:b,n,a,c',rage:{at:.5,mv:'x',go:'loop:a,b,a,n'},sz:1.9},
  // ---- 三ノ層「月の鐘楼」 ----
  fuku:{n:'からくり梟',hp:[70,76],mv:{a:{a:[6,3]},b:{s:[['bind',2]],b:10,tx:'時を 巻きもどす'},c:{a:[20,1]}},go:'loop:a,b,c',sz:.95,fly:1},
