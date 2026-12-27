@@ -1,5 +1,5 @@
 // 役割戦の 見た目：わざの 札・ウルトの 切りこみ・ダウン・印・光（決まりは hero.js）。main.js から X（道具の 一覧）を うけとる
-import {dress} from './model.js';import * as T from 'three';import * as GL from './glsl.js';import {cl,mix,rnd} from './phys.js';import {HERO,hero,DN,UG} from './hero.js';import {gunMat} from './rig.js';import {pack} from './gear.js';import {VOW} from './vo.js';import {face} from './face.js';
+import {dress,dressArms} from './model.js';import * as T from 'three';import * as GL from './glsl.js';import {cl,mix,rnd} from './phys.js';import {HERO,hero,DN,UG} from './hero.js';import {gunMat} from './rig.js';import {pack} from './gear.js';import {VOW} from './vo.js';import {face} from './face.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 // わざの 絵（24×24・線）
 const LN='fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"';
@@ -69,6 +69,8 @@ export class Role{
   for(const [f,o] of this.O)if(!S.includes(f)){this.kill(o);this.O.delete(f)}}
  unrim(b){const q=this.rm.get(b);if(q){b.ms[0].uniforms.uRm=q.o;this.rm.delete(b)}}
  // 服の 色：人ごと（3Dの 体は いまは 共通の 兵士）
+ // 自分の 目線の 腕（役割戦だけ その人の 袖）
+ vm(v,m){const k=m?m.hr:-1;if(v.hr_===k)return;v.hr_=k;dressArms(this.X.g,v,m&&HERO[k]&&HERO[k].k);const u=(v.m0?v.m0.m:v.m.material).uniforms.uCam.value,c0=v.c0||(v.c0=u.map(x=>x.toArray())),p=PAL[k];u.forEach((x,i)=>x.set(...(p?p.cam[i]:c0[i])))}
  tint(b,m){if(b.hr_===m.hr)return;b.hr_=m.hr;dress(this.X.g,b,HERO[m.hr]&&HERO[m.hr].k);const p=PAL[m.hr];if(!p)return;const u=b.ms[0].uniforms;p.cam.forEach((c,i)=>u.uCam.value[i].set(...c));for(const [i,c] of Object.entries(p.pc))u.uPc.value[i].set(...c)}
  // ---- 画面の 表示
  hud(dt,G,m){const X=this.X,$=X.$,H=$('hud');H.classList.add('rol');const h=hero(m.hr),dn=m.alive&&m.dn>0,al=m.alive&&!dn;this.set('dn',dn?1:0,v=>H.classList.toggle('isdn',!!v));

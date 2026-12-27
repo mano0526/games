@@ -2,14 +2,13 @@
 
 調べ方：`python3 teccho-src/tripo/check.py もらった.glb 絵.png`
 
-取りこみ方（check.py で「使える」と 出てから）：
-1. `node tripo/dump.mjs ../teccho node_modules sol.json`（いまの 兵士の 骨と 重み）
-2. `python3 tripo/rig.py もらった.glb sol.json 出力の頭`（関節を さがし、骨を つけ、ゲームの 立ち姿に まげる）
-3. `python3 tripo/see.py 出力の頭 sol.json 絵.png`（関節の 場所と 重みの 色を 必ず 見る）
-4. `python3 tripo/pack.py 出力の頭 kairi ../teccho`（nagisa・shion・iwato・hibari も 同じ）
-5. `web/model.js` の `MDL` に 名前を 足して build。無い人は 今までの 兵士＋服の色の まま。
-1つ目の カイリ（2026-12-27）は 形は 全部 ○・骨も 付いたが、色の 絵（テクスチャ）と UV が 入っていなかった。**書き出す 前に テクスチャを 付けてもらう。** うでが 横に 上がった 姿でも rig.py が さがせる。
-はじめは いまの 兵士を Aポーズの 骨なし モデルに した 物で 通しただけで、本物の Tripo の モデルでは まだ 試していない（指と 顔まわりは 手直しが 要るかもしれない）。
+取りこみ方（check.py で「使える」と 出てから。カイリは 2026-12-27 に これで 入れた。約1時間）：
+1. `node tripo/dump.mjs ../teccho node_modules 場所/sol.json`（いまの 兵士の 骨と 重み。1回だけ）
+2. 部品わけ：`paint/seg.py もらった.glb 場所/seg.npz` → `paint/crease.py 場所/seg.npz 場所/cr 32`（番号の 絵）→ `paint/名前.py` に 番号→材質を 書く（kairi.py を 写す）。mat.py の `RB`（1つの 骨だけで 動く 物＝リュック・腰の筒・頭）も その人の 番号に
+3. `mat.py もらった.glb 場所 名前 出力の頭`（1回目：動かない 部品の 一覧）→ `rig.py もらった.glb 場所/sol.json 出力の頭 60000`（骨。「手 0／手 1」が 両方 出ること）→ もう一度 `mat.py`（色の すき間・材質の 絵）
+4. `see.py` で 姿と 重み、`pack.py 出力の頭 名前 ../teccho` → `web/model.js` の `MDL` に 名前、`MV_` を 上げて build
+5. `node test/body.js 絵.png 人の番号 銃 "[[向き,きょり,高さ,画角,歩く速さ,しゃがみ],…]"` で 手・走り・しゃがみを 近くから 見る。頭の 高さが 当たりと ずれていないかも（頭の 骨の 重みの まん中が 1.68〜1.71m）
+もらう 物：**色つき（テクスチャ）**。Tripo は 色を 付けるのに 画像が いるので、下の「色の 見本の 絵」を こちらで 作って わたす。うでは 横に 上がっていても よい。
 
 ## カイリ（突撃）（289文字）
 
