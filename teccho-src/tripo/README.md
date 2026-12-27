@@ -36,3 +36,4 @@
 
 ## 色の 見本の 絵（Tripo は テクスチャを 付けるのに 画像が いる）
 色なしの 立体に こちらで 色を 塗って、正面と 後ろの 絵を 作る（形が ぴったり 合う）：`paint/seg.py もらった.glb 場所/seg.npz` → `paint/crease.py 場所/seg.npz 場所/cr 32`（部品の 番号の 絵）→ `paint/ref.py` の `S(…)` に 番号を 書く（いまは カイリ用）→ `bash paint/refg.sh 場所 hq 28`。
+ナギサは `paint/drop.py 場所/seg.npz .10 1.385`（背中の 長い 棒を 外す）→ `crease.py` → `refg.sh 場所 hq 20 nagisa`（2026-12-27。塗りは `paint/nagisa.py`。人ごとの 色は `PX`、模様は `HK`、角の すれを 付ける 材質は `WEAR`）。色つきが 来た時も 同じ 棒を 外す。

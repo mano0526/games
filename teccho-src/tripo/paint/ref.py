@@ -7,6 +7,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; me=bpy.da
 srgb=lambda h:[((c/255)/12.92 if c/255<=.04045 else ((c/255+.055)/1.055)**2.4) for c in bytes.fromhex(h)]
 #      色       むら色   粗さ 金属 でこぼこ(細かさ,強さ)
 P={'hair':('c9541a','f08a3a',.5,0,220,.15),'skin':('d9a07c','c98a68',.5,0,500,.05),'jacket':('d9601c','b84a12',.72,0,900,.22),'trim':('27324a','1d2638',.85,0,700,.3),'shirt':('d9d6cd','bdb9ae',.85,0,900,.18),'pants':('3a4350','2c343f',.85,0,800,.28),'rubber':('1d1f22','34373b',.5,0,400,.12),'strap':('2a2c2e','3b3d3e',.8,0,1200,.3),'metal':('8b8f94','5d6166',.48,1,300,.06),'pack':('4b4a3c','3a392e',.85,0,800,.3),'packd':('343428','292a22',.8,0,800,.3),'shoe':('c8c4ba','a39d90',.6,0,500,.1),'sole':('2b2b2d','1c1c1e',.8,0,300,.1),'lace':('d8651f','b04c14',.8,0,1200,.3),'lens':('3a1c08','8a3f10',.06,.35,50,0),'frame':('1b1d20','2d3034',.4,0,300,.06),'zip':('6b6e72','4a4d50',.4,.8,1500,.4),'patch':('e8e2d2','1f4f78',.8,0,700,.2),'cord':('b52f22','7f1d15',.8,0,900,.3)}
+P.update(globals().get('PX',{})); HK=globals().get('HK')   # 名前.py に PX（材質の 足し）と HK（その人だけの 塗り）が あれば そちら
 for n in M:
     a,b,ro,mt,fs,bs=P[n]; q=bpy.data.materials.new(n); q.use_nodes=True; t=q.node_tree; L=t.links.new; B=t.nodes['Principled BSDF']; B.inputs['Roughness'].default_value=ro; B.inputs['Metallic'].default_value=mt
     tc=t.nodes.new('ShaderNodeNewGeometry'); nz=t.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=9 if n not in('hair',) else 30; nz.inputs['Detail'].default_value=6; L(tc.outputs['Position'],nz.inputs['Vector'])
@@ -19,12 +20,13 @@ for n in M:
         return x.outputs[0]
     sp=t.nodes.new('ShaderNodeSeparateXYZ'); L(tc.outputs['Position'],sp.inputs[0]); x_,y_,z_=sp.outputs
     ao=t.nodes.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value=.035; ao.samples=6; d=mth('MULTIPLY',mth('SUBTRACT',1.,ao.outputs['AO']),.75); col=mix(col,d,[.25,.2,.18],'MULTIPLY')     # くぼみの よごれ
-    if n in('jacket','pack','pants','rubber','shoe','strap','frame'):   # 角の すれ
+    if n in globals().get('WEAR',('jacket','pack','pants','rubber','shoe','strap','frame')):   # 角の すれ
         rr=t.nodes.new('ShaderNodeValToRGB'); rr.color_ramp.elements[0].position=.53; rr.color_ramp.elements[1].position=.60; L(tc.outputs['Pointiness'],rr.inputs['Fac']); col=mix(col,mth('MULTIPLY',rr.outputs['Color'],.38),srgb('d8b49a' if n=='jacket' else '9a9a94'))
-    if n=='shoe': col=mix(col,mth('LESS_THAN',z_,.03),srgb('2b2b2d'))
-    if n=='jacket':   # そでの 反射テープ
+    if n=='shoe' and not HK: col=mix(col,mth('LESS_THAN',z_,.03),srgb('2b2b2d'))
+    if n=='jacket' and not HK:   # そでの 反射テープ
         ab=mth('ABSOLUTE',x_); band=lambda v,c,h:mth('LESS_THAN',mth('ABSOLUTE',mth('SUBTRACT',v,c)),h); col=mix(col,mth('MULTIPLY',band(ab,.335,.017),mth('GREATER_THAN',z_,1.15)),srgb('d9dcd8')); col=mix(col,mth('MULTIPLY',band(z_,1.135,.013),mth('LESS_THAN',ab,.25)),srgb('d9dcd8')); col=mix(col,mth('LESS_THAN',z_,1.068),srgb('27324a'))
-    if n=='skin':     # くちびる・ほほの 赤み
+    if HK: col=HK(n,col,mix,mth,x_,y_,z_,srgb,B) or col
+    if n=='skin' and not HK:     # くちびる・ほほの 赤み
         def bl(cx,cz,rx,rz): return mth('MULTIPLY',mth('SUBTRACT',1.,mth('MINIMUM',1.,mth('ADD',mth('POWER',mth('DIVIDE',mth('SUBTRACT',x_,cx),rx),2.),mth('POWER',mth('DIVIDE',mth('SUBTRACT',z_,cz),rz),2.)))),mth('LESS_THAN',y_,-.1))
         col=mix(col,mth('MULTIPLY',bl(.003,1.562,.027,.010),.75),srgb('b0604c')); col=mix(col,mth('MULTIPLY',bl(-.045,1.585,.03,.025),.25),srgb('d07050')); col=mix(col,mth('MULTIPLY',bl(.05,1.585,.03,.025),.25),srgb('d07050')); B.inputs['Subsurface Weight'].default_value=.12; B.inputs['Subsurface Radius'].default_value=(.012,.005,.003)
     L(col,B.inputs['Base Color'])
