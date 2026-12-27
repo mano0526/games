@@ -77,7 +77,7 @@ function clips(sty){const B=STY[sty],p=o=>P(o,B);const lung={lf:[.12,.09,.58],rf
  // 金づち：両手でにぎり、頭の重さで体がふられる
  const two=c=>{const g=q=>({...q,two:1});return{w:g(c.w),h:g(c.h),f:g(c.f)};};
  C.hsmall=C.shove&&{w:p({hr:[4,-50,0],R:[-.2,-.1,.1],w:[.3,.8,-.4]}),h:p({hr:[8,8,0],sp:[10,14,0],R:[-.05,-.02,.46],L:[.2,-.1,.1],w:[.1,.35,.95],hip:[0,-.14,.1]}),f:p({hr:[8,16,0],R:[-.2,-.14,.38],w:[-.4,.1,.8]})};
- C.hhook=two(C.hook);C.hback=two(C.bback);C.hside=two(C.bslash);C.hup=two(C.bup);C.hlow=two(C.blow);C.hover=two(C.bover);C.hbackair=two(C.bbackair);C.hrise=two(C.brise);C.Hside=two(big(C.bslash,1.2));C.Hup=two(big(C.bup));C.Hdown=two(big(C.bover,1.05));C.Hover=two(big(C.bover,1.2));
+ C.Highkick=big(C.highkick,1.1);C.Lowhook=big(C.hook,1.15);C.hhook=two(C.hook);C.hback=two(C.bback);C.hside=two(C.bslash);C.hup=two(C.bup);C.hlow=two(C.blow);C.hover=two(C.bover);C.hbackair=two(C.bbackair);C.hrise=two(C.brise);C.Hside=two(big(C.bslash,1.2));C.Hup=two(big(C.bup));C.Hdown=two(big(C.bover,1.05));C.Hover=two(big(C.bover,1.2));
  C.charge={w:p({hip:[0,-.24,-.1],hr:[20,-40,0],sp:[16,0,0]}),h:p({hip:[0,-.2,.12],hr:[30,-58,0],sp:[16,-14,0],hd:[-24,50,0],L:[.10,.0,.34],R:[-.3,-.3,.05],w:[-.2,.6,-.75],lf:[.12,.09,.5],rf:[-.14,.2,-.5],rp:50}),f:p({hip:[0,-.16,.05],hr:[16,-40,0]})};
  // 銛：右手で 石づきがわを おし、左手は 前に そえる
  if(sty==='spear'){const fr=c=>{const g=q=>({...q,two:1});return{w:g(c.w),h:g(c.h),f:g(c.f)};};C.lunge=fr({w:p({hr:[4,-70,0],sp:[4,-12,0],hd:[0,50,0],hip:[0,-.24,-.16],R:[-.24,-.04,-.22],w:[0,.04,1],lf:[.14,.09,.36],rf:[-.18,.09,-.36]}),h:p({...lung,hr:[14,22,0],sp:[14,24,0],hd:[-6,-30,0],hip:[0,-.26,.22],R:[-.04,.04,.62],w:[0,.0,1],lf:[.12,.09,.66],rf:[-.15,.10,-.52]}),f:p({...lung,hr:[12,14,0],sp:[10,18,0],hip:[0,-.24,.16],R:[-.06,.02,.46],w:[0,.03,1]})});C.Lunge=big(C.lunge,1.12);for(const k of['w','h','f'])C.Lunge[k].two=1;
@@ -269,10 +269,10 @@ export class Animator{
  stretch(f){const R=this.rig,m=f.st==='attack'&&f.move;R.xr=R.xl=R.xf=R.xg=1;if(!m||!m.d||m.shot||m.counter||m.lk||m.super||!m.hb)return;const a=m.st-3,b=m.st+Math.min(m.ac,m.mh||m.late||m.hb.some(b=>b[0]<0)?m.ac:4),q=f.t<a?0:f.t<m.st?(f.t-a)/3:f.t<=b?1:Math.max(0,1-(f.t-b)/7);if(q<=0)return;
   const s=R.root.scale.x||1,k=(f.c?.h||1.8)/1.8,hb=m.hb2&&f.t>=m.st+m.hb2[0]?m.hb2[1]:m.hb,lng=hb.reduce((x,y)=>Math.abs(y[0])*1+Math.max(0,y[1]-1.3)*1+y[2]>Math.abs(x[0])+Math.max(0,x[1]-1.3)+x[2]?y:x,hb[0]);
   const reach=Math.hypot(lng[0]*Math.sqrt(k),(lng[1]-1.25)*k)+lng[2]*.65,F_=/kick|sweep|Sweep|knee|stomp|axe|fly|shiko|Shiko/.test(m.anim),L_=/^(jab|tsuL|dL)$/.test(m.anim),B_=/^(moro|Moro|slam|clap|heave|Heave|shove)$/.test(m.anim);if(/seat|hipbump|plant|Plant|burst/.test(m.anim))return;
-  const wp=R.w&&!R.bare,tipL=wp?({spear:1.38,blade:1.05,kasa:1.05,taiko:.35,lamp:1.1,kama:.44}[R.sty]||.72):0,arm=F_?R.lt+R.ls:R.la+R.lb,have=(arm*.96+tipL)*s+(F_?0:.18),need=Math.min(reach-have,m.ch?.35:1.1);if(need<=.02)return;
+  const wp=R.w&&!R.bare,tipL=wp?({spear:1.38,blade:1.05,kasa:1.05,taiko:.35,lamp:1.1,kama:.44}[R.sty]||.72):0,arm=F_?R.lt+R.ls:R.la+R.lb,have=(arm*.96+tipL)*s+(F_?0:.18),need=Math.min(reach-have,m.ch?.35:1.5);if(need<=.02)return;
   // 半分は 体の ふみこみ（前の 技だけ）、のこりを 腕と 武器で
-  const gr=f.ground!==null,step=gr&&lng[0]>.5&&!F_?Math.min(.26,need*.4):0;if(step){const c=this.cur;c.hip=[c.hip[0],c.hip[1]-step*.22*q,c.hip[2]+step*q/s];c.lf=[c.lf[0],c.lf[1],c.lf[2]+step*.9*q/s];}
-  const n=(need-step)*q/s;if(wp){const g=n*.62,h=n*.38;R.xg=1+Math.min(.42,g/tipL);const u=1+Math.min(.34,h/arm);R.xr=u;if(this.cur.two)R.xl=u;}else{const u=1+Math.min(F_?.38:.62,n/arm);if(F_)R.xf=u;else if(B_)R.xr=R.xl=u;else if(L_)R.xl=u;else R.xr=u;}}
+  const gr=f.ground!==null,step=gr&&lng[0]>.5?Math.min(F_?.36:.5,need*.45):0;if(step){const c=this.cur;c.hip=[c.hip[0],c.hip[1]-step*.22*q,c.hip[2]+step*q/s];if(!F_)c.lf=[c.lf[0],c.lf[1],c.lf[2]+step*.95*q/s];c.rf=[c.rf[0],c.rf[1],c.rf[2]+step*.35*q/s];}
+  const n=(need-step)*q/s;if(wp){const g=n*.62,h=n*.38;R.xg=1+Math.min(.5,g/tipL);const u=1+Math.min(.4,h/arm);R.xr=u;if(this.cur.two)R.xl=u;}else{const u=1+Math.min(F_?.46:.68,n/arm);if(F_)R.xf=u;else if(B_)R.xr=R.xl=u;else if(L_)R.xl=u;else R.xr=u;}}
 }
 // ---- 布 ----
 export class Cloth{

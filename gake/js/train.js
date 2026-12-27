@@ -8,14 +8,14 @@ export const LABV={dm:['立つ','しゃがむ','ジャンプし続ける','守�
  on:['なし','あり']};
 export const SPEED=[1,.5,.25,0];
 export const HBS=[-1,0,20,40,60,80,100,120,150,200];
-export const HOW={n1:['攻撃'],n2:['攻撃'],n3:['攻撃'],s:['横','攻撃'],u:['上','攻撃'],dn:['下','攻撃'],na:['攻撃'],fa:['前','攻撃'],ba:['後ろ','攻撃'],ua:['上','攻撃'],da:['下','攻撃'],S:['横','つよ攻撃'],U:['上','つよ攻撃'],D:['下','つよ攻撃'],N:['必殺'],F:['横','必殺'],Up:['上','必殺'],B:['下','必殺'],kz:['守り','攻撃'],tf:['前'],tb:['後ろ'],tu:['上'],td:['下'],X:['守り','必殺']};
+export const HOW={n1:['攻撃'],n2:['攻撃'],n3:['攻撃'],S2:['つよ攻撃'],s:['横','攻撃'],u:['上','攻撃'],dn:['下','攻撃'],na:['攻撃'],fa:['前','攻撃'],ba:['後ろ','攻撃'],ua:['上','攻撃'],da:['下','攻撃'],S:['横','つよ攻撃'],U:['上','つよ攻撃'],D:['下','つよ攻撃'],N:['必殺'],F:['横','必殺'],Up:['上','必殺'],B:['下','必殺'],kz:['守り','攻撃'],tf:['前'],tb:['後ろ'],tu:['上'],td:['下'],X:['守り','必殺']};
 const AIR=new Set(['na','fa','ba','ua','da']);
-export const mvName=(key,id)=>FIGHTERS[key]?.m[id]?.name||{n1:'よわ1',n2:'よわ2',n3:'よわ3',s:'横攻撃',u:'上攻撃',dn:'下攻撃',na:'空中攻撃',fa:'空中前',ba:'空中後ろ',ua:'空中上',da:'空中下',S:'横つよ',U:'上つよ',D:'下つよ',kz:'つかみ',tf:'前投げ',tb:'後ろ投げ',tu:'上投げ',td:'下投げ',cn:'受け返し'}[id]||'';
+export const mvName=(key,id)=>FIGHTERS[key]?.m[id]?.name||{n1:'よわ1',n2:'よわ2',n3:'よわ3',s:'横攻撃',u:'上攻撃',dn:'下攻撃',na:'空中攻撃',fa:'空中前',ba:'空中後ろ',ua:'空中上',da:'空中下',S:'横つよ',S2:'横つよ2',U:'上つよ',D:'下つよ',kz:'つかみ',tf:'前投げ',tb:'後ろ投げ',tu:'上投げ',td:'下投げ',cn:'受け返し'}[id]||'';
 // 手順の見せ方：地上の技の次が 空中の技なら「ジャンプ」を はさむ
 export function steps(seq){return seq.map((id,i)=>({id,j:AIR.has(id)&&(i===0||!AIR.has(seq[i-1])&&!['Up'].includes(seq[i-1])),air:AIR.has(id),t:HOW[id]||['?']}));}
 const free=f=>f.st==='idle'||f.st==='run'||f.st==='air'||f.st==='guard'&&!(f.gstun>0)||f.st==='ledge';
-export const unz=s=>{const o=[];for(const p of s.split(';')){const [n,x,y,b]=p.split(',');const v={...NOIN,x:+x||0,y:+y||0};for(const k of b||'')v[k]=1;for(let i=0;i<(+n||1);i++)o.push(v);}return o;};
-export const zip=L=>{const o=[];let p='',n=0;const put=()=>{if(n)o.push(n+','+p);};for(const v of L){const q=`${v.x||''},${v.y||''},${'abjgs'.split('').filter(k=>v[k]).join('')}`;if(q===p)n++;else{put();p=q;n=1;}}put();return o.join(';');};
+export const unz=s=>{const o=[];for(const p of s.split(';')){const [n,x,y,b]=p.split(',');const v={...NOIN,x:+x||0,y:+y||0};for(const k of b||'')if(k==='J')v.j=2;else v[k]=1;for(let i=0;i<(+n||1);i++)o.push(v);}return o;};
+export const zip=L=>{const o=[];let p='',n=0;const put=()=>{if(n)o.push(n+','+p);};for(const v of L){const q=`${v.x||''},${v.y||''},${'abjgs'.split('').filter(k=>v[k]).map(k=>k==='j'&&v.j===2?'J':k).join('')}`;if(q===p)n++;else{put();p=q;n=1;}}put();return o.join(';');};
 export class Lab{
  constructor(M,o,done){this.M=M;this.o=o;this.done=done;this.rec=null;this.recOn=false;this.pi=0;this.rt=0;this.bar=[[],[]];this.idle=0;this.adv=null;this.hit=null;this.log=[];this.cb={n:0,d:0,max:0,maxd:0,t:0};this.dr=null;this.ad=0;this.st0='';this.adT=0;this.pathP=null;this.place();this.save=M.snap();this.s0=this.save;}
  place(){const [a,b]=this.M.f;a.x=-1;b.x=.2;a.dir=1;b.dir=-1;for(const f of [a,b]){f.y=0;f.ground='main';f.st='idle';}}
@@ -35,7 +35,7 @@ export class Lab{
  // 自分の入力：お手本の再生・録画中の 入れかわり・履歴
  self(q){this.me=q;if(this.demo){const v=this.demo[this.di_++];if(!v){if(this.di_>this.demo.length+40){this.demo=null;this.reset();}return{...NOIN};}return v;}
   if(this.recOn){this.rec.push({...q});if(this.rec.length>=600)this.record();return{...NOIN};}
-  const k=[q.x>.4?'→':q.x<-.4?'←':'',q.y>.4?'↑':q.y<-.4?'↓':'',q.a?'攻':'',q.b?'必':'',q.s?'強':'',q.j?'跳':'',q.g?'守':''].join('');if(k===this.lk&&this.log.length)this.log[0].n=Math.min(99,this.log[0].n+1);else{this.log.unshift({k,n:1});this.log.length=Math.min(this.log.length,14);}this.lk=k;return q;}
+  const k=[q.x>.4?'→':q.x<-.4?'←':'',q.y>.4?'↑':q.y<-.4?'↓':'',q.a?'攻':'',q.b?'必':'',q.s?'強':'',q.j?q.j===2?'小跳':'跳':'',q.g?'守':''].join('');if(k===this.lk&&this.log.length)this.log[0].n=Math.min(99,this.log[0].n+1);else{this.log.unshift({k,n:1});this.log.length=Math.min(this.log.length,14);}this.lk=k;return q;}
  record(){if(this.recOn){this.recOn=false;while(this.rec.length&&!Object.values(this.rec[this.rec.length-1]).some(v=>v))this.rec.pop();this.o.dm=9;this.pi=0;this.reset();return this.rec.length?'録画を おぼえた。くり返します':'録画は 空でした';}this.reset();this.rec=[];this.recOn=true;return'録画中：相手を 動かして もう一度おすと おわり';}
  // ---- コンボ練習 ----
  drill(i){const L=COMBOS[this.M.f[0].key]||[];if(i<0||!L[i]){this.dr=null;this.demo=null;this.save=this.s0;this.reset();return;}const c=L[i];this.dr={c,no:i,i:0,s:steps(c.q),miss:0,ok:0};this.demo=null;this.save=this.s0;this.reset();}
