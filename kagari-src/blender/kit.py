@@ -153,7 +153,12 @@ def render(name,world=(.004,.005,.009),sky=None):
     # 奥行き：1標本で y だけを 色に
     dm=bpy.data.materials.new('dep');dm.use_nodes=True;t=dm.node_tree;t.nodes.clear();g=t.nodes.new('ShaderNodeNewGeometry');s=t.nodes.new('ShaderNodeSeparateXYZ');e=t.nodes.new('ShaderNodeEmission');o=t.nodes.new('ShaderNodeOutputMaterial');mr=t.nodes.new('ShaderNodeMapRange');mr.inputs[1].default_value=-13;mr.inputs[2].default_value=27;t.links.new(g.outputs[0],s.inputs[0]);t.links.new(s.outputs[1],mr.inputs[0]);t.links.new(mr.outputs[0],e.inputs[0]);t.links.new(e.outputs[0],o.inputs[0])
     if not only or 'dep' in only:
-        S.view_layers[0].material_override=dm;C.samples=4;C.use_denoising=False;bg.inputs[1].default_value=0;S.render.filepath=f'{OUT}/{name}_dep_{Q}.exr';bpy.ops.render.render(write_still=True);S.view_layers[0].material_override=None
+        # 光る材質は ふつう 全部の面が 照明として 数えられ 14GB使う。emission_sampling を 切る
+        def swap(t):
+            t.nodes.clear();N=t.nodes.new;L=t.links.new;g=N('ShaderNodeNewGeometry');s=N('ShaderNodeSeparateXYZ');mr=N('ShaderNodeMapRange');mr.inputs[1].default_value=-13;mr.inputs[2].default_value=27;e=N('ShaderNodeEmission');o=N('ShaderNodeOutputMaterial');L(g.outputs[0],s.inputs[0]);L(s.outputs[1],mr.inputs[0]);L(mr.outputs[0],e.inputs[0]);L(e.outputs[0],o.inputs[0])
+        for m in bpy.data.materials:
+            m.use_nodes=True;swap(m.node_tree);m.cycles.emission_sampling='NONE'
+        C.samples=4;C.use_denoising=False;bg.inputs[1].default_value=0;S.render.filepath=f'{OUT}/{name}_dep_{Q}.exr';bpy.ops.render.render(write_still=True)
     from bpy_extras.object_utils import world_to_camera_view as wc
     json.dump({'torch':[[*wc(S,S.camera,Vector(p))[:2],p[1],s] for p,s in TOR]},open(f'{OUT}/{name}.json','w'))
 
