@@ -15,7 +15,7 @@ def grad(f,P,e=.0012):
 def run(id,out):
     m=make(id);lo=V(-.52,-.03,-.62);hi=V(.52,1.40,.46);meta=dict(parts=[]);blob=b'';tot=0
     for p in m['parts']:
-        f=p['f'];thin=p['n'] in('fin','wing','tassel','beak','horn','bell','goggle','shell');vx=VX*(.72 if thin else 1)
+        f=p['f'];thin=p['n'] in('fin','wing','tassel','beak','horn','bell','goggle','shell','leaf','strap');vx=VX*(.72 if thin else 1)
         # 粗く探して はんいを しぼる
         c=.03;n=np.ceil((hi-lo)/c).astype(int)+1;G=np.stack(np.meshgrid(*[lo[i]+np.arange(n[i])*c for i in range(3)],indexing='ij'),-1).astype(np.float32);d=f(G);w=np.argwhere(d<c*1.2);l2=lo+(w.min(0)-1)*c;h2=lo+(w.max(0)+1)*c
         r=mesh(f,l2.astype(np.float32),h2.astype(np.float32),vx);v,t,_,_=r;v=(v+l2).astype(np.float32)
