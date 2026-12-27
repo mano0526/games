@@ -1,18 +1,13 @@
 // イワネ：塔の門を 守っていた 門番。大盾・肩の鎧・短い髪
-import {shape,line,path,ell,mixh,al,tuft,rad} from './paint.js';import {fist,foot} from './rig.js';import {face,ear} from './face.js';import {rigShow} from './kitp.js';
-export const F={skin:'#f6cfae',skinS:'#c0806c',hair:'#2a3a52',eye:['#2a6a9c','#90d8f0'],lash:'#141c2c',tilt:.7,ew:25,eh:24,bw:9,by:4,jaw:-5};
+import {shape,line,path,ell,mixh,al,tuft,rad} from './paint.js';import {fist,foot} from './rig.js';import {kabuto,kabutoB,menpo} from './head2.js';import {face,ear} from './face.js';import {rigShow} from './kitp.js';
+export const F={skin:'#e6ba9a',skinS:'#955d5a',hair:'#2a3a52',eye:['#2a6a9c','#90d8f0'],lash:'#141c2c',tilt:.7,ew:25,eh:24,bw:9,by:4,jaw:-5};
 const H={c:'#3c5474',s:'#141e38',hc:'#a0c8e8',l:'#0c1424'};
 const K={a:'#5c7490',as:'#1e2a48',ah:'#e0f0ff',c:'#8a3c34',cs:'#3a1018',ch:'#f0a080',g:'#d0a24c',gs:'#6e4020',k:'#2c3040',ks:'#0e101c',kh:'#8890b0',w:'#d8ccb8',ws:'#8a7a84',wd:'#7a5034',wds:'#341a1c',i:'#8a94a8',is:'#383a52'};
 const L=(g,a,b,w,k,k2,o)=>tuft(g,H,a,b,w,k,k2,o);
 const lam=(g,P,n,y0,y1,x0,x1)=>shape(g,P,{c:K.a,s:K.as,hc:K.ah,hl:.7,d:12,in(g){for(let i=0;i<=n;i++){const y=y0+(y1-y0)*i/n;line(g,[[x0,y-3],[(x0+x1)/2,y+5],[x1,y-4]],3,al(K.as,.95),{a:.8,b:.8});line(g,[[x0,y],[(x0+x1)/2,y+8.5],[x1,y-1]],2,al(K.ah,.45),{a:.6,b:.6});for(let x=x0+9;x<x1;x+=17){g.fillStyle=al(K.c,.95);g.fillRect(x,y-13,5,9)}}}});
 export const P={wepTop:1,D:{sn:[-78,-232],sf:[74,-228],ua:114,fa:112,neck:[8,-266],head:[14,-354],hn:[-30,6],hf:[34,2]},
- headB(g){shape(g,[[-60,-96],[-100,-60],[-108,-10],[-92,40],[-60,54],[40,40],[60,-20],[40,-90]],{c:H.s,s:'#0a1020',d:10,hl:0,lc:H.l})},
- hairF(g){
-  shape(g,[[-72,10,1],[-92,4],[-103,-36],[-97,-84],[-62,-122],[-4,-136],[52,-124],[82,-88],[86,-44],[78,-10,1],[72,-44],[50,-70],[6,-74],[-34,-66],[-60,-40],[-66,-14]],{c:H.c,s:H.s,hc:H.hc,d:12,hl:.5,lc:H.l});
-  L(g,[-74,-70],[-82,40],30,8,2,{h:.2});L(g,[66,-90],[80,10],22,-8,-2,{h:.2});
-  shape(g,[[-92,-58],[-108,-84],[-140,-86,1],[-104,-116],[-122,-154,1],[-74,-140],[-48,-156],[-62,-198,1],[-8,-162],[26,-154],[64,-176,1],[62,-140],[86,-114],[96,-58],[70,-66],[20,-84],[-40,-80]],{c:H.c,s:H.s,hc:H.hc,d:13,hl:.6,lc:H.l,in(g){for(const l of[[[-60,-140],[-54,-110],[-60,-84]],[[-20,-152],[-18,-120],[-26,-90]],[[24,-154],[20,-120],[22,-92]],[[56,-138],[50,-112],[56,-84]]])line(g,l,2,al(H.s,.9),{a:.05,b:.05});g.filter='blur(2px)';g.fillStyle=al(H.hc,.42);g.fill(path([[-70,-118],[-30,-132],[20,-134],[64,-118],[58,-108],[18,-122],[-30,-120],[-66,-106]]))}});
-  for(const[a,b,w,k]of[[[-40,-110],[-54,-26],40,10],[[-12,-116],[-22,-34],40,6],[[18,-116],[18,-38],38,0],[[44,-108],[54,-30],34,-8]])L(g,a,b,w,k,0,{h:.38})},
- band(g){line(g,[[-52,36],[-44,52],[-38,66]],4,al('#b05048',.9),{a:.1,b:.1})},// 頬の古傷
+ headB(g){kabutoB(g)},
+ hairF(g){kabuto(g)},
  coatB(g){shape(g,[[-70,-150],[-96,-20],[-120,90],[-130,200,1],[-60,214],[0,200],[60,212],[120,190,1],[104,70],[84,-40],[70,-150]],{c:mixh(K.c,K.cs,.45),s:K.cs,d:16,fd:[[[-60,20],[-74,190]],[[50,20],[66,190]]]})},
  thigh(g,far){shape(g,[[-50,-34],[-60,30],[-62,130],[-48,264],[32,266],[46,190],[58,100],[56,10],[48,-34]],{c:far?mixh(K.k,K.ks,.4):K.k,s:K.ks,hc:K.kh,d:14,fd:[[[-44,240],[-10,226],[30,236]],[[44,60],[16,76]]]})},
  shin(g,far){shape(g,[[-38,-20],[-46,40],[-40,120],[-26,236],[26,236],[32,150],[38,60],[34,-20]],{c:far?mixh(K.k,K.ks,.4):K.k,s:K.ks,d:10});
@@ -37,6 +32,6 @@ export const P={wepTop:1,D:{sn:[-78,-232],sf:[74,-228],ua:114,fa:112,neck:[8,-26
   shape(g,[[-94,-182],[-50,-212],[0,-224],[50,-212],[94,-182],[99,0],[88,168],[48,206],[0,222],[-48,206],[-88,168],[-99,0]],{c:K.wd,s:K.wds,hc:'#e0a070',d:15,ln:2.4,in(g){for(const x of[-62,-31,0,31,62]){line(g,[[x,-240],[x+1,0],[x,240]],3.4,al('#2a1210',.9),{a:1,b:1});line(g,[[x+4,-240],[x+5,0],[x+4,240]],1.8,al('#e8b080',.35),{a:1,b:1})}for(let i=0;i<14;i++){const x=-88+(i*53)%176,y=-180+(i*97)%360;line(g,[[x,y],[x+2,y+26],[x-1,y+50]],1.5,al('#2a1210',.5))}}});
   for(const y of[-128,124]){shape(g,[[-108,y-19],[0,y-25],[108,y-19],[109,y+17],[0,y+23],[-109,y+17]],{c:K.i,s:K.is,hc:'#fff',hl:.8,d:7});for(const x of[-84,-42,42,84])shape(g,ell(x,y-1,9,9),{c:K.g,s:K.gs,hc:'#fff0b0',d:4,ln:2})}
   shape(g,ell(0,-2,58,58),{c:K.i,s:K.is,hc:'#fff',hl:.9,d:11});shape(g,ell(0,-2,42,42),{c:K.c,s:K.cs,d:8});g.save();g.translate(0,0);g.fillStyle='#ffd878';for(let i=0;i<5;i++){g.save();g.rotate(i*Math.PI*.4);g.fill(ell(0,-18,10,12));g.restore()}g.fillStyle=K.c;g.fill(ell(0,0,6,6));g.restore();g.restore()},
- ear:g=>ear(g,F),face:(g,ex)=>face(g,F,ex)};
+ face:(g,ex)=>menpo(g,ex)};
 export const REST={hip:[0,6],lean:3,head:0,ua:-8,fa:-46,ub:26,fb:-46,tn:20,sn:2,tf:-26,sf:20,wa:2,w2:30,g2:null};
 export const show=(c,Q)=>rigShow(c,P,REST,[['fight',{}],['atk',{lean:22,head:-12,ua:-58,fa:-30,wa:10,ub:50,fb:-50,tn:40,sn:4,tf:-50,sf:38,hip:[0,34]}],['n',{ua:-10,fa:-60,wa:0,tn:26,tf:-34,sf:34,hip:[0,22]}]]);

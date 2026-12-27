@@ -1,15 +1,18 @@
 # 二ノ層「沈んだ書庫」：水びたしの 大書庫。青緑の灯
 from kit import *
 ST=mat('medieval_blocks_05',2.2,(.46,.56,.60),moss=.6,per=.28);FG=mat('concrete_wall_008',1.7,(.30,.38,.42),disp=.03,rough=.42,per=.34,moss=.5);W1=mat('stone_wall_04',2.6,(.46,.58,.62),moss=.8);WD=mat('brown_planks_05',1.6,(.62,.50,.42),disp=.015,rough=.8,gain=.8);DK=mat('medieval_wood',1.0,(.34,.26,.22),disp=.02);IR=mat('rusty_metal_02',.6,(.35,.38,.36),gain=.8)
+FL=mat('monastery_stone_floor',3.2,(.40,.46,.48),rough=.6)
 V=os.environ.get('V','')
-flags(-10,10,-7.5,5.6,FG)
+flags(-10,10,-7.5,5.6,FG);floor(-6,6,5.5,18,FL,('monastery_stone_floor',3.2,.05),.07)
+for o in S.collection.objects:
+    if o.type=='MESH' and len(o.data.vertices)<4000 and o.dimensions.z<.4:o.location.z+=R.choice((0,0,.012,-.02,-.045))
 # 本：Poly Haven の 百科事典を くり返し使い、1冊ずつ 色と厚みを かえる
 with bpy.data.libraries.load(f'{PH}/m/book_encyclopedia_set_01/book_encyclopedia_set_01.blend') as (a,b):b.objects=[o for o in a.objects if '_book' in o]
 BK=[o for o in b.objects if o]
 for m in{s.material for o in BK for s in o.material_slots if s.material}:
     t=m.node_tree;p=next((n for n in t.nodes if n.type=='BSDF_PRINCIPLED'),None)
     if not p or not p.inputs['Base Color'].links:continue
-    s=p.inputs['Base Color'].links[0].from_socket;oi=t.nodes.new('ShaderNodeObjectInfo');hs=t.nodes.new('ShaderNodeHueSaturation');r=t.nodes.new('ShaderNodeMapRange');r.inputs[3].default_value=.0;r.inputs[4].default_value=1;t.links.new(oi.outputs['Random'],r.inputs[0]);t.links.new(r.outputs[0],hs.inputs['Hue']);hs.inputs['Saturation'].default_value=.75;hs.inputs['Value'].default_value=.62;t.links.new(s,hs.inputs['Color']);t.links.new(hs.outputs[0],p.inputs['Base Color'])
+    s=p.inputs['Base Color'].links[0].from_socket;oi=t.nodes.new('ShaderNodeObjectInfo');hs=t.nodes.new('ShaderNodeHueSaturation');r=t.nodes.new('ShaderNodeMapRange');r.inputs[3].default_value=.468;r.inputs[4].default_value=.555;t.links.new(oi.outputs['Random'],r.inputs[0]);t.links.new(r.outputs[0],hs.inputs['Hue']);hs.inputs['Saturation'].default_value=.72;hs.inputs['Value'].default_value=.8;t.links.new(s,hs.inputs['Color']);t.links.new(hs.outputs[0],p.inputs['Base Color'])
 def book(x,y,z,rx=0,rz=0,s=1.7,ry=0):
     k=s*R.uniform(.82,1.12);BL.append([R.choice(BK),(x,y,z),(rx,ry,rz),(k*R.uniform(.9,1.5),k,k),None])
 BL=[]
@@ -48,7 +51,8 @@ else:
     pillar(-3.0,4.1,.4,7.4,ST);pillar(.72,4.3,.4,7.4,ST);pillar(8.3,2.6,.5,7.4,ST)
     # アーチの むこう：つづく 書庫
     for i in range(3):
-        for sx in(-1,1):shelf(-1.2+sx*2.3,8.4+i*2.8,2.5,5.2,7,rz=sx*1.25)
+        for sx in(-1,1):shelf(-1.2+sx*1.95,8.2+i*2.75,2.6,5.4,7,rz=-sx*math.pi/2)
+    ph('gothic_statue',(-1.2,13.2,0),1.9,0)
     wall(-8,8,0,8,17,W1,('stone_wall_04',2.6,.1),(),.1)
     TP=((-3.0,3.62,2.8),(.72,3.82,2.8),(5.0,4.6,3.1),(-6.8,3.9,3.0))
     o=ph('wooden_ladder',(4.35,4.35,0),2.6,.1);o.rotation_euler=(-.0,0,.15)
@@ -67,16 +71,21 @@ for x,y in((-1.2,2.4),(5.9,2.0),(-6.4,1.4)):chain(x,y,6.1,8.6,IR,.05,.0)
 for i in range(60):
     x=R.uniform(-8,8);y=R.uniform(2.2,4.8);s=R.uniform(.03,.12);block(x,y,s*.35,s*R.uniform(1,1.8),s*1.2,s,ST,R.random()*6,bev=.02,seg=2,j=.02)
 # 水：床の低い所だけ しずむ 浅い水
-wm=bpy.data.materials.new('water');wm.use_nodes=True;t=wm.node_tree;b=t.nodes['Principled BSDF'];b.inputs['Base Color'].default_value=(.35,.62,.62,1);b.inputs['Roughness'].default_value=.03;b.inputs['Transmission Weight'].default_value=1;b.inputs['IOR'].default_value=1.33;ns=t.nodes.new('ShaderNodeTexNoise');ns.inputs['Scale'].default_value=2.6;ns.inputs['Detail'].default_value=3;g=t.nodes.new('ShaderNodeNewGeometry');mp=t.nodes.new('ShaderNodeMapping');mp.inputs['Scale'].default_value=(1,2.6,1);t.links.new(g.outputs['Position'],mp.inputs[0]);t.links.new(mp.outputs[0],ns.inputs[0]);bp=t.nodes.new('ShaderNodeBump');bp.inputs['Strength'].default_value=.35;bp.inputs['Distance'].default_value=.02;t.links.new(ns.outputs[0],bp.inputs['Height']);t.links.new(bp.outputs[0],b.inputs['Normal'])
-obj('wt',[(-12,-7.6,.013),(12,-7.6,.013),(12,19,.013),(-12,19,.013)],[(0,1,2,3)],wm)
-for x,y,z in TP:torch(x,y,z,150,c=(.12,.95,.72))
-for x,y in((-1.2,2.4),(5.9,2.0),(-6.4,1.4)):light('POINT',(x,y,5.0),60,(1,.62,.26),.1,FIRE)
+wm=bpy.data.materials.new('water');wm.use_nodes=True;t=wm.node_tree;t.nodes.clear();N=t.nodes.new;L=t.links.new
+g=N('ShaderNodeNewGeometry');mp=N('ShaderNodeMapping');mp.inputs['Scale'].default_value=(1,2.6,1);ns=N('ShaderNodeTexNoise');ns.inputs['Scale'].default_value=2.2;ns.inputs['Detail'].default_value=2.5;bp=N('ShaderNodeBump');bp.inputs['Strength'].default_value=.3;bp.inputs['Distance'].default_value=.014
+L(g.outputs['Position'],mp.inputs[0]);L(mp.outputs[0],ns.inputs[0]);L(ns.outputs[0],bp.inputs['Height']);fr=N('ShaderNodeFresnel');fr.inputs[0].default_value=1.4;L(bp.outputs[0],fr.inputs['Normal']);gl=N('ShaderNodeBsdfGlossy');gl.inputs['Roughness'].default_value=.05;gl.inputs[0].default_value=(.75,.92,.95,1);L(bp.outputs[0],gl.inputs['Normal']);tr=N('ShaderNodeBsdfTransparent');tr.inputs[0].default_value=(.60,.84,.86,1);mx=N('ShaderNodeMixShader');L(fr.outputs[0],mx.inputs[0]);L(tr.outputs[0],mx.inputs[1]);L(gl.outputs[0],mx.inputs[2]);om=N('ShaderNodeOutputMaterial');L(mx.outputs[0],om.inputs[0])
+obj('wt',[(-12,-7.6,-.004),(12,-7.6,-.004),(12,19,-.004),(-12,19,-.004)],[(0,1,2,3)],wm)
+for x,y,z in TP:torch(x,y,z,135,c=(.26,.95,.78))
+for x,y in((-1.2,2.4),(5.9,2.0),(-6.4,1.4)):light('POINT',(x,y,4.95),190,(1,.60,.24),.1,FIRE)
+light('POINT',(1.5,3.2,1.45),55,(1,.55,.2),.12,FIRE);light('POINT',(4.2,3.4,.7),26,(1,.55,.2),.1,FIRE)
 light('POINT',(-1.2 if V!='b' else 0,10.5,2.8),150,(.12,.9,.7),.3,FIRE)
 l=light('SPOT',(-6.5,-5.5,12),9000,(.42,.86,1),.25,ENV,None,.42);aim(l,(.6,1.8,0));l=light('SPOT',(8.5,-6.5,11.5),4200,(.40,.80,1),.25,ENV,None,.3);aim(l,(4.4,1.4,0))
 l=light('AREA',(0,-9,7.5),210,(.30,.62,.78),7,ENV);aim(l,(0,3,1));l=light('AREA',(-9.5,0,3),60,(.25,.75,.85),4,ENV);aim(l,(0,3,1))
-light('POINT',(-1.2 if V!='b' else 0,12.5,4),260,(.25,.75,.95),.5,ENV)
+light('POINT',(-1.2 if V!='b' else 0,14.4,4.6),300,(.25,.75,.95),.5,ENV)
 # 本は さいごに まとめて置く（先に置くと 1つ石を作るたびに 全部を 見なおして 遅い）
 for m,l,r,k,e in BL:
     o=m.copy();S.collection.objects.link(o);o.location=l;o.rotation_euler=r;o.scale=k;o.parent=e
 print('本',len(BL),flush=True)
+for l in S.collection.objects:
+    if l.type=='LIGHT':l.visible_glossy=False
 cam();render('a2'+V)

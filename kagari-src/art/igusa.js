@@ -1,5 +1,5 @@
-import {shape,line,path,ell,mixh,al,lock,tuft,LW} from './paint.js';import {rig,fist,foot} from './rig.js';import {face,ear,EX} from './face.js';
-export const F={skin:'#ffe2cf',skinS:'#e79f8e',hair:'#5a2230',eye:['#c8501c','#ffb648'],lash:'#2c1018',tilt:1,ew:27.5,eh:29,bw:6.5};
+import {shape,line,path,ell,mixh,al,lock,tuft,LW} from './paint.js';import {rig,fist,foot} from './rig.js';import {hiyoke,hachigane} from './head2.js';import {face,ear,EX} from './face.js';
+export const F={skin:'#ecc8b1',skinS:'#ac6f6d',hair:'#5a2230',eye:['#c8501c','#ffb648'],lash:'#2c1018',tilt:1,ew:27.5,eh:29,bw:6.5};
 const H={c:'#7a2a32',s:'#3e1226',hc:'#f08a5c'};
 export function headBack(g){shape(g,[[-60,-96],[-104,-60],[-116,0],[-104,52],[-80,80],[-40,70],[40,60],[60,-20],[40,-90]],{c:H.s,s:'#260a1a',d:12,hl:0})}
 export function hairFront(g){
@@ -51,6 +51,6 @@ export const P={
   shape(g,[[-12,-318],[-14,-352],[-4,-372],[30,-384],[74,-374],[112,-340],[126,-300,1],[96,-328],[60,-342],[30,-342],[14,-334],[12,-318]],{c:K.iron,s:K.ironS,hc:'#ffffff',hl:.9,d:8,in(g){line(g,[[4,-362],[60,-362],[118,-312]],3,al('#fff',.8))}});
   shape(g,[[-6,-346],[-26,-366],[-32,-392,1],[-12,-384],[4,-366]],{c:K.iron,s:K.ironS,hc:'#fff',d:5});shape(g,[[-13,-322],[-13,-306],[13,-306],[13,-322]],{c:K.iron,s:K.ironS,d:3});
   shape(g,[[-9,232],[-10,262],[0,272],[10,262],[9,232]],{c:K.iron,s:K.ironS,d:4})},
- headB:headBack,ear:g=>ear(g,F),face:(g,ex)=>face(g,F,ex),hairF:hairFront,band:hachimaki};
+ headB:headBack,ear:g=>ear(g,F),face:(g,ex)=>face(g,F,ex),hairF:hairFront,band(g){hachigane(g);hiyoke(g)}};
 export const REST={hip:[0,0],lean:4,head:-2,ua:22,fa:-58,ub:-34,fb:-52,tn:16,sn:-4,tf:-24,sf:14,wa:42,w2:0,g2:-150};
 export async function show(c,Q){c.width=1500;c.height=1100;const g=c.getContext('2d');const L=[['n',REST],['atk',{...REST,lean:20,ua:-70,fa:-24,ub:-60,fb:-10,tn:34,sn:-2,tf:-46,sf:36,wa:84,g2:-120,hip:[0,34]}],['hurt',{...REST,lean:-14,head:-10,ua:40,fa:-30,ub:10,fb:-60,wa:60,g2:-130}]];L.forEach(([e,p],i)=>{g.save();g.translate(260+i*480,600);g.scale(.8,.8);rig(g,P,p,e);g.restore()})}

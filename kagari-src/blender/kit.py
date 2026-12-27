@@ -136,11 +136,12 @@ def torch(x,y,z,e=300,m=None,wallside=1,c=(1,.42,.13)):
     p=(x,y-.36*wallside,z+.27);light('POINT',p,e,c,.13,FIRE);TOR.append((p,1))
 def cam(w=11.0,hz=.37):
     c=bpy.data.cameras.new('c');o=bpy.data.objects.new('c',c);S.collection.objects.link(o);o.location=(0,-13,1.7);o.rotation_euler=(math.pi/2,0,0);c.sensor_width=36;c.lens=36*13/w;c.shift_y=-(.5-hz)*9/16;S.camera=o;return o
-def render(name,world=(.004,.005,.009)):
+def render(name,world=(.004,.005,.009),sky=None):
     import numpy as np,OpenEXR
     S.render.engine='CYCLES';C=S.cycles;C.device='CPU';C.samples=SPP;C.use_adaptive_sampling=True;C.adaptive_threshold=.02;C.use_denoising=True;C.denoiser='OPENIMAGEDENOISE';C.max_bounces=7;C.diffuse_bounces=5;C.glossy_bounces=3;C.sample_clamp_indirect=4;C.caustics_reflective=False;C.caustics_refractive=False
     S.render.resolution_x=W;S.render.resolution_y=H;S.render.threads_mode='AUTO';S.view_settings.view_transform='Raw'
     w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;bg=w.node_tree.nodes.get('Background') or w.node_tree.nodes.new('ShaderNodeBackground');bg.inputs[0].default_value=(*world,1)
+    if sky:sky(w.node_tree,bg)
     S.render.image_settings.file_format='OPEN_EXR';S.render.image_settings.color_mode='RGB';S.render.image_settings.color_depth='16'
     S.view_layers[0].use_pass_z=False;G=[('env',ENV,FIRE,1),('fire',FIRE,ENV,0)]
     only=os.environ.get('ONLY')

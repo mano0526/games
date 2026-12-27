@@ -1,6 +1,7 @@
 // 骨組み。部品を 関節の角度で つないで描く（角度は度。0＝まっすぐ下、＋＝左＝後ろへ）
 import {pt} from './pt.js';import {shape,line,path,rad,mixh,al} from './paint.js';
 export const D={sn:[-62,-228],sf:[60,-224],hn:[-26,6],hf:[30,2],neck:[8,-262],head:[14,-352],ua:112,fa:112,th:262,sh:236};
+export const HS=.9; // 頭の大きさ
 const J=(g,x,y,a,f)=>{g.save();g.translate(x,y);g.rotate(rad(a));f();g.restore()};
 // 部品ごとの 置き場所を 計算する（ゲーム側も 同じ式を使う）
 export function rig(g,P,p,ex='n',o={}){const d={...D,...(P.D||{})};const R=(x,y,a,f)=>J(g,x,y,a,f);
@@ -8,7 +9,7 @@ export function rig(g,P,p,ex='n',o={}){const d={...D,...(P.D||{})};const R=(x,y,
  if(p.g2!=null&&P.wep){const a1=rad(p.ua),a2=rad(p.ua+p.fa),w=rad(p.wa||0);const gx=d.sn[0]-Math.sin(a1)*d.ua-Math.sin(a2)*(d.fa+22)-Math.sin(w)*p.g2,gy=d.sn[1]+Math.cos(a1)*d.ua+Math.cos(a2)*(d.fa+22)+Math.cos(w)*p.g2;const dx=gx-d.sf[0],dy=gy-d.sf[1],l1=d.ua,l2=d.fa+22,L=Math.min(l1+l2-1,Math.max(Math.abs(l1-l2)+1,Math.hypot(dx,dy)));const base=Math.atan2(-dx,dy),k=Math.acos((l1*l1+L*L-l2*l2)/(2*l1*L)),e=Math.acos((l1*l1+l2*l2-L*L)/(2*l1*l2));const sg=p.el||1;p={...p,ub:(base+sg*k)*180/Math.PI,fb:-sg*(Math.PI-e)*180/Math.PI}}
  const leg=far=>{const [x,y]=far?d.hf:d.hn;R(x,y,far?p.tf:p.tn,()=>{R(0,d.th,far?p.sf:p.sn,()=>{R(0,d.sh,-(far?p.tf+p.sf:p.tn+p.sn)+(far?p.ff||0:p.fn||0),()=>pt(g,'foot'+far,g=>P.foot(g,far)));pt(g,'shin'+far,g=>P.shin(g,far))});pt(g,'thigh'+far,g=>P.thigh(g,far))})};
  g.save();g.translate(...(p.hip||[0,0]));
- const body=f=>R(0,0,p.lean||0,f),head=f=>body(()=>R(d.neck[0],d.neck[1],p.head||0,()=>{g.translate(d.head[0]-d.neck[0],d.head[1]-d.neck[1]);f()}));
+ const body=f=>R(0,0,p.lean||0,f),head=f=>body(()=>R(d.neck[0],d.neck[1],p.head||0,()=>{g.scale(HS,HS);g.translate(d.head[0]-d.neck[0],d.head[1]-d.neck[1]);f()}));
  const wep=()=>{ // 手前の手が にぎる
   body(()=>{const a1=rad(p.ua),a2=rad(p.ua+p.fa);const x=d.sn[0]-Math.sin(a1)*d.ua-Math.sin(a2)*(d.fa+22),y=d.sn[1]+Math.cos(a1)*d.ua+Math.cos(a2)*(d.fa+22);R(x,y,p.wa||0,()=>{g.translate(0,p.w2||0);pt(g,'wep',P.wep)})})};
  head(()=>{P.tailB&&(g.save(),g.translate(-84,-70),pt(g,'tailB',P.tailB,{b:p.sw||0,ax:1}),g.restore());pt(g,'headB',P.headB,{b:(p.sw||0)*.5})});

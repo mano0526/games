@@ -1,6 +1,6 @@
 // トバリ：札を つづけて切る 札使い。黒紫の髪・片はだぬぎの 羽織・手に 札の扇
-import {shape,line,path,ell,mixh,al,tuft,rad} from './paint.js';import {fist,pinch,foot} from './rig.js';import {face,ear} from './face.js';import {rigShow} from './kitp.js';
-export const F={skin:'#ffe6d8',skinS:'#d8949c',hair:'#3a2a5a',eye:['#6a3ac8','#d8a0ff'],lash:'#1a1030',tilt:.55,ew:27,eh:27,bw:5.6,by:1};
+import {shape,line,path,ell,mixh,al,tuft,rad} from './paint.js';import {fist,pinch,foot} from './rig.js';import {kitsune} from './head2.js';import {face,ear} from './face.js';import {rigShow} from './kitp.js';
+export const F={skin:'#eccab7',skinS:'#a36875',hair:'#3a2a5a',eye:['#6a3ac8','#d8a0ff'],lash:'#1a1030',tilt:.55,ew:27,eh:27,bw:5.6,by:1};
 const H={c:'#4a3a78',s:'#1c1438',hc:'#b8a0ff',l:'#120a24'};
 const K={c:'#5a3a8c',s:'#22123e',hc:'#c8a0ff',in:'#e8b84a',ins:'#8a5024',k:'#20202e',ks:'#0a0a14',kh:'#7a80a8',r:'#d8404c',rs:'#701428',w:'#ece4f0',ws:'#9a88b0',b:'#e0b050',bs:'#80481c'};
 const L=(g,a,b,w,k,k2,o)=>tuft(g,H,a,b,w,k,k2,o);
@@ -14,8 +14,6 @@ export const P={
   // 左へ 大きく 流す
   L(g,[34,-128],[-58,18],54,34,8,{h:.38});L(g,[38,-126],[-30,0],50,28,8,{h:.4});L(g,[42,-124],[0,-22],44,20,5,{h:.4});L(g,[46,-122],[78,-6],44,-22,-6,{h:.4});L(g,[42,-128],[52,-34],26,-10,0,{h:.34});
   L(g,[20,-134],[-14,-182],18,12,0,{h:0,root:0});L(g,[34,-134],[44,-176],14,-8,0,{h:0,root:0})},
- band(g){ // 半分の 面（頭の横）
-  g.save();g.translate(-74,-92);g.rotate(rad(-24));shape(g,[[-34,-34],[-20,-52,1],[-8,-40],[12,-42],[24,-54,1],[34,-32],[36,6],[18,34],[0,42],[-20,34],[-36,6]],{c:K.w,s:K.ws,hc:'#fff',d:8});for(const x of[-15,15])line(g,[[x-9,-4],[x,-10],[x+9,-2]],4.4,K.r,{a:.2,b:.2});line(g,[[-10,20],[0,24],[10,20]],3,K.r);g.fillStyle=K.r;g.fill(ell(0,-24,4,6));g.restore();line(g,[[-46,-112],[10,-120],[70,-98]],5,K.r,{a:.8,b:.4})},
  coatB(g){shape(g,[[-66,-190],[-110,-60],[-160,70],[-196,196,1],[-130,206],[-84,180],[-30,196],[30,176],[70,184,1],[72,60],[64,-60],[58,-180]],{c:K.in,s:K.ins,d:18,fd:[[[-80,-20],[-118,90],[-140,190]],[[-20,0],[-34,170]]],in(g){for(const[x,y]of[[-120,120],[-60,140],[0,130],[-90,40],[-150,180]]){g.fillStyle=al('#a04a20',.5);g.fill(path([[x,y-15,1],[x+11,y,1],[x,y+15,1],[x-11,y,1]]))}}})},
  thigh(g,far){shape(g,[[-42,-34],[-50,30],[-52,130],[-40,264],[24,266],[38,190],[48,100],[48,10],[40,-34]],{c:far?mixh(K.k,K.ks,.4):K.k,s:K.ks,hc:K.kh,d:13,fd:[[[-34,246],[-8,232],[24,240]],[[38,50],[12,66]]]})},
  shin(g,far){shape(g,[[-36,-20],[-40,40],[-32,120],[-22,236],[20,236],[24,170],[32,90],[34,20],[28,-20]],{c:far?mixh(K.k,K.ks,.4):K.k,s:K.ks,hc:K.kh,d:10});shape(g,[[-32,130],[-28,200],[-24,238],[22,238],[26,190],[29,126],[0,136]],{c:K.w,s:K.ws,d:7,in(g){for(const y of[156,178,200,222])line(g,[[-36,y+6],[0,y],[34,y-6]],2.4,al(K.ws,.9),{a:.5,b:.5})}})},
@@ -38,7 +36,7 @@ export const P={
  fa(g,far){shape(g,[[-20,-14],[-23,30],[-18,80],[-14,112],[14,112],[18,76],[21,26],[19,-14]],{c:F.skin,s:F.skinS,d:8});if(far)shape(g,[[-24,40],[-20,96],[-16,112],[16,112],[20,90],[23,38],[0,46]],{c:K.r,s:K.rs,d:6,in(g){for(const y of[60,78,96])line(g,[[-26,y],[26,y-5]],2.6,al('#ffd890',.8))}});
   else shape(g,[[-36,-22],[-54,20],[-70,70],[-88,118,1],[-46,112],[-10,72],[26,62],[36,50,1],[36,10],[28,-22]],{c:K.c,s:K.s,hc:K.hc,d:12,fd:[[[-22,10],[-42,70]]]}),line(g,[[-88,118],[-46,112],[-10,72],[26,62],[36,50]],7,K.in,{a:1,b:1})},
  hand(g,far,h){const o={c:F.skin,s:F.skinS};if(h===2)pinch(g,o,()=>card(g,0,70,8,1,1));else if(h===3)pinch(g,o,()=>{for(let i=0;i<5;i++){g.save();g.translate(0,44);g.rotate(rad(-44+i*22));card(g,0,44,0,1,i%2);g.restore()}});else fist(g,o)},
- ear:g=>{ear(g,F);shape(g,[[-88,34],[-82,46],[-88,60],[-94,46]],{c:K.r,s:K.rs,d:3,ln:1.8})},face:(g,ex)=>face(g,F,ex)};
+ ear:g=>{ear(g,F);shape(g,[[-88,34],[-82,46],[-88,60],[-94,46]],{c:K.r,s:K.rs,d:3,ln:1.8})},face:(g,ex)=>kitsune(g,ex)};
 export const REST={hip:[0,0],lean:-3,head:2,ua:34,fa:-92,ub:-26,fb:-104,tn:16,sn:4,tf:-20,sf:12,hs:0,hsB:3,g2:null};
 export const show=(c,Q)=>rigShow(c,P,REST,[['smile',{}],['atk',{lean:16,ua:-88,fa:-10,hs:2,ub:40,fb:-40,tn:30,tf:-44,sf:32}],['fight',{ua:-30,fa:-90,hs:3,ub:-60,fb:-20,hsB:2}]]);
 export const POSES={a:{hs:2,hsB:2},b:{hs:3,hsB:3},c:{hs:0,hsB:0}};
