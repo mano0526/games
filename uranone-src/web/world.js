@@ -4,7 +4,7 @@ export const R={id:'',def:null,j:null,act:[],th:[],party:[],cam:{x:0,y:0},pl:nul
 const GAP=30; // 仲間との 間（21だと たてに ならぶと 体が かくれた）
 export const ROOMS={};let HK=null;export const hook=f=>{HK=f};
 // 主人公 3人（GPTの 絵 r/walk.png、gpt/aruki.py）：何人めか
-const WK={naru:0,naru2:1,hibiki:2,hibiki2:3,shizu:4};
+const WK={naru:0,naru2:1,hibiki:2,hibiki2:3,shizu:4,uta:5,mom:6,baker:7,granny:8,sensei:9,kid:10,girl:11,gramps:12,dad:13,cop:14},WH={mom:64,baker:70,granny:54,kid:48,girl:48,gramps:58,dad:66,cop:66};// WH＝頭の 上の 印の 高さ
 export class Actor{constructor(k,x,y,o={}){Object.assign(this,{k,x,y,dir:'d',mv:0,ph:0,sp:1.5,vis:1,a:1,z:0,solid:1,bl:Math.random()*4,...o});this.foe=!!JS['r/folk.json'].foe[k]}
   draw(g,cx,cy,gl){if(!this.vis||this.a<=0)return;const A=JS['r/folk.json'],W_=WK[this.k],T=IMG[W_!=null?'r/walk.png':'r/folk.png'];let m=this.foe?A.foe[this.k]:W_!=null?[0,W_*240,64,80]:A.folk[this.k];if(!m)return;const X=Math.round(this.x-cx),Y=Math.round(this.y-cy-this.z);if(X<-60||X>PW+60||Y<-10||Y>PH+130)return;
     g.save();g.globalAlpha=this.a;if(!gl&&this.sh!==0){g.fillStyle='rgba(6,3,20,.34)';g.beginPath();g.ellipse(X,Math.round(this.y-cy)-1,this.foe?m[2]*.3:9,this.foe?5:3.4,0,0,7);g.fill()}
@@ -12,11 +12,12 @@ export class Actor{constructor(k,x,y,o={}){Object.assign(this,{k,x,y,dir:'d',mv:
     let sx,sy,fl=false;if(this.foe){const kk=this.calm?this.k+'_':this.k;m=A.foe[kk]||m;const f=Math.floor(G.t*5+this.bl)%6;sx=m[0]+f*m[2];sy=m[1];fl=this.dir==='l'}else{const d=this.dir;fl=d==='l';const row=d==='d'?0:d==='u'?2:1;let f=8;if(this.mv)f=Math.floor(this.ph)%8;else if((G.t+this.bl)%3.6<.13)f=9;if(this.fr!=null)f=this.fr;if(W_!=null)f=f===9?3:f===8?0:[1,1,0,0,2,2,0,0][f];sx=m[0]+f*m[2];sy=m[1]+row*m[3]}
     g.translate(X,Y);if(this.jit)g.translate(Math.round(Math.random()*2-1),0);if(this.rot)g.translate(0,-20),g.rotate(this.rot),g.translate(0,20);if(fl)g.scale(-1,1);if(this.sc!=null)g.scale(this.sc,this.sc);if(this.sq)g.scale(1+this.sq*.2,1-this.sq*.2);const w_=m[2],h_=m[3],ox=w_/2,oy=this.foe?h_-4:W_!=null?74:67;
     if(this.sil){g.filter='brightness(0)'}g.drawImage(T,sx,sy,w_,h_,-ox,-oy,w_,h_);g.restore();
-    if(this.em&&!gl)emote(g,X,Y-(this.foe?h_-8:W_!=null?62:58),this.em,this.emt)}}
+    if(this.em&&!gl)emote(g,X,Y-(this.foe?h_-8:WH[this.k]||62),this.em,this.emt)}}
 function emote(g,x,y,k,t0){const t=G.t-t0,b=Math.round(-Math.max(0,1-t*5)*6);g.save();g.translate(x,y+b);g.fillStyle='#140b28';g.fillRect(-9,-16,18,17);g.fillRect(-2,1,4,3);g.fillStyle='#fff';g.fillRect(-8,-15,16,15);g.fillRect(-1,0,2,2);g.fillStyle={'!':'#e2394a','?':'#3a6bd8','…':'#5a4a78','♪':'#e08a1a','♥':'#ff4d6a','z':'#5a78c8'}[k]||'#222';g.font='16px "DotGothic16"';g.textAlign='center';g.fillText(k,0,-1);g.restore()}
 export const emo=(a,k,s=1)=>{a.em=k;a.emt=G.t;sfx(k==='!'?'warn':'tick',{v:.5});return wait(s).then(()=>{if(a.em===k)a.em=null})};
 // 当たり：足もと 14×7
-const FW=7,FH=6;export function free(x,y,me){const ho=R.ho&&R.ho.some(q=>x>q[0]&&x<q[0]+q[2]&&y>q[1]&&y<q[1]+q[3]);if(!ho)for(const q of R.j.wall)if(x+FW>q[0]&&x-FW<q[0]+q[2]&&y>q[1]&&y-FH<q[1]+q[3])return false;for(const q of R.xw)if(x+FW>q[0]&&x-FW<q[0]+q[2]&&y>q[1]&&y-FH<q[1]+q[3])return false;if(me)for(const a of R.act)if(a!==me&&a.solid&&a.vis&&!a.fol&&Math.abs(a.x-x)<(a.w||13)&&Math.abs(a.y-y)<(a.h||(a.foe?8:20))&&!(Math.abs(a.x-me.x)<(a.w||13)&&Math.abs(a.y-me.y)<(a.h||(a.foe?8:20))))return false;return true}
+// 下から 近づける きょり DN＝相手の あごの 高さから（近すぎると ナルの 髪で 相手の 顔が 隠れる）
+const DN={kid:36,girl:36,granny:33,gramps:29},dp=(a,y)=>a.h||(a.foe?8:y>a.y?DN[a.k]||28:20);const FW=7,FH=6;export function free(x,y,me){const ho=R.ho&&R.ho.some(q=>x>q[0]&&x<q[0]+q[2]&&y>q[1]&&y<q[1]+q[3]);if(!ho)for(const q of R.j.wall)if(x+FW>q[0]&&x-FW<q[0]+q[2]&&y>q[1]&&y-FH<q[1]+q[3])return false;for(const q of R.xw)if(x+FW>q[0]&&x-FW<q[0]+q[2]&&y>q[1]&&y-FH<q[1]+q[3])return false;if(me)for(const a of R.act)if(a!==me&&a.solid&&a.vis&&!a.fol&&Math.abs(a.x-x)<(a.w||13)&&Math.abs(a.y-y)<dp(a,y)&&!(Math.abs(a.x-me.x)<(a.w||13)&&Math.abs(a.y-me.y)<dp(a,me.y)))return false;return true}
 export function move(a,dx,dy){let m=0;const n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/2)||1;for(let i=0;i<n;i++){const ax=dx/n,ay=dy/n;if(ax&&free(a.x+ax,a.y,a)){a.x+=ax;m=1}else if(ax&&!ay){for(const s of[-1,1])if(free(a.x+ax,a.y+s*5,a)&&free(a.x,a.y+s*1.2,a)){a.y+=s*Math.min(1.2,Math.abs(ax));m=1;break}}
     if(ay&&free(a.x,a.y+ay,a)){a.y+=ay;m=1}else if(ay&&!ax){for(const s of[-1,1])if(free(a.x+s*6,a.y+ay,a)&&free(a.x+s*1.2,a.y,a)){a.x+=s*Math.min(1.2,Math.abs(ay));m=1;break}}}return m}
 export const face=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y;a.dir=Math.abs(dx)>Math.abs(dy)*1.1?(dx<0?'l':'r'):(dy<0?'u':'d')};
@@ -35,7 +36,7 @@ export function add(k,x,y,o={}){const a=new Actor(k,x,y,o);R.act.push(a);return 
 export const drop=a=>{const i=R.act.indexOf(a);if(i>=0)R.act.splice(i,1)};
 export function thing(x,y,w_,h,f,o={}){const t={x,y,w:w_,h,f,...o};R.th.push(t);return t}
 export const wall=(x,y,w_,h)=>{const q=[x,y,w_,h];R.xw.push(q);return q};export const unwall=q=>{const i=R.xw.indexOf(q);if(i>=0)R.xw.splice(i,1)};
-export function camera(dt,snap){const j=R.j,t=R.camF||R.pl;let x=t.x-PW/2+(R.camF?0:0),y=t.y-PH/2-24;x=j.w<=PW?(j.w-PW)/2:clamp(x,0,j.w-PW);y=j.h<=PH?(j.h-PH)/2:clamp(y,0,j.h-PH);let lf=0;if(G.dlgOn){lf=clamp(Math.max(t.y,...R.party.map(a=>a.vis?a.y+(a.dy||0):0))-y-217,0,96);for(const a of R.act)if(a.foe&&a.vis){const h=JS['r/folk.json'].foe[a.k][3];if(h>90&&a.y>y&&a.y-h<y+lf+4)lf=Math.max(0,Math.min(lf,a.y-h-y-4))}}R.lift=(R.lift||0)+(lf-(R.lift||0))*(1-Math.exp(-dt*7));y+=R.lift;if(snap||R.cam.x>1e8){R.cam.x=x;R.cam.y=y}else{const k=R.camF?1-Math.exp(-dt*4.5):1-Math.exp(-dt*11);R.cam.x+=(x-R.cam.x)*k;R.cam.y+=(y-R.cam.y)*k;if(Math.abs(x-R.cam.x)<.5)R.cam.x=x;if(Math.abs(y-R.cam.y)<.5)R.cam.y=y}}
+export function camera(dt,snap){const j=R.j,t=R.camF||R.pl;let x=t.x-PW/2+(R.camF?0:0),y=t.y-PH/2-24;x=j.w<=PW?(j.w-PW)/2:clamp(x,0,j.w-PW);y=j.h<=PH?(j.h-PH)/2:clamp(y,0,j.h-PH);let lf=0;if(G.dlgOn){lf=clamp(Math.max(t.y,...R.party.map(a=>a.vis?a.y+(a.dy||0):0))-y-217,0,96);for(const a of R.act)if(a.foe&&a.vis){const h=JS['r/folk.json'].foe[a.k][3];if(h>90&&a.y>y&&a.y-h<y+lf+4)lf=Math.max(0,Math.min(lf,a.y-h-y-4))}R.lfT=G.t;R.lf0=lf;R.lfR=R.id}else if(G.lock&&R.lfR===R.id&&G.t-R.lfT<3)lf=R.lf0;/* 台詞の あいまに 上下しない */R.lift=(R.lift||0)+(lf-(R.lift||0))*(1-Math.exp(-dt*7));y+=R.lift;if(snap||R.cam.x>1e8){R.cam.x=x;R.cam.y=y}else{const k=R.camF?1-Math.exp(-dt*4.5):1-Math.exp(-dt*11);R.cam.x+=(x-R.cam.x)*k;R.cam.y+=(y-R.cam.y)*k;if(Math.abs(x-R.cam.x)<.5)R.cam.x=x;if(Math.abs(y-R.cam.y)<.5)R.cam.y=y}}
 export const pan=(x,y,s=.9)=>{R.camF=R.camF||{x:R.pl.x,y:R.pl.y};const a={...R.camF};return tween(s,k=>{R.camF.x=lerp(a.x,x,k);R.camF.y=lerp(a.y,y,k)})};export const unpan=async(s=.6)=>{if(!R.camF)return;await pan(R.pl.x,R.pl.y,s);R.camF=null};
 export let near=null;
 function footstep(a){const f=typeof R.def.foot==='function'?R.def.foot(a):R.def.foot||'wood';sfx(`st_${f}${1+(R.step++%3)}`,{v:.34,jit:.08})}
@@ -49,7 +50,7 @@ export function update(dt,ctl){const p=R.pl,s=G.s;R.enc=Math.max(0,R.enc-dt);
   if(R.upd)R.upd(dt,ctl);if(R.def.upd)R.def.upd(dt,ctl);
   for(const a of[...R.act])if(a.upd)a.upd(dt,ctl,a);
   // 調べる 物
-  near=null;if(ctl){const d={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]}[p.dir],fx=p.x+d[0]*15,fy=p.y-3+d[1]*13;let bd=1e9;for(const t of R.th){if(t.off||t.auto)continue;const nx=clamp(fx,t.x,t.x+t.w),ny=clamp(fy,t.y,t.y+t.h),m=Math.hypot(fx-nx,fy-ny);if(m<9&&m<bd){bd=m;near=t}}for(const a of R.act)if(a.talk&&a.vis){const m=Math.hypot(a.x-fx,(a.y-fy))-(a.tr||0);if(m<17&&m<bd){bd=m;near=a}}
+  near=null;if(ctl){const d={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]}[p.dir],fx=p.x+d[0]*15,fy=p.y-3+d[1]*13;let bd=1e9;for(const t of R.th){if(t.off||t.auto)continue;const nx=clamp(fx,t.x,t.x+t.w),ny=clamp(fy,t.y,t.y+t.h),m=Math.hypot(fx-nx,fy-ny);if(m<9&&m<bd){bd=m;near=t}}for(const a of R.act)if(a.talk&&a.vis){const m=Math.hypot(a.x-fx,(a.y-fy))-(a.tr||(a.foe?0:6));if(m<17&&m<bd){bd=m;near=a}}
     for(const t of R.th)if(t.auto&&!t.off){const n=p.x>t.x&&p.x<t.x+t.w&&p.y>t.y&&p.y<t.y+t.h;if(!n)t.in=0;else if(ctl&&!t.in){t.in=1;if(!t.re)t.off=1;return t}}}
   return null}
 // ---------- 描く
