@@ -68,7 +68,7 @@ export class Sim{
   const d=len((a.x-b.x)**2+(a.y-b.y)**2+(a.z-b.z)**2);const t=Math.max(a.ten,b.ten);let n=this.sg[k];if(t>.45&&d<this.o.len*this.rl[k]*.55&&a.gr&&b.gr)n++;else n=Math.max(0,n-2);if(n>70&&this.ray(a.x,a.y+.9,a.z,b.x,b.y+.9,b.z)>1){n=0;for(let i=0;i<K.cn;i++){const u=(i+1)/(K.cn+1),o=i*3;c.x[o]=a.x+(b.x-a.x)*u;c.x[o+1]=a.y+K.hip+(b.y-a.y)*u-.12*4*u*(1-u);c.x[o+2]=a.z+(b.z-a.z)*u;c.v[o]=c.v[o+1]=c.v[o+2]=0;if(c.p){c.p[o]=c.x[o];c.p[o+1]=c.x[o+1];c.p[o+2]=c.x[o+2]}}this.emit('free',a.i,{x:(a.x+b.x)/2,y:(a.y+b.y)/2+.8,z:(a.z+b.z)/2})}this.sg[k]=n}}
 // ---- 入力 → やりたい事
  intent(p,I,dt){let mx=I.x||0,mz=I.z||0;const l=len(mx*mx+mz*mz);if(l>1){mx/=l;mz/=l}const b=I.b|0,dn=b&~p.lb;p.lb=b;p.mxi=mx;p.mzi=mz;if(p.cd>0)p.cd--;if(p.stun>0){p.stun--;mx=mz=0;p.mxi=p.mzi=0;if(p.stun===0&&p.dn){p.dn=0;this.emit('up',p.i)}}
-  const ok=!p.stun;if(dn&B.jump&&ok)p.buf=K.buf;else if(p.buf>0)p.buf--;if(p.coy>0)p.coy--;p.bg=b&B.grab&&ok?1:0;p.pull=(b&B.pull&&ok)?1:0;p.brace=p.bg&&p.gr?1:0;p.run=(b&B.run)?1:0;if(dn&B.call)this.emit('call',p.i);p.hm=b&B.home?(p.hm||0)+1:0;if(p.hm===80)this.fly();
+  const ok=!p.stun;if(dn&B.jump&&ok)p.buf=K.buf;else if(p.buf>0)p.buf--;if(p.coy>0)p.coy--;p.bg=b&B.grab&&ok?1:0;p.pull=(b&B.pull&&ok)?1:0;p.brace=p.bg&&p.gr?1:0;p.run=(b&B.run)?1:0;if(dn&B.call)this.emit('call',p.i);p.hm=b&B.home?(p.hm||0)+1:0;if(p.hm===80)this.fly(p);
   const ml=len(mx*mx+mz*mz);if(ml>.1&&p.st!=='hang'&&p.st!=='climb'&&p.st!=='mant'){const c=turn(p.yaw,mx/ml,mz/ml,p.gr?.24:.11);p.yaw=c}
   if(p.st==='hang'||p.st==='climb'||p.st==='hook'){this.held(p,b,dn,mx,mz,dt);return}
   if(p.st==='mant'){this.mantle(p);return}
@@ -181,8 +181,11 @@ export class Sim{
   if(!this.go&&P.some(p=>p.gr&&p.sp>.5))this.go=1;
   if(!this.done&&P.every(p=>!p.on||p.gr&&p.y>this.W.top-.4)){this.done=1;this.emit('top',-1,{})}
   // 下の 雲まで 落ちた：風が 1つ下の 大きな 棚へ はこぶ（最初へは もどさない）
-  if(P.some(p=>!p.gr)&&P.every(p=>!p.on||(p.st==='air'&&!p.gr))){const lo=Math.max(...P.map(p=>p.pk)),y=Math.max(...P.map(p=>p.y));if(lo-y>(this.W.L.net||24)||y<-9){this.car=1;this.cy=lo;this.emit('carry',-1,{y:lo})}}}
- fly(){if(this.car||this.done)return;this.car=1;this.cy=Math.max(...this.P.map(p=>p.hy));this.emit('carry',-1,{y:this.cy,by:1})}
+  if(P.some(p=>!p.gr)&&P.every(p=>!p.on||(p.st==='air'&&!p.gr))){const lo=Math.max(...P.map(p=>p.pk)),y=Math.max(...P.map(p=>p.y));if(lo-y>(this.W.L.net||24)||y<-9){this.car=1;this.cy=lo;this.emit('carry',-1,{y:lo})}}
+  // 鎖なしで 1人だけ 落ちた：その人だけ はこぶ
+  if(!this.C.length&&!this.car&&P.length>1)for(const p of P)if(p.on&&!p.gr&&p.st==='air'&&(p.pk-p.y>(this.W.L.net||24)+10||p.y<-11))this.lift(p,p.pk)}
+ lift(p,y){let b=0;this.W.shelf.forEach((s,i)=>{if(s.p[1]<=y+.6&&s.p[1]>=this.W.shelf[b].p[1])b=i});const s=this.W.shelf[b],k=(p.i-(this.P.length-1)/2)*1.15,f=p.fall;p.x=s.p[0]+s.d[0]*k;p.z=s.p[2]+s.d[1]*k;p.y=p.pk=p.hy=s.p[1]+.05;p.vx=p.vy=p.vz=0;p.st='air';p.stam=K.stam;p.gm=p.lm=-1;p.yaw=s.yaw??0;p.fall=f+1;p.stun=30;p.dn=1;this.falls++;this.emit('carried1',p.i,{b})}
+ fly(p){if(this.car||this.done)return;if(p&&!this.C.length&&this.P.length>1){this.lift(p,p.hy);return}this.car=1;this.cy=Math.max(...this.P.map(p=>p.hy));this.emit('carry',-1,{y:this.cy,by:1})}
  carry(){this.car++;if(this.car<44)for(const p of this.P){p.vy=Math.max(p.vy-G/HZ,-16);p.y+=p.vy/HZ}if(this.car<44)for(const c of this.C)for(let i=0;i<K.cn;i++)c.x[i*3+1]+=this.P[0].vy/HZ;if(this.car===44){let b=0;this.W.shelf.forEach((s,i)=>{if(s.p[1]<=this.cy+.6&&s.p[1]>=this.W.shelf[b].p[1])b=i});this.falls++;const f=this.P.map(p=>p.fall+1);this.spawn(b);this.P.forEach((p,i)=>{p.fall=f[i];p.stun=30;p.dn=1});this.emit('carried',-1,{b})}if(this.car>=60)this.car=0}
  // ---------------------------------------------------------------- 控え（オンラインの 直しに 使う）
  snap(){return {t:this.t,P:this.P.map(p=>({...p,near:null,ll:p.ll&&p.ll.slice()})),C:this.C.map(c=>({x:c.x.slice(),v:c.v.slice(),g:c.g.slice()})),rl:this.rl.slice(),sg:this.sg.slice(),fr:this.fr||0,ms:this.ms.map(s=>({...s,q:s.q.slice(),oq:s.oq&&s.oq.slice()})),pl:this.pl&&this.pl.slice(),got:this.got.slice(),falls:this.falls,best:this.best,done:this.done,car:this.car,cy:this.cy,tm:this.tm,go:this.go,cw:this.cw}}

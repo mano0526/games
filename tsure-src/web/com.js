@@ -10,7 +10,7 @@ export class Com{
  pos(n){if(n.mv!=null){const m=this.s.ms[n.mv],o=this.s.W.M[n.mv].off;if(o){const t=rotV(m.q,0,o,0,[0,0,0]);return [m.x+t[0],m.y+t[1],m.z+t[2]]}return [m.x,m.y,m.z]}return n.p}
  // 回る 梁：いま その むきに のびているか（0〜1）
  arm(j,ux,uz){const m=this.s.ms[j],M=this.s.W.M[j],t=rotV(m.q,1,0,0,[0,0,0]);const a=Math.abs(t[0]*ux+t[2]*uz);return M.arm===2?Math.max(a,Math.abs(t[2]*ux-t[0]*uz)):a}
- think(lead){const s=this.s,p=s.P[this.i],R=s.W.L.route,L=this.L;const o={x:0,z:0,b:0};if(p.stun||s.car){if(s.car)this.n=-1;return o}
+ think(lead){const s=this.s,p=s.P[this.i],R=s.W.L.route,L=this.L;const o={x:0,z:0,b:0};if(p.stun||s.car){if(s.car||p.dn)this.n=-1;return o}
   // 落ちたら 道順を さがし直す
   if(p.gr&&(this.n<0||this.lost)){this.n=this.find();this.lost=0;this.w=L.wait*.5}if(this.n<0)return o;if(p.air>70&&p.st==='air')this.lost=1;if(p.gr&&this.n>=0&&R[this.n].mv==null&&(this.pos(R[this.n])[1]-p.y>3.6&&R[this.n].k!=='climb'||p.y-this.pos(R[this.n])[1]>3)){this.n=this.find()}
   const near=s.P.filter(q=>Math.abs(q.i-p.i)===1&&s.chained);const hang=near.find(q=>!q.gr&&q.st==='air'&&q.air>12&&q.y<p.y-.5&&(q.ten>.3||this.bd>0));
@@ -27,6 +27,8 @@ export class Com{
   // 下の 段に おりた 仲間が、鎖で 動けない：しばらく 待っても だめなら、こちらから おりる
   const lw=near.find(q=>q.gr&&q.y<p.y-1.8&&(q.ten>.15||len(q.x-p.x,q.y-p.y,q.z-p.z)>s.o.len*.86));this.dw=p.gr&&lw?(this.dw||0)+1:Math.max(0,(this.dw||0)-2);if(this.dw>280){this.jn=200}if(this.jn>0){this.jn--;const q=near.reduce((a,b)=>b.y<a.y?b:a,near[0]);if(q&&q.y<p.y-1){const e=len(q.x-p.x,q.z-p.z);const w=e<.5;o.x=w?p.x/(len(p.x,p.z)||1):(q.x-p.x)/e;o.z=w?p.z/(len(p.x,p.z)||1):(q.z-p.z)/e;o.b=0;this.lost=1;return o}this.jn=0;this.dw=0;this.lost=1;return o}
   let n=R[this.n],q=this.pos(n);let dx=q[0]-p.x,dz=q[2]-p.z,dy=q[1]-p.y,d=len(dx,dz);
+  // もどる 向きで 鎖が 張りきった：前の 仲間は 待っているので、先の 目印へ
+  if(p.gr&&d>.7&&n.nx>=0&&near.some(q=>q.gr&&len(q.x-p.x,q.y-p.y,q.z-p.z)>s.o.len*.84&&(q.x-p.x)*dx+(q.z-p.z)*dz<0&&(this.prog?.(q)??0)>n.pg)){if((this.bk=(this.bk||0)+1)>130){this.bk=0;this.n=n.nx;this.aim=null;return o}}else this.bk=Math.max(0,(this.bk||0)-1);
   // ついた？
   if(p.gr&&d<(n.pl?.5:.75)&&Math.abs(dy)<.8&&n.k!=='hook'&&n.k!=='climb'){const last=R[this.n].nx<0;
     if(n.pl){// 踏み板：番号ごとに わかれて のる

@@ -40,7 +40,7 @@ export class Play{
   else if(e.k==='jump'){a.v.sqv-=1.5;F.dust(e.x,e.y,e.z,4,.55,e.mat)}
   else if(e.k==='yank'){a.face('o',.7);if(me)this.shk=Math.max(this.shk,.5)}
   else if(e.k==='dangle')a.face('y',.9);else if(e.k==='fell')a.face('d',1.4);else if(e.k==='haul'||e.k==='mant')a.face('g',.6);
-  else if(e.k==='item'){F.star(e.x,e.y,e.z,14);F.ring(e.x,e.y,e.z,1,[3,2.2,.9]);a.face('w',1.4);a.joy=.9}else if(e.k==='call'){a.wv=1.1;a.face('s',1.1)}else if(e.k==='top')this.A.forEach(b=>{b.joy=6;b.face('w',8)});else if(e.k==='gate'&&e.on)this.A.forEach(b=>b.face('s',1.2));else if(e.k==='carried')this.cutc=1}
+  else if(e.k==='item'){F.star(e.x,e.y,e.z,14);F.ring(e.x,e.y,e.z,1,[3,2.2,.9]);a.face('w',1.4);a.joy=.9}else if(e.k==='call'){a.wv=1.1;a.face('s',1.1)}else if(e.k==='top')this.A.forEach(b=>{b.joy=6;b.face('w',8)});else if(e.k==='gate'&&e.on)this.A.forEach(b=>b.face('s',1.2));else if(e.k==='carried'||e.k==='carried1'&&(e.i===this.me||this.shared))this.cutc=1}
  draw(dt){this.g.draw(dt,this.cen)}
 }
 const NO={x:0,z:0,b:0},_a=V(),S=Math.sin;
