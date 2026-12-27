@@ -1,7 +1,7 @@
 // オンラインの 試合：ホストの端末だけが 体力・撃破・得点・時間を 決める。自分の動きと 銃は 自分の端末で すぐ動く。
 // 画面も 通信の方法も 知らない（send(相手,文,速い?) だけ 使う）ので、node だけで 試せる
 import {cl,mix} from './phys.js';import {atts} from './feat.js';import {Man,WP,ALL,ORD,kit3,rpmE} from './game.js';import {GR} from './gear.js';import {BW,BH} from './range.js';import {Tags,Siege} from './modes.js';import {hero,UG} from './hero.js';
-export const NETV=21;
+export const NETV=23;
 const wrap=a=>{while(a>Math.PI)a-=6.2831853;while(a<-Math.PI)a+=6.2831853;return a};const R2=v=>Math.round(v*100)/100,R3=v=>Math.round(v*1000)/1000;const num=(v,d=0,m=1e4)=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<=m?v:d;const vec=(a,m=200)=>Array.isArray(a)&&a.length>=3&&a.slice(0,3).every(v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<=m)?a.slice(0,3):null;
 export const clean=(s,n=10)=>String(s??'').replace(/[<>&"'`\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g,'').trim().slice(0,n);
 // 姿を 数の列に
@@ -26,7 +26,7 @@ const FW={hurt:e=>({e:e.e,by:e.by,d:Math.round(e.d),head:e.head?1:0,kill:e.kill?
  squall:e=>e,tide:e=>e,train:e=>({k:e.k?1:0}),hap:e=>({p:e.p,k:e.k?1:0}),lamp:e=>({i:e.i,p:e.p,d:e.d.map(R2)}),throw:e=>({m:e.m,g:{...g3(e.g),vx:R2(e.g.vx),vy:R2(e.g.vy),vz:R2(e.g.vz),t:R2(e.g.t),team:e.g.team}}),pop:e=>({g:g3(e.g)}),blind:e=>({m:e.m,t:R2(e.t),by:e.by}),support:e=>({m:e.m,k:e.k,p:e.p&&{id:e.p.id,x:R2(e.p.x),y:R2(e.p.y),z:R2(e.p.z)}}),supply:e=>({m:e.m}),hill:e=>({i:e.i}),open:e=>({s:e.s}),supok:e=>({m:e.m}),mshell:e=>({x:R2(e.x),y:R2(e.y),z:R2(e.z),by:e.by}),
  smack:e=>({m:e.m,man:e.man,p:e.p&&e.p.map(R2)}),ladder:e=>({m:e.m,r:e.r,lad:e.m.lad}),steal:e=>({m:e.m,e:e.e}),over:e=>({win:e.win,sc:e.sc}),count:e=>e,go:e=>({}),law:e=>e};
 FW.lnew=e=>({mv:e.mv,m:e.m});FW.race=e=>({q:e.q,n:e.n,b:e.b,d:e.d,S:e.S,L:e.L,m:e.m});FW.latt=e=>({m:e.m,w:e.w,a:e.a});
-FW.flag=e=>({q:e.q,m:e.m,t:e.t});FW.ping=e=>({m:e.m,p:e.p.map(R2),e:e.e});
+FW.cart=e=>({q:e.q,t:e.t});FW.flag=e=>({q:e.q,m:e.m,t:e.t});FW.ping=e=>({m:e.m,p:e.p.map(R2),e:e.e});
 /* 役割戦 */const f3=f=>({id:f.id,k:f.k,w:f.w,team:f.team,x:R2(f.x),y:R2(f.y),z:R2(f.z),yaw:R2(f.yaw||0)});
 FW.skill=e=>({m:e.m,sl:e.s,k:e.k});FW.ult=e=>({m:e.m,sl:e.s,k:e.k,p:e.k==='guns'&&e.m.gnP?{x:R2(e.m.gnP.x),y:R2(e.m.gnP.y),z:R2(e.m.gnP.z)}:null});FW.down=e=>({...FW.hurt({...e,d:e.d||0}),w:e.w,melee:e.melee});FW.raise=e=>({m:e.m,by:e.by});FW.rvgo=FW.raise;FW.ulok=e=>({m:e.m});FW.found=e=>({m:e.m,by:e.by,k:e.k});FW.trapd=e=>({m:e.m,by:e.by,g:f3(e.f)});FW.wbrk=e=>({by:e.by,g:f3(e.f)});FW.noeff=e=>({e:e.e,by:e.by});
 const ONLY={noeff:e=>[e.by],ulok:e=>e.m.G.men.filter(o=>o.team===e.m.team),ping:e=>e.m.G.men.filter(o=>o.team===e.m.team&&o!==e.m),hurt:e=>[e.e,e.by],supok:e=>[e.m],supply:e=>[e.m]};
@@ -43,10 +43,10 @@ export class NetGame{
  // ---- 書き方・読み方（人は 番号で、組は「はじめの 組」で 送る）
  enc(e){const G=this.G,o={};for(const k in e){const v=e[k];if(v===undefined||v===null)continue;if(v instanceof Man)o[k]={_:v.nid};else if(k==='z')o[k]=G.Z.indexOf(v);else if(k==='s')o[k]=G.siege.S.indexOf(v);else if(k==='g')o[k]=v.team===undefined?v:{...v,team:this.ft(v.team)};else o[k]=v}return o}
  dec(e){const G=this.G,o={};for(const k in e){const v=e[k];if(v&&typeof v==='object'&&v._!==undefined)o[k]=this.nid.get(v._);else if(k==='z')o[k]=G.Z[v];else if(k==='s')o[k]=G.siege&&G.siege.S[v];else if(k==='g')o[k]=v.team===undefined?v:{...v,team:this.ft(v.team)};else o[k]=v}return o}
- tk(k,e){const o={...e};if(k==='zone'||k==='rend')o.t=this.ft(e.t);if(k==='zone')o.was=this.ft(e.was);if(k==='round')o.atk=this.ft(e.atk);if(k==='over')o.win=this.ft(e.win);return o}
+ tk(k,e){const o={...e};if(k==='zone'||k==='rend')o.t=this.ft(e.t);if(k==='cart'&&e.t!==undefined)o.t=this.ft(e.t);if(k==='zone')o.was=this.ft(e.was);if(k==='round')o.atk=this.ft(e.atk);if(k==='over')o.win=this.ft(e.win);return o}
  // 試合の中で 出来事が 起きた時（ホスト）。org＝その出来事を 起こした人の 端末（自分では もう 見ている）
  ev(k,e){if(!this.host)return;const G=this.G;
-  if(k==='spawn'){const m=e.m;m.ls=(m.ls||0)+1;const T=this.T.get(m);T&&T.clear();m.hist=[];this.send(null,['s',m.nid,m.ls,R2(m.x),R2(m.y),R2(m.z),R3(m.yaw),m.kit,m.w,m.hpM,m.big?1:0,m.name]);return}
+  if(k==='spawn'){const m=e.m;m.ls=(m.ls||0)+1;const T=this.T.get(m);T&&T.clear();m.hist=[];this.send(null,['s',m.nid,m.ls,R2(m.x),R2(m.y),R2(m.z),R3(m.yaw),m.kit,m.w,m.hpM,m.big?1:0,m.name,m.hr|0]);return}
   if(k==='fire'){this.send(null,['f',this.encF(e)],0,this.org);return}
   const f=FW[k];if(!f)return;if(k==='smack'&&!e.man&&!e.p)return;const d=['e',k,this.enc(this.tk(k,f(e)))];const q=ONLY[k];if(q){for(const m of q(e))if(m&&m.net)this.send(m.pid,d);return}this.send(null,d,0,(k==='throw'||k==='smack'||k==='skill')?this.org:null)}
  encF(e){const B=this.B?this.B():[];const gl=this.gl;this.gl=[];const rc=this.G.range&&this.G.range.R;const tr=this.tr;this.tr=null;return {m:e.m.nid,w:e.w,o:e.o.map(R2),t:tr||undefined,r:rc&&rc.q==='up'?R3(rc.t):undefined,g:gl.length?gl:undefined,h:e.hits.map(h=>{const r=[...h.p.map(R2),R2(h.d)];if(h.man)r.push('m',h.man.nid);else if(h.w&&h.w.bd)r.push('b',h.w.bd.i,R3(h.w.u),R3(h.w.v));else if(h.w&&h.w.wl)r.push('p',h.w.wl.id,...['x','y','z'].map(k=>R2(h.w.n[k])));else if(h.w)r.push(h.w.k[0],h.w.brk?B.indexOf(h.w.brk):-1,...['x','y','z'].map(k=>R2(h.w.n[k])));return r})}}
@@ -58,7 +58,7 @@ export class NetGame{
   else if(now-this.tU>=1/30){this.tU=now;const m=G.me;if(m.alive)this.send('H',['u',R3(now),row(m)],1)}}
  state(to=null){const G=this.G,s=G.siege,ft=t=>this.ft(t);const sn=[];for(let t=0;t<G.team.length;t++)for(const k of G.team[t].mem.values())if(k.s>=1&&G.t-k.t<.6&&k.m.alive&&k.m.team!==t)sn.push([ft(t),k.m.nid]);
   this.send(to,['g',{hk:G.sk?[G.sk.packM(),G.sk.packF()]:0,rg:G.range&&G.range.B?[G.range.mv,R2(G.range.tm),G.men.map(m=>[m.nid,...(m.rs||[0,0,0])]),(r=>r?[r.q,r.n,r.b,R2(r.t),r.d,r.S]:0)(G.range.R)]:0,st:G.st,cnt:R2(G.cnt||0),left:R2(G.left),sc:this.fa(G.sc),ov:G.over===null||G.over===undefined?null:ft(G.over),sq:[G.sqOn?1:0,R2(G.sq)],td:[R2(G.tide),G.tdP,R2(G.tdT),G.trK],on:G.on,rv:this.fa(G.sup.rv).map(R2),sn,
-   M:G.men.map(m=>[m.nid,m.k,m.a,m.d,m.cap,m.hs,Math.round(m.mo||0),m.lad,m.tg||0,m.alive?1:0,Math.ceil(m.hp),R2(m.resT||0),m.gone?1:0,m.streak]),hl:G.hill?[G.hill.i,R2(G.hill.t)]:0,Z:G.Z.map(z=>[ft(z.own),R2(this.fl?-z.v:z.v),z.con]),
+   M:G.men.map(m=>[m.nid,m.k,m.a,m.d,m.cap,m.hs,Math.round(m.mo||0),m.lad,m.tg||0,m.alive?1:0,Math.ceil(m.hp),R2(m.resT||0),m.gone?1:0,m.streak]),hl:G.hill?[G.hill.i,R2(G.hill.t)]:0,ct:G.cart?G.cart.pack():0,Z:G.Z.map(z=>[ft(z.own),R2(this.fl?-z.v:z.v),z.con]),
    F:G.flags?G.flags.F.map(f=>[ft(f.team),f.st,f.by?f.by.nid:-1,R2(f.x),R2(f.y),R2(f.z),R2(f.t),R2(f.hx),R2(f.hy),R2(f.hz)]):0,T:G.tags?G.tags.L.map(q=>[q.id,ft(q.team),R2(q.x),R2(q.y),R2(q.z),R2(q.t)]):0,S:s?[s.r,s.ph,R2(s.t),R2(s.fuse),s.on?s.S.indexOf(s.on):-1,s.hist.map(ft),s.S.map(q=>[R2(q.p),R2(q.d),q.w?q.w.nid:-1])]:0}])}
  // ---- 届いた 文
  got(from,m){if(!Array.isArray(m))return;const G=this.G;if(!this.nid)return;if(this.host)this.gotH(from,m);else this.gotC(m)}
@@ -81,11 +81,11 @@ export class NetGame{
   if(k==='r'){m.want=1;return}
   if(k==='k'){this.kit(m,d[1]);return}
   if(k==='p'){const p=d[1]&&{x:num(d[1].x,0,46),y:num(d[1].y,0,20),z:num(d[1].z,0,40)};if(m.sup==='m'&&(!p||G.sup.roof(p.x,p.y,p.z)||Math.hypot(p.x-m.x,p.z-m.z)>62))return;G.sup.use(m,p);return}}
- kit(m,k){if(!k||typeof k!=='object')return;if(Array.isArray(k.kit))m.nk=kit3(k.kit);m.nat=k.att&&typeof k.att==='object'?Object.fromEntries(Object.entries(k.att).filter(([w,x])=>ALL.includes(w)&&atts(w).includes(x))):{}}
+ kit(m,k){if(!k||typeof k!=='object')return;if(this.G.sk){this.G.sk.later(m,k.hr,k.rw);return}if(Array.isArray(k.kit))m.nk=kit3(k.kit);m.nat=k.att&&typeof k.att==='object'?Object.fromEntries(Object.entries(k.att).filter(([w,x])=>ALL.includes(w)&&atts(w).includes(x))):{}}
  near(v,p,r){if(Math.hypot(v.x-p[0],v.z-p[2])<r)return 1;for(const h of v.hist)if(Math.hypot(h[1]-p[0],h[3]-p[2])<r&&p[1]>h[2]-.5&&p[1]<h[2]+2.4)return 1;return 0}
  gotC(d){const G=this.G,now=this.now(),k=d[0];
   if(k==='w'){for(const r of d[2]){const m=this.nid.get(r[0]);if(!m)continue;if(m===G.me){if(m.alive&&r[1]===m.ls){m.hp=r[11]}continue}if(r[1]!==m.ls)continue;m.hp=r[11];const T=this.T.get(m);T&&T.push(d[1],now,r)}return}
-  if(k==='s'){const m=this.nid.get(d[1]);if(!m)return;m.kit=d[7];m.w=d[8];m.hpM=d[9];m.big=d[10];m.name=clean(d[11],14);m.ls=d[2];if(m===G.me&&m.nat)m.att=m.nat;m.reset([d[3],d[4],d[5],d[6]]);G.lawN(m);m.hpM=d[9];m.nf=0;const T=this.T.get(m);T&&T.clear();G.ev('spawn',{m});return}
+  if(k==='s'){const m=this.nid.get(d[1]);if(!m)return;m.kit=d[7];m.w=d[8];m.hpM=d[9];m.big=d[10];m.name=clean(d[11],14);m.ls=d[2];if(G.sk&&Number.isInteger(d[12])&&d[12]!==m.hr&&hero(d[12]).k!==hero(m.hr).k)m.hr=d[12];if(m===G.me&&m.nat)m.att=m.nat;m.reset([d[3],d[4],d[5],d[6]]);G.lawN(m);m.hpM=d[9];m.nf=0;const T=this.T.get(m);T&&T.clear();G.ev('spawn',{m});return}
   if(k==='f'){const e=this.decF(d[1]);if(!e||e.m===G.me)return;e.m.fl=G.wp(e.m,e.w).qt?.12:.4;if(!e.m.am[e.w])e.m.am[e.w]={m:0,r:0};if(G.range&&G.range.tally)G.range.tally(e.m,e.hits,1);const w=e.m.w;e.m.w=e.w;G.ev('fire',e);if(e.w==='sg'||e.w==='sn')G.ev('cycle',{m:e.m,w:e.w});e.m.w=w;return}
   if(k==='g'){this.apply(d[1]);return}
   if(k==='n'){this.add(d[1]);return}
@@ -111,8 +111,9 @@ export class NetGame{
  apply(s){const G=this.G,ft=t=>this.ft(t),fl=this.fl;if(!s||!Array.isArray(s.M))return;if(G.sk&&s.hk){G.sk.syncM(s.hk[0]);G.sk.syncF(s.hk[1])}G.st=s.st;G.cnt=s.cnt;if(s.rg&&G.range&&G.range.put){const R=G.range;if(R.mv!==s.rg[0]&&[0,1,2,3].includes(s.rg[0]))R.put(s.rg[0]);const r_=s.rg[3];if(r_&&!R.R&&(r_[2]<0||R.B[r_[2]])){R.R={S:r_[5]||{},q:r_[0],n:r_[1],b:r_[2],t:num(r_[3]),d:num(r_[4]),got:{},lc:9};R.ver++}if(Math.abs(R.tm-s.rg[1])>.12)R.tm=num(s.rg[1]);for(const r of s.rg[2]){const m=this.nid.get(r[0]);if(m&&m!==G.me)m.rs=r.slice(1,4)}}if(Math.abs(G.left-s.left)>.3||s.st!=='play')G.left=s.left;G.sc=this.fa(s.sc);G.sqOn=s.sq[0];if(Math.abs(G.sq-s.sq[1])>.2)G.sq=s.sq[1];G.tdP=s.td[1];G.tdT=s.td[2];if(s.td[3]!==undefined)G.trK=s.td[3];G.tdG=s.td[0];if(Math.abs(G.tide-s.td[0])>.25)G.tide=s.td[0];G.sup.rv=this.fa(s.rv);s.on.forEach((v,i)=>{if(!v&&G.on[i]){G.on[i]=0;G.ev('lampoff',{i})}});
   for(const [t,n] of s.sn){const m=this.nid.get(n);if(m&&ft(t)===0)G.know(0,m,1)}
   for(const r of s.M){const m=this.nid.get(r[0]);if(!m)continue;m.k=r[1];m.a=r[2];m.d=r[3];m.cap=r[4];m.hs=r[5];if(!(m===G.me&&m.moL>G.t))m.mo=r[6];if(m===G.me&&G.arms&&m.lad!==r[7]){m.lad=r[7];m.ladSet()}m.lad=r[7];m.tg=r[8];m.gone=r[12];if(m.streak<r[13])m.streak=r[13];if(!r[9]&&m.alive&&s.st!=='over'){m.dg=(m.dg||0)+1;if(m.dg>1){m.alive=false;m.hp=0;m.resT=r[11];G.ev('gone',{m})}}else m.dg=0;if(!r[9])m.resT=r[11]}
+  if(s.ct&&G.cart)G.cart.sync(s.ct,fl);
   if(s.hl&&G.hill){if(G.hill.i!==s.hl[0]&&G.C.zone[s.hl[0]])G.hillTo(s.hl[0]);G.hill.t=s.hl[1]}
-  s.Z.forEach((z,i)=>{const q=G.Z[i];if(!q)return;q.own=ft(z[0]);q.v=fl?-z[1]:z[1];q.con=z[2]});
+  s.Z.forEach((z,i)=>{const q=G.Z[i];if(!q||q.cart)return;q.own=ft(z[0]);q.v=fl?-z[1]:z[1];q.con=z[2]});
   if(s.F&&G.flags)for(const q of s.F){const f=G.flags.F[ft(q[0])];if(!f)continue;f.st=q[1];f.by=this.nid.get(q[2])||null;f.t=q[6];[f.hx,f.hy,f.hz]=q.slice(7,10);if(!f.by){f.x=q[3];f.y=q[4];f.z=q[5]}}
   if(s.T&&G.tags){const o=new Map(G.tags.L.map(q=>[q.id,q]));G.tags.L=s.T.map(q=>Object.assign(o.get(q[0])||{},{id:q[0],team:ft(q[1]),x:q[2],y:q[3],z:q[4],t:q[5]}))}
   if(s.S&&G.siege){const S=G.siege,a=s.S;S.r=a[0];S.ph=a[1];S.t=a[2];S.fuse=a[3];S.on=a[4]<0?null:S.S[a[4]];S.hist=a[5].map(ft);a[6].forEach((q,i)=>{const x=S.S[i];x.p=q[0];x.d=q[1];x.w=this.nid.get(q[2])||null})}}

@@ -1,6 +1,6 @@
 // 役割戦：人ごとの わざ（ふつうの わざ 2つ＋ウルト）と、ダウン・蘇生。決まりだけ（画面なしでも 動く）
 // 人を 足す時：HERO に 1行 → 新しい わざなら USE に 1つ → COM の つかい方を AI に 1つ。表の ならび順（番号）は 通信と 記録で 使うので うしろに 足す
-import {cl,mix,rnd} from './phys.js';
+import {cl,mix,rnd} from './phys.js';import {kit2 as kit2_} from './game.js';
 const D2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 // th＝投げ物（f 手榴弾・s 煙幕・b 閃光。前からある 投げ方を そのまま 使う）／ch＝1つの 命で 使える 回数／cd＝つぎに 使えるまで 秒
 export const HERO=[
@@ -43,11 +43,16 @@ export class Skills{
  clrF(){for(const f of this.F||[])if(f.bx)this.G.ph.unwall(f.bx);this.F=[];if(this.G.nav)this.G.nav.wn=null}
  clr(m){m.svT=0;m.snT=0;m.dn=0;m.rvK=0;m.rvB=null;m.gvT=0;m.ul=0;m.clm=0;m.dsT=0;m.sk1=0;m.dnBy=null;m.dnH=null}
  // 命の はじめ（G.lawN の かわり）
- born(m){const h=hero(m.hr);this.clr(m);m.skN=h.b.ch||0;m.gn={f:0,s:0,b:0};for(const s of['a','b']){const q=h[s];if(q.k==='th'){if(q.th!=='f')m.spk=q.th;m.gn[q.th]=q.ch||1}}m.hpM=h.hp;m.hp=h.hp}
+ born(m){if(m.nhr!==undefined&&!this.G.cl){if(m.nhr!==m.hr){m.hr=m.nhr;m.ug*=.5}m.nhr=undefined}const h=hero(m.hr);this.clr(m);m.skN=h.b.ch||0;m.gn={f:0,s:0,b:0};for(const s of['a','b']){const q=h[s];if(q.k==='th'){if(q.th!=='f')m.spk=q.th;m.gn[q.th]=q.ch||1}}m.hpM=h.hp;m.hp=h.hp}
  spd(m){return (hero(m.hr).mv||1)*(m.ul>0&&hero(m.hr).u.k==='rush'?1.42:1)*(m.clm>0?1.08:1)*(m.snT>0?.34:1)}
  up(m){return m.alive&&!m.dn}
  mates(m){return this.G.men.filter(o=>o!==m&&o.team===m.team)}
  gain(m,v){if(this.G.cl||!m||!m.alive&&v<UG.die||m.ul>0)return;const o=m.ug;m.ug=Math.min(UG.max,o+v);if(o<UG.max&&m.ug>=UG.max)this.G.ev('ulok',{m})}
+ // 人と 銃を つぎの 命から かえる（変な 値は すてる）
+ later(m,hr,w){if(Number.isInteger(hr)&&HERO[hr])m.nhr=hr;m.nk=kit2_([w])}
+ // 訓練場：その場で かえる・わざを 早く もどす
+ swap(m,hr){for(const f of[...this.F])if(f.by===m)this.rm(f);m.hr=hr;m.nhr=undefined;this.born(m);m.ug=UG.max;const d=this.G.range.done;if(d){delete d.sa;delete d.sb;delete d.su}}
+ drill(m,dt){const R=this.G.range,h=hero(m.hr),b=h.b,n=b.k==='th'?m.gn[b.th]:m.skN;if(m.un>0&&(m.ul>0||m.clm>0))R.did('su');if(m.sk1>0){R.did('sa');m.sk1=Math.min(m.sk1,3)}if(b.ch&&n<b.ch){R.did('sb');m.rgT=(m.rgT||0)+dt;if(m.rgT>3){m.rgT=0;if(b.k==='th')m.gn[b.th]=b.ch;else m.skN=b.ch}}else m.rgT=0;if(m.ul<=0&&m.clm<=0)m.ug=Math.min(UG.max,m.ug+40*dt)}
  // 入力 → わざ。人だけ（COM は AI が 直接 よぶ）
  input(m){const i=m.in,h=hero(m.hr);const e=(k,v)=>{const o='q'+k+'L',r=v&&!m[o];m[o]=v?1:0;return r};const p1=e(1,i.q1),p2=e(2,i.q2),p3=e(3,i.q3);for(const [s,p,v] of[['a',p1,i.q1],['b',p2,i.q2]])if(h[s].k==='th')i[h[s].th==='f'?'gr':'sp']=v?1:0;else if(p)this.use(m,s);if(h.a.k!=='th'&&h.b.k!=='th')i.sp=0;if(p3)this.use(m,'u')}
  // 使えるか：'' よい／理由
@@ -86,7 +91,7 @@ export class Skills{
  dmg(e,d,by,h){if(e.ul>0&&hero(e.hr).u.k==='rush'&&by&&!e.dn&&!(h&&h.train)){this.G.ev('noeff',{e,by});return 0}if(e.clm>0)d*=.7;if(by&&by.ul>0&&hero(by.hr).u.k==='rush')d*=.6;return d}
  dealt(e,d,by){if(by&&by!==e&&by.team!==e.team&&!e.dn)this.gain(by,d*UG.dmg)}
  // 体力が 0に なった：1＝ダウン（まだ 終わりではない）
- fall(e,by,h){const G=this.G;if(e.dn||h&&(h.train||h.boom==='q')||!by)return 0;if(!this.mates(e).some(o=>this.up(o)))return 0;this.lie(e,by,h);
+ fall(e,by,h){const G=this.G;if(G.range||e.dn||h&&(h.train||h.boom==='q')||!by)return 0;if(!this.mates(e).some(o=>this.up(o)))return 0;this.lie(e,by,h);
   if(by!==e&&by.team!==e.team){this.gain(by,UG.down);for(const [i,v] of e.assist)if(i!==by.id&&v>=30)this.gain(G.men[i],UG.as)}G.ev('down',{e,by,head:h&&h.head,w:by.w,h:h&&h.h,d:h&&h.h&&h.h.d,boom:h&&h.boom,melee:h&&h.melee});return 1}
  lie(e,by,h){e.dn=DN.t;e.hp=DN.hp;e.inv=DN.inv;e.dnBy=by;e.dnH=h||null;e.dns++;e.rvK=0;e.gvT=0;e.rl=0;e.gh=null;e.gT=0;e.ul=0;e.clm=0;e.vault=null;e.ldr=null;e.bl=0;e.adsK=0;for(const k in e.in)if(typeof e.in[k]==='number')e.in[k]=0;if(e.ai){e.ai.path=null;e.ai.thr=null;e.ai.mode=null;e.ai.vis=null}}
  // 本当に たおれた時（G.hurt から）：味方が もう だれも 立っていなければ、ダウン中の 人も いっしょに 終わる
@@ -101,7 +106,7 @@ export class Skills{
  syncM(L){if(!Array.isArray(L))return;const G=this.G;for(const a of L){if(!Array.isArray(a)||a.length<15||!a.every(Number.isFinite))continue;const m=G.net.nid.get(a[0]);if(!m)continue;const mine=m===G.me&&this.lk>G.t;if(!mine){m.ug=a[1];m.skN=a[8];if(Math.abs((m.sk1||0)-a[7])>.25)m.sk1=a[7]}if(!m.alive)m.dn=0;else if(!m.dn!==!a[2]){m.dm_=(m.dm_||0)+1;if(m.dm_>1){if(a[2])this.lie(m,null,null);else m.dn=0;m.dm_=0}}else{m.dm_=0;if(Math.abs(m.dn-a[2])>.4)m.dn=a[2]}if(Math.abs(m.ul-a[3])>.35)m.ul=a[3];m.clm=a[4];if(a[5]>(m.svT||0)||a[5]<=0)m.svT=a[5];if(Math.abs((m.snT||0)-a[6])>.3)m.snT=a[6];if(Math.abs(m.rvK-a[9])>.12)m.rvK=a[9];m.rvB=G.net.nid.get(a[10])||null;m.heal=a[11];m.dns=a[12];m.un=a[13];m.rv=a[14]}}
  // 参加者：届いた ウルトの 中身（体力などは 部屋主が 決めた 値が つづいて 届く）
  ultC(e){const G=this.G,m=e.m,u=hero(m.hr).u;m.ug=0;m.ul=u.t||0;if(u.k==='rush')m.blind=0;else if(u.k==='calm'){for(const o of G.men)if(o.team===m.team&&o.alive){o.dn=0;o.rvB=null;o.hp=o.hpM;o.clm=u.t}}else if(u.k==='guns'&&e.p&&[e.p.x,e.p.y,e.p.z].every(Number.isFinite)){m.gnP=e.p;G.sup.A.push({id:++G.sup.id,k:'f',team:m.team,by:m,x:e.p.x,y:e.p.y,z:e.p.z,age:9,t:2,n:12,all:0,R:6.2})}}
- step(dt){const G=this.G;for(const m of G.men){if(!m.alive)continue;m.sk1=Math.max(0,(m.sk1||0)-dt);if(m.ul>0){m.ul-=dt;if(m.ul<=0){m.ul=0;G.ev('ulend',{m})}}m.clm=Math.max(0,m.clm-dt);m.snT=Math.max(0,m.snT-dt);if(m.svT>0){m.svT=Math.max(0,m.svT-dt);if(!G.cl)G.know(m.team?0:1,m,1)}const h=hero(m.hr);if(m.ul>0&&h.u.k==='beam')for(const e of G.men)if(e.team!==m.team&&e.alive)this.show(e,.25);/* 秒で もどる 投げ物 */if(h.a.k==='th'){const t=h.a.th;if(m.gn[t]<m.thN)m.sk1=h.a.cd;m.thN=m.gn[t];if(m.sk1<=0&&!m.gn[t])m.gn[t]=m.thN=1}
+ step(dt){const G=this.G;for(const m of G.men){if(!m.alive)continue;m.sk1=Math.max(0,(m.sk1||0)-dt);if(G.range&&m===G.me)this.drill(m,dt);if(m.ul>0){m.ul-=dt;if(m.ul<=0){m.ul=0;G.ev('ulend',{m})}}m.clm=Math.max(0,m.clm-dt);m.snT=Math.max(0,m.snT-dt);if(m.svT>0){m.svT=Math.max(0,m.svT-dt);if(!G.cl)G.know(m.team?0:1,m,1)}const h=hero(m.hr);if(m.ul>0&&h.u.k==='beam')for(const e of G.men)if(e.team!==m.team&&e.alive)this.show(e,.25);/* 秒で もどる 投げ物 */if(h.a.k==='th'){const t=h.a.th;if(m.gn[t]<m.thN)m.sk1=h.a.cd;m.thN=m.gn[t];if(m.sk1<=0&&!m.gn[t])m.gn[t]=m.thN=1}
    if(G.cl){if(m.dn){/* 参加者：時計だけ すすめる。決めるのは 部屋主 */if(m.rvB)m.rvK=Math.min(.99,m.rvK+dt/(DN.up*(hero(m.rvB.hr).k==='nagisa'?.7:1)));else{m.rvK=Math.max(0,m.rvK-dt*.8);m.dn=Math.max(.01,m.dn-dt)}if(m===G.me){if(m.in.rel){const o=m.gvT;m.gvT+=dt;if(o<DN.give&&m.gvT>=DN.give)G.net.giveUp()}else m.gvT=0}}continue}if(!m.dn){this.gain(m,UG.sec*dt);continue}
    // ダウン中：起こす人が いれば 時計は 止まる
    let b=null,bd=DN.r;for(const o of this.mates(m))if(this.up(o)&&Math.abs(o.y-m.y)<1.1&&Math.hypot(o.vx,o.vz)<.9&&!o.sprint){const d=D2(o,m);if(d<bd){bd=d;b=o}}
