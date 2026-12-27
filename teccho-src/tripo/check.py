@@ -17,10 +17,10 @@ def parts(z0,z1,gap=.018):      # 横（x）で 切れている かたまりの 
 bad=[];ok=[]
 def ck(n,t,why=''): (ok if t else bad).append(n+('' if t else '：'+why)); print('○' if t else '×',n,'' if t else why)
 asp=ext[0]/1.75; legs=[parts(z,z+.03) for z in np.arange(.14,.70,.04)]; two=sum(1 for q in legs if len(q)==2 or len(q)==4)/len(legs); W=lambda z0,z1:float(np.ptp(Q[(Q[:,2]>=z0)&(Q[:,2]<z1),0])) if ((Q[:,2]>=z0)&(Q[:,2]<z1)).sum()>40 else 0
-hd=W(1.58,1.72); tr=max((b-a for q in [parts(1.05,1.10)] for a,b in q),default=0); ck('頭から 足まで ある（たて長）',asp<1.05 and hd<.42,f'はば÷高さ {asp:.2f}・いちばん上の はば {hd:.2f}m。上半身だけの 時に こうなる')
+hd=W(1.58,1.72); tr=max((b-a for q in [parts(1.05,1.10)] for a,b in q),default=0); ck('頭から 足まで ある（たて長）',asp<1.15 and hd<.42,f'はば÷高さ {asp:.2f}・いちばん上の はば {hd:.2f}m。上半身だけの 時に こうなる')
 ck('脚が 2本に 分かれている',two>.55,f'下半分の 輪切り {len(legs)}か所の うち 2本に 見えたのは {two*100:.0f}%。長い すそ・台座・脚なし の 時に こうなる')
 ft=Q[Q[:,2]<.10]; y=[np.ptp(ft[(ft[:,0]*s>0),1]) if (ft[:,0]*s>0).sum()>40 else 0 for s in(-1,1)]; ck('足（くつ）が 両方 ある',min(y)>.15 and len(parts(.02,.07))>=2,f'足の 前後の 長さ 左{y[0]*100:.0f}cm 右{y[1]*100:.0f}cm・床ぎわの かたまり {len(parts(.02,.07))}')
-arm=[parts(z,z+.03) for z in np.arange(.86,1.20,.04)]; am=sum(1 for q in arm if len(q)>=3)/len(arm); ck('腕が 体から はなれている（Aポーズ）',am>.45,f'腰から 胸までで 腕と 体が 分かれていたのは {am*100:.0f}%')
+arm=[parts(z,z+.03) for z in np.arange(.86,1.20,.04)]; am=sum(1 for q in arm if len(q)>=3)/len(arm); am=max(am,1.*(W(1.10,1.45)>1.15 and W(.86,.98)<.75)); ck('腕が 体から はなれている（Aポーズ）',am>.45,f'腰から 胸までで 腕と 体が 分かれていたのは {am*100:.0f}%')
 ck('左右が そろって 立っている',abs(float(Q[Q[:,2]>1.55,0].mean()) if (Q[:,2]>1.55).any() else 9)<.09,'頭が 横に ずれている'); ck('色の 絵が ある',TEX>0,'テクスチャが 入っていない')
 print('点',len(V),'三角',len(F),'はば %.2f 前後 %.2f 高さ 1.75（m に そろえた）'%(ext[0],ext[1])); print('使える' if not bad else 'だめ：'+'／'.join(bad))
 FIX={'頭から':'full body from the top of the head to the soles of the shoes, whole figure in frame','脚が':'two clearly separated legs, short jacket above the hips','足（':'both feet and shoes fully visible, no base','腕が':'A-pose, arms held 45 degrees away from the body','左右':'standing straight, symmetrical','色の':''}

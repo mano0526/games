@@ -10,7 +10,7 @@ bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in obs];
 if len(obs)>1: bpy.ops.object.join()
 o=bpy.context.view_layer.objects.active; bpy.ops.object.transform_apply(location=True,rotation=True,scale=True); n0=len(o.data.loop_triangles) if o.data.calc_loop_triangles() is None else 0
 if n0>TRI*1.05: m=o.modifiers.new('d','DECIMATE'); m.ratio=TRI/n0; m.use_collapse_triangulate=True; bpy.ops.object.modifier_apply(modifier='d')
-me=o.data; me.calc_loop_triangles(); V=np.zeros(len(me.vertices)*3); me.vertices.foreach_get('co',V); V=V.reshape(-1,3)[:,[0,2,1]]*[1,1,-1]; L=np.zeros(len(me.loop_triangles)*3,int); me.loop_triangles.foreach_get('loops',L); LV=np.zeros(len(me.loops),int); me.loops.foreach_get('vertex_index',LV); F=LV[L].reshape(-1,3); UV=np.zeros(len(me.loops)*2); me.uv_layers.active.data.foreach_get('uv',UV); UV=UV.reshape(-1,2); LN=np.zeros(len(me.loops)*3); me.corner_normals.foreach_get('vector',LN); LN=LN.reshape(-1,3)[:,[0,2,1]]*[1,1,-1]
+me=o.data; me.calc_loop_triangles(); V=np.zeros(len(me.vertices)*3); me.vertices.foreach_get('co',V); V=V.reshape(-1,3)[:,[0,2,1]]*[1,1,-1]; L=np.zeros(len(me.loop_triangles)*3,int); me.loop_triangles.foreach_get('loops',L); LV=np.zeros(len(me.loops),int); me.loops.foreach_get('vertex_index',LV); F=LV[L].reshape(-1,3); UV=np.zeros(len(me.loops)*2); me.uv_layers.active and me.uv_layers.active.data.foreach_get('uv',UV); UV=UV.reshape(-1,2); LN=np.zeros(len(me.loops)*3); me.corner_normals.foreach_get('vector',LN); LN=LN.reshape(-1,3)[:,[0,2,1]]*[1,1,-1]
 lo,hi=V.min(0),V.max(0); sc=H/(hi[1]-lo[1]); V=(V-[(lo[0]+hi[0])/2,lo[1],(lo[2]+hi[2])/2])*sc
 # 面の上に 点を まく（点の あらさに よらず 輪切りできる）
 A,B,C=V[F[:,0]],V[F[:,1]],V[F[:,2]]; ar=np.linalg.norm(np.cross(B-A,C-A),axis=1); r=np.random.default_rng(1); i=r.choice(len(F),200000,p=ar/ar.sum()); u,v=r.random((2,200000)); k=u+v>1; u[k]=1-u[k]; v[k]=1-v[k]; Q=A[i]+(B[i]-A[i])*u[:,None]+(C[i]-A[i])*v[:,None]
@@ -31,8 +31,10 @@ for i_,s in((0,1),(1,-1)):
     for y in ys:
         c=cl(y); o_=[q for q in c if mid(q)[0]*s>.16]
         if len(c)>=2 and o_: q=max(o_,key=lambda q:mid(q)[0]*s); w=np.ptp(q[:,0]); (ce.append(mid(q)) if w<.24 else None)
+    if len(ce)<8:      # うでが 横に 上がった 姿（Tポーズに 近い）：高さでは なく 横の 輪切りで たどる
+        xs=Q[:,0]*s; far=np.percentile(xs[Q[:,1]>1.],99.9); ce=[mid(q) for x in np.arange(.30,far-.03,.02) for q in [Q[(np.abs(xs-x)<.012)&(Q[:,1]>.95)]] if len(q)>8]; print('うでが 横に 上がっている がわ',i_,len(ce))
     ce=np.array(ce); d=np.linalg.svd(ce-ce.mean(0))[2][0]; d=d if d[1]<0 else -d; near=Q[(Q[:,0]*s>.16)]; t=(near-ce.mean(0))@d; rr=np.linalg.norm(near-ce.mean(0)-t[:,None]*d,axis=1); tip=t[rr<.10].max(); arm=lambda q:ce.mean(0)+d*q
-    ty=1.425 ; sh=arm((ty-ce.mean(0)[1])/d[1]); L_=tip-(sh-ce.mean(0))@d; t0=tip-L_; near_=lambda q:(lambda p:np.array([p[0],p[1],p[2]]))(arm(t0+L_*q)); J[f'a{i_}']=sh; J[f'e{i_}']=near_(.375); J[f'h{i_}']=near_(.725); J[f'w{i_}']=(J[f'e{i_}']+J[f'h{i_}'])/2; J[f'm{i_}']=arm(tip); J[f's{i_}']=np.array([s*.024,1.47,sh[2]])
+    ty=1.425 ; sh=arm((ty-ce.mean(0)[1])/d[1]) if abs(d[1])>.6 else arm((s*.185-ce.mean(0)[0])/d[0]); L_=tip-(sh-ce.mean(0))@d; t0=tip-L_; near_=lambda q:(lambda p:np.array([p[0],p[1],p[2]]))(arm(t0+L_*q)); J[f'a{i_}']=sh; J[f'e{i_}']=near_(.375); J[f'h{i_}']=near_(.725); J[f'w{i_}']=(J[f'e{i_}']+J[f'h{i_}'])/2; J[f'm{i_}']=arm(tip); J[f's{i_}']=np.array([s*.024,1.47,sh[2]])
 nk=min(np.arange(1.44,1.62,.01),key=lambda y:(lambda c:np.ptp(min(c,key=lambda q:abs(mid(q)[0]))[:,0]) if c else 9)(cl(y))); tz=lambda y:mid(min(cl(y),key=lambda q:abs(mid(q)[0])))[2]
 J['hips']=np.array([0,hy+.04,tz(hy+.04)]); J['spine']=np.array([0,hy+.095,tz(hy+.095)]); J['chest']=np.array([0,hy+.22,tz(hy+.22)]); J['neck']=np.array([0,nk,tz(nk)]); J['head']=np.array([0,nk+.10,tz(nk)+.02]); J['root']=np.zeros(3)
 # ---- ゲームの 骨
