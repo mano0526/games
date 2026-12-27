@@ -232,7 +232,7 @@ export class Game{
  // もどった人・空いた席に ついた人（部屋主だけが送る）
  a_back(q,name){if(!q.gone)return false;const S=this.S;q.gone=0;if(typeof name==='string'&&name)q.name=name.replace(/[<>&"'`]/g,'').slice(0,10);q.ask=[];if(q.hp<=0)q.hp=1;q.down=0;if(S.ph==='fight'){const p=S.F.pl[q.i];p.out=0;p.ask=null;p.st={};p.block=0;p.end=0;p.disc.push(...p.hand.splice(0));this.e('back',{i:q.i});if(S.F.side==='p'){p.e=q.en||3;p.cnt=p.na=p.kub=0;p.free=[];this.draw(p,5)}}else if(S.ph==='map')delete S.vote[q.i];else q.rdy=1}
  // 抜けた人・もどった人（部屋主だけが送る）
- a_gone(q){if(q.gone)return false;q.gone=1;const S=this.S;q.ask=[];if(S.ph==='fight'){const p=S.F.pl[q.i];p.ask=null;p.lim=null;p.out=1;p.end=1;this.e('fall',{i:q.i});if(!this.live().length){S.ph='over';this.e('over')}else{const k=this.live().length;this.tryEnd()}}else if(S.ph==='map'){delete S.vote[q.i];if(S.ps.some(p=>!p.gone))this.voted()}else if(S.ps.every(p=>p.rdy||p.gone))this.back()}
+ a_gone(q){if(q.gone)return false;q.gone=1;const S=this.S;q.ask=[];if(S.ph==='fight'){const p=S.F.pl[q.i];p.ask=null;p.lim=null;p.out=1;p.end=1;this.e('fall',{i:q.i});if(!this.live().length){S.ph='over';this.e('over')}else{const k=this.live().length;this.tryEnd()}}else if(S.ph==='map'){delete S.vote[q.i];if(S.ps.some(p=>!p.gone))this.voted()}else if(S.ps.some(p=>!p.gone)&&S.ps.every(p=>p.rdy||p.gone)){for(const p of S.ps)p.rdy=0;this.back()}}
 }
 const tr=t=>t.E?'e'+t.i:'p'+t.i;
 function S_add(r,s){r[s]=(r[s]+0x6D2B79F5)>>>0;return r[s]}
