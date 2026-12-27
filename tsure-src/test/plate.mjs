@@ -1,0 +1,3 @@
+// 踏み板が 岩に うまって いないか・立てるか。node plate.mjs
+import {readFileSync} from 'fs';import {gunzipSync} from 'zlib';import {World,Sim} from '../web/sim.js';
+const J=JSON.parse(gunzipSync(readFileSync(new URL('../../tsure/lv.json.gz',import.meta.url))));J.L.forEach(l=>l.kit=J.kit);const s=new Sim(new World(J.L[0]));const N=[0,0,0,0,-1];for(const q of J.L[0].plate){let o=[],hi=-9,lo=9;for(let a=0;a<360;a+=30)for(const r of[.35,.8,1.0]){const x=q.p[0]+Math.sin(a/57.3)*r,z=q.p[2]+Math.cos(a/57.3)*r,t=s.ray(x,q.p[1]+2.5,z,x,q.p[1]-1.5,z,N);const y=2.5-4*t;hi=Math.max(hi,y);lo=Math.min(lo,y);o.push(y.toFixed(2))}console.log(hi<.16?'○':'×',q.p.map(v=>v.toFixed(1)).join(),'高い所',hi.toFixed(2),'低い所',lo.toFixed(2))}

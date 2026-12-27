@@ -4,7 +4,7 @@
  async raw(s){for(let i=0;i<s*60;i++){U.step(DT);for(let k=0;k<3;k++)await 0;if(i%40===39)await new Promise(r=>setTimeout(r,0))}},
  choice(d){const c=T.ch&&T.ch(d.ch.opts,d);return c??(T.def||0)},
  // 1こま：会話や えらぶ所を 自動で
- async tick(){for(let i=0;G.ld&&i<500;i++)await new Promise(r=>setTimeout(r,10));const d=U.D;if(d){if(d.ch&&d.n>=d.cs.length){const w=T.choice(d);if(d.ch.i===w){if(d.ch.t>.2){T.log.push('▶'+d.ch.opts[w]);K.press('a')}}else if(d.ch.t>.1&&Math.random()<.5)K.press('d')}else if(!d.keep){if(d.raw&&T.last!==d.raw){T.last=d.raw;T.log.push(`${d.who}:${d.raw}`)}K.press('a')}}else if(G.modal&&T.mod)T.mod(G.modal);U.step(DT);for(let k=0;k<3;k++)await 0;T.n=(T.n||0)+1;if(T.n%30===0)await new Promise(r=>setTimeout(r,0))},
+ async tick(){for(let i=0;G.ld&&i<500;i++)await new Promise(r=>setTimeout(r,10));const d=U.D;if(d){if(d.ch&&d.n>=d.cs.length){const w=T.choice(d);if(d.ch.i===w){if(d.ch.t>.2){T.log.push('▶'+d.ch.opts[w]);K.press('a')}}else if(d.ch.t>.1&&Math.random()<.5)K.press('d')}else if(!d.keep){if(d.raw&&T.last!==d.raw){T.last=d.raw;T.log.push(`${d.who}:${d.raw}`)}K.press('a')}}else if(G.modal&&T.mod)T.mod(G.modal);U.step(DT);for(let k=0;k<3;k++)await 0;T.n=(T.n||0)+1;if(T.n%24===0)U.draw();if(T.n%30===0)await new Promise(r=>setTimeout(r,0))},
  async run(s){for(let i=0;i<s*60;i++)await T.tick()},
  async until(f,s=60,n=''){for(let i=0;i<s*60;i++){if(f())return true;if(f===T.idle&&U.B?.menu){await T.fight();continue}await T.tick()}throw Error('時間切れ '+n+' '+JSON.stringify(T.where()))},
  idle:()=>!G.lock&&!U.D&&!G.modal&&!U.B&&!G.fade,
