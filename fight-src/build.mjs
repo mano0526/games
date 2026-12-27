@@ -1,6 +1,6 @@
 import{build,transformSync}from'esbuild';import{readFileSync,writeFileSync}from'fs';import{deflateRawSync}from'zlib';import{basename}from'path';import{createHash}from'crypto';import{pack,unpack}from'./src/tight.js';const A={};
 // あとから 届く物：題名と 最初の試合に いらない物は 本体の「後ろ」に 置き、遊んでいる 裏で 受けとる（使う所は await で 待つ）。ならび＝届く順
-const LATE=[/^hayato\.bin/,/^tora\.bin/,/^(tsubaki|kuma|wani|gensai)\.bin/,/^(skin|hair)[23]/,/^m_title/,/^vo\.mp3/,/^m_alley/,/^sh_.*\.(jpg|webp)$/,/^m_shrine/,/^dj_.*\.(jpg|webp)$/,/^m_/],rank=k=>LATE.findIndex(r=>r.test(k)),isLate=k=>rank(k)>=0;
+const LATE=[/^hayato\.bin/,/^tora\.bin/,/^(tsubaki|kuma|wani|gensai|kitsune)\.bin/,/^(skin|hair)[23]/,/^m_title/,/^vo\.mp3/,/^m_alley/,/^sh_.*\.(jpg|webp)$/,/^m_shrine/,/^dj_.*\.(jpg|webp)$/,/^m_/],rank=k=>LATE.findIndex(r=>r.test(k)),isLate=k=>rank(k)>=0;
    // A＝素材。1つずつ 別の <script> にして 本体の前に 置く＝届いた分だけ「準備中」の棒が のびる。本体の計算式も 早く 読める
 // 素材は 文字にして うめこむ。体のデータ（キャラ.bin）は 使う時に はじめて ほどく＝早く始まる
 const DEC=`import{inflateSync}from'three/examples/jsm/libs/fflate.module.js';export const dec=s=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);const b=atob(s),n=b.length,o=new Uint8Array(n);for(let i=0;i<n;i++)o[i]=b.charCodeAt(i);return o};export const inf=s=>inflateSync(dec(s))`;

@@ -18,4 +18,4 @@ S=near(W,W,5000);e=go(S,60,at(0,SP),at(0,SP|L));ok(S.pr.length===2||has(e,'hit')
 S=near(W,W,3000);let min=9;go(S,60,at(0,SP),i=>{if(i>25)min=Math.min(min,S.pr.length);return i===0?SP:0});ok(min===0,'上どうしは 消しあう',min);
 for(const x of[-9000,9000]){S=near(W,0,800,x);S.sg[0]=SMAX;e=go(S,260,at(0,SP|P3|D),0);ok(has(e,'hit',z=>z.thr)&&S.f[1].y===0&&Number.isInteger(S.f[1].x),'壁ぎわの 死の大回転 '+x)}
 for(const k in CH[W].mv)for(let t=0;t<70;t++){const m=CH[W].mv[k];if(t>=m.su+m.ac+(m.re||0))break;const r=tailPose({c:W,st:'atk',mv:k,t});if(r&&!r.every(Number.isFinite)){ok(false,'しっぽの角度が 数でない '+k+' '+t);break}}
-ok(TRIAL[W]?.length===8,'コンボ課題 8つ');
+ok(TRIAL[W]?.length>=9,'コンボ課題 9つ以上');

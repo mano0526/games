@@ -229,6 +229,18 @@ def bell_():   # 鐘ヶ坂の 鐘：どらと 青銅の 低い ひびき
 put('bell',bell_(),.9)
 put('heart',lo(fade(norm(rate(og('heartbeat-1'),.95)),.01,.1),300),.9)
 # ---- まとめる：先頭に「合図の 1つぶ」。mp3 の ずれを ここで 測る
+# ---- 第42版の 銃：三連銃 br・二連銃 db・回転式 rv（前の音の 乱数を ずらさないように ここで 作る）
+G2={'br':dict(src=(3,2),r2=.98,n=6,L=.50,r=.93,cr=.95,bd=.85,bk=17,s0=180,s1=62,sd=19,sb=.75,nd=28,nf=5000,ng=.20,dr=2.6,dk=9,me=[('b',.026,.18,1.15),('m',.052,.16,.8)],T=[-7,-4.6,-4.8,-9.4,-15.5,-25]),
+    'db':dict(src=(4,3),r2=.62,n=4,L=1.15,r=.54,cr=.6,bd=1.55,bk=7,s0=105,s1=36,sd=7.5,sb=1.6,nd=9.5,nf=2900,ng=.70,dr=3.8,dk=4,me=[],T=[-2.4,-3.4,-7.4,-14.5,-21,-30]),
+    'rv':dict(src=(4,2),r2=.80,n=5,L=.80,r=.74,cr=1.25,bd=1.15,bk=12,s0=180,s1=52,sd=14,sb=1.05,nd=19,nf=5200,ng=.34,dr=3.0,dk=6.5,me=[],T=[-5,-4,-5.4,-9.4,-15,-25])}
+for k,o in G2.items():
+    for i in range(o['n']): put(k,gun(k,i,o),.97)
+for k,(L,src,r,lp,dc,hv) in {'br':(1.3,3,.82,1550,4.4,.45),'db':(1.9,3,.47,850,2.9,1.2),'rv':(1.6,4,.66,1600,3.4,.7)}.items():
+    for i in range(2):
+        n=int(L*SR); t=np.arange(n)/SR; d=np.zeros(n); sh=shots[src][i%3]
+        for j in range(11): a=.045+.021*j*j*R.uniform(.8,1.2)*L**.7; add(d,lo(rate(sh,r*R.uniform(.88,1.1)),max(320,lp*np.exp(-a*1.5))),a,.8*np.exp(-a*dc*.7)*R.uniform(.55,1.2))
+        w=nz(n); add(d,(norm(lo(w,lp*.6))*.5+norm(lo(w,240))*hv)*np.exp(-t*dc)*np.minimum(1,t*16),0,.42)
+        d=d-.5*lo(d,70); put('t_'+k,detone(np.tanh(norm(d)*1.6),11,700)*np.minimum(1,(n-np.arange(n))/(L*.45*SR))**1.5,.9)
 def lou(x): y=hi(x,90,1); y=y+.6*hi(y,1600,1); w=int(.05*SR); c=np.cumsum(np.r_[0,np.pad(y,(0,w))**2]); return np.sqrt((c[w:]-c[:-w]).max()/w)
 def even(C):   # 同じ音の ちがう 録り方どうしを 同じ 大きさに（近い・遠いが 聞き分けられるように）
     for L in C.values():

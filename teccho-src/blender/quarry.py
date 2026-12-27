@@ -40,22 +40,92 @@ def chunk(x,y,z,s,flatz=.7):      # 割れた 石：でこぼこの かたまり
     mesh('marb',P+np.array([x,y,z+s*flatz*.35]),np.arange(len(P)).reshape(-1,3),U,tuple(np.array(WH)*r5.uniform(.72,1.02)),.05,fn)
 def heap(x,y,z,R,h,n=46):      # ずり山：かくれられる
     for _ in range(n): a=r5.uniform(0,6.28); q=R*r5.random()**.6; s=r5.uniform(.12,.42)*(1.25-q/R*.7); chunk(x+math.cos(a)*q,y+math.sin(a)*q*.8,z+h*(1-(q/R)**1.4)*.72-.05,s)
-    X,Y=np.meshgrid(np.linspace(-1,1,11),np.linspace(-1,1,11)); q=np.hypot(X,Y).clip(0,1); patch('rub',np.stack([x+X*R*1.12,y+Y*R*.92,z-.02+h*.8*(1-q**1.5)],-1),np.stack([X*R,Y*R],-1),(1.35,1.36,1.38),0,None,(2*R,2*R)); solid((x,y,z+h*.46),(R*1.35,R*1.0,h*.92))
+    X,Y=np.meshgrid(np.linspace(-1,1,11),np.linspace(-1,1,11)); q=np.hypot(X,Y).clip(0,1); patch('rub',np.stack([x+X*R*1.12,y+Y*R*.92,z-.02+h*.8*(1-q**1.5)],-1),np.stack([X*R,Y*R],-1),(1.35,1.36,1.38),0,None,(2*R,2*R)); solid((x,y,z+h*.46),(R*1.35,R*1.0,h*.92)); solid((x,y,z+.18),(R*1.95,R*1.52,.36))
 def litter(x0,x1,y0,y1,z,n,s0=.03,s1=.14):
     for _ in range(n): chunk(r5.uniform(x0,x1),r5.uniform(y0,y1),z-.02,r5.uniform(s0,s1)**1.)
 def both(f):      # 点対称に 2つ
     f(); 
     with at(T(0,0,0,math.pi)): f()
+GH=2.6      # 坑道の 天井
+VD=[(-25.2,-22.6,8.92,17.8),(-25.2,-13.,15.,17.8),(-13.,2.4,13.6,20.7),(-1.1,1.1,11.92,13.6),(2.4,14.,17.9,20.5),(14.,26.6,12.4,20.5),(26.6,30.4,14.8,17.4),(28.2,30.4,8.92,17.4)]      # 口・通路・広間（北がわ。南は 点対称）
+PL=[(-10.6,-8.6,15.4,17.6),(-3.4,-1.2,15.6,17.8),(17.,19.2,15.2,17.4),(23.,25.,14.4,16.6)]      # 切り残した 柱
+HL=[(-8.4,-6.,18.3,20.3),(19.8,22.,12.6,14.7)]      # 天井の 穴
+OPN=[(-25.2,-22.6),(-1.1,1.1),(28.2,30.4)]
+rg=np.random.default_rng(77)
+def inr(x,y,R): return any(a<x<b and c<y<d for a,b,c,d in R)
+def void(x,y): return inr(x,y,VD) and not inr(x,y,PL)
+def front(x): return next(y for a,b,y in EDGE if a<=x<=b)
+def cells(y1):
+    X=sorted({-31.,31.,-8.,12.,*[q for R in VD+PL+HL for q in R[:2]]}); Y=sorted({9.,12.,y1,*[q for R in VD+PL+HL for q in R[2:]]}); return X,Y
+def rects(X,Y,on):      # ますを 大きい 四角に まとめる
+    G=[[on((a+b)/2,(c+d)/2) for c,d in zip(Y,Y[1:])] for a,b in zip(X,X[1:])]; O=[]
+    for j in range(len(Y)-1):
+        i=0
+        while i<len(X)-1:
+            if not G[i][j]: i+=1; continue
+            k=i
+            while k<len(X)-1 and G[k][j]: k+=1
+            m=j+1
+            while m<len(Y)-1 and all(G[q][m] for q in range(i,k)): m+=1
+            for q in range(i,k):
+                for w in range(j,m): G[q][w]=False
+            O.append((X[i],X[k],Y[j],Y[m])); i=k
+    return O
+def rock():      # 当たり：坑道の まわりの 石と、天井の 板
+    X,Y=cells(YB+1.); Y=[y for y in Y if y in(9.,12.) or y>12.1]
+    for a,b,c,d in rects(X,Y,lambda x,y:y>front(x) and not void(x,y)): solid(((a+b)/2,(c+d)/2,H1/2),(b-a,d-c,H1))
+    for a,b,c,d in rects(X,Y,lambda x,y:y>front(x) and void(x,y) and not inr(x,y,HL)): solid(((a+b)/2,(c+d)/2,(H1+GH)/2),(b-a,d-c,H1-GH))
+def gallery():
+    X,Y=cells(YB+1.); V=lambda x,y:void(x,y); out=lambda x,y:y<front(x)-.09
+    xc=[(a+b)/2 for a,b in zip(X,X[1:])]; yc=[(a+b)/2 for a,b in zip(Y,Y[1:])]; W=[]
+    for i in range(1,len(X)-1):
+        for s in(1,-1):      # s=1：右が あいている
+            run=None
+            for j,y in enumerate(yc+[None]):
+                ok=y is not None and V(xc[i] if s>0 else xc[i-1],y) and not V(xc[i-1] if s>0 else xc[i],y) and not out(xc[i-1] if s>0 else xc[i],y+.001 if y>9.5 else 99)
+                if ok and run is None: run=Y[j]
+                if not ok and run is not None: W.append(((X[i],run),(X[i],Y[j])) if s>0 else ((X[i],Y[j]),(X[i],run))); run=None
+    for j in range(1,len(Y)-1):
+        for s in(1,-1):
+            run=None
+            for i,x in enumerate(xc+[None]):
+                a_,b_=(yc[j],yc[j-1]) if s>0 else (yc[j-1],yc[j]); ok=x is not None and V(x,a_) and not V(x,b_) and not out(x,b_)
+                if ok and run is None: run=X[i]
+                if not ok and run is not None: W.append(((X[i],Y[j]),(run,Y[j])) if s>0 else ((run,Y[j]),(X[i],Y[j]))); run=None
+    for k,(p,q) in enumerate(W):      # 少し 前へ 出す（でこぼこの へこみから むこうが 見えないように）
+        u=nrm(np.subtract(q,p).astype(float)); n=np.array([u[1],-u[0]])*.075; e=u*(.075 if 1 else 0); p,q=p-e+n,q+e+n; face(tuple(p),tuple(q),-.03,GH+.03,'marb',tuple(np.array(WH)*rg.uniform(.80,.92)),drill=k%3==0,amp=.018,step=.5,sd=k*2.3)
+    F=rects(X,Y,V)
+    for k,(a,b,c,d) in enumerate(F): flat(a,b,c,d,.004,'dirt',(1.15,1.2,1.3),1.0,sd=k)
+    for k,(a,b,c,d) in enumerate(rects(X,Y,lambda x,y:V(x,y) and not inr(x,y,HL))): pan((a,c,GH),(1,0,0),(0,1,0),b-a,d-c,'marb',tuple(np.array(WG)*.82),(0,0,-1),(),1.0)
+    for a,b,c,d in HL:      # 穴の ふち
+        for p,q in(((a,c),(a,d)),((b,d),(b,c)),((a,d),(b,d)),((b,c),(a,c))): face(p,q,GH,H1,amp=0,step=.6,tint=WH)
+    a,b,c,d=HL[0]; rungs((-7.2,d),(0,-1),0,H1); climb((-7.2,d-.45,0),(-7.2,d+.45,H1)); railing((a-.1,c-.1,H1),(a-.1,d+.1,H1)); railing((b+.1,c-.1,H1),(b+.1,d+.1,H1))
+    a,b,c,d=HL[1]; mblk(20.9,13.9,0,1.9,1.5,1.45,0,1); railing((a-.1,c-.1,H1),(a-.1,d+.1,H1)); railing((a-.1,d+.1,H1),(b+.1,d+.1,H1))
+    mblk(-4.9,14.5,0,1.9,1.2,1.1,.02,0); mblk(-11.6,19.5,0,1.5,1.7,1.5,0,1); mblk(-.4,19.4,0,2.4,1.5,1.1,.03,1); mblk(15.4,13.6,0,1.7,1.6,1.5,0,0); mblk(20.6,19.2,0,2.6,1.4,1.1,-.03,1); mblk(7.8,20.0,0,1.8,.7,1.1,0,0); mblk(-18.6,15.35,0,1.8,.7,1.1,0,0)
+    for x,y in((-23.9,12.4),(-20.,16.4),(-15.4,16.4),(5.2,19.2),(10.8,19.2),(28.4,16.1),(29.3,12.4)): box((x,y,GH-.05),(.12,1.0,.09) if abs(x)>22 and y<14 else (1.0,.12,.09),'steel',DK,.008,lm=False); box((x,y,GH-.105),(.08,.94,.02) if abs(x)>22 and y<14 else (.94,.08,.02),'lampw',(2.2,2.35,2.5),.003,lm=False)
+    for x,y in((-5.2,17.),(20.8,17.9)): glamp(x,y,GH,620)
+    t=[(-23.2,9.2),(-23.2,15.4),(-13.2,15.4),(-9.6,18.2),(-4.8,18.6),(2.6,20.),(14.,20.),(20.4,17.9),(26.6,17.),(30.,17.),(30.,9.2)]      # 灯りの 線
+    for p,q in zip(t,t[1:]): n=max(1,int(np.hypot(q[0]-p[0],q[1]-p[1])/2.6)); P=[np.array([p[0]+(q[0]-p[0])*k/n,p[1]+(q[1]-p[1])*k/n,GH-.03]) for k in range(n+1)]; [tube(catenary(u,v,.07,6),.008,'black',(.04,.04,.04),5) for u,v in zip(P,P[1:])]
+    for a,b,c,d in VD:
+        for _ in range(int((b-a)*(d-c)*1.5)):
+            x,y=rg.uniform(a,b),rg.uniform(c,d); e=min(x-a,b-x,y-c,d-y)
+            if e<.45 and void(x,y) and y>9.4: chunk(x,y,-.02,rg.uniform(.03,.13))
+def glamp(x,y,z,e):      # 坑道の 灯り：白っぽい 作業灯
+    K=[1.,.80,.56]; lamp(x,y,z-.40,0,.02,-1,K,e,84,'hang'); seg((x,y,z),(x,y,z-.2),.008,'black',(.02,.02,.02),6); tube([(x,y,z-.18),(x,y,z-.22),(x,y,z-.32)],[.03,.10,.21],'steel',(.12,.17,.15),22); tube([(x,y,z-.25),(x,y,z-.32),(x,y,z-.36)],[.035,.055,.02],'lampw',K,12)
+def cut(p,q,ops):      # 口を 除いた のこり
+    O=[(p,q)]
+    for a,b in ops: O=[w for u,v in O for w in((u,min(v,a)),(max(u,b),v)) if w[1]-w[0]>.02]
+    return O
 def benches():
     e=EDGE
     for i,(a,b,y) in enumerate(e):      # 段の 切り口：4〜7m ごとに 少しずつ ずれる
         xs=[a]; 
         while xs[-1]<b-7: xs.append(xs[-1]+r5.uniform(3.6,6.2))
         xs.append(b); of=[r5.uniform(-.07,.07) for _ in xs[1:]]
-        for j,(p,q) in enumerate(zip(xs[:-1],xs[1:])): o=of[j]; face((p,y-o),(q,y-o),0,H1,drill=j%2,sd=j*5+i); j and face(*(((p,y-of[j-1]),(p,y-o)) if of[j-1]>o and 0 else ((p,y-min(o,of[j-1])),(p,y-max(o,of[j-1])))),0,H1,step=.5,amp=0)
-        solid(((a+b)/2,(y+YB+1)/2,H1/2),(b-a,YB+1-y,H1)); flat(a,b,y-.02,y+1.5,H1,sd=i*7); flat(a,b,y+1.5,YB,H1,'dirt',GD,1.4,sd=i*3)
+        for j,(p,q) in enumerate(zip(xs[:-1],xs[1:])): o=of[j]; [face((u,y-o),(v,y-o),0,H1,drill=j%2,sd=j*5+i) for u,v in cut(p,q,OPN)]; [face((max(p,u),y-o),(min(q,v),y-o),GH,H1,amp=0,sd=j*5+i) for u,v in OPN if min(q,v)-max(p,u)>.02]; j and face(*(((p,y-of[j-1]),(p,y-o)) if of[j-1]>o and 0 else ((p,y-min(o,of[j-1])),(p,y-max(o,of[j-1])))),0,H1,step=.5,amp=0)
+        flat(a,b,y-.02,y+1.5,H1,sd=i*7); pan((a,y+1.5,H1),(1,0,0),(0,1,0),b-a,YB-y-1.5,'dirt',GD,(0,0,1),[(u-a,v-a,c-y-1.5,d-y-1.5) for u,v,c,d in HL if a<u<b],1.4)
         f=.5
-    face((-8,9),(-8,12),0,H1,amp=.02,sd=3); 
+    rock(); gallery(); face((-8,9),(-8,12),0,H1,amp=.02,sd=3)
     X=[(12,12),(12,9)]; face(X[0],X[1],0,H1,amp=.02,sd=4)
     # 上の 段（6m）
     face((-31,15.6),(-17,15.6),H1,H2,drill=1,sd=9); face((-17,15.6),(-17,YB),H1,H2,sd=11); solid((-24,(15.6+YB+1)/2,H1+(H2-H1)/2),(14,YB+1-15.6,H2-H1)); flat(-31,-17,15.58,YB,H2,sd=31)
@@ -168,7 +238,7 @@ def build():
     for a in(('Barrel_01',-18.4,-3.2),('Barrel_01',18.6,3.0),('Barrel_02',-18.9,-2.5),('Barrel_02',19.1,2.4),('Barrel_01',-13.2,12.6,H1),('Barrel_01',13.6,-12.4,H1),('Barrel_02',24.6,12.8,H1),('Barrel_02',-24.8,-12.6,H1),('small_lpg_tank',-9.6,-1.8),('small_lpg_tank',14.6,2.6),('metal_jerrycan_green',-27.4,17.4,H2,.4),('plastic_crate_01',27.6,-18.4,H2,.3),('cardboard_box_01',-26.6,-15.8,H1,.4)): Bk(*a)
     for x,y,z,a,dx,dy in((-12.9,8.3,0,-.6,.6,-.7),(12.9,-8.3,0,2.5,-.6,.7),(-29.6,11.2,H1,-.5,1,-.2),(29.6,-11.2,H1,2.6,-1,.2),(-16.6,-16.,H1,.8,.6,.6),(16.6,17.,H1,-2.3,-.6,-.7)): P5('flood_lights',x,y,z,a,o='stand'); S5(x,y,z,.35,.35,1.6); lamp(x,y,z+1.95,dx,dy,-.12,WARM if z else COLD,210,66)
 def _m(p): return [-p[0],-p[1]]
-CFG=dict(map='quarry',light='noon',b=[-30.7,30.7,-21.8,21.8],bx=[-31.5,31.5,-22.6,22.6],sb=[-34,34,-26,26],nb=[-30.5,30.5,-21.5,21.5],sea=[900,900,901,901,-30],pz=[.5,2.0,4.2,7.2],grid=[-31.,32,-22.,23,2.1],nh=6.4,q=0,top=12.5,rain=0,wet=0,fog=.0034,sq=0,shed=[300,301,300,301,-1,1],env=[[-10,3.0,.5],[12,5.0,-15]],
+CFG=dict(map='quarry',lift=[[-25.4,30.6,-20.9,-12.,-.1,2.62,1.5,.012],[-30.6,25.4,12.,20.9,-.1,2.62,1.5,.012]],light='noon',b=[-30.7,30.7,-21.8,21.8],bx=[-31.5,31.5,-22.6,22.6],sb=[-34,34,-26,26],nb=[-30.5,30.5,-21.5,21.5],sea=[900,900,901,901,-30],pz=[.5,2.0,4.2,7.2],grid=[-31.,32,-22.,23,2.1],nh=6.4,q=0,top=12.5,rain=0,wet=0,fog=.0034,sq=0,shed=[300,301,300,301,-1,1],env=[[-10,3.0,.5],[12,5.0,-15]],
  sp=[[[-30,-23.4,-7.6,7.6,0]],[[23.4,30,-7.6,7.6,0]]],spm=[[-30,-20,-14.8,-10.4,H1],[20,30,10.4,14.8,H1],[-30,-20,-21,-16.4,H1],[20,30,16.4,21,H1]],
  zone=[['A',-14.,H1,-12.4,3.4],['B',0,0,0,3.6],['C',14.,H1,12.4,3.4]],site=[['A',14.6,H1,-15.2],['B',13.2,0,2.6]],flag=[],water=[(900,900,901,901,-30)],gr=[[-31,-22,31,22,'g',0]],
  blast=dict(p=[[6.,-8.2],[-6.,8.2]],r=5.2,top=2.4,every=40.,warn=6.5,smoke=9.))

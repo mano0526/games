@@ -19,7 +19,7 @@ const Sora = {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('aW', new T.BufferAttribute(W_, 4)); g.setIndex(X); g.computeVertexNormals();
     // くぼみの 影：ならした 形より へこんだ 所ほど 暗い
     const N = g.attributes.normal, n = P.length / 3, ao = new Float32Array(n); let A = P.slice(), B = P.slice(); for (let q = 0, qs = COARSE ? 12 : 30; q <= qs; q++) { if (q === 5 || q === qs) for (let i = 0; i < n; i++) ao[i] += clamp(((A[i * 3] - P[i * 3]) * N.getX(i) + (A[i * 3 + 1] - P[i * 3 + 1]) * N.getY(i) + (A[i * 3 + 2] - P[i * 3 + 2]) * N.getZ(i)) / (q === 5 ? 1.1 : 3.4), -.35, 1) * .5; for (let j = 1; j < nr; j++) for (let i = 0; i < na; i++) { const k = (j * na + i) * 3, l = (j * na + (i + na - 1) % na) * 3, r = (j * na + (i + 1) % na) * 3; for (let v = 0; v < 3; v++) B[k + v] = (A[l + v] + A[r + v] + A[k + v - na * 3] + A[k + v + na * 3]) * .25; } [A, B] = [B, A]; } g.setAttribute('aO', new T.BufferAttribute(ao, 1));
-    const um = Land.ground(5, 1); um.side = T.DoubleSide; const m = new T.Mesh(g, um); m.receiveShadow = true; I.g.add(m); I.und = m; this.P = P; this.hang(I, R); /* 滝は 空と 海の 色を 使うので W.make が 海の あとで よぶ */
+    const um = Land.ground(5, 1); um.side = T.DoubleSide; const m = new T.Mesh(g, um); m.renderOrder = 4; m.receiveShadow = true; I.g.add(m); I.und = m; Ara.grid(g, na, nr, 3, 2, 1); this.P = P; this.hang(I, R); /* 滝は 空と 海の 色を 使うので W.make が 海の あとで よぶ */
   },
   at(i, j) { const k = (j * SO.na + (i + SO.na) % SO.na) * 3, P = this.P; return [P[k], P[k + 1], P[k + 2]]; },
   // 崖から たれる 根と つる

@@ -15,7 +15,7 @@ const Kake = {
   // P.update の 中、体を 進める 直前に よぶ
   move(dt) {
     const o = this.on; if (!o) return; const p = P.pos, a = o.a; o.t += dt; if (!this.free()) { this.on = null; return; } if (!In.hold.rope && !o.rel) { o.rel = 1; if (o.t < .28) o.tap = 1; }
-    if (o.t < .13) { P.vel.x *= .8; P.vel.z *= .8; return; } if (!o.hk) { o.hk = 1; Au.play('hook'); this.puff(a.x, a.y, a.z, a.n, 10, 2); Game.vib && Game.vib(.25, 50); P.ground = false; P.coy = 0; p.y += .3; }
+    if (o.t < .13) { P.vel.x *= .8; P.vel.z *= .8; return; } if (!o.hk) { o.hk = 1; Au.play('hook'); this.puff(a.x, a.y, a.z, a.n, 10, 2); Yukio.drop(a.n); Game.vib && Game.vib(.25, 50); P.ground = false; P.coy = 0; p.y += .3; }
     const dx = a.x - p.x, dy = a.y - p.y - 1.2, dz = a.z - p.z, D = Math.hypot(dx, dy, dz) || .01, V = Math.min(KK.vm, KK.v0 + this.ch * KK.vc), v = V * smooth(-.05, .3, o.t - .13), near = a.ledge ? .5 : 1.1; o.rem = Math.max(0, D - near) / V; P.ground = false; P.yaw = dampAng(P.yaw, Math.atan2(dx, dz), 14, dt);
     if (In.hit.jump) { In.hit.jump = false; this.fling(0); return; } if (o.rem <= 0) { P.vel.set(0, 0, 0); if (a.ledge) { this.top(); return; } if (o.tap) { this.fling(0); return; } o.late += dt; if (o.rel) this.fling(1); else if (UI.set.autotug) this.fling(1); else if (o.late > KK.late) this.bump(); return; }
     o.ux = dx / (Math.hypot(dx, dz) || 1); o.uz = dz / (Math.hypot(dx, dz) || 1); if (o.rel && !o.tap && !a.ledge) { this.fling(o.rem < KK.win ? 1 : 0, o.rem); return; } if (o.rem < (o.lo === undefined ? 1e9 : o.lo) - .02) { o.lo = o.rem; o.sk = 0; } else o.sk = (o.sk || 0) + dt; if (o.sk > .3 || o.t > 2.6) { this.fling(0); return; } // 何かに ひっかかったら すぐ はなす

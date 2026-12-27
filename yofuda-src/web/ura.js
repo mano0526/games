@@ -1,0 +1,24 @@
+// 裏の間：リング（中で 倒すと 黒板に 星）と サンドバッグ（続けて 打った 数）。部屋の 形は blender/ura.py、ここは 動く物だけ
+import {T} from './gfx.js';
+const cl=(v,a,b)=>v<a?a:v>b?b:v;
+export const BAG=[8.05,-.75],RING=[6.55,1.15,1.62];
+export const inRing=(x,z)=>Math.abs(x-RING[0])<RING[2]&&Math.abs(z-RING[1])<RING[2];
+export class Ura{
+ constructor(H,add,bk){this.H=H;const S=H.A.S,G=S.G,j=G.jobs;G.jobs??=[];const lea=G.std('lea',{color:new T.Color(.42,.15,.09)});if(!j)G.jobs=null;
+  // ふくろ：天井の 金具から 下がる。角は 丸く、上と まん中に 革の 帯
+  const g=this.g=new T.Group();g.position.set(BAG[0],2.76,BAG[1]);const P=[[0,-.98],[.10,-.978],[.150,-.955],[.170,-.91],[.176,-.6],[.172,-.25],[.170,-.06],[.155,-.02],[.11,-.004],[0,0]].map(p=>new T.Vector2(...p)),q=new T.LatheGeometry(P,40),u=q.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*1.6,u.getY(i)*1.4);const b=new T.Mesh(q,lea);b.position.y=-1.02;const M=(r,h,y,m)=>{const o=new T.Mesh(new T.CylinderGeometry(r,r,h,40,1,true),m);o.position.y=y;g.add(o);return o};M(.1745,.05,-1.10,bk);M(.180,.035,-1.62,bk);M(.1775,.05,-1.92,bk);
+  const ir=new T.MeshPhysicalMaterial({color:new T.Color(.35,.33,.30),roughness:.38,metalness:1}),L=new T.TorusGeometry(.017,.0045,8,14),N=30,c=new T.InstancedMesh(L,ir,N+32),m=new T.Object3D();let n=0;for(let i=0;i<N;i++){m.position.set(0,-.02-i*.0235,0);m.scale.set(.8,1.15,1);m.rotation.set(0,i%2*Math.PI/2,0);m.updateMatrix();c.setMatrixAt(n++,m.matrix)}for(let k=0;k<4;k++)for(let i=0;i<8;i++){const a=k*Math.PI/2+.4,t=(i+.5)/8;m.position.set(Math.sin(a)*.14*t,-.73-.31*t,Math.cos(a)*.14*t);m.rotation.set(-.42*Math.cos(a),i%2*Math.PI/2+a,.42*Math.sin(a));m.updateMatrix();c.setMatrixAt(n++,m.matrix)}c.instanceMatrix.needsUpdate=true;g.add(b,c);g.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});H.tg.add(g);this.a=[0,0];this.v=[0,0];
+  // 黒板
+  const cv=this.cv=document.createElement('canvas');cv.width=1024;cv.height=560;this.tx=new T.CanvasTexture(cv);this.tx.colorSpace=T.SRGBColorSpace;this.tx.anisotropy=4;const bd=new T.Mesh(new T.PlaneGeometry(1.88,1.02),new T.MeshStandardMaterial({map:this.tx,roughness:.95,emissive:0xffd9b0,emissiveMap:this.tx,emissiveIntensity:.16}));bd.position.set(8.964,1.70,RING[1]);bd.rotation.y=-Math.PI/2;bd.receiveShadow=true;H.tg.add(bd);this.draw()}
+ // 星と 連打の 一覧。{id:[名前,星,連打]}
+ get R(){return this.H.rk??={}}
+ row(id,name){return this.R[id]??=[String(name||'客').slice(0,10),0,0]}
+ draw(){const x=this.cv.getContext('2d');let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;x.fillStyle='#26332b';x.fillRect(0,0,1024,560);for(let i=0;i<46;i++){x.strokeStyle=`rgba(210,215,200,${.012+rnd()*.03})`;x.lineWidth=20+rnd()*60;x.beginPath();const a=rnd()*1024,b=rnd()*560;x.moveTo(a,b);x.quadraticCurveTo(a+rnd()*300-150,b+rnd()*120-60,a+rnd()*500-250,b+rnd()*160-80);x.stroke()}
+  const t=(w,X,Y,z,c='#e9e4d2',al='left')=>{x.font=`700 ${z}px Mincho,serif`;x.textAlign=al;x.fillStyle=c;x.fillText(w,X,Y)};const li=(a,b,c,d)=>{x.strokeStyle='rgba(233,228,210,.6)';x.lineWidth=3;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()};t('今夜の 星',52,82,52);t('リングで 倒した 数',300,80,26,'#b9bba9');t('ふくろ',700,82,52);t('続けて 打った 数',858,80,18,'#b9bba9');li(44,106,640,106);li(690,106,984,106);li(665,40,665,524);const V=Object.values(this.R),A=V.filter(r=>r[1]).sort((a,b)=>b[1]-a[1]).slice(0,6),B=V.filter(r=>r[2]).sort((a,b)=>b[2]-a[2]).slice(0,6);A.forEach((r,i)=>{const y=170+i*68;t(r[0],60,y,42,i?'#e9e4d2':'#f2cf7a');t(r[1]>7?`★×${r[1]}`:'★'.repeat(r[1]),620,y,40,'#f2cf7a','right')});B.forEach((r,i)=>{const y=170+i*68;t(r[0],700,y,34,i?'#e9e4d2':'#f2cf7a');t(r[2],978,y,40,'#f2cf7a','right')});if(!A.length)t('まだ だれも いない',60,180,34,'#8f9a8c');if(!B.length)t('打ってみて',700,180,34,'#8f9a8c');this.tx.needsUpdate=true}
+ // 打った：ふくろが ゆれる。c＝打ち方 0〜3、n＝続いた 数
+ punch(b,yaw,c,n){const k=[1.5,2.1,2.3,3.0][c]??1.8,A=this.H.A;this.v[0]+=Math.cos(yaw)*k*.62;this.v[1]+=Math.sin(yaw)*k*.62;const x=this.H.pan(b);A.au.play('felt',{v:1.5,r:[1.05,.85,.8,.62][c]??.8,x});A.au.play('land',{v:1+c*.25,r:.55,x});b.man.frz=.045;const r=this.row(b.id,b.name);if(n>r[2]){r[2]=n;this.draw()}}
+ star(b){const r=this.row(b.id,b.name);r[1]++;this.draw();this.H.A.au.play('bowl',{v:1.6,r:.55});this.H.A.au.play('bowl',{v:.9,r:.83});this.H.A.ui.toast(`${b.name}に 星 ★${r[1]}`)}
+ step(dt){for(let i=0;i<2;i++){this.v[i]+=(-9.8/1.75*Math.sin(this.a[i]))*dt;this.v[i]*=Math.exp(-dt*.85);this.a[i]+=this.v[i]*dt;if(Math.abs(this.a[i])>.42){this.a[i]=cl(this.a[i],-.42,.42);this.v[i]*=-.2}}this.g.rotation.set(-this.a[0],0,this.a[1])}
+ snap(){return Object.entries(this.R).slice(0,12)}
+ load(L){if(!Array.isArray(L))return;for(const q of L.slice(0,12)){if(!Array.isArray(q)||!Array.isArray(q[1])||typeof q[0]!=='string')continue;Object.defineProperty(this.R,q[0]==='me'?'H':q[0].slice(0,24),{value:[String(q[1][0]).slice(0,10),cl(q[1][1]|0,0,999),cl(q[1][2]|0,0,999)],writable:true,enumerable:true,configurable:true})}this.draw()}
+}

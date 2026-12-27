@@ -1,0 +1,2 @@
+// 頂上に 着いた画面で 地図と デッキを 開いても 落ちないか
+export default async({p})=>{await p.evaluate(()=>{__k.run.start([{ch:'tobari',name:'a'}],0,5);const G=__k.run.G,S=G.S;S.act=3;S.floor=42;S.ph='win';delete S.F;G.ev=[];__k.run.shown='';__k.run.show()});await p.run(30);await p.keyboard.press('KeyM');await p.run(10);await p.shot('winmap');await p.keyboard.press('Escape');await p.run(6);await p.keyboard.press('KeyD');await p.run(10);await p.shot('windeck')}

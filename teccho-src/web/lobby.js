@@ -2,12 +2,12 @@
 import * as T from 'three';import {Body,attGun,skinGun} from './rig.js';import {COL} from './feat.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 // 場所ごとの カメラ：位置・向き（度）
-const CAM={harbor:[-19.4,1.5,4.9,-73,1.5],dock:[-20.9,4.95,10.9,-60,-1],hall:[-22.6,1.5,1.2,-82,0],yard:[-37.4,1.5,5.2,-84,2],metro:[-27.8,2.6,7.0,-82,-1],quarry:[-28.8,1.5,6.2,-78,3],slope:[-12,1.5,14.2,-52,4]};const CK=c=>CAM[c.map]?c.map:'harbor';
+const CAM={harbor:[-19.4,1.5,4.9,-73,1.5],dock:[-20.9,4.95,10.9,-60,-1],hall:[-22.6,1.5,1.2,-82,0],yard:[-37.4,1.5,5.2,-84,2],metro:[-27.8,2.6,7.0,-82,-1],quarry:[-28.8,1.5,6.2,-78,3],slope:[-12,1.5,14.2,-52,4],pier:[-13.6,1.5,-3.2,-150,3],funa:[-13.2,1.5,-6.4,-60,3]};const CK=c=>CAM[c.map]?c.map:'harbor';
 export class Lobby{
  constructor(g,ph){this.g=g;this.ph=ph;this.M=new Map();this.t=0;this.on=0}
  // L：[{id,name,team,w,at,col}] 先頭が 自分
  set(L){const key=L.map(m=>m.id+m.team).join();for(const [k,o] of this.M)if(!L.some(m=>m.id+'/'+m.team===k)){o.b.dispose();this.M.delete(k)}
-  const n=L.length;L.forEach((m,i)=>{const k=m.id+'/'+m.team;let o=this.M.get(k);if(!o){o={b:new Body(this.g,m.team,m.w),x:null,ph:Math.random()*9,fl:0};o.b.aim=-.35;this.M.set(k,o)}if(o.b.w!==m.w){o.b.setGun(m.w);o.fl=.55}const gk=m.w+(m.at||'')+(m.col||0);if(o.gk!==gk){o.gk=gk;const G=o.b.guns[m.w];try{attGun(G,m.at||null);skinGun(G,COL[m.col||0][1])}catch(e){}}o.m=m;
+  const n=L.length;L.forEach((m,i)=>{const k=m.id+'/'+m.team;let o=this.M.get(k);if(!o){o={b:new Body(this.g,m.team,m.w),x:null,ph:Math.random()*9,fl:0};o.b.aim=-.35;this.M.set(k,o)}if(o.b.w!==m.w){o.b.setGun(m.w);o.fl=.55}const gk=m.w+(m.at||'')+(m.col||0)+'p'+(m.pt||0);if(o.gk!==gk){o.gk=gk;const G=o.b.guns[m.w];try{attGun(G,m.at||null);skinGun(G,COL[m.col||0][1],m.pt||0)}catch(e){}}o.m=m;
    const c=Math.min(n,3);o.to=n===1?[3.15,.95]:i<3?[4.5,.05+i*(c>2?.80:.95)]:[5.7,.35+(i-3)*.80]});this.key=key}
  clear(){for(const o of this.M.values())o.b.dispose();this.M.clear();this.on=0}
  hide(){for(const o of this.M.values())o.b.show(false);this.on=0}

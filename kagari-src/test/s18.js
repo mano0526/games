@@ -1,0 +1,6 @@
+// キーだけで：贈り物→焼き印（矢印と Enter）
+export default async({p})=>{const K=async k=>{await p.keyboard.press(k);await p.waitForTimeout(160);await p.run(3)};
+await p.evaluate(()=>{const R=__k.run;R.start([{ch:'igusa',name:'a'}],0,5);const S=R.G.S;S.ph='event';S.eq={id:'okuri',d:{0:{s:0,o:null,r:111}}};R.shown='';R.show()});await p.waitForTimeout(500);
+for(let i=0;i<8&&await p.evaluate("__k.run.G.S.ph==='event'");i++)await K(i?'Enter':'ArrowDown');console.log('贈り物のあと',await p.evaluate("__k.run.G.S.ph+' 金'+__k.run.G.S.ps[0].gold+' 待ち'+__k.run.G.S.ps[0].ask.length"));
+await p.evaluate(()=>{const R=__k.run,S=R.G.S;S.eq=null;S.ph='rest';S.rs={0:0};S.bo={0:['take','karu','koda']};S.ps[0].hp=50;S.ps[0].ask=[];while(__k.MO.length)__k.MO[0].close();R.shown='';R.show()});await p.waitForTimeout(500);
+for(let i=0;i<7;i++){const f=await p.evaluate("document.activeElement?.dataset?.a||document.querySelector('.f')?.dataset?.a||''");if(f==='br')break;await K('ArrowRight')}await K('Enter');await p.shot('k1');await K('ArrowRight');await K('Enter');await p.shot('k2');await K('ArrowRight');await K('Enter');await K('ArrowDown');await K('Enter');await K('Enter');await p.waitForTimeout(500);await p.shot('k3');console.log('印',await p.evaluate("JSON.stringify(__k.run.G.S.ps[0].deck.filter(c=>c.br))+__k.run.G.S.ph"))}

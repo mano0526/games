@@ -1,0 +1,3 @@
+// サウンドトラック：題名から 開いて、えらぶ・切りかえる・もどる。全部の曲の ファイルが あるか
+module.exports=async({U,p,shot})=>{await U(()=>{__u.FL.scene(()=>__u.FL.title())});const K=async(k,w=.4)=>U(async([k,w])=>{__u.K.press(k);await T.raw(w)},[k,w]);await U(()=>T.raw(2));await shot('0');await K('d');await K('a',1);await shot('1');for(let i=0;i<9;i++)await K('d',.1);await K('a',1);await K('r',.6);await shot('2');for(let i=0;i<34;i++)await K('d',.05);await K('a',.5);await K('m');await shot('3');console.log('いま',await U(()=>__u.S.S.name));await K('b',1);console.log('もどった',await U(()=>[__u.S.S.name,!!__u.G.modal]));
+ console.log('ない 曲',await U(async()=>{const o=[];for(const q of __u.TRACKS){const r=await fetch('uranone/s/'+q.n+'_a.mp3',{method:'HEAD'});if(!r.ok)o.push(q.n)}return[__u.TRACKS.length,o]}))};

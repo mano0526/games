@@ -94,7 +94,10 @@
     teccho: { name: '鉄潮', url: 'teccho.html', join: 'room' },
     yonaki: { name: '夜鳴き軒', url: 'yonaki.html', join: 'room' },
     tsunagu: { name: 'ツナグ島', url: 'tsunagu.html', join: 'room' },
-    yofuda: { name: '夜札', url: 'yofuda.html', join: 'room' }
+    yofuda: { name: '夜札', url: 'yofuda.html', join: 'room' },
+    kagari: { name: '篝ノ塔', url: 'kagari.html', join: 'room' },
+    yuuen: { name: 'しおあかり遊園', url: 'yuuen.html', join: 'room' },
+    tsure: { name: '連れ登り', url: 'tsure.html', join: 'room' }
   };
   var lobby = {
     GAMES: GAMES,
@@ -119,7 +122,7 @@
       var tick = setInterval(emit, 15000);
       return function () { offv(); clearInterval(tick); };
     },
-    joinUrl: function (r) { var g = GAMES[r.g]; if (!g) return '#'; return g.url + '?' + g.join + '=' + encodeURIComponent(r.code) + (LOCAL ? '&np=local' : ''); }
+    joinUrl: function (r) { var g = GAMES[r.g]; if (!g) return '#'; return g.url + '?' + (r.k === 2 ? 'room' : g.join) + '=' + encodeURIComponent(r.code) + (LOCAL ? '&np=local' : ''); }
   };
 
   // ---- shared settings ----
@@ -140,7 +143,7 @@
     code: HUBC, isHost: QS.get('hh') === '1',
     home: function () { var q = []; if (hub.code) q.push('hub=' + hub.code); if (LOCAL) q.push('np=local'); return 'index.html' + (q.length ? '?' + q.join('&') : ''); },
     // ゲームの部屋が できたら、みんなの部屋に コードを 知らせる（ほかの人は それを 見て 自動で 参加する）
-    report: function (game, code) { if (!hub.code || !hub.isHost) return; var db = open('hub'); if (db) db.update('r/' + hub.code + '/m/go', { g: game, code: code }); },
+    report: function (game, code, k) { if (!hub.code || !hub.isHost) return; var db = open('hub'); if (db) db.update('r/' + hub.code + '/m/go', { g: game, code: code, k: k || null }); },
     leave: function () { hub.code = ''; try { sessionStorage.removeItem('gm_hub'); } catch (e) {} }
   };
   document.addEventListener('click', function (e) { var a = e.target && e.target.closest ? e.target.closest('a[href]') : null; if (a && /(^|\/)index\.html(\?.*)?$/.test(a.getAttribute('href') || '')) a.setAttribute('href', hub.home()); }, true);
