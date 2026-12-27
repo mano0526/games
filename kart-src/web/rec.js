@@ -2,9 +2,9 @@
 const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d;}catch(e){return d;}},W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 export const REC=Object.assign({r:0,w:0,p:0,cup:{},dan:0,peak:0,gpw:0,bw:0,on:0,onw:0,st:{}},J('tkgp_rec',{}));
 export const saveRec=()=>W('tkgp_rec',REC);
-export const bests=()=>J('tkgp_best',{});
-export const ghost=c=>J('tkgp_ghost_'+c,null);
-export function putTA(c,k,rec){const b=bests(),nb=!b[c]||k.ftime<b[c];if(nb){b[c]=k.ftime;W('tkgp_best',b);W('tkgp_ghost_'+c,{c:k.charIdx,f:k.frame,d:rec});}return nb;}
+export const bests=()=>J('tkgp_best2',{});
+export const ghost=c=>J('tkgp_ghost2_'+c,null);
+export function putTA(c,k,rec){const b=bests(),nb=!b[c]||k.ftime<b[c];if(nb){b[c]=k.ftime;W('tkgp_best2',b);W('tkgp_ghost2_'+c,{c:k.charIdx,f:k.frame,d:rec});}return nb;}
 const D=['見習い','10級','9級','8級','7級','6級','5級','4級','3級','2級','1級','初段','二段','三段','四段','五段','六段','七段','八段','九段','名人'];export const DSTEP=60;
 export const danName=(p=REC.dan)=>D[Math.min(D.length-1,Math.floor(p/DSTEP))];export const danFrac=(p=REC.dan)=>(p%DSTEP)/DSTEP;export const DMAX=(D.length-1)*DSTEP;
 // 1レースの 結果で 段位を 動かす。lv=相手の強さ 0〜2（3=オンラインの 人）
