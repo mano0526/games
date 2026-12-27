@@ -116,7 +116,7 @@ def lib():   # 図書館の 中。三年ぶん ほこり
     for i,x in enumerate((40,162,840-60)): r.obj(158,case(x,156,112,92,i*9),sh=(x+58,158,64,5),wall=(x-2,140,116,18))
     for i,(x,y) in enumerate(((150,270),(290,270),(150,352),(290,352))): r.obj(y,case(x,y,112,74,30+i*7,40 if i==2 else 0),sh=(x+58,y+2,64,7),wall=(x-2,y-22,116,24))
     r.obj(262,lambda l:(box(l,470,260,150,26,18,'wood',4.4,1),l.rect(484,222,30,14,'pap',6),l.rect(530,216,22,18,'red',4),l.rect(530,216,22,2,'red',6),l.rect(576,214,16,22,'metal',4),l.rect(579,217,10,8,'dark',2),l.rect(500,240,92,12,'pap',5),l.text(518,239,'貸出・返却','ink',2,12)),sh=(548,262,80,8),wall=(468,226,154,36))
-    for i,x in enumerate((700,780)): r.obj(300+i*46,lambda l,x=x,y=300+i*46:(box(l,x,y,84,16,24,'wood',4.4,1),[l.ell(x+18+q*24,y-28,7,3,('pap','blue','red')[q],5.4) for q in range(3)]),sh=(x+44,y+2,50,6),wall=(x-2,y-30,88,32))
+    for i,x in enumerate((700,780)): r.obj(300+i*46,lambda l,x=x,y=300+i*46:(box(l,x,y,84,16,24,'wood',4.4,1),[l.ell(x+18+q*24,y-28,7,3,('pap','blue','red')[q],5.4) for q in range(3)]),sh=(x+44,302+i*46,50,6),wall=(x-2,276+i*46,88,28))
     r.obj(176,lambda l:(l.rect(910,84,96,88,'wood',3.4),l.rect(910,84,96,2,'wood',6),[l.rect(916,94+k*20,84,14,'pap',4.6+(k%2)*.8) for k in range(4)],[l.rect(920+j*13,97+k*20,9,1,'ink',2) for k in range(4) for j in range(6)],l.text(926,70+4,'新聞','gold',6,14) if 0 else None),sh=(960,176,54,5),wall=(906,150,104,26))
     r.obj(214,lambda l:(l.ell(760,196,17,17,'blue',4.2,1),l.ell(755,190,6,4,'rgreen',5),l.ell(766,200,7,5,'rgreen',4),l.line(746,184,774,208,'gold',5,2),l.rect(757,212,6,6,'gold',4),l.ell(760,220,12,4,'dwood',4)),sh=(762,222,18,4),wall=(746,206,28,14))
     b.rect(60,384,60,30,'red',2.6); b.rect(60,384,60,1,'red',5); R=rnd(5)

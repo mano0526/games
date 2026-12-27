@@ -9,14 +9,14 @@ mar=lambda:st(one('VSCO 1 Percussion/varWood/maraca1.wav',.18))*.6
 def ink(o):   # 余白の海：紙の 上の 三拍子。ハープと クラリネット
     s=Song('ink',112,56,bpb=3); buses(s,'a',dict(hp=dict(g=.9,rv='hall',rg=.28,p=-.15),ba=dict(g=.75,rv='room',rg=.1),pd=dict(g=.42,rv='big',rg=.4,w=1.2),tk=dict(g=.4,rv='room',rg=.2,p=.3),kd=dict(g=.5)))
     buses(s,'b',dict(ld=dict(g=.85,rv='hall',rg=.32,p=.12),l2=dict(g=.6,rv='hall',rg=.35,p=-.25),st=dict(g=.5,rv='hall',rg=.4,w=1),mb=dict(g=.42,rv='big',rg=.4,p=.4,dl=1.,dg=.3),gs=dict(g=.16,rv='big',rg=.5,p=-.4)))
-    A=bars('Dm BbM7 Gm7 A7 Dm F/C C7 A7'); B=bars('Bb Dm/F Gm7 F Bb Dm Em7b5 A7'); C=bars('Gm7 C7 FM7 BbM7 Em7b5 A7 Dm A7'); ch=A+A+B+B+C+A+A
+    A=bars('Dm Bb Gm7 A7 Dm F/C C7 A7'); B=bars('Bb Dm/F Gm7 F Bb Dm Em7b5 A7'); C=bars('Gm7 C7 FM7 BbM7 Em7b5 A7 Dm A7'); ch=A+A+B+B+C+A+A
     for i,c in enumerate(ch):
         V=voi(c,57,76,4); b=low(c,2)
         for j,q in enumerate((0,1,2,3,2,1)): s.n('hp',I.hp,i*3+j*.5,V[q%len(V)],1.2,.6 if j else .72,.5,True)
-        s.n('ba',I.cbp,i*3,b-12 if b>45 else b,1.4,.75,.2); i%2 and s.n('ba',I.cbp,i*3+2,(b-12 if b>45 else b)+7,.7,.45,.15)
+        s.n('ba',I.cbp,i*3,b-12 if b>45 else b,1.4,.75,.2); i%2 and s.n('ba',I.cbp,i*3+2,fif(c,2)-(12 if b>45 else 0),.7,.45,.15)
     pads(s,'pd',I.dpad,ch,50,67,4,.6,0,1.); s.dr('tk',mar,'--x-x-',.5,.5,24,48); s.dr('kd',KICK(44,110,7,.2),'x-----',.7,.5,48,40)
     s.mel('ld',I.cl,0,dg('D4','min',W1+W2),.6,rel=.2,swell=.1); s.mel('ld',I.cl,24,dg('D4','min',W1+W2),.65,rel=.2); s.mel('l2',I.vc,24,dg('D3','min',[(1,3),(6,3),(4,3),(5,3),(8,3),(7,3),(5,3),(5,3)]),.55,rel=.5); s.mel('mb',I.mbox,24,dg('D5','min',W1+W2),.6)
-    s.mel('st',I.vln,48,dg('D4','min',WB),.6,rel=.35,swell=.15); s.mel('st',I.vln,72,dg('D5','min',WB),.65,rel=.35); s.mel('st',I.vla,72,dg('D4','min',WB),.6,rel=.35); s.mel('ld',I.fl,72,dg('D5','min',[(0,1),(10,1),(8,1)]*2+[(0,1),(8,1),(6,1)]+[(0,1),(7,1),(5,1)]+[(0,1),(10,1),(8,1)]*2+[(0,1),(11,1),(9,1),('7#',3)]),.5,rel=.2)
+    s.mel('st',I.vln,48,dg('D4','min',WB),.6,rel=.35,swell=.15); s.mel('st',I.vln,72,dg('D5','min',WB),.65,rel=.35); s.mel('st',I.vla,72,dg('D4','min',WB),.6,rel=.35); s.mel('ld',I.fl,72,dg('D5','min',[(0,1),(10,1),(8,1)]*2+[(0,1),(8,1),(4,1)]+[(0,1),(7,1),(5,1)]+[(0,1),(10,1),(8,1)]*2+[(0,1),(11,1),(9,1),('7#',3)]),.5,rel=.2)
     s.mel('ld',I.cl,96,dg('D4','min',[(8,1.5),(7,.5),(6,1),(7,2),(9,1),(8,1.5),(7,.5),(5,1),(6,3),(4,1),(6,1),(9,1),('7#',2),(5,1),(8,3),(0,3)]),.65,rel=.25); s.mel('gs',I.glass,96,dg('D5','min',[(6,3),(7,3),(5,3),(3,3),(4,3),(5,3),(5,3),(5,3)]),.6)
     s.mel('ld',I.solo,120,dg('D4','min',W1+W2),.6,rel=.3); s.mel('mb',I.mbox,120,dg('D5','min',W1+W2),.6); s.mel('st',I.vln,144,dg('D5','min',W1+W2),.65,rel=.35); s.mel('ld',I.cl,144,dg('D4','min',W1+W2),.6,rel=.2); s.mel('l2',I.vc,120,dg('D3','min',[(1,3),(6,3),(4,3),(5,3),(8,3),(7,3),(5,3),(5,3)]*2),.55,rel=.5)
     return s.render(o,-19)
@@ -67,7 +67,7 @@ def stamp(o):   # 延滞係 ハンコ：判こを おす 行進
     buses(s,'b',dict(br=dict(g=.8,rv='hall',rg=.25,p=.1),pn=dict(g=.7,rv='plate',rg=.18),st=dict(g=.68,rv='hall',rg=.28,w=1),sq=dict(g=.2,rv='plate',rg=.2,dl=.75,dg=.25,p=-.2),cr=dict(g=.35,rv='hall',rg=.2)))
     A=bars('Gm Gm Eb D7 Gm Cm Am7b5 D7'); B=bars('Eb Bb Cm7 Gm~F Eb Bb Cm7 Gm/D~D7'); ch=A+A+B+A
     for i,c in enumerate(ch):
-        b=low(c,1); [s.n('tu',I.tu,i*4+j,z,.5,.85,.08) for j,z in((0,b),(1,b+12),(2,b+7 if b+7<50 else b-5),(3,b+12))]
+        b=low(c,1); e=hf(c,.5); f=low(e,1) if '~' in c else fif(c,1); [s.n('tu',I.tu,i*4+j,z,.5,.85,.08) for j,z in((0,b),(1,b+12),(2,f if f<50 else f-12),(3,low(e,1)+12))]
         for j in(0,2.5): s.put('bm',boom(),s.t(i*4+j),1. if j==0 else .75)
         s.put('dr',st(one('Percussion/Anvil_Hit1_v2_Sum.wav',.5))*.35,s.t(i*4+3),.6)
     bassl(s,'bs',I.reese,ch,'0-0-0-0-0-0-2-n-',.6,.25,.3,1); s.dr('dr',lambda:d_snare(tone=170,dk=13),'----x--g----x-gg',.85,.25,0,32); s.dr('dr',lambda:d_hat(),'x-x-x-x-x-x-x-x-',.35,.25,32,24); comp_(s,'pz',I.vlap,ch,'-x-x-x-x',57,73,3,.7,.5,.2)
@@ -118,8 +118,8 @@ def black3(o):   # 黒塗り 3：さかさまが もとの 向きに もどる�
     buses(s,'b',dict(pn=dict(g=.9,rv='hall',rg=.28,p=.08),so=dict(g=.8,rv='hall',rg=.35,p=-.12),st=dict(g=.75,rv='hall',rg=.35,w=1),vc=dict(g=.65,rv='hall',rg=.3,p=-.2),ch=dict(g=.45,rv='big',rg=.5,w=1.2),br=dict(g=.5,rv='hall',rg=.3),gl=dict(g=.22,rv='big',rg=.4,p=.35),cr=dict(g=.33,rv='big',rg=.2)))
     Q=bars('Bm Em Am7 C Bm Em Am7 D7sus'); M=bars('Gadd9 Bm7 Cadd9 D7sus Gadd9 Bm7 Cadd9 D7sus'); B=bars('Cadd9 D7/F#~G Am7 G/D~D7 Cadd9 D7/F#~G Am7 G/D~D7'); ch=Q+M+B+M
     for i,c in enumerate(ch):
-        b=low(c,1); V=[b,b+7]+voi(c,50,67,4)
-        for j,q in enumerate([0,1,2,3,4,3,5,3]): s.n('lh',I.pno,i*4+j*.5,V[q%len(V)],.9,.42+(.12 if j%8==0 else 0),.4,True)
+
+        for j,q in enumerate([0,1,2,3,4,3,5,3]): V=LH(hf(c,j/8),1,50,67,4); s.n('lh',I.pno,i*4+j*.5,V[q%len(V)],.9,.42+(.12 if j%8==0 else 0),.4,True)
         if i>=8:
             U=voi(c,62,86,6); [s.n('hp',I.hp,i*4+j*.25,U[q%len(U)],.8,.42,.4,True) for j,q in enumerate([0,1,2,3,4,5,4,3,2,3,4,5,4,3,2,1])]
     bassl(s,'bs',I.sub,ch,'0--00-2-',.8,.5,.9,1); pads(s,'pd',I.pad,ch,50,67,4,.5,0,.8); s.dr('kd',KICK(42,120,5.5,.35),'x-----x-x-------',.85,.25,32,24); s.dr('dr',lambda:d_snare(tone=150,dk=9),'--------x-------',.85,.25,64,16); s.dr('dr',lambda:d_hat(),'o-o-o-o-o-o-o-o-',.4,.25,64,16)
@@ -133,12 +133,12 @@ def black3(o):   # 黒塗り 3：さかさまが もとの 向きに もどる�
     return s.render(o,-16.5)
 def sis(o):   # 『姉』：ピアノと 独奏ヴァイオリン。ふたりで 弾く
     s=Song('sis',69,24); buses(s,'a',dict(r=dict(rv='hall',rg=.38,p=.08),l=dict(rv='hall',rg=.32,p=-.1,g=.8))); buses(s,'b',dict(so=dict(g=.55,rv='hall',rg=.45,p=-.15),st=dict(g=.3,rv='big',rg=.5,w=1),vc=dict(g=.32,rv='hall',rg=.4,p=-.25),mb=dict(g=.16,rv='big',rg=.5,p=.4)))
-    M=bars('Gadd9 Bm7 Cadd9 D7sus Gadd9 Bm7 Cadd9 D7sus'); B=bars('Cadd9 D7/F#~G Am7 Bm7~E7 Cadd9 D7/F#~G Am7 D7sus~D7'); ch=M+B+M
+    M=bars('Gadd9 Bm7 Cadd9 D7sus Gadd9 Bm7 Cadd9 D7sus'); B=bars('Cadd9 D7/F#~G Am7 G/B~D Cadd9 D7/F#~G Am7 D7sus~D7'); ch=M+B+M
     for i,c in enumerate(ch):
-        b=low(c,1); V=[b,b+7]+voi(c,52,67,3); [s.n('l',I.pno,i*4+j*.5,V[q%len(V)],1.6,.3,.7,True,hum=.012) for j,q in enumerate([0,1,2,3,4,3,2,3] if i>=8 else [0,2,3,4]*2 if i%2 else [0,None,2,3,4,None,3,None]) if q is not None]
+        V=lambda j:LH(hf(c,j/8),1,52,67,3); [s.n('l',I.pno,i*4+j*.5,V(j)[q%len(V(j))],1.6,.3,.7,True,hum=.012) for j,q in enumerate([0,1,2,3,4,3,2,3] if i>=8 else [0,2,3,4]*2 if i%2 else [0,None,2,3,4,None,3,None]) if q is not None]
     TH=dg('G4','maj',A1+A2+NOEND); up=[(k+12 if k!='-' else k,d) for k,d in TH]
-    s.mel('r',I.pno,0,up,.45,ring=True,swell=.12,hum=.012); s.mel('so',I.solo,32,dg('G4','maj',B1+[(6,1.5),(7,.5),(8,1),(5,1),(4,1),(5,1),(3,2),(6,1),(8,1),(9,1),(10,1),(9,2),(7,2)]),.55,rel=.4,swell=.1); s.mel('r',I.pno,32,dg('G5','maj',[(0,2),(4,.5),(6,.5),(8,1)]*8),.3,ring=True)
-    s.mel('r',I.pno,64,up,.5,ring=True); s.mel('so',I.solo,64,TH,.6,rel=.4); pads(s,'st',I.vln,ch[8:],62,79,3,.35,32,1.); pads(s,'st',I.vla,ch[8:],52,66,2,.35,32,1.); [s.n('vc',I.vc,i*4,low(c,2),4,.42,.9) for i,c in enumerate(ch) if i>=4]; s.mel('mb',I.mbox,64,[(k+24 if k!='-' else k,d) for k,d in TH],.5)
+    s.mel('r',I.pno,0,up,.45,ring=True,swell=.12,hum=.012); s.mel('so',I.solo,32,dg('G4','maj',B1+[(6,1.5),(7,.5),(8,1),(5,1),(4,1),(5,1),(3,2),(6,1),(8,1),(9,1),(10,1),(9,2),(7,2)]),.55,rel=.4,swell=.1); s.mel('r',I.pno,32,dg('G5','maj',[(0,2),(4,.5),(6,.5),(8,1)]*7+[(0,2),(4,.5),(6,.5),(7,1)]),.3,ring=True)
+    s.mel('r',I.pno,64,up,.5,ring=True); s.mel('so',I.solo,64,TH,.6,rel=.4); pads(s,'st',I.vln,ch[8:],62,79,3,.35,32,1.); pads(s,'st',I.vla,ch[8:],52,66,2,.35,32,1.); [s.n('vc',I.vc,i*4+h*4/len(c.split('~')),low(cc,2),4/len(c.split('~')),.42,.9) for i,c in enumerate(ch) if i>=4 for h,cc in enumerate(c.split('~'))]; s.mel('mb',I.mbox,64,[(k+24 if k!='-' else k,d) for k,d in TH],.5)
     return s.render(o,-21)
 def lib(o):   # 図書館：しずかすぎる。ページを めくる ような オルゴール
     s=Song('lib',76,16); buses(s,'a',dict(e=dict(g=.6,rv='hall',rg=.35,p=-.15),mb=dict(g=.5,rv='big',rg=.4,p=.2,dl=1.,dg=.35),pd=dict(g=.4,rv='big',rg=.4,w=1.2),tk=dict(g=.16,rv='hall',rg=.3,p=.4),vc=dict(g=.4,rv='hall',rg=.4)))
