@@ -50,7 +50,7 @@ canvas:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <script src="netdb.js"></script>
 <script src="party/voice.js?v=5"></script>
 <script src="netplay.js?v=2" data-game="party" data-fps="30" data-canvas="#gl,#cv"></script>
-<script src="party/g3d.js?v=15"></script>
+<script src="party/g3d.js?v=16"></script>
 <script>
 'use strict';
 /* ================= 基本 ================= */
@@ -649,11 +649,11 @@ function ranking(){const arr=G.players.slice().sort((a,b)=>b.stars-a.stars||b.co
 
 /* ================= UI（会話・選択・バナー・ルーレット） ================= */
 let DLG=null;
-function say(text,o={}){const owner=o.owner??G.talk;DLG={text,n:0,spk:o.spk||'guide',owner,need:!isAuto(owner)};const auto=isAuto(owner);let at=0;
+function say(text,o={}){const owner=o.owner??G.talk;DLG={text,n:0,spk:o.spk||'guide',owner,item:o.item,need:!isAuto(owner)};const auto=isAuto(owner);let at=0;
  return until(()=>{const d=DLG;if(!d)return true;if(d.n<d.text.length){if(!auto&&ownerPressed(owner,'a'))d.n=d.text.length;return false}
   if(auto){at+=DT;return at>(o.hold||.85)*G.tempo}return ownerPressed(owner,'a')}).then(()=>{DLG=null})}
 function choose(text,opts,o={}){const owner=o.owner??G.talk;const auto=isAuto(owner);
- DLG={text,n:0,spk:o.spk||'guide',owner,choices:opts,sel:0,dis:o.dis||[],cancel:!!o.cancel,need:!auto,res:-1};
+ DLG={text,n:0,spk:o.spk||'guide',owner,choices:opts,sel:0,dis:o.dis||[],shop:o.shop,cancel:!!o.cancel,need:!auto,res:-1};
  const target=auto?clamp(o.cpu?o.cpu():0,0,opts.length-1):0;let at=0,mv=0;
  return until(()=>{const d=DLG;if(d.n<d.text.length){if(!auto&&ownerPressed(owner,'a'))d.n=d.text.length;return false}
   if(auto){at+=DT;if(at<.4*G.tempo)return false;if(d.sel!==target){mv-=DT;if(mv<=0){d.sel+=d.sel<target?1:-1;sfx('blip');mv=.16*G.tempo}return false}if(at>.95*G.tempo){d.res=d.sel;sfx('ok');return true}return false}
@@ -970,8 +970,8 @@ async function shopEvent(p){if(G.fastHop)return;if(p.items.length>=3){if(p.human
   if(has('steal_star')&&G.players.some(q=>q!==p&&q.stars>0)&&p.coins>=iprice('steal_star')+4)return at('steal_star');
   if(rich&&has('custom'))return at('custom');if(has('steal_coin')&&Math.random()<.4)return at('steal_coin');
   if(has('triple')&&!rich)return at('triple');if(has('curse')&&Math.random()<.3)return at('curse');if(has('double'))return at('double');return ST.length};
- const k=await choose(si===1?'いたずら屋の きょうの しなもの。どれにする？':'サイコロ屋の きょうの しなもの。どれにする？',ST.map(id=>`${ITEMS[id].name} ${iprice(id)}枚`).concat(['やめる']),{owner:p.i,spk:'shop',cancel:true,dis:dis.concat([false]),cpu:cpuPick});
- if(k<0||k>=ST.length)return;const id=ST[k];changeCoins(p,-iprice(id));p.items.push(id);await say(`${ITEMS[id].name}を 買った！ ${ITEMS[id].desc}。`,{owner:p.i,spk:'shop'})}
+ const k=await choose(si===1?'いたずら屋の きょうの しなもの。どれにする？':'サイコロ屋の きょうの しなもの。どれにする？',ST.map(id=>`${ITEMS[id].name} ${iprice(id)}枚`).concat(['やめる']),{owner:p.i,spk:'shop',cancel:true,shop:ST,dis:dis.concat([false]),cpu:cpuPick});
+ if(k<0||k>=ST.length)return;const id=ST[k];changeCoins(p,-iprice(id));p.items.push(id);await say(`${ITEMS[id].name}を 買った！ ${ITEMS[id].desc}。`,{owner:p.i,spk:'shop',item:id})}
 function effType(n){let t=n.type==='start'?'blue':n.type;if(t==='happening'&&(G.hapToChance||G.night))t='chance';if(G.flip&&n.west){if(t==='blue')t='red';else if(t==='red')t='blue'}return t}
 async function landEvent(p){const n=NODE(p.node);
  const tr=G.traps[p.node];if(tr!=null&&tr!==p.i){const o=P(tr);delete G.traps[p.node];STATS.trap++;sfx('lose');burst(p.wx,p.wy-20,14,['#7a5230',C.gold],{world:true});await say(`わなだ！ ${pname(o)}の しかけた わなに かかった！`,{owner:p.i});const v=Math.min(10,p.coins);if(v>0){changeCoins(p,-v);changeCoins(o,v)}p.sad=1.2;await wait(.4)}
@@ -985,8 +985,8 @@ async function landEvent(p){const n=NODE(p.node);
 const ITEMPOOL=['double','double','double','triple','custom','mini','mini','warp','steal_coin','steal_coin','curse','trap','trap','steal_star','pipe'];
 async function itemSpace(p){const id=pick(ITEMPOOL);sfx('ok');if(p.items.length>=3){
   const k=await choose(`アイテムマス！ ${ITEMS[id].name}（${ITEMS[id].desc}）を もらえる！ でも もちものが いっぱい。どれと こうかんする？`,p.items.map(x=>ITEMS[x].name+'を すてる').concat(['こうかんしない']),{owner:p.i,cancel:true,cpu:()=>{const val=x=>({steal_star:5,custom:4,triple:3,steal_coin:2,double:1}[x]||0);let w=0;p.items.forEach((x,j)=>{if(val(x)<val(p.items[w]))w=j});return val(id)>val(p.items[w])?w:3}});
-  if(k<0||k>=3){await say('こうかんしなかった。',{owner:p.i});return}const old=p.items[k];p.items[k]=id;p.happy=1;await say(`${ITEMS[old].name}を すてて ${ITEMS[id].name}を もらった！`,{owner:p.i});return}
- p.items.push(id);p.happy=1;await say(`アイテムマス！ ${ITEMS[id].name}を もらった！ ${ITEMS[id].desc}。`,{owner:p.i})}
+  if(k<0||k>=3){await say('こうかんしなかった。',{owner:p.i});return}const old=p.items[k];p.items[k]=id;p.happy=1;await say(`${ITEMS[old].name}を すてて ${ITEMS[id].name}を もらった！`,{owner:p.i,item:id});return}
+ p.items.push(id);p.happy=1;await say(`アイテムマス！ ${ITEMS[id].name}を もらった！ ${ITEMS[id].desc}。`,{owner:p.i,item:id})}
 function cpuItemPlan(p){if(!p.items.length)return null;const d=stepsToStar(p.node);const rich=p.coins>=SP();const has=id=>p.items.includes(id);const others=G.players.filter(q=>q!==p);
  if(has('pipe')&&rich&&d>4)return'pipe';if(has('mini')&&rich&&d<=3)return'mini';
  if(has('steal_star')&&others.some(q=>q.stars>0))return'steal_star';
@@ -2849,7 +2849,7 @@ MGS.boss={name:'みんなで ボスたいじ',modes:['ffa'],coop:true,desc:()=>'
     if(!a.hold&&a.stun<=0)for(let k=g.balls.length-1;k>=0;k--){const b=g.balls[k];if(Math.hypot(b.x-a.x,b.y-a.y)<36){g.balls.splice(k,1);a.hold=true;sfx('coin');break}}
     if(a.hold&&inp.a&&a.stun<=0){a.hold=false;const d0=Math.hypot(BX-a.x,BY-a.y+40);const lead=P(a.pi).human?0:d0/900*[.3,.7,.95][LV()];const dx=BX+(g.bvx||0)*lead-a.x,dy=BY-(a.y-40),l=Math.hypot(dx,dy);g.shots.push({x:a.x,y:a.y-40,vx:dx/l*900,vy:dy/l*900,o:a.pi});sfx('hop');setTimeout(()=>{},0);g.respawn=(g.respawn||0)+1}}
    separate(g.actors);
-   for(let k=g.shots.length-1;k>=0;k--){const s=g.shots[k];s.x+=s.vx*dt;s.y+=s.vy*dt;if(Math.hypot(s.x-BX,s.y-BY)<70){g.hp=Math.max(0,g.hp-5);g.hits[s.o]++;g.hurt=.35;sfx('hit');burst(s.x,s.y,16,[C.gold,'#fff'],{max:300});floatText(BX+rand(-60,60),BY-60,'-5',C.gold,{size:30});g.shots.splice(k,1);if(g.hp<=0&&g.endT<0){g.win=true;g.endT=1.6;sfx('fanfare')}}else if(s.y<0)g.shots.splice(k,1)}
+   for(let k=g.shots.length-1;k>=0;k--){const s=g.shots[k];s.x+=s.vx*dt;s.y+=s.vy*dt;if(Math.hypot(s.x-BX,s.y-BY)<70){g.hp=Math.max(0,g.hp-5);g.hits[s.o]++;g.hurt=.35;sfx('hit');burst(s.x,s.y,16,[C.gold,'#fff'],{max:300});floatText(BX+rand(-60,60)+110,BY+10,'-5',C.gold,{size:30});g.shots.splice(k,1);if(g.hp<=0&&g.endT<0){g.win=true;g.endT=1.6;sfx('fanfare')}}else if(s.y<0)g.shots.splice(k,1)}
    g.bsp-=dt;if(g.bsp<=0&&g.balls.length<2){g.bsp=1.25;spawnBall()}};
   g.think=dt=>{const lv=LV();for(const a of g.actors){const i=a.pi;if(P(i).human)continue;
     const haz=[...g.rocks.map(r=>({x:r.x,y:r.y,r:56,t:r.T-r.t}))];if(g.beam&&g.beam.t<g.beam.warn+g.beam.on)for(let x=ar.x;x<=ar.x+ar.w;x+=60)haz.push({x,y:g.beam.y,r:34,t:Math.max(0,g.beam.warn-g.beam.t)});
@@ -3263,14 +3263,14 @@ window.__kk={step,render(){mgHud();render();if(window.G3&&G3.ok)G3.end(1/60)},st
  runMG(key,mode,gs){const t=gs?{mode,groups:gs,players:mode==='1v1'?gs.flat():[0,1,2,3],colors:[C.blue,C.red]}:teamsFor(mode,0);return runMinigame(key,mode,t)},setBoard,get BD(){return BD.id}};
 requestAnimationFrame(frame);
 </script>
-<script src="party/mg.js?v=13"></script>
+<script src="party/mg.js?v=14"></script>
 <script src="party/rounds.js?v=3"></script>
 <script src="party/view.js?v=13"></script>
 <script src="party/boards.js?v=8"></script>
 <script src="party/show.js?v=3"></script>
 <script src="party/talk.js?v=6"></script>
 <script src="party/audio.js?v=5"></script>
-<script src="party/ui.js?v=9"></script>
+<script src="party/ui.js?v=10"></script>
 <script src="party/rec.js?v=5"></script>
 <script src="party/scr.js?v=5"></script>
 

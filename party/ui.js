@@ -94,6 +94,18 @@ function drawMGIntro(c,def,mode,teams,S){const key=MG_ORDER.find(k=>MGS[k]===def
   rr(c,-94,34,188,38,18);c.fillStyle='rgba(30,20,56,.88)';c.fill();txt(c,pname(p),0,54,{s:19,f:FD,w:400,col:'#fff'});const t=p.human?(ok?'OK！':aLabel(p.dev)+' で OK'):'COM';if(ok&&p.human)uiGold(c,-56,66,112,32,16);else hudPill(c,-56,66,112,32,p.human?'#ef5a48':'rgba(38,28,66,.95)',2.5);txt(c,t,0,83,{s:16,col:ok&&p.human?C.ink:'#fff'});c.restore()});
  if(mode!=='ffa'&&def.roles){const rl=def.roles(mode);gs.forEach((g0,k)=>{const xs=sl.filter(s=>g0.includes(s.i)).map(s=>s.x),cx=(Math.min(...xs)+Math.max(...xs))/2;c.font=`800 17px ${FB}`;const w=c.measureText(rl[k]).width+34;hudPill(c,cx-w/2,456,w,32,teams.colors[k],2.5);txt(c,rl[k],cx,473,{s:17,col:'#fff',st:C.ink,sw:4})})}
  txt(c,G.players.some(p=>p.human&&PLs(teams).includes(p.i))?'A：じゅんび OK　　B：れんしゅう　　（全員 OK で スタート）':'まもなく スタート',W/2,690,{s:18,col:'#fff',st:C.ink,sw:5})}
+// ---- ころころ屋の たな：品物を 絵・効き目・ねだんの 札で ならべる（前は 名前と ねだんの 文字だけだった）
+function drawShop(c){const L=DLG.shop,n=L.length,p=DLG.owner>=0?P(DLG.owner):null;DLG.s0??=NOW;const t=NOW-DLG.s0,w=182,gap=14,X0=W/2-(n*w+(n-1)*gap)/2,Y=196,h=262;c.save();c.fillStyle=`rgba(18,10,40,${.42*clamp(t/.2,0,1)})`;c.fillRect(0,118,W,430);
+ // 日よけ
+ const ax=X0-26,aw=n*w+(n-1)*gap+52,N=14,sw=aw/N;c.save();c.shadowColor='rgba(12,6,30,.5)';c.shadowBlur=14;c.shadowOffsetY=6;for(let i=0;i<N;i++){const g=c.createLinearGradient(0,126,0,182);g.addColorStop(0,i%2?'#ffffff':'#f0574a');g.addColorStop(1,i%2?'#e9e0ee':'#c8332c');c.fillStyle=g;c.beginPath();c.moveTo(ax+i*sw,126);c.lineTo(ax+(i+1)*sw,126);c.lineTo(ax+(i+1)*sw,166);c.arc(ax+(i+.5)*sw,166,sw/2,0,Math.PI);c.closePath();c.fill()}c.restore();
+ L.forEach((id,i)=>{const it=ITEMS[id],sel=i===DLG.sel,no=DLG.dis[i],e=easeBack(clamp((t-i*.05)/.3,.01,1)),x=X0+i*(w+gap),y=Y+(sel?-8+Math.sin(NOW*5)*2:0)+(1-e)*120;c.save();c.globalAlpha=clamp(e,0,1);
+  if(sel)uiGold(c,x-5,y-5,w+10,h+10,24);uiPanel(c,x,y,w,h,20,no?'rgba(64,58,84,.97)':mixc(it.col,'#ffffff',.16),no?'rgba(40,34,58,.98)':mixc(it.col,'#1c1038',.52),sel?'#fff':'rgba(255,255,255,.7)',sel?4:2.5);
+  if(!no)glow(c,x+w/2,y+66,74,'255,255,255',sel?.5:.28);c.save();if(no)c.globalAlpha*=.45;c.translate(x+w/2,y+66);if(sel)c.rotate(Math.sin(NOW*4)*.07);drawItemIcon(c,id,0,0,sel?88:80);c.restore();
+  c.font=`400 19px ${FD}`;const m=c.measureText(it.name).width,fs=m>w-16?Math.floor(19*(w-16)/m):19;txt(c,it.name,x+w/2,y+130,{s:fs,f:FD,w:400,col:'#fff',st:C.ink,sw:5});
+  c.font=`800 15px ${FB}`;uiWrap(c,it.desc,w-20).slice(0,3).forEach((l,k)=>txt(c,l,x+w/2,y+156+k*20,{s:15,col:no?'#b9b0cc':'#fff'}));
+  rr(c,x+22,y+h-46,w-44,36,18);c.fillStyle=no?'rgba(20,12,40,.6)':'rgba(28,16,56,.82)';c.fill();drawCoin(c,x+w/2-24,y+h-28,12);txt(c,''+iprice(id),x+w/2-4,y+h-27,{s:24,a:'left',f:FD,w:400,col:no?'#ff9a8a':'#ffe08a'});c.restore()});
+ {const sel=DLG.sel===n,y=484,bw=220;if(sel)uiGold(c,W/2-bw/2,y,bw,42,21);else uiPanel(c,W/2-bw/2,y,bw,42,21);txt(c,DLG.choices[n],W/2,y+22,{s:20,f:FD,w:400,col:sel?C.ink:'#fff'})}
+ if(p&&DLG.need)txt(c,`◀▶ えらぶ　${aLabel(p.dev)} 買う　${bLabel(p.dev)} もどる`,W/2+330,505,{s:16,col:'#fff',st:C.ink,sw:5});c.restore()}
 // ---- 会話の 枠
 function drawDialog(c){if(!DLG)return;const x=250,y=562,w=780,h=140,sp=DLG.spk;uiPanel(c,x,y,w,h,26);
  // 話している 人は 枠から とび出す
@@ -101,6 +113,8 @@ function drawDialog(c){if(!DLG)return;const x=250,y=562,w=780,h=140,sp=DLG.spk;u
  c.font=`400 20px ${FD}`;const nm=spkName(sp),nw=c.measureText(nm).width+40;uiGold(c,x+140,y-20,nw,38,19);txt(c,nm,x+140+nw/2,y,{s:20,f:FD,w:400,col:C.ink});
  c.font=`800 25px ${FB}`;const full=uiWrap(c,DLG.text,w-190);let n=Math.floor(DLG.n);full.slice(0,3).forEach((l,i)=>{const t=l.slice(0,Math.max(0,n));n-=l.length;txt(c,t,x+152,y+46+i*34,{s:25,a:'left',col:'#fff'})});
  if(DLG.n>=DLG.text.length&&DLG.need&&!DLG.choices){const b=Math.abs(Math.sin(NOW*5))*5;c.fillStyle=C.gold;c.beginPath();c.moveTo(x+w-42,y+h-32+b);c.lineTo(x+w-20,y+h-32+b);c.lineTo(x+w-31,y+h-18+b);c.closePath();c.fill()}
+ if(DLG.item){DLG.it0??=NOW;const t=NOW-DLG.it0,k=easeBack(clamp(t/.35,.01,1));c.save();c.translate(W/2,430+Math.sin(NOW*3)*5);glow(c,0,0,150*k,'255,230,140',.75);c.scale(k,k);c.rotate(Math.sin(NOW*2)*.06);drawItemIcon(c,DLG.item,0,0,112);c.restore()}
+ if(DLG.shop){drawShop(c);return}
  if(DLG.choices&&DLG.n>=DLG.text.length){const n=DLG.choices.length,RH=n>6?38:48,bw=360,bh=n*RH+20,bx=x+w-bw,by=y-bh-24;uiPanel(c,bx,by,bw,bh,20);
   DLG.choices.forEach((o,i)=>{const yy=by+10+i*RH+RH/2,sel=i===DLG.sel;if(sel)uiGold(c,bx+10,yy-RH/2+3,bw-20,RH-6,14);c.font=`800 21px ${FB}`;const m=c.measureText(o).width,s=m>bw-60?Math.floor(21*(bw-60)/m):21;txt(c,o,bx+30,yy+1,{s,a:'left',col:sel?(DLG.dis[i]?'#9a7a3a':C.ink):DLG.dis[i]?'#8d82a8':'#fff'})});
   if(DLG.need){const p=DLG.owner>=0?P(DLG.owner):null,d=p?p.dev:'kb1';txt(c,`${aLabel(d)}：けってい${DLG.cancel?'　'+bLabel(d)+'：もどる':''}`,bx+bw/2,by+bh+12,{s:15,col:'#fff',st:C.ink,sw:4})}}}
