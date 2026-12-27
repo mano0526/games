@@ -78,4 +78,4 @@ const t_=window.__t={g,J,T,at,EX,inp,ui,au,A,SET,REC,api,frame,go,seats,title,wo
  run(n,I){const p=this.p||A.play;for(let i=0;i<n;i++){p.step1(I||p.inputs(null));if(i>=n-40)p.view(1/60,null,1);else p.ev=[]}},
  draw(n=8){const p=A.play;for(let i=0;i<n;i++)p.draw(1/60)},
  look(p,q,fov=50){g.cam.position.set(...p);g.cam.up.set(0,1,0);g.cam.lookAt(...q);g.cam.fov=fov;g.cut=1;g.light(p[1])}};
-t_.auto=(lv=2)=>{const p=A.play,c=new Com(p.s,p.me,lv,3+p.me);c.prog=progress(p.s,p.W.L.route);p.test={[p.me]:()=>c.think(0)}};window.__ready=1;
+t_.auto=(lv=2)=>{const p=A.play,c=new Com(p.s,p.me,lv,3+p.me);c.prog=progress(p.s,p.W.L.route);p.autoC=c;p.test={[p.me]:()=>c.think(0)}};window.__ready=1;
