@@ -81,7 +81,8 @@ export class Stage{
     const o={st:clamp(-k.steerSm,-1,1),sp:k.speed,dr:dr?-k.ddir:0,bo:k.boostT>0,tr:k.trick?[k.trickK||0,clamp(k.trickT/.55,0,1)]:0,hit:k.spinT>0||k.squashT>0,air:!k.grounded,gl:k.gl,win,lean:clamp(-k.steerSm*.6+(dr?-k.ddir*.5:0),-1,1),look:k.lookB,yr:r.yr,ac:r.ac,brake:k.speed>3&&r.ac<-12,thr:r.thr||0,rough:k.offroad&&k.grounded,burn:k.burnT>0,vy:k.vy};
     r.car(o,dt);if(flip||rlx){/* 技： 車ごと 腰の高さを 中心に 回す */rt.rotation.x+=flip;rt.rotation.z+=rlx;const v=this._pv||(this._pv=new T.Vector3()),cy=.62*KS*sh;v.set(0,cy,0).applyEuler(rt.rotation);rt.position.x-=v.x;rt.position.y+=cy-v.y;rt.position.z-=v.z;}
     const cam=this.cams[0],d=cam?Math.hypot(cam.position.x-x,cam.position.z-z)*(this.cams.length>2?2:1):0;r.d=d;if(d<70||((this._n=(this._n||0)+1)%3)===0)r.pose(o,d<70?dt:dt*3);
-    r.lodTo(d>(Q.lv>1?13:8)?1:0,Q.lv>0&&d<30);
+    {const c=d<(Q.lv?50:16);if(r.cs!==c){r.cs=c;for(const m of r.lod)m.castShadow=c;}}
+    r.lodTo(d>(Q.lv>2?13:Q.lv>1?10:Q.lv?7.6:k.human?7.6:0)?1:0,Q.lv>0&&d<30);
     // 光
     const l=this.w.lit(x,z,this._l||(this._l={}));{const h=this.w.h,q=k.br?h.brl:h.rl,i=(k.br?Math.round(k.bi):k.idx)*4;if(q&&q[i+3]!=null&&Math.abs(k.lastD||0)<st.w+1){l.r=q[i];l.g=q[i+1];l.b=q[i+2];l.s=q[i+3];}const f=this.w.th.fill;if(f){l.r=Math.max(l.r,f[0]);l.g=Math.max(l.g,f[1]);l.b=Math.max(l.b,f[2]);}}const u=r.u,kk=1-Math.exp(-dt*8);u.kA.value.x=lerp(u.kA.value.x,l.r,kk);u.kA.value.y=lerp(u.kA.value.y,l.g,kk);u.kA.value.z=lerp(u.kA.value.z,l.b,kk);const hi=clamp((y-st.y)/6,0,1);u.kS.value=lerp(u.kS.value,Math.max(l.s,hi),kk);const sn=u.kS.value;u.kG.value.set(u.kA.value.x*.32+.17*sn,u.kA.value.y*.32+.165*sn,u.kA.value.z*.32+.13*sn);
     // 光って見える 状態
