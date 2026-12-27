@@ -54,7 +54,7 @@ const H={
  over(){Z.slowT=.8;A.m(null);return 1.5},win(){return 1},getc(e){if(e.i===F.run.me&&!F.on)A.s('getc');return 0},getr(e){if(e.i===F.run.me)A.s('getr');F.run.relics();return 0},rdy(){return 0},emote(){return 0}
 };
 const hexc=h=>[1,3,5].map(i=>Math.pow(parseInt(h.slice(i,i+2),16)/255,1.8)*2.4+.05);
-F.push=function(L){L=L.filter(e=>e.k!=='emote'||(F.run.emote(e),0));this.dirty=1;if(!this.on){for(const e of L)if(H[e.k]&&['getr','getc','gold','emote','relic'].includes(e.k))H[e.k](e);return}this.q.push(...L)};
-F.play=function(dt){if(Z.slowT>0){Z.slowT-=dt;Z.slow=.3}else Z.slow=1;const n=this.q.length;const sp=(SET.spd||1)*(n>60?2.2:n>34?1.5:n>18?1.2:1);this.w-=dt*sp;let g=0;while(this.w<=0&&this.q.length&&g++<60){const e=this.q.shift();const f=H[e.k];let w=0;if(f)try{w=f(e)||0}catch(x){console.error('演出',e.k,x);if(window.__dbg)throw x}this.w=Math.max(this.w,0)+w;if(w>0)break}
+F.push=function(L){L=L.filter(e=>e.k!=='emote'||(F.run.emote(e),0));this.dirty=1;if(!this.on||this.ld){for(const e of L)if(H[e.k]&&['getr','getc','gold','emote','relic'].includes(e.k))H[e.k](e);return}this.q.push(...L)};
+F.play=function(dt){if(this.ld)return;if(Z.slowT>0){Z.slowT-=dt;Z.slow=.3}else Z.slow=1;const n=this.q.length;const sp=(SET.spd||1)*(n>60?2.2:n>34?1.5:n>18?1.2:1);this.w-=dt*sp;let g=0;while(this.w<=0&&this.q.length&&g++<60){const e=this.q.shift();const f=H[e.k];let w=0;if(f)try{w=f(e)||0}catch(x){console.error('演出',e.k,x);if(window.__dbg)throw x}this.w=Math.max(this.w,0)+w;if(w>0)break}
  if(!this.q.length&&this.w<=0&&this.dirty){this.dirty=0;this.w=0;this.et=0;this.sync();this.refresh();this.run.idle&&this.run.idle()}};
 export {H};
