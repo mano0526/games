@@ -1,0 +1,4 @@
+// 会話の 顔（4つの 表情）・ずかん・歩く 画面・ゴセンヘビの しっぽの 色
+module.exports=async({U,shot})=>{await U(async()=>{const{G,WO,FL,BT}=__u;G.s=FL.fresh();G.s.party=['naru','hibiki','shizu'];await WO.enter('market',500,290,'l',{});G.fade=0;let x=200;for(const k of['hokori','kyufu','gabyo','hebi','harigane','ban']){WO.add(k,x,300,{solid:0});const a=WO.add(k,x+40,360,{solid:0});a.calm=1;x+=95}await T.raw(.5)});await shot('w');
+ for(const k of['hokori','kyufu','gabyo','hebi','harigane','ban'])for(const e of['n','happy','pain','angry']){await U(async([k,e])=>{__u.FL.scene(()=>__u.UI.say(k,e,'かおの たしかめ。'));await T.raw(1.2)},[k,e]);await shot('f_'+k+'_'+e);await U(async()=>{__u.K.press('a');await T.raw(.3);__u.K.press('a');await T.raw(.3)})}
+ for(const c of[0,1,2]){await U(async c=>{const{G,FL,BT,DATA}=__u;BT.quit();G.modal=null;G.lock=0;FL.scene(()=>BT.battle({foes:[DATA.hebi]}));await T.until(()=>__u.B&&__u.B.menu,60);__u.B.f[0].st.col=c;await T.raw(.5)},c);await shot('t'+c)}};

@@ -1,5 +1,5 @@
 // 役割戦の 見た目：わざの 札・ウルトの 切りこみ・ダウン・印・光（決まりは hero.js）。main.js から X（道具の 一覧）を うけとる
-import {dress,dressArms} from './model.js';import * as T from 'three';import * as GL from './glsl.js';import {cl,mix,rnd} from './phys.js';import {HERO,hero,DN,UG} from './hero.js';import {gunMat} from './rig.js';import {pack} from './gear.js';import {VOW} from './vo.js';import {face} from './face.js';
+import {dress,dressArms} from './model.js';import * as T from 'three';import * as GL from './glsl.js';import {cl,mix,rnd} from './phys.js';import {HERO,hero,DN,UG} from './hero.js';import {gunMat} from './rig.js';import {pack} from './gear.js';import {VOW} from './vo.js';import {face,faceLoad} from './face.js';faceLoad();
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 // わざの 絵（24×24・線）
 const LN='fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"';
@@ -45,7 +45,7 @@ export class Role{
  // ウルトの 切りこみ：味方は 左、敵は 右（まん中は ふさがない）
  cut(m,fr){const h=hero(m.hr),E=this.X.$('cut'),d=document.createElement('div');d.className='ct'+(fr?'':' en');d.style.setProperty('--h',h.c);d.innerHTML=`<i></i><div class="fa">${face(m.hr,'y',{v:'70 90 260 190'})}</div><p><small>${fr?'':'敵　'}${h.n}</small><b>${h.u.n}</b><span>「${h.cry}」</span></p>`;for(const o of [...E.children])if(o.classList.contains('en')!==fr)o.remove();E.append(d);setTimeout(()=>d.remove(),2100)}
  // ---- 毎コマ
- step(d,G,bodies){const X=this.X,{g,fx,snd}=X,t=X.t(),me_=G.sk&&!X.demo();if(snd.on){snd.mus_(me_);if(me_)snd.role()}
+ step(d,G,bodies){const X=this.X,{g,fx,snd}=X,t=X.t(),me_=G.sk&&!G.range&&!X.demo();if(snd.on){snd.mus_(me_);if(me_)snd.role()}
   // 床の輪
   const S=G.sk?G.sk.F:[];for(const f of S)if(f.k==='ring'){let o=this.R.get(f);if(!o){o=this.free.pop();if(!o){o=new T.Mesh(this.dg,g.mat(VS,FS,{tD:fx.u.tD,uRs:fx.u.uRs,uNF:fx.u.uNF,uCl:{value:V()},uK:{value:1},uTm:{value:0},uAl:{value:1}},{},BL));o.frustumCulled=false;o.renderOrder=4}g.tr.add(o);o.visible=true;this.R.set(f,o)}const u=o.material.uniforms,fr=!G.me||f.team===G.me.team;o.position.set(f.x,f.y+.03,f.z);const b=cl((f.T-f.t)*5),e=1-(1-b)**3;o.scale.set(f.r*e,1.15,f.r*e);u.uCl.value.set(...(fr?[.16,.95,.75]:[1,.30,.14]));u.uK.value=f.t/f.T;u.uTm.value=t;u.uAl.value=Math.min(1,f.t*2.5);if(d>0&&Math.random()<d*16){const a=rnd(6.283),r=Math.sqrt(Math.random())*f.r*.95;fx.add(1,V(f.x+Math.cos(a)*r,f.y+.05,f.z+Math.sin(a)*r),V(0,rnd(.5,1.1),0),{l:rnd(.7,1.3),s0:.006,st:.03,c:(fr?[.5,3.4,2.6]:[3.4,1,.5]),g:-.2})}}
   for(const [f,o] of this.R)if(!S.includes(f)){o.visible=false;o.removeFromParent();this.free.push(o);this.R.delete(f)}
@@ -87,7 +87,7 @@ export class Role{
   // 画面の ふち：荒波・凪・手当て
   const slow=m.snT>0;const a=m.alive&&!dn?(slow?['#d9a62e',.5]:h.u.k==='beam'&&m.ul>0?[h.c,.3]:m.ul>0&&h.u.k==='rush'?[h.c,.62]:m.clm>0?['#3fd8c0',.30]:m.hlT!==undefined&&G.t-m.hlT<.15?['#3fd8c0',.34]:0):0;this.set('ed',a?a.join():'',()=>{const E=$('edg');E.style.opacity=a?a[1]:0;if(a)E.style.setProperty('--h',a[0])})}
  // ---- 試合の 後
- resTable(G,isMe){const L=[...G.men].sort((a,b)=>a.team-b.team||b.k-a.k);return `<table class="rlt"><tr><th></th><th>撃破</th><th>手助け</th><th>たおれた</th><th>ダウン</th><th>起こした</th><th>ウルト</th>${G.Z.length?'<th>陣地</th>':''}</tr>${L.map(m=>`<tr class="${isMe(m)?'me':''}"><td class="${m.team?'cb':'ca'}"><span class="fcs" style="--h:${hero(m.hr).c}">${face(m.hr,'n',{v:'80 80 240 240'})}</span>${esc(m.name)}<small>${hero(m.hr).n}</small></td><td class="n">${m.k}</td><td class="n">${m.a}</td><td class="n">${m.d}</td><td class="n">${m.dns}</td><td class="n">${m.rv}</td><td class="n">${m.un}</td>${G.Z.length?`<td class="n">${m.cap}</td>`:''}</tr>`).join('')}</table>`}
+ resTable(G,isMe){const L=[...G.men].sort((a,b)=>a.team-b.team||b.k-a.k);return `<table class="rlt"><tr><th></th><th>撃破</th><th>手助け</th><th>たおれた</th><th>ダウン</th><th>起こした</th><th>ウルト</th>${G.Z.length?`<th>${G.cart?'押した':'陣地'}</th>`:''}</tr>${L.map(m=>`<tr class="${isMe(m)?'me':''}"><td class="${m.team?'cb':'ca'}"><span class="fcs" style="--h:${hero(m.hr).c}">${face(m.hr,'n',{v:'80 80 240 240'})}</span>${esc(m.name)}<small>${hero(m.hr).n}</small></td><td class="n">${m.k}</td><td class="n">${m.a}</td><td class="n">${m.d}</td><td class="n">${m.dns}</td><td class="n">${m.rv}</td><td class="n">${m.un}</td>${G.Z.length?`<td class="n">${m.cap}</td>`:''}</tr>`).join('')}</table>`}
 }
 const esc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 // 服の 色（迷彩 4色）と 記章・帯
@@ -97,5 +97,5 @@ const PAL=[{cam:[[.050,.056,.070],[.030,.034,.044],[.30,.095,.030],[.020,.022,.0
  {cam:[[.115,.14,.115],[.07,.09,.075],[.52,.36,.045],[.15,.17,.14]],pc:{4:[.85,.58,.06,.55],2:[.06,.055,.045,.7]}},
  {cam:[[.50,.48,.45],[.34,.34,.36],[.05,.12,.27],[.58,.13,.22]],pc:{4:[.92,.16,.32,.6],2:[.045,.09,.19,.7]}}];
 // えらぶ 札と 右の 説明
-export const heroCard=(i,j,on)=>`<button class="kd hro${on?' on':''}" data-v="${j}" style="--h:${HERO[i].c}">${face(i,on?'s':'n',{v:'60 60 280 250'})}<b>${HERO[i].n}</b><small>${HERO[i].ro}</small></button>`;
+export const heroCard=(i,j,on)=>`<button class="kd hro${on?' on':''}" data-v="${j}" style="--h:${HERO[i].c}">${face(i,on?'s':'n',{v:'20 38 360 290'})}<b>${HERO[i].n}</b><small>${HERO[i].ro}</small></button>`;
 export const heroSide=(i,c,kb)=>{const h=HERO[i],r=(q,s,t)=>`<div class="hs_${s==='u'?' ul':''}">${icon(q)}<p><b>${q.n}</b><small>${t}</small><br>${q.ds}</p>${kb(s)}</div>`;return `<div class="hrf" style="--h:${h.c}">${face(i,'s',{v:'20 10 360 330'})}<h3>${h.n}<small>${h.ro}型</small></h3><i class="vow">声 VOICEVOX：${VOW[h.k]}</i></div><p class="lw">${h.tip}${c?`<small class="hrc">${c.p}戦 ${c.w}勝・撃破 ${c.k}・ウルト ${c.un}回</small>`:''}</p>${r(h.a,'a',h.a.cd?h.a.cd+'秒ごと':'')}${r(h.b,'b',h.b.ch?'1つの 命で '+h.b.ch+'回':h.b.cd+'秒ごと')}${r(h.u,'u','ウルト')}`};

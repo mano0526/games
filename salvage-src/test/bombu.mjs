@@ -1,0 +1,8 @@
+// 夜光虫：炉の そばで ボムだけ 投げつづける 人（うたない・塗らない）。インクが 切れたら その場で もぐる。 OLD=1＝虫が ついた間 インク無限（前の決まり） PC=荒れ% node bombu.mjs 試合数 はじめ [海]
+import { Sim } from './src/sim.js'; import { hz } from './src/diff.js'; import { dealt } from './src/hand.js'; import fs from 'fs';
+const [n=5,g0=0,sea=13]=process.argv.slice(2),J=s=>JSON.parse(fs.readFileSync(`/home/user/games/salvage/${s?'s'+(s+1)+'/':''}layout.json`)),D=hz(+(process.env.PC||88)).join();let ok=0,k=0,B=0,K=0;const T0=Date.now();
+for(let g=+g0;g<+g0+ +n&&Date.now()-T0<75000;g++){let q=g*7919+1;Math.random=()=>{q=(q*1664525+1013904223)>>>0;return q/4294967296};const S=new Sim(J(g%5),{diff:D,human:[0],sea:+sea,start:1,sd:g*37+11,wpn:dealt(g*37+11,0)});let t=0,dn=0,b=0,kl=0,md=0,f=0;
+while(S.phase!=='rest'&&!S.over&&t<150){const s=S.P[0],G=S.goal;let e=null,m=9;for(const x of S.E){if(x.dead)continue;const d=Math.hypot(x.p.x-s.p.x,x.p.z-s.p.z);if(d<m){m=d;e=x;}}if(process.env.OLD&&S.hk===0)s.ink=100;f++;const I={mx:0,mz:0,at:e?[e.p.x,e.p.y+.3,e.p.z]:[G.x+3,G.y,G.z+3]};const dx=G.x-s.p.x,dz=G.z-s.p.z,l=Math.hypot(dx,dz);if(l>2.6){I.mx=dx/l;I.mz=dz/l;}
+if(e&&s.ink>=45&&s.bcd<=0)I.bomb=f%6<4;else if(s.ink<45)I.sub=true;S.step(1/60,[I]);t+=1/60;for(const v of S.ev){if(v[0]==='down'&&v[1]===0)dn++;if(v[0]==='toss')b++;if(v[0]==='kill'&&v[2]===0)kl++;}S.ev.length=0;}
+const r=S.res.at(-1)||{};ok+=!!r.ok;k++;B+=b;K+=kl;console.log('場所',g%5+1,r.ok?'○':'×'+(S.over?.why||''),r.got??S.got,'/',r.need??S.need,'自分が 倒れ',dn,'ボム(全員)',b,'自分の撃破',kl);}
+console.log(process.env.OLD?'無限':'いま',process.env.PC,'成功',ok,'/',k,'ボム 平均',(B/k).toFixed(0),'自分の撃破 平均',(K/k).toFixed(0));

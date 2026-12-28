@@ -1,8 +1,8 @@
 // 仲間・魔法・道具・敵
-import{G}from'./core.js';import*as S from'./snd.js';import{line,rhythm,mood,hurtFoe,pop,pose,heroes,foes,bubble,heal,tp,DM}from'./battle.js';import{COL,choose}from'./ui.js';import{sfx}from'./snd.js';
+import{SB,plus,isO,koka,suji,dare,hazusu}from'./sb.js';import{G}from'./core.js';import*as S from'./snd.js';import{line,rhythm,mood,hurtFoe,pop,pose,heroes,foes,bubble,heal,tp,DM}from'./battle.js';import{COL,choose,note}from'./ui.js';import{sfx}from'./snd.js';
 const wait=s=>import('./core.js').then(m=>m.wait(s));
 export const HERO={naru:{n:'ナル',col:'#8fb4ff',hp:92,atk:10,df:1,beat:[0],mag:['slow','reso']},hibiki:{n:'ヒビキ',col:'#ffab66',hp:124,atk:13,df:2,beat:[0,.5],mag:['swing','cover']},shizu:{n:'シズ',col:'#c9b8ff',hp:78,atk:8,df:0,beat:[0],mag:['calm','lull']}};
-export const atkOf=k=>HERO[k].atk+(G.s.atk||0)+(G.s.gear?.[k]?.atk||0);export const defOf=k=>HERO[k].df+(G.s.gear?.[k]?.df||0);
+export const atkOf=k=>HERO[k].atk+(G.s.atk||0)+plus(k,'atk');export const defOf=k=>HERO[k].df+plus(k,'df');
 export const MAGIC={
  slow:{n:'テンポを落とす',d:'つぎの 敵の番、弾が ゆっくりになる',tp:22,t:'none',f:async(h,t,B,q)=>{B.slow=.6;sfx('slow');S.bend(.94,.3);await q.line('ナルが 音叉を 鳴らした。 時間が すこし のびた。',{hold:.3});S.bend(1,.6)}},
  reso:{n:'共鳴',d:'敵みんなの 心に ひびく（なごみ ＋24）',tp:34,t:'none',col:'#7fe6d2',f:async(h,t,B,q)=>{sfx('shine');for(const f of q.foes()){q.mood(f,24*(f.D.res??1));await q.sleep(.15)}await q.line('澄んだ音が 広がっていく…',{hold:.3})}},
@@ -11,7 +11,11 @@ export const MAGIC={
  calm:{n:'おだやかな音',d:'ひとりの 体力を 45 かいふく',tp:26,t:'ally',col:'#7fe6a8',f:async(h,t,B,q)=>{q.heal(t,45);await q.sleep(.5)}},
  lull:{n:'子守唄',d:'ひとりの 心を しずめる（なごみ ＋38）',tp:38,t:'foe',mood:1,f:async(h,f,B,q)=>{sfx('sleepz');q.mood(f,f.D.lull??38);f.st.sleepy=1;await q.line(`${f.n}の まぶたが 重くなった。`,{hold:.3})}}};
 export const ITEM={cro:{n:'クロワッサン',d:'さくさく。ひとり 体力 ＋50',hp:50,pr:12},melon:{n:'メロンパン',d:'大きい。ひとり 体力 ＋85',hp:85,pr:26},ramune:{n:'五線ラムネ',d:'しゅわっと 全員 体力 ＋35',hp:35,t:'all',pr:30},candy:{n:'のどあめ',d:'余韻 ＋40',tp:40,t:'all',pr:18},onigiri:{n:'母さんのおにぎり',d:'まだ あたたかい。全員 体力 ＋70',hp:70,t:'all',pr:0},senbei:{n:'スズやの せんべい',d:'しけている。ひとり 体力 ＋30',hp:30,pr:0},tea:{n:'わすれられた お茶',d:'ぬるい。余韻 ＋20',tp:20,t:'all',pr:8}};
-export const GEAR={ribbon:{n:'赤い糸の リボン',d:'ナル 防御＋2',k:'naru',df:2,pr:60},band:{n:'よれよれの 応援ハチマキ',d:'ヒビキ 攻撃＋3',k:'hibiki',atk:3,pr:70},oil:{n:'上等な ねじ油',d:'シズ 攻撃＋2 防御＋2',k:'shizu',atk:2,df:2,pr:64}};
+// 装備：手に入れた 物は s.own に のこる（前は 上書きで 消えていた）。付けかえは メニューの「装備」
+export function wear(k,g,on=1){const s=G.s,O=isO(g.n),c=O?'omo':'gear',o=s.own=s.own||{},L=O?(o.omo??=[]):(o[k]??=[]),b=SB[g.n]||g,q={n:g.n,atk:b.atk||0,df:b.df||0,...(g.lv?{lv:g.lv}:{})},c0=O?null:s.gear?.[k];for(const a of[c0,q])if(a&&!L.some(b=>b.n===a.n))L.push({...a});
+  if(on){if(O)hazusu(g.n);s[c]={...(s[c]||{}),[k]:q}}if(koka(g.n)&&!s.f['kk_'+g.n]){s.f['kk_'+g.n]=1;note(`${g.n}：${koka(g.n)}`,{T:5})}if(!s.f.gt0){s.f.gt0=1;import('./core.js').then(m=>note(`装備は メニュー（${m.keyName('m')}）の 「装備」で 見られる・付けかえられる`,{T:6}))}}
+export const gearT=suji;
+export const GEAR={suzu:{n:'小さな 鈴',pr:80,k:'omo'},yotsu:{n:'四つ葉の しおり',pr:70,k:'omo'},kesh:{n:'消しゴムの かけら',pr:120,k:'omo'},toge:{n:'とげの ブローチ',pr:140,k:'omo'},ikari:{n:'いかりの ピン',pr:170,k:'omo'},kai:{n:'貝がらの 耳かざり',pr:160,k:'omo'},suna:{n:'さかさまの 砂時計',pr:220,k:'omo'},hako:{n:'はくしゅの 箱',pr:260,k:'omo'},ribbon:{n:'赤い糸の リボン',d:'ナル 防御＋2',k:'naru',df:2,pr:60},band:{n:'よれよれの 応援ハチマキ',d:'ヒビキ 攻撃＋3',k:'hibiki',atk:3,pr:70},oil:{n:'上等な ねじ油',d:'シズ 攻撃＋2 防御＋2',k:'shizu',atk:2,df:2,pr:64}};
 const P=Math.PI*2;
 // 拍手などの 拍あそび → なごみ
 async function clap(f,n,v,t,by='#ffd87a',beats){const r=await rhythm((beats||[...Array(n).keys()]).map(b=>({b,c:by})),{title:t});const s=r.reduce((a,b)=>a+b,0)/r.length;mood(f,Math.round(v*(.25+s*.85)));return s}
@@ -25,9 +29,9 @@ hazure:{k:'hazure',n:'ハズレン',hp:96,atk:17,df:3,gold:9,sc:.86,hh:270,look:
  turn:(f,B)=>B.turn%2?{len:12,box:[290,210],g:function*(f,B,c){for(let i=0;i<11;i++){const y=c.y0+c.r(20,190);const b=c.add('eighth',c.x1+90,y,-170,0,{upd(b,d){b.vy=Math.sin(b.t*5+i)*70}});yield i%4===3?1.5:.75;if(i%4===1)c.gold(c.x0+c.r(30,260),c.y0+c.r(30,180))}}}
   :{len:12,box:[270,230],g:function*(f,B,c){for(let i=0;i<9;i++){c.sfx('tick',{v:.4});const n=3,g=c.r(3)|0;for(let k=0;k<4;k++)if(k!==g)c.add('note',c.x0+34+k*68,c.y0-30,0,0,{upd(b,d){if(b.t>.42)b.vy=230}});yield 1.25}}}},
 // ------------------------------------------------ ホコリィ：ほこり。笑うと くしゃみ
-hokori:{k:'hokori',n:'ホコリィ',hp:110,atk:18,df:4,gold:11,sc:.84,hh:190,lull:26,look:f=>`ホコリィ。 音楽室の すみに たまった ほこり。\n{gくすぐったがり}。 笑うと くしゃみが 出る。 出しきると すっきりする。`,flav:['ホコリィは ほうきを さがして きょろきょろ している。','ホコリィの 中から 消しゴムが 落ちた。 あわてて 拾った。','はなが むずむず している ようだ。'],lr:['ホコリィは すっきり つやつやに なった。'],say:['掃く気？ ねえ、掃く気？','さわらないで！ くっつくよ！','は、は、…','おちついて。おちついて。'],bye:'ホコリィ「すっきりしたぁ！」 きれいに たたまれて 帰っていった。',die:'ふっと ひと吹きで 散った。 赤い糸だけが 残った。',
+hokori:{k:'hokori',n:'ホコリィ',hp:110,atk:18,df:4,gold:11,sc:.84,hh:190,lull:26,look:f=>`ホコリィ。 音楽室の すみに たまった ほこり。\n{gくすぐったがり}。 笑うと くしゃみが 出る。 出しきると すっきりする。`,flav:['ホコリィは ほうきを さがして きょろきょろ している。','ホコリィの 中から 消しゴムが 落ちた。 あわてて 拾った。','はなが むずむず している ようだ。'],lr:['ホコリィは すっきり つやつやに なった。'],say:['掃く気？ ねえ、掃く気？','さわらないで！ くっつくよ！','は、は、…','おちついて。おちついて。'],bye:'ホコリィ「すっきりしたぁ！」 きれいに たたまれて 帰っていった。',die:'ふっと ひと吹きで 散った。 えんぴつだけが 残った。',
  acts:[{n:'くすぐる',d:'なごみ 大。 でも つぎの 弾が はげしくなる',f:async f=>{f.st.sn=1;mood(f,40);await line('こちょこちょ…\nホコリィ「ひゃ、ひゃめ、は、は、…{r大きいの くる！}」')}},
-  {n:'そっと ほめる',d:'ふわふわだねと 言う。 なごみ 小',f:async f=>{const n=f.st.pr=(f.st.pr||0)+1;mood(f,n===1?20:n===2?26:12);await line(['「ふわふわだね」\nホコリィ「…えっ。 よごれ じゃなくて？」','「その 赤い糸、似合ってる」\nホコリィは もじもじ している。','ホコリィ「も、もう いいってば！」'][Math.min(2,n-1)])}},
+  {n:'そっと ほめる',d:'ふわふわだねと 言う。 なごみ 小',f:async f=>{const n=f.st.pr=(f.st.pr||0)+1;mood(f,n===1?20:n===2?26:12);await line(['「ふわふわだね」\nホコリィ「…えっ。 よごれ じゃなくて？」','「その えんぴつ、似合ってる」\nホコリィは もじもじ している。','ホコリィ「も、もう いいってば！」'][Math.min(2,n-1)])}},
   {n:'変な顔をする',by:'hibiki',d:'全力。 笑わせる',f:async f=>{f.st.sn=1;mood(f,30);await line('ヒビキの 全力の 変な顔！\nシズ「…今日 いちばんの 被害です」\nホコリィは ぷるぷる ふるえている！')}},
   {n:'はなを かませる',by:'shizu',d:'くしゃみが 出る前に。 弾が 弱くなる',f:async f=>{f.st.sn=0;f.atkm=.7;mood(f,f.mood>30?30:16);await line('シズ「はい、ちーん。 …ハンカチは さしあげます。 返さないで ください」')}}],
  turn:(f,B)=>{if(f.st.sn){f.st.sn=0;return{len:11,box:[300,230],g:function*(f,B,c){f.s.atk=1;c.sfx('sneeze');yield .5;for(let w=0;w<4;w++){c.shake(7,.25);c.sfx('sneeze',{v:.8});const a0=c.r(P),n=16;for(let i=0;i<n;i++){if((i+w*3)%8<2)continue;const a=a0+i/n*P;c.add('dust',c.x1+40,c.cy+(w%2?50:-50),-150+Math.cos(a)*120,Math.sin(a)*130,{spin:3})}yield 2.4}}}}
@@ -58,7 +62,7 @@ hebi:{k:'hebi',n:'ゴセンヘビ',hp:150,atk:21,df:4,gold:18,sc:.8,hh:300,look:
   {n:'油を さす',by:'shizu',d:'自前の ねじ油',f:async f=>{mood(f,24);await line('シズ「上等な ものですから。 ひと月ぶんの 給金です。 …給金、だれに もらって いたのでしょう」')}}],
  turn:(f,B)=>({len:13,box:[300,220],g:function*(f,B,c){const C=['#ff9aa8','#ffd27a','#9fe8bc','#8ecbff','#cdb0ff'];for(let i=0;i<8;i++){const v=i%2,k=c.r(4)|0;c.sfx('tick',{v:.4});for(let j=0;j<5;j++){if(j===k||j===k+1)continue;const u=(j+.5)/5;c.add('note',0,0,0,0,{warn:.62,end:.62+.42,life:1.25,w:6,stay:1,c:C[j],seg:v?()=>[c.x0+u*300,c.y0,c.x0+u*300+Math.sin(G.t*30)*2,c.y1]:()=>[c.x0,c.y0+u*220,c.x1,c.y0+u*220]})}yield 1.6;const[vx,vy]=c.aim(c.x1+40,c.cy,170);c.add('eighth',c.x1+40,c.cy,vx,vy,{c:C[i%5]});if(i%3===2)c.gold(c.cx+c.r(-110,110),c.cy+c.r(-70,70));yield .15}}})},
 // ------------------------------------------------ 中ボス：調律師 ハリガネ
-harigane:{k:'harigane',n:'調律師 ハリガネ',boss:1,mg:.52,hp:430,atk:22,df:6,gold:60,sc:.86,hh:440,cw:520,ch:560,bx:170,res:.5,lull:14,y:492,x:1010,
+harigane:{k:'harigane',n:'調律師 ハリガネ',boss:1,mg:.52,hp:430,atk:22,df:6,gold:60,sc:.86,hh:440,cw:520,ch:560,bx:170,res:.5,lull:14,y:499,x:1010,
  look:f=>`調律師 ハリガネ。 音の くるいが ゆるせない。\n世界じゅうの 弦を 張りつめすぎて {gもう だれも 弾けない}。 …彼の 音に 耳を すませてみよう。`,
  flav:f=>f.mood>65?'ハリガネの 音叉が かすかに ふるえている。 …泣いているようにも 聞こえる。':['部屋じゅうの 弦が きりきり と 鳴っている。','ハリガネは 片めがねを ふいている。 …もう 5回目だ。','「半音。 いや 半音の 半音。 くるっている」'][(f.st.q=(f.st.q||0)+1)%3],lr:['ハリガネは 音叉を 耳に あてたまま じっと している。'],
  say:f=>f.mood>65?['…その 音は。 どこで。']:f.hp<f.mx*.4?['やめろ！ 弦が 切れる！']:['くるいは 罪だ','もっと 張れ。もっとだ','君の 足音、442ヘルツ。不快だ','完璧な 静寂こそ 調和！'],stay:1,bye:'ハリガネは 音叉を そっと 下ろした。',die:'張りつめていた 弦が、 いっせいに 切れた。',
