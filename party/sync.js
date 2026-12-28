@@ -28,7 +28,7 @@ burst=mute(burst);floatText=mute(floatText);updateFx=out(updateFx);tone=mute(ton
 for(const k of['sfx','charVoice','paPlay','paDuck'])if(typeof window[k]==='function')window[k]=mute(window[k]);
 // ---- 1刻み。await の つづきまで 同じ 刻みの 中で すませる
 const flush=async()=>{for(let i=0;i<160;i++)await null};
-SY.step=async feed=>{SY.sim=1;try{Input.feed(feed);{const u=G.tmenu;if(u&&u.p.dev){const f=feed[+u.p.dev[1]],k=f&&f[3];if(k){if(k===20)u.tapB=true;else{if(k>=10)u.isel=Math.min(k-10,Math.max(0,u.p.items.length-1));else u.sel=Math.min(2,k-1);u.tapA=true}}}}const dt0=1/60;let dt=dt0;NOW+=dt;Input.poll(dt);
+SY.step=async feed=>{SY.sim=1;try{Input.feed(feed);if(scene===SETUP&&MGPICK.open){const h=SETUP.slots.find(s=>s),f=h&&feed[+h.dev[1]];MGPICK.tap=f&&f[3]>=100?f[3]:0}{const u=G.tmenu;if(u&&u.p.dev){const f=feed[+u.p.dev[1]],k=f&&f[3];if(k&&k<=20){if(k===20)u.tapB=true;else{if(k>=10)u.isel=Math.min(k-10,Math.max(0,u.p.items.length-1));else u.sel=Math.min(2,k-1);u.tapA=true}}}}const dt0=1/60;let dt=dt0;NOW+=dt;Input.poll(dt);
   FFON=isFF();const n=FFON?3:1;if(scene===BOARDSCENE&&window.comRate){talkTick(dt);if(!FFON)dt=Math.min(.09,dt*comRate())}
   for(let k=0;k<n;k++){if(k>0)Input.clearEdges();tickAsync(dt);scene.update(dt);updateUI(dt);updateFx(dt)}
   FADE+=clamp(FADET-FADE,-FADES*dt,FADES*dt);if(!SY.quiet)BGM.tick();Input.end()}catch(e){console.error(e)}
@@ -50,12 +50,12 @@ const m0h=(f=>()=>{const o=SY.on;SY.on=false;const r=f().slice(-80);SY.on=o;retu
 SY.snapTurn=()=>{for(const p of G.players){if(p.gone){p.human=false;p.dev=null}if(p.back){p.human=true;p.dev='n'+p.i}}
  return{k:'turn',v:1,board:BD.id,turn:G.turn,maxTurns:G.maxTurns,order:G.order.slice(),starNode:G.starNode,coinMul:G.coinMul,hapToChance:G.hapToChance,lastMG:G.lastMG,lastForm:G.lastForm||null,flip:G.flip,night:G.night,starPrice:G.starPrice,traps:{...G.traps},mgRule:G.mgRule|0,cpuLv:G.cpuLv,tempo:G.tempo,bonus:G.bonus,lead:PREV_LEAD,
   players:G.players.map(p=>({ci:p.ci,human:p.human,dev:p.dev,coins:p.coins,stars:p.stars,items:p.items.slice(),node:p.node,color:p.color,mgCoins:p.mgCoins,maxCoins:p.maxCoins,haps:p.haps,mgw:p.mgw|0,mgp:p.mgp|0,curse:!!p.curse}))}};
-SY.snapSetup=()=>({k:'setup',slots:SETUP.slots.map(s=>s&&{...s,ready:false}),row:SETUP.row,opt:{...SETUP.opt},mode:SETUP.mode,fo:{...SETUP.fo},wins:SETUP.wins.slice()});
+SY.snapSetup=()=>({k:'setup',slots:SETUP.slots.map(s=>s&&{...s,ready:SETUP.mode==='free'&&s.ready/* ミニゲームの あとは 一覧へ もどる */}),row:SETUP.row,opt:{...SETUP.opt},mode:SETUP.mode,fo:{...SETUP.fo},wins:SETUP.wins.slice()});
 const wrap=s=>Object.assign(s,{now:NOW,rs:SY.rs,n:SY.n,con:SY.con.slice(),bs:{...SY.bs},hist:SY.hist.slice(),inp:st(),cam:[cam.x,cam.y,cam.z],chist:(CUP.hist||[]).slice()});
 // 区切りを あてはめる。もとから いた人も、送られてきた人も、必ず ここを 通る（だから ずれない）
 SY.apply=b=>{b=clone(b);SY.base=b;NOW=b.now;SY.rs=b.rs;SY.n=b.n;SY.con=b.con;SY.hist=b.hist;SY.bs=b.bs||{};CUP.hist=b.chist;paused=false;SY.go=0;
  G.tmenu=null;G.starFly=null;G.starGet=null;G.aim=null;SETUP.warn=0;MGPICK.open=false;V3.last=NOW;
- if(b.k==='setup'){resetAsync();DLG=null;Object.assign(G,{overlay:null,dice:null,banners:[],orderUI:null,customUI:null,junc:null,villain:false,mapView:false,stepsLeft:0,cur:-1,talk:-1,turn:0});FX.parts=[];FX.floats=[];SETUP.slots=b.slots;SETUP.row=b.row;SETUP.opt=b.opt;SETUP.mode=b.mode;SETUP.fo=b.fo;SETUP.wins=b.wins;SETUP.t=.31;G.players=[];
+ if(b.k==='setup'){resetAsync();DLG=null;Object.assign(G,{overlay:null,dice:null,banners:[],orderUI:null,customUI:null,junc:null,villain:false,mapView:false,stepsLeft:0,cur:-1,talk:-1,turn:0});FX.parts=[];FX.floats=[];SETUP.slots=b.slots;SETUP.row=b.row;SETUP.opt=b.opt;SETUP.mode=b.mode;SETUP.fo=b.fo;SETUP.wins=b.wins;SETUP.t=.31;SETUP.fo.s=0;SETUP.wt=1;G.players=[];
   for(let i=0;i<4;i++)seat(i,SY.con[i]);scene=SETUP;SAVE_INFO=null;FADE=0;FADET=0;BGM.play('board')}
  else{SY.quick=1;PREV_LEAD=b.lead;resumeGame(b);G.lastForm=b.lastForm;for(const p of G.players)p.tk={st:p.stars,h:0,s:0};FADE=0;FADET=0;cam.x=b.cam[0];cam.y=b.cam[1];cam.z=b.cam[2]}
  Input.load(b.inp)};

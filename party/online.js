@@ -7,7 +7,7 @@ const now=()=>performance.now(),Z=Object.freeze([0,0,0])/* 共通の「何も �
 const ON=window.ON={on:0,host:0,seat:0,seats:[null,null,null,null],K:0,log:[],stat:{mis:0,gap:0,fix:0},map:null,why:''};
 const board=async id=>{if(window.G3&&G3.ok){await G3.chars().catch(()=>{});await G3.board(id).catch(()=>{})}};
 const mine=()=>G.players.find(p=>p.dev===window.NETME)||null;
-const okFeed=f=>Array.isArray(f)&&Number.isInteger(f[0])&&f[0]>=0&&f[0]<4096&&Math.abs(f[1])<=100&&Math.abs(f[2])<=100?[f[0],f[1]|0,f[2]|0,...(f[3]>0&&f[3]<=20?[f[3]|0]:[])]:Z;
+const okFeed=f=>Array.isArray(f)&&Number.isInteger(f[0])&&f[0]>=0&&f[0]<4096&&Math.abs(f[1])<=100&&Math.abs(f[2])<=100?[f[0],f[1]|0,f[2]|0,...(f[3]>0&&f[3]<=255?[f[3]|0]:[])]:Z;
 // ---- 通信の うけとり
 const net=new Net({join:(pid,name)=>hostJoin(pid,name),left:(pid,why)=>hostLeft(pid,why),end:why=>finish(why||'部屋が 閉じました'),msg:(pid,m)=>{try{ON.host?hostMsg(pid,m):guestMsg(m)}catch(e){console.warn(e)}}});ON.net=net;
 const voice=ON.voice=new Voice({sig:(id,d)=>net.send(ON.host?id:null,['v',ON.me,id,d]),me:()=>ON.me,where:id=>{const i=ON.seats.findIndex(s=>s&&s.id===id),p=i>=0&&G.players.find(p=>p.dev==='n'+i);return p&&window.uiSpot?uiSpot(p):null},ear:()=>{const p=mine();return p&&window.uiSpot?uiSpot(p):null}});
@@ -158,10 +158,10 @@ function menu(){CARD=true;card.hidden=false;const v=(()=>{try{return+(localStora
 async function copy(){const u=link();try{if(navigator.share&&COARSE)await navigator.share({title:'コロコロ島パーティ',text:'いっしょに あそぼう！ へやの番号 '+net.code,url:u});else{await navigator.clipboard.writeText(u);toast('リンクを コピーしました。友だちに 送ってください')}}catch(e){if(e&&e.name==='AbortError')return;prompt('この リンクを 友だちに 送ってください',u)}try{cv.focus()}catch(e){}}
 $('.cp',bar).onclick=copy;$('.mn',bar).onclick=menu;$('.mp',bar).onclick=()=>{ON.toggleMap();try{cv.focus()}catch(e){}};$('.mc',bar).onclick=async()=>{await voice.use();if(voice.st)toast(voice.st);ui();try{cv.focus()}catch(e){}};
 $('.md',bar).onclick=()=>{const i=MODES.findIndex(m=>m[0]===SETUP.mode);evq.push(['m',MODES[(i+1)%3][0]]);sfx('ok');try{cv.focus()}catch(e){}};
-let hud='';function chrome(){const S=scene===SETUP;const key=[S,scene===BOARDSCENE,SETUP.mode,voice.live,ON.canMap(),!!ON.map,innerWidth,innerHeight,SC].join();if(key!==hud){hud=key;ui()}}
+let hud='';function chrome(){const S=scene===SETUP;const key=[S,S&&MGPICK.open,scene===BOARDSCENE,SETUP.mode,voice.live,ON.canMap(),!!ON.map,innerWidth,innerHeight,SC].join();if(key!==hud){hud=key;ui()}}
 function ui(){bar.hidden=!ON.on;if(!ON.on)return;const S=scene===SETUP;bar.classList.toggle('pl',!S);$('.cd',bar).textContent=net.code;$('.md',bar).hidden=!ON.host;$('.md',bar).textContent='あそび：'+(MODES.find(m=>m[0]===SETUP.mode)||MODES[0])[1]+' ▶';$('.mc',bar).classList.toggle('on',voice.live);$('.mc',bar).textContent=voice.live?'マイク 入':'マイク 切';$('.mp',bar).hidden=!(ON.canMap()||ON.map);$('.mp',bar).textContent=ON.map?'もどる':'マップ';
  // 置き場所：横に すきまが あれば 左の ふち、上に あれば 画面の上、なければ 画面の中（札と「ターン」の あいだ）。大きさは 画面に あわせる
- const r=cv.getBoundingClientRect(),u=r.width/1280,z=bar.style,mgIs=scene!==BOARDSCENE;z.transform='none';z.right='auto';if(S&&r.top<44){z.flexDirection='row';z.top=r.top+18*u+'px';z.left=r.left+(r.left>80?160:190)*u+'px';z.setProperty('--b',Math.max(10.5,16*u)+'px')}
+ const r=cv.getBoundingClientRect(),u=r.width/1280,z=bar.style,mgIs=scene!==BOARDSCENE;z.transform='none';z.right='auto';if(S&&r.top<44){z.flexDirection='row';z.top=r.top+(MGPICK.open?10:18)*u+'px';z.left=r.left+(MGPICK.open?36:r.left>80?160:190)*u+'px';z.setProperty('--b',Math.max(10.5,16*u)+'px')}
  else if(!S&&r.left>=78){z.flexDirection='column';z.alignItems='stretch';z.left='6px';z.top=Math.max(8,r.top)+'px';z.setProperty('--b','12px')}
  else if(r.top>=44){z.flexDirection='row';z.alignItems='center';z.left=r.left+6+'px';z.top=r.top-44+'px';z.setProperty('--b',innerWidth<500?'12px':'14px')}
  else{z.flexDirection='column';z.alignItems='flex-start';z.left=r.left+(mgIs?18:262)*u+'px';z.top=r.top+(mgIs?72:14)*u+'px';z.setProperty('--b',Math.max(11,15*u)+'px')}}

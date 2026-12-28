@@ -50,7 +50,7 @@ canvas:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <script src="netdb.js"></script>
 <script src="party/voice.js?v=5"></script>
 <script src="netplay.js?v=3" data-game="party" data-fps="30" data-canvas="#gl,#cv"></script>
-<script src="party/g3d.js?v=19"></script>
+<script src="party/g3d.js?v=20"></script>
 <script>
 'use strict';
 /* ================= 基本 ================= */
@@ -96,7 +96,7 @@ const CHARS=[
  {id:'mouse',name:'チュチュ',col:'#9aa2b8',dark:'#677087',belly:'#eef0f6'},
  {id:'panda',name:'パンパン',col:'#4a4a5c',dark:'#2c2c38',belly:'#ffffff'},
  {id:'seal',name:'ゴマリ',col:'#74c3e3',dark:'#3f8fb3',belly:'#e6f6fc'},
- {id:'hedge',name:'ハリー',col:'#a0673f',dark:'#6d4127',belly:'#f7dcb6'},
+ {id:'hedge',name:'ハリー',col:'#d5304a',dark:'#8f1c34',belly:'#ffd3ad'},
  {id:'dragon',name:'リュウタ',col:'#2fb8a8',dark:'#17766d',belly:'#ffe9a8'},
  {id:'otter',name:'ラッコ',col:'#9a6a4a',dark:'#65422c',belly:'#f3dcc0'},
  {id:'owl',name:'ホロロ',col:'#6d7fd0',dark:'#43529a',belly:'#fff4e2'},
@@ -299,6 +299,7 @@ const COARSE=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches);
 cv.addEventListener('pointerdown',e=>{try{cv.focus()}catch(_){}initAudio();
  if(typeof paused!=='undefined'&&paused){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;for(let i=0;i<3;i++){const yy=H/2-20+i*60;if(Math.abs(x-W/2)<170&&Math.abs(y-yy)<26){pauseSel=i;sfx('ok');if(i===0)paused=false;else if(i===2)location.href=(window.NetDB?NetDB.hub.home():'index.html');else{paused=false;goTitle()}return}}return}
  // 自分の番メニューは 項目を 直接 タップで えらべる（マウスでも）
+ if(MGPICK.down(e))return;
  const u=G.tmenu;if(u&&u.rects){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;const hit=u.rects.find(q=>x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h);
   if(hit&&SY.on){SY.tap=u.p.dev===window.NETME?hit.k==='back'?20:(hit.k==='sub'?10:1)+hit.j:0;return}
   if(hit){if(hit.k==='sub'){u.isel=hit.j}else if(hit.k==='back'){u.tapB=true}else{u.sel=hit.j}u.tapA=hit.k!=='back';return}}
@@ -3077,8 +3078,10 @@ function teamsFor(mode,t){if(mode==='ffa')return{mode,groups:[[0],[1],[2],[3]],p
 const THUMB={map:{},q:[],cv:null,
  get(key){const t=this.map[key];if(t)return t;if(!this.q.includes(key))this.q.push(key);return null},
  // 1フレームに1つだけ作る（重くならないように）
- tick(){if(this.q.length&&window.mgReady&&!mgReady())return;const key=this.q.shift();if(!key||this.map[key])return;this.map[key]=this.make(key)},
- make(key){const tc=document.createElement('canvas');tc.width=384;tc.height=216;const tx=tc.getContext('2d');
+ // 絵に 使う 背景と キャラが 読めてから 撮る（前は 待たずに 撮って、昔の 平らな 背景の まま のこる ことが あった）
+ ok(key){if(!window.G3||!G3.ok||!window.mgImg)return true;this.t0=this.t0||performance.now();if(performance.now()-this.t0>25000)return true;const n=UI_MB[key];if(n){mgImg(n);const I=MG_I[n];if(!(I.ok||I.bad))return false}return mgReady()&&[0,1,2,3].every(i=>G3.ready(CHARS[i].id))},
+ tick(){const i=this.q.findIndex(k=>this.map[k]||this.ok(k));if(i<0)return;const key=this.q.splice(i,1)[0];if(!this.map[key])this.map[key]=this.make(key)},
+ make(key){const tc=document.createElement('canvas');tc.width=512;tc.height=288;const tx=tc.getContext('2d');
   if(!this.cv){this.cv=document.createElement('canvas');this.cv.width=W;this.cv.height=H}const c=this.cv.getContext('2d');
   const sv={pl:G.players,lv:G.cpuLv,sfx,fp:FX.parts.length,ff:FX.floats.length};
   try{G.players=[0,1,2,3].map(i=>({i,ci:i,human:false,dev:null,coins:10,dc:10,stars:0,items:[],node:0,color:'blue',mgCoins:0,maxCoins:10,haps:0,alpha:1,face:1}));G.cpuLv=1;sfx=()=>{};
@@ -3092,43 +3095,46 @@ function drawThumb(c,key,x,y,w,h,o={}){const t=THUMB.get(key);c.save();rr(c,x,y,
  rr(c,x,y,w,h,o.r??10);c.lineWidth=o.lw||3;c.strokeStyle=o.col||C.ink;c.stroke()}
 function hp0(S){const h=S.slots.find(s=>s);return h?aLabel(h.dev):'A'}
 const MODE_TAG={ffa:'4人',  '2v2':'2vs2','1v3':'1vs3','1v1':'1vs1'};
-// ミニゲーム一覧（原作の「ミニゲームであそぶ」のように絵で選ぶ）
-const MGPICK={open:false,i:0,scroll:0,t:0,COLS:4,
- show(i){this.open=true;this.i=i;this.t=0;const r=Math.floor(i/this.COLS);this.scroll=Math.max(0,r-1);MG_ORDER.forEach(k=>THUMB.get(k))},
- update(id,dt){this.t+=dt;const n=MG_ORDER.length,C4=this.COLS;let i=this.i;
-  if(Input.rep(id,'left'))i=(i+n-1)%n;if(Input.rep(id,'right'))i=(i+1)%n;if(Input.rep(id,'up'))i=i-C4<0?i:i-C4;if(Input.rep(id,'down'))i=Math.min(n-1,i+C4);
-  if(i!==this.i){this.i=i;sfx('blip')}const r=Math.floor(this.i/C4);if(r<this.scroll)this.scroll=r;if(r>this.scroll+3)this.scroll=r-3;
-  if(this.t>.15&&Input.pressed(id,'a')){SETUP.fo.g=this.i;SETUP.fo.m=0;SETUP.fo.t=0;this.open=false;sfx('ok');return true}
-  if(Input.pressed(id,'b')){this.open=false;sfx('back');return true}return false},
- draw(c,dev){c.fillStyle='rgba(30,18,50,.55)';c.fillRect(0,0,W,H);
-  rr(c,24,20,W-48,H-40,24);c.fillStyle=C.paper;c.fill();c.lineWidth=5;c.strokeStyle=C.ink;c.stroke();
-  {const R0=mgRecAll(),played=MG_ORDER.filter(k=>R0[k]).length,won=MG_ORDER.filter(k=>R0[k]&&R0[k].w>0).length;txt(c,`ミニゲームを えらぶ（${MG_ORDER.length}こ）`,52,52,{s:26,a:'left',f:FD,w:400,col:C.red});txt(c,`ずかん：あそんだ ${played} / ${MG_ORDER.length}　勝った ${won}`,W-60,52,{s:18,a:'right',col:'#6d6280'})}
-  const C4=this.COLS,cw=180,chh=138,gx=48,gy=82,tw=166,th=94;
-  c.save();c.beginPath();c.rect(36,gy-6,C4*cw+20,4*chh+8);c.clip();
-  const REC=mgRecAll();
-  MG_ORDER.forEach((k,j)=>{const r=Math.floor(j/C4)-this.scroll;if(r<0||r>3)return;const x=gx+(j%C4)*cw,y=gy+r*chh;const sel=j===this.i;
-   if(sel){rr(c,x-6,y-6,tw+12,th+42,14);c.fillStyle=C.gold;c.fill()}
-   drawThumb(c,k,x,y,tw,th,{col:sel?C.red:C.ink,lw:sel?4:3});{const r=REC[k];if(!r){rr(c,x+tw-44,y+4,40,20,10);c.fillStyle=C.red;c.fill();txt(c,'NEW',x+tw-24,y+14,{s:12,f:FD,w:400,col:'#fff'})}else if(r.w>0){circ(c,x+tw-14,y+14,11);c.fillStyle=C.gold;c.fill();c.lineWidth=2;c.strokeStyle=C.ink;c.stroke();drawStar(c,x+tw-14,y+14,6,0,'#fff',1)}}const nm=MGS[k].name;txt(c,nm,x+tw/2,y+th+17,{s:nm.length>8?13:15,col:C.ink})});
-  c.restore();
-  const rows=Math.ceil(MG_ORDER.length/C4);if(rows>4){const bh=4*chh,sh=bh*4/rows,sy=gy+(bh-sh)*this.scroll/(rows-4);rr(c,gx+C4*cw-2,gy,8,bh,4);c.fillStyle='#e6d8bd';c.fill();rr(c,gx+C4*cw-2,sy,8,sh,4);c.fillStyle=C.ink;c.fill()}
-  const k=MG_ORDER[this.i],d=MGS[k],px=800,pw=W-48-px+16;
-  drawThumb(c,k,px,72,pw-16,(pw-16)*9/16,{r:14,lw:4});let y=72+(pw-16)*9/16+34;
-  txt(c,d.name,px,y,{s:d.name.length>8?28:32,a:'left',f:FD,w:400,col:C.red,st:C.ink,sw:0});{const r=mgRecAll()[k];txt(c,r?`あそんだ ${r.p}回・勝ち ${r.w}回${r.b!=null?'・さいこう '+r.b:''}`:'まだ あそんでいない（NEW）',px,y+26,{s:14,a:'left',col:'#6d6280'})}y+=52;
-  let bx=px;for(const m of d.modes){const s=MODE_TAG[m];c.font=`800 15px ${FB}`;const bw=c.measureText(s).width+20;rr(c,bx,y-13,bw,26,13);c.fillStyle=m==='ffa'?C.blue:m==='2v2'?C.green:m==='1v3'?C.purple:C.orange;c.fill();txt(c,s,bx+bw/2,y,{s:15,col:'#fff'});bx+=bw+8}y+=30;
-  c.font=`800 17px ${FB}`;wrap(c,d.desc(d.modes[0]),pw-24).slice(0,5).forEach((l,i)=>txt(c,l,px,y+i*24,{s:17,a:'left'}));y+=5*24+4;
-  rr(c,px,y,pw-16,H-40-y-4,12);c.fillStyle='#fff0c6';c.fill();c.font=`800 15px ${FB}`;wrap(c,d.ctl,pw-40).slice(0,3).forEach((l,i)=>txt(c,l,px+12,y+18+i*21,{s:15,a:'left',col:'#6a4a10'}));
-  txt(c,`十字 / スティック：えらぶ　${aLabel(dev)}：けってい　${bLabel(dev)}：もどる`,W/2,H-34,{s:17,col:'#6d6280'})}};
-const SETUP={slots:[null,null,null,null],row:0,opt:loadOpt(),t:0,mode:'party',fo:{g:0,m:0,t:0,n:0,v:1},wins:[0,0,0,0],
- reset(mode){MGPICK.open=false;this.slots=[null,null,null,null];this.row=0;this.t=0;this.mode=mode||'party';this.wins=[0,0,0,0]},
+// ミニゲーム一覧：キャラを きめた あとの 画面（絵は party/scr.js）。えらんだ ようすは 全部 SETUP.fo に 入れる（オンラインで そろえるため）
+//  fo.k＝しぼりこみ  fo.c＝何番目  fo.f＝1なら 上の しぼりこみに いる  fo.s＝1なら 確かめの 札
+const MGTABS=[['ぜんぶ',null],['4人で','ffa'],['2 vs 2','2v2'],['1 vs 3','1v3'],['1 vs 1','1v1']];
+const MGPICK={open:false,COLS:6,rects:[],tap:0,
+ list(k=SETUP.fo.k){const m=MGTABS[k][1];return m?MG_ORDER.filter(q=>MGS[q].modes.includes(m)):MG_ORDER},
+ tab(k){const o=SETUP.fo,key=this.list()[o.c];o.k=(k+MGTABS.length)%MGTABS.length;o.c=Math.max(0,this.list().indexOf(key));sfx('blip')},
+ choose(){const o=SETUP.fo,key=this.list()[o.c],m=MGTABS[o.k][1];o.g=MG_ORDER.indexOf(key);o.m=m?MGS[key].modes.indexOf(m):0;o.t=0;o.s=1;SETUP.row=SETUP.rows().length-1;sfx('ok')},
+ back(){for(const s of SETUP.slots)if(s)s.ready=false;SETUP.wt=0;this.open=false;sfx('back')},
+ update(host){const o=SETUP.fo,S=SETUP.slots[host],alt=S.dev==='kb1'?'kb2':S.dev==='kb2'?'kb1':null,ids=alt&&!SETUP.slots.some(s=>s&&s.dev===alt)?[S.dev,alt]:[S.dev];
+  const P=b=>ids.some(d=>Input.pressed(d,b)),R=b=>ids.some(d=>Input.rep(d,b));const tp=this.tap;this.tap=0;
+  if(o.s){const rows=SETUP.rows(),n=rows.length;if(R('up')){SETUP.row=(SETUP.row+n-1)%n;sfx('blip')}if(R('down')){SETUP.row=(SETUP.row+1)%n;sfx('blip')}if(R('left'))SETUP.change(-1);if(R('right'))SETUP.change(1);
+   if(P('b')||tp===190){o.s=0;sfx('back');return}if(tp>=170&&tp<170+n){SETUP.row=tp-170;if(tp-170<n-1){SETUP.change(1);return}}if(P('a')||tp===169+n){if(SETUP.row===n-1){sfx('ok');o.s=0;startFree()}else SETUP.change(1)}return}
+  const L=this.list(),n=L.length,C=this.COLS;if(P('b')||tp===190){this.back();return}
+  if(tp>=160&&tp<160+MGTABS.length){this.tab(tp-160);return}if(tp>=100&&tp<100+n){o.f=0;o.c=tp-100;this.choose();return}
+  if(o.f){if(R('left'))this.tab(o.k-1);if(R('right'))this.tab(o.k+1);if(R('down')||P('a')){o.f=0;sfx('blip')}return}
+  let i=o.c;if(R('left'))i=(i+n-1)%n;if(R('right'))i=(i+1)%n;if(R('up')||tp===201){if(i>=C)i-=C;else if(!tp){o.f=1;sfx('blip');return}}if(R('down')||tp===202){if(Math.floor(i/C)<Math.floor((n-1)/C))i=Math.min(n-1,i+C)}
+  if(i!==o.c){o.c=i;sfx('blip')}if(P('a'))this.choose()},
+ // 指・マウス：おした所を 番号で わたす（オンラインでも 同じ 道を 通る）
+ at(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]},
+ send(k){const h=SETUP.slots.find(s=>s);if(!h)return;if(SY.on){if(h.dev===window.NETME)SY.tap=k}else this.tap=k}};
+{let d=null;const on=()=>scene===SETUP&&MGPICK.open&&!paused;
+ MGPICK.down=e=>{if(!on())return false;const[x,y]=MGPICK.at(e);d={x,y,m:0};return true};
+ addEventListener('pointermove',e=>{if(!d||!on()||SETUP.fo.s)return;const[,y]=MGPICK.at(e);if(Math.abs(y-d.y)>64){MGPICK.send(y<d.y?202:201);d.y=y;d.m=1}});
+ addEventListener('pointerup',e=>{const q=d;d=null;if(!q||q.m||!on())return;const[x,y]=MGPICK.at(e),h=MGPICK.rects.find(r=>x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3]);if(h)MGPICK.send(h[4])});addEventListener('pointercancel',()=>{d=null});
+ let wt=0;cv.addEventListener('wheel',e=>{if(!on()||SETUP.fo.s)return;e.preventDefault();const t=performance.now();if(t-wt>90&&Math.abs(e.deltaY)>3){wt=t;MGPICK.send(e.deltaY>0?202:201)}},{passive:false})}
+const SETUP={slots:[null,null,null,null],row:0,opt:loadOpt(),t:0,mode:'party',fo:{g:0,m:0,t:0,n:0,v:1,k:0,c:0,f:0,s:0},wt:0,wins:[0,0,0,0],
+ reset(mode){MGPICK.open=false;this.wt=0;this.fo.s=0;this.fo.f=0;this.slots=[null,null,null,null];this.row=0;this.t=0;this.mode=mode||'party';this.wins=[0,0,0,0]},
  taken(ex){return this.slots.filter((s,i)=>s&&i!==ex).map(s=>s.ci)},
  rows(){const o=this.opt;if(this.mode==='cup')return[['先に かつ数',['3勝','5勝','7勝'][this.fo.n%3],()=>3,'n'],['ミニゲームの かたち',['バトルロイヤルだけ','いろいろ（チーム戦も）'][this.fo.v%2],()=>2,'v'],['COMのつよさ',['よわい','ふつう','つよい'][o.lv],()=>3,'lv'],['決定ボタン（コントローラー）',['じどう','下のボタン（Xbox式）','右のボタン（Switch式）'][o.swap],()=>3,'swap'],['大会スタート！','',null,null]];
   if(this.mode==='surv')return[['ルール','負けるまで つづく！ COMは だんだん 強くなる',null,null],['さいこう記録',survBest()+' れんしょう',null,null],['決定ボタン（コントローラー）',['じどう','下のボタン（Xbox式）','右のボタン（Switch式）'][o.swap],()=>3,'swap'],['サバイバル スタート！','',null,null]];
   if(this.mode==='free'){const key=MG_ORDER[this.fo.g%MG_ORDER.length],ms=MGS[key].modes,m=ms[this.fo.m%ms.length],to=teamOpts(m);
-   return[['ミニゲーム',MGS[key].name,()=>MG_ORDER.length,'g'],['かたち',MODE_NAME[m],()=>ms.length,'m'],['チーム',to[this.fo.t%to.length],()=>to.length,'t'],['COMのつよさ',['よわい','ふつう','つよい'][o.lv],()=>3,'lv'],['決定ボタン（コントローラー）',['じどう','下のボタン（Xbox式）','右のボタン（Switch式）'][o.swap],()=>3,'swap'],['あそぶ！','',null,null]]}
+   return[['かたち',MODE_NAME[m],()=>ms.length,'m'],['チーム',to[this.fo.t%to.length],()=>to.length,'t'],['COMのつよさ',['よわい','ふつう','つよい'][o.lv],()=>3,'lv'],['決定ボタン（コントローラー）',['じどう','下のボタン（Xbox式）','右のボタン（Switch式）'][o.swap],()=>3,'swap'],['あそぶ！','',null,null]].filter(r=>!r[2]||r[2]()>1)}
   return[['ボード',BOARDS[o.board%BOARDS.length].name,()=>BOARDS.length,'board'],['ターン数',TURN_OPTS[o.tn]+(TURN_OPTS[o.tn]===5?'（おためし）':''),()=>TURN_OPTS.length,'tn'],['COMのつよさ',['よわい','ふつう','つよい'][o.lv],()=>3,'lv'],['COMのテンポ',['ふつう','はやい'][o.tempo],()=>2,'tempo'],['ボーナススター',['あり','なし'][o.bonus],()=>2,'bonus'],
    ['ミニゲームの きめかた',['おすすめ（マスの色で きまる）','バトルロイヤル多め','ランダム'][o.mgrule],()=>3,'mgrule'],['決定ボタン（コントローラー）',['じどう','下のボタン（Xbox式）','右のボタン（Switch式）'][o.swap],()=>3,'swap'],['ゲームスタート！','',null,null]]},
  change(d){const r=this.rows()[this.row];if(!r||!r[2])return;const lim=r[2](),key=r[3];if(['g','m','t','n','v'].includes(key)){this.fo[key]=(this.fo[key]+d+lim*10)%lim;if(key==='g'){this.fo.m=0;this.fo.t=0}if(key==='m')this.fo.t=0}else{this.opt[key]=(this.opt[key]+d+lim*10)%lim;if(!SY.on)SWAP=this.opt.swap;saveOpt(this.opt)}sfx('blip')},
- update(dt){this.t+=dt;this.warn=Math.max(0,(this.warn||0)-dt);const sl=this.slots;const host=sl.findIndex(s=>s);const allReady=host>=0&&sl.every(s=>!s||s.ready);const rows=this.rows();if(!allReady)MGPICK.open=false;
+ update(dt){this.t+=dt;this.warn=Math.max(0,(this.warn||0)-dt);const sl=this.slots;const host=sl.findIndex(s=>s);const allReady=host>=0&&sl.every(s=>!s||s.ready);const rows=this.rows();this.wt=allReady?this.wt+dt:0;MGPICK.open=this.mode==='free'&&allReady&&this.wt>.5;if(!MGPICK.open){this.fo.s=0;MGPICK.tap=0}
+  if(MGPICK.open){for(const id of Input.IDS){if(!Input.connected(id)||id==='touch'&&!COARSE)continue;if(this.t>.3&&Input.pressed(id,'start')){sfx('back');MGPICK.open=false;scene=TITLE;return}
+    if(id[0]==='g'&&!sl.some(s=>s&&s.dev===id)&&Input.pressed(id,'a')&&sl.includes(null))MGPICK.join=id}
+   if(!MGPICK.join){if(this.t>.15)MGPICK.update(host);return}}/* 一覧の あいだに コントローラーで A＝その人だけ キャラえらびへ（下で さんかする） */
+  MGPICK.join=null;
   for(const id of Input.IDS){if(!Input.connected(id))continue;if(id==='touch'&&!COARSE)continue;const si=sl.findIndex(s=>s&&s.dev===id);
    if(si<0&&this.t>.3&&Input.pressed(id,'start')){sfx('back');MGPICK.open=false;scene=TITLE;return}
    if(si<0){if(this.t>.3&&Input.pressed(id,'a')){const f=sl.indexOf(null);if(f>=0){let ci=0;while(this.taken(f).includes(ci))ci++;sl[f]={dev:id,ci,ready:false};sfx('ok')}}
@@ -3137,10 +3143,10 @@ const SETUP={slots:[null,null,null,null],row:0,opt:loadOpt(),t:0,mode:'party',fo
    const s=sl[si];
    if(!s.ready){const tk=this.taken(si);const cyc=d=>{const N=CHARS.length;let c0=s.ci;for(let k=0;k<N;k++){c0=(c0+d+N)%N;if(!tk.includes(c0))break}s.ci=c0;charVoice(c0)};
     if(Input.rep(id,'left'))cyc(-1);if(Input.rep(id,'right'))cyc(1);if(Input.pressed(id,'a')){s.ready=true;sfx('ok');if(sl.every(s=>!s||s.ready))this.row=rows.length-1/* そのまま 決定で 始められる */}else if(Input.pressed(id,'b')&&!SY.on){sl[si]=null;sfx('back')}}
-   else if(si===host&&allReady&&MGPICK.open){MGPICK.update(id,dt);return}
+   else if(this.mode==='free'){if(Input.pressed(id,'b')){s.ready=false;sfx('back')}}
    else if(si===host&&allReady){const n=rows.length;if(Input.rep(id,'up')){this.row=(this.row+n-1)%n;sfx('blip')}if(Input.rep(id,'down')){this.row=(this.row+1)%n;sfx('blip')}
     if(Input.rep(id,'left'))this.change(-1);if(Input.rep(id,'right'))this.change(1);
-    if(Input.pressed(id,'a')){if(this.row===n-1){if(this.mode==='surv'&&this.slots.filter(s=>s).length!==1){sfx('beep');this.warn=2;return}sfx('ok');if(this.mode==='free')startFree();else if(this.mode==='cup')startCup();else if(this.mode==='surv')startSurv();else startGame();return}if(rows[this.row][3]==='g'){MGPICK.show(this.fo.g%MG_ORDER.length);sfx('ok');return}this.change(1)}if(Input.pressed(id,'b')){s.ready=false;sfx('back')}}
+    if(Input.pressed(id,'a')){if(this.row===n-1){if(this.mode==='surv'&&this.slots.filter(s=>s).length!==1){sfx('beep');this.warn=2;return}sfx('ok');if(this.mode==='cup')startCup();else if(this.mode==='surv')startSurv();else startGame();return}this.change(1)}if(Input.pressed(id,'b')){s.ready=false;sfx('back')}}
    else if(Input.pressed(id,'b')){s.ready=false;sfx('back')}}},
  draw(c){const MGM=this.mode==='free'||this.mode==='cup'||this.mode==='surv';mgBG(c,MGM?'#ffd28a':'#7fd0f2',MGM?'#f2994a':'#3b98cf');c.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<30;i++){const x=((i*173+NOW*30)%(W+200))-100,y=(i*89)%H;circ(c,x,y,20+(i%4)*8);c.fill()}
   txt(c,({free:'ミニゲーム あそび　',cup:'ミニゲーム大会　',surv:'サバイバル（1人用）　'}[this.mode]||'パーティ　')+(this.mode==='surv'?(this.warn>0?'サバイバルは 1人で あそぶよ！':'A / Space / Enter で さんか（1人）'):'あそぶ人は A / Space / Enter で さんか'),W/2,44,{s:28,f:FD,w:400,col:'#fff',st:C.ink,sw:8});
@@ -3165,7 +3171,7 @@ const SETUP={slots:[null,null,null,null],row:0,opt:loadOpt(),t:0,mode:'party',fo
   rows.forEach((r,k)=>{const yy=py+9+rh*k+rh/2;const sel=allReady&&k===this.row,last=k===n-1;if(sel){rr(c,px+16,yy-rh/2+2,pw-32,rh-4,12);c.fillStyle=last?C.gold:'#ffe7a1';c.fill()}
    if(last)txt(c,r[0],px+pw/2,yy,{s:24,f:FD,w:400,col:C.red});else{txt(c,r[0],px+50,yy,{s:21,a:'left'});txt(c,r[2]?'◀  '+r[1]+'  ▶':r[1],px+pw-60,yy,{s:r[2]?21:18,a:'right',col:r[2]?C.blueD:'#6d6280'})}});
   c.globalAlpha=1;
-  const hp=host>=0?sl[host]:null;if(MGPICK.open&&hp&&allReady){MGPICK.draw(c,hp.dev);return}const r0=rows[this.row];let foot=!hp?'まずは 1人 さんかしてね（あいた席は COMが 入ります）':!allReady?'全員が キャラを けっていすると せっていできます':`${host+1}P（${DEVNAME[hp.dev]}）が せってい：▲▼ えらぶ　◀▶ かえる　${aLabel(hp.dev)} けってい`;
+  const hp=host>=0?sl[host]:null;const r0=rows[this.row];let foot=!hp?'まずは 1人 さんかしてね（あいた席は COMが 入ります）':!allReady?'全員が キャラを けっていすると せっていできます':`${host+1}P（${DEVNAME[hp.dev]}）が せってい：▲▼ えらぶ　◀▶ かえる　${aLabel(hp.dev)} けってい`;
   if(allReady&&this.mode==='party'&&r0&&r0[3]==='board')foot=BOARDS[this.opt.board%BOARDS.length].sub;
   if(allReady&&this.mode==='free'&&r0&&r0[3]==='g'){const d=MGS[MG_ORDER[this.fo.g%MG_ORDER.length]];foot=d.ctl}
   txt(c,foot,W/2,py+ph+16,{s:16,col:'#fff',st:C.ink,sw:5})}};
@@ -3261,7 +3267,7 @@ function step(dt){NOW+=dt;Input.poll(dt);if(scene===SETUP)THUMB.tick();
  else{FFON=isFF();const n=FFON?3:1;if(scene===BOARDSCENE&&window.comRate){talkTick(dt);if(!FFON)dt=Math.min(.09,dt*comRate())}for(let k=0;k<n;k++){if(k>0)Input.clearEdges();tickAsync(dt);scene.update(dt);updateUI(dt);updateFx(dt)}}
  FADE+=clamp(FADET-FADE,-FADES*dt,FADES*dt);BGM.tick();
  Input.end()}
-function render(){{const h=scene===MGPICK;if(h!==render.h){render.h=h;document.querySelectorAll('.tb').forEach(b=>b.style.visibility=h?'hidden':'')}}ctx.setTransform(SC*DPR,0,0,SC*DPR,0,0);ctx.clearRect(0,0,W,H);scene.draw(ctx);if(window.voiceDraw)voiceDraw(ctx);if(paused)drawPause(ctx);if(FADE>0){ctx.fillStyle=`rgba(12,10,28,${FADE})`;ctx.fillRect(0,0,W,H)}}
+function render(){{const h=scene===SETUP&&MGPICK.open;if(h!==render.h){render.h=h;const p=document.getElementById('pad');document.querySelectorAll('.tb,.np-fab').forEach(b=>b.style.visibility=h?'hidden':'');if(COARSE)p.style.visibility=h?'hidden':''/* 一覧は 直接 さわって えらぶので、重なる 画面ボタンを かくす */}}ctx.setTransform(SC*DPR,0,0,SC*DPR,0,0);ctx.clearRect(0,0,W,H);scene.draw(ctx);if(window.voiceDraw)voiceDraw(ctx);if(paused)drawPause(ctx);if(FADE>0){ctx.fillStyle=`rgba(12,10,28,${FADE})`;ctx.fillRect(0,0,W,H)}}
 let LAST=performance.now();
 function frame(ts){const dt=Math.min(.05,Math.max(0,(ts-LAST)/1000));LAST=ts;try{step(dt);mgHud();render();if(window.G3&&G3.ok)G3.end(dt)}catch(e){console.error(e)}requestAnimationFrame(frame)}
 buildBoard();renderBoardBG();resize();scene=TITLE;BGM.play('board');SAVE_INFO=loadSave();TITLE.sel=0;
@@ -3274,17 +3280,17 @@ window.__kk={step,render(){mgHud();render();if(window.G3&&G3.ok)G3.end(1/60)},st
  runMG(key,mode,gs){const t=gs?{mode,groups:gs,players:mode==='1v1'?gs.flat():[0,1,2,3],colors:[C.blue,C.red]}:teamsFor(mode,0);return runMinigame(key,mode,t)},setBoard,get BD(){return BD.id}};
 requestAnimationFrame(frame);
 </script>
-<script src="party/mg.js?v=17"></script>
+<script src="party/mg.js?v=18"></script>
 <script src="party/rounds.js?v=3"></script>
 <script src="party/view.js?v=15"></script>
 <script src="party/boards.js?v=8"></script>
 <script src="party/show.js?v=3"></script>
-<script src="party/talk.js?v=6"></script>
+<script src="party/talk.js?v=7"></script>
 <script src="party/audio.js?v=5"></script>
-<script src="party/ui.js?v=12"></script>
+<script src="party/ui.js?v=13"></script>
 <script src="party/rec.js?v=5"></script>
-<script src="party/scr.js?v=6"></script>
-<script src="party/sync.js?v=1"></script>
-<script>window.ONV=1</script><script type="module" src="party/online.js?v=1"></script>
+<script src="party/scr.js?v=7"></script>
+<script src="party/sync.js?v=2"></script>
+<script>window.ONV=1</script><script type="module" src="party/online.js?v=2"></script>
 
 </body></html>
