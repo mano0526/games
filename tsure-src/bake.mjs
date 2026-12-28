@@ -1,0 +1,20 @@
+// 場所の 形（lv.json）と、間接光の 立体の絵（vol*.bin）を 作る： node bake.mjs 部品の場所 出力先 [区画数] [ぬき＝光を 焼かない]
+import fs from 'fs';import zlib from 'zlib';import {Worker,isMainThread,parentPort,workerData} from 'worker_threads';import {World} from './web/sim.js';import {build} from './web/level.js';import {TS} from './web/phys.js';import {lookAt} from './web/look.js';
+const CELL=1,RR=27,Y0=-14;
+if(isMainThread){const [,,kd,out,zn='9',nog]=process.argv;const kit={};for(const f of fs.readdirSync(kd).sort())if(f.endsWith('.json'))Object.assign(kit,JSON.parse(fs.readFileSync(kd+'/'+f)));fs.mkdirSync(out,{recursive:true});
+ const L=[0,1].map(solo=>{const l=build(kit,{solo,zones:+zn});delete l.kit;return l});const used=new Set();for(const l of L){for(const p of l.piece)used.add(p.m);for(const m of l.mover)for(const p of m.piece||[m])used.add(p.m)}const k2={};for(const k in kit)if(used.has(k))k2[k]={mt:kit[k].mt,v:kit[k].v,f:kit[k].f,fm:kit[k].fm};
+ const gz=(n,b)=>{const z=zlib.gzipSync(b,{level:9});fs.writeFileSync(out+'/'+n+'.gz',z);console.log(n,(b.length/1024|0)+'KB →',(z.length/1024|0)+'KB')};gz('lv.json',Buffer.from(JSON.stringify({kit:k2,L})));if(nog)process.exit();
+ const N=[RR*2/CELL,Math.ceil((L[0].top+16-Y0)/CELL),RR*2/CELL],n=N[0]*N[1]*N[2];const sh=k=>new Float32Array(new SharedArrayBuffer(n*k*4));const V=sh(4),B=sh(2),I=new Uint8Array(new SharedArrayBuffer(n));const t0=Date.now();const nw=4;
+ const run=ps=>Promise.all([...Array(nw).keys()].map(w=>new Promise((ok,ng)=>{const W=new Worker(new URL(import.meta.url),{workerData:{kit:k2,L:L[0],N,V,B,I,w,nw,ps}});W.on('message',ok);W.on('error',ng)})));
+ await run(0);dil(V,4);await run(1);dil(B,2);
+ // 中（岩の 中）の ますは、外の となりから うめる
+ function dil(A,k){const J=I.slice();for(let g=0;g<3;g++){const T=J.slice();for(let z=0;z<N[2];z++)for(let y=0;y<N[1];y++)for(let x=0;x<N[0];x++){const i=x+y*N[0]+z*N[0]*N[1];if(!J[i])continue;const s=[0,0,0,0];let c=0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(let d=-1;d<2;d++){const X=x+a,Y=y+b,Z=z+d;if(X<0||Y<0||Z<0||X>=N[0]||Y>=N[1]||Z>=N[2])continue;const j=X+Y*N[0]+Z*N[0]*N[1];if(J[j])continue;const w=1/(a*a+b*b+d*d);c+=w;for(let q=0;q<k;q++)s[q]+=A[j*k+q]*w}if(c){for(let q=0;q<k;q++)A[i*k+q]=s[q]/c;T[i]=0}}J.set(T)}}
+ const a=Buffer.alloc(n*4),b=Buffer.alloc(n*4);const c8=x=>Math.max(0,Math.min(255,Math.round(x*255)));for(let i=0;i<n;i++){for(let q=0;q<3;q++)a[i*4+q]=c8(V[i*4+q]*.5+.5);a[i*4+3]=c8(V[i*4+3]);b[i*4]=c8(B[i*2]/.16);b[i*4+1]=c8(B[i*2+1]/.3);b[i*4+3]=255}
+ gz('vol0.bin',a);gz('vol1.bin',b);fs.writeFileSync(out+'/vol.json',JSON.stringify({N,cell:CELL,o:[-RR,Y0,-RR]}));console.log('ます',N.join('x'),((Date.now()-t0)/1000).toFixed(0)+'秒','中',I.reduce((s,v)=>s+v,0))}
+else{const {kit,L,N,V,B,I,w,nw,ps}=workerData;L.kit=kit;const W=new World(L),S=W.S;const DIR=[],K=56;for(let i=0;i<K;i++){const y=1-(i+.5)/K*2,a=i*2.399963,r=Math.sqrt(1-y*y);DIR.push([Math.cos(a)*r,y,Math.sin(a)*r])}const nn=[0,0,0,0],FAR=46,D=S.d;
+ // うら側に 当たったか：ray は 法線を こちら向きに 直すので、かわりに 近さで 中を 見わける（ぜんぶ ふさがり、平均 0.6mより 近い）
+ for(let y=w;y<N[1];y+=nw){const wy=Y0+(y+.5)*CELL,su=lookAt(wy).dir;for(let z=0;z<N[2];z++)for(let x=0;x<N[0];x++){const i=x+y*N[0]+z*N[0]*N[1],px=-RR+(x+.5)*CELL,pz=-RR+(z+.5)*CELL;
+   if(!ps){let o=0,bx=0,by=0,bz=0,hd=0;for(const d of DIR){const t=S.ray(px,wy,pz,px+d[0]*FAR,wy+d[1]*FAR,pz+d[2]*FAR);if(t>1){o++;bx+=d[0];by+=d[1];bz+=d[2]}else hd+=t*FAR}const l=Math.hypot(bx,by,bz)||1,op=o/K;I[i]=op<.09||Math.hypot(px,pz)<7.5?1:0;V[i*4]=bx/l;V[i*4+1]=by/l;V[i*4+2]=bz/l;V[i*4+3]=Math.min(1,op*2.05)}
+   else{if(I[i])continue;let s=0,k=0;for(const d of DIR){const t=S.ray(px,wy,pz,px+d[0]*FAR,wy+d[1]*FAR,pz+d[2]*FAR,nn);if(t>1)continue;const hx=px+d[0]*FAR*t+nn[0]*.06,hy=wy+d[1]*FAR*t+nn[1]*.06,hz=pz+d[2]*FAR*t+nn[2]*.06,nr=Math.min(1,.35+t*FAR*.35);const nl=nn[0]*su[0]+nn[1]*su[1]+nn[2]*su[2];if(nl>0&&S.ray(hx,hy,hz,hx+su[0]*60,hy+su[1]*60,hz+su[2]*60)>1)s+=nl*nr;
+      const X=Math.floor((hx+nn[0]*.6+RR)/CELL),Y=Math.floor((hy+nn[1]*.6-Y0)/CELL),Z=Math.floor((hz+nn[2]*.6+RR)/CELL);if(X>=0&&Y>=0&&Z>=0&&X<N[0]&&Y<N[1]&&Z<N[2])k+=V[(X+Y*N[0]+Z*N[0]*N[1])*4+3]*nr}B[i*2]=s/K*2*.27/Math.PI;B[i*2+1]=k/K*2*.27}}}
+ parentPort.postMessage(1)}

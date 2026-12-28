@@ -60,7 +60,7 @@ export class FlagView{constructor(g){this.g=g;this.o=null}
 // 人数で せまくした時の しきり：行けない所が ひと目で 分かる 本物の 壁（どこに 立てるかは fence.js の plan）
 // 絵は 場所と 同じ 材質。赤白の 板と 橙の 警告灯は どの戦場でも 同じ ＝「ここから先は 行けない」の しるし
 const HOA={dock:[.56,.63,.66],slope:[.80,.80,.76]},COT=[[.52,.20,.13],[.17,.29,.40],[.24,.37,.30],[.55,.40,.16],[.42,.42,.41]];
-class Mb{constructor(){this.P=[];this.N=[];this.U=[];this.C=[];this.I=[]}
+export class Mb{constructor(){this.P=[];this.N=[];this.U=[];this.C=[];this.I=[]}
  // 4点（外から見て 左回り）。e＝かどの すれ
  q(a,b,c,d,col,e=0,us=.5,uo=0,nn){const A=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],B=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];let n=[A[1]*B[2]-A[2]*B[1],A[2]*B[0]-A[0]*B[2],A[0]*B[1]-A[1]*B[0]];const l=Math.hypot(...n)||1;n=n.map(v=>v/l);const m=n.map(Math.abs),k=m[1]>m[0]&&m[1]>m[2]?1:m[0]>m[2]?0:2,o=this.P.length/3;for(const p of[a,b,c,d]){this.P.push(...p);this.N.push(...(nn||n));const u=k===1?[p[0],p[2]]:k===0?[p[2],p[1]]:[p[0],p[1]];this.U.push(u[0]*us+uo,u[1]*us+uo*.37);this.C.push(col[0]*255,col[1]*255,col[2]*255,e*255)}this.I.push(o,o+1,o+2,o,o+2,o+3)}
  // F＝枠 {o 原点, t, n}：u 横・y 上・v 奥

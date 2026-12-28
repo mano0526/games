@@ -1,8 +1,8 @@
 // 大ボス クロフタ（3段階）と かくれた ボス 忘れもの番
 import{G,tween}from'./core.js';import*as S from'./snd.js';import{sfx}from'./snd.js';import{line,rhythm,mood,bubble,pose,heroes,pop}from'./battle.js';import{COL}from'./ui.js';import{clap,w8}from'./data.js';
 const P=Math.PI*2,MEL=[[0,3],[1,5],[2,8],[4,7],[5,5],[6,6]],MEL2=[[0,4],[1,6],[2,5],[3,3],[4,2]];
-const sing=async(f,v,t,M)=>{let i=0;const r=await rhythm(M.map(m=>({b:m[0],k:m[1],c:'#7fe6d2'})),{title:t,bar:4,on:n=>{if(n.q>0)sfx('k'+n.k,{v:.9})}});const q=r.reduce((a,b)=>a+b,0)/r.length;mood(f,Math.round(v*(.35+q*.75)));return q};
-export const KUROFUTA={k:'kurofuta',n:'クロフタ',boss:1,hp:720,atk:23,df:6,gold:120,sc:.78,hh:500,cw:640,ch:600,bx:230,res:.4,lull:10,x:985,y:500,vr:.8,stay:1,
+const sing=async(f,v,t,M)=>{let i=0;const r=await rhythm(M.map(m=>({b:m[0],k:m[1],c:'#7fe6d2'})),{title:t,bar:4});const q=r.reduce((a,b)=>a+b,0)/r.length;mood(f,Math.round(v*(.35+q*.75)));return q};
+export const KUROFUTA={k:'kurofuta',n:'クロフタ',boss:1,mg:f=>[.7,.62,.72][f.s.ph],hp:720,atk:23,df:6,gold:120,sc:.78,hh:500,cw:640,ch:600,bx:230,res:.4,lull:10,x:985,y:500,vr:.8,stay:1,
  look:f=>['クロフタ。 閉ざされた ピアノ。 ふたには {g南京錠} が 三重に。\n中から なにかを たたく音が する。 …閉じこめて いるのか、 {g守って} いるのか。','錠は 落ちた。 金色の 弦が むき出しに なって ふるえている。\n怒っている というより {gおびえて} いる。','クロフタは もう 戦っていない。 {t歌いかたを 思い出そうと} している。'][f.s.ph],
  flav:f=>[['黒い ふたの 下で 低い音が 脈を 打っている。','錠前が がちゃりと 鳴った。 中から {gノック} が 返ってきた 気がする。','「帰れ。 ここには 何も ない」'],['弦が 熱い。 曲が 速くなる。 {r息が できない。}','「泣くのは あの子だ。 泣くのは あの子だ」','ふたが つばさの ように はためいている。'],['しずかだ。 弦の あいだから やわらかな 光が もれている。','クロフタの 鍵盤が 一本ずつ おずおずと 沈む。','{tいっしょに 歌えば} 思い出せるかも しれない。']][f.s.ph][(f.st.q=(f.st.q||0)+1)%3],lr:['クロフタの ふたは ひらいたまま。 …まっている。'],
  say:f=>[['帰れ','鳴らぬ ものに 触れるな','開けば 泣く。 閉じれば 泣かぬ','三年。 わたしは 一音も 漏らさなかった'],['なぜ 開ける！！','忘れさせて やったのだ！','あの子は もう 笑っている！ それで いい！','思い出して どうなる！ もう いないのに！'],['…その つぎは、 なんだった','指が、 冷たいな。 あの日も','もう 少しだけ…']][f.s.ph][(B0(f))%[4,4,3][f.s.ph]],
@@ -38,7 +38,7 @@ const PH=[[
 [()=>({len:12,box:[320,230],g:function*(f,B,c){const M=[3,5,8,7,5,6,4,6,5,3,2];for(let i=0;i<11;i++){const x=c.x0+M[i]*36-2;c.gold(x,c.y0-20,{vy:120,life:5,get(b,B){B.tp=Math.min(100,B.tp+6);sfx('k'+M[i],{v:.8});mood(f,3,1)}});for(const o of[-90,90])if(x+o>c.x0&&x+o<c.x1)c.add('drop',x+o,c.y0-30,0,105);yield 1}}}),
  ()=>({len:12,box:[300,240],g:function*(f,B,c){for(let i=0;i<6;i++){const n=14,a0=c.r(P);for(let k=0;k<n;k++){if(k%7<2)continue;const a=a0+k/n*P;c.add('note',c.cx+Math.cos(a)*210,c.cy+Math.sin(a)*210,-Math.cos(a)*78,-Math.sin(a)*78,{c:'#bff4e6',life:3.4})}c.add('heal',c.cx+Math.cos(a0+.45)*110,c.cy+Math.sin(a0+.45)*84,0,0,{good:1,life:2.4,get(b,B){const h=heroes().sort((a,b)=>a.hp/a.mx-b.hp/b.mx)[0];if(h){h.hp=Math.min(h.mx,h.hp+8);pop(h.x,h.y-160,'＋8',COL.teal,30)}sfx('heal',{v:.6})}});yield 2}}}),
  ()=>({len:12,box:[330,220],g:function*(f,B,c){for(let i=0;i<20;i++){c.add('drop',c.x0+c.r(8,322),c.y0-20,Math.sin(i)*14,c.r(95,135));if(i%5===2)c.gold(c.cx+c.r(-130,130),c.cy+c.r(-60,80));yield .55}}})]];
-export const BAN={k:'ban',n:'忘れもの番',boss:1,hp:980,atk:29,df:8,gold:200,sc:.84,hh:530,cw:480,ch:600,bx:190,res:.3,lull:8,x:1010,y:500,vr:.7,stay:1,
+export const BAN={k:'ban',n:'忘れもの番',boss:1,mg:.55,hp:640,atk:24,df:8,gold:200,sc:.84,hh:530,cw:480,ch:600,bx:190,res:.3,lull:8,x:1010,y:500,vr:.7,stay:1,
  look:f=>'忘れもの番。 この世界に 落ちてきた 物を、 ぜんぶ 帳面に つけている。\nひとつだけ、 {g持ち主も 名前も 書けない} 忘れものが あるらしい。',
  flav:f=>[['ランタンの 目が じっと こちらを 見ている。','鍵束が 鳴る。 「閉館 時刻は とうに すぎた」','帳面が ぱらぱらと めくれている。'],['名札が 一枚、 風もないのに ゆれている。 {g何も 書かれて いない。}','ランタンの 光が 少し あたたかく なった。']][f.mood>50?1:0][(f.st.q=(f.st.q||0)+1)%2],lr:['忘れもの番は 帳面を 閉じた。'],
  say:f=>[['受け取り印を','身分証の ご提示を','音叉 三本。 確かに。 では 利用規則を {}破った罰を'.replace('{}',''),'落とし主は 必ず 泣いて 来る。 来ない者は 忘れた者だ','走るな。 ここは 静かな 場所だ'][(f.st.sy=(f.st.sy??-1)+1)%5]][0],

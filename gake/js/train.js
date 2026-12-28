@@ -1,5 +1,5 @@
 // ガケップチ：練習場。相手の うごき・ひびの固定・当たり判定・コマの長さ・録画・コンボ練習
-import {FIGHTERS,NOIN,cpuInput,KEYS} from './sim.js';
+import {hbOf,FIGHTERS,NOIN,cpuInput,KEYS} from './sim.js';
 import {COMBOS} from './combos.js';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 export const LAB0={dm:0,af:0,di:0,uk:0,hb:0,hm:1,box:0,fr:1,gd:1,inp:0,kb:0,grid:0,sp:0,sup:0,edge:0};
@@ -8,14 +8,14 @@ export const LABV={dm:['立つ','しゃがむ','ジャンプし続ける','守�
  on:['なし','あり']};
 export const SPEED=[1,.5,.25,0];
 export const HBS=[-1,0,20,40,60,80,100,120,150,200];
-export const HOW={n1:['攻撃'],n2:['攻撃'],n3:['攻撃'],s:['横','攻撃'],u:['上','攻撃'],dn:['下','攻撃'],na:['攻撃'],fa:['前','攻撃'],ba:['後ろ','攻撃'],ua:['上','攻撃'],da:['下','攻撃'],S:['横','つよ攻撃'],U:['上','つよ攻撃'],D:['下','つよ攻撃'],N:['必殺'],F:['横','必殺'],Up:['上','必殺'],B:['下','必殺'],kz:['守り','攻撃'],tf:['前'],tb:['後ろ'],tu:['上'],td:['下'],X:['守り','必殺']};
+export const HOW={n1:['攻撃'],n2:['攻撃'],n3:['攻撃'],S2:['つよ攻撃'],s:['横','攻撃'],u:['上','攻撃'],dn:['下','攻撃'],na:['攻撃'],fa:['前','攻撃'],ba:['後ろ','攻撃'],ua:['上','攻撃'],da:['下','攻撃'],S:['横','つよ攻撃'],U:['上','つよ攻撃'],D:['下','つよ攻撃'],N:['必殺'],F:['横','必殺'],Up:['上','必殺'],B:['下','必殺'],kz:['守り','攻撃'],tf:['前'],tb:['後ろ'],tu:['上'],td:['下'],X:['守り','必殺']};
 const AIR=new Set(['na','fa','ba','ua','da']);
-export const mvName=(key,id)=>FIGHTERS[key]?.m[id]?.name||{n1:'よわ1',n2:'よわ2',n3:'よわ3',s:'横攻撃',u:'上攻撃',dn:'下攻撃',na:'空中攻撃',fa:'空中前',ba:'空中後ろ',ua:'空中上',da:'空中下',S:'横つよ',U:'上つよ',D:'下つよ',kz:'つかみ',tf:'前投げ',tb:'後ろ投げ',tu:'上投げ',td:'下投げ',cn:'受け返し'}[id]||'';
+export const mvName=(key,id)=>FIGHTERS[key]?.m[id]?.name||{n1:'よわ1',n2:'よわ2',n3:'よわ3',s:'横攻撃',u:'上攻撃',dn:'下攻撃',na:'空中攻撃',fa:'空中前',ba:'空中後ろ',ua:'空中上',da:'空中下',S:'横つよ',S2:'横つよ2',U:'上つよ',D:'下つよ',kz:'つかみ',tf:'前投げ',tb:'後ろ投げ',tu:'上投げ',td:'下投げ',cn:'受け返し'}[id]||'';
 // 手順の見せ方：地上の技の次が 空中の技なら「ジャンプ」を はさむ
 export function steps(seq){return seq.map((id,i)=>({id,j:AIR.has(id)&&(i===0||!AIR.has(seq[i-1])&&!['Up'].includes(seq[i-1])),air:AIR.has(id),t:HOW[id]||['?']}));}
 const free=f=>f.st==='idle'||f.st==='run'||f.st==='air'||f.st==='guard'&&!(f.gstun>0)||f.st==='ledge';
-export const unz=s=>{const o=[];for(const p of s.split(';')){const [n,x,y,b]=p.split(',');const v={...NOIN,x:+x||0,y:+y||0};for(const k of b||'')v[k]=1;for(let i=0;i<(+n||1);i++)o.push(v);}return o;};
-export const zip=L=>{const o=[];let p='',n=0;const put=()=>{if(n)o.push(n+','+p);};for(const v of L){const q=`${v.x||''},${v.y||''},${'abjgs'.split('').filter(k=>v[k]).join('')}`;if(q===p)n++;else{put();p=q;n=1;}}put();return o.join(';');};
+export const unz=s=>{const o=[];for(const p of s.split(';')){const [n,x,y,b]=p.split(',');const v={...NOIN,x:+x||0,y:+y||0};for(const k of b||'')if(k==='J')v.j=2;else v[k]=1;for(let i=0;i<(+n||1);i++)o.push(v);}return o;};
+export const zip=L=>{const o=[];let p='',n=0;const put=()=>{if(n)o.push(n+','+p);};for(const v of L){const q=`${v.x||''},${v.y||''},${'abjgs'.split('').filter(k=>v[k]).map(k=>k==='j'&&v.j===2?'J':k).join('')}`;if(q===p)n++;else{put();p=q;n=1;}}put();return o.join(';');};
 export class Lab{
  constructor(M,o,done){this.M=M;this.o=o;this.done=done;this.rec=null;this.recOn=false;this.pi=0;this.rt=0;this.bar=[[],[]];this.idle=0;this.adv=null;this.hit=null;this.log=[];this.cb={n:0,d:0,max:0,maxd:0,t:0};this.dr=null;this.ad=0;this.st0='';this.adT=0;this.pathP=null;this.place();this.save=M.snap();this.s0=this.save;}
  place(){const [a,b]=this.M.f;a.x=-1;b.x=.2;a.dir=1;b.dir=-1;for(const f of [a,b]){f.y=0;f.ground='main';f.st='idle';}}
@@ -35,7 +35,7 @@ export class Lab{
  // 自分の入力：お手本の再生・録画中の 入れかわり・履歴
  self(q){this.me=q;if(this.demo){const v=this.demo[this.di_++];if(!v){if(this.di_>this.demo.length+40){this.demo=null;this.reset();}return{...NOIN};}return v;}
   if(this.recOn){this.rec.push({...q});if(this.rec.length>=600)this.record();return{...NOIN};}
-  const k=[q.x>.4?'→':q.x<-.4?'←':'',q.y>.4?'↑':q.y<-.4?'↓':'',q.a?'攻':'',q.b?'必':'',q.s?'強':'',q.j?'跳':'',q.g?'守':''].join('');if(k===this.lk&&this.log.length)this.log[0].n=Math.min(99,this.log[0].n+1);else{this.log.unshift({k,n:1});this.log.length=Math.min(this.log.length,14);}this.lk=k;return q;}
+  const k=[q.x>.4?'→':q.x<-.4?'←':'',q.y>.4?'↑':q.y<-.4?'↓':'',q.a?'攻':'',q.b?'必':'',q.s?'強':'',q.j?q.j===2?'小跳':'跳':'',q.g?'守':''].join('');if(k===this.lk&&this.log.length)this.log[0].n=Math.min(99,this.log[0].n+1);else{this.log.unshift({k,n:1});this.log.length=Math.min(this.log.length,14);}this.lk=k;return q;}
  record(){if(this.recOn){this.recOn=false;while(this.rec.length&&!Object.values(this.rec[this.rec.length-1]).some(v=>v))this.rec.pop();this.o.dm=9;this.pi=0;this.reset();return this.rec.length?'録画を おぼえた。くり返します':'録画は 空でした';}this.reset();this.rec=[];this.recOn=true;return'録画中：相手を 動かして もう一度おすと おわり';}
  // ---- コンボ練習 ----
  drill(i){const L=COMBOS[this.M.f[0].key]||[];if(i<0||!L[i]){this.dr=null;this.demo=null;this.save=this.s0;this.reset();return;}const c=L[i];this.dr={c,no:i,i:0,s:steps(c.q),miss:0,ok:0};this.demo=null;this.save=this.s0;this.reset();}
@@ -61,7 +61,7 @@ export function drawLab(L,H,{txt,u,hw,hh,G,coarse,min,guide}){const M=L.M,o=L.o,
  if(o.grid){H.lineWidth=1;for(let x=-16;x<=16;x++){const p=P(x,0),q=P(x,12);H.strokeStyle=x%5?'rgba(233,226,212,.13)':'rgba(233,226,212,.38)';H.beginPath();H.moveTo(...p);H.lineTo(...q);H.stroke();}for(let y=0;y<=12;y++){const p=P(-16,y),q=P(16,y);H.strokeStyle=y%5?'rgba(233,226,212,.13)':'rgba(233,226,212,.38)';H.beginPath();H.moveTo(...p);H.lineTo(...q);H.stroke();}}
  if(o.box){const circ=(x,y,r,f,s)=>{const [cx,cy]=P(x,y),[ex]=P(x+r,y);H.beginPath();H.arc(cx,cy,Math.abs(ex-cx),0,7);if(f){H.fillStyle=f;H.fill();}H.strokeStyle=s;H.lineWidth=2;H.stroke();};
   for(const f of M.f){if(f.st==='out')continue;const h=M.hurt(f),[x0,y0]=P(h.x-h.r,h.y1),[x1,y1]=P(h.x+h.r,h.y0),R=(x1-x0)/2,ar=f.st==='attack'&&f.move?.armor&&f.t<f.move.st+f.move.ac;H.beginPath();H.arc((x0+x1)/2,y0,R,Math.PI,0);H.arc((x0+x1)/2,y1,R,0,Math.PI);H.closePath();const c=f.inv>0?'243,234,216':ar?'240,150,40':'79,159,224';H.fillStyle=`rgba(${c},.26)`;H.fill();H.strokeStyle=`rgba(${c},.95)`;H.lineWidth=2;H.stroke();
-   const m=f.move;if(f.st==='attack'&&m&&m.d&&!m.shot&&f.t<m.st+m.ac){const on=f.t>=m.st;for(const q of m.hb)if(q[2])circ(f.x+f.dir*q[0]*(f.c.h/1.8)**.5,f.y+q[1]*(f.c.h/1.8),q[2],on?'rgba(226,69,58,.45)':'',on?'#ff5a48':'rgba(230,176,60,.6)');}if(f.st==='attack'&&m?.counter&&f.t>=m.st&&f.t<m.st+m.ac)circ(f.x,f.y+1,1.1,'rgba(95,196,135,.25)','#5fc487');}
+   const m=f.move;if(f.st==='attack'&&m&&m.d&&!m.shot&&f.t<m.st+m.ac){const on=f.t>=m.st;for(const q of hbOf(f,m))if(q[2])circ(f.x+f.dir*q[0]*(f.c.h/1.8)**.5,f.y+q[1]*(f.c.h/1.8),q[2],on?'rgba(226,69,58,.45)':'',on?'#ff5a48':'rgba(230,176,60,.6)');}if(f.st==='attack'&&m?.counter&&f.t>=m.st&&f.t<m.st+m.ac)circ(f.x,f.y+1,1.1,'rgba(95,196,135,.25)','#5fc487');}
   for(const s of M.shots)circ(s.x,s.y,.35,'rgba(226,69,58,.4)','#ff5a48');}
  if(o.kb&&L.pathP&&L.pathT>0){const p=L.pathP;H.globalAlpha=Math.min(1,L.pathT/30);p.P.forEach(([x,y],i)=>{const [X,Y]=P(x,y);H.beginPath();H.arc(X,Y,(i===p.P.length-1?6:3.2)*u,0,7);H.fillStyle=p.ko?'#ff5a48':'#e9e2d4';H.fill();});H.globalAlpha=1;}
  const tall=coarse&&hw<=hh,wide=coarse&&!tall,top=coarse?(wide?112*u:Math.max(50,58*u)+116*u):guide&&!small?80*u:guide?66*u:20*u,F=(s,x,y,z,c,al='left',ft)=>txt(s,x,y,z*u,c,al,ft);
@@ -69,7 +69,7 @@ export function drawLab(L,H,{txt,u,hw,hh,G,coarse,min,guide}){const M=L.M,o=L.o,
  if(o.fr){const h=L.hit,x=hw-16*u,w=(small?250:304)*u,R=small?21:25,y=top;H.fillStyle='rgba(16,20,24,.9)';H.fillRect(x-w,y,w,(R*6+18)*u);const r=(n,v,i,c='#f3ead8')=>{F(n,x-w+12*u,y+(25+i*R)*u,small?14:16,'#cfc7b8');F(v,x-10*u,y+(25+i*R)*u,small?15:17.5,c,'right');};
   const m=h?.m,adv=L.adv;r('技',h?mvName(a.key,h.id)+(h.gd?'（守られた）':''):'—',0);r('出る／当たる／全体',m?`${m.st}／${m.ac}／${m.st+m.ac+m.rec}`:'—',1);r('ひび',h&&!h.gd?h.d.toFixed(1)+'%':'—',2);r('当てたあと',adv==null?'—':adv>0?`+${adv} 有利`:adv<0?`${adv} 不利`:'同時',3,adv>0?'#8fe0a8':adv<0?'#ff9a8a':'#f3ead8');r('場外になる ひび',h&&!h.gd?(h.ko?h.ko+'% から':'—'):'—',4,'#ffcf8a');r('いちばん長い コンボ',L.cb.max?`${L.cb.max}連・${L.cb.maxd.toFixed(0)}%`:'—',5);
   // コマの帯
-  const N=72,cw=Math.min(8.2*u,(wide?hw*.5:hw-40*u)/N),X=(wide?hw*.475:hw/2)-N*cw/2,Y=tall?top+158*u:small?hh-52*u:top+30*u;H.fillStyle='rgba(16,20,24,.9)';H.fillRect(X-8*u,Y-(small?6:30)*u,N*cw+16*u,(small?38:62)*u);L.bar.forEach((B,j)=>{for(let i=0;i<N;i++){H.fillStyle=CELL[B[i]||'.'];H.fillRect(X+i*cw,Y+j*15*u,cw-1.2,11*u);}});if(!small)[['出るまで','s'],['当たる','a'],['すき','r'],['くらい','h'],['守り','g'],['むてき','i']].forEach(([n,c],i)=>{const q=X+i*94*u;H.fillStyle=CELL[c];H.fillRect(q,Y-23*u,13*u,13*u);F(n,q+18*u,Y-11*u,15.5,'#f6efe1');});}
+  const N=72,cw=Math.min(8.2*u,(wide?hw*.45:hw-40*u)/N),X=(wide?hw*.445:hw/2)-N*cw/2,Y=tall?top+158*u:small?hh-52*u:top+30*u;H.fillStyle='rgba(16,20,24,.9)';H.fillRect(X-8*u,Y-(small?6:30)*u,N*cw+16*u,(small?38:62)*u);L.bar.forEach((B,j)=>{for(let i=0;i<N;i++){H.fillStyle=CELL[B[i]||'.'];H.fillRect(X+i*cw,Y+j*15*u,cw-1.2,11*u);}});if(!small)[['出るまで','s'],['当たる','a'],['すき','r'],['くらい','h'],['守り','g'],['むてき','i']].forEach(([n,c],i)=>{const q=X+i*94*u;H.fillStyle=CELL[c];H.fillRect(q,Y-23*u,13*u,13*u);F(n,q+18*u,Y-11*u,15.5,'#f6efe1');});}
  // コンボの数
  if(L.cb.n>1&&!L.dr){const k=Math.min(1,L.cb.t/20);H.globalAlpha=k;const cy=hh*(tall?.36:.24);F(L.cb.n+' 連',hw/2,cy,46,'#ffcf8a','center',min);F(L.cb.d.toFixed(1)+'%',hw/2,cy+28*u,20,'#f3ead8','center');H.globalAlpha=1;}
  // 自分の入力

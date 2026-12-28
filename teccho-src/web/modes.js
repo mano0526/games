@@ -1,5 +1,5 @@
 // 遊び方ごとの きまり：渡り銃（arms）・十波の守り（wave）・練習場（range）。画面なしでも動く
-import {rnd} from './phys.js';
+import {rnd} from './phys.js';import {hero} from './hero.js';
 export const LAD=['sm','ar','br','mg','dm','sg','db','sn','pi','rv','x'].map(w=>[w,1]);export const LADN=LAD.reduce((a,b)=>a+b[1],0);
 export const ladAt=n=>{let i=0;for(const [,k] of LAD){if(n<k)return i;n-=k;i++}return LAD.length-1};
 export const WAVES=10;
@@ -23,6 +23,8 @@ export class Wave{ // 波：敵は 人数の決まった席を 使い回して �
 }
 const seenAll=(G,m)=>{const k=G.team[0].mem.get(m.id);if(!k||G.t-k.t>.8)G.team[0].mem.set(m.id,{x:m.x,y:m.y,z:m.z,t:G.t,s:1,m})};
 // 練習場：的になる兵士。撃ってこない。倒すと すぐ立ち直る
+// 役割戦の 人で 練習する時は、手榴弾の かわりに わざ2つと ウルト
+export const drills=G=>{if(!G.sk)return DRILL;const h=hero(G.me?G.me.hr:0);return [['sa','わざ「'+h.a.n+'」'],['sb','わざ「'+h.b.n+'」'],['su','ウルト「'+h.u.n+'」'],...DRILL.filter(d=>d[0]!=='gr')]};
 export const DRILL=[['move','歩いてみる'],['sprint','走る'],['ads','のぞいて 当てる'],['head','頭に 当てる'],['rel','弾を こめ直す'],['gr','手榴弾を 投げる'],['slide','走りながら しゃがんで 滑りこむ'],['vault','低い物に よじのぼる'],['ml','なぐって 倒す'],['sw','ちがう銃に 持ちかえる']];
 // 認識票（tag）：倒した所に 札が落ち、拾って はじめて 点。味方の札を 拾えば 点を ふせげる
 export class Tags{
@@ -59,9 +61,9 @@ export class Flags{
 }
 export class Range{
  constructor(G){this.G=G;this.done={};this.mv=0}
- did(k){if(this.done[k])return;this.done[k]=1;this.G.ev('drill',{k,all:DRILL.every(([q])=>this.done[q])})}
+ did(k){if(this.done[k]||!drills(this.G).some(([q])=>q===k))return;this.done[k]=1;this.G.ev('drill',{k,all:drills(this.G).every(([q])=>this.done[q])})}
  place(me){const G=this.G,f=me.dir();let L=[];const Q=G.all.filter(n=>{const d=Math.hypot(n.x-me.x,n.z-me.z);return d>4&&d<42&&(n.x-me.x)*f[0]+(n.z-me.z)*f[2]>d*.72&&G.ph.los([me.x,me.y+1.6,me.z],[n.x,n.y+1.0,n.z])});for(const d of[7,12,18,26,38]){let b=null,bs=9;for(const n of Q){const l=Math.hypot(n.x-me.x,n.z-me.z);if(L.some(o=>Math.hypot(o.x-n.x,o.z-n.z)<2.2))continue;const s=Math.abs(l-d)+rnd(.8);if(s<bs){bs=s;b=n}}if(b)L.push(b)}return L}
- step(dt){const G=this.G,m=G.me;G.left=0;if(!m||!m.alive)return;const v=Math.hypot(m.vx,m.vz);if(v>1&&(this.mv+=dt)>.8)this.did('move');if(m.sprint&&v>4)this.did('sprint');if(m.sl>0)this.did('slide');if(m.vault)this.did('vault');for(const w of m.kit)m.am[w].r=Math.max(m.am[w].r,WPR(G,w));if(m.gn.f<2&&m.gT<=0)m.gn.f=2;if(m.gn[m.spk]<2&&m.gT<=0)m.gn[m.spk]=2}
+ step(dt){const G=this.G,m=G.me;G.left=0;if(!m||!m.alive)return;const v=Math.hypot(m.vx,m.vz);if(v>1&&(this.mv+=dt)>.8)this.did('move');if(m.sprint&&v>4)this.did('sprint');if(m.sl>0)this.did('slide');if(m.vault)this.did('vault');for(const w of m.kit)m.am[w].r=Math.max(m.am[w].r,WPR(G,w));if(G.sk)return;if(m.gn.f<2&&m.gT<=0)m.gn.f=2;if(m.gn[m.spk]<2&&m.gT<=0)m.gn[m.spk]=2}
 }
 const WPR=(G,w)=>G.WP[w].res;
 // 爆破（bomb）：1人1命。攻めは 2か所の どちらかに 爆薬を しかけ、守りは ふせぐか 止める。

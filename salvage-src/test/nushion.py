@@ -1,0 +1,20 @@
+# ぬしが 出る時の 音の 大きさ：python nushion.py [前の main.js の 頭上の版 OLD=前の audio.js]。本物の 登場を 記録して 計算で まぜ、.4秒ごとの 大きさ(dB) と 山、比べる物＝ふだんの 射撃と 曲
+import sys, os, json, base64, numpy as np; from shot import *
+NV = [int(x) for x in (sys.argv[1] if len(sys.argv) > 1 else '0,1,2').split(',')]; SEC = 9; OLD = os.environ.get('OLD')
+OFF = """()=>{const O=window.OfflineAudioContext;window.AudioContext=window.webkitAudioContext=function(){const c=new O(2,window.LEN_*44100,44100);Object.defineProperty(c,'state',{get:()=>'running'});c.resume_=c.resume.bind(c);c.resume=()=>Promise.resolve();window.OC=c;return c}}"""
+with sync_playwright() as p:
+    b, g, e = open_page(p, 'salvage.html?manual=1&q=low&st=0', 320, 200); g.wait_for_function('window.__sv&&(__sv.ready||__sv.err)', timeout=60000); q = b.new_context().new_page(); u = g.url.split('/salvage.html')[0]
+    q.route('**/blank.html', lambda r: r.fulfill(body='<!DOCTYPE html><title>x</title><script type="importmap">{"imports":{"three":"/salvage/src/three.module.js"}}</script>', content_type='text/html')); OLD and q.route('**/audio.js', lambda r: r.fulfill(body=open(OLD).read(), content_type='text/javascript'))
+    g.evaluate("async()=>{const {SND}=await import('./salvage/src/audio.js');window.SND_=SND;__sv.V.render=()=>{};window.PP=SND.play.bind(SND);window.DD=SND.duck.bind(SND)}")
+    def mix(ev, mu, t0):
+        q.goto(u + '/blank.html'); q.evaluate(f'window.LEN_={SEC}'); q.evaluate(OFF); r = q.evaluate("""async([ev,mu,t0])=>{const {SND}=await import('/salvage/src/audio.js');SND.mode='none';const M=SND.mus.bind(SND);SND.mus=()=>{};SND.init();const C=window.OC;for(let i=0;i<200&&!(SND.B.roar&&SND.B.hit);i++)await new Promise(r=>setTimeout(r,60));await Promise.all(['boss','rest','play','hot'].map(k=>SND.want(k).catch(()=>0)));
+          const by={};for(const x of ev)(by[Math.max(0,Math.round(x[0]*30))]||=[]).push(x);const ks=new Set(Object.keys(by).map(Number));if(mu)for(let i=1;i<window.LEN_*5;i++)ks.add(i*6);for(const k of ks){const t=.05+k/30;if(t<window.LEN_-.05)C.suspend(t).then(()=>{if(mu&&k%6===0){SND.mode=t<t0?'rest':'boss';M()}for(const x of by[k]||[]){Object.assign(SND.lis,x[5]);SND.play(x[1],x[2],x[3],x[4])}C.resume_()})}
+          const B=await C.startRendering(),a=B.getChannelData(0),c=B.getChannelData(1),o=new Float32Array(a.length);let pk=0;for(let i=0;i<a.length;i++){o[i]=(a[i]+c[i])/2;pk=Math.max(pk,Math.abs(a[i]),Math.abs(c[i]))}const v=new Uint8Array(o.buffer);let t='';for(let i=0;i<v.length;i+=32768)t+=String.fromCharCode(...v.subarray(i,i+32768));return[btoa(t),pk]}""", [ev, mu, t0]); return np.frombuffer(base64.b64decode(r[0]), np.float32), r[1]
+    db = lambda A: [round(float(20 * np.log10(np.sqrt((A[i:i + 17640] ** 2).mean()) + 1e-9))) for i in range(0, len(A) - 17640, 17640)]
+    A, pk = mix([[i * .11, 'fire0', None, 1, 0, dict(x=0, z=0, r=0)] for i in range(60)], 0, 99); print('くらべる物：自分の ポンプ銃を うち続ける', max(db(A)), '山 %.2f' % pk); M_, _ = mix([], 1, .5); print('くらべる物：ぬしの 曲だけ', max(db(M_)))
+    for nv in NV:
+        ev = g.evaluate("""nv=>{__sv.start(0,0);const S=__sv.sim;S.o.bo=1;S.o.nv=nv;S.res=[1,1,1].map(()=>({got:20,need:15,ok:true}));S.wave=2;S.setW(2);S.phase='play';S.pt=.05;S.got=S.need;let n=0;const L=[];let T0=-1;window.SND_.play=(k,p,v=1,a=0)=>L.push([__sv.sim.t,k,p?[...p]:null,v,a,{...window.SND_.lis}]);const q=S.e.bind(S);let tb=0;S.e=(k,...a)=>{if(k==='boss'&&!tb)tb=S.t;q(k,...a)};while(!tb&&n++<2400)__sv.step(1/60);for(let i=0;i<270;i++)__sv.step(1/60);return[tb,L.filter(x=>x[0]>tb-3.5).map(x=>{x[0]-=tb-3.5;return x})]}""", nv); L = ev[1]; A, pk = mix(L, 1, 3.5); B, _ = mix(L, 0, 0); print('ぬし', nv, '登場', round(ev[0], 1), '全部', db(A), '山 %.2f' % pk, '／効果音だけ', db(B)); print('   ', [(round(x[0], 1), x[1], round(x[3], 2)) for x in L if 3.3 < x[0] < 6 and x[1] not in ('step', 'splat')][:24])
+    if '--1' in sys.argv: # 登場の 音を 1つずつ
+        W = [x for x in L if 3.4 < x[0] < 4.6]
+        for k in sorted({x[1] for x in W}): Z = [x for x in W if x[1] == k]; D, _ = mix(Z, 0, 0); print('   だけ', k, len(Z), max(db(D)))
+    print(e[:3]); b.close()

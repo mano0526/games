@@ -1,0 +1,16 @@
+// 歩く所：当たり・坂・高さ
+export class Walk{
+ constructor(A){this.A=A;const J=A.W.J;this.C=[];this.R=[];this.g=new Map;for(const c of J.cols)this.add(c);for(const r of J.ramps)this.ramp(r)}
+ add(c){const[t,x,z,a,b,ry,y0,y1,k]=c;const o={t,x,z,a,b,c:Math.cos(ry),s:Math.sin(ry),y0,y1,k,R:t?a:Math.hypot(a,b)};this.C.push(o);const G=4,r=o.R+.6;for(let i=Math.floor((x-r)/G);i<=Math.floor((x+r)/G);i++)for(let j=Math.floor((z-r)/G);j<=Math.floor((z+r)/G);j++){const q=i*4096+j;let l=this.g.get(q);if(!l)this.g.set(q,l=[]);l.push(o)}return o}
+ ramp(r){const[x,z,hx,hz,ry,y0,y1]=r;this.R.push({x,z,hx,hz,c:Math.cos(ry),s:Math.sin(ry),y0,y1,R:Math.hypot(hx,hz)})}
+ near(x,z){return this.g.get(Math.floor(x/4)*4096+Math.floor(z/4))||[]}
+ // 足もとの 高さ：y より .45 までの 段は のぼれる
+ floor(x,z,y){const W=this.A.W,m=W.mask(x,z);let h=m===0||m===3||m===4?0:W.H(x,z);if(this.zone){const q=this.zone(x,z,y);if(q!==undefined)h=q}for(const o of this.near(x,z))if(o.k===2&&o.y1<=y+.5&&o.y1>h){const dx=x-o.x,dz=z-o.z;if(Math.abs(dx*o.c-dz*o.s)<=o.a&&Math.abs(dx*o.s+dz*o.c)<=o.b)h=o.y1}
+  for(const r of this.R){const dx=x-r.x,dz=z-r.z;if(dx*dx+dz*dz>r.R*r.R)continue;const u=dx*r.c-dz*r.s,v=dx*r.s+dz*r.c;if(Math.abs(u)<=r.hx&&Math.abs(v)<=r.hz){const q=r.y0+(r.y1-r.y0)*(v/r.hz*.5+.5);if(q<=y+.6&&q>h)h=q}}return h}
+ onRamp(x,z,y){for(const r of this.R){const dx=x-r.x,dz=z-r.z;const u=dx*r.c-dz*r.s,v=dx*r.s+dz*r.c;if(Math.abs(u)<=r.hx+.1&&Math.abs(v)<=r.hz+.1)return 1}return 0}
+ ok(x,z){return this.A.W.mask(x,z)!==9}
+ // 動かして 押しもどす
+ move(p,dx,dz,r=.28,y=p.y){let n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.12)),hit=0;for(let i=0;i<n;i++){const ox=p.x,oz=p.z;p.x+=dx/n;p.z+=dz/n;if(!this.ok(p.x,p.z)){if(this.ok(p.x,oz))p.z=oz;else if(this.ok(ox,p.z))p.x=ox;else{p.x=ox;p.z=oz}hit=1}const rm=this.onRamp(p.x,p.z,y);for(let k=0;k<2;k++)for(const o of this.near(p.x,p.z)){if(o.y1<=y+.42||o.y0>y+1.5||(rm&&o.k===2))continue;const ax=p.x-o.x,az=p.z-o.z;if(o.t){const d=Math.hypot(ax,az),q=o.a+r-d;if(q>0){hit=1;const e=d>1e-4?q/d:0;p.x+=ax*e;p.z+=az*e}continue}const u=ax*o.c-az*o.s,v=ax*o.s+az*o.c,cu=Math.max(-o.a,Math.min(o.a,u)),cv=Math.max(-o.b,Math.min(o.b,v));let du=u-cu,dv=v-cv;const d=Math.hypot(du,dv);if(d>=r)continue;hit=1;let pu,pv;if(d>1e-4){pu=du/d*(r-d);pv=dv/d*(r-d)}else{const eu=o.a-Math.abs(u)+r,ev=o.b-Math.abs(v)+r;if(eu<ev){pu=Math.sign(u)*eu;pv=0}else{pu=0;pv=Math.sign(v)*ev}}p.x+=pu*o.c+pv*o.s;p.z+=-pu*o.s+pv*o.c}}return hit}
+ // 線が 物に 当たるまで（0〜1）。カメラと 声の かべ
+ ray(a,b,r=.0,big=0){let t=1;const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,L=Math.hypot(dx,dz);const seen=new Set;const n=Math.ceil(L/3)+1;for(let i=0;i<=n;i++)for(const o of this.near(a.x+dx*i/n,a.z+dz*i/n)){if(seen.has(o))continue;seen.add(o);if(big&&(o.t||Math.min(o.a,o.b)<1||o.y1-o.y0<2.4))continue;let t0=0,t1=1;const ax=a.x-o.x,az=a.z-o.z;const cut=(p,d,h)=>{if(Math.abs(d)<1e-9){if(Math.abs(p)>h)t1=-1;return}const u=(-h-p)/d,w=(h-p)/d;t0=Math.max(t0,Math.min(u,w));t1=Math.min(t1,Math.max(u,w))};if(o.t){const A=dx*dx+dz*dz,B=ax*dx+az*dz,C=ax*ax+az*az-(o.a+r)**2,D=B*B-A*C;if(D<0||A<1e-9)continue;const s=Math.sqrt(D);t0=Math.max(0,(-B-s)/A);t1=(-B+s)/A}else{cut(ax*o.c-az*o.s,dx*o.c-dz*o.s,o.a+r);cut(ax*o.s+az*o.c,dx*o.s+dz*o.c,o.b+r)}const ym=(o.y0+o.y1)/2;cut(a.y-ym,dy,(o.y1-o.y0)/2+r);if(t0<t1&&t0>1e-6&&t0<t)t=t0}return t}
+}
