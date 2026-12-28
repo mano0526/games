@@ -1,5 +1,5 @@
 // 第3章「帰らずの 船」：部屋と 出来事
-import{HERO,wear}from'./data.js';import{FOE3 as F,MUTEKI,MAIGO}from'./data3.js';import{G,wait,tween,until,shake,flash,w,e,I}from'./core.js';import*as S from'./snd.js';import{sfx}from'./snd.js';
+import{oshie}from'./ura.js';import{HERO,wear}from'./data.js';import{FOE3 as F,MUTEKI,MAIGO}from'./data3.js';import{G,wait,tween,until,shake,flash,w,e,I}from'./core.js';import*as S from'./snd.js';import{sfx}from'./snd.js';
 import{R,ROOMS,add,drop,thing,wall,unwall,walk,place,pan,unpan,face,emo,who,light,part}from'./world.js';import{say,ask,note,COL,txt}from'./ui.js';import{go,scene,fight,fade,shop,autosave,credits,title,rhythmW}from'./flow.js';import{ss,clamp,lerp,pixel}from'./draw.js';import{FOE}from'./foes.js';
 import{neiru,miokuri,neru,okiru,N,n_,h_,z_,give,dk,fx,chest,savePt,look,foeOn,exit,npc,day,eve,room,nroom,dark,SOL}from'./ch1.js';import'./ch2.js';
 const s=()=>G.s,f=()=>G.s.f;const c3=()=>f()?.c3?(f().c3n?2:1):0;   // 1 朝／2 帰ってきた 夕方〜夜
@@ -95,7 +95,7 @@ async function watch3(a){const t=R.th.find(q=>q.auto&&q.x===236);if(t)t.off=1;co
 // ---------- 客室の 廊下：切符の 真相
 ROOMS.s6={...base,bgm:()=>f().truth?'sad':'ship',look:()=>sea([.6,.5,.58],{fogC:[.3,.16,.24],v1:[.1,.04,.09],v2:[.9,.5,.6]}),next:['s7'],in(s_){R.lights=[];exit(-12,200,18,150,'s5',900,290,'l');savePt(640,320);
   look(196,198,36,10,'壱号室。 『{r「あっち いって」}』。\n…小さな くつが 一足、 そろえて ある。');look(326,198,36,10,'弐号室。 『{r「うちの 子じゃ ない」}』。\n中から 鼻歌。 {gちょっと 楽しそう}。');look(456,198,36,10,'参号室。 『{r「もう 友だちじゃ ない」}』。\nヒビキが、 そっと ノックした。 …{gノックが 返って} きた。');look(586,198,36,10,async()=>{await N('四号室。 とびらに 紙。 『{r「いなくなっちゃえ」}』。\n……{rナルの 字} だ。');if(!f().truth)await n_('fear','（………え）')});stub('C',380,346,'tkC','じゅうたんの 下に、 ももいろの 紙。 『往復』。');
-  thing(946,198,38,10,async()=>{if(await callRoom())return;await N('放送室。 赤い ランプ。 中から、 だれかの 声。\n『ぴん ぽん ぱん ぽーん。 {r迷子の} お知らせ です。 灯坂 ―― さま。 灯坂 ―― さま』');await N('とびらに 紙。 『{t切符の 半券 三枚} を お持ちの {g保護者の 方} は、 中へ』')});
+  thing(946,198,38,10,async()=>{if(await callRoom())return;await N('放送室。 赤い ランプ。 中から、 だれかの 声。\n『ぴん ぽん ぱん ぽーん。 {r迷子の} お知らせ です。 灯坂 ―― さま。 灯坂 ―― さま』');await N('とびらに 紙。 『{t切符の 半券 三枚} を お持ちの {g保護者の 方} は、 中へ』');await oshie(3,say)});
   look(732,208,138,10,()=>truth());foeOn('s6a',[F.terasuke,F.douzo],420,280,{see:58,bt:B3});
   if(!f().truth){const w_=wall(1040,194,14,166);R.w6=w_;thing(1022,194,16,166,async()=>{await N('ブリッジへの とびら。 『{g切符を 拝見}』。\n…切符の 字が {r読めない} と、 通して くれない。 …{g乗船名簿} なら、 わかるかも。');R.pl.x-=8},{auto:1,re:1})}exit(1228,200,18,150,'s7',40,300,'r')}};
 async function truth(){if(f().truth){await N('乗船名簿。 『{g灯坂 ウタ}　発券人：{r灯坂 ナル}』。\nその 下に、 {gえんぴつ} の 字。 『{t妹の せいじゃ ないです}』');return}const h=who('hibiki'),z=who('shizu');await N('乗船名簿。 ページは 一枚だけ。\n『お客さま：{g灯坂 ウタ}』');await h_('surp','{gウタ}……！ 無線の 声の 名前！ {gあだ名} じゃ なくて、 ほんとの 名前 だったんだ！');await n_('shock','ウタ。 ……{gお姉ちゃんの 名前は、 ウタ}。');await N('『行き先：{rいなくなる}』\n『料金：ひとこと』');await wait(.4);S.play(null,{fade:1});await N('『発券人：』');await wait(1);sfx('page');await N('『{r灯坂 ナル}』',{sp:.4});await wait(1.2);await h_('flat','…………え？');sfx('snap');flash('#fff',.5);await wait(.5);await N('切符の 字が、 {rいま} 読めた。\nしわくちゃの、 {rクレヨンの} 字。');
