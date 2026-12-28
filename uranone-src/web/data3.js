@@ -81,7 +81,7 @@ export const MUTEKI={k:'muteki',n:'船長 ムテキ',boss:1,mg:f=>[.68,.62,.7][f
   :[{n:(f.st.cb||0)<2?'「ごめんなさい」':'「帰ってきて」',d:(f.st.cb||0)<2?'三年 言えなかった ことば':'帰りの 切符に、 判を 押す',f:async f=>{const n=f.st.cb=(f.st.cb||0)+1;if(n<3){mood(f,30);await line(['「お姉ちゃんなんか いなくなっちゃえ」。\nあの 朝の 声が、 自分の 声で 聞こえた。 …{g「ごめんなさい」}。','「ほんとうは、 {gいっしょに 弾きたかった}。\nわたしの ほうが へたで、 はずかしかった だけ」'][n-1],{hold:1.7});return}G.s.f.come=1;S.duck(.3);await wait(.5);await line('「――{g帰って きて}」',{hold:1.6});sfx('lid');G.shake=8;G.shT=G.shT0=.3;S.duck(1);mood(f,80);pop(f.x,f.y-420,'！',COL.gold,60);await line('切符に、 まるい 判が ひとつ。 『{g帰り}』。',{hold:1.2})}},
    {n:'汽笛の ひもを ひく',d:'船長と いっしょに',f:async f=>{mood(f,26);await line('ぽーーーっ。 さっきより、 ずっと {gやわらかい} 音がした。\n「それが 帰りの 汽笛だ。 …ああ、 {gそんな 音} だったなあ」',{hold:1.4})}},
    {n:'「わたしも 言った こと ある」',by:'hibiki',d:'みんな、 ある',f:async f=>{mood(f,28);await line('ヒビキ「わたしも お母さんに 言った こと ある。 『{r大っきらい}』って。\n…次の 日に あやまったら、 {g朝ごはん 目玉焼き ふたつ} だった」',{hold:1.4})}},
-   {n:'航路を 計算する',by:'shizu',d:'灯坂の 港まで',f:async f=>{mood(f,28);await line('シズ「灯坂港まで、 {g小節に して 八つ}。\n…船長。 {gまにあいます}。 夕ごはんに」',{hold:1.3})}}],
+   {n:'航路を 計算する',by:'shizu',d:'灯坂の 港まで',f:async f=>{mood(f,28);await line('シズ「灯坂港まで、 {gあと すこし}。\n…船長。 {gまにあいます}。 夕ごはんに」',{hold:1.3})}}],
  turn:(f,B)=>PH[f.s.ph][(f.st.n=(f.st.n??-1)+1)%PH[f.s.ph].length](f,B),
  phase:async(f,B)=>{const m=f.mood>=100;if(f.s.ph===0&&(f.hp<=f.mx*.66||m)){f.hp=Math.min(Math.max(f.hp,Math.round(f.mx*.5)),Math.round(f.mx*.66));await toPh(f,B,1,m?['……言うな。 それいじょう 言うな','汽笛が、 とまらん……！']:['ぐ…… 霧笛に ひびが！','とまらん。 音が とまらん！！']);return true}
   if(f.s.ph===1&&(f.hp<=f.mx*.33||m)){f.hp=Math.min(Math.max(f.hp,Math.round(f.mx*.24)),Math.round(f.mx*.33));await toPh(f,B,2,['………','…静か だ','波の 音が、 する']);return true}return f.s.ph<2}};

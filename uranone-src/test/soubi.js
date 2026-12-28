@@ -1,0 +1,6 @@
+// 装備：古い セーブの 直し・画面（道具と お守り）・店・工房の 数字・効き目
+module.exports=async({U,shot})=>{const k=async(...a)=>{for(const q of a)await U(async q=>{__u.K.press(q);await T.raw(.15)},q)},J=f=>U(f).then(q=>console.log(q));
+ await U(async()=>{const{G,WO,FL,SBX}=__u;G.modal=null;const s=G.s=FL.fresh();Object.assign(s,{ch:2,party:['naru','hibiki','shizu'],gold:900,gear:{naru:{atk:5,df:5,n:'締め切りの 万年筆',lv:1},shizu:{atk:3,df:3,n:'白い 名札'}},own:{naru:[{n:'赤い糸の リボン',atk:0,df:2},{n:'金の クリップ',atk:2,df:3}]}});SBX.naosu(s);s.f.back=1;await WO.enter('market',560,350,'u',{});G.fade=0;G.lock=0;await T.raw(.6)});await shot('door');
+ await J(()=>'直した '+JSON.stringify([__u.G.s.gear,__u.G.s.omo,__u.G.s.own]));
+ await U(async()=>{__u.FL.pause();await T.raw(.3)});await k('d','a');await shot('0');await k('a','d','d','d');await shot('1');await k('a');await shot('2');await J(()=>JSON.stringify([__u.G.s.gear,__u.G.s.omo]));await k('b','b','u','a','r');await shot('3');await k('d','d','a');await shot('4');await k('a');await J(()=>JSON.stringify(__u.G.s.omo));await k('b','b','b');
+ for(const n of['shop','gakuya']){await U(async n=>{await T.raw(.3);__u.FL.shop(n);await T.raw(.3)},n);await k('u','u','a');await shot('s'+n);await k('b')}await J(()=>JSON.stringify([__u.G.s.omo,__u.G.s.own.omo.length,__u.G.s.gold]))};

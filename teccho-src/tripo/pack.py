@@ -3,5 +3,5 @@
 import sys,os,json,numpy as np; from PIL import Image; H,K,D=sys.argv[1:4]; os.makedirs(D+'/h',exist_ok=True); z=np.load(H+'.npz'); P=z['P']; F=z['F']; n=len(P); s=float(np.abs(P).max())
 b=[(P/s*32767).round().astype('<i2'),(z['N']*32767).round().astype('<i2'),(np.clip(z['U'],0,1)*65535).round().astype('<u2'),z['si'].astype('u1'),z['sw'].astype('u1'),F.astype('<u2' if n<65536 else '<u4')]
 P4=lambda a:np.c_[a,np.zeros((len(a),1),a.dtype)]; b[0]=P4(b[0]); b[1]=P4(b[1]); open(f'{D}/h/{K}.bin','wb').write(b''.join(a.tobytes() for a in b)); c=Image.open(H+'_c.png').convert('RGB'); c.save(f'{D}/h/{K}_c.webp',quality=88,method=6)
-nm=Image.open(H+'_n.png').convert('RGB') if os.path.exists(H+'_n.png') else Image.new('RGB',c.size,(128,128,255)); r=Image.open(H+'_r.png').convert('RGB').resize(nm.size).split()[1] if os.path.exists(H+'_r.png') else Image.new('L',nm.size,200); a=nm.split(); Image.merge('RGB',(a[0],a[1],r)).save(f'{D}/h/{K}_n.webp',quality=90,method=6)
+m=Image.open(H+'_m.png').convert('RGB') if os.path.exists(H+'_m.png') else Image.new('RGB',(8,8),(200,128,255)); m.save(f'{D}/h/{K}_n.webp',lossless=True,method=6)   # R 粗さ・G 布/金属・B くぼみ（mat.py）
 json.dump(dict(n=n,f=len(F)*3,s=s,w=2 if n<65536 else 4),open(f'{D}/h/{K}.json','w')); print(K,n,len(F),[round(os.path.getsize(f'{D}/h/{K}{e}')/1e3) for e in('.bin','_c.webp','_n.webp')],'KB')

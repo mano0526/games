@@ -11,6 +11,7 @@ with sync_playwright() as p:
     g.wait_for_timeout(3000)
     def rc(js, s):
         q = g.evaluate("""async([j,s])=>{R=[];eval(j);await new Promise(r=>setTimeout(r,s*1000));const q=R;R=null;const n=q.length/2,a=new Float32Array(n*4096);for(let i=0;i<n;i++)for(let k=0;k<4096;k++)a[i*4096+k]=(q[i*2][k]+q[i*2+1][k])*.5;const u=new Uint8Array(a.buffer);let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(t)}""", [js, s]); return np.frombuffer(base64.b64decode(q), np.float32)
+    if os.environ.get('ON'): Q = [(k, 1, 0) for k in os.environ['ON'].split(',')] # ON=名前,… その音だけ
     print('海だけ', round(loud(rc('1', 3)), 1)); O_ = []
     for k, v, a in Q: x = rc(f"S.play('{k}',null,{v},{a})", 1.1 if k not in ('horn', 'roar', 'clear') else 2.4); O_.append(f'{k}{a or ""} {loud(x):.0f}')
     print('　'.join(O_))

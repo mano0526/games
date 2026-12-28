@@ -1,0 +1,2 @@
+// 会話の 板に 体が かくれないか：市の「あめ」の 場面
+module.exports=async({U,shot})=>{console.log(await U(async()=>{const{G,WO,FL}=__u,R=WO.R;G.modal=null;G.lock=0;G.s=FL.fresh();Object.assign(G.s.f,{gate2:1,wound:1});G.s.ch=1;G.s.party=['naru','hibiki','shizu'];await WO.enter('market',890,430,'u',{});G.fade=0;await T.walk(890,410);await T.face('u');__u.K.press('a');await T.until(()=>G.fade<.1&&__u.D&&R.camF,30);await T.raw(1);return JSON.stringify({cam:R.cam,camF:R.camF,lift:R.lift,h:R.j.h,p:R.party.map(a=>[a.id,a.x|0,a.y|0,a.dy,a.vis])})}));await shot('a')};

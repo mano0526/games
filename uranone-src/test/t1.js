@@ -12,5 +12,5 @@ module.exports=async({p,U,shot})=>{await U(()=>{__u.FL.scene(()=>__u.FL.title())
  await U(async()=>{await T.walk(600,230);await T.until(T.idle,60);await T.walk(1118,170);await T.face('u');__u.K.press('a');await T.until(()=>__u.R.id==='music'&&T.idle(),20)});await shot('12music');
  await U(async()=>{await T.walk(300,340);await T.face('u');__u.K.press('a');await T.until(()=>__u.R.id==='d1'&&__u.G.fade<.05,60);await T.raw(2.5)});await shot('13d1');
  await U(async()=>{await T.until(T.idle,90)});await shot('14d1');
- await U(async()=>{await T.walk(500,276);await T.face('r');__u.K.press('a');await T.until(()=>__u.BT.RH.r,60);await T.raw(1)});await shot('15wind');await U(async()=>{__u.G.autoR=.8;await T.until(()=>__u.G.s.party.length===3&&T.idle(),90)});
+ await U(async()=>{await T.walk(588,264);await T.face('r');__u.K.press('a');await T.until(()=>__u.BT.RH.r,60);await T.raw(1)});await shot('15wind');await U(async()=>{__u.G.autoR=.8;await T.until(()=>__u.G.s.party.length===3&&T.idle(),90)});
  console.log((await U(()=>T.log.length)),'行');console.log(await U(()=>JSON.stringify(T.where())))};
