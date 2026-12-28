@@ -31,3 +31,5 @@ export function sp4(s, cs) { const L = sps(s, cs), p = PM(s, 950); return [0, 1,
 export const spOf = s => sp4(s);
 // くじ：1人ずつ 14こから。同じ人に 続けて 同じ物は 来ない。まれに 特注品
 function lot(s, w) { const z = spec(s, w), zr = rng(mix(s, 1500 + w)), q = rng(mix(s, 700)); let L = [-1, -1, -1, -1]; for (let u = 0; u <= w; u++) L = L.map(b => { let v = q(b >= 0 ? NW - 1 : NW); if (b >= 0 && v >= b) v++; return v; }); return L.map((v, i) => { const u = zr(SPB.length); return z[i] ? SPB[u] : v; }); }
+// 新しい たね：さいきん 5回の 自分の 必殺は 出ない・前の出港の 4つと かぶるのは 1つまで・前の さいごの 道具からは 始まらない（くじの まま、続けて 同じ物だけ さける）。h＝前の出港の たね（新しい順）、c＝自分の 番号、md＝1 なら「ランダム」
+export function fresh(h = [], c = 0, md = 0) { const ps = h.slice(0, 5).map(s => sp4(s)[c]), p = h[0], P4 = p && !mystery(p) ? set4(p, 0) : [], l = p ? dealt(p, 2)[c] : -1; let s; for (let t = 0; t < 200; t++) { s = (Math.random() * 1e9 | 0) * 2 + (md ? 2 : 1); if (!ps.includes(sp4(s)[c]) && dealt(s, 0)[c] !== l && (md || set4(s, 0).filter(x => P4.includes(x)).length < 2)) break; } return s; }

@@ -1,0 +1,5 @@
+// こまった 状態（hajime.js・hajime2.js の KOMA=）。S＝Sim、営業が 始まった 直後に あてはめる
+module.exports={/* dai：はじめの客の 丼が もう 配膳台に ある（だれも 客席に いない） */dai:"const iv=setInterval(()=>{const c=S.cs.find(c=>c.st==='wait');if(!c)return;clearInterval(iv);S.pass[0]={id:'z1',i:0,type:c.o.t,amt:1,soup:1,q:.8,temp:1,nd:{t:20,f:0,sh:1},tops:S.need(c.o),cid:c.id,n:3}},15)",fu:'',kane:'S.s.money=0',gu:"for(const k in S.s.stock)if(k!=='noodle'&&k!=='bone')S.s.stock[k]=0",
+ita:"for(let i=0;i<S.bowls.length;i++)S.bowls[i]={id:'z'+i,i,type:'shoyu',amt:1,soup:1,q:.8,temp:.5,nd:{t:20,f:0,sh:1},tops:{chashu:1,negi:1,menma:1,nori:1},cid:-99,n:3};S.s.menu=['shio','miso']",
+te:"const B=i=>({id:'z'+i,i:0,type:'shoyu',amt:1,soup:1,q:.8,temp:.5,nd:{t:20,f:0,sh:1},tops:{chashu:1},cid:-99,n:1});for(let i=0;i<S.pass.length;i++)S.pass[i]=B(i);S.hand[__y.pid]={b:B(9)};S.s.menu=['shio','miso']",
+yogo:'S.dirty=S.dirty+S.clean()',nabe:'S.s.pots.forEach(p=>{p.w=0;p.b=0});S.s.stock.bone=0',nabe0:'S.s.pots.forEach(p=>{p.w=0;p.b=0});S.s.stock.bone=0;S.s.money=0',kama:"for(let i=0;i<S.holes.length;i++)S.holes[i]={t:60,want:'futsu'}"};

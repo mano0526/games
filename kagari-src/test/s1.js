@@ -1,0 +1,2 @@
+export default async({p})=>{await p.run(30);await p.shot('a_title');await p.click('[data-a=new]');await p.waitForTimeout(200);await p.run(30);await p.shot('b_choose');
+ await p.evaluate(()=>{__k.run.start([{ch:'igusa',name:''}],0,7)});await p.run(20);await p.waitForTimeout(400);await p.shot('c_map');const n=await p.S('G.nexts()');await p.do('go',n[0]);await p.waitForTimeout(500);await p.idle();await p.run(20);await p.shot('d_fight');console.log(await p.S('JSON.stringify([S.ph,S.F.es.map(e=>e.id),F.my().hand.map(c=>c.id)])'))}

@@ -1,54 +1,6 @@
-// 役割戦の 人の 顔（2Dアニメ調・SVG）。顔の 作りは 1つ。人ごとに 輪郭・目・髪・服だけ かえ、表情は まゆ・まぶた・口だけを 動かす（同じ 顔のまま 表情が かわる）
-// 決まり：平らな 色＋影 1段・細い 線・目は 大きく・鼻は 点だけ・手は 描かない
-const P=(...a)=>a.join(' ');
-// 房の つながり：[x,y] の ならび。t＝とがった 先、ほかは 谷。先へ 向かって ゆるく 曲がる
-const locks=(L,s=.16)=>{let d=`M${L[0][0]} ${L[0][1]}`;for(let i=1;i<L.length;i++){const [x0,y0]=L[i-1],[x,y,b]=L[i],mx=(x0+x)/2,my=(y0+y)/2,k=(b===undefined?s:b);d+=`Q${(mx-(y-y0)*k).toFixed(1)} ${(my+(x-x0)*k).toFixed(1)} ${x} ${y}`}return d};
-const mir=d=>`<g transform="translate(400 0) scale(-1 1)">${d}</g>`;
-// 表情：o まぶたの ひらき・b まゆの 上下・a まゆの 角度（＋＝怒り）・m 口・l 目の細まり（笑い）
-export const EX={n:{o:1,b:0,a:.05,m:'n'},s:{o:.94,b:-3,a:-.06,m:'s'},y:{o:1.04,b:3,a:.34,m:'y'},p:{o:.5,b:4,a:-.30,m:'p'},w:{o:0,l:1,b:-7,a:-.10,m:'w'},l:{o:.62,b:1,a:-.34,m:'l'}};
-const FC=[
- {sk:'#ffdcc2',sh:'#f0ae92',ln:'#7a3b2c',h:'#e8692c',hs:'#b8431c',hh:'#ff9d57',hl:'#5e2413',e1:'#8a3a08',e2:'#ffb03a',jaw:4,ey:0,br:5.4,brc:'#8a3413',c1:'#2c3440',c2:'#1d232d',c3:'#ff7a3c',fang:1,tilt:-3},
- {sk:'#ffe4d2',sh:'#f2b8a6',ln:'#6d3f42',h:'#5a6fb4',hs:'#3a4a86',hh:'#93a9e2',hl:'#232c58',e1:'#0f6a62',e2:'#58dcb8',jaw:-3,ey:3,br:3.6,brc:'#3a4a86',c1:'#e9eef0',c2:'#b9c8cf',c3:'#3fd8c0',lash:1,tilt:3},
-];
-// 1つの 目（左目＝x 160。右は うつして 描く）。k＝＋1 左／−1 右（光の点は どちらも 左上）
-function eye(f,E,k,id){const y=214+(f.ey||0)*.4,w=25+(f.ew||0),h=(26+(f.eh||0))*Math.min(1.06,E.o),ln=f.hl,s=f.slant||0;
- if(E.o<.08)return `<path d="M${200-40-w} ${y+4}Q160 ${y-15} ${160+w-2} ${y+5}" fill="none" stroke="${ln}" stroke-width="5" stroke-linecap="round"/><path d="M${158-w} ${y+3}l-6 -3" stroke="${ln}" stroke-width="3" stroke-linecap="round"/>`;
- const top=y-h*.92,bot=y+19,L=160-w,R=160+w-3;const wh=`M${L} ${y-1-s}C${L+4} ${top+3} ${160-9} ${top} ${163} ${top}S${R-1} ${top+6} ${R} ${y+2+s}C${R-3} ${bot-4} ${168} ${bot} ${158} ${bot}S${L+7} ${bot-6} ${L} ${y-1-s}Z`;
- const ix=161,iy=y-1,rx=17+(f.ir||0),ry=22;const hx=k>0?ix-6:ix+6;
- return `<clipPath id="${id}"><path d="${wh}"/></clipPath><path d="${wh}" fill="#fff"/><g clip-path="url(#${id})"><path d="M${L-4} ${top-4}H${R+6}V${top+11}Q160 ${top+4} ${L-4} ${top+13}Z" fill="#c9cfe0"/><ellipse cx="${ix}" cy="${iy}" rx="${rx}" ry="${ry}" fill="${f.e1}"/><path d="M${ix-rx} ${iy+2}Q${ix} ${iy-7} ${ix+rx} ${iy+2}Q${ix+rx-1} ${iy+ry} ${ix} ${iy+ry}T${ix-rx} ${iy+2}Z" fill="${f.e2}"/><ellipse cx="${ix}" cy="${iy-1}" rx="7.4" ry="10.5" fill="${f.hl}"/><ellipse cx="${ix}" cy="${iy}" rx="${rx}" ry="${ry}" fill="none" stroke="${f.hl}" stroke-width="2.6"/><ellipse cx="${hx}" cy="${iy-10}" rx="5.2" ry="6.4" fill="#fff"/><circle cx="${k>0?ix+7:ix-7}" cy="${iy+10}" r="2.7" fill="#fff" opacity=".9"/></g><path d="M${L-5} ${y+1-s}C${L} ${top-1} ${150} ${top-5} ${164} ${top-5}S${R+1} ${top+2} ${R+3} ${y+1+s}C${R-2} ${top+9} ${174} ${top+3} ${162} ${top+3}S${L+6} ${top+6} ${L-5} ${y+1-s}Z" fill="${ln}"/>${f.lash?`<path d="M${L-1} ${y-7}l-9 -5l5 9zM${L+4} ${y-15}l-8 -7l3 10z" fill="${ln}"/>`:''}<path d="M${L+11} ${bot-1.5}Q160 ${bot+3.5} ${R-7} ${bot-4}" fill="none" stroke="${ln}" stroke-width="1.8" stroke-linecap="round"/><path d="M${L+6} ${top-9}Q160 ${top-16} ${R-3} ${top-7}" fill="none" stroke="${f.sh}" stroke-width="2.2" stroke-linecap="round"/>`}
-const brow=(f,E)=>{const y=170+E.b+(f.ey||0)*.3,a=E.a*22,b=f.br;return `<path d="M136 ${y+4-a*.35}Q158 ${y-7-a*.1} 183 ${y+a*.75}Q160 ${y-7+b-a*.1} 136 ${y+4-a*.35}Z" fill="${f.brc}" stroke="${f.brc}" stroke-width="1.6" stroke-linejoin="round"/>`};
-const MO={n:f=>`<path d="M189 263Q200 267 211 263" fill="none" stroke="${f.ln}" stroke-width="2.6" stroke-linecap="round"/>`,
- s:f=>`<path d="M184 259Q200 273 216 259" fill="none" stroke="${f.ln}" stroke-width="2.8" stroke-linecap="round"/>${f.fang?'<path d="M209 264l3 6l3.4 -8z" fill="#fff" stroke="'+f.ln+'" stroke-width="1.4"/>':''}`,
- y:f=>`<path d="M177 254Q200 246 223 254Q221 285 200 286T177 254Z" fill="#8c2f34" stroke="${f.ln}" stroke-width="2.6" stroke-linejoin="round"/><path d="M181 254.500Q200 248 219 254.500L217 260Q200 256 183 260Z" fill="#fff"/><path d="M187 279Q200 269 213 279Q207 285 200 285T187 279Z" fill="#e87d78"/>`,
- p:f=>`<path d="M184 266Q192 258 200 263T216 260L213 270Q200 266 187 272Z" fill="#fff" stroke="${f.ln}" stroke-width="2.5" stroke-linejoin="round"/><path d="M200 262v7" stroke="${f.ln}" stroke-width="1.3"/>`,
- w:f=>`<path d="M178 255Q200 262 222 255Q219 281 200 282T178 255Z" fill="#8c2f34" stroke="${f.ln}" stroke-width="2.6" stroke-linejoin="round"/><path d="M181 256.500Q200 263 219 256.500L217.500 262Q200 268 182.500 262Z" fill="#fff"/><path d="M188 277Q200 268 212 277Q206 282 200 282T188 277Z" fill="#e87d78"/>`,
- l:f=>`<path d="M187 268Q200 259 213 268" fill="none" stroke="${f.ln}" stroke-width="2.8" stroke-linecap="round"/>`};
-const st=(c,w=2.4)=>`stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-// 人ごとの 髪・服・小物：[うしろ, 服, 前髪の 影(顔の 上), 前, 小物]
-const DR=[
- f=>{const b=locks([[112,190],[84,214,-.1],[104,222,.1],[86,252,-.14],[112,250,.1],[112,276,-.1],[136,266],[264,266],[290,280,.1],[288,250,-.1],[318,254,.12],[298,224,-.1],[320,206,.1],[288,190]],-.05);
-  const bg=[[288,196],[278,160,-.05],[270,188,.06],[254,146,-.10],[242,190,.10],[224,144,-.12],[192,196,.16],[184,146,-.12],[160,186,.14],[152,150,-.10],[132,194,.12],[126,164,-.06],[112,198,.04]],cr=[[112,198],[98,206,-.1],[99,178,.1],[76,184,-.12],[92,150,.12],[62,142,-.14],[92,120,.10],[84,82,-.16],[122,88,.08],[132,44,-.2],[166,64,.08],[196,18,-.22],[214,58,.08],[262,34,-.2],[262,78,.06],[312,74,-.18],[296,116,.08],[332,132,-.14],[303,156,.1],[316,190,-.12],[296,184,.08],[288,196,-.05]];
-  const shp=locks(bg,.1)+'L288 90H112Z',fr=locks(cr,.1)+locks(bg,.1).replace('M','L')+'Z';
-  return [`<path d="${b}Z" fill="${f.hs}" ${st(f.hl)}/>`,
-  `<path d="M60 480Q64 380 118 358L166 344H234L282 358Q336 380 340 480Z" fill="${f.c1}" ${st('#10141a')}/><path d="M160 346L200 392L240 346L250 372L206 420H194L150 372Z" fill="${f.c2}" ${st('#10141a',2)}/><path d="M128 330Q200 366 272 330L280 362Q200 396 120 362Z" fill="${f.c1}" ${st('#10141a')}/><path d="M124 350Q200 384 276 350" fill="none" stroke="${f.c3}" stroke-width="5"/><path d="M78 420l46 -22M322 420l-46 -22" stroke="${f.c3}" stroke-width="9"/><path d="M200 392V480" ${st('#10141a',2)}/>`,
-  shp,`<path d="${fr}" fill="${f.h}" ${st(f.hl)}/><path d="M112 198Q104 176 112 158M288 196Q298 176 292 160M166 64Q176 78 176 92M214 58Q216 74 210 92M262 78Q252 86 246 98M122 88Q136 92 146 104" fill="none" ${st(f.hl,1.8)}/><path d="M99 178Q92 170 92 150Q98 158 108 160ZM296 184Q304 172 303 156Q296 162 290 162Z" fill="${f.hs}"/><path d="M128 128Q160 104 196 104Q170 116 150 140Q142 128 128 128ZM216 104Q250 108 268 128Q254 126 246 138Q236 114 216 104Z" fill="${f.hh}"/>`,
-  // 額の ゴーグル
-  `<path d="M100 132Q200 74 300 132L298 150Q200 96 102 150Z" fill="#262a31" ${st('#10141a',2)}/><g ${st('#10141a',2.6)}><path d="M126 116Q160 88 194 100Q200 122 188 134Q152 132 132 146Q120 134 126 116Z" fill="#5a636f"/><path d="M274 116Q240 88 206 100Q200 122 212 134Q248 132 268 146Q280 134 274 116Z" fill="#5a636f"/></g><path d="M134 118Q160 98 187 107Q190 119 181 127Q154 126 137 136Q130 128 134 118Z" fill="#ffb03a"/><path d="M266 118Q240 98 213 107Q210 119 219 127Q246 126 263 136Q270 128 266 118Z" fill="#ffb03a"/><path d="M140 119Q152 109 166 107L152 125Q146 126 140 130ZM222 109L238 109L226 125L219 122Z" fill="#ffe6ae"/>`,
-  `<g transform="rotate(-14 262 246)"><rect x="248" y="240" width="28" height="11" rx="4" fill="#fff4e4" ${st(f.ln,1.8)}/><path d="M258 240v11M266 240v11" ${st(f.ln,1.1)}/></g>`]},
- // ナギサ：肩までの 波うつ髪・横に 1本の 三つ編み・白い 救護の 帽子
- f=>{const b='M112 180C84 220 104 262 82 296C70 318 80 344 60 356C92 366 122 356 136 330H264C278 356 308 366 340 356C320 344 330 318 318 296C296 262 316 220 288 180Z';
-  const cap='M104 262C98 238 88 214 90 176C94 98 140 54 204 52C268 54 308 98 310 176C312 214 302 238 296 262C288 246 284 224 282 200C262 194 236 172 226 128C214 166 176 192 136 196C124 200 118 214 116 232C114 246 110 254 104 262Z',shp='M136 196C176 192 214 166 226 128C236 172 262 194 282 200V90H112V214Z';
-  const br=[0,1,2,3,4].map(i=>`<path d="M${100-i*1.5} ${250+i*21}q-15 3 -13 17q1 12 15 13q14 -2 14 -15q-1 -13 -16 -15z" fill="${i&1?f.hs:f.h}" ${st(f.hl,2.2)}/>`).join('');
-  return [`<path d="${b}" fill="${f.hs}" ${st(f.hl)}/><path d="M104 250C112 286 98 316 92 344M296 250C288 286 302 316 308 344" fill="none" ${st(f.hl,1.8)}/>`,
-  `<path d="M74 480Q80 386 128 366L170 352H230L272 366Q320 386 326 480Z" fill="${f.c1}" ${st('#4a5a66')}/><path d="M74 480Q80 386 128 366L142 361Q120 410 118 480ZM326 480Q320 386 272 366L258 361Q280 410 282 480Z" fill="${f.c2}"/><path d="M164 348L200 396L236 348L252 366L212 436H188L148 366Z" fill="#29424d" ${st('#1b2c34',2.2)}/><path d="M164 348L150 366L176 416L200 396ZM236 348L250 366L224 416L200 396Z" fill="#fff" ${st('#4a5a66',2.2)}/><path d="M192 400h16l-3 22h-10z" fill="${f.c3}" ${st('#1b5a55',1.8)}/><path d="M284 420h22M295 409v22" stroke="${f.c3}" stroke-width="7"/>`,
-  shp,`${br}<path d="M91 356l-7 24M92 356l1 26M93 356l9 22" ${st(f.hl,2.2)}/><path d="M82 350q9 6 19 0l-1 9q-9 4 -17 0z" fill="${f.c3}" ${st('#1b5a55',1.8)}/><path d="${cap}" fill="${f.h}" ${st(f.hl)}/><path d="M226 128C222 112 216 100 206 92M204 134C196 158 168 178 140 186M246 160C256 178 268 186 281 190M99 214C98 196 100 180 104 168M301 214C302 196 300 180 296 168" fill="none" ${st(f.hl,1.8)}/><path d="M106 150C124 112 152 104 186 118C168 116 150 124 142 136C132 128 118 136 106 150ZM250 120C274 122 288 132 296 152C284 142 276 142 270 148C266 134 260 126 250 120Z" fill="${f.hh}"/>`,
-  `<path d="M122 92C112 60 150 30 206 30C262 30 292 60 284 94C248 68 160 66 122 92Z" fill="#fbfdff" ${st('#4a5a66')}/><path d="M122 92C160 66 248 68 284 94L282 106C246 82 162 80 126 104Z" fill="#dfe7ee" ${st('#4a5a66',2)}/><path d="M250 38C276 46 290 68 284 94C276 86 266 82 258 79C262 64 260 50 250 38Z" fill="#ccd8e2"/><path d="M192 54h22M203 43v22" stroke="${f.c3}" stroke-width="7.500"/>`,
-  `<circle cx="296" cy="252" r="4.600" fill="${f.c3}" ${st('#1b5a55',1.6)}/>`]},
-];
-let nid=0;
-// i＝人の番号、ex＝表情、o.v＝見せる 範囲（viewBox）
-export function face(i,ex='n',o={}){const f=FC[i]||FC[0],E=EX[ex]||EX.n,j=f.jaw||0,id='fc'+(++nid);const [bk,cl_,shp,fr,ac,ov]=(DR[i]||DR[0])(f);
- const fc=`M116 168C114 210 ${120-j*.6} 236 ${134-j} 258C${150-j} 282 178 304 200 304S${250+j} 282 ${266+j} 258C${280+j*.6} 236 286 210 284 168C282 100 118 100 116 168Z`;
- const sw=ex==='p'||ex==='l'?`<path d="M283 178q8 14 0 20q-9 -5 0 -20z" fill="#cdeeff" stroke="#6fa9c8" stroke-width="1.6"/>`:'';
- return `<svg class="fc_" viewBox="${o.v||'40 20 320 320'}" preserveAspectRatio="xMidYMid slice"><defs><clipPath id="${id}"><path d="${fc}"/></clipPath></defs>${bk}${cl_.replace(/^/,`<path d="M170 280H230V350Q200 384 170 350Z" fill="${f.sh}" ${st(f.ln)}/>`)}<g transform="rotate(${(f.tilt||0)*(ex==='y'?-1:1)} 200 320)"><path d="M118 206Q98 194 100 220T126 246ZM282 206Q302 194 300 220T274 246Z" fill="${f.sk}" ${st(f.ln)}/><path d="${fc}" fill="${f.sk}" ${st(f.ln)}/><g clip-path="url(#${id})"><path d="${shp}" fill="${f.sh}" transform="translate(3 13)"/><path d="M${266+j} 200Q262 262 206 300L290 310V190Z" fill="${f.sh}" opacity=".55"/><g fill="#ff8f7a" opacity="${ex==='w'||ex==='s'?.55:.3}"><ellipse cx="140" cy="247" rx="13" ry="6.500"/><ellipse cx="260" cy="247" rx="13" ry="6.500"/></g></g>${eye(f,E,1,id+'a')}${mir(eye(f,E,-1,id+'b'))}<path d="M199 240l3 4.500" ${st(f.ln,2.2)} fill="none"/>${MO[E.m](f)}${ov||''}${sw}${fr}${ac}${brow(f,E)}${mir(brow(f,E))}</g></svg>`}
-export const FACES=FC.length;
+// 人の 顔：3Dの 体から 撮った 写真（tripo/portrait.py → teccho/h/名前_f.webp）。前の 2Dの 絵は ユーザーの 指示で やめた（もどさない）
+import {HERO} from './hero.js';import {MV_} from './model.js';
+const src=i=>`teccho/h/${(HERO[i]||HERO[0]).k}_f.webp${MV_}`;
+export const faceLoad=()=>HERO.map((_,i)=>{const m=new Image();m.src=src(i);return m});   // 先に 読む（試合の 途中で 白く ならない）
+// i＝人の番号、ex＝ようす（l たおれた・p いたい。色で 見せる）、o.v＝見せる 範囲（写真は 400×400）
+export const face=(i,ex='n',o={})=>`<svg class="fc_ x-${ex}" viewBox="${o.v||'40 20 320 320'}" preserveAspectRatio="xMidYMid slice"><image href="${src(i)}" width="400" height="400"/></svg>`;

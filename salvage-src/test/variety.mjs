@@ -1,0 +1,6 @@
+// 20回 出港した人の 顔ぶれ：自分の 必殺・道具が どれだけ かわるか（500人ぶん）。variety.mjs（たねの 決め方は main.js の nextSd と 同じに する）
+import * as H from './src/hand.js';
+const pick = H.fresh || (() => (Math.random() * 1e6 | 0) * 2 + 1); const N = 500, K = 20; let sp2 = 0, sp3 = 0, w0 = 0, ds = 0, dw = 0, ov = 0, t = 0, all = 0, mx = 0;
+for (let p = 0; p < N; p++) { let h = [], S = new Set(), W = new Set(), ps = [], pl = -1, cnt = {}; for (let k = 0; k < K; k++) { const sd = pick(h); h = [sd, ...h].slice(0, 6); const sp = H.sp4(sd)[0], w = [0, 1, 2].map(i => H.dealt(sd, i)[0]), s4 = H.set4(sd, 0); t++;
+    if (k) { if (sp === ps[0]) sp2++; if (sp === ps[0] && sp === ps[1]) sp3++; if (w[0] === pl) w0++; ov += s4.filter(x => W.l.includes(x)).length; } ps = [sp, ...ps]; pl = w[2]; W.l = s4; S.add(sp); cnt[sp] = (cnt[sp] || 0) + 1; w.forEach(x => W.add(x)); } ds += S.size; dw += W.size; if (W.size >= H.NW) all++; mx += Math.max(...Object.values(cnt)); }
+const q = N * (K - 1); console.log(`20回で 使えた 必殺 ${(ds / N).toFixed(1)}／${H.NS}種・道具 ${(dw / N).toFixed(1)}／${H.NW}種（ぜんぶ 使えた人 ${(all / N * 100).toFixed(0)}%）　前の出港と 同じ必殺 ${(sp2 / q * 100).toFixed(1)}%・3回 続き ${(sp3 / q * 100).toFixed(2)}%　いちばん 多い 必殺 ${(mx / N).toFixed(1)}回　前の出港の さいごと 同じ道具で 始まる ${(w0 / q * 100).toFixed(1)}%　前の4つと かぶる ${(ov / q).toFixed(2)}こ`);

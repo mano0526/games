@@ -1,0 +1,3 @@
+// 同士討ち：段 試合数 → 大物の 突進が 何回 ほかの大物に 当たるか（なにも ねらわない 自動の人）。 node clash.mjs 荒れ% 試合数
+import { Sim } from './src/sim.js'; import { hz } from './src/diff.js'; import { dealt } from './src/hand.js'; import fs from 'fs'; const L=JSON.parse(fs.readFileSync(new URL('./layout.json',import.meta.url))); const [pc,n]=process.argv.slice(2).map(Number); let c=0,t0=0,ds=0,sm=0,w=0;
+for(let g=0;g<n;g++){const S=new Sim(L,{diff:hz(pc).join(),human:[],sd:g*37+11,wpn:dealt(g*37+11,0)});S.P[0].pro=1;let t=0;while(!S.over&&t<420){S.step(1/60,[]);for(const e of S.ev){if(e[0]==='clash')c++;if(e[0]==='dash')ds++}S.ev.length=0;t+=1/60}t0+=t;w+=S.over?.ok?1:0}console.log(`荒れ${pc}% ${n}試合 突進${ds}回 大物どうし ${c}回（1分に ${(c/t0*60).toFixed(2)}） 成功${w}/${n}`);

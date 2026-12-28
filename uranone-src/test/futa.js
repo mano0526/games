@@ -1,0 +1,4 @@
+// ピアノの ふたが ひらく → 床が ぬける → 鍵盤に はさまる ヒビキ。せりふごとに 撮る
+module.exports=async({U,shot})=>{await U(async()=>{const{G,WO,FL}=__u;G.modal=null;G.s=FL.fresh();const f=G.s.f;G.s.ch=1;G.s.party=['naru','hibiki'];f.met=1;await WO.enter('music',300,344,'u',{});G.fade=0;G.lock=0;await T.raw(.4)});await shot('00');
+ await U(async()=>{const t=__u.R.th.find(q=>q.x===188);__u.FL.scene(t.f);window.__t=1});console.log(await U(()=>__t));
+ let last='',n=1;for(let i=0;i<260&&n<40;i++){await U(async()=>{await T.raw(.4)});const r=await U(()=>{const d=__u.D;return d?(d.raw||'')+(d.ch?'?':''):''});if(process.env.ALL||r!==last||i%4===0){last=r;await shot(String(n++).padStart(2,'0'))}await U(async p=>{const d=__u.D;if(d){if(d.ch&&d.n>=d.cs.length){if(d.ch.t>.2&&d.ch.i<p&&__u.R.id==='music')__u.K.press('d');else __u.K.press('a')}else __u.K.press('a')}},+(process.env.PK||0));if(await U(()=>__u.G.s.party.length>1&&__u.R.id==='d1'&&!__u.D))break}}
