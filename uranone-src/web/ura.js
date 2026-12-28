@@ -9,6 +9,3 @@ const SK={1:'つかう 所：『忘れもの市』の 塔の、 小さな 戸',2
 export const nokori=c=>NK[c].filter(q=>!G.s.f[q[0]]).map(q=>'・'+q[1]);
 export const tsukau=c=>SK[c];
 export async function oshie(c,say){const L=nokori(c);if(!L.length||L.length>3)return;await say('shizu','think','のこりの 場所の {g見当} が つきます。');for(const q of L)await say('nar','n',q.slice(1)+'。')}
-// 裏ボスの 品：1つずつ べつの 力（battle.js が 見る）
-export const TK={'白い 名札':'余韻＋12で はじまる','締め切りの 万年筆':'かすると 余韻 1.6倍','発表会の リボン':'1度だけ ふんばる','とまらない 懐中時計':'毎回 余韻＋5','アンコールの 花':'毎回 みんな 回復'};
-export const toku=n=>Object.values(G.s?.gear||{}).some(g=>g?.n===n);
