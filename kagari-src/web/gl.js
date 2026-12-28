@@ -21,7 +21,7 @@ void main(){vec2 s=vec2(u.x,1.-u.y);vec2 c=(s-vec2(.5,.52))/uC.z+vec2(.5,.52);fl
  // 足もとの影（丸い接地の影＋灯りの反対がわへ のびる影）
  float sh=0.;vec2 px=s*vec2(2560.,1440.);for(int i=0;i<9;i++){vec4 b=uBl[i];if(b.z<=0.)continue;vec2 v=(px-b.xy)/vec2(b.z,b.z*.17);sh=max(sh,b.w*exp(-dot(v,v)*1.6));}
  float dy=px.y-uFeet.x;if(dy>-6.){float acc=0.;for(int i=0;i<6;i++){float j=float(i)-2.5;vec2 z=vec2(px.x+j*(3.+dy*.10),uFeet.x-(dy+4.)*3.4+j*2.);acc+=texture(tA,vec2(z.x/2560.,1.-z.y/1440.)).a;}sh=max(sh,acc/6.*.62*smoothstep(170.,0.,dy));}
- col*=1.-sh*.82;col*=uDim;col+=uFl.rgb*uFl.a*(.3+.7*exp(-dm*.05));o=vec4(col,1.);}`;
+ {float lm=dot(col,vec3(.3,.59,.11));float hi=smoothstep(.55,1.1,lm);col=mix(mix(vec3(lm)*normalize(uFog+.02)*1.5,col,.74)*.80,col,hi);}col*=1.-sh*.82;col*=uDim;col+=uFl.rgb*uFl.a*(.3+.7*exp(-dm*.05));o=vec4(col,1.);}`;
 const V_A=`#version 300 es
 in vec2 p;in vec2 t;in vec4 c;out vec2 u;out vec4 k;void main(){u=t;k=c;gl_Position=vec4(p.x/1280.-1.,1.-p.y/720.,0,1);}`;
 const F_A=`#version 300 es
@@ -36,7 +36,7 @@ void main(){vec2 mv=vec2(0.);float m=max(exp(-pow((u.x-uMb.x)/uMb.y,2.))*step(.0
  float a=c.a;float rl=0.,rr=0.,ed=0.;for(int i=1;i<=3;i++){float r=float(i)*2.3;rl+=1.-A(u+vec2(-r*1.2,r*.8)*px);rr+=1.-A(u+vec2(r*1.2,r*.8)*px);ed+=1.-A(u+vec2(0.,-r*2.4)*px);}
  vec3 col=c.rgb;float hy=clamp((u.y-(1.-uFeet.x/1440.))/.36,0.,1.);
  col*=mix(uAmb*.80,vec3(1.03,1.,.98),smoothstep(-.12,.75,hy));col*=mix(vec3(1.),uTC*.5+.72,.55*min(1.,fl));
- col+=uRimC*(rl*min(1.2,wl)+rr*min(1.2,wr))*.11*a;col+=uCool*(max(0.,.5-wl)*rl+max(0.,.5-wr)*rr)*.16*a;col*=1.-ed*.10;
+ col+=uRimC*(rl*min(1.2,wl)+rr*min(1.2,wr))*.035*a;col+=uCool*(max(0.,.5-wl)*rl+max(0.,.5-wr)*rr)*.05*a;col*=1.-ed*.10;
  o=vec4(col*uDim,a);}`;
 const V_P=`#version 300 es
 in vec2 p;in vec4 i0;in vec4 i1;in vec4 i2;out vec2 u;out vec4 c;out vec2 e;void main(){vec2 q=p*i0.zw;float s=sin(i1.x),k=cos(i1.x);q=vec2(q.x*k-q.y*s,q.x*s+q.y*k)+i0.xy;float n=i1.y;u=(vec2(mod(n,4.),floor(n/4.))+(p*.98+.5))/4.;c=i2;e=i1.zw;gl_Position=vec4(q.x/1280.-1.,1.-q.y/720.,0,1);}`;
