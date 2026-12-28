@@ -1,0 +1,13 @@
+// 裏ボスの 道と 部屋：入口 → 道（下から 上へ 歩く）→ 部屋 → 対面 → 戦い。N=1〜5、絵 a 道の はじめ b まん中 c 奥 d 部屋 e 対面 f 戦い。WIN=1 ゆるした後の 部屋も
+module.exports=async({U,shot})=>{for(const n of(process.env.N||'1,2,3,4,5').split(',').map(Number)){const id={1:'secret',2:'ura2',3:'ura3',4:'ura4',5:'ura5'}[n];
+ if(process.env.ATO){const W={1:'banwin',2:'shwin',3:'mgwin',4:'jswin',5:'enwin'}[n];await U(async([n,id,W])=>{const{G,WO,FL}=__u;G.modal=null;G.lock=0;G.s=FL.fresh();G.s.ch=n;G.s.party=['naru','hibiki','shizu'];for(let i=2;i<=n;i++)G.s.f['c'+i]=1;G.s.f[W]=1;await WO.enter(id,400,420,'u',{});G.fade=0;await T.raw(.5)},[n,id,W]);await shot(n+'z');continue}
+ if(process.env.VO){await U(async n=>{const{G,WO,FL,R}=__u;G.modal=null;G.lock=0;G.s=FL.fresh();G.s.ch=n;G.s.party=['naru','hibiki','shizu'];for(let i=2;i<=n;i++)G.s.f['c'+i]=1;G.s.f['okm'+n]=1;await WO.enter('oku'+n,320,550,'u',{});G.fade=0;await T.raw(.6)},n);await shot(n+'v');await U(async([n,id])=>{const{G,WO}=__u;await WO.enter(id,400,430,'u',{});const t=__u.R.th.find(t=>t.dm);__u.FL.scene(()=>t.f());await T.raw(2.3)},[n,id]);await shot(n+'w');await U(()=>{const{G,FL}=__u;G.lg=(G.lg||0)+1;G.lock=0});continue}
+ const w=await U(async n=>{const{G,WO,FL,K}=__u;G.modal=null;G.lock=0;G.s=FL.fresh();G.s.ch=n;G.s.party=['naru','hibiki','shizu'];Object.assign(G.s.f,n>1?{c2:1}:{},n>2?{c3:1}:{},n>3?{c4:1}:{},n>4?{c5:1}:{});T.log=[];await WO.enter('oku'+n,320,1124,'u',{});G.fade=0;await T.raw(.8);return JSON.stringify([WO.R.act.map(a=>[a.id,a.x|0,a.y|0]),WO.free(320,1124,WO.R.pl)])},n);console.log(n,w);await shot(n+'a');
+ const g=(y,t)=>U(async([y,t])=>{const R=__u.R;let x=320;if(R.id==='oku2')x=y>400?220:330;const r=await T.walk(x,y,t);return[r,R.id,R.pl.x|0,R.pl.y|0]},[y,t]);
+ console.log(await g(700,14));await shot(n+'b');console.log(await g(236,14));await shot(n+'c');
+ await U(async([n,id])=>{const{G,WO}=__u;G.modal=null;await WO.enter(id,400,430,'u',{});G.fade=0;G.lock=0;await T.raw(.5)},[n,id]);await shot(n+'d');
+ const th=await U(()=>__u.R.th.filter(t=>t.L).map(t=>{const R=__u.R;let ok=0;for(let x=t.x-10;x<t.x+t.w+10&&!ok;x+=3)for(let y=t.y-20;y<t.y+t.h+24;y+=3)if(__u.WO.free(x,y,R.pl)){const d=y>t.y+t.h?[x,y-16]:null;if(d&&d[0]>=t.x-8&&d[0]<=t.x+t.w+8&&d[1]>=t.y-9&&d[1]<=t.y+t.h+9){ok=1;break}}return[t.x,t.y,ok]}).filter(q=>!q[2]));console.log('とどかない 調べる所',JSON.stringify(th));
+ await U(async()=>{const t=__u.R.th.find(t=>t.dm);__u.FL.scene(()=>t.f());await T.until(()=>__u.D,8,'会話')});await U(()=>T.raw(.9));await shot(n+'e');
+ await U(async()=>{T.ch=()=>0;await T.until(()=>__u.B&&__u.B.menu,90,'はじまり');await T.raw(1)});await shot(n+'f');console.log((await U(()=>T.log.join('\n'))).slice(0,1500));
+ await U(async()=>{for(const f of __u.B.f){f.st.pz=2}await T.raw(1.3)});await shot(n+'g');
+ }};

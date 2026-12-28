@@ -82,7 +82,6 @@ K.market=()=>{at(323,()=>{r(INK,546,294,24,28);r('#6a3a5a',547,295,22,27);r('#8a
   if(Object.keys(G.s.klk||{}).length&&!Object.keys(G.s.spk||{}).length)at(290,()=>{for(let i=0;i<5;i++){const x=196+i*13,y=282+(i%2)*5;r('#3f9a6a',x,y,1,7);r(['#ffb0c8','#fff','#c8b8ff'][i%3],x-2,y-3,5,4);r('#ffd84a',x,y-2,1,1)}})};
 K.tuner=()=>{if(f().midwin&&!f().midsp)at(262,()=>{for(let i=0;i<7;i++){let px=556+i*9,py=250+(i*7)%22;for(let k=0;k<10;k++){const X=px+4,Y=py+Math.sin(k*1.1+i)*3;ln('#c8d8f4',px,py,X,Y);px=X;py=Y}}r('#ffd84a',586,256,8,8);r('#0c2a88',588,258,4,4);r('#c8ecff',588,258,2,2);ln('#ffd84a',594,264,602,268)})};
 const ledger=(x,y)=>{r(INK,x-15,y-9,31,17);r('#7a3a2a',x-14,y-8,29,15);r('#fff6e0',x-12,y-8,12,12);r('#fff6e0',x+1,y-8,12,12);r('#c8b890',x,y-8,1,13);lines(x-10,y-5,8,3,3,'#8a80a8')};
-K.secret=()=>at(300,()=>{if(R.led)ledger(360,268+Math.round(Math.sin(G.t*2)*2));else if(f().banwin&&!f().bansp)ledger(360,268)});
 // ================= 第2章
 const leaf=(x,y)=>{r('#ffd84a',x-3,y-3,7,3);r('#ffd84a',x-2,y,5,1);r('#e0a030',x,y-3,1,5)};
 K.plaza=()=>{at(345,()=>{leaf(674,330);if(ch()===5)leaf(686,330)});if(ch()<5)at(293,()=>{for(const[a,b]of[[266,274],[274,266]])ln('#c8ccd8',331,a,354,b,2)});
