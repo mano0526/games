@@ -583,6 +583,60 @@ for i in range(KN): a = i / KN * TW; g.tube([(math.cos(a) * r, math.sin(a) * r, 
 for i in range(KN): a = i / KN * TW; g.tube([(math.cos(a) * .03, math.sin(a) * .03, -.34), (math.cos(a) * .34, math.sin(a) * .34, kz(.34) - .012)], .0035, 'wood', (.80, .56, .32), n=4, scale=.3)
 g.lathe([(.017, -.37), (.036, -.365), (.036, -.32), (.017, -.315)], 'steel', DK, n=20, R=Zr); g.lathe([(.017, -.05), (.040, -.045), (.052, -.010), (.050, .006), (.034, .026), (.019, .034)], 'steel', (.12, .10, .10), n=24, R=Zr)
 g.tube(circ(.55, 96, kz(.55) + .004, 'z'), .0045, 'rope', (.10, .08, .08), n=5, cap=False)
+# --- 間欠泉の 口：ge_b＝岩壁に うめた 鋳物の わくと 暗い 穴（足もとが 原点）、ge_l＝ふた（ちょうつがい＝奥の ふちが 原点。手前 +z へ のびる）
+g = new('ge_b'); IR = (.40, .36, .33)
+g.lathe([(.60, -.10), (.60, .055), (.63, .075), (.70, .075), (.735, .055), (.80, .035), (.86, .0), (.86, -.05)], 'steel', IR, n=36, scale=.6)
+g.lathe([(0, .012), (.60, .012)], 'rubber', (.012, .016, .018), n=30, scale=.6)
+for k in range(8): a = (k + .5) / 8 * TW; g.lathe([(0, 0), (.030, 0), (.028, .016), (.016, .024), (0, .024)], 'steel', (.50, .45, .40), n=8, T=(math.cos(a) * .79, .036, math.sin(a) * .79))
+for s in (-1, 1): g.box((s * .13, .10, -.70), (.05, .10, .10), 'steel', DK, b=.012, scale=.4)
+g = new('ge_l'); LZ = .67; T_ = lambda y=0: (0, y, LZ)
+g.lathe([(0, -.022), (.60, -.022), (.635, -.012), (.645, .010), (.632, .032), (.585, .040), (.565, .026), (0, .034)], 'enam', (.42, .085, .045), n=40, scale=.6, T=T_())
+g.lathe([(.555, .030), (.575, .042), (.592, .041), (.60, .034)], 'enam', (.80, .77, .70), n=40, scale=.5, T=T_())
+for k in range(4): a = k / 4 * math.pi; c_, s_ = math.cos(a), math.sin(a); g.tube([(-c_ * .53, .034, LZ - s_ * .53), (c_ * .53, .034, LZ + s_ * .53)], .020, 'enam', (.36, .07, .04), n=8, scale=.4)
+g.lathe([(0, .03), (.115, .03), (.12, .05), (.105, .066), (0, .07)], 'steel', IR, n=22, scale=.4, T=T_())
+for s in (-1, 1): g.tube([(s * .30 - .07, .035, LZ), (s * .30 - .07, .10, LZ), (s * .30, .125, LZ), (s * .30 + .07, .10, LZ), (s * .30 + .07, .035, LZ)], .016, 'steel', (.52, .47, .42), n=8, scale=.3)
+g.tube([(-.20, .055, -.03), (.20, .055, -.03)], .026, 'steel', DK, n=10, scale=.3); g.box((0, .035, .05), (.16, .03, .18), 'steel', DK, b=.008, scale=.4)
+# --- 流れ着いた 荷：すき間から 灯り玉が のぞく 木箱（1.5×1.3m、足もとが 原点）
+g = new('ni_b'); r4_ = np.random.default_rng(77); WX, WH = .72, 1.30
+for a in range(4):
+    R_ = rotY(a * math.pi / 2)
+    for i in range(5):
+        k_ = r4_.uniform(.70, 1.12); y0 = .13 + i * .262; g.box((r4_.uniform(-.012, .012), y0, WX - .02), (1.38, .218, .040), 'wood', (.80 * k_, .60 * k_, .42 * k_), b=.008, scale=.9, R=R_ @ rotZ(r4_.uniform(-.008, .008)))
+    for q in (-1, 1): g.box((q * .635, WH / 2, WX + .022), (.13, WH + .02, .045), 'wood', (.62, .44, .30), b=.008, scale=.7, R=R_)
+    for q in (-1, 1):
+        for y0 in (.13, .39, .655, .915, 1.17): g.lathe([(0, 0), (.014, 0), (.011, .008), (0, .009)], 'steel', (.34, .28, .24), n=7, R=R_ @ rotX(math.pi / 2), T=R_ @ np.array([q * .635, y0, WX + .044]))
+g.box((0, .012, 0), (1.42, .05, 1.42), 'wood', (.5, .37, .26), b=.01, scale=.9); g.box((0, .06, 0), (1.32, .02, 1.32), 'beam', (.10, .08, .07), b=.004)
+for i in range(6): k_ = r4_.uniform(.72, 1.1); g.box((0, WH + .012, -.60 + i * .24), (1.52, .042, .205), 'wood', (.84 * k_, .64 * k_, .45 * k_), b=.008, scale=.9)
+for q in (-1, 1): g.box((q * .50, WH + .050, 0), (.12, .040, 1.46), 'wood', (.60, .43, .29), b=.008, scale=.7)
+for ax in (0, 1):  # なわ がけ
+    P_ = [(-.80, .02), (-.82, .7), (-.80, WH + .06), (-.4, WH + .095), (0, WH + .10), (.4, WH + .095), (.80, WH + .06), (.82, .7), (.80, .02)]; g.tube([(x_, y_, .02) if ax == 0 else (-.02, y_ + .02, x_) for x_, y_ in P_], .026, 'rope', NT, n=8, scale=.12)
+for s in (-1, 1): g.tube([(0, WH + .11, 0), (s * .10, WH + .17, .05), (s * .20, WH + .13, .03), (s * .15, WH + .09, -.02), (0, WH + .12, 0)], .020, 'rope', NT, n=7, scale=.12)
+g = new('ni_p'); g.box((0, 0, 0), (1.1, .036, .20), 'wood', (.80, .60, .42), b=.007, scale=.9); g.box((.42, .034, 0), (.12, .036, .24), 'wood', (.6, .43, .3), b=.007, scale=.7)  # こわれた 板
+# --- 盗っ人船：空を とぶ 古い 木船（長さ 4.6m、まん中が 原点）。下に 玉を すいあげる 真鍮の らっぱ。浮き玉は h_float を ゲーム側で つける
+g = new('nu_b'); r5_ = np.random.default_rng(78); HL = 2.3
+hw_ = lambda z: .92 * max(0., 1 - abs(z / HL) ** 2.5) ** .62; ky_ = lambda z: -.62 + .50 * abs(z / HL) ** 3.2; ty_ = lambda z: .30 + .34 * abs(z / HL) ** 2.4  # 半はば・船底・船べり
+def hull(u, v, s, k=0.): z = -HL + 2 * HL * u; w = hw_(z); a = v * math.pi / 2; y0, y1 = ky_(z), ty_(z); return (s * (w * math.sin(a) ** .72 + .004 + k), y0 + (y1 - y0) * (1 - math.cos(a)) ** .92, z)
+for s in (-1, 1):
+    for i in range(6):
+        v0, v1 = i / 6, (i + 1) / 6 + .012; k_ = r5_.uniform(.68, 1.08); c_ = (.62 * k_, .43 * k_, .30 * k_) if i < 5 else (.60, .13, .08)
+        fo = lambda u, v, s=s, v0=v0, v1=v1: hull(u, v0 + (v1 - v0) * (v if s < 0 else 1 - v), s, .018 * (1 - (v if s < 0 else 1 - v))); g.grid(40, 3, fo, 'wood', c_, uvs=(4.6, .3))
+    fi = lambda u, v, s=s: tuple(np.array(hull(u, .05 + .95 * (v if s > 0 else 1 - v), s, 0)) * np.array([.93, .95, .985])); g.grid(30, 8, fi, 'wood', (.34, .24, .17), uvs=(4.6, 1))
+    g.tube([hull(u, 1, s, .02) for u in np.linspace(.004, .996, 40)], .042, 'wood', (.80, .60, .42), n=8, scale=.4)
+for z in (-1.3, -.45, .45, 1.3): w = hw_(z) * .93; g.box((0, ty_(z) - .10, z), (2 * w, .05, .24), 'wood', (.70, .52, .36), b=.01, scale=.7)
+g.box((0, -.30, 0), (1.1, .04, 3.1), 'wood', (.46, .33, .23), b=.01, scale=.9)
+for z in (-1.35, 1.35):  # 浮き玉を つる 門
+    w = hw_(z); g.tube([(-w, ty_(z), z), (-w * 1.08, 1.0, z), (-w * .7, 1.28, z), (0, 1.36, z), (w * .7, 1.28, z), (w * 1.08, 1.0, z), (w, ty_(z), z)], .036, 'wood', (.55, .40, .28), n=9, scale=.4)
+g.tube([(0, 1.36, -1.35), (0, 1.33, 0), (0, 1.36, 1.35)], .034, 'wood', (.55, .40, .28), n=9, scale=.4)
+for z in (-1.35, 1.35):
+    for s in (-1, 1): g.tube([(s * .34, 1.32, z), (s * .40, 1.46, z), (s * .46, 1.60, z)], .016, 'rope', NT, n=6, scale=.12)
+g.lathe([(.16, -.50), (.17, -.72), (.15, -.90), (.17, -1.06), (.26, -1.24), (.44, -1.40), (.60, -1.47), (.615, -1.46), (.60, -1.44), (.43, -1.36), (.24, -1.20), (.14, -1.02), (.12, -.88), (.12, -.5)], 'brass', (1, .86, .62), n=36, scale=.5)
+for y_, r_ in ((-.60, .18), (-.90, .165), (-1.06, .185)): g.tube(circ(r_, 28, y_), .022, 'brass', (.7, .56, .38), n=7, cap=False, scale=.3)
+g.lathe([(0, -.98), (.13, -.98)], 'rubber', (.012, .012, .012), n=20, R=None)
+for s in (-1, 1): g.tube([(s * .17, -.55, 0), (s * .42, -.62, .1), (s * .50, -.40, .2), (s * .46, -.25, .3)], .034, 'rubber', (.05, .045, .04), n=8, scale=.3)
+g.tube([(.0, .55, -1.9), (.0, 1.35, -2.05)], .024, 'wood', (.6, .45, .3), n=7); g.grid(8, 5, lambda u, v: (.02 * math.sin(u * 7), 1.30 - v * .42 - u * .05, -2.05 - u * .72), 'cloth', (.10, .09, .09), uvs=(.8, .5)); g.grid(8, 5, lambda u, v: (.02 * math.sin((1 - u) * 7) - .004, 1.30 - v * .42 - (1 - u) * .05, -2.05 - (1 - u) * .72), 'cloth', (.10, .09, .09), uvs=(.8, .5))
+def crlit(o, a):  # 荷：角の柱の 下に かくれた 点の 暗さが 板 全体へ 広がるので、外がわの 面は 下限を おく
+    if o.name != 'ni_b': return a
+    c = np.empty(len(o.data.vertices) * 3, 'f'); o.data.vertices.foreach_get('co', c); c = c.reshape(-1, 3); r = np.maximum(abs(c[:, 0]), abs(c[:, 1] if abs(c[:, 1]).max() < 1 else c[:, 2])); y = c[:, 2] if abs(c[:, 1]).max() < 1 else c[:, 1]; k = np.where(y > 1.29, .46, np.where(r > .705, .30 + .10 * np.clip(y / 1.3, 0, 1), 0)); return np.maximum(a, k[:, None])
 if __name__ == '__main__':
     from export import geom, packgeo; s = reset(); w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND').inputs[0].default_value = (1, 1, 1, 1)
     M = {}
@@ -593,5 +647,5 @@ if __name__ == '__main__':
     for n, g in G.items(): o = g.obj(n, M); o.location.x = x; x += 5; obs.append(o)
     bpy.context.view_layer.update(); s.cycles.samples = 48; s.cycles.max_bounces = 1; out = []
     for o in obs:  # 白い空だけの光＝陰
-        c = o.data.color_attributes.new('Li', 'FLOAT_COLOR', 'POINT'); o.data.color_attributes.active_color = c; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT'}, target='VERTEX_COLORS'); p = np.empty(len(o.data.vertices) * 4, 'f'); o.data.color_attributes['Li'].data.foreach_get('color', p); a = p.reshape(-1, 4)[:, :3]; o.location.x = 0; bpy.context.view_layer.update(); q = geom(o, a * 1., tscale=.5); o.location.x = 5 * obs.index(o); out += q; print(o.name, a.mean().round(2), sum(len(k['idx']) // 3 for k in q))
+        c = o.data.color_attributes.new('Li', 'FLOAT_COLOR', 'POINT'); o.data.color_attributes.active_color = c; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT'}, target='VERTEX_COLORS'); p = np.empty(len(o.data.vertices) * 4, 'f'); o.data.color_attributes['Li'].data.foreach_get('color', p); a = p.reshape(-1, 4)[:, :3]; a = crlit(o, a); o.location.x = 0; bpy.context.view_layer.update(); q = geom(o, a * 1., tscale=.5); o.location.x = 5 * obs.index(o); out += q; print(o.name, a.mean().round(2), sum(len(k['idx']) // 3 for k in q))
     packgeo(out, '../salvage/mdl/gear.bin')
