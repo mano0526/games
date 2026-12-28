@@ -1,5 +1,5 @@
 // 第4章「五時を とめた 塔」：部屋と 出来事
-import{HERO,wear}from'./data.js';import{FOE4 as F,TOKIMORI,JUSAN}from'./data4.js';import{G,wait,tween,until,shake,flash,e}from'./core.js';import*as S from'./snd.js';import{sfx}from'./snd.js';
+import{oshie}from'./ura.js';import{HERO,wear}from'./data.js';import{FOE4 as F,TOKIMORI,JUSAN}from'./data4.js';import{G,wait,tween,until,shake,flash,e}from'./core.js';import*as S from'./snd.js';import{sfx}from'./snd.js';
 import{R,ROOMS,add,drop,thing,wall,unwall,walk,place,pan,unpan,face,emo,who,light,part}from'./world.js';import{say,ask,choose,note,COL}from'./ui.js';import{go,scene,fight,fade,shop,autosave,credits,title,rhythmW}from'./flow.js';import{ss,clamp,pixel}from'./draw.js';import{FOE}from'./foes.js';
 import{neiru,miokuri,neru,okiru,N,n_,h_,z_,give,fx,chest,savePt,look,foeOn,exit,npc,day,eve,room,nroom,dark}from'./ch1.js';import'./ch3.js';
 const s=()=>G.s,f=()=>G.s.f;const c4=()=>f()?.c4?(f().c4n?2:1):0;   // 1 とまった 四時五十九分／2 五時の あと
@@ -74,7 +74,7 @@ async function chotan(a){const t=R.th.find(q=>q.auto&&q.x===236);if(t)t.off=1;aw
 const FX=[220,420,620,820];
 ROOMS.t6={...base,bgm:()=>f().mem===4?'sad':'tower',look:()=>tw([.74,.62,.62],{fogC:[.3,.16,.16]}),next:['t7'],in(s_){R.lights=[];exit(-12,200,18,150,'t5',900,290,'l');savePt(520,330);const n=()=>f().mem||0;FX.forEach((x,i)=>{thing(x-34,198,68,10,()=>mem4(i));fx(x,128,(g,cx,cy)=>{const X=x-cx,Y=128-cy,a=(n()>i?G.t*.6:G.t*.12)*(i+1);if(n()===i){g.strokeStyle=`rgba(255,226,150,${.5+.4*Math.sin(G.t*4)})`;g.lineWidth=2;g.beginPath();g.arc(X,Y,43,0,7);g.stroke()}g.strokeStyle='#d83a4a';g.lineWidth=1;g.beginPath();g.moveTo(X,Y);g.lineTo(X+Math.sin(a)*27,Y-Math.cos(a)*27);g.stroke()},{y0:196})});
   chip('C',1000,350,'mnC','じゅうたんの はしに、 むらさきの かけら。 『{t連弾する　あとで}』。');chip('B',330,350,'mnB','時計の 下に、 むらさきの かけら。 『ありがとうを 言う　あとで』。');foeOn('t6a',[F.nejimaki,F.poppo],560,290,{see:54,bt:B4});
-  thing(1034,198,32,10,async()=>{if(await room13())return;await N('むらさきの とびら。 『{t第十三時室}』。\n文字盤に、 十三は {rない}。');await N('とびらに くぼみが 三つ。 『{g一分} × 3』。')});
+  thing(1034,198,32,10,async()=>{if(await room13())return;await N('むらさきの とびら。 『{t第十三時室}』。\n文字盤に、 十三は {rない}。');await N('とびらに くぼみが 三つ。 『{g一分} × 3』。');await oshie(4,say)});
   if(n()<4){const w_=wall(1140,194,14,166);R.w6=w_;thing(1122,194,16,166,async()=>{await N(n()?`足が {rおもい}。 まだ、 見て いない 時計が ある。 （${n()} / 4）`:'足が {rおもい}。 …まるで、 {r言えない こと} を かかえて いる みたいに。\n壁の {g四つの 時計} が、 かち、 かち、 と 呼んで いる。');R.pl.x-=10},{auto:1,re:1})}exit(1268,200,18,150,'t7',34,310,'r')}};
 async function mem4(i){const n=f().mem||0;if(i>n){await N('時計の 中は まだ くもって いる。\n…{g左から 順に}、 見て いこう。');return}if(i<n){await N(['『四時 五十分』。 お姉ちゃんは、 いちばん 右の 鍵盤を 押して いる。 {rなんども}、 なんども。','『四時 五十六分』。 白い 封筒と、 『からだの ずかん』。','『四時 五十八分』。 トランシーバーを、 {gだきしめて} いる。','『四時 五十九分』。 夕やけの 鐘楼。 {gおじぎを する 子} と、 {gしゃがむ 大男}。'][i]);return}
   const p=R.pl;await walk(p,FX[i],226,2.4);p.dir='u';sfx('bell',{v:.25});flash('#ffe8c0',.6);if(i===0)S.play('sis',{sync:0,fade:.6,in:.8,b:0});await fade(1,.8);G.fadeC='#20101a';await wait(.4);

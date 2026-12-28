@@ -1,5 +1,5 @@
 // 仲間・魔法・道具・敵
-import{G}from'./core.js';import*as S from'./snd.js';import{line,rhythm,mood,hurtFoe,pop,pose,heroes,foes,bubble,heal,tp,DM}from'./battle.js';import{COL,choose,note}from'./ui.js';import{sfx}from'./snd.js';
+import{TK}from'./ura.js';import{G}from'./core.js';import*as S from'./snd.js';import{line,rhythm,mood,hurtFoe,pop,pose,heroes,foes,bubble,heal,tp,DM}from'./battle.js';import{COL,choose,note}from'./ui.js';import{sfx}from'./snd.js';
 const wait=s=>import('./core.js').then(m=>m.wait(s));
 export const HERO={naru:{n:'ナル',col:'#8fb4ff',hp:92,atk:10,df:1,beat:[0],mag:['slow','reso']},hibiki:{n:'ヒビキ',col:'#ffab66',hp:124,atk:13,df:2,beat:[0,.5],mag:['swing','cover']},shizu:{n:'シズ',col:'#c9b8ff',hp:78,atk:8,df:0,beat:[0],mag:['calm','lull']}};
 export const atkOf=k=>HERO[k].atk+(G.s.atk||0)+(G.s.gear?.[k]?.atk||0);export const defOf=k=>HERO[k].df+(G.s.gear?.[k]?.df||0);
@@ -12,7 +12,7 @@ export const MAGIC={
  lull:{n:'子守唄',d:'ひとりの 心を しずめる（なごみ ＋38）',tp:38,t:'foe',mood:1,f:async(h,f,B,q)=>{sfx('sleepz');q.mood(f,f.D.lull??38);f.st.sleepy=1;await q.line(`${f.n}の まぶたが 重くなった。`,{hold:.3})}}};
 export const ITEM={cro:{n:'クロワッサン',d:'さくさく。ひとり 体力 ＋50',hp:50,pr:12},melon:{n:'メロンパン',d:'大きい。ひとり 体力 ＋85',hp:85,pr:26},ramune:{n:'五線ラムネ',d:'しゅわっと 全員 体力 ＋35',hp:35,t:'all',pr:30},candy:{n:'のどあめ',d:'余韻 ＋40',tp:40,t:'all',pr:18},onigiri:{n:'母さんのおにぎり',d:'まだ あたたかい。全員 体力 ＋70',hp:70,t:'all',pr:0},senbei:{n:'スズやの せんべい',d:'しけている。ひとり 体力 ＋30',hp:30,pr:0},tea:{n:'わすれられた お茶',d:'ぬるい。余韻 ＋20',tp:20,t:'all',pr:8}};
 // 装備：手に入れた 物は s.own に のこる（前は 上書きで 消えていた）。付けかえは メニューの「装備」
-export function wear(k,g,on=1){const s=G.s,o=s.own=s.own||{},L=o[k]=o[k]||[],q={n:g.n,atk:g.atk||0,df:g.df||0,...(g.lv?{lv:g.lv}:{})},c=s.gear&&s.gear[k];for(const a of[c,q])if(a&&!L.some(b=>b.n===a.n))L.push({...a});if(on)s.gear={...(s.gear||{}),[k]:q};if(!s.f.gt0){s.f.gt0=1;import('./core.js').then(m=>note(`装備は メニュー（${m.keyName('m')}）の 「装備」で 見られる・付けかえられる`,{T:6}))}}
+export function wear(k,g,on=1){const s=G.s,o=s.own=s.own||{},L=o[k]=o[k]||[],q={n:g.n,atk:g.atk||0,df:g.df||0,...(g.lv?{lv:g.lv}:{})},c=s.gear&&s.gear[k];for(const a of[c,q])if(a&&!L.some(b=>b.n===a.n))L.push({...a});if(on)s.gear={...(s.gear||{}),[k]:q};if(TK[g.n])note(`特別な 力：${TK[g.n]}`,{T:5});if(!s.f.gt0){s.f.gt0=1;import('./core.js').then(m=>note(`装備は メニュー（${m.keyName('m')}）の 「装備」で 見られる・付けかえられる`,{T:6}))}}
 export const gearT=g=>[g.atk?`攻撃＋${g.atk}`:'',g.df?`守り＋${g.df}`:''].filter(Boolean).join('　');
 export const GEAR={ribbon:{n:'赤い糸の リボン',d:'ナル 防御＋2',k:'naru',df:2,pr:60},band:{n:'よれよれの 応援ハチマキ',d:'ヒビキ 攻撃＋3',k:'hibiki',atk:3,pr:70},oil:{n:'上等な ねじ油',d:'シズ 攻撃＋2 防御＋2',k:'shizu',atk:2,df:2,pr:64}};
 const P=Math.PI*2;

@@ -15,15 +15,15 @@ export function keys(){const f=G.s.f,s=G.s,o=[];const p=cn(['back','c2n','c3n','
   if(f.back&&!R.def?.dark)o.push({n:'古い メトロノーム',d:'闇の 世界を 出た シズの すがた。',i:'コチ、 コチ。 …「{gかばんの 中は ゆれます}」 と 言って いる 気が する。'});
   if(f.zukan&&!f.c2n)o.push({n:'ほしの 図鑑',d:'図書館の 本。 返す 日は 三年前。',i:'なんども ひらいた ページに、 くせが ついて いる。 『{gふゆの 星}』の ところ。'});
   if(f.hagaki&&!f.c2n)o.push({n:'古い はがき',d:'図書館からの 返却の おねがい。',i:'あて名が まっくろに ぬられて いる。 四文字ぶんの 長さ。'});
-  let n=cn(['fork1','fork2','fork3']);if(n&&!f.banwin)o.push({n:'忘れられた 音叉',c:`${n} / 3`,d:'黒鍵の 庭に 落ちて いた 音叉。',i:n<3?'三本 そろうと、 どこかの 戸が ひらくと いう。':'三本 そろった。 『忘れもの市』の 塔の、 小さな 戸へ。'});
-  n=cn(['ltA','ltB','ltC']);if(n)o.push({n:'手紙の きれはし',c:`${n} / 3`,d:'やぶれた 手紙。 やさしい 字。',i:[f.ltA&&'『ヒビキちゃんは 声が 大きいから、 きっと だいじょうぶ』',f.ltB&&'『メトロノームさんへ。 おやすみ なさい、 って ナルに 言って あげて』',f.ltC&&'もう 一まいは、 インクで にじんで いる。'].filter(Boolean).join('\n')});
-  n=cn(['tkA','tkB','tkC']);if(n)o.push({n:'切符の 半券',c:`${n} / 3`,d:'ひばり丸の 帰りの 切符。',i:n<3?'もう 半分は、 船の どこかに ある。':'三枚 そろった。 船の どこかの {gスピーカー} が 鳴った。'});
-  n=cn(['mnA','mnB','mnC']);if(n)o.push({n:'なくした 一分',c:`${n} / 3`,d:'小さな 砂時計の 形の、 一分。',i:n<3?'三つ あつめると、 三分 ぶんの 時間に なる。':'三分 そろった。 塔で {r十三回目} の 鐘が 鳴って いる。'});
-  n=cn(['hkA','hkB','hkC']);if(n)o.push({n:'しまわれた はくしゅ',c:`${n} / 3`,d:'たたかれずに しまわれた 拍手。',i:n<3?'耳に あてると、 ぱちぱち 聞こえる。':'三つ そろった。 客席の おくで だれかが 待って いる。'});n=cn(['yose1','yose2','yose3','yose4']);if(n)o.push({n:'みんなの 寄せ書き',c:`${n} / 4`,d:`ゆるした みんなの ひとこと。 はじめの 余韻 ＋${n*4}`,i:[f.yose1&&'ハズレン 『ぼくの 音で 歌うね』',f.yose2&&'シオリン 『つづきの ページで 待って います』',f.yose3&&'ミハリ 『点呼 よし。 全員 いる』',f.yose4&&'サラサ 『こんどは 三分より 長く』'].filter(Boolean).join('\n')});return[...reqItem(),...o]}
-import{reqItem}from'./machi.js';
+  let n=cn(['fork1','fork2','fork3']);if(n&&!f.banwin)o.push({n:'忘れられた 音叉',c:`${n} / 3`,d:'黒鍵の 庭に 落ちて いた 音叉。',i:n<3?nokori(1).join('\n'):tsukau(1)});
+  n=cn(['ltA','ltB','ltC']);if(n)o.push({n:'手紙の きれはし',c:`${n} / 3`,d:'やぶれた 手紙。 やさしい 字。',i:n<3?nokori(2).join('\n'):tsukau(2)});
+  n=cn(['tkA','tkB','tkC']);if(n)o.push({n:'切符の 半券',c:`${n} / 3`,d:'ひばり丸の 帰りの 切符。',i:n<3?nokori(3).join('\n'):tsukau(3)});
+  n=cn(['mnA','mnB','mnC']);if(n)o.push({n:'なくした 一分',c:`${n} / 3`,d:'小さな 砂時計の 形の、 一分。',i:n<3?nokori(4).join('\n'):tsukau(4)});
+  n=cn(['hkA','hkB','hkC']);if(n)o.push({n:'しまわれた はくしゅ',c:`${n} / 3`,d:'たたかれずに しまわれた 拍手。',i:n<3?nokori(5).join('\n'):tsukau(5)});n=cn(['yose1','yose2','yose3','yose4']);if(n)o.push({n:'みんなの 寄せ書き',c:`${n} / 4`,d:`ゆるした みんなの ひとこと。 はじめの 余韻 ＋${n*4}`,i:[f.yose1&&'ハズレン 『ぼくの 音で 歌うね』',f.yose2&&'シオリン 『つづきの ページで 待って います』',f.yose3&&'ミハリ 『点呼 よし。 全員 いる』',f.yose4&&'サラサ 『こんどは 三分より 長く』'].filter(Boolean).join('\n')});return[...reqItem(),...o]}
+import{nokori,tsukau,TK}from'./ura.js';import{reqItem}from'./machi.js';
 export const own=k=>{const s=G.s;if(s.gear[k]&&!(s.own?.[k]||[]).some(q=>q.n===s.gear[k].n))wear(k,s.gear[k]);return s.own?.[k]||[]};
 const CT=['アイテム','装備','大事なもの'];
-const list=c=>c===0?G.s.items.map(k=>({k,n:ITEM[k].n,d:ITEM[k].d,i:INFO[k]||'',T:ITEM[k]})):c===1?G.s.party.flatMap(h=>own(h).map(g=>({h,g,n:g.n,d:`${HERO[h].n}用　${gearT(g)}`,i:GI[g.n]||'',on:G.s.gear[h]?.n===g.n}))):keys();
+const list=c=>c===0?G.s.items.map(k=>({k,n:ITEM[k].n,d:ITEM[k].d,i:INFO[k]||'',T:ITEM[k]})):c===1?G.s.party.flatMap(h=>own(h).map(g=>({h,g,n:g.n,d:`${HERO[h].n}用　${gearT(g)}`,i:(TK[g.n]?`{g特別な 力：${TK[g.n]}}\n`:'')+(GI[g.n]||''),on:G.s.gear[h]?.n===g.n}))):keys();
 const acts=q=>q.T?['使う','調べる','捨てる']:q.g?[q.on?'はずす':'付ける','調べる','捨てる']:['調べる'];
 const mv=(i,n)=>{let j=i;if(I.n.d)j++;if(I.n.u)j--;j=(j+n)%n;if(j!==i)sfx('move');return j};
 export function tick(m){const s=G.s,M=m.mo??={c:0,i:0,st:'l',a:0},L=list(M.c);M.i=Math.max(0,Math.min(M.i,L.length-1));const q=L[M.i],a=I.p.a,b=I.p.b;if(I.p.a||I.p.b)I.p.a=I.p.b=0;
