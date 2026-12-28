@@ -187,19 +187,8 @@ def kon(c):# きつね面の いたずら者。オレンジの ポニーテー�
         for a,b,r,k in(((s*.030,-.004,.040),(s*.064,.018,.036),(.006,.011,.004),'#e2483b'),((s*.060,.066,.024),(s*.070,.110,.014),(.012,.010,.003),'#e2483b'),((s*.035,-.046,.040),(s*.066,-.034,.032),(.003,.005,.002),'#e2483b')):c.add(loft([q+R@np.array(a),q+R@((np.array(a)+b)/2+[0,.0,.006]),q+R@np.array(b)],r,n=8,m=8),k,'head',line=0)
     c.add(ell(q+R@np.array([0,-.049,.074]),(.010,.008,.008),8,10),'#2c2333','head',line=0)
 @char
-def hino(c):# 花火師の 熱血。赤黒の つんつん髪＋はちまき
-    body(c,dict(jk='#d8322f',tr='#22283f',pn='#f4efe2',gl='#fff4dc',bt='#22283f',bc='#f4efe2',gc='#d8322f',be='#22283f',ac='#ffd23a',sl='#0f1220'));head(c);col='#33283a'
-    cap(c,col,1.08,((0,48),(35,40),(62,8),(85,-10),(120,-26),(180,-38)));hot='#ff5a3a'
-    for a,e,b,f,w,k in((-6,62,-20,40,.060,0),(10,62,28,42,.060,0)):clump(c,a,e,b,f-30,w,col,lm=.14,l1=.10)
-    clump(c,2,64,3,8,.058,hot,lm=.16,l1=.12);clump(c,-26,58,-48,14,.056,col,lm=.14,l1=.12);clump(c,32,58,54,14,.056,col,lm=.14,l1=.12)
-    def spike(a,e,L,w,c2,up=.5):
-        d=D(a,e);p=HC+H(d,1.0);u=nz(d+np.array([0,up,-.25]));strand(c,[p-d*.03,p+(d*.7+u*.3)*L*.45,p+u*L],w,c2,'head',prof=(.95,.92,.6,0),up=nz(np.cross(u,[1,0,.01])),n=14,th=.8)
-    for a,e,L,w,k in((0,78,.26,.075,1),(-40,66,.24,.075,0),(40,66,.24,.075,0),(-80,52,.22,.075,0),(80,52,.22,.075,0),(-120,50,.25,.085,0),(120,50,.25,.085,0),(180,62,.27,.09,1),(-155,32,.24,.085,0),(155,32,.24,.085,0),(-100,16,.18,.07,0),(100,16,.18,.07,0),(180,12,.22,.085,0),(-20,84,.24,.07,0),(24,84,.24,.07,0)):spike(a,e,L,w,hot if k else col)
-    az=np.linspace(-180,180,57);R=np.array([HC+H(D(a,26-6*np.sin(np.radians(abs(a)/2))),1.185) for a in az]);c.add(loft(R,[.012]*57,[.032]*57,up=np.array([[0,1,0.]]*57),n=57,m=10,e=.6),'#f7f3ea','head')
-    p=HC+H(D(180,20),1.15)
-    for s,b in((1,'a1'),(-1,'b1')):strand(c,[p,p+[s*.05,.0,-.06],p+[s*.10,-.08,-.10],p+[s*.12,-.18,-.10]],.030,'#f7f3ea',b,th=.25,prof=(.6,1,1.05,1.1,.9),mat=2)
-    c.add(ell(HC+H(D(0,26),1.22),(.030,.030,.010),10,16),'#d8322f','head',line=0)
-    for s in(1,-1):c.add(loft([(s*.045,.500,.090),(s*.036,.42,.112),(s*.030,.34,.124)],[.018]*3,[.007]*3,n=10,m=8,up=(0,0,1)),'#22283f','chest',line=.5)
+def hino(c,q=.55):# 花火師の 熱血。つんつん髪＋ゴーグル。形は ユーザーの Tripo モデル（racer.py）
+    import racer;racer.build(c,q);c.pos=racer.BP;c.head=racer.HEAD
 @char
 def gao(c):# 恐竜ずきんの ちびっこ。水色
     body(c,dict(jk='#27b7b0',tr='#ffe37a',pn='#2b6f86',gl='#ffe9b0',bt='#1f8f94',bc='#ffe37a',gc='#27b7b0',be='#ff8a3c',ac='#fff6da',sl='#145a66'));head(c,ears=False);col='#f3d06a'
@@ -217,6 +206,11 @@ def gao(c):# 恐竜ずきんの ちびっこ。水色
 def face():# 顔の 絵を 貼る 面（みんな 同じ）
     n,m=30,40;az=np.linspace(-76,76,m);el=np.linspace(-72,46,n);d=D(np.broadcast_to(az,(n,m)),np.broadcast_to(el[:,None],(n,m)));v=H(d,1.004);uv=np.stack([v[...,0]/.54+.5,(v[...,1]+.25)/.54],-1);f=grid(v,False,True);v=v.reshape(-1,3);g=nz(vnorm(v,f)*.45+nz(v)*.55);return dict(p=(v+HC,'f'),n=(g*32767,'h'),u=(uv.reshape(-1,2),'f'),f=(f.ravel(),'H'))
 if __name__=='__main__':
-    P=Pack();P.add('face',**face());N=0
-    for f in CH:c=Ch();f(c);o=c.out(.72);P.add(f.__name__,**o);l=c.out(.26);P.add(f.__name__+'_l',**l);print(f.__name__,len(o['f'][0])//3,len(l['f'][0])//3)
-    P.write(sys.argv[1],dict(bones=list(B),pos=BP,par=PA,names=[f.__name__ for f in CH]))
+    P=Pack();P.add('face',**face());PX={};HD={}
+    for f in CH:
+        c=Ch();f(c);n=f.__name__;x=hasattr(c,'pos');o=c.out(1 if x else .72);P.add(n,**o);
+        if x:c2=Ch();f(c2,.25);l=c2.out(1)
+        else:l=c.out(.26)
+        P.add(n+'_l',**l);print(n,len(o['f'][0])//3,len(l['f'][0])//3)
+        if x:PX[n]=c.pos;HD[n]=[float(q) for q in c.head];P.add('face_'+n,**c.face)# 体つきが ちがう人だけ 骨の場所と 顔の面を 別に 持つ
+    P.write(sys.argv[1],dict(bones=list(B),pos=BP,par=PA,names=[f.__name__ for f in CH],posx=PX,headx=HD))
