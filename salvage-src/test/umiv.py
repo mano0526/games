@@ -14,6 +14,7 @@ with sync_playwright() as p:
         print(n, g.evaluate(js)); g.screenshot(path=f'{O}_{n}.jpg', type='jpeg', quality=88, timeout=60000)
     K = "S.E.find(e=>e.k===%d)"
     if sea == 10:
+        for i, y in ((5, 0), (6, 1)): sh(i, "()=>{const T=__sv.tat;at(S.goal,3.4);S.P[0].p.x=S.goal.x+%d;const r=run(40,()=>{look(T.x,T.z,.10);document.querySelectorAll('#ban').forEach(e=>e.style.display='none')});return [r,Math.round(T.x),Math.round(T.z),T.a]}" % (0 if y == 0 else -4))
         sh(1, "()=>{const e=S.E.find(e=>e.k===26);if(!e)return [S.phase,S.pt,S.mod,S.nT,S.nn,S.nd&&S.nd.length,S.wi.tide,S.goal,S.W.water];window.N=e.hm;window.TO=N;at(S.goal,3);const t=__sv;return run(20,()=>look(__sv.V.fx?N.x*3-S.goal.x*2:0,N.z*3-S.goal.z*2,.04))}")
         sh(2, "()=>{let i=0;window.TO=null;while(!(S.E.find(e=>e.k===26)||{}).st&&i++<200){keep();__sv.step(1/60)};at(N,4.2);return run(40,()=>{far(5);look(N.x,N.z,-.05)})}")
         sh(3, "()=>{const e=S.E.find(e=>e.k===26);S.kill(e,0);return run(16,()=>{far(5);look(N.x,N.z,-.05)})}")

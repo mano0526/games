@@ -1,7 +1,7 @@
 // 特別な海 10〜13 の 計算（画面を 知らない）。S＝Sim。敵の 種類：26 荷・27 盗っ人船・28 カゴトビ・29 ドロ口
 import { TIDE, kd, KIND } from './sim.js'; import { NN } from './nav.js'; import { damp, dampA, lerp, clamp } from './util.js';
 // 竜巻：荷の もち・玉・つぎの荷まで／盗っ人船：来る時（回の 時間の 割合）・さらう間・いる秒・おいはらった おまけ／ドロ口：いちどに いる数・のみこむ ボムの数・1つで 吐く玉・吐く間／ラッシュ：虫が うつるまで・わく間・金は 何びきに 1ぴき
-export const UM = { nh: 300, ne: 10, ng: 2.4, at: [.66, .30], sui: 1.1, T: 10.5, om: 4, dn: 3, de: 1, dg: 1.9, hk: 15, rg: .29, gd: 8 };
+export const UM = { nh: 300, ne: 10, ng: 2.4, at: [.66, .30], sui: 1.1, T: 10.5, om: 4, dn: 3, de: 1, dg: 1.9, hk: 15, rg: .15, gd: 12 };
 // 荷が 流れ着く所：炉から 遠い 平らな 床で、歩いて 行ける所。地形と 炉だけで 決まる
 export function shore(S) {
   if (S.nd && S.nd.g === S.goal) return S.nd; const N = S.nav, W = S.W, g = S.goal, w = TIDE[S.wi.tide], C = []; for (let x = -27; x < 27; x += 1.3) for (let z = -20; z < 36; z += 1.3) { const d = Math.hypot(x - g.x, z - g.z); if (d < 11 || d > 23) continue; const k = N.i(x) * NN + N.i(z); if (!N.ok(k, w + .3) || N.h[k] < w + .15) continue; const X = N.c(N.i(x)), Z = N.c(N.i(z)), y = N.h[k]; if (y > 3.6 || S.L.lid && W.ground(X, Z, 90) > y + 2) continue; let ok = 1; for (let i = 0; i < 8 && ok; i++) { const a = i * Math.PI / 4; if (Math.abs(W.ground(X + Math.sin(a) * 1.1, Z + Math.cos(a) * 1.1, y + .5) - y) > .3) ok = 0; } if (!ok || W.push({ x: X, y, z: Z }, 1, 1.8, .2)) continue; C.push({ x: X, y, z: Z, d }); }
@@ -46,4 +46,4 @@ export function eat(S, e, by) { e.st = 2; e.t = 0; e.by = by; S.stop = Math.max(
 // ── ラッシュ：虫が ついた 1人に、金の まざった 群れが 押しよせる ──
 export function rush(S, dt) {
   S.call = S.t + .5; if (S.hk === undefined || S.hk < 0 || S.P[S.hk].down || (S.hkT -= dt) <= 0) { const L = S.P.filter(s => !s.down && s.i !== S.hk); if (!L.length) S.hk = -1; else { S.hk = L[Math.random() * L.length | 0].i; S.hkT = UM.hk; S.ms = S.sp(); S.e('mushi', S.hk); S.e('horde', S.ms[0], S.ms[1], 9); S.rq = 1.2; } }
-  if (S.hk < 0 || (S.rq -= dt) > 0 || S.pt < 5) return; S.rq = UM.rg / S.D.rate; if (S.E.length >= Math.min(54, S.D.cap * 1.5)) return; const s = S.ms, l = Math.hypot(s[0], s[1]) || 1, u = (Math.random() - .5) * 4.4, n = S.rn = (S.rn || 0) + 1, gd = n % UM.gd === 0, e = S.spawn(gd || Math.random() < .55 ? 0 : 6, s[0] - s[1] / l * u, s[1] + s[0] / l * u); if (gd) { e.gd = 1; e.hp = e.mx = 105 * S.D.hp; e.z0 = 1.12; } }
+  if (S.hk < 0 || (S.rq -= dt) > 0 || S.pt < 5) return; S.rq = UM.rg / S.D.rate; if (S.E.length >= Math.min(64, S.D.cap * 2.2)) return; const s = S.ms, l = Math.hypot(s[0], s[1]) || 1, u = (Math.random() - .5) * 4.4, n = S.rn = (S.rn || 0) + 1, gd = n % UM.gd === 0, e = S.spawn(gd || Math.random() > S.D.tn ? 0 : 6, s[0] - s[1] / l * u, s[1] + s[0] / l * u); if (gd) { e.gd = 1; e.hp = e.mx = 105 * S.D.hp; e.z0 = 1.12; } }
