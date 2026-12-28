@@ -58,6 +58,80 @@ def pai(d=1,low=.5,hi=1):
 for i in range(6):add('tile',pai(.94+.03*i,.18,.8),.5);add('mjcut',mix((pai(.90+.03*i,.75),1,0),(pai(1.05+.02*i,.2),.35,.021+.004*(i%3))),.72)
 for i in range(3):add('mjriichi',mix((pai(.86+.03*i,1.3),1,0),(pai(1.1,.3),.5,.030),(pai(1.22,.2),.25,.052)),.85);add('tiles',mix(*[(pai(.86+.3*rng.random(),.15),.35+.5*rng.random(),.014*k+.008*rng.random()) for k in range(13)]),.6)
 add('mjwin',mix((pai(.8,1.8),1,0),*[(pai(.9+.3*rng.random(),.3),.6*rng.random()+.2,.012+.013*k) for k in range(12)]),.88);add('mjwall',mix(*[(pai(.8+.35*rng.random(),.4),(.3+.6*rng.random())*np.sin((k+1)/60*np.pi)**.6,.008*k+.006*rng.random()) for k in range(58)],(modes([84,131],[1,.4],[.16,.1],.6),.8,.40)),.72,.05)
+# ---- 競馬・ダーツ・スロット・色札（2026-12-28）。録音は VSCO 2 CE（CC0、VS=置き場）と 同じ CC0 の 束。前の音の 乱数を ずらさない ように 後ろに 足す
+rng=np.random.default_rng(77);V=os.environ['VS'];G='opengameart/';I='impact-sounds/'
+def rv(p):
+    x,s=sf.read(f'{V}/{p}.wav',dtype='float32',always_2d=True);x=x.mean(1);x=pit(x,s/SR);a=np.abs(x);x=x[max(0,int(np.argmax(a>a.max()*.05))-40):];return x/np.abs(x).max()
+def cut(x,n,d=None):x=x[:int(n*SR)].copy();x*=np.exp(-np.arange(len(x))/SR*(d or 3/n));return x
+def nz(n,d,*b):return fl(rng.normal(size=int(n*SR))*np.exp(-np.arange(int(n*SR))/SR*d),*b)
+# ひづめ：木の馬場を 打つ 小さな 木の 音。3つで 1歩（パカラッ）
+def hoof(f,g=1):return mix((modes([f,f*1.93,f*3.2],[1,.5,.22],[.024,.013,.006],.16),g,0),(cut(fl(rv('Percussion/LogDrumHi_MedM_v1_rr1_Sum'),'high',300),.05),.35*g,0),(nz(.03,240,'band',1400,5200),.5*g,0))
+for i in range(6):f=560*2**(i/9);add('hoof',mix((hoof(f*1.06),.55,0),(hoof(f*.94),.75,.078+.004*(i%3)),(hoof(f*.80),1,.150+.006*(i%2))),.62)
+# ぜんまいの つめ・ゲート
+rt=rv('Percussion/Ratchet1-Slow_v1_rr1_Sum');e=np.abs(rt[:3*SR]);ks=[];q=e.copy()
+while len(ks)<8:
+    i=int(np.argmax(q));ks.append(i);q[max(0,i-4000):i+4000]=0
+for i in ks:add('gear',fl(cut(rt[max(0,i-60):i+2600],.05),'band',900,6500),.4)
+sp=rd(G+'spring-3');add('gate',mix((cut(rd(G+'lever-1'),.2,14),1,0),(cut(rd(I+'impactWood_medium_001'),.25,12),.9,.012),(cut(sp,.3,9),.4,.02),(cut(rd(I+'impactMetal_light_002'),.3,14),.35,.03)),.8)
+# 出走の ラッパ（自作の 節。ト長の 3つ割り）
+def tp(n,L,g):
+    x=TP[n];m=min(len(x),int(L*SR));y=x[:m].copy();e=min(m,int(.05*SR));y[-e:]*=np.linspace(1,0,e);return y*g
+TP={}
+for n in('G4','C5','D5','E5','G5'):
+    M={'C':0,'D':2,'E':4,'F':5,'G':7,'A':9,'B':11};mid=lambda s:M[s[0]]+('#' in s)+12*int(s[-1])
+    L=[(abs(mid(a[1])-mid(n)),mid(n)-mid(a[1]),f) for f in glob.glob(V+'/Brass/Trumpet/sus/*.wav') for a in[__import__('re').search(r'_([A-G]#?\d)_',f)] if a]
+    d,k,f=min(L,key=lambda q:(q[0],q[2]));TP[n]=pit(rv(f[len(V)+1:-4]),2**(k/12))
+N=[('G4',0,.13),('C5',.14,.13),('E5',.28,.13),('G5',.42,.36),('E5',.80,.13),('G5',.94,.13),('C5',1.08,.13),('D5',1.22,.16),('G5',1.42,.85)]
+add('horn',fl(mix(*[(tp(n,L,1),.8,t) for n,t,L in N],*[(tp('C5' if n in('E5','G5') else 'G4',L,1),.35,t) for n,t,L in N]),'high',220),.72,.12)
+# 鐘：あと半周（早い 4つ）・ゴール（1つ 長く）
+kb=lambda f:mix((modes([f,f*1.506,f*2.01,f*2.74,f*4.07],[1,.7,.55,.35,.2],[.62,.40,.28,.15,.07],1.6),1,0),(cut(fl(rv('Percussion/BrakeDrum1_Hammer_v1_Sum'),'high',1500),.12),.4,0))
+add('kbell',mix(*[(cut(kb(1046),1.0,3),.6+.13*i,.19*i) for i in range(4)]),.62,.2);add('goal',mix((kb(1318),1,0),(cut(kb(659),1.4,2),.5,.01)),.68,.3)
+add('snap',mix((cut(rd(G+'camera-2')[int(.2*SR):],.18,10),1,0),(wood(1500,.01),.4,0)),.5)
+# 手を たたく 数人（部屋は 2〜6人なので、大観衆に しない）
+cl_=[rd(G+f'clap-{i}') for i in(1,2)]
+for q in range(3):
+    L=[]
+    for w in range(4):
+        t=.04*rng.random();dt=.17+.05*rng.random();r=.82+.36*rng.random();a=.4+.5*rng.random()
+        while t<1.7:L.append((fl(pit(cl_[w%2],r*(.97+.06*rng.random())),'band',500,7000),a*(1-.75*(t/1.7)**2),t));t+=dt*(.93+.14*rng.random())
+    add('claps',mix(*L),.6,.25)
+# ダーツ：風を 切る・麻の 盤に 刺さる・針金・床に 落ちる・抜く・黒板
+for i in range(4):
+    n=int((.15+.02*i)*SR);t=np.arange(n)/n;w=rng.normal(size=n);y=sum(fl(w,'band',f*(1+.12*i),f*(1.6+.12*i))*g for f,g in((900,.6),(1800,1),(3400,.5)));add('dthrow',y*np.sin(np.pi*t**.55)**2.2,.42,.03)
+for i in range(6):
+    s_=cut(fl(rd(I+f'impactSoft_medium_00{i%5}'),'low',1500),.12,26);p=cut(rd(I+f'impactPlank_medium_00{i%5}'),.10,30);d=.93+.03*i
+    add('dhit',mix((s_,1,0),(p,.42,.001),(modes([210*d,430*d],[1,.8],[.022,.016],.16),.42,0),(cut(fl(p,'band',500,2600),.08,34),.9,0),(nz(.03,190,'band',1600,6500),1.0,0)),.78)
+for i in range(4):
+    d=.94+.05*i;add('dwire',mix((modes([3120*d,4870*d,7350*d,10100*d],[1,.8,.5,.25],[.075,.050,.028,.014],.34),1,0),(cut(rd(I+f'impactMetal_light_00{i}'),.05,60),.6,0)),.42)
+for i in range(3):
+    m=rd(I+f'impactMetal_light_00{i+1}');w=rd(I+f'impactWood_light_00{i}');L=[];t=0;g=1
+    for k in range(5):L+=[(cut(pit(w,1.1+.1*k),.10,30),.6*g,t),(cut(fl(pit(m,1.25+.13*k+.05*i),'high',1400),.14,24),.55*g,t+.002)];t+=.17*.68**k+.02*rng.random();g*=.55
+    add('dfloor',mix(*L),.6)
+for i in range(3):
+    n=int(.055*SR);y=fl(rng.normal(size=n)*np.linspace(.2,1,n)**2,'band',900,3600);add('dpull',mix((y,.5,0),(modes([420+60*i,760],[1,.4],[.016,.01],.08),.8,.050),(nz(.015,300,'high',2500),.5,.050)),.45)
+for i in range(4):
+    L=[];t=0
+    for k in range(2+i%2):n=int((.055+.04*rng.random())*SR);y=fl(rng.normal(size=n)*(.55+.45*np.sin(np.arange(n)/SR*2*np.pi*(150+60*rng.random()))),'band',1700,6200);y*=np.sin(np.pi*np.arange(n)/n)**.6;L+=[(y,.6,t),(wood(1150+100*k,.008),.5,t)];t+=n/SR+.035+.03*rng.random()
+    add('chalk',mix(*L),.34)
+# スロット：硬貨を 入れる・レバー・胴が まわる（1こま）・止まる・払い出し・鐘
+sm=[fl(rd(f'{C}chip-lay-{i}'),'high',1500) for i in(1,2,3)]
+def coin(f):return mix((modes([f,f*1.52,f*2.31,f*3.4],[1,.8,.5,.3],[.09,.07,.04,.02],.4),.7,0),(cut(sm[rng.integers(3)],.05,60),.7,0))
+for i in range(4):add('sin',mix((coin(3300+170*i),.5,0),(cut(rd(I+f'impactMetal_light_00{i}'),.10,30),.5,.055),(coin(2700+120*i),.55,.115),(wood(430,.02),.6,.19)),.5)
+ck=rv('Percussion/Ratchet1-Crank_v1_rr1_Sum');add('slever',mix((cut(rd(G+'lever-2'),.18,12),.9,0),*[(cut(fl(rt[max(0,j-40):j+1500],'band',900,7000),.03,80),.35+.05*k,.05+.032*k) for k,j in enumerate(ks[:7])],(cut(rd(G+'lever-1'),.2,14),1,.30),(cut(rd(I+'impactWood_heavy_001'),.25,14),.8,.30),(cut(sp,.28,11),.3,.32)),.8)
+for i in range(4):add('sreel',mix((wood(700+90*i,.007),.8,0),(nz(.012,420,'band',1500,5200),.6,0)),.3)
+for i in range(3):add('sstop',mix((cut(rd(I+f'impactWood_medium_00{i}'),.16,24),.9,0),(cut(rd(I+f'impactMetal_medium_00{i}'),.12,34),.45,.002),(modes([150,330],[1,.8],[.030,.020],.2),.42,0),(cut(rd(G+'lever-1'),.08,40),.8,.004),(cut(fl(rd(I+f'impactWood_medium_00{i+1}'),'band',500,3200),.09,34),.8,0)),.75)
+for i in range(6):add('spay',mix((coin(2500+230*i),.7,0),(cut(rd(I+f'impactTin_medium_00{i%5}'),.14,26),.55,.004),(modes([610+30*i,1130],[1,.6],[.035,.02],.15),.35,.004)),.55)
+gk={n:rv(f'Percussion/Glock/glock_medium_{n}') for n in('C5','G5','C6','G6')};gl=lambda s,L=.9:cut(pit(gk['C6'],2**(s/12)),L,3.2/L)
+add('swin',mix(*[(gl(s-5),.8,.085*i) for i,s in enumerate((0,4,7,12))]),.5,.2);add('sbig',mix(*[(gl(s-5,1.3),.75,.105*i) for i,s in enumerate((0,4,7,12,7,12,16,19,16,19,24))],*[(cut(kb(784),1.0,3.4),.22,.21*i) for i in range(6)]),.68,.3)
+add('sreach',mix(*[(cut(pit(rv('Percussion/Xylo/Xylo_Medium_C5_ff_01_far'),2**((k%2*3-5)/12)),.14,18),.35+.05*k,.075*k) for k in range(12)],(cut(rv('Percussion/susCymb1-cresc-Short_v1'),1.2,.1),.12,0)),.5,.2)
+add('sbell',mix(*[(cut(modes([2050,3090,4350,6200],[1,.7,.5,.3],[.12,.09,.05,.03],.4),.3,9),.8,.052*k) for k in range(22)]),.5,.2)
+# 色札：拍子木（あと一枚）・とばす・逆まわり・まとめ引き・黒札
+hy=rv('Percussion/Claves1_Hit_v3_rr1_Sum');add('hyoshi',mix((cut(pit(hy,.62),.35,14),1,0),(cut(pit(hy,.60),.45,11),.95,.17)),.75)
+add('iskip',mix((fl(rd(C+'card-fan-1')[:int(.12*SR)],'high',900),.5,0),(cut(rd(G+'slap-1'),.12,24),.7,.05),(wood(300,.03),.6,.055)),.62)
+wh=lambda up,n=.30:(lambda t,w:sum(fl(w,'band',f,f*1.5)*np.exp(-((t-(c if up else 1-c))/.20)**2) for f,c in((500,.2),(900,.4),(1600,.6),(2600,.8))))(np.linspace(0,1,int(n*SR)),rng.normal(size=int(n*SR)))
+add('irev',mix((wh(1),.55,0),(wh(0),.55,.22),(rd(C+'card-slide-3'),.4,.05),(rd(C+'card-slide-5'),.4,.26)),.5)
+add('idraw',mix((modes([82,123],[1,.5],[.16,.09],.6),1,0),(cut(rd(I+'impactSoft_heavy_001'),.2,16),.6,0),(rd(C+'card-shove-2'),.45,.03)),.72)
+bt=rv('Percussion/BellTree_Stroke1_v1_Sum');add('iwild',mix((cut(bt[int(.55*SR):],1.3,2.6),.6,0),(gl(-5,1),.4,.05),(gl(2,1),.35,.12)),.5,.3)
 B=b'';J={}
 for k,L in O.items():
     for x in L:
