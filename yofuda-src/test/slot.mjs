@@ -1,0 +1,3 @@
+// スロット：もどる 平均（全部の 目を 数える。1回め 1728とおり＋「のこす」）
+import {judge,bestHold,HOLDP,STRIP} from '../web/slotm.js';let e0=0,eh=0,w=0,n=0,big=0,ec=0;for(let a=0;a<12;a++)for(let b=0;b<12;b++)for(let c=0;c<12;c++){n++;const p=judge([a,b,c])[0];e0+=p;if(p){w++;if(p>=5)big++}else{const h=bestHold([a,b,c]);eh+=h[0]*HOLDP;ec+=HOLDP}}
+const naive=e0/n,all=(e0+eh)/(n+ec);const S=STRIP.map(s=>[0,1,2,3,4,5].map(k=>s.filter(x=>x===k).length).join(''));console.log('胴',S.join(' '),'もどる 平均：ふつう',(naive*100).toFixed(1)+'%','「のこす」を うまく 使うと',(all*100).toFixed(1)+'%','当たり',(w/n*100).toFixed(1)+'%','5倍以上',(big/n*100).toFixed(1)+'%','のこすの 見こみ',(eh/ec).toFixed(2));if(naive<.85||naive>1||all>1.02||all<.93){console.log('×');process.exit(1)}
