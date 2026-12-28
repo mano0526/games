@@ -1,10 +1,10 @@
-import {hero,part,W,H} from './cards.js';import * as X from './fxp.js';import {shape,line,ell,path,al,mixh,rad,rng} from './paint.js';import {lockS} from './foes1b.js';
+import {hero,part,W,H} from './cards.js';import * as X from './fxp.js';import {shape,line,ell,path,al,mixh,rad,rng} from './paint.js';import {T as TT,at as AT} from './things.js';import {lockS} from './foes1b.js';
 const R=['#2a0a18','#8a2430','#ff9a4a'],B=['#0c1028','#243a78','#8ab8ff'],K=['#140a1c','#4a2440','#e88a5a'],F=['#30060c','#c2401c','#ffd070'],G=['#10101e','#3a3450','#c8b0a0'];
 const h=(g,x,y,s,p,ex,f,r)=>hero(g,'igusa',x,y,s,p,ex,f,r);
 const WIND={lean:-16,head:6,ua:96,fa:-84,wa:-52,g2:-130,tn:24,sn:4,tf:-14,sf:22,hip:[-14,14]},HIT={lean:24,head:-16,ua:-74,fa:-18,wa:104,g2:-130,tn:40,sn:6,tf:-52,sf:40,sw:-60},UP={lean:-6,head:-6,ua:138,fa:34,wa:0,g2:null,ub:34,fb:-50,tn:20,tf:-28,sf:20,sw:50},GRD={lean:-6,head:2,ua:-24,fa:-64,wa:4,g2:-150,tn:24,sn:6,tf:-34,sf:34},CROUCH={lean:30,head:-20,ua:30,fa:-70,wa:70,g2:-140,tn:-60,sn:112,tf:-96,sf:104,sw:40};
 export const REC={
- async ig_hit(g){X.bg.lines(g,W,H,R,1);await h(g,250,330,.62,HIT,'atk');X.slash(g,420,200,150,75,'#ffa040');X.sparks(g,440,290,18,120,'#ffb040',2)},
- async ig_grd(g){X.bg.wall(g,W,H,B,2);await h(g,230,370,.72,GRD,'fight');X.ward(g,430,250,105,'#8ac0ff')},
+ async ig_hit(g){X.bg.lines(g,W,H,R,1);await part(g,'igusa','wep',66,560,1.42,38);X.sparks(g,430,170,16,150,'#ffb040',2)},
+ async ig_grd(g){X.bg.wall(g,W,H,B,2);await part(g,'igusa','wep',250,520,1.12,-24);AT(g,330,250,1.0,-14,TT.fist);X.ward(g,300,196,150,'#8ac0ff')},
  async ig_tak(g){X.bg.burst(g,W,H,F,3,.66,.6);await h(g,180,350,.66,{...HIT,lean:14},'atk');X.fires(g,420,390,220,240,9,5);X.embers(g,W,H,40)},
  async ig_two(g){X.bg.lines(g,W,H,K,4,.5);await h(g,220,350,.64,HIT,'atk',0,-6);X.slash(g,420,90,140,60,'#ffd080');X.slash(g,410,250,150,110,'#ff7040')},
  async ig_nagi(g){X.bg.burst(g,W,H,R,5,.5,.7);await h(g,260,330,.60,{...HIT,wa:92},'atk');X.slash(g,270,360,300,8,'#ffa050',{sy:.42,l:1.4,w:.2});X.smoke(g,300,400,520,7,'#a87868','#4a2030',3)},

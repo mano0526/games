@@ -1,5 +1,5 @@
 // シキミ（薬師）と 小瓶の絵
-import {hero,W,H} from './cards.js';import * as X from './fxp.js';import {shape,line,ell,al,rad,rng} from './paint.js';import {T,at,vial} from './things.js';import {HERO} from '../web/heroes.js';
+import {hero,part,W,H} from './cards.js';import * as X from './fxp.js';import {shape,line,ell,al,rad,rng} from './paint.js';import {T,at,vial} from './things.js';import {HERO} from '../web/heroes.js';
 const p=HERO.shikimi.POSES,h=(g,x,y,s,q,ex='fight',f,r)=>hero(g,'shikimi',x,y,s,q,ex,f,r);
 const V=['#0c1a18','#2a5a3c','#c0f060'],N=['#0a1024','#243a5c','#90d8c8'],Q=['#180c24','#4a2a60','#c0f070'],M=['#10141c','#3a4a50','#d8f0c0'],D=['#1a0a1c','#6a2448','#e8e060'];
 const LG='#a8f050',big=(g,x,y,s,r,c,d)=>at(g,x,y,s,r,g=>vial(g,0,0,c,d));
@@ -7,8 +7,8 @@ const drops=(g,n,sd,c='#8ae040')=>{const r=rng(sd);for(let i=0;i<n;i++)at(g,40+r
 const fog=(g,y,c='#7ab860',s='#24482c',k=1)=>{X.smoke(g,280,y,620,9,c,s,k)};
 const PT={lean:-4,head:4,ua:10,fa:-104,wa:0,ub:-20,fb:-104,hsB:2};
 export const REC={
- async sk_hit(g){X.bg.lines(g,W,H,V,1);await h(g,230,350,.66,p.hit,'atk');X.slash(g,430,220,130,70,'#c8f080');X.sparks(g,440,250,20,130,LG,2)},
- async sk_grd(g){X.bg.wall(g,W,H,N,2);await h(g,220,380,.74,p.guard,'fight');X.ward(g,420,240,108,'#90e8c8')},
+ async sk_hit(g){X.bg.lines(g,W,H,V,1);await part(g,'shikimi','wep',30,560,1.18,42);drops(g,5,3);X.sparks(g,440,150,12,140,LG,2)},
+ async sk_grd(g){X.bg.wall(g,W,H,N,2);X.ward(g,300,250,178,'#7fd8bc');await part(g,'shikimi','band',285,250,1.34,-12)},
  async sk_doku(g){X.bg.dark(g,W,H,V,3);at(g,300,220,1.35,62,T.needle);X.glowAt(g,440,290,130,LG,.6);for(const[x,y,s]of[[452,330,.3],[430,372,.2],[90,120,.16]])at(g,x,y,s,0,g=>T.drop(g,'#8ae040'))},
  async sk_chougou(g){X.bg.dark(g,W,H,M,4);at(g,370,270,1.02,0,T.yagen);await h(g,120,420,.82,PT,'calm');X.smoke(g,400,140,220,4,'#c8e8b0','#5a8058',3)},
  async sk_kiri(g){X.bg.dark(g,W,H,Q,5);fog(g,150,'#8ac070','#2c4a34',3);await h(g,280,390,.70,p.cast,'fight');fog(g,370,'#9ad070','#2c5438',5);X.embers(g,W,H,30,LG,4)},
@@ -42,7 +42,7 @@ export const REC={
  async sk_nomi(g){X.bg.burst(g,W,H,['#1a0a10','#7a4418','#ffe080'],33,.5,.4);await h(g,250,470,1.06,{lean:-16,head:-14,ua:20,fa:-30,ub:-128,fb:-86,hsB:2},'calm');big(g,330,196,2,-112,'#f0a848','#7a3a14');X.sparks(g,330,170,16,150,'#ffe090',4)},
  async sk_oni(g){X.bg.dark(g,W,H,Q,34);X.glowAt(g,280,190,270,'#c0f070',.35);at(g,280,180,1.6,0,g=>{T.skull(g,'#b8a8d0');for(const s of[-1,1])shape(g,[[s*34,-96],[s*62,-160],[s*50,-196,1],[s*88,-150],[s*70,-76]],{c:'#e8d8b0',s:'#6a4a50',d:8,hc:'#fff'})});fog(g,330,'#90c870','#284a34',3);fog(g,400,'#a0d880','#305838',6)},
  async sk_gokui(g){X.bg.burst(g,W,H,['#0c2018','#3a8a50','#f8ffc0'],35,.5,.45);for(let i=0;i<12;i++){const a=i/12*360;at(g,280+Math.cos(rad(a))*190,200+Math.sin(rad(a))*170,.62,a+90,T.herb)}await h(g,280,440,.86,{...p.power},'smile');X.wave(g,280,404,190,'#d0ff90',3)},
- async sk_kiss(g){X.bg.dark(g,W,H,['#1a0418','#6a1450','#d0ff70'],36);X.glowAt(g,280,210,230,'#ff70b0',.5);shape(g,[[120,212],[200,150],[250,146],[280,166],[310,146],[360,150],[440,212],[360,286],[280,306],[200,286]],{c:'#d02868',s:'#4a0828',d:24,hc:'#ffb0d0'});shape(g,[[150,214],[210,196],[280,206],[350,196],[410,214],[340,236],[280,240],[220,236]],{c:'#38061e',s:'#14020a',d:4});for(const[x,y,s]of[[330,316,.46],[340,376,.26]])at(g,x,y,s,0,g=>T.drop(g,'#8ae040'))},
+ async sk_kiss(g){X.bg.burst(g,W,H,['#1a0418','#6a1450','#d0ff70'],36,.66,.62);g.save();g.translate(150,190);g.scale(2.5,2.5);await part(g,'shikimi','headB',0,0,1,0);const m=await import('./shikimi.js');m.P.face(g,'atk');g.restore();for(const[x,y,s]of[[470,372,.40],[432,330,.24]])at(g,x,y,s,0,g=>T.drop(g,'#8ae040'))},
  async sk_doen(g){X.bg.dark(g,W,H,['#0c1c10','#2c6a28','#e0ff80'],37);X.fires(g,300,440,620,420,16,8,['#e8ffb0','#8ae040','#2c7a28']);await h(g,150,360,.56,p.power,'atk');X.embers(g,W,H,50,LG,3)},
  async sk_yume(g){X.bg.moon(g,W,H,['#141034','#4a3a8a','#f0e0ff'],38);await h(g,230,440,.90,{lean:-2,head:10,ua:16,fa:-110,ub:-20,fb:-112,hsB:2},'down');for(const[x,y,s,r]of[[420,110,.5,16],[480,250,.36,-10],[90,120,.4,-20]])at(g,x,y,s,r,g=>T.moth(g,'#c0b0ff'));X.embers(g,W,H,30,'#d8c8ff',6)},
  async sk_kubari(g){X.bg.dark(g,W,H,M,39);await h(g,150,380,.66,{...p.cast,ub:-88},'smile');await hero(g,'igusa',430,390,.66,{lean:4,ua:24,fa:-60,g2:null,ub:-70,fb:-26,wa:-20},'smile',1);big(g,290,196,1.7,0,'#f08aa0','#802840');X.glowAt(g,290,200,100,'#ffc0d0',.6)},

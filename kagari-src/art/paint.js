@@ -17,25 +17,32 @@ export function line(g,pts,w,c,o={}){const s=samp(pts,!!o.closed,12);if(o.closed
 const LT={x:.55,y:-.83};export function setLight(x,y){LT.x=x;LT.y=y}
 const lw0={v:4.6};export const LW=lw0;
 // 1つの形。c 下地 / s 影の色 / d 影の深さ / hl 光の縁 / ln 線 / sh 手で置く影 [[点,濃さ,ぼけ]] / in 中に描く関数
+// INK.v=0：舞台の人と敵（同じ色味の 細い線・布のような やわらかい陰）／1：カードの絵（黒い ベタ影・固い2段の色）
+export const INK={v:0,bk:'#0b0910'};
+const lum=c=>{c=hex(c);return(c[0]*.3+c[1]*.59+c[2]*.11)/255};
+export const sat=(c,k)=>{c=hex(c);const l=c[0]*.3+c[1]*.59+c[2]*.11;return'#'+c.map(v=>Math.round(Math.max(0,Math.min(255,l+(v-l)*k))).toString(16).padStart(2,'0')).join('')};
+let GR=null;function grain(g){if(!GR){const c=new OffscreenCanvas(192,192),q=c.getContext('2d'),r=rng(7);for(let i=0;i<700;i++){const x=r()*192,y=r()*192,l=6+r()*22,k=r();q.strokeStyle=k<.5?`rgba(255,250,235,${.015+r()*.04})`:`rgba(6,4,16,${.02+r()*.05})`;q.lineWidth=.8+r()*1.3;for(const dx of[0,-192])for(const dy of[0,-192]){q.beginPath();q.moveTo(x+dx,y+dy);q.quadraticCurveTo(x+dx+2,y+dy+l*.5,x+dx-1+r()*2,y+dy+l);q.stroke()}}GR=c}return g.createPattern(GR,'repeat')}
 export function shape(g,pts,o){const P=pts instanceof Path2D?pts:path(pts);const T=g.getTransform(),sc=Math.hypot(T.a,T.b);const ang=Math.atan2(T.b,T.a)*(T.a*T.d-T.b*T.c<0?-1:1);const fl=(T.a*T.d-T.b*T.c)<0?-1:1;let lx=LT.x*fl,ly=LT.y;{const c=Math.cos(-ang),s=Math.sin(-ang);[lx,ly]=[lx*c-ly*s,lx*s+ly*c]}
- const base=o.c,sd=o.s||mixh(base,'#2a1440',.42),dp=o.d??14;
+ const K=INK.v;const base=K?sat(o.c,1.12):sat(o.c,.86);const s0=o.s||mixh(o.c,'#1c1430',.5);const sd=K?mixh(s0,o.c,.22):mixh(sat(s0,.85),mixh(base,'#0c0c1a',.58),.5),dp=o.d??14;
  g.save();if(o.g){const q=g.createLinearGradient(...o.g[0]);o.g[1].forEach(([t,c])=>q.addColorStop(t,c));g.fillStyle=q}else g.fillStyle=base;g.fill(P);g.clip(P);
  const pt_=pts instanceof Path2D?null:samp(pts);let bb=o.bb;if(pt_){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of pt_){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}bb=[x0,y0,x1,y1]}
- // 大きな面の 色の流れ：光の方は 少し明るく黄み、かげの方は 紫へ
- if(bb&&dp>5){const cx=(bb[0]+bb[2])/2,cy=(bb[1]+bb[3])/2,r=Math.abs(lx)*(bb[2]-bb[0])/2+Math.abs(ly)*(bb[3]-bb[1])/2;const G=g.createLinearGradient(cx+lx*r,cy+ly*r,cx-lx*r,cy-ly*r);G.addColorStop(0,al(mixh(base,'#ffe2a8',.5),.42));G.addColorStop(.45,al(base,0));G.addColorStop(1,al(sd,.72));g.fillStyle=G;g.fillRect(bb[0]-9,bb[1]-9,bb[2]-bb[0]+18,bb[3]-bb[1]+18)}
- if(dp){const inv=(dx,dy,col,a,w)=>{g.save();g.globalAlpha=a;g.fillStyle=col;const Q=new Path2D();Q.rect(-4000,-4000,8000,8000);Q.addPath(P,new DOMMatrix([1,0,0,1,dx,dy]));g.fill(Q,'evenodd');g.restore()};
-  // 固い縁の影 2段
-  const sd2=mixh(sd,'#120820',.38);inv(lx*dp*2.1,ly*dp*2.1,sd,.74);inv(lx*dp*.95,ly*dp*.95,sd2,.72);
-  // 筆の払い：影の縁から 面の中へ
-  if(pt_&&dp>6&&o.br!==0){let h=0;for(const q of pt_)h=(h*31+Math.round(q[0]*3)*7+Math.round(q[1]*3))|0;const R=rng(h),n=pt_.length;let L=0;const gap=Math.max(9,dp*1.05);let cw=0;for(let i=0;i<n;i++){const q=pt_[i],e=pt_[(i+1)%n];cw+=q[0]*e[1]-e[0]*q[1]}const sg=cw>0?1:-1;
-   for(let i=0;i<n;i++){const q=pt_[i],e=pt_[(i+1)%n],dx=e[0]-q[0],dy=e[1]-q[1],l=Math.hypot(dx,dy);L+=l;if(!l||L<gap)continue;L=-R()*gap*.8;const nx=-dy/l*sg,ny=dx/l*sg,k=nx*lx+ny*ly; // n＝内むき
-    if(k>.25){if(R()<.42)continue;const D=dp*2.1*k,len=dp*(.35+R()*R()*1.7),w=dp*(.5+R()*.8),a=.55+R()*.5,tx=nx*.8+lx*.6,ty=ny*.8+ly*.6,x=q[0]+nx*D*.7,y=q[1]+ny*D*.7;line(g,[[x,y],[x+tx*len*.6+dx/l*len*.12,y+ty*len*.6+dy/l*len*.12],[x+tx*len*a*1.2+dx/l*len*.4,y+ty*len*a*1.2+dy/l*len*.4]],w,al(sd,.74),{a:.95,b:.04,pk:.35})}
-    else if(k<-.45&&o.hl!==0&&R()<.55){const D=dp*(.55+R()*.5),len=dp*(.7+R()*1.1);const x=q[0]+nx*D,y=q[1]+ny*D;line(g,[[x,y],[x+dx/l*len*.5,y+dy/l*len*.5],[x+dx/l*len,y+dy/l*len]],dp*(.10+R()*.12),al(o.hc||mixh(base,'#ffe8c0',.5),.34),{a:.1,b:.05,pk:.4})}}}
-  if(o.hl!==0){g.save();const Q=new Path2D();Q.rect(-4000,-4000,8000,8000);const k=Math.max(1.3,Math.min(4.2,dp*.15));Q.addPath(P,new DOMMatrix([1,0,0,1,-lx*k,-ly*k]));g.globalAlpha=Math.min(1,(o.hl??.55)*1.15);g.fillStyle=o.hc||mixh(base,'#ffe8c0',.6);g.fill(Q,'evenodd');g.restore()}}
- for(const [p,a,b,c] of o.sh||[]){g.save();g.filter=`blur(${Math.min(b??1.4,1)*sc*.5}px)`;g.globalAlpha=a??.75;g.fillStyle=c||sd;g.fill(p instanceof Path2D?p:path(p));g.restore()}
- if(o.in)o.in(g);g.restore();
- if(o.ln!==0){const c=mixh(o.lc||sd,'#120914',o.lc?.5:.8),W=o.ln?o.ln*1.5:LW.v;if(pts instanceof Path2D){g.strokeStyle=c;g.lineWidth=W*.8;g.stroke(P)}else if(o.open)line(g,pts,W,c,{a:.0,b:.0,pk:.5});else line(g,pts,W,c,{closed:true})}
- for(const f of o.fd||[])line(g,f,f.w||LW.v*.9,o.fc||mixh(sd,'#120914',.62),{a:.05,b:.05,pk:f.pk??.3})}
+ const box=(f)=>{g.fillStyle=f;if(bb)g.fillRect(bb[0]-9,bb[1]-9,bb[2]-bb[0]+18,bb[3]-bb[1]+18);else g.fillRect(-900,-900,1800,1800)};
+ const inv=(dx,dy,col,a)=>{g.save();g.globalAlpha=a;g.fillStyle=col;const Q=new Path2D();Q.rect(-4000,-4000,8000,8000);Q.addPath(P,new DOMMatrix([1,0,0,1,dx,dy]));g.fill(Q,'evenodd');g.restore()};
+ if(K){ // 固い 2段：中の影 → 黒い ベタ。光は 細い 切れはし
+  if(dp>1){inv(lx*dp*2.4,ly*dp*2.4,sd,1);if(dp>4){const k=dp*1.15;inv(lx*k,ly*k,INK.bk,.94)}}
+  if(dp>9&&pt_&&o.br!==0){let h=0;for(const q of pt_)h=(h*31+Math.round(q[0]*3)*7+Math.round(q[1]*3))|0;const R=rng(h),n=pt_.length;let cw=0;for(let i=0;i<n;i++){const q=pt_[i],e=pt_[(i+1)%n];cw+=q[0]*e[1]-e[0]*q[1]}const sg=cw>0?1:-1;let L=0;for(let i=0;i<n;i++){const q=pt_[i],e=pt_[(i+1)%n],dx=e[0]-q[0],dy=e[1]-q[1],l=Math.hypot(dx,dy);L+=l;if(!l||L<dp*1.9)continue;L=-R()*dp*3.2;const nx=-dy/l*sg,ny=dx/l*sg,k=nx*lx+ny*ly;if(k<.35)continue;const D=dp*1.1*k,len=dp*(.7+R()*R()*2.6),w=dp*(.28+R()*.5),x=q[0]+nx*D*.8,y=q[1]+ny*D*.8;g.fillStyle=INK.bk;g.beginPath();g.moveTo(x-dx/l*w,y-dy/l*w);g.lineTo(x+nx*len*.8+lx*len*.35,y+ny*len*.8+ly*len*.35);g.lineTo(x+dx/l*w,y+dy/l*w);g.fill()}}
+  if(o.hl!==0){const k=Math.max(1.6,Math.min(9,dp*.34));inv(-lx*k,-ly*k,o.hc||mixh(base,'#fff4d0',.62),Math.min(1,(o.hl??.6)*1.5))}}
+ else if(dp){
+  if(bb&&dp>4){const cx=(bb[0]+bb[2])/2,cy=(bb[1]+bb[3])/2,r=Math.abs(lx)*(bb[2]-bb[0])/2+Math.abs(ly)*(bb[3]-bb[1])/2;const G=g.createLinearGradient(cx+lx*r,cy+ly*r,cx-lx*r,cy-ly*r);G.addColorStop(0,al(mixh(base,'#fff0cc',.3),.4));G.addColorStop(.4,al(base,0));G.addColorStop(1,al(sd,.78));box(G)}
+  g.save();g.filter=`blur(${Math.min(5,dp*.16)*sc}px)`;inv(lx*dp*1.7,ly*dp*1.7,sd,.62);g.restore();inv(lx*dp*.62,ly*dp*.62,mixh(sd,'#08070f',.3),.55);
+  if(o.hl!==0){const k=Math.max(1,Math.min(3.4,dp*.13));inv(-lx*k,-ly*k,mixh(base,o.hc||'#fff0d0',.45),Math.min(.8,(o.hl??.5)*.9))}
+  if(dp>5&&o.tx!==0){g.save();g.scale(1.25,1.25);box(grain(g));if(bb&&(bb[2]>800||bb[3]>800||bb[0]<-800))0;g.restore()}}
+ for(const [p,a,b,c] of o.sh||[]){g.save();if(!K)g.filter=`blur(${Math.min(b??1.4,4)*sc}px)`;g.globalAlpha=K?.95:(a??.75)*.85;g.fillStyle=c||(K&&(a??.75)>.7?mixh(sd,INK.bk,.55):sd);g.fill(p instanceof Path2D?p:path(p));g.restore()}
+ if(o.in)o.in(g);
+ if(!K)for(const f of o.fd||[]){const w=(f.w||LW.v)*(f.k||1);line(g,f.map(q=>[q[0]+lx*-w*.9,q[1]]),w*3.2,al(sd,.55),{a:.1,b:.05,pk:.4});line(g,f.map(q=>[q[0]+lx*w*1.5,q[1]]),w*1.3,al(mixh(base,'#fff0d0',.35),.38),{a:.05,b:.05,pk:.45})}
+ g.restore();
+ if(o.ln!==0){const c=K?INK.bk:mixh(mixh(sd,base,.12),'#07060c',.55),W=(o.ln?o.ln*1.5:LW.v)*(K?1.15:.72);if(pts instanceof Path2D){g.strokeStyle=c;g.lineWidth=W*.8;g.stroke(P)}else if(o.open)line(g,pts,W,c,{a:.0,b:.0,pk:.5});else line(g,pts,W,c,{closed:true})}
+ for(const f of o.fd||[])line(g,f,(f.w||LW.v)*(K?1.5:.72)*(f.k||1),K?INK.bk:(o.fc||mixh(sd,'#07060c',.45)),{a:.05,b:.05,pk:f.pk??.3})}
 export const ell=(x,y,a,b,r=0)=>{const P=new Path2D();P.ellipse(x,y,a,b,r,0,7);return P};
 export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // 髪の1房：根元 a → 先 b、ふくらみ k、太さ w。S 字は k2

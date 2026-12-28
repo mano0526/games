@@ -5,8 +5,8 @@ const B=['#0a1424','#2c4a70','#c8e8ff'],S=['#12121c','#4a4a5c','#f0d8a8'],Y=['#1
 const rocks=(g,L,c)=>{for(const[x,y,s,r]of L)at(g,x,y,s,r,g=>T.stone(g,90,60,c))};
 const crack=(g,x,y,s=1,c='#ffd890')=>{for(const q of[[[0,0],[-70,-20],[-120,14],[-200,0]],[[0,0],[60,26],[130,10],[210,34]],[[0,0],[-20,40],[-70,60],[-90,100]],[[0,0],[34,44],[40,80],[90,100]]]){const P=q.map(([a,b])=>[x+a*s,y+b*s*.6]);line(g,P,18*s,'#0c0610',{a:1,b:.1});line(g,P,6*s,c,{a:1,b:.1})}};
 export const REC={
- async iw_hit(g){X.bg.lines(g,W,H,B,1);await h(g,210,340,.60,p.hit,'atk');X.impact(g,470,210,110,'#d8f0ff',3);X.sparks(g,470,210,22,160,'#e0f0ff',2)},
- async iw_grd(g){X.bg.wall(g,W,H,B,2);await h(g,270,390,.76,p.guard,'fight');X.ward(g,400,290,120,'#a0d8ff')},
+ async iw_hit(g){X.bg.lines(g,W,H,B,1);await part(g,'iwane','wep',150,170,1.16,-14);X.impact(g,452,190,140,'#d8f0ff',3);X.sparks(g,452,190,20,190,'#e0f0ff',2)},
+ async iw_grd(g){X.bg.wall(g,W,H,B,2);await part(g,'iwane','wep',210,150,1.42,3)},
  async iw_tate(g){X.bg.burst(g,W,H,Y,3,.62,.5);at(g,220,220,1.5,8,T.shield);X.impact(g,430,210,150,'#ffe8a0',4);X.sparks(g,430,210,34,230,'#fff0c0',5)},
  async iw_kamae(g){X.bg.dark(g,W,H,K,4);at(g,280,300,1.6,0,g=>T.spikes(g,7));at(g,280,240,1.05,0,T.shield)},
  async iw_oshi(g){X.bg.lines(g,W,H,S,5);await h(g,230,330,.62,{...p.hit,lean:30},'fight');X.smoke(g,90,380,280,6,'#b0a898','#4a4450',3);for(let i=0;i<4;i++)line(g,[[440+i*24,120+i*12],[470+i*24,210],[440+i*24,310-i*12]],9,al('#ffffff',.7-i*.15),{a:.1,b:.1})},
