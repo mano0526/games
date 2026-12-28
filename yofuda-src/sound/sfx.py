@@ -132,6 +132,15 @@ wh=lambda up,n=.30:(lambda t,w:sum(fl(w,'band',f,f*1.5)*np.exp(-((t-(c if up els
 add('irev',mix((wh(1),.55,0),(wh(0),.55,.22),(rd(C+'card-slide-3'),.4,.05),(rd(C+'card-slide-5'),.4,.26)),.5)
 add('idraw',mix((modes([82,123],[1,.5],[.16,.09],.6),1,0),(cut(rd(I+'impactSoft_heavy_001'),.2,16),.6,0),(rd(C+'card-shove-2'),.45,.03)),.72)
 bt=rv('Percussion/BellTree_Stroke1_v1_Sum');add('iwild',mix((cut(bt[int(.55*SR):],1.3,2.6),.6,0),(gl(-5,1),.4,.05),(gl(2,1),.35,.12)),.5,.3)
+# パチンコ：打つ ばね・くぎ・入り口・羽根・月に 当たる・玉が 出る・つづく・大当たり。どれも 短く、くり返しても 耳に さわらない 大きさ
+for i in range(3):add('pshot',mix((cut(rd(G+'lever-1'),.10,30),.7,0),(cut(fl(rd(I+f'impactMetal_medium_00{i}'),'low',3800),.10,40),.6,.004),(modes([190,410],[1,.5],[.022,.012],.12),.6,0)),.5)
+for i in range(8):f=3000+260*i;add('ppin',mix((modes([f,f*1.47,f*2.12],[1,.45,.2],[.016,.010,.006],.08),.7,0),(nz(.012,420,'band',2200,7000),.35,0)),.4)
+for i in range(3):add('pcup',mix((cut(rd(I+f'impactPlastic_medium_00{i}') if os.path.exists(f'{X}/{I}impactPlastic_medium_00{i}.mp3') else wood(700,.02),.14,24),.9,0),(modes([520+40*i,980],[1,.5],[.030,.018],.14),.6,.0),(coin(2300+120*i),.35,.03)),.55)
+for i in range(2):add('pwing',mix((cut(rd(I+f'impactWood_medium_00{i}'),.10,34),.8,0),(cut(rd(G+'lever-2'),.10,26),.5,.0),(wood(900,.01),.4,.055)),.5)
+for i in range(3):add('ptap',mix((wood(560+70*i,.03),.9,0),(modes([1500+90*i],[1],[.02],.08),.25,0)),.42)
+for i in range(3):add('ppour',mix(*[(coin(2300+900*rng.random()),.35+.4*rng.random(),.028*k+.012*rng.random()) for k in range(9+i*2)],*[(cut(fl(rd(I+f'impactTin_medium_00{k%5}'),'low',4200),.06,50),.28,.05*k) for k in range(5)]),.5,.06)
+add('pv',mix(*[(gl(s-5),.8,.07*i) for i,s in enumerate((0,7,12))],(cut(kb(1046),.7,4),.35,.10)),.5,.2)
+add('pjack',mix(*[(tp(n,L,1),.7,t) for n,t,L in (('C5',0,.14),('C5',.15,.10),('C5',.26,.10),('E5',.38,.20),('G5',.60,.62))],*[(gl(s-5,1.2),.55,.62+.09*i) for i,s in enumerate((0,4,7,12,16,19,24))],(modes([82,123],[1,.5],[.20,.10],.7),.8,0),(modes([82,123],[1,.5],[.24,.12],.8),1,.60)),.72,.35)
 B=b'';J={}
 for k,L in O.items():
     for x in L:

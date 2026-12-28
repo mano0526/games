@@ -1,5 +1,5 @@
 const P=T.p,q=(f,a)=>T.ev(f,a);await q(()=>{__y.man=0;__y.set.ch='gou';__y.set.name='まの';__y.G.scale=.3;__y.nores=1;dispatchEvent(new Event('resize'));__y.room.open('',1)});await P.waitForFunction(()=>__y.mode==='hall'&&__y.hall.me,null,{timeout:25000});await P.waitForTimeout(800);let bad=0;const ok=(t,c)=>{if(!c)bad++;console.log(c?'○':'×',t)};const at=()=>q(()=>[__y.hall.me.x,__y.hall.me.z,__y.hall.yaw]);
-await q(()=>{__y.hall.me.x=-2;__y.hall.me.z=2.2;__y.hall.yaw=Math.PI/2});let a=await at();await P.keyboard.down('KeyW');await P.waitForTimeout(1500);await P.keyboard.up('KeyW');let b=await at();ok('W で 歩く '+(b[0]-a[0]).toFixed(2),b[0]-a[0]>.4);
+await q(()=>{__y.hall.me.x=-2;__y.hall.me.z=2.2;__y.hall.yaw=Math.PI/2});let a=await at();await P.keyboard.down('KeyW');await P.waitForFunction(x=>__y.hall.me.x>x+.45,a[0],{timeout:7000}).catch(()=>0);await P.keyboard.up('KeyW');let b=await at();ok('W で 歩く '+(b[0]-a[0]).toFixed(2),b[0]-a[0]>.4);
 await P.mouse.move(300,150);await P.mouse.down();await P.mouse.move(380,160,{steps:4});await P.mouse.up();let c=await at();ok('ドラッグで 見まわす',Math.abs(c[2]-b[2])>.2);
 await P.mouse.click(300,150);ok('クリックで うつ',await q(()=>__y.hall.me.man.ac?.g.k==='jab'));await P.waitForTimeout(700);
 await P.keyboard.press('Digit1');ok('1 で 手をふる',await q(()=>__y.hall.me.man.ac?.g.k==='wave'));

@@ -1,3 +1,9 @@
-// スロット：もどる 平均（全部の 目を 数える。1回め 1728とおり＋「のこす」）
-import {judge,bestHold,HOLDP,STRIP} from '../web/slotm.js';let e0=0,eh=0,w=0,n=0,big=0,ec=0;for(let a=0;a<12;a++)for(let b=0;b<12;b++)for(let c=0;c<12;c++){n++;const p=judge([a,b,c])[0];e0+=p;if(p){w++;if(p>=5)big++}else{const h=bestHold([a,b,c]);eh+=h[0]*HOLDP;ec+=HOLDP}}
-const naive=e0/n,all=(e0+eh)/(n+ec);const S=STRIP.map(s=>[0,1,2,3,4,5].map(k=>s.filter(x=>x===k).length).join(''));console.log('胴',S.join(' '),'もどる 平均：ふつう',(naive*100).toFixed(1)+'%','「のこす」を うまく 使うと',(all*100).toFixed(1)+'%','当たり',(w/n*100).toFixed(1)+'%','5倍以上',(big/n*100).toFixed(1)+'%','のこすの 見こみ',(eh/ec).toFixed(2));if(naive<.85||naive>1||all>1.02||all<.93){console.log('×');process.exit(1)}
+// スロット：人の まねで もどる 割合を 測る（ゆれ＝押す 時の ずれの 大きさ、ミリ秒。∞＝でたらめに 押す人）と 決まりの 点検
+import {STRIP,SPD,PAY3,SY,lamp,slipOf,stopAt,judge,win,EARLY} from '../web/slotm.js';let bad=0;const ok=(t,c)=>{if(!c)bad++;console.log(c?'○':'×',t)};
+let s=12345;const rnd=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/2**32},R={int:n=>Math.floor(rnd()*n)},gs=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(6.2831853*rnd());
+ok('胴の 絵の 数 '+STRIP.map(L=>[0,1,2,3,4,5].map(k=>L.filter(v=>v===k).length).join('')),STRIP.every(L=>[0,1,2,3,4,5].map(k=>L.filter(v=>v===k).length).join('')==='112233'));
+{let e=0;for(let j=0;j<3;j++)for(const k of[4,5])for(let x=0;x<12;x+=.05)if(STRIP[j][stopAt(j,x,[-1,-1,-1],k)%12]!==k)e++;ok('竹と 花は どこで 押しても 取れる '+e,!e)}
+{let e=0,m=0;for(let i=0;i<4e5;i++){const k=lamp(R),on=[-1,-1,-1];for(const j of i%2?[0,1,2]:[2,0,1])on[j]=stopAt(j,rnd()*12,on,k)%12;const q=judge(on);if(q[3]>0&&q[3]!==k)e++;if(q[3]===k&&k>0)m++}ok('灯りの ない 絵は そろわない '+e,!e&&m>0)}
+export function run(sig,sp,n,want=1){let bet=0,got=0,c=-1,miss=0,h=[0,0,0,0,0,0];for(let g=0;g<n;g++){bet+=100;if(c!==1){c=lamp(R);miss=0}const on=[-1,-1,-1];for(let j=0;j<3;j++){const t=c>=0?c:want?0:-1;let x;if(sig===Infinity||t<0||t>3)x=rnd()*12;else{const at=STRIP[j].indexOf(t),w=slipOf(t,sp,miss)+1;x=at+EARLY-w/2+gs()*sig/1000*SPD[sp].v}on[j]=((stopAt(j,x,on,c,sp,miss)%12)+12)%12}const q=judge(on);if(q[0]){got+=win(on,100,sp);h[q[3]]++}if(c===1){if(q[3]===1)c=-1;else miss++}}return [got/bet*100,h.map(v=>v/n*100)]}
+for(const [n,sig]of[['でたらめ',Infinity],['ゆれ110',110],['ゆれ70',70],['ゆれ45',45]])for(let sp=0;sp<3;sp++){const [p,h]=run(sig,sp,3e5);console.log(n.padEnd(8),SPD[sp].n.padEnd(5),p.toFixed(1)+'%','当たり',h.map((v,i)=>SY[i]+v.toFixed(1)).join(' '));if(sig===Infinity&&(p<48||p>90)||sig===70&&(p<88||p>122))ok('はんい '+p,0)}
+if(bad)process.exit(1);

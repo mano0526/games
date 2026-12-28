@@ -1,0 +1,9 @@
+// パチンコ：人の まねで もどる 割合を 測る。 node pachi.mjs 分 [台]  うち方×羽根の 開き方
+import {Board,TYPE,PITCH,HY} from '../web/pachim.js';const M=+(process.argv[2]||30),tys=process.argv[3]?[+process.argv[3]]:[0,1];
+const OF=+(process.env.OF||.75),HOW=(process.env.HOW||'blind,see,moon').split(',');
+export function play(ty,p,how,min,lag=.18,seed=1){let s=seed*7919;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/2**32};const b=new Board(ty,rnd),dt=1/60;let sh=0,jk=0,rs=0,wn=0,st=0,inn=0,op=0,bk=0,cd=0,wait=-1,side=0,mx=0;const n=min*3600;for(let i=0;i<n;i++){if((cd-=dt)<=0){b.shot(typeof p==='function'?p(i/60,b):p);sh++;cd=PITCH}
+  // 羽根：見てから lag 秒 おくれて 押す
+  if(wait>=0){wait-=dt;if(wait<0)b.open()}else if(b.c>0&&b.wt<=0){const see=b.B.some(q=>q.m===0&&q.y<16.5&&q.y>10.6&&Math.abs(q.x)<6.5&&q.vy<30);let go=how==='blind'?1:see;if(how==='moon'&&go&&!b.rd){const a=(b.a+Math.PI*2/b.t.per*(lag+OF))%(Math.PI*2);let d=Math.abs(a-Math.PI/2);d=Math.min(d,Math.PI*2-d);go=d<+(process.env.DW||.7)||b.c>=5}if(go)wait=how==='blind'?.3:lag*(.7+.6*rnd())}
+  b.step(dt);for(const e of b.ev){if(e[0]==='jack')jk++;else if(e[0]==='end'){rs+=e[1];wn+=e[2];mx=Math.max(mx,e[2])}else if(e[0]==='start')st++;else if(e[0]==='in')inn++;else if(e[0]==='open')op++;else if(e[0]==='back')bk++;else if(e[0]==='side')side++}b.ev.length=0}
+ return {ret:(b.got+bk)/sh,sh,st:st/sh,inn,op,jk:sh/jk,rnd:rs/jk,win:wn/jk,bk:bk/sh,side:side/sh,mx}}
+if(process.argv[1].endsWith('pachi.mjs')){for(const ty of tys){console.log(TYPE[ty].n);for(const how of HOW)for(const p of(process.env.P||'.2,.28,.34,.4,.46,.52,.8').split(',').map(Number)){const r=play(ty,p,how,M);console.log(how.padEnd(6),String(p).padEnd(4),'もどり',(r.ret*100).toFixed(0).padStart(4)+'%','羽根',r.st.toFixed(3),'開1回に',(r.inn/r.op).toFixed(2),'大当たり',r.jk.toFixed(0)+'発に1回',r.rnd.toFixed(1)+'回',r.win.toFixed(0)+'玉','最大',r.mx,'もどり玉',r.bk.toFixed(2),'横',r.side.toFixed(2))}}}
