@@ -146,4 +146,4 @@ def secret():   # 忘れものの 保管庫
     for x in(80,640): r.obj(210,lambda l,x=x:crystal(l,x,216,1.3),wall=(x-20,200,40,16)); r.light(x,190,120,'#58e6d2',.9)
     r.light(360,250,150,'#a0ffe8',.5); walls(r,m); r.wall[:0]=[[0,0,W,190]]; return r
 from indoor import books
-ALL=dict(d1=d1,d2=d2,d3=d3,market=market,valley=valley,tuner=tuner,ante=ante,throne=throne,secret=secret)
+ALL=dict(d1=d1,d2=d2,d3=d3,market=market,valley=valley,tuner=tuner,ante=ante,throne=throne)   # secret は ura.py
