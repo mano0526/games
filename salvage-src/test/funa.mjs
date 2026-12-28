@@ -1,0 +1,6 @@
+// 盗っ人船：来るたびに 炉の上に いた秒・のこった もち・さらわれた数・当てた人。 PC=荒れ% node funa.mjs 試合数 はじめ [idle] [場所]
+import { Sim } from './src/sim.js'; import { hz } from './src/diff.js'; import { dealt } from './src/hand.js'; import fs from 'fs';
+const [n=5,g0=0,id,pl]=process.argv.slice(2),J=s=>JSON.parse(fs.readFileSync(`/home/user/games/salvage/${s?'s'+(s+1)+'/':''}layout.json`)),D=hz(+(process.env.PC||88)).join();let T0=Date.now(),ok=0,k=0;
+for(let g=+g0;g<+g0+ +n&&Date.now()-T0<70000;g++){let q=g*7919+1;Math.random=()=>{q=(q*1664525+1013904223)>>>0;return q/4294967296};const p=pl?+pl-1:g%5,S=new Sim(J(p),{diff:D,human:id==='idle'?[0]:[],sea:11,start:1,sd:g*37+11,wpn:dealt(g*37+11,0)});if(id!=='idle')S.P[0].pro=1;let t=0,o='',st=0,s0=0,m=1,dn=0,a=0;
+while(S.phase!=='rest'&&!S.over&&t<150){S.step(1/60,id==='idle'?[{mx:0,mz:0,at:[0,3,0]}]:[]);t+=1/60;for(const e of S.ev)if(e[0]==='down')dn++;S.ev.length=0;const e=S.E.find(e=>e.k===27);if(e){if(e.st===2){if(st!==2){s0=t;m=1;a=0;}m=Math.min(m,e.hp/e.mx);a=e.sh;}else if(st===2)o+=` [${e.st===3?'落':'×'}${(t-s0).toFixed(1)}秒 高さ${(e.p.y-S.goal.y).toFixed(1)} 残${(m*100).toFixed(0)}% 吸${a}]`;else if(e.st===3&&st===1)o+=' [着く前に 落]';st=e.st;}}
+const r=S.res.at(-1)||{};ok+=!!r.ok;k++;console.log('場所',p+1,r.ok?'○':'×',r.got??S.got,'/',r.need??S.need,'倒',dn,'道具',S.P.map(s=>s.w).join(),o);}console.log(process.env.PC,'成功',ok,'/',k);
