@@ -14,6 +14,7 @@ with sync_playwright() as p:
         print(n, g.evaluate(js)); g.screenshot(path=f'{O}_{n}.jpg', type='jpeg', quality=88, timeout=60000)
     K = "S.E.find(e=>e.k===%d)"
     if sea == 10:
+        for i, y in ((5, 0), (6, 1)): sh(i, "()=>{const T=__sv.tat;at(S.goal,3.4);S.P[0].p.x=S.goal.x+%d;const r=run(40,()=>{look(T.x,T.z,.10);document.querySelectorAll('#ban').forEach(e=>e.style.display='none')});return [r,Math.round(T.x),Math.round(T.z),T.a]}" % (0 if y == 0 else -4))
         sh(1, "()=>{const e=S.E.find(e=>e.k===26);if(!e)return [S.phase,S.pt,S.mod,S.nT,S.nn,S.nd&&S.nd.length,S.wi.tide,S.goal,S.W.water];window.N=e.hm;window.TO=N;at(S.goal,3);const t=__sv;return run(20,()=>look(__sv.V.fx?N.x*3-S.goal.x*2:0,N.z*3-S.goal.z*2,.04))}")
         sh(2, "()=>{let i=0;window.TO=null;while(!(S.E.find(e=>e.k===26)||{}).st&&i++<200){keep();__sv.step(1/60)};at(N,4.2);return run(40,()=>{far(5);look(N.x,N.z,-.05)})}")
         sh(3, "()=>{const e=S.E.find(e=>e.k===26);S.kill(e,0);return run(16,()=>{far(5);look(N.x,N.z,-.05)})}")
@@ -23,6 +24,7 @@ with sync_playwright() as p:
         sh(2, "()=>{const s=S.P[0];return run(120,()=>{let b=null,m=99;for(const e of S.E)if(e.k===28){const d=Math.hypot(e.p.x-s.p.x,e.p.z-s.p.z);if(d>1.8&&d<m){m=d;b=e}}if(b)look(b.p.x,b.p.z,.12)})}")
         sh(3, "()=>{at(S.goal,6.4);S.fr=0;S.pt=Math.min(S.pt,S.wi.time*.65);let i=0;while(S.E.find(e=>e.k===27).st!==2&&i++<900){keep();far(6);S.P[0].sp=0;S.E.find(e=>e.k===27).hp=9e3;__sv.step(1/60)}return run(100,()=>{far(6);look(S.goal.x,S.goal.z,.14)})}")
         sh(4, "()=>{const e=S.E.find(e=>e.k===27);S.kill(e,0);return run(30,()=>{far(6);look(S.goal.x,S.goal.z,.14)})}")
+        sh(5, "()=>{at(S.goal,6.4);S.got=12;S.fr=0;S.pt=Math.min(S.pt+20,S.wi.time*.65);let i=0;while(S.E.find(e=>e.k===27).st!==4&&i++<1500){keep();far(6);S.P[0].sp=0;S.got=12;S.E.find(e=>e.k===27).hp=9e3;__sv.step(1/60)}return run(50,()=>{far(6);const f=S.E.find(e=>e.k===27);look(f.p.x,f.p.z,.14)})}") # 玉を 抱えて 逃げる
     if sea == 12:
         M = "()=>{const e=S.E.find(e=>e.k===29%s);if(!e)return 'なし';window.M=e;at(e.p,4);%s}"
         sh(1, M % ('', "e.st=0;e.t=0;return run(80,()=>{far(4);look(M.p.x,M.p.z,-.1)})"))

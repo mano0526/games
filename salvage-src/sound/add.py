@@ -9,6 +9,15 @@ def blow(): t = T(2.15); a = np.minimum(1, t / .05) * np.minimum(1, (2.15 - t) /
 def taru(i): t = T(.42); f = 150 + 22 * i; return mix((sum(np.sin(2 * np.pi * f * m * t) * np.exp(-t * d) * g for m, d, g in ((1, 15, 1), (1.72, 22, .6), (2.63, 34, .4), (4.1, 55, .25))) * np.minimum(1, t * 900), 1, 0), (spit(.05, 700, 3800, .010), .7, 0), (thump(120, 60, .16), .7, 0), (sum(np.sin(2 * np.pi * f * 1.3 * m * t) * np.exp(-t * d) * g for m, d, g in ((1, 20, 1), (1.72, 30, .6))), .35, .13))
 def yv(i): return mix((growl(.7, 150 + 14 * i, 220 + 20 * i, [(420, 760, .3, 1), (1100, 1700, .25, .6)], 33, .35, .08, .2), .9, 0), (nrm(bub(.75, 24, 260, 1300, .6, .5)), .7, .08))
 add('aim', -21, aim()); add('blow', -18, blow()); add('taru', -20, *many(taru, 3)); add('v19', -20, *many(yv, 2))
+# ツヅラ：ふたの ちょうつがいが きしんで ばたんと 開く／筒から ぽんと 出る／重い 箱を ゆする 声。カラカサ：雨玉を 押した 布の 音／墨の 雨 2.4秒／のどを ころがす 高い声
+def futo(): t = T(.5); return mix((bp(nz(len(t)), 700, 2600) * (np.sin(sw(9 + 26 * t)) > .3) * np.minimum(1, t * 12) * np.exp(-t * 3), .5, 0), (thump(150, 62, .34), 1, .34), (sum(np.sin(2 * np.pi * f * T(.3)) * np.exp(-T(.3) * d) for f, d in ((310, 22), (733, 30), (1190, 44))), .35, .34), (thump(140, 60, .3), .8, .40))
+def pon(i): t = T(.4); return mix((thump(230 + 20 * i, 74, .34, 24), 1.1, 0), (bp(nz(len(t)), 180, 900) * env(t, .003, .07), .9, 0), (lp(nz(len(t)), 260) * env(t, .02, .12) * 3, .4, .03), (np.sin(sw(420 + 700 * np.exp(-t * 9))) * env(t, .004, .10), .22, .01))
+def poyo(i): t = T(.2); return mix((thump(260 + 30 * i, 120, .16, 34), 1, 0), (bp(nz(len(t)), 500, 1800) * env(t, .002, .03), .6, 0), (nrm(bub(.16, 3, 300, 900)), .35, .02))
+def amef(): t = T(2.5); a = np.minimum(1, t / .5) * np.minimum(1, (2.5 - t) / .6); return mix((bp(nz(len(t)), 900, 5200) * a, .5, 0), (lp(nz(len(t)), 420) * a * 2.4, .4, 0), (nrm(bub(2.4, 120, 500, 2400, .25, .3)), .5, .02))
+def v30(i): return mix((growl(1.0, 72 + 7 * i, 60, [(260, 460, .3, 1), (700, 1050, .25, .6)], 21, .5, .12, .3), 1, 0), (sum(np.sin(2 * np.pi * f * T(.25)) * np.exp(-T(.25) * d) for f, d in ((180, 18), (402, 26), (655, 40))), .4, .25), (sum(np.sin(2 * np.pi * f * T(.25)) * np.exp(-T(.25) * d) for f, d in ((196, 18), (431, 26))), .35, .48))
+def v31(i): t = T(.85); f = 390 + 40 * i; return mix((growl(.8, f, f * .72, [(700, 1200, .3, 1), (1900, 2600, .25, .5)], 26, .3, .06, .25), .9, 0), (np.sin(sw(f * 1.5 * (1 + .05 * np.sin(2 * np.pi * 17 * t)) * (1 - .25 * t))) * env(t, .08, .22), .35, .05), (nrm(bub(.6, 12, 500, 1800, .4, .4)), .3, .1))
+add('futo', -18, futo()); add('pon', -18, *many(pon, 2)); add('poyo', -21, *many(poyo, 3)); add('amef', -25, amef()); add('v30', -19, *many(v30, 2)); add('v31', -20, *many(v31, 2))
+if not os.environ.get('ALL'): D = {k: v for k, v in D.items() if k not in J or k in os.environ.get('REDO', '').split(',')}  # いまある音は そのまま（ALL=1 で 全部）
 for k, (db, v) in D.items():
     L = []
     for x in v:
