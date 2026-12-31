@@ -1,0 +1,7 @@
+// 町の人・ウタ・お母さんを 章ごとに 全部：横に 立って 話しかけ、顔と 立ち位置を 撮る（CH=1〜5。同じ 人・同じ 場所は 1回）
+const src=require('fs').readFileSync(__dirname+'/eto.js','utf8');const ST=eval('('+src.match(/const ST=(\{[\s\S]*?\});\nconst RM/)[1]+')'),RM=eval('('+src.match(/const RM=(\{.*?\});/)[1]+')');
+module.exports=async({U,shot})=>{const ch=+(process.env.CH||1),done={};let c=0;for(const r of RM[ch].split(','))for(const[n,F]of ST[ch]){
+ const go=()=>U(async([r,F,ch])=>{const{G,WO,FL}=__u;const R=WO.R;G.modal=null;G.lock=0;G.s=FL.fresh();Object.assign(G.s.f,F);G.s.ch=ch;G.s.party=ch>1?['naru','hibiki','shizu']:['naru'];const J=await WO.load(r);try{await WO.enter(r,J.w/2,J.h/2,'d',{})}catch(e){return[]}G.fade=0;await T.raw(.3);if(R.id!==r)return[];return R.act.filter(a=>!a.foe&&a.vis&&a.a>0&&!R.party.includes(a)).map(a=>[a.k,a.x|0,a.y|0,!!a.talk])},[r,F,ch]);
+ for(const q of await go()){const id=r+q.slice(0,3)+n;if(done[id])continue;done[id]=1;await go();
+  const s=await U(async([k,x,y,t])=>{const{G,WO}=__u,R=WO.R,p=R.pl;const a=R.act.find(a=>a.k===k&&Math.abs(a.x-x)<2);let ok=0;for(const[dx,dy,d]of[[0,28,'u'],[0,36,'u'],[-22,2,'r'],[22,2,'l']])if(WO.free(x+dx,y+dy,p)){WO.place(p,x+dx,y+dy,d);R.party.forEach((q,i)=>{q.x=p.x-26*i;q.y=p.y+4*i});ok=1;break}R.trail.length=0;await T.raw(.5);if(t&&ok){__u.K.press('a');await T.raw(2.2)}return ok+(G.dlgOn?'':'-')},q);
+  console.log(++c,r,n,q.join(' '),s);await shot(String(c).padStart(2,'0'));await U(async()=>{for(let i=0;i<60&&__u.G.dlgOn;i++){__u.K.press('a');await T.raw(.25)}});}}};

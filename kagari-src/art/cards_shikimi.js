@@ -1,0 +1,53 @@
+// シキミ（薬師）と 小瓶の絵
+import {hero,part,W,H} from './cards.js';import * as X from './fxp.js';import {shape,line,ell,al,rad,rng} from './paint.js';import {T,at,vial} from './things.js';import {HERO} from '../web/heroes.js';
+const p=HERO.shikimi.POSES,h=(g,x,y,s,q,ex='fight',f,r)=>hero(g,'shikimi',x,y,s,q,ex,f,r);
+const V=['#0c1a18','#2a5a3c','#c0f060'],N=['#0a1024','#243a5c','#90d8c8'],Q=['#180c24','#4a2a60','#c0f070'],M=['#10141c','#3a4a50','#d8f0c0'],D=['#1a0a1c','#6a2448','#e8e060'];
+const LG='#a8f050',big=(g,x,y,s,r,c,d)=>at(g,x,y,s,r,g=>vial(g,0,0,c,d));
+const drops=(g,n,sd,c='#8ae040')=>{const r=rng(sd);for(let i=0;i<n;i++)at(g,40+r()*480,30+r()*360,.08+r()*.18,r()*30-15,g=>T.drop(g,c))};
+const fog=(g,y,c='#7ab860',s='#24482c',k=1)=>{X.smoke(g,280,y,620,9,c,s,k)};
+const PT={lean:-4,head:4,ua:10,fa:-104,wa:0,ub:-20,fb:-104,hsB:2};
+export const REC={
+ async sk_hit(g){X.bg.lines(g,W,H,V,1);await part(g,'shikimi','wep',30,560,1.18,42);drops(g,5,3);X.sparks(g,440,150,12,140,LG,2)},
+ async sk_grd(g){X.bg.wall(g,W,H,N,2);X.ward(g,300,250,178,'#7fd8bc');await part(g,'shikimi','band',285,250,1.34,-12)},
+ async sk_doku(g){X.bg.dark(g,W,H,V,3);at(g,300,220,1.35,62,T.needle);X.glowAt(g,440,290,130,LG,.6);for(const[x,y,s]of[[452,330,.3],[430,372,.2],[90,120,.16]])at(g,x,y,s,0,g=>T.drop(g,'#8ae040'))},
+ async sk_chougou(g){X.bg.dark(g,W,H,M,4);at(g,370,270,1.02,0,T.yagen);await h(g,120,420,.82,PT,'calm');X.smoke(g,400,140,220,4,'#c8e8b0','#5a8058',3)},
+ async sk_kiri(g){X.bg.dark(g,W,H,Q,5);fog(g,150,'#8ac070','#2c4a34',3);await h(g,280,390,.70,p.cast,'fight');fog(g,370,'#9ad070','#2c5438',5);X.embers(g,W,H,30,LG,4)},
+ async sk_mushi(g){X.bg.moon(g,W,H,['#0c1c1c','#2a5a48','#f0f8c0'],6);for(const[x,y,s,r]of[[60,360,.9,-14],[470,350,1,12],[540,400,.8,20]])at(g,x,y,s,r,T.herb);await h(g,270,400,.74,{lean:14,head:6,ua:-40,fa:-50,ub:-70,fb:-30,hsB:2},'smile')},
+ async sk_nuri(g){X.bg.dark(g,W,H,D,7);at(g,290,230,1.5,48,g=>{T.needle(g);line(g,[[0,60],[2,0],[-1,-60]],10,'#7ad030',{a:.6,b:.3})});at(g,150,320,.9,0,g=>T.bowl(g,'#8ae040'));X.sparks(g,410,120,16,120,LG,6)},
+ async sk_senji(g){X.bg.dark(g,W,H,M,8);at(g,290,290,1.35,0,g=>T.bowl(g,'#b08a3c'));for(const x of[230,290,350])line(g,[[x,230],[x-26,170],[x+20,110],[x-10,40]],16,'#f0ffe8',{a:.1,b:.1})},
+ async sk_kona(g){X.bg.burst(g,W,H,['#1c1430','#6a5a80','#fff0a0'],9,.6,.4);at(g,170,300,1.3,-28,T.hand);const r=rng(5);for(let i=0;i<90;i++){g.fillStyle=al(i%3?'#ffe890':'#ffffff',.5+r()*.5);g.fill(ell(230+r()*320,30+r()*230,1.5+r()*5,1.5+r()*5))}X.glowAt(g,390,140,190,'#fff0a0',.5)},
+ async sk_abise(g){X.bg.burst(g,W,H,V,10,.6,.5);await h(g,180,360,.66,p.hit,'atk');for(const[x,y,q,r]of[[400,150,.9,-60],[450,210,1.1,-75],[380,250,.8,-80],[480,110,.6,-50],[510,290,.7,-95],[430,320,.5,-100]])at(g,x,y,q,r-90,g=>T.drop(g,'#90dc40'));big(g,330,96,2.1,96,'#b0f060')},
+ async sk_koshi(g){X.bg.dark(g,W,H,Q,11);line(g,[[-20,130],[280,180],[580,120]],34,'#5a3a30',{a:1,b:1});line(g,[[-20,120],[280,170],[580,110]],5,'#c89a60',{a:1,b:1});for(const[x,c,d,r]of[[130,'#8ad040','#2c5a1c',-6],[280,'#b0a0d8','#443468',3],[430,'#f0a848','#7a3a14',8]]){line(g,[[x,170],[x,220]],7,'#c89a60',{a:1,b:1});big(g,x,290,2.5,r,c,d)}},
+ async sk_harai(g){X.bg.lines(g,W,H,N,12,.3);await h(g,270,350,.64,{...p.hit,wa:96,lean:20},'atk');X.slash(g,280,340,270,10,'#a0f0c0',{sy:.45,l:1.3,w:.18})},
+ async sk_tobi(g){X.bg.lines(g,W,H,N,13,-.9);await h(g,290,290,.62,{lean:18,head:-12,ua:40,fa:-60,ub:60,fb:-20,tn:-50,sn:70,tf:40,sf:40},'fight',0,10);X.smoke(g,130,370,240,5,'#a8c8c0','#3a5a60',4);X.wave(g,190,390,90,'#90e8d0',2)},
+ async sk_yomi(g){X.bg.dark(g,W,H,M,14);X.glowAt(g,280,230,260,'#f0ffc0',.6);at(g,280,230,1.7,-6,T.book);X.embers(g,W,H,22,'#d8f0a0',4)},
+ async sk_dango(g){X.bg.dark(g,W,H,Q,15);X.glowAt(g,280,210,230,LG,.35);at(g,280,215,1.55,0,T.dango);X.smoke(g,280,380,460,6,'#8a70a8','#3a2450',5)},
+ async sk_metsu(g){X.bg.burst(g,W,H,['#1c1008','#7a5a30','#fff0b0'],16,.6,.45);await h(g,150,370,.70,{...p.cast,ub:-88,hsB:0},'atk');X.impact(g,420,170,130,'#ffe890',4);X.smoke(g,420,250,260,6,'#e8d8a8','#7a6038',7)},
+ async sk_ippuku(g){X.bg.moon(g,W,H,['#0e1420','#2c4454','#ffe8b0'],17);await h(g,200,430,.92,{lean:-3,head:4,ua:6,fa:-128,ub:-14,fb:-120,hsB:2},'calm');at(g,250,214,.36,0,T.bowl);line(g,[[250,186],[238,150],[262,120],[246,84]],11,'#ffffff',{a:.1,b:.1})},
+ async sk_nagasu(g){X.bg.dark(g,W,H,V,18);X.water(g,280,360,700,150,6,['#a8e058','#4a9430','#143a18']);big(g,310,120,2.6,128,'#a0f050');for(const[x,y,s]of[[220,190,.4],[196,238,.28]])at(g,x,y,s,14,g=>T.drop(g,'#a0f050'))},
+ async sk_nieru(g){X.bg.dark(g,W,H,['#1a0c10','#6a3a24','#c8f060'],19);X.fires(g,280,430,380,160,10,5);at(g,280,260,1.5,0,T.pot);X.smoke(g,280,110,300,6,'#b8e890','#4a7a48',4)},
+ async sk_baika(g){X.bg.burst(g,W,H,Q,20,.5,.5);X.glowAt(g,280,210,240,LG,.6);at(g,280,220,1.3,0,g=>T.skull(g,'#d8f0b0'));for(let i=0;i<8;i++){const a=i/8*6.28;at(g,280+Math.cos(a)*200,215+Math.sin(a)*160,.32,a*57.3+90,g=>T.drop(g,'#8ae040'))}},
+ async sk_shouki(g){X.bg.dark(g,W,H,Q,21);fog(g,260,'#8a68b0','#30184a',2);await h(g,280,440,.92,{...p.power},'calm');fog(g,390,'#9ad070','#2c5438',8);X.embers(g,W,H,40,'#c0f070',7)},
+ async sk_koromo(g){X.bg.dark(g,W,H,V,22);X.glowAt(g,280,230,250,LG,.55);await h(g,280,420,.84,p.guard,'fight');for(const[x,y,s,r]of[[110,130,.5,-20],[460,110,.6,24],[90,300,.4,10],[480,300,.44,-12]])at(g,x,y,s,r,g=>T.moth(g,'#a0d868'))},
+ async sk_baku(g){X.bg.burst(g,W,H,['#1c0a14','#8a3a28','#e8ff90'],23,.55,.45);X.impact(g,300,190,190,'#c8f060',5);big(g,300,200,2.7,18,'#d0ff70');X.sparks(g,300,190,54,280,'#e8ff90',6)},
+ async sk_dai(g){X.bg.wall(g,W,H,['#14101c','#40384c','#c0f080'],24);shape(g,[[-20,290,1],[580,290,1],[580,330,1],[-20,330,1]],{c:'#8a5a38',s:'#341c14',d:8,hc:'#ffd8a0'});shape(g,[[-20,330,1],[580,330,1],[580,430,1],[-20,430,1]],{c:'#5a3826',s:'#241010',d:8});at(g,150,218,.8,0,T.yagen);big(g,300,238,1.9,0,'#8ad040','#2c5a1c');big(g,374,242,1.7,0,'#b0a0d8','#443468');at(g,480,222,.62,0,T.pot)},
+ async sk_en(g){X.bg.moon(g,W,H,['#0c1420','#2c4a50','#d8f0a0'],25);const r=rng(9);for(let i=0;i<15;i++)at(g,20+i*40,330+r()*70,.7+r()*.7,r()*40-20,T.herb);at(g,190,130,.5,-18,T.moth);at(g,330,180,.34,14,T.moth);fog(g,410,'#86c068','#24482c',4)},
+ async sk_yaiba(g){X.bg.lines(g,W,H,V,26);await h(g,170,360,.62,{...p.hit,wa:80},'atk');X.slash(g,390,200,190,60,'#a0ff50',{w:.3});X.slash(g,400,230,150,100,'#e0ffa0',{w:.14});drops(g,9,3)},
+ async sk_tsubute(g){X.bg.lines(g,W,H,Q,27);await h(g,140,360,.60,{...p.hit,ub:-96,fb:-8,hsB:0},'atk');for(const[x,y,s,r,c]of[[300,190,1.5,60,'#8ad040'],[390,130,1.8,80,'#f0a848'],[470,230,2.1,100,'#b0a0d8']]){X.slash(g,x-60,y+14,70,176,'#ffffff',{w:.08});big(g,x,y,s,r,c)}},
+ async sk_haya(g){X.bg.burst(g,W,H,V,28,.5,.6);at(g,290,290,1.3,0,T.pot);for(const[x,y,r]of[[150,110,-24],[290,80,4],[430,116,26]])big(g,x,y,1.8,r,r<0?'#8ad040':r>10?'#f0a848':'#b0a0d8')},
+ async sk_ryou(g){X.bg.burst(g,W,H,['#102830','#3a8a80','#f0fff0'],29,.5,.5);X.glowAt(g,280,210,260,'#d0fff0',.7);at(g,280,214,1.35,0,g=>T.heart(g,'#58d0a0'));shape(g,[[-15,-46,1],[15,-46,1],[15,-15,1],[46,-15,1],[46,15,1],[15,15,1],[15,46,1],[-15,46,1],[-15,15,1],[-46,15,1],[-46,-15,1],[-15,-15,1]].map(q=>[q[0]+280,q[1]+196,1]),{c:'#ffffff',s:'#a0d8c8',d:5})},
+ async sk_kemu(g){X.bg.dark(g,W,H,['#12101e','#4a4468','#c8d8f0'],30);fog(g,180,'#9890b8','#3a3458',2);g.globalAlpha=.62;await h(g,290,400,.72,p.guard,'calm');g.globalAlpha=1;fog(g,330,'#b0a8d0','#444068',6);fog(g,410,'#8a84ac','#302c4c',7)},
+ async sk_senbon(g){X.bg.burst(g,W,H,Q,31,.2,.8);for(let i=0;i<17;i++){const a=-78+i*8.4;at(g,90+Math.cos(rad(a))*(190+(i*61)%210),390+Math.sin(rad(a))*(190+(i*61)%210),.75,a-90,T.needle)}X.sparks(g,90,390,40,480,LG,8,{a:-.7,sp:1.3})},
+ async sk_todome(g){X.bg.burst(g,W,H,['#20040c','#8a1838','#f0ffb0'],32,.62,.5);await h(g,130,350,.60,{...p.hit,ub:-94,fb:-6,hsB:2},'atk');at(g,400,210,1.3,-90,T.needle);X.impact(g,500,210,110,'#e0ff80',3)},
+ async sk_nomi(g){X.bg.burst(g,W,H,['#1a0a10','#7a4418','#ffe080'],33,.5,.4);await h(g,250,470,1.06,{lean:-16,head:-14,ua:20,fa:-30,ub:-128,fb:-86,hsB:2},'calm');big(g,330,196,2,-112,'#f0a848','#7a3a14');X.sparks(g,330,170,16,150,'#ffe090',4)},
+ async sk_oni(g){X.bg.dark(g,W,H,Q,34);X.glowAt(g,280,190,270,'#c0f070',.35);at(g,280,180,1.6,0,g=>{T.skull(g,'#b8a8d0');for(const s of[-1,1])shape(g,[[s*34,-96],[s*62,-160],[s*50,-196,1],[s*88,-150],[s*70,-76]],{c:'#e8d8b0',s:'#6a4a50',d:8,hc:'#fff'})});fog(g,330,'#90c870','#284a34',3);fog(g,400,'#a0d880','#305838',6)},
+ async sk_gokui(g){X.bg.burst(g,W,H,['#0c2018','#3a8a50','#f8ffc0'],35,.5,.45);for(let i=0;i<12;i++){const a=i/12*360;at(g,280+Math.cos(rad(a))*190,200+Math.sin(rad(a))*170,.62,a+90,T.herb)}await h(g,280,440,.86,{...p.power},'smile');X.wave(g,280,404,190,'#d0ff90',3)},
+ async sk_kiss(g){X.bg.burst(g,W,H,['#1a0418','#6a1450','#d0ff70'],36,.66,.62);g.save();g.translate(150,190);g.scale(2.5,2.5);await part(g,'shikimi','headB',0,0,1,0);const m=await import('./shikimi.js');m.P.face(g,'atk');g.restore();for(const[x,y,s]of[[470,372,.40],[432,330,.24]])at(g,x,y,s,0,g=>T.drop(g,'#8ae040'))},
+ async sk_doen(g){X.bg.dark(g,W,H,['#0c1c10','#2c6a28','#e0ff80'],37);X.fires(g,300,440,620,420,16,8,['#e8ffb0','#8ae040','#2c7a28']);await h(g,150,360,.56,p.power,'atk');X.embers(g,W,H,50,LG,3)},
+ async sk_yume(g){X.bg.moon(g,W,H,['#141034','#4a3a8a','#f0e0ff'],38);await h(g,230,440,.90,{lean:-2,head:10,ua:16,fa:-110,ub:-20,fb:-112,hsB:2},'down');for(const[x,y,s,r]of[[420,110,.5,16],[480,250,.36,-10],[90,120,.4,-20]])at(g,x,y,s,r,g=>T.moth(g,'#c0b0ff'));X.embers(g,W,H,30,'#d8c8ff',6)},
+ async sk_kubari(g){X.bg.dark(g,W,H,M,39);await h(g,150,380,.66,{...p.cast,ub:-88},'smile');await hero(g,'igusa',430,390,.66,{lean:4,ua:24,fa:-60,g2:null,ub:-70,fb:-26,wa:-20},'smile',1);big(g,290,196,1.7,0,'#f08aa0','#802840');X.glowAt(g,290,200,100,'#ffc0d0',.6)},
+ async sk_teate(g){X.bg.burst(g,W,H,['#102830','#3a7a78','#f0fff0'],40,.5,.55);at(g,140,270,1.15,16,T.hand);at(g,420,270,1.15,-16,g=>{g.scale(-1,1);T.hand(g)});X.glowAt(g,284,190,170,'#c0ffe0',.8);at(g,284,200,.5,0,g=>T.heart(g,'#58d0a0'))},
+ async vi_doku(g){X.bg.dark(g,W,H,V,41);X.glowAt(g,280,220,230,LG,.6);big(g,280,230,4.6,8,'#8ae040');drops(g,6,8)},
+ async vi_kemu(g){X.bg.dark(g,W,H,['#14101e','#4a4068','#d8d0f0'],42);X.glowAt(g,280,220,220,'#c0b0f0',.5);X.smoke(g,280,330,520,7,'#a098c0','#3c3458',3);big(g,280,230,4.6,-8,'#b8a8e0','#443468');X.smoke(g,280,70,240,4,'#c8c0e0','#544c78',5)},
+ async vi_kitsu(g){X.bg.burst(g,W,H,['#201008','#9a5018','#fff0a0'],43,.5,.5);X.glowAt(g,280,220,230,'#ffd060',.6);big(g,280,230,4.6,4,'#ffb040','#7a3a14');X.sparks(g,280,220,34,260,'#fff0a0',5)},
+};

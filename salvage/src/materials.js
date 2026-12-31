@@ -1,7 +1,7 @@
 // 材質：実物スキャンの絵＋焼いた光＋ぬれ・さび・インク を まとめて計算する
 import * as T from 'three'; import { NOISE } from './util.js';
 export const U = { uT: { value: 0 }, uWater: { value: .4 }, uWet: { value: .6 }, uInk: { value: null }, uLM: { value: null }, uSun: { value: new T.Vector3() }, uSunC: { value: new T.Color() }, uGust: { value: 0 }, uAmb: { value: 1 }, uFill: { value: .1 }, uFA: { value: new T.Color() }, uF0: { value: new T.Color() }, uF1: { value: new T.Color() }, uGlr: { value: new T.Color() }, uTone: { value: new T.Vector3(1, .42, 1) }, uLH: { value: 0 }, uFlash: { value: new T.Vector4() }, uFlashC: { value: new T.Color(0, 0, 0) }, uStorm: { value: 0 }, uNight: { value: 0 }, uSnow: { value: 0 }, uRim: { value: .8 }, uShel: { value: new T.Vector4() }, uLp: { value: Array.from({ length: 5 }, () => new T.Vector4()) }, uNear: { value: 0 }, uBm: { value: new T.Vector4() }, uBmK: { value: 0 }, uNr: { value: 1 }, uMe: { value: new T.Vector4(0, 0, -5, 0) }, uFd: { value: [0, 1, 2].map(() => new T.Vector4()) }, uMw: { value: new T.Vector2() }, uRu: { value: null }, uSD: { value: null },
-  uInkA: { value: new T.Color(.012, .30, .50) }, uInkB: { value: new T.Color(.085, .37, .016) }, uGlowA: { value: new T.Color(.02, .55, .85) } };
+  uInkA: { value: new T.Color(.012, .30, .50) }, uInkB: { value: new T.Color(.085, .37, .016) }, uHb: { value: new T.Color(.11, .24, .02) }, uGlowA: { value: new T.Color(.02, .55, .85) } };
 const VP = /* glsl */`
 varying vec3 vW; varying vec3 vWN; varying vec3 vOP; varying vec2 vUA;
 #ifdef TINT
@@ -67,7 +67,12 @@ const LIGHT = /* glsl */`
 const GHOST = 'float gd=length(vViewPosition), gk=(smoothstep(1.7,1.1,gd)*.6+smoothstep(.75,.5,gd)*.45)*uNr; /* 照準の そばを ふさいだ 仲間（uFd＝場所 x z と こさ、uMw＝自分） */ for(int i=0;i<3;i++){ float fd=distance(vW.xz,uFd[i].xy); if(uFd[i].z>.01&&fd<1.3&&fd<distance(vW.xz,uMw)) gk=max(gk,uFd[i].z); } vec2 gq=mod(floor(gl_FragCoord.xy),4.); float gx=mod(gq.x*2.+gq.y*3.,4.)*4.+mod(gq.x+gq.y*2.,4.); if((gx+.5)/16.<gk) discard;';
 // 炉：自分と 重なる所だけ 丸く うすくする（まるごと 消すと 入れる先が わからない）。uMe＝目から見た 自分の 場所と 強さ
 export const HOLE = 'vec3 hP=-vViewPosition, hd=normalize(hP), hq=uMe.xyz-hd*dot(uMe.xyz,hd); hq.y*=.62; float hk=uMe.w*.86*smoothstep(.86,.44,length(hq))*step(length(hP),length(uMe.xyz)-.25); vec2 hb=mod(floor(gl_FragCoord.xy),4.); float hx=mod(hb.x*2.+hb.y*3.,4.)*4.+mod(hb.x+hb.y*2.,4.); if((hx+.5)/16.<hk) discard;';
+// 番傘：ひらいた 傘が 照準の 先を かくすので、まん中だけ 丸く 透かす（見た目だけ。うけ止める 広さは 同じ）
+const KASA = 'float kd=length(vViewPosition), kr=length(vViewPosition.xy/max(.05,vViewPosition.z)), kk=smoothstep(.150,.085,kr)*.94*uNr*step(kd,5.2); vec2 kq=mod(floor(gl_FragCoord.xy),4.); float kx=mod(kq.x*2.+kq.y*3.,4.)*4.+mod(kq.x+kq.y*2.,4.); if((kx+.5)/16.<kk) discard;';
 const SURF = /* glsl */`
+#if defined(KASA)
+ ${KASA}
+#endif
 #if defined(HOLED)
  ${HOLE}
 #elif defined(GEAR)
@@ -174,7 +179,7 @@ const SQUID = /* glsl */`
  { float k=1.-smoothstep(uSoak-.12,uSoak+.12,vOP.y+(vn(vW*14.)-.5)*.3); alb=mix(alb,uInkA*1.1,k*.85); gR=mix(gR,.07,k); gEm+=uGlowA*k*.10; }
  alb=mix(alb,uInkB*1.4,uHurt*smoothstep(.62-uHurt*.35,.72-uHurt*.35,vn(vOP*9.+3.))); `;
 const SALMON = /* glsl */`
- /* 自分と カメラの 間に 入った 敵は、自分と 重なる所だけ 透ける */ ${HOLE.replace('.86*','.78*').replace('if((hx','hk=max(hk,smoothstep(1.9,.9,length(hP))*.8*uNr); if((hx')}
+ /* 自分と カメラの 間に 入った 敵は、自分と 重なる所だけ 透ける */ ${HOLE.replace('.86*','.78*').replace('if((hx','hk=max(hk,(smoothstep(1.9,.9,length(hP))*.8+smoothstep(1.35,.8,length(hP))*.25)*uNr); /* カメラが 体の中を 通る時は 全部 消す（点々が 画面いっぱいに 出ていた） */ if((hx')}
  alb=texture2D(uC,vUA).rgb; nr=texture2D(uN,vUA).rgb; vec3 mm=texture2D(uM,vUA).rgb; gNm=vec3((nr.xy*2.-1.)*1.25,1.); gR=mix(nr.b*.62,nr.b,uSc)*.9; gMt=mm.r; gSkin=mm.g; gAO=mm.b*mix(.5,1.,smoothstep(-.7,.5,normalize(vWN).y));
  alb*=mix(vec3(1.),mix(vec3(.75,.95,1.1),vec3(1.2,.8,.72),vIB.x),.6)*mix(.8,1.12,fract(vIB.y)); { /* 大物は 種類ごとに 体の色を 変える（歯・口の中は そのまま） */ float L=dot(alb,vec3(.3,.6,.1)), k=uKC.w*smoothstep(.0,.05,L)*(1.-smoothstep(.45,.7,L)*.5); alb=mix(alb,uKC.rgb*(L*1.5+.012),k); } if(vIB.y<1.) alb*=vec3(.78,.84,.80); /* 大物の 模様は Blender の絵に かいてある（1より 上は 大物、9台は 金のシャケ） */ { float s=smoothstep(.55,.75,vn(vOP*6.+vIB.x*30.)); alb=mix(alb,vec3(.14,.05,.02),s*.4); gR=mix(gR,.7,s*.5); }
 #ifdef GOLD

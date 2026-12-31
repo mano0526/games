@@ -1,0 +1,2 @@
+// 部屋ごとの 背景のちがい：ACT=0〜2
+export default async({p})=>{const a=+(process.env.ACT||0);for(let i=+(process.env.FR||0);i<+(process.env.TO||6);i++){await p.evaluate(([a,i])=>{__k.PROF.tut={a:1,k:1};__k.run.start([{ch:'igusa',name:''}],0,7);const G=__k.run.G,S=G.S;S.act=a;S.floor=a*17+2+i;G.fight([['kan','tako','kane'][a]],'m');__k.run.shown='';G.ev=[];__k.run.show()},[a,i]);await p.waitForTimeout(500);await p.run(50);await p.shot('v_'+a+i)}}

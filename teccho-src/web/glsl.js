@@ -185,13 +185,29 @@ void main(){vec3 V=normalize(cameraPosition-vP);float dist=length(cameraPosition
  s.ind=lift(vP+Ng*.05,s.ind);
  #endif
  vec3 es;vec3 c=light(s,es);o0=sane(vec4(c,1.));o1=vec4(oct(N)*.5+.5,ro,clamp(lum(es),0.,1.)*step(ro,.5));}`;
-export const VS_SKIN=/*glsl*/`precision highp float;uniform mat4 viewMatrix,projectionMatrix;uniform vec4 uB[NB*3];uniform vec2 uVf;in vec3 pos;in vec3 nor;in uvec4 si;in vec4 sw;in vec4 pd;out vec3 vP,vN,vR;flat out int vI;out float vAo;
-void main(){vec4 a=vec4(0.),b=vec4(0.),c=vec4(0.);for(int i=0;i<4;i++){int k=int(si[i])*3;a+=uB[k]*sw[i];b+=uB[k+1]*sw[i];c+=uB[k+2]*sw[i];}vec4 p=vec4(pos,1.);vP=vec3(dot(a,p),dot(b,p),dot(c,p));vN=vec3(dot(a.xyz,nor),dot(b.xyz,nor),dot(c.xyz,nor));vR=pos;vI=int(pd.x*255.+.5);vAo=pd.y;vec4 v=viewMatrix*vec4(vP,1.);
+export const VS_SKIN=/*glsl*/`precision highp float;uniform mat4 viewMatrix,projectionMatrix;uniform vec4 uB[NB*3];uniform vec2 uVf;in vec3 pos;in vec3 nor;in uvec4 si;in vec4 sw;
+#ifdef TXB
+in vec2 uv;out vec2 vUv;uniform float uHs;
+#else
+in vec4 pd;
+#endif
+out vec3 vP,vN,vR;flat out int vI;out float vAo;
+void main(){vec4 a=vec4(0.),b=vec4(0.),c=vec4(0.);for(int i=0;i<4;i++){int k=int(si[i])*3;a+=uB[k]*sw[i];b+=uB[k+1]*sw[i];c+=uB[k+2]*sw[i];}
+#ifdef TXB
+vec4 p=vec4(pos*uHs,1.);vUv=uv;vI=5;vAo=1.;
+#else
+vec4 p=vec4(pos,1.);vI=int(pd.x*255.+.5);vAo=pd.y;
+#endif
+vP=vec3(dot(a,p),dot(b,p),dot(c,p));vN=vec3(dot(a.xyz,nor),dot(b.xyz,nor),dot(c.xyz,nor));vR=p.xyz;vec4 v=viewMatrix*vec4(vP,1.);
 #ifdef VM
 v.xy*=uVf.x;
 #endif
 gl_Position=projectionMatrix*v;}`;
-export const FS_SKIN=COMMON+/*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vR;flat in int vI;in float vAo;uniform sampler2D tCl,tKn,tLe;uniform vec3 uCam[4];uniform vec4 uPc[13];uniform float uGm,uHit;uniform vec3 uRm;
+export const FS_SKIN=COMMON+/*glsl*/`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec3 vP,vN,vR;flat in int vI;in float vAo;uniform sampler2D tCl,tKn,tLe;
+#ifdef TXB
+in vec2 vUv;uniform sampler2D tHc,tHn;
+#endif
+uniform vec3 uCam[4];uniform vec4 uPc[13];uniform float uGm,uHit;uniform vec3 uRm;
 vec3 tri(sampler2D t,vec3 p,vec3 n,float s,out vec3 dn){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec3 a=texture(t,p.zy*s).rgb,b=texture(t,p.xz*s).rgb,c=texture(t,p.xy*s).rgb;vec3 r=a*w.x+b*w.y+c*w.z;dn=vec3(0.,a.g-.5,a.r-.5)*w.x+vec3(b.r-.5,0.,b.g-.5)*w.y+vec3(c.r-.5,c.g-.5,0.)*w.z;return r;}
 void main(){vec3 V=normalize(cameraPosition-vP),Ng=normalize(vN);if(!gl_FrontFacing)Ng=-Ng;vec4 pc=uPc[vI];vec3 alb=pc.rgb;float ro=pc.a,me=0.,tr=0.;vec3 N=Ng,dn=vec3(0.);mat3 T=cot(Ng,vP,vR.xy);
  bool cm=vI==0||vI==10||vI==4;bool ny=vI==1||vI==2;
@@ -200,12 +216,32 @@ void main(){vec3 V=normalize(cameraPosition-vP),Ng=normalize(vN);if(!gl_FrontFac
  if(cm||ny||vI==6||vI==8){vec3 t=vI==8?tri(tKn,vR,rn,9.,dn):vI==6?tri(tLe,vR,rn,7.,dn):tri(tCl,vR,rn,ny?6.:5.,dn);alb*=clamp(1.+(t.b-.5)*(vI==6?4.:11.)+(vn3(vR*31.)-.5)*.22,.45,1.6);float f=smoothstep(7.,1.5,length(cameraPosition-vP));vec3 g=dn.x*dFdx(vR.x)*0.+vec3(0.);
   // 布目：静止時の座標の向きを 今の向きへ
   vec3 px=dFdx(vP),py=dFdy(vP),rx=dFdx(vR),ry=dFdy(vR);float a=dot(rx,rx),b=dot(rx,ry),c=dot(ry,ry),d=max(a*c-b*b,1e-16);vec2 e=vec2(dot(dn,rx),dot(dn,ry));vec2 k=vec2(c*e.x-b*e.y,a*e.y-b*e.x)/d;N=normalize(Ng+(px*k.x+py*k.y)*(vI==6?4.:vI==8?11.:7.)*f);}
+ 
+#ifdef TXB
+vec3 hm=texture(tHn,vUv).rgb;{alb=pow(texture(tHc,vUv).rgb,vec3(2.2));ro=hm.r;me=smoothstep(.75,.95,hm.g);float cl_=smoothstep(.25,.45,hm.g)*(1.-me);
+ vec3 t=tri(tCl,vR,rn,5.5,dn);float f0=smoothstep(9.,1.5,length(cameraPosition-vP)),sk=1.-smoothstep(.02,.2,hm.g),n1=vn3(vR*9.+3.),n2=vn3(vR*vec3(38.,26.,38.)),n3=vn3(vR*130.),n4=vn3(vR*vec3(520.,340.,520.));
+  // 布：色むら・こすれ・織り目。くぼみに よごれ。肌や ゴムは ごく弱く
+  float lw=mix(1.,.28,smoothstep(.16,.5,dot(alb,vec3(.3,.6,.1)))); // 明るい布は 色むらを 弱く（白だと 汚れの しみに 見える）
+  alb*=mix(1.+(n2-.5)*.10+(n3-.5)*.12*f0,clamp(1.+(t.b-.5)*9.*mix(.6,1.,lw)+(n1-.5)*.42*lw+(n2-.5)*.38*lw+(n3-.5)*.34*f0+(n4-.5)*.42*f0,.4,1.6),cl_);alb*=mix(1.,.62,smoothstep(.75,.25,hm.b)*mix(.35,1.,n1)*(cl_*.7+.3));alb=mix(alb,alb*.55+dot(alb,vec3(.3))*vec3(.9,.85,.75),smoothstep(.62,.80,n1*.6+n2*.4)*.30*cl_*lw);ro=mix(ro,min(1.,ro+.12),sk*step(.45,ro));alb*=mix(1.,.86,sk);
+  {float hh=(n2*.0016+n3*.00055*f0+n4*.00022*f0)*mix(.18,1.,cl_);vec3 px=dFdx(vP),py=dFdy(vP);float hx=dFdx(hh),hy=dFdy(hh);vec3 r1=cross(py,Ng),r2=cross(Ng,px);float dt=dot(px,r1);Ng=normalize(Ng*max(abs(dt),1e-12)-sign(dt)*(hx*r1+hy*r2)*f0);}
+  float f=smoothstep(7.,1.5,length(cameraPosition-vP))*cl_;vec3 px=dFdx(vP),py=dFdy(vP),rx=dFdx(vR),ry=dFdy(vR);float a=dot(rx,rx),b=dot(rx,ry),c=dot(ry,ry),d=max(a*c-b*b,1e-16);vec2 e=vec2(dot(dn,rx),dot(dn,ry));vec2 k=vec2(c*e.x-b*e.y,a*e.y-b*e.x)/d;N=normalize(Ng+(px*k.x+py*k.y)*9.*f);cm=cm||cl_>.5;}
+#endif
  if(vI==6){float c1=vn3(vR*46.),c2=vn3(vR*150.);alb*=mix(.55,1.35,c1)*mix(.8,1.15,c2);ro=mix(.82,.97,c2);}
  if(vI==11){ro=.06;}
  if(vI==9){ro=.08;}
- float dirt=vn3(vR*6.)*smoothstep(.75,.0,vR.y)*.7+smoothstep(.55,.8,vn3(vR*14.))*.25;alb=mix(alb,vec3(.075,.062,.048),dirt*.5*step(.5,float(vI!=9&&vI!=11)));
+ 
+#ifdef TXB
+#define DLW mix(1.,.45,smoothstep(.16,.5,dot(alb,vec3(.3,.6,.1))))
+#else
+#define DLW 1.
+#endif
+ float dirt=vn3(vR*6.)*smoothstep(.75,.0,vR.y)*.7+smoothstep(.55,.8,vn3(vR*14.))*.25;alb=mix(alb,vec3(.075,.062,.048),dirt*.5*DLW*step(.5,float(vI!=9&&vI!=11)));
  float up=max(Ng.y,0.);float w=uWet*(.35+.65*up)*(vI==6?.25:1.);alb*=mix(1.,.66,w*.8);ro=mix(ro,ro*(cm||ny||vI==8?.90:.66),w);if(cm||vI==8)ro=max(ro,.9);
- Sf s;s.P=vP;s.N=N;s.Ng=Ng;s.V=V;s.F0=vec3(vI==5||vI==3?.045:.035);s.alb=alb;s.rough=clamp(ro,.05,1.);s.ao=mix(.35,1.,vAo*vAo);s.trans=vI==7?.5:0.;s.ind=lift(vP,probe(vP,N));vec3 es;vec3 c=light(s,es);
+ Sf s;s.P=vP;s.N=N;s.Ng=Ng;s.V=V;s.F0=vec3(vI==5||vI==3?.045:.035);s.alb=alb;s.rough=clamp(ro,.05,1.);s.ao=mix(.35,1.,vAo*vAo);
+#ifdef TXB
+ s.ao=mix(.3,1.,hm.b);s.F0=mix(vec3(.04),alb*1.6,me);s.alb*=1.-me;
+#endif
+ s.trans=vI==7?.5:0.;s.ind=lift(vP,probe(vP,N));vec3 es;vec3 c=light(s,es);
  // 布の けばの光
  if(cm||ny||vI==8)c+=alb*s.ind*pow(1.-max(dot(N,V),0.),3.)*.9*s.ao;
  {float dc=length(cameraPosition-vP);float rk=smoothstep(4.,20.,dc);c+=uRm*pow(1.-max(dot(Ng,V),0.),mix(4.,2.4,rk))*mix(.16,1.,rk);} // 敵の ふち（設定で 消せる）

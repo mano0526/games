@@ -200,7 +200,7 @@ def platform():
             for s in(-1,1): ibeam((x,yc,3.95),(x,yc+s*2.5,4.32),.11,.14,'steel',(.17,.215,.20)); bar((x,yc,3.1),(x,yc+s*1.2,4.08),.07,.07,'steel',(.17,.215,.20))
         for s in(-1,1):
             for q in(.3,1.35,2.4): ibeam((x0,yc+s*q,4.10+q*.148),(x1,yc+s*q,4.10+q*.148),.07,.09,'steel',(.17,.215,.20))
-            v=nrm(np.array([0,s*2.6,.385])); corr((x0,yc,4.17) if s>0 else (x1,yc,4.17),(s,0,0),v,x1-x0,2.65,'corr',(.25,.275,.265),depth=.028,pitch=.12,flat=.022,nv=3); corr((x1,yc,4.14) if s>0 else (x0,yc,4.14),(-s,0,0),v,x1-x0,2.65,'corr',(.62,.62,.58),depth=.028,pitch=.12,flat=.022,nv=3)
+            v=nrm(np.array([0,s*2.6,.385])); corr((x0,yc,4.17) if s>0 else (x1,yc,4.17),(s,0,0),v,x1-x0,2.65,'corr',(.25,.275,.265),depth=.028,pitch=.12,flat=.022,nv=3); corr((x1,yc,4.09) if s>0 else (x0,yc,4.09),(-s,0,0),v,x1-x0,2.65,'corr',(.62,.62,.58),depth=.028,pitch=.12,flat=.022,nv=3)
         solid(((x0+x1)/2,yc,4.4),(x1-x0,5.2,.25))
     for x in(-18.6,16.6):   # 駅名標
         for s in(-1,1): seg((x+s*.8,-14.6,z),(x+s*.8,-14.6,z+2.15),.035,'steel',STL,8)
@@ -255,11 +255,11 @@ def shed():
             if np.cross(u,v)[2]<0: q=q+u*LL; u=-u
             if k in(1,4):   # すける 板：昼の 光が 入る
                 P=np.array([[q+u*LL*a+v*l*b for a in np.linspace(0,1,5)] for b in np.linspace(0,1,7)]); [mesh('glass',P.reshape(-1,3),F_[:,::o],P.reshape(-1,3)[:,:2],(.75,.78,.74)) for o in(1,-1) for i_ in(((np.arange(6)[:,None]*5+np.arange(4)[None]).ravel()),) for F_ in(np.concatenate([np.c_[i_,i_+1,i_+6],np.c_[i_,i_+6,i_+5]]),)]; [bar(q+u*LL*a,q+u*LL*a+v*l,.05,.05,'steel',DK) for a in(0,.25,.5,.75,1)]; continue
-            corr(q,u,v,LL,l,'corr',(.25,.225,.21),depth=.028,pitch=.12,flat=.022,nv=5); q2=q+u*LL-np.array([0,0,.035]); corr(q2,-u,v,LL,l,'corr',(.56,.54,.52),depth=.028,pitch=.12,flat=.022,nv=5)
+            corr(q,u,v,LL,l,'corr',(.25,.225,.21),depth=.028,pitch=.12,flat=.022,nv=5); q2=q+u*LL-np.array([0,0,.085]); corr(q2,-u,v,LL,l,'corr',(.56,.54,.52),depth=.028,pitch=.12,flat=.022,nv=5)
         # 明かり取りの 小屋根
         v2=nrm(np.array([0,s*1.,-.30])); q=np.array([X0+1.,ym,hr+1.25]); u=np.array([1.,0,0])
         if np.cross(u,v2)[2]<0: q=q+u*(L-2); u=-u
-        corr(q,u,v2,L-2,1.75,'corr',(.25,.225,.21),depth=.028,pitch=.12,flat=.022,nv=2); q2=q+u*(L-2)-np.array([0,0,.035]); corr(q2,-u,v2,L-2,1.75,'corr',(.56,.54,.52),depth=.028,pitch=.12,flat=.022,nv=2)
+        corr(q,u,v2,L-2,1.75,'corr',(.25,.225,.21),depth=.028,pitch=.12,flat=.022,nv=2); q2=q+u*(L-2)-np.array([0,0,.085]); corr(q2,-u,v2,L-2,1.75,'corr',(.56,.54,.52),depth=.028,pitch=.12,flat=.022,nv=2)
         for x in np.linspace(X0+1.2,X1-1.2,14): bar((x,ym+s*gap,hr-.35),(x,ym+s*gap,hr+.88),.07,.07,'steel',DK)
         for z in(hr-.18,hr+.86): bar((X0+1,ym+s*gap,z),(X1-1,ym+s*gap,z),.07,.09,'steel',DK)
         solid((0,ym+s*3.8,H+1.7),(L,5.2,.25))
@@ -419,14 +419,14 @@ def bounds3():
             for q in np.linspace(-2.3,2.3,19): seg((x,y+q,.25),(x,y+q,2.55),.011,'steel',(.42,.44,.44),6)
             box((x-s*.05,y,1.42),(.03,1.3,.42),'paint',(.62,.09,.05),.006,lm=False)
         solid((s*(XB+.25),0,4),(.3,56,9))
-def house(x,y,w,d,h,yaw,t,wm='plaster',rm=None):
+def house(x,y,w,d,h,yaw,t,wm='plaster',rm=None,lit=None):   # lit＝乱数（わたすと 窓の いくつかに 灯りが つく）
     with at(T(x,y,0,yaw),lm=True,dens=.16,far=True):
         box((0,0,h/2),(w,d,h),wm if t%3 else 'siding',[(.85,.82,.75),(.78,.72,.62),(.66,.60,.52)][t%3],.02,skip='b',step=5); r=d*.30
         for s in(-1,1): P=np.array([[(a,s*(d/2+.6)*b,h+r*(1-b)-.02) for a in(-w/2-.5,0,w/2+.5)] for b in(0,1)]); patch(rm or('corr' if t%2 else 'hull'),P,P[...,:2],[(.95,.97,1.),(1.35,1.,.86),(.8,.84,.9)][t%3] if rm else [(.09,.095,.105),(.15,.062,.042),(.10,.11,.12)][t%3],0,None,(w,d*.6),flip=s>0); patch('plank',P-[0,0,.06],P[...,:2],(.3,.28,.26),0,None,(w,d*.6),flip=s<0)
         for s in(-1,1): P=np.array([[(s*w/2,b*d/2,h+v*r*(1-abs(b))) for b in(-1,0,1)] for v in(0,1)]); patch(wm,P,P[...,1:],(.75,.70,.62),0,np.broadcast_to(np.array([s,0.,0]),P.shape),(d,r),flip=s<0)
         for s in(-1,1):
             for i in range(int(w/2.6)):
-                for j in range(int(h/2.7)): q=(-w/2+1.5+i*2.6,s*(d/2+.02),1.5+j*2.7); box(q,(1.4,.05,1.1),'glass2',(.06,.07,.08),.01,lm=False); box((q[0],q[1]+s*.03,q[2]-.6),(1.6,.10,.08),'plank',(.6,.56,.5),.01,lm=False)
+                for j in range(int(h/2.7)): q=(-w/2+1.5+i*2.6,s*(d/2+.02),1.5+j*2.7); on=lit is not None and lit.random()<.22; box(q,(1.4,.05,1.1),'lampw' if on else 'glass2',(.16,.085,.032) if on else (.06,.07,.08),.01,lm=False); box((q[0],q[1]+s*.03,q[2]-.6),(1.6,.10,.08),'plank',(.6,.56,.5),.01,lm=False)
 def far3():
     r=np.random.default_rng(9)
     for k in range(17): house(-78+k*10+r.normal(0,1),36+r.uniform(0,3)+(k%2)*9,r.uniform(7,10),r.uniform(6,8),r.choice([3.2,5.8,5.8]),r.normal(0,.05),int(r.integers(9)))

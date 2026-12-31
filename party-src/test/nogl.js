@@ -1,0 +1,5 @@
+// node nogl.js 出力の頭 ：WebGL が 使えない 機械（前からの 平らな絵で 動くか）。8盤面を 少しずつ 進めて 撮る
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--disable-webgl','--disable-webgl2','--disable-3d-apis','--disable-gpu']});const p=await b.newPage({viewport:{width:1280,height:720}});let er=0;p.on('pageerror',e=>{if(er++<6)console.log('PAGEERROR',e.message,(e.stack||'').split('\n').slice(1,3).join(' | '))});
+await p.addInitScript(()=>{window.requestAnimationFrame=f=>1});await p.goto('http://127.0.0.1:8801/party.html?np=local',{waitUntil:'load'});await p.waitForTimeout(500);console.log('立体',await p.evaluate(()=>!!(window.G3&&G3.ok)));
+for(let i=0;i<8;i++){const r=await p.evaluate(async i=>{setBoard(i);__kk.startCPU(10,i);for(let k=0;k<1500;k++){__kk.step(1/30);await 0;if(k%60===0){__kk.render();await new Promise(r=>setTimeout(r,0))}}for(let k=0;k<3;k++){__kk.render();await new Promise(r=>setTimeout(r,30))}return BD.id+' ターン'+G.turn},i).catch(e=>'×'+e.message);console.log(r);await p.screenshot({path:`${process.argv[2]}_${i}.png`})}
+console.log('エラー',er);await b.close()})()

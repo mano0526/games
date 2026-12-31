@@ -2,10 +2,10 @@
 // 各自の 端末が 同じ計算を する。送るのは 操作だけ。まだ 届かない人の操作は「前と同じ」と 予想して 先へ進み、ちがっていたら 控えから 計算し直す
 import {Match,bossC,FIGHTERS,NOIN,cpuInput} from './sim.js';
 export const BT='abjgs';
-export const packI=v=>{let n=Math.round((v.x+1)*20)|Math.round((v.y+1)*20)<<6;for(let i=0;i<5;i++)if(v[BT[i]])n|=1<<12+i;return n;};
-export const unpackI=n=>{const o={x:((n&63)-20)/20,y:((n>>6&63)-20)/20};for(let i=0;i<5;i++)o[BT[i]]=n>>12+i&1;return o;};
+export const packI=v=>{let n=Math.round((v.x+1)*20)|Math.round((v.y+1)*20)<<6;for(let i=0;i<5;i++)if(v[BT[i]])n|=1<<12+i;if(v.j===2)n|=1<<17;return n;};
+export const unpackI=n=>{const o={x:((n&63)-20)/20,y:((n>>6&63)-20)/20};for(let i=0;i<5;i++)o[BT[i]]=n>>12+i&1;if(o.j&&n>>17&1)o.j=2;return o;};
 export const NO=packI(NOIN);
-const okI=n=>Number.isInteger(n)&&n>=0&&n<1<<17&&(n&63)<=40&&(n>>6&63)<=40;
+const okI=n=>Number.isInteger(n)&&n>=0&&n<1<<18&&(n&63)<=40&&(n>>6&63)<=40;
 // 予想：向きと 押しっぱなしは つづく
 const FN=['x','y','vx','vy','kx','ky','hibi','guard','gauge','t','stocks','stun','jumps','inv','dir'];
 const F64=new Float64Array(1),U32=new Uint32Array(F64.buffer);
