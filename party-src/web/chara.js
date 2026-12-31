@@ -4,7 +4,7 @@ import { drawFace, FR } from './face.js';
 export const IDS = ['frog', 'rabbit', 'bear', 'penguin', 'cat', 'sheep', 'fox', 'mouse', 'panda', 'seal', 'hedge', 'dragon', 'otter', 'owl', 'toto', 'koro']; // toto 案内役・koro ころころ屋の 店主
 const J = [[0, .17, 0], [0, .28, 0], [0, .42, 0], [-.2, .85, 0], [.2, .85, 0], [-.145, .375, 0], [-.225, .305, 0], [.145, .375, 0], [.225, .305, 0], [-.088, .17, 0], [-.095, .075, 0], [.088, .17, 0], [.095, .075, 0], [0, .17, -.14], [.03, .19, -.28], [0, 0, 0]];
 const PA = [-1, 0, 1, 2, 2, 1, 5, 1, 7, 0, 9, 0, 11, 0, 13, 0];
-const SKIN = { frog: '#6cc552', rabbit: '#ffb3cf', bear: '#c98246', penguin: '#ffffff', cat: '#ffc93f', sheep: '#b79be8', fox: '#f4703a', mouse: '#aab6d6', panda: '#40424f', seal: '#86cdec', hedge: '#f7dcb6', dragon: '#2fb8a8', otter: '#9a6a4a', owl: '#fff4e2', toto: '#ffffff', koro: '#6b4632' };
+const SKIN = { frog: '#6cc552', rabbit: '#ffb3cf', bear: '#c98246', penguin: '#ffffff', cat: '#ffc93f', sheep: '#b79be8', fox: '#f4703a', mouse: '#aab6d6', panda: '#40424f', seal: '#86cdec', hedge: '#ffd3ad', dragon: '#2fb8a8', otter: '#9a6a4a', owl: '#fff4e2', toto: '#ffffff', koro: '#6b4632' };
 export const U = { uL: { value: new T.Vector3(-.45, .75, .55).normalize() }, uKey: { value: new T.Color(1, 1, 1) }, uShade: { value: new T.Color(.70, .62, .86) }, uRim: { value: .28 }, uRes: { value: new T.Vector2(1280, 720) } };
 const VS = `
 attribute vec4 reg; attribute float pid; attribute float ao;
@@ -67,8 +67,8 @@ export function load(id) { return WAIT[id] || (WAIT[id] = (async () => {
   while (pal.length < 60) pal.push(new T.Color());
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 4, true)); g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4, true)); g.setAttribute('reg', new T.BufferAttribute(reg, 4, true)); g.setAttribute('pid', new T.BufferAttribute(pid, 1)); g.setAttribute('ao', new T.BufferAttribute(ao, 1, true)); g.setIndex(new T.BufferAttribute(idx, 1));
   g.boundingSphere = new T.Sphere(new T.Vector3(0, .6, 0), 1.2); g.boundingBox = new T.Box3(new T.Vector3(-.7, -.1, -.7), new T.Vector3(.7, 1.5, .6));
-  return GEO[id] = { g, pal }; })()); }
-load.v = 1;
+  return GEO[id] = { g, pal, j: M.j || J }; })()); }
+load.v = 2;
 export const ready = id => !!GEO[id];
 const FT = {}; export function faceTex(id, ex, talk) { const k = id + ex + (talk ? 1 : 0); if (FT[k]) return FT[k]; const t = new T.CanvasTexture(drawFace(id, ex, { skin: SKIN[id], talk })); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; return FT[k] = t; }
 
@@ -120,7 +120,7 @@ const WIN = {
 const tq = new T.Quaternion(), te = new T.Euler();
 export class Chara {
   constructor(id) {
-    const { g, pal } = GEO[id]; this.id = id; this.seed = IDS.indexOf(id) * 1.7; this.g = new T.Group(); this.root = new T.Group(); this.g.add(this.root);
+    const { g, pal, j: J } = GEO[id]; /* 骨の場所：体つきが ちがう子（ハリー）は 自分の表 */ this.id = id; this.seed = IDS.indexOf(id) * 1.7; this.g = new T.Group(); this.root = new T.Group(); this.g.add(this.root);
     this.bn = J.map((j, i) => { const b = new T.Bone(); const pr = PA[i] < 0 ? [0, 0, 0] : J[PA[i]]; b.position.set(j[0] - pr[0], j[1] - pr[1], j[2] - pr[2]); b.userData.p = b.position.clone(); return b; }); this.bn.forEach((b, i) => PA[i] < 0 ? this.root.add(b) : this.bn[PA[i]].add(b));
     const inv = J.map(j => new T.Matrix4().makeTranslation(-j[0], -j[1], -j[2])); this.sk = new T.Skeleton(this.bn, inv);
     this.u = { pal: { value: pal }, tF: { value: faceTex(id, 'n') }, ...U, uFl: { value: 0 }, uFlC: { value: new T.Color(1, 1, 1) }, uAl: { value: 1 }, uFR: { value: new T.Vector4(FR.x0, FR.y0, FR.s, 0) }, uW: { value: 1.6 } };
@@ -132,7 +132,7 @@ export class Chara {
   // a 動きの名前、dt、k 進みぐあい(0〜1)
   pose(a, dt, o = {}) {
     this.t += dt; const q = blankPose(), t = o.t ?? this.t; if (a === 'win') WIN[this.id](q, t); else (ANIM[a] || ANIM.idle)(q, t, this.seed, o.k ?? .5);
-    if (o.hx) q.h[1] += o.hx; if (o.hy) q.h[0] += o.hy;
+    if (this.id === 'hedge') q.h[0] = (q.h[0] > 0 ? q.h[0] * .3 : q.h[0]) - .09; /* ゴーグルで 目が かくれないように うつむきは 浅く */ if (o.hx) q.h[1] += o.hx; if (o.hy) q.h[0] += o.hy;
     // ばね：手足は はやく、耳と しっぽは おくれて ついてくる
     const st = this.first || !dt ? 0 : 1; this.first = 0; const n = Math.max(1, Math.ceil(dt / .012)), h = dt / n;
     for (const k of KEYS) { const soft = k[0] === 'e' || k[0] === 't', K = soft ? 150 : 520, D = soft ? 9 : 34; for (let i = 0; i < 3; i++) { if (!st) { this.p[k][i] = q[k][i]; this.v[k][i] = 0; continue; } let x = this.p[k][i], v = this.v[k][i]; for (let j = 0; j < n; j++) { v += ((q[k][i] - x) * K - v * D) * h; x += v * h; } this.p[k][i] = x; this.v[k][i] = v; } }

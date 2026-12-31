@@ -6,8 +6,8 @@ const cd=(g,x,y,r,s,k)=>{X.slash(g,x-Math.cos(rad(r-90))*30*s,y-Math.sin(rad(r-9
 const fly=(g,L,c='#d0a0ff')=>{for(const[x,y,r,s,k]of L){const a=rad(r-90);line(g,[[x-Math.cos(a)*170*s*.5,y-Math.sin(a)*170*s*.5],[x,y]],24*s,al(c,.38),{a:.02,b:1});card(g,x,y,r,s,k)}};
 const swirl=(g,cx,cy,rx,ry,n,s,o=0,f=0)=>{for(let i=0;i<n;i++){const a=i/n*6.283+o;if(f&&Math.abs(Math.cos(a))<.62)continue;card(g,cx+Math.cos(a)*rx,cy+Math.sin(a)*ry,a*57.3+90,s*(1+.35*Math.sin(a)),i%3===1)}};
 export const REC={
- async tb_hit(g){X.bg.lines(g,W,H,V,1);await h(g,210,350,.64,p.hit,'atk');X.slash(g,430,200,150,70,'#d8a0ff');fly(g,[[470,170,78,1.2]])},
- async tb_grd(g){X.bg.wall(g,W,H,B,2);await h(g,200,370,.70,p.guard,'fight');for(let i=0;i<5;i++)at(g,360+i*26,360-i*70+(i>2?30:0),1.7,-20+i*10,g=>card(g,0,0,0,1,i%2));X.ward(g,420,230,120,'#c0a0ff')},
+ async tb_hit(g){X.bg.lines(g,W,H,V,1);X.slash(g,150,330,210,58,'#a06ae0',{l:1.1});card(g,330,190,58,3.5,1);X.sparks(g,470,120,14,150,'#e0c0ff',2)},
+ async tb_grd(g){X.bg.wall(g,W,H,B,2);for(const[x,y,r,k]of[[120,150,-16,1],[440,140,14,1],[210,250,-7,0],[360,250,8,0]])card(g,x,y,r,3.1,k);card(g,284,220,0,3.7,1)},
  async tb_tobi(g){X.bg.lines(g,W,H,K,3,-.1);fly(g,[[340,210,84,4.2]],'#e0c0ff');X.sparks(g,430,200,20,150,'#e0c8ff',2)},
  async tb_mekuri(g){X.bg.dark(g,W,H,V,4);X.glowAt(g,280,210,230,'#c890ff',.5);at(g,220,220,1.35,-10,g=>T.bigcard(g));at(g,370,210,1.3,12,g=>{g.scale(.62,1);card(g,0,0,0,3.4)})},
  async tb_ren(g){X.bg.lines(g,W,H,R,5);await h(g,130,360,.60,p.hit,'atk');fly(g,[[330,110,76,1.6],[420,210,90,1.9],[340,310,104,1.6]],'#ffb0d0')},

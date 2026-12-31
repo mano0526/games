@@ -1,0 +1,31 @@
+// いろふだの 札の 絵。色は 4つの 紋の 形でも 見分けられる：月＝三日月の丸／花＝5まいの花びら／竹＝笹の葉／灯＝ちょうちん
+import {KO,VA,KN_,VN} from './iro.js';
+export const COL=['#1f4f94','#a81f2c','#1c6e3e','#cc8210','#1d1a1e'],CR='#f5ecd8',GO='#cfa252';
+// 紋。(0,0) が まん中、r＝大きさ
+export function crest(x,k,r,f){x.fillStyle=f;x.beginPath();if(k===0){x.arc(0,0,r,0,7);x.fill()}else if(k===1){for(let i=0;i<5;i++){const a=i*Math.PI*.4-Math.PI/2;x.moveTo(0,0);x.ellipse(Math.cos(a)*r*.56,Math.sin(a)*r*.56,r*.50,r*.44,a,0,7)}x.fill();x.beginPath();x.arc(0,0,r*.62,0,7);x.fill()}else if(k===2){for(const a of[-1,0,1]){x.save();x.rotate(a*.95);x.beginPath();x.moveTo(0,r*.92);x.bezierCurveTo(-r*.62,r*.25,-r*.50,-r*.55,0,-r*1.08);x.bezierCurveTo(r*.50,-r*.55,r*.62,r*.25,0,r*.92);x.fill();x.restore()}}else{x.roundRect(-r*.36,-r*1.06,r*.72,r*.2,r*.05);x.roundRect(-r*.36,r*.86,r*.72,r*.2,r*.05);x.fill();x.beginPath();x.ellipse(0,0,r*.98,r*.9,0,0,7);x.fill()}}
+// 小さい 印（すみ・画面の 字の よこ）
+export function mark(x,k,r,f,b){x.save();if(k===0){x.fillStyle=f;x.beginPath();x.arc(0,0,r,.414,4.980);x.arc(r*.42,-r*.2,r*.78,-1.771,.883,true);x.fill()}else crest(x,k,r,f);if(k===1){x.fillStyle=b;x.beginPath();x.arc(0,0,r*.24,0,7);x.fill()}if(k===3){x.strokeStyle=b;x.lineWidth=r*.13;for(const q of[-.42,0,.42]){x.beginPath();x.moveTo(-r*.9,q*r);x.lineTo(r*.9,q*r);x.stroke()}}x.restore()}
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')]};
+function sign(x,v,r,c){x.strokeStyle=x.fillStyle=c;x.lineCap='round';x.lineJoin='round';if(v<10){x.font=`800 ${r*1.72}px Shippori,serif`;x.textAlign='center';x.textBaseline='alphabetic';x.fillText(VN[v],0,r*.60);if(v===6||v===9){x.fillRect(-r*.36,r*.74,r*.72,r*.10)}}
+ else if(v===10){x.lineWidth=r*.17;x.beginPath();x.arc(-r*.44,r*.36,r*.15,0,7);x.fill();x.beginPath();x.arc(r*.06,r*.36,r*.15,0,7);x.globalAlpha=.42;x.fill();x.globalAlpha=1;x.beginPath();x.moveTo(-r*.46,-r*.02);x.quadraticCurveTo(r*.02,-r*.92,r*.50,-r*.02);x.stroke();x.beginPath();x.moveTo(r*.50,r*.18);x.lineTo(r*.18,-r*.12);x.lineTo(r*.66,-r*.26);x.closePath();x.fill()}
+ else if(v===11){x.lineWidth=r*.17;for(const s of[1,-1]){x.save();x.scale(s,s);x.beginPath();x.moveTo(-r*.48,-r*.16);x.quadraticCurveTo(-r*.36,-r*.50,r*.16,-r*.46);x.stroke();x.beginPath();x.moveTo(r*.60,-r*.44);x.lineTo(r*.12,-r*.76);x.lineTo(r*.12,-r*.14);x.closePath();x.fill();x.restore()}}
+ else{x.font=`800 ${r*1.24}px Shippori,serif`;x.textAlign='center';x.textBaseline='alphabetic';x.fillText(v===12?'＋2'.replace('＋','+'):'+4',0,r*.42)}}
+// n：色×13＋数（0〜51）／52 色がえ・53 ＋4／54〜57 色を えらんだ 色がえ／58〜61 えらんだ ＋4
+export const fid=(c,k=-1)=>{const v=VA(c),q=KO(c);return 200+(q<4?q*13+v:k<0?v===13?52:53:(v===13?54:58)+k)};
+export function iroFace(n){const W=384,H=538,[c,x]=cv(W,H),bl=n>=52,v=bl?n===52||n>53&&n<58?13:14:n%13,k=bl?n<54?4:(n-54)%4:n/13|0;let s=n*97+13;const R=()=>(s=s*16807%2147483647)/2147483647;x.fillStyle=CR;x.fillRect(0,0,W,H);
+ x.save();x.beginPath();x.roundRect(20,20,W-40,H-40,24);x.clip();const g=x.createLinearGradient(0,0,W*.4,H);const base=COL[bl&&k===4?4:k];x.fillStyle=base;x.fillRect(0,0,W,H);g.addColorStop(0,'rgba(255,240,210,.14)');g.addColorStop(1,'rgba(20,8,10,.26)');x.fillStyle=g;x.fillRect(0,0,W,H);
+ // 地の 模様（型染め）：色ごとに ちがう
+ x.strokeStyle='rgba(255,240,210,.13)';x.lineWidth=2.4;if(k===0||k===4)for(let j=0;j<16;j++)for(let i=0;i<9;i++)for(const r of[26,17,8]){x.beginPath();x.arc(i*52+(j%2)*26-10,j*36,r,Math.PI,0);x.stroke()}else if(k===1)for(let j=0;j<11;j++)for(let i=0;i<8;i++){x.save();x.translate(i*56+(j%2)*28,j*50+10);for(let a=0;a<5;a++){x.rotate(Math.PI*.4);x.beginPath();x.ellipse(0,-11,6,9,0,0,7);x.stroke()}x.restore()}else if(k===2)for(let i=0;i<8;i++){const X=i*54+14;x.beginPath();x.moveTo(X-9,0);x.lineTo(X-9,H);x.moveTo(X+9,0);x.lineTo(X+9,H);for(let y=(i%3)*34;y<H;y+=104){x.moveTo(X-12,y);x.lineTo(X+12,y);x.moveTo(X-12,y+6);x.lineTo(X+12,y+6)}x.stroke()}else for(let j=0;j<13;j++)for(let i=0;i<9;i++){x.beginPath();x.moveTo(i*52,j*46);x.lineTo(i*52+26,j*46+23);x.lineTo(i*52,j*46+46);x.lineTo(i*52-26,j*46+23);x.closePath();x.stroke()}
+ // 刷りの むら
+ for(let i=0;i<1500;i++){x.fillStyle=R()<.5?'rgba(20,8,8,.05)':'rgba(255,240,215,.055)';x.fillRect(R()*W,R()*H,1+R()*8,1.2)}x.restore();
+ x.strokeStyle='rgba(120,84,40,.45)';x.lineWidth=2;x.strokeRect(9,9,W-18,H-18);
+ x.save();x.translate(W/2,H/2);
+ if(!bl){x.shadowColor='rgba(20,5,5,.45)';x.shadowOffsetY=5;x.shadowBlur=9;crest(x,k,k===2?146:k===1?134:126,CR);x.shadowColor='transparent';if(k===2){x.fillStyle=CR;x.beginPath();x.arc(0,18,92,0,7);x.fill()}x.save();if(k===2)x.translate(0,14);const dk=['#1f477f','#8f1f2a','#1d5c37','#8a5a08'][k];sign(x,v,v>9?96:104,dk);x.restore()}
+ else{const L=k===4?[0,1,2,3]:[k];x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=12;x.fillStyle=k===4?'#0f0d11':COL[4];x.beginPath();x.arc(0,0,138,0,7);x.fill();x.shadowColor='transparent';x.strokeStyle=GO;x.lineWidth=5;x.stroke();if(k===4)for(const q of L){const a=q*Math.PI/2-Math.PI*.75;x.save();x.translate(Math.cos(a)*78,Math.sin(a)*78);x.fillStyle=COL[q];x.beginPath();x.arc(0,0,47,0,7);x.fill();mark(x,q,30,CR,COL[q]);x.restore()}else mark(x,k,v===14?0.01:92,CR,COL[k]);if(v===14){x.fillStyle=k===4?'#0f0d11':COL[4];x.beginPath();x.arc(0,0,k===4?54:120,0,7);x.fill();if(k===4){x.strokeStyle=GO;x.lineWidth=4;x.stroke()}sign(x,14,k===4?52:118,CR)}}x.restore();
+ // すみ：数と 印
+ for(const f of[0,1]){x.save();if(f){x.translate(W,H);x.rotate(Math.PI)}x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=5;x.translate(66,72);if(!bl||v===14)sign(x,v,v===12||v===14?45:v>9?38:42,CR);if(v===13&&bl)for(const q of k===4?[0,1,2,3]:[k]){x.save();x.translate(k===4?(q%2)*32-16:0,k===4?(q>>1)*32-16:0);x.shadowBlur=0;x.fillStyle=COL[q];x.beginPath();x.arc(0,0,15,0,7);x.fill();x.strokeStyle=CR;x.lineWidth=2.5;x.stroke();x.restore()}if(!bl){x.translate(0,62);mark(x,k,18,CR,COL[k])}x.restore()}return c}
+const U={};const url=k=>U[k]??=(()=>{const [c,x]=cv(64,64);x.translate(32,32);mark(x,k,25,CR,COL[k]);return c.toDataURL()})();
+// 画面の 字の 中の 札・色
+export const ich=(k,t='')=>`<span class="ich k${k}">${k<4?`<img src="${url(k)}" alt="${KN_[k]}">`:''}${t}</span>`;
+export const icg=c=>{const v=VA(c);return ich(KO(c),v<10?v:v===10?'とばし':v===11?'逆':v===12?'+2':v===13?'色がえ':'+4')};
+export const kbtn=url;

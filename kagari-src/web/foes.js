@@ -4,7 +4,7 @@ export const E={
  susu:{n:'煤ねずみ',hp:[12,16],mv:{a:{a:[5,1]},b:{a:[3,1],m:[['str',1]]},c:{b:5}},go:'w:a55,b30,c15',sz:.5},
  rou:{n:'蝋の囚人',hp:[43,49],mv:{a:{a:[12,1]},b:{a:[7,1],b:8},c:{s:[['weak',2]],add:['rou',1,'c']}},go:'loop:a,b,c,a',sz:1},
  jou:{n:'錠前虫',hp:[37,42],st:[['curl',9]],mv:{a:{a:[9,1]},b:{b:9,m:[['str',2]]},c:{a:[4,2]}},go:'w:a40,b25,c35',sz:.72},
- cho:{n:'目玉提灯',hp:[30,35],mv:{a:{a:[8,1]},b:{add:['yakedo',1,'c'],a:[4,1]},c:{s:[['vuln',2]]}},first:'c',go:'w:a45,b40,c15',sz:.62,fly:1},
+ cho:{n:'裂け提灯',hp:[30,35],mv:{a:{a:[8,1]},b:{add:['yakedo',1,'c'],a:[4,1]},c:{s:[['vuln',2]]}},first:'c',go:'w:a45,b40,c15',sz:.62,fly:1},
  hebi:{n:'鎖蛇',hp:[48,54],mv:{o:{m:[['rit',3]]},a:{a:[7,1]},b:{a:[3,1],s:[['bind',1]]}},first:'o',go:'w:a65,b35',sz:.95},
  koke:{n:'苔むし石',hp:[27,31],mv:{a:{a:[7,1]},b:{b:8,all:1},c:{a:[4,1],s:[['frail',1]]}},go:'w:a40,b30,c30',sz:.6},
  kan:{n:'首なし看守',hp:[80,86],k:1,mv:{o:{m:[['angry',1]]},a:{a:[14,1]},b:{a:[6,2]},c:{a:[8,1],s:[['vuln',2]]}},first:'o',go:'loop:a,c,b',sz:1.25},

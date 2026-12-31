@@ -8,8 +8,8 @@ export const key=(t,K)=>{if(t<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++
 const GC={};let FACES={};const faceTex=(who,k)=>{const id=who+k;if(!FACES[id]){const c=document.createElement('canvas');c.width=c.height=faceTex.S||512;drawFace(c.getContext('2d'),who,k,c.width);const t=new T.CanvasTexture(c);t.colorSpace=T.NoColorSpace;t.anisotropy=8;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;FACES[id]=t}return FACES[id]};
 export {faceTex};
 export class Rig{
-  constructor(bin,who,lo){const n=bin._.names[who]+(lo?'_l':'');this.who=who;this.g=new T.Group();this.m=toonMats();const G=GC[n]||(GC[n]=charGeo(bin[n]));G.boundingSphere=new T.Sphere(new T.Vector3(0,.6,0),1.6);this.body=new T.Mesh(G,this.m.body);this.line=new T.Mesh(G,this.m.line);const fg=GC.face||(GC.face=faceGeo(bin.face));fg.boundingSphere=G.boundingSphere;this.face=new T.Mesh(fg,this.m.face);this.face.renderOrder=2;this.sh=new T.Mesh(G,shMat({uB:this.m.u.uB}));this.sh.layers.set(1);this.g.add(this.body,this.line,this.face,this.sh);for(const o of this.g.children)o.frustumCulled=false;
-    this.pos=bin._.pos;this.par=bin._.par;this.R=Array.from({length:NB},()=>[0,0,0]);this.r=Array.from({length:NB},()=>[0,0,0]);this.v=Array.from({length:NB},()=>[0,0,0]);this.off=[0,0,0];this.o=[0,0,0];this.sc=1;this.sq=0;this.W=Array.from({length:NB},()=>new T.Matrix4());this.t=Math.random()*9;this.bl=2;this.act=null;this.ex='n';this.exT=0;this.run=0;this.ph=0;this.sway=[0,0];this.lp=null;this.yaw=0;this.carry=0;this.mode='idle';this.setFace('n')}
+  constructor(bin,who,lo){const n=bin._.names[who]+(lo?'_l':'');this.who=who;this.g=new T.Group();this.m=toonMats();const G=GC[n]||(GC[n]=charGeo(bin[n]));G.boundingSphere=new T.Sphere(new T.Vector3(0,.6,0),1.6);this.body=new T.Mesh(G,this.m.body);this.line=new T.Mesh(G,this.m.line);const X=bin._.posx&&bin._.posx[bin._.names[who]],fk=X?'face_'+bin._.names[who]:'face';if(X)this.m.u.uHead.value.fromArray(bin._.headx[bin._.names[who]]);const fg=GC[fk]||(GC[fk]=faceGeo(bin[fk]));fg.boundingSphere=G.boundingSphere;this.face=new T.Mesh(fg,this.m.face);this.face.renderOrder=2;this.sh=new T.Mesh(G,shMat({uB:this.m.u.uB}));this.sh.layers.set(1);this.g.add(this.body,this.line,this.face,this.sh);for(const o of this.g.children)o.frustumCulled=false;
+    this.pos=X||bin._.pos;this.am=X?1.42:0;this.par=bin._.par;this.R=Array.from({length:NB},()=>[0,0,0]);this.r=Array.from({length:NB},()=>[0,0,0]);this.v=Array.from({length:NB},()=>[0,0,0]);this.off=[0,0,0];this.o=[0,0,0];this.sc=1;this.sq=0;this.W=Array.from({length:NB},()=>new T.Matrix4());this.t=Math.random()*9;this.bl=2;this.act=null;this.ex='n';this.exT=0;this.run=0;this.ph=0;this.sway=[0,0];this.lp=null;this.yaw=0;this.carry=0;this.mode='idle';this.setFace('n')}
   free(){this.m.body.dispose();this.m.line.dispose();this.m.face.dispose();this.sh.material.dispose();this.g.removeFromParent()}
   setFace(k){if(k!==this.fk){this.fk=k;this.m.u.uF.value=faceTex(this.who,k)}}
   play(n,d){this.act={n,t:0,d:d||ACT[n]}}
@@ -27,6 +27,7 @@ export class Rig{
     if(o.slide){const k=o.slide;z('uaL',0,0,1.2*k+.3*S(t*14)*k);z('uaR',0,0,-1.2*k+.3*S(t*14)*k);z('hips',-.18*k,0,.08*S(t*11)*k);z('thL',-.25*k,0,.18*k);z('thR',.2*k,0,-.18*k)}
     // ひとつの 動作
     const A=this.act;let hard=0;if(A){A.t+=dt;const u=A.t,d=A.d;const f=MOVE[A.n];if(f){const q=f(u,z,R,this);ox+=q&&q.x||0;oy+=q&&q.y||0;oz+=q&&q.z||0;sq+=q&&q.s||0;hard=1}if(u>=d)this.act=null}
+    if(this.am)R[3][0]-=.75*Math.max(0,R[1][0]+R[2][0]+R[3][0])+(o.up||0);// 額の ゴーグルで 目が かくれないように 顔を 起こす
     // ばねで 追う
     const kk=hard?26:18;for(let b=0;b<16;b++)for(let c=0;c<3;c++)this.r[b][c]+=(R[b][c]-this.r[b][c])*Math.min(1,dt*kk);const k3=Math.min(1,dt*24);this.o[0]+=(ox-this.o[0])*k3;this.o[1]+=(oy-this.o[1])*k3;this.o[2]+=(oz-this.o[2])*k3;this.sq+=(sq-this.sq)*k3;
     // ゆれる 物（耳・しっぽ・髪）：動きに おくれて ついてくる
@@ -36,7 +37,7 @@ export class Rig{
     this.solve();
     // 表情
     if(this.exT>0){this.exT-=dt;if(this.exT<=0)this.ex='n'}this.bl-=dt;let k=this.ex;if(this.bl<.11&&!EX[k].e&&(k==='n'||k==='focus'||k==='smug'||k==='grin'))k='blink';if(this.bl<=0)this.bl=1.6+Math.random()*3.4;this.setFace(k)}
-  solve(){const e=new T.Euler(),q=new T.Quaternion(),s=new T.Vector3(),p=new T.Vector3();for(let b=0;b<NB;b++){const P=this.par[b],a=this.pos[b],r=this.r[b];e.set(r[0],r[1],r[2],'YXZ');q.setFromEuler(e);if(P<0){p.set(this.o[0],this.o[1],this.o[2]);s.set(1-this.sq*.5,1+this.sq,1-this.sq*.5)}else{const c=this.pos[P];p.set(a[0]-c[0],a[1]-c[1],a[2]-c[2]);s.set(1,1,1)}M.compose(p,q,s);if(P<0)this.W[b].copy(M);else this.W[b].multiplyMatrices(this.W[P],M);this.m.u.uB.value[b].copy(this.W[b]).multiply(I.makeTranslation(-a[0],-a[1],-a[2]))}
+  solve(){const e=new T.Euler(),q=new T.Quaternion(),s=new T.Vector3(),p=new T.Vector3();for(let b=0;b<NB;b++){const P=this.par[b],a=this.pos[b],r=this.r[b];let rz=r[2];if(this.am&&(b===4||b===7))rz=cl(rz,-this.am,this.am);e.set(r[0],r[1],rz,'YXZ');q.setFromEuler(e);if(P<0){p.set(this.o[0],this.o[1],this.o[2]);s.set(1-this.sq*.5,1+this.sq,1-this.sq*.5)}else{const c=this.pos[P];p.set(a[0]-c[0],a[1]-c[1],a[2]-c[2]);s.set(1,1,1)}M.compose(p,q,s);if(P<0)this.W[b].copy(M);else this.W[b].multiplyMatrices(this.W[P],M);this.m.u.uB.value[b].copy(this.W[b]).multiply(I.makeTranslation(-a[0],-a[1],-a[2]))}
     this.m.u.uUp.value.set(0,1,0).transformDirection(this.W[3]);}
   bone(n,v){return v.setFromMatrixPosition(this.W[B[n]]).applyMatrix4(this.g.matrixWorld)}
 }

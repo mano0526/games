@@ -14,10 +14,12 @@ export const now=()=>ac?ac.currentTime:performance.now()/1000;
 export async function play(n,o={}){if(!ac){S.want=[n,o];S.name=n;return}if(n===S.name&&S.cur&&S.cur.n===n&&!o.re){stem(o.b??1,.6);return}S.name=n;const old=S.cur;if(!n){S.cur=null;if(old)stop(old,o.fade??.8);return}
   const M=SONG[n],tk=S.tk=(S.tk||0)+1;const bs=await Promise.all(M.stems.map(s=>load(n+'_'+s)));if(tk!==S.tk||!bs[0])return;const U=S.use=[n,...(S.use||[]).filter(q=>q!==n)];while(U.length>8){const q=U.pop();for(const s of SONG[q].stems){delete buf[q+'_'+s];get.delete(q+'_'+s)}}
   let at=ac.currentTime+.06;const f=o.fade??.7;if(old&&o.sync!==0&&old.M.loop){const bt=60/old.M.bpm*(o.sync||old.M.bpb),p=(at-old.t)%bt;at+=bt-p;if(at-ac.currentTime>1.6)at-=Math.floor((at-ac.currentTime-.1)/(60/old.M.bpm))*(60/old.M.bpm)}
-  if(old)stop(old,f,at-ac.currentTime);const c={n,M,t:at,g:ac.createGain(),st:[],v:o.v??1};c.g.connect(bg);c.g.gain.setValueAtTime(o.in?0.0001:c.v,at);if(o.in)c.g.gain.linearRampToValueAtTime(c.v,at+o.in);
+  if(old)stop(old,f,at-ac.currentTime);const c={n,M,t:at,g:ac.createGain(),st:[],v:o.v??1};if(o.lp){c.lp=ac.createBiquadFilter();c.lp.type='lowpass';c.lp.frequency.value=o.lp;c.g.connect(c.lp);c.lp.connect(bg)}else c.g.connect(bg);c.g.gain.setValueAtTime(o.in?0.0001:c.v,at);if(o.in)c.g.gain.linearRampToValueAtTime(c.v,at+o.in);
   bs.forEach((b,i)=>{if(!b)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;if(M.loop){s.loop=true;s.loopStart=PAD;s.loopEnd=PAD+M.len;s.start(at,PAD)}else s.start(at);g.gain.value=i?(o.b??1):1;s.connect(g);g.connect(c.g);c.st.push([s,g])});c.sv=o.b??1;S.cur=c;if(!M.loop)c.st[0][0].onended=()=>{if(S.cur===c){S.cur=null;S.name='';c.end&&c.end();if(o.then)play(o.then,o.to||{sync:0,in:.4})}}}
 function stop(c,f=.7,d=0){const t=ac.currentTime+Math.max(0,d);c.g.gain.cancelScheduledValues(t);c.g.gain.setValueAtTime(c.v,t);c.g.gain.linearRampToValueAtTime(0.0001,t+f);for(const[s]of c.st){s.onended=null;try{s.stop(t+f+.05)}catch{}}setTimeout(()=>c.g.disconnect(),(d+f+.4)*1000)}
 export function stem(v,f=1){const c=S.cur;if(c)c.sv=v;if(c&&c.st[1])c.st[1][1].gain.setTargetAtTime(v,ac.currentTime,f/3)}
+// 遠くで 鳴る 曲：大きさと こもり（play で lp を 渡した 曲だけ）
+export function lv(v,hz,f=.5){const c=S.cur;if(!c||!ac)return;c.v=v;c.g.gain.setTargetAtTime(v,ac.currentTime,f/3);if(c.lp)c.lp.frequency.setTargetAtTime(hz,ac.currentTime,f/3)}
 export function bend(r,f=.8){const c=S.cur;if(c)for(const[s]of c.st)s.playbackRate.setTargetAtTime(r,ac.currentTime,f/3)} // 倒れる時など
 // 拍：いま 何拍目か（小数）。音が 出ていない時は 時計だけで 進む
 // 曲の ない 場面の 拍あそび：自分の 時計で 進む（vt）
