@@ -322,3 +322,8 @@ body:has(#boss:not([hidden])):has(#les.tu:not([hidden])){& #les.tu{top:calc(6.2*
 #tool:not(.mini){max-width:39vw;word-break:keep-all;overflow-wrap:anywhere;box-sizing:border-box;padding-right:calc(3*var(--s))}
 /* 練習場：道具の列が 出ている間は キーの案内を 消す（動く 途中で 重なっていた） */
 #trl p{transition:opacity .2s .28s!important}#trl.on p{top:0;opacity:0;transition:none!important}body:has(#trl:not([hidden])) #msg{top:calc(12.5*var(--s))}
+/* 部屋の たまり場（練習場）：来ている人と 準備OK */
+.cr[hidden]{display:none!important}.cr.ok::before{content:"準備OK";position:absolute;left:50%;top:calc(-1.9*var(--s));transform:translateX(-50%);white-space:nowrap;background:#2f7d3a;color:#fff;font:900 calc(1.3*var(--s))/1.5 Zkg;padding:0 .5em;border-radius:.4em}
+.hml{display:grid;gap:calc(.8*var(--s))}.hml p{display:flex;align-items:center;gap:calc(1.2*var(--s));margin:0;padding:calc(.7*var(--s)) calc(1.4*var(--s));background:#0003;border-radius:calc(.8*var(--s));text-align:left;min-height:calc(5.6*var(--s));box-sizing:border-box}.hml svg{height:calc(4.4*var(--s))}.hml b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hml i{font-style:normal;font-weight:900}.hml .ok i{background:#2f7d3a;color:#fff;padding:.1em .7em;border-radius:.4em}.hml .no{opacity:.75}.hmg{margin:calc(1.4*var(--s)) 0 0}
+#hmn .b:disabled{background:#3a3029;color:#b9ab98;opacity:1;filter:none}#hmn .b.go:disabled{font-size:calc(2*var(--s))}
+#hmn .psl,.hml,.hml p{min-width:0}.hml .no i{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hml svg{flex:none}
