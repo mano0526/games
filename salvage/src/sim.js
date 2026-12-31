@@ -254,7 +254,7 @@ this.cl = this.E.filter(e => e.k !== 16 && !e.dead).length;
     const near = m => { let q = null, b = 1e9; for (const a of this.spw()) { const d = Math.abs(Math.hypot(a[0] - s.p.x, a[1] - s.p.z) - m); if (d < b) { b = d; q = a; } } return q; }, L = this.E.filter(e => !e.dead), sm = L.filter(e => !kd(e).big).length, by = this.eg.filter(g => g.st < 3).length + s.carry;
     if ((n === 2 || n === 5) && sm < 3) { const q = near(11); this.crowd(q, n === 5 ? 7 : 4, false); this.e('horde', q[0], q[1], 5); this.bg = 6; }
     else if (n === 3 && !L.some(e => e.k === 14)) { const q = near(12), e = this.spawn(14, q[0], q[1]); e.hp = e.mx *= .7; this.e('big', 14, q[0], q[1]); this.bg = 4; }
-    else if (n === 4 && by < 1) this.egg(s.p.x, s.p.y + 1, s.p.z, 2);
+    else if (n === 4 && by < 6 && !s.carry && !this.eg.some(g => g.st < 3 && Math.hypot(g.x - s.p.x, g.z - s.p.z) < 9 && Math.abs(g.y - s.p.y) < 1.4)) this.egg(s.p.x, s.p.y + 1, s.p.z, 2); /* 手の とどく所に 1つも なければ 足す（遠くへ 落ちた 1つだけ のこって、先へ 進めなくなる ことが あった） */
     else if (n === 6) { if (!this.P.some(q => q.down)) { const q = this.P.filter(q => q !== s).sort((a, b) => Math.hypot(a.p.x - s.p.x, a.p.z - s.p.z) - Math.hypot(b.p.x - s.p.x, b.p.z - s.p.z))[0], t = this.o.tr; this.o.tr = 0; this.downP(q); this.o.tr = t; } }
     else if (n === 7 && sm < 9) { const q = near(10); this.crowd(q, 10, false); this.e('horde', q[0], q[1], 5); if (s.su <= 0) s.sp = Math.max(s.sp, 1); this.bg = 4; }
   }

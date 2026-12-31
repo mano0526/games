@@ -2,6 +2,7 @@ import { HK } from './hako.js';
 // 弾・しぶき・けむり・危険の印・灯り玉・旗
 import { sk } from './hand.js';
 import * as T from 'three'; import { KIND, kd, bitR, digT, YG, ygO } from './sim.js'; import { NOISE, rnd, clamp, ss, B } from './util.js'; import { U, mk } from './materials.js'; import { A, gearG, gmat } from './squid.js'; import { Cloth } from './cloth.js'; import { TX } from './stage.js';
+export const ENM = [.10, .40, .02]; // 敵の インクの しぶきの色（設定で かわる。main.js の inkCol）
 const M = new T.Matrix4(), P = new T.Vector3(), S = new T.Vector3(), Q = new T.Quaternion(), D = new T.Vector3(), Zp = new T.Vector3(0, 0, 1), C = new T.Color();
 export class Fx {
   // 泡を 描く（中の 灯り玉は 灯り玉の 絵を つかう）
@@ -44,7 +45,7 @@ export class Fx {
     this.fl = U.uFlash.value; this.flC = U.uFlashC.value;
   }
   light(x, y, z, r, g, b, w) { this.fl.set(x, y, z, w); this.flC.setRGB(r, g, b); }
-  drop(x, y, z, n, sp, sz, team, o = {}) { const col = team === 1 ? [.012, .34, .52] : team === 2 ? [.10, .40, .02] : team === 3 ? [1.2, .45, .06] : [.55, .62, .66]; for (let i = 0; i < n; i++) { if (this.d.length >= this.dN) this.d.shift(); const a = rnd(6.283), u = rnd(-.2, 1), r = Math.sqrt(Math.max(0, 1 - u * u)), k = sp * rnd(.35, 1.1); this.d.push({ x, y, z, vx: Math.cos(a) * r * k + (o.dx || 0), vy: u * k + (o.up || 0) + (o.dy || 0), vz: Math.sin(a) * r * k + (o.dz || 0), s: sz * rnd(.35, 1.2), l: rnd(.35, .9), f: o.f ?? -99, c: col }); } }
+  drop(x, y, z, n, sp, sz, team, o = {}) { const col = team === 1 ? [.012, .34, .52] : team === 2 ? ENM : team === 3 ? [1.2, .45, .06] : [.55, .62, .66]; for (let i = 0; i < n; i++) { if (this.d.length >= this.dN) this.d.shift(); const a = rnd(6.283), u = rnd(-.2, 1), r = Math.sqrt(Math.max(0, 1 - u * u)), k = sp * rnd(.35, 1.1); this.d.push({ x, y, z, vx: Math.cos(a) * r * k + (o.dx || 0), vy: u * k + (o.up || 0) + (o.dy || 0), vz: Math.sin(a) * r * k + (o.dz || 0), s: sz * rnd(.35, 1.2), l: rnd(.35, .9), f: o.f ?? -99, c: col }); } }
   puff(x, y, z, o) { if (this.q.length >= this.qN) this.q.shift(); this.q.push({ x, y, z, vx: rnd(-1, 1) * (o.sp || .4) + (o.dx || 0), vy: (o.up || 0) + rnd(-.5, .5) * (o.sp || .4), vz: rnd(-1, 1) * (o.sp || .4) + (o.dz || 0), s: o.s || .4, g: o.g ?? 1.2, l: o.l || .6, L: o.l || .6, c: o.c || [.7, .7, .72], a: o.a ?? .5, gr: o.gr || 0, r: rnd(6.28), w: rnd(-1, 1), k: 0, sd: Math.random(), dr: o.dr ?? 1.5 }); }
   spark(x, y, z, n, sp, c = [6, 2.6, .6], sz = .012) { for (let i = 0; i < n; i++) { if (this.q.length >= this.qN) this.q.shift(); const a = rnd(6.28), u = rnd(-.3, 1), r = Math.sqrt(1 - u * u), k = sp * rnd(.4, 1.1); this.q.push({ x, y, z, vx: Math.cos(a) * r * k, vy: u * k, vz: Math.sin(a) * r * k, s: sz * rnd(.7, 1.4), g: 0, l: rnd(.18, .5), L: .5, c, a: 1, gr: 9, r: 0, w: 0, k: 1, sd: 0, dr: 1.2 }); } }
   splash(x, z, s, W) { const y = W.waterY(x, z); this.V.ripple(x, z, Math.min(2, .5 + s * .4)); const n = Math.round(6 + s * 12); this.drop(x, y, z, n, 2.4 + s * 1.5, .022 + s * .010, 0, { up: 1.6 + s * 1.3 }); for (let i = 0; i < 2 + s * 4; i++) this.puff(x + rnd(-.3, .3) * s, y + .1, z + rnd(-.3, .3) * s, { s: .18 + s * .16, g: .8 + s * .3, l: .55 + s * .12, up: 1.2 + s * 1.2, sp: .5 + s * .5, c: [.95, .80, .72], a: .42, gr: 5 }); }
